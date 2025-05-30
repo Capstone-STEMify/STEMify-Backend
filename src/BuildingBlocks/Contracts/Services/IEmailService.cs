@@ -6,7 +6,8 @@ using System.Threading.Tasks;
 
 namespace Contracts.Services
 {
-    internal interface IEmailService
+    public interface IEmailService
     {
+        void SendEmailAsync(string to, string subject, string body);
     }
 }

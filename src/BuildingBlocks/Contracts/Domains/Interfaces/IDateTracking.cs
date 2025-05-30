@@ -6,7 +6,10 @@ using System.Threading.Tasks;
 
 namespace Contracts.Domains.Interfaces
 {
-    internal interface IDateTracking
+    public interface IDateTracking
     {
+        DateTimeOffset CreatedDate { get; set; }
+        DateTimeOffset? LastModifiedDate { get; set; }
+
     }
 }

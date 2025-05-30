@@ -6,7 +6,8 @@ using System.Threading.Tasks;
 
 namespace Contracts.Domains.Interfaces
 {
-    internal interface IEntityBase
+    public interface IEntityBase<T>
     {
+        T Id { get; set; }
     }
 }

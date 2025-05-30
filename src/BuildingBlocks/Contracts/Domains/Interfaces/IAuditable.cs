@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Contracts.Domains.Interfaces
 {
-    internal interface IAuditable
+    public interface IAuditable : IDateTracking
     {
     }
 }

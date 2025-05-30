@@ -1,5 +1,5 @@
 ﻿using Contracts.Common.Interfaces;
-using Contracts.Domain;
+using Contracts.Domains;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;

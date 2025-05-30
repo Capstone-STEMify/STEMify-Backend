@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Infrastructure.Middlewares
 {
-    internal class ErrorWrappingMiddleware
+    public class ErrorWrappingMiddleware
     {
     }
 }
