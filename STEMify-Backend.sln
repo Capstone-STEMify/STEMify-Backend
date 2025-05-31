@@ -40,6 +40,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "STEMify-Backend.AppHost", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "STEMify-Backend.ServiceDefaults", "src\Services\STEMify-Backend\STEMify-Backend.ServiceDefaults\STEMify-Backend.ServiceDefaults.csproj", "{320175AA-B462-58CD-5087-30D6576D54E2}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NewFolder1", "NewFolder1", "{89114B11-2396-405A-BF76-CA373E08D353}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Saga.Orchestrator", "Saga.Orchestrator", "{A35384EB-9877-4589-99B9-D17AA0F30F2C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Saga.Orchestrator", "src\Saga.Orchestrator\Saga.Orchestrator\Saga.Orchestrator.csproj", "{DE96607D-7877-99ED-D0C7-E1F8F8BB10E0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -78,6 +84,10 @@ Global
 		{320175AA-B462-58CD-5087-30D6576D54E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{320175AA-B462-58CD-5087-30D6576D54E2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{320175AA-B462-58CD-5087-30D6576D54E2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DE96607D-7877-99ED-D0C7-E1F8F8BB10E0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DE96607D-7877-99ED-D0C7-E1F8F8BB10E0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DE96607D-7877-99ED-D0C7-E1F8F8BB10E0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DE96607D-7877-99ED-D0C7-E1F8F8BB10E0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -96,6 +106,9 @@ Global
 		{D515712E-D62D-4E03-BC58-B0B688D40C49} = {6F34EE3C-5591-4EE4-9A2D-8A7E4E31745E}
 		{2ADA7FCE-B47A-4C32-951C-2C6DC8AAD19E} = {D515712E-D62D-4E03-BC58-B0B688D40C49}
 		{320175AA-B462-58CD-5087-30D6576D54E2} = {D515712E-D62D-4E03-BC58-B0B688D40C49}
+		{89114B11-2396-405A-BF76-CA373E08D353} = {6F34EE3C-5591-4EE4-9A2D-8A7E4E31745E}
+		{A35384EB-9877-4589-99B9-D17AA0F30F2C} = {4C6CD20C-2EAA-471A-84E2-B7428F2AF085}
+		{DE96607D-7877-99ED-D0C7-E1F8F8BB10E0} = {A35384EB-9877-4589-99B9-D17AA0F30F2C}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {87AF758F-BC59-4BCE-9F05-8C198F638209}
