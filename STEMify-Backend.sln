@@ -46,6 +46,16 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Saga.Orchestrator", "Saga.O
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Saga.Orchestrator", "src\Saga.Orchestrator\Saga.Orchestrator\Saga.Orchestrator.csproj", "{DE96607D-7877-99ED-D0C7-E1F8F8BB10E0}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ResourceService", "ResourceService", "{5F349E9C-F998-4D4B-B4C0-2C3E5D6C97E4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Resource.Domain", "src\Services\ResourceService\Resource.Domain\Resource.Domain.csproj", "{31523626-9A61-47DF-9881-20B116799A19}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Resource.Infrastructure", "src\Services\ResourceService\Resource.Infrastructure\Resource.Infrastructure.csproj", "{401D72FE-B79E-42A2-8C62-EB681D36A33A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Resource.Application", "src\Services\ResourceService\Resource.Application\Resource.Application.csproj", "{2D3D76B3-8905-48E9-955A-5D7B2E7F82D3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Resource.API", "src\Services\ResourceService\Resource.API\Resource.API.csproj", "{20434110-B851-13FB-8CD4-80B3133F066D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -88,6 +98,22 @@ Global
 		{DE96607D-7877-99ED-D0C7-E1F8F8BB10E0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DE96607D-7877-99ED-D0C7-E1F8F8BB10E0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DE96607D-7877-99ED-D0C7-E1F8F8BB10E0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{31523626-9A61-47DF-9881-20B116799A19}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{31523626-9A61-47DF-9881-20B116799A19}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{31523626-9A61-47DF-9881-20B116799A19}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{31523626-9A61-47DF-9881-20B116799A19}.Release|Any CPU.Build.0 = Release|Any CPU
+		{401D72FE-B79E-42A2-8C62-EB681D36A33A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{401D72FE-B79E-42A2-8C62-EB681D36A33A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{401D72FE-B79E-42A2-8C62-EB681D36A33A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{401D72FE-B79E-42A2-8C62-EB681D36A33A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2D3D76B3-8905-48E9-955A-5D7B2E7F82D3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2D3D76B3-8905-48E9-955A-5D7B2E7F82D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2D3D76B3-8905-48E9-955A-5D7B2E7F82D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2D3D76B3-8905-48E9-955A-5D7B2E7F82D3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{20434110-B851-13FB-8CD4-80B3133F066D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{20434110-B851-13FB-8CD4-80B3133F066D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{20434110-B851-13FB-8CD4-80B3133F066D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{20434110-B851-13FB-8CD4-80B3133F066D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -109,6 +135,11 @@ Global
 		{89114B11-2396-405A-BF76-CA373E08D353} = {6F34EE3C-5591-4EE4-9A2D-8A7E4E31745E}
 		{A35384EB-9877-4589-99B9-D17AA0F30F2C} = {4C6CD20C-2EAA-471A-84E2-B7428F2AF085}
 		{DE96607D-7877-99ED-D0C7-E1F8F8BB10E0} = {A35384EB-9877-4589-99B9-D17AA0F30F2C}
+		{5F349E9C-F998-4D4B-B4C0-2C3E5D6C97E4} = {6F34EE3C-5591-4EE4-9A2D-8A7E4E31745E}
+		{31523626-9A61-47DF-9881-20B116799A19} = {5F349E9C-F998-4D4B-B4C0-2C3E5D6C97E4}
+		{401D72FE-B79E-42A2-8C62-EB681D36A33A} = {5F349E9C-F998-4D4B-B4C0-2C3E5D6C97E4}
+		{2D3D76B3-8905-48E9-955A-5D7B2E7F82D3} = {5F349E9C-F998-4D4B-B4C0-2C3E5D6C97E4}
+		{20434110-B851-13FB-8CD4-80B3133F066D} = {5F349E9C-F998-4D4B-B4C0-2C3E5D6C97E4}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {87AF758F-BC59-4BCE-9F05-8C198F638209}
