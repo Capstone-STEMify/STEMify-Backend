@@ -16,47 +16,56 @@ public class DatabaseDefinition : Definition
 	/// <param name="builder"></param>
 	public override void ConfigureServices(IServiceCollection services, WebApplicationBuilder builder)
 	{
-		// 🎯 UNIFIED STRATEGY: Both Aspire and standalone use configuration-based connection strings
-		// Priority: 1. Aspire connection string -> 2. DefaultConnection -> 3. Error
+		// 🎯 SMART CONNECTION STRATEGY:
+		// 1. Aspire mode: Use injected "STEMifyIdentity" connection (from AddDatabase)
+		// 2. Standalone mode: Use "DefaultConnection" from appsettings.json
+		// 3. Production: Use environment variables or external configuration
 
 		string connectionString;
 		string connectionSource;
 
-		// Check if running in Aspire context
+		// Check if running in Aspire context (connection string injected by AppHost)
 		var aspireConnectionString = builder.Configuration.GetConnectionString("STEMifyIdentity");
 
 		if (!string.IsNullOrEmpty(aspireConnectionString))
 		{
-			// Aspire mode: Use connection string injected by AppHost
+			// 🐘 Aspire mode: Use PostgreSQL container managed by AppHost
 			connectionString = aspireConnectionString;
-			connectionSource = "Aspire (STEMifyIdentity)";
+			connectionSource = "Aspire Container (STEMifyIdentity)";
 		}
 		else
 		{
-			// Standalone mode: Use DefaultConnection from appsettings.json
-			connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-			connectionSource = "Standalone (DefaultConnection)";
+			// 🔧 Standalone/Production mode: Use DefaultConnection
+			connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+				?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+				?? throw new InvalidOperationException(
+					"No database connection string found. Please configure 'DefaultConnection' in appsettings.json or set POSTGRES_CONNECTION_STRING environment variable.");
 
-			if (string.IsNullOrEmpty(connectionString))
-			{
-				throw new InvalidOperationException(
-					"No database connection string found. Please configure either 'STEMifyIdentity' (for Aspire) or 'DefaultConnection' (for standalone) in your configuration.");
-			}
+			connectionSource = connectionString.StartsWith("Host=localhost")
+				? "Standalone (DefaultConnection)"
+				: "Production (Environment/External)";
 		}
 
-		var logger = builder.Services.BuildServiceProvider().GetService<ILogger<DatabaseDefinition>>();
+		// Log connection info (safely)
+		var serviceProvider = builder.Services.BuildServiceProvider();
+		var logger = serviceProvider.GetService<ILogger<DatabaseDefinition>>();
 
-		logger?.LogInformation("🎯 Using {ConnectionSource} connection: {ConnectionString}",
-			connectionSource, MaskConnectionStringPassword(connectionString));
+		logger?.LogInformation("🎯 Database Mode: {ConnectionSource}", connectionSource);
+		logger?.LogInformation("🔗 Connection: {MaskedConnection}", MaskConnectionStringPassword(connectionString));
 
 		// Configure DbContext with the resolved connection string
 		services.AddDbContext<ApplicationDbContext>(options =>
 		{
-			options.UseNpgsql(connectionString, b =>
+			options.UseNpgsql(connectionString, npgsqlOptions =>
 			{
-				b.MigrationsAssembly(Assembly.GetExecutingAssembly().GetName().Name);
-				b.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(30), errorCodesToAdd: null);
+				npgsqlOptions.MigrationsAssembly(Assembly.GetExecutingAssembly().GetName().Name);
+				npgsqlOptions.EnableRetryOnFailure(
+					maxRetryCount: 3,
+					maxRetryDelay: TimeSpan.FromSeconds(30),
+					errorCodesToAdd: null);
 			});
+
+			// Enable OpenIddict entities
 			options.UseOpenIddict<Guid>();
 		});
 	}

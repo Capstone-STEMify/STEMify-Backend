@@ -1,48 +1,32 @@
+using Microsoft.Extensions.Configuration;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
-//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
+// 🐘 Create PostgreSQL container for STEMify Identity database
+var postgres = builder.AddPostgres("stemify-postgres")
+	.WithDataVolume()  // Persist data between container restarts
+	.WithPgAdmin();    // Optional: Add pgAdmin for database management
 
-//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
-//    .WithExternalHttpEndpoints()
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
+// 🗄️ Create STEMify Identity database
+// Note: Use lowercase for PostgreSQL database name to avoid issues
+var identityDb = postgres.AddDatabase("stemifyidentity");
 
-builder.AddProject<Projects.Saga_Orchestrator>("saga-orchestrator");
-
-//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
-
-//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
-//    .WithExternalHttpEndpoints()
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
-
-//builder.AddProject<Projects.Identity_API>("identity-api");
-
-//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
-
-//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
-//    .WithExternalHttpEndpoints()
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
-
-// 🎯 SOLUTION: Reference external PostgreSQL container for both Aspire and standalone modes
-// This ensures both modes use the same PostgreSQL container (stemify-postgres on port 56425)
-// Connection string is now read from appsettings.json instead of being hardcoded
-var connectionString = builder.Configuration.GetConnectionString("STEMifyIdentity")
-	?? throw new InvalidOperationException("STEMifyIdentity connection string not found in configuration");
-
-var identityDb = builder.AddConnectionString("STEMifyIdentity", connectionString);
-
-// Add Identity Service with database reference  
+// 🔐 Add Identity Service with database reference
 var identityService = builder.AddProject<Projects.Identity_Web>("identity")
-	.WithExternalHttpEndpoints();
+	.WithReference(identityDb)  // This injects the connection string automatically
+	.WithExternalHttpEndpoints()
+	.WaitFor(identityDb);
 
-// Add Saga Orchestrator with Identity reference
-//builder.AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
-//	.WithReference(identityService)
-//	.WaitFor(identityService);
+// 🎭 Add Saga Orchestrator with Identity reference
+var sagaOrchestrator = builder.AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
+	.WithReference(identityService)
+	.WaitFor(identityService);
 
-//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
+// 🚀 Future services can reference both identity and database
+//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice")
+//    .WithReference(identityService)
+//    .WithReference(identityDb)  // If API needs direct DB access
+//    .WaitFor(identityService);
 
 //builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
 //    .WithExternalHttpEndpoints()
