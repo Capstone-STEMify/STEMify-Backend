@@ -27,8 +27,11 @@ builder.AddProject<Projects.Saga_Orchestrator>("saga-orchestrator");
 
 // 🎯 SOLUTION: Reference external PostgreSQL container for both Aspire and standalone modes
 // This ensures both modes use the same PostgreSQL container (stemify-postgres on port 56425)
-var identityDb = builder.AddConnectionString("STEMifyIdentity",
-	"Host=localhost;Port=56425;Database=STEMifyIdentity;Username=postgres;Password=admin");
+// Connection string is now read from appsettings.json instead of being hardcoded
+var connectionString = builder.Configuration.GetConnectionString("STEMifyIdentity")
+	?? throw new InvalidOperationException("STEMifyIdentity connection string not found in configuration");
+
+var identityDb = builder.AddConnectionString("STEMifyIdentity", connectionString);
 
 // Add Identity Service with database reference  
 var identityService = builder.AddProject<Projects.Identity_Web>("identity")
