@@ -1,0 +1,58 @@
+@page
+@model Identity.Web.Pages.Account.LoginModel
+@{
+	ViewData["Title"] = "Login";
+}
+
+<div class="container">
+	<div class="row justify-content-center">
+		<div class="col-md-6">
+			<div class="card">
+				<div class="card-header">
+					<h4 class="card-title">STEMify Identity Server</h4>
+					<p class="card-subtitle">Sign in to your account</p>
+				</div>
+				<div class="card-body">
+					<form method="post">
+						<div asp-validation-summary="All" class="text-danger"></div>
+
+						<div class="form-group mb-3">
+							<label asp-for="Input.Email">Email</label>
+							<input asp-for="Input.Email" class="form-control" autocomplete="username" />
+							<span asp-validation-for="Input.Email" class="text-danger"></span>
+						</div>
+
+						<div class="form-group mb-3">
+							<label asp-for="Input.Password">Password</label>
+							<input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+							<span asp-validation-for="Input.Password" class="text-danger"></span>
+						</div>
+
+						<div class="form-check mb-3">
+							<input asp-for="Input.RememberMe" class="form-check-input" />
+							<label asp-for="Input.RememberMe" class="form-check-label">
+								Remember me
+							</label>
+						</div>
+
+						<input type="hidden" asp-for="ReturnUrl" />
+
+						<button type="submit" class="btn btn-primary w-100">Sign In</button>
+					</form>
+				</div>
+				<div class="card-footer text-center">
+					<small class="text-muted">
+						Test accounts:<br />
+						Admin: admin@stemify.com / Admin123!<br />
+						Teacher: teacher@stemify.com / Teacher123!<br />
+						Student: student@stemify.com / Student123!
+					</small>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}
