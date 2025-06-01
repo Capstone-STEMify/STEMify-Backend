@@ -23,30 +23,57 @@ public class SeedDataDefinition : Definition
 
 		try
 		{
-			// Check if database is available and migrations are applied
+			// Only seed in development environment and wait for database to be ready
+			if (!app.Environment.IsDevelopment())
+			{
+				logger.LogInformation("Skipping data seeding in non-development environment.");
+				return;
+			}
+
 			var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-			logger.LogInformation("Checking database connection and migrations...");
+			logger.LogInformation("🌱 Starting data seeding process...");
 
-			if (!context.Database.CanConnect())
+			// Wait for database to be ready with retries
+			int retryCount = 0;
+			bool isDatabaseReady = false;
+
+			while (retryCount < 20 && !isDatabaseReady)
 			{
-				logger.LogWarning("Database is not available. Skipping data seeding.");
-				return;
+				retryCount++;
+				logger.LogInformation("Database readiness check attempt {RetryCount}/20...", retryCount);
+
+				try
+				{
+					if (!context.Database.CanConnect())
+					{
+						logger.LogWarning("Database connection not available. Retrying in 2 seconds...");
+						Task.Delay(2000).Wait();
+						continue;
+					}
+
+					// Check if essential tables exist
+					if (!DoesTableExist(context, "OpenIddictApplications"))
+					{
+						logger.LogWarning("OpenIddict tables not found. Waiting for migrations... Retrying in 2 seconds...");
+						Task.Delay(2000).Wait();
+						continue;
+					}
+
+					// All checks passed
+					isDatabaseReady = true;
+					logger.LogInformation("✅ Database is ready for seeding!");
+				}
+				catch (Exception ex)
+				{
+					logger.LogWarning(ex, "Database readiness check failed: {Message}. Retrying...", ex.Message);
+					Task.Delay(2000).Wait();
+				}
 			}
 
-			// Wait for pending migrations to complete
-			var pendingMigrations = context.Database.GetPendingMigrations().ToList();
-			if (pendingMigrations.Any())
+			if (!isDatabaseReady)
 			{
-				logger.LogWarning("Database has pending migrations: {PendingMigrations}. Skipping data seeding.",
-					string.Join(", ", pendingMigrations));
-				return;
-			}
-
-			// Double-check that OpenIddict tables exist
-			if (!DoesTableExist(context, "OpenIddictApplications"))
-			{
-				logger.LogWarning("OpenIddict tables not found. Migrations may not be complete. Skipping data seeding.");
+				logger.LogError("❌ Database not ready after 20 attempts. Skipping data seeding.");
 				return;
 			}
 
@@ -55,13 +82,16 @@ public class SeedDataDefinition : Definition
 			var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 			var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<ApplicationRole>>();
 
-			logger.LogInformation("Starting data seeding...");
-
+			logger.LogInformation("🌱 Seeding OAuth scopes and applications...");
 			SeedApplicationsAndScopes(applicationManager, scopeManager).GetAwaiter().GetResult();
+
+			logger.LogInformation("🌱 Seeding roles...");
 			SeedRoles(roleManager).GetAwaiter().GetResult();
+
+			logger.LogInformation("🌱 Seeding users...");
 			SeedUsers(userManager).GetAwaiter().GetResult();
 
-			logger.LogInformation("Data seeding completed successfully.");
+			logger.LogInformation("✅ Data seeding completed successfully!");
 		}
 		catch (Exception ex)
 		{

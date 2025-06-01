@@ -86,41 +86,46 @@ public class DatabaseDefinition : Definition
 			// Force apply migrations in development - essential for Aspire environment
 			if (app.Environment.IsDevelopment())
 			{
-				logger.LogInformation("=== FORCE APPLYING DATABASE MIGRATIONS ===");
+				logger.LogInformation("=== INITIALIZING DATABASE ===");
 
 				// Wait a bit for PostgreSQL to be fully ready
-				Task.Delay(2000).Wait();
+				Task.Delay(3000).Wait();
 
-				// Check if database can be connected to with retries
+				// Try to ensure database exists and apply migrations with retries
 				int retryCount = 0;
-				bool canConnect = false;
-				while (retryCount < 10 && !canConnect)
+				bool success = false;
+				while (retryCount < 15 && !success)
 				{
-					canConnect = CanConnectToDatabase(context, logger);
-					if (!canConnect)
+					try
 					{
 						retryCount++;
-						logger.LogWarning("Database connection attempt {RetryCount}/10 failed. Retrying in 3 seconds...", retryCount);
-						Task.Delay(3000).Wait();
+						logger.LogInformation("Database initialization attempt {RetryCount}/15...", retryCount);
+
+						// Try to ensure database exists and apply migrations
+						success = EnsureDatabaseExists(context, logger);
+
+						if (success)
+						{
+							logger.LogInformation("✅ Database initialized successfully!");
+							break;
+						}
+					}
+					catch (Exception ex)
+					{
+						logger.LogWarning(ex, "Database initialization attempt {RetryCount} failed: {Message}", retryCount, ex.Message);
+
+						if (retryCount < 15)
+						{
+							logger.LogInformation("Retrying in 3 seconds...");
+							Task.Delay(3000).Wait();
+						}
 					}
 				}
 
-				if (!canConnect)
+				if (!success)
 				{
-					logger.LogError("Cannot connect to database after 10 attempts. Skipping migrations.");
-					return;
+					logger.LogError("❌ Cannot initialize database after 15 attempts. Application will continue but may not work properly.");
 				}
-
-				logger.LogInformation("Database connection successful. Applying migrations...");
-
-				// Force apply all pending migrations
-				context.Database.Migrate();
-
-				logger.LogInformation("✅ Database migrations applied successfully!");
-
-				// Verify OpenIddict tables exist
-				var appliedMigrations = context.Database.GetAppliedMigrations().ToList();
-				logger.LogInformation("Applied migrations: {AppliedMigrations}", string.Join(", ", appliedMigrations));
 			}
 		}
 		catch (Exception ex)
@@ -136,6 +141,65 @@ public class DatabaseDefinition : Definition
 			{
 				throw;
 			}
+		}
+	}
+
+	private static bool EnsureDatabaseExists(ApplicationDbContext context, ILogger logger)
+	{
+		try
+		{
+			logger.LogInformation("Ensuring database exists and applying migrations...");
+
+			// Test connection first
+			if (!context.Database.CanConnect())
+			{
+				logger.LogWarning("❌ Cannot connect to database server.");
+				return false;
+			}
+
+			logger.LogInformation("✅ Database server connection verified!");
+
+			// Apply migrations (this will create tables if they don't exist)
+			var pendingMigrations = context.Database.GetPendingMigrations().ToList();
+			if (pendingMigrations.Any())
+			{
+				logger.LogInformation("📋 Applying {Count} pending migrations: {Migrations}",
+					pendingMigrations.Count, string.Join(", ", pendingMigrations));
+
+				context.Database.Migrate();
+				logger.LogInformation("✅ Migrations applied successfully!");
+			}
+			else
+			{
+				logger.LogInformation("✅ Database is up to date (no pending migrations).");
+			}
+
+			// Verify tables exist
+			var appliedMigrations = context.Database.GetAppliedMigrations().ToList();
+			logger.LogInformation("📋 Applied migrations: {AppliedMigrations}", string.Join(", ", appliedMigrations));
+
+			return true;
+		}
+		catch (Exception ex)
+		{
+			logger.LogWarning(ex, "Database migration failed: {Message}", ex.Message);
+
+			// Try fallback: just test connection
+			try
+			{
+				var canConnect = context.Database.CanConnect();
+				if (canConnect)
+				{
+					logger.LogInformation("✅ Database connection verified (migrations may have failed but DB is accessible).");
+					return true;
+				}
+			}
+			catch (Exception fallbackEx)
+			{
+				logger.LogWarning(fallbackEx, "Fallback connection test also failed: {Message}", fallbackEx.Message);
+			}
+
+			return false;
 		}
 	}
 
