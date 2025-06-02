@@ -1,0 +1,20 @@
+﻿using Microsoft.EntityFrameworkCore;
+using System.Reflection;
+
+namespace Classroom.Infrastructure.Persistence
+{
+    public class ClassroomDbContext : DbContext
+    {
+        public ClassroomDbContext(DbContextOptions<ClassroomDbContext> options)
+            : base(options)
+        {
+        }
+        // DbSet properties for your entities go here
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+        }
+    }
+}

@@ -7,14 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Folder Include="Interfaces\Services\" />
     <Folder Include="Models\" />
     <Folder Include="Helpers\" />
-    <Folder Include="Interfaces\" />
     <Folder Include="Extensions\" />
     <Folder Include="Commands\" />
     <Folder Include="Handlers\" />
     <Folder Include="Queries\" />
-    <Folder Include="Specifications\" />
     <Folder Include="protos\" />
   </ItemGroup>
 
