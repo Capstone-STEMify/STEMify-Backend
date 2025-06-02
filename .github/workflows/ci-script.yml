@@ -15,7 +15,7 @@ jobs:
       identity: ${{ steps.filter.outputs.identity }}
       build_all: ${{ steps.filter.outputs.build_all }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v2
         id: filter
         with:
@@ -49,9 +49,9 @@ jobs:
         service: ${{ fromJson(needs.changes.outputs.build_all == 'true' && '["Saga.Orchestrator", "Hangfire.API"]' || needs.changes.outputs.services) }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Setup .NET
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x' # global.json
 
@@ -70,13 +70,13 @@ jobs:
   identity_build_and_test:
     needs: changes
     # Chỉ chạy khi có thay đổi trong Identity hoặc build_all
-    
+    if: needs.changes.outputs.identity == 'true' || needs.changes.outputs.build_all == 'true'
     runs-on: ubuntu-latest
     
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Setup .NET
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x' # global.json
 
@@ -114,11 +114,12 @@ jobs:
         run: dotnet test ./tests/Identity/Domain.UnitTests --no-build --verbosity normal --logger trx --results-directory ./test-results
 
       - name: Upload test results
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: identity-domain-test-results
           path: ./test-results/*.trx
+          retention-days: 30
 
   # Job tổng hợp kết quả
   test_summary:
