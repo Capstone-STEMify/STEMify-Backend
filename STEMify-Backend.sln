@@ -58,6 +58,16 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Identity", "Identity", "{57
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain.UnitTests", "tests\Identity\Domain.UnitTests\Domain.UnitTests.csproj", "{ABA54A83-88DB-4F33-85A7-287E670C5719}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ClassroomService", "ClassroomService", "{E7A29B7E-FAB7-41F3-90BB-5A9AD1C8C065}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Classroom.Domain", "src\Services\ClassroomService\Classroom.Domain\Classroom.Domain.csproj", "{849E346B-6175-4491-8D72-1EBAD22DEF98}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Classroom.Infrastructure", "src\Services\ClassroomService\Classroom.Infrastructure\Classroom.Infrastructure.csproj", "{D59BF957-E992-452B-9766-1B9FA88995F6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Classroom.Application", "src\Services\ClassroomService\Classroom.Application\Classroom.Application.csproj", "{58980404-4C28-49D7-8C9A-4866D3D3E61D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Classroom.API", "src\Services\ClassroomService\Classroom.API\Classroom.API.csproj", "{A58D3507-5DDA-4B66-ABA7-40676F44F171}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -120,6 +130,22 @@ Global
 		{ABA54A83-88DB-4F33-85A7-287E670C5719}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{ABA54A83-88DB-4F33-85A7-287E670C5719}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{ABA54A83-88DB-4F33-85A7-287E670C5719}.Release|Any CPU.Build.0 = Release|Any CPU
+		{849E346B-6175-4491-8D72-1EBAD22DEF98}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{849E346B-6175-4491-8D72-1EBAD22DEF98}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{849E346B-6175-4491-8D72-1EBAD22DEF98}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{849E346B-6175-4491-8D72-1EBAD22DEF98}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D59BF957-E992-452B-9766-1B9FA88995F6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D59BF957-E992-452B-9766-1B9FA88995F6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D59BF957-E992-452B-9766-1B9FA88995F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D59BF957-E992-452B-9766-1B9FA88995F6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{58980404-4C28-49D7-8C9A-4866D3D3E61D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{58980404-4C28-49D7-8C9A-4866D3D3E61D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{58980404-4C28-49D7-8C9A-4866D3D3E61D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{58980404-4C28-49D7-8C9A-4866D3D3E61D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A58D3507-5DDA-4B66-ABA7-40676F44F171}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A58D3507-5DDA-4B66-ABA7-40676F44F171}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A58D3507-5DDA-4B66-ABA7-40676F44F171}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A58D3507-5DDA-4B66-ABA7-40676F44F171}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -147,6 +173,11 @@ Global
 		{C1E127B8-1B19-8155-6839-9D6722D0E57C} = {89114B11-2396-405A-BF76-CA373E08D353}
 		{57C1DDD1-36B7-4CCC-813F-E7C3A207F7E9} = {5660E694-42A6-48C4-AC4D-A0A59C6907CE}
 		{ABA54A83-88DB-4F33-85A7-287E670C5719} = {57C1DDD1-36B7-4CCC-813F-E7C3A207F7E9}
+		{E7A29B7E-FAB7-41F3-90BB-5A9AD1C8C065} = {6F34EE3C-5591-4EE4-9A2D-8A7E4E31745E}
+		{849E346B-6175-4491-8D72-1EBAD22DEF98} = {E7A29B7E-FAB7-41F3-90BB-5A9AD1C8C065}
+		{D59BF957-E992-452B-9766-1B9FA88995F6} = {E7A29B7E-FAB7-41F3-90BB-5A9AD1C8C065}
+		{58980404-4C28-49D7-8C9A-4866D3D3E61D} = {E7A29B7E-FAB7-41F3-90BB-5A9AD1C8C065}
+		{A58D3507-5DDA-4B66-ABA7-40676F44F171} = {E7A29B7E-FAB7-41F3-90BB-5A9AD1C8C065}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {87AF758F-BC59-4BCE-9F05-8C198F638209}
