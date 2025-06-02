@@ -1,15 +1,32 @@
+using Microsoft.Extensions.Configuration;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
-//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
+// 🐘 Create PostgreSQL container for STEMify Identity database
+var postgres = builder.AddPostgres("stemify-postgres")
+	.WithDataVolume()  // Persist data between container restarts
+	.WithPgAdmin();    // Optional: Add pgAdmin for database management
 
-//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
-//    .WithExternalHttpEndpoints()
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
+// 🗄️ Create STEMify Identity database
+// Note: Use lowercase for PostgreSQL database name to avoid issues
+var identityDb = postgres.AddDatabase("stemifyidentity");
 
-builder.AddProject<Projects.Saga_Orchestrator>("saga-orchestrator");
+// 🔐 Add Identity Service with database reference
+var identityService = builder.AddProject<Projects.Identity_Web>("identity")
+	.WithReference(identityDb)  // This injects the connection string automatically
+	.WithExternalHttpEndpoints()
+	.WaitFor(identityDb);
 
-//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
+// 🎭 Add Saga Orchestrator with Identity reference
+var sagaOrchestrator = builder.AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
+	.WithReference(identityService)
+	.WaitFor(identityService);
+
+// 🚀 Future services can reference both identity and database
+//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice")
+//    .WithReference(identityService)
+//    .WithReference(identityDb)  // If API needs direct DB access
+//    .WaitFor(identityService);
 
 //builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
 //    .WithExternalHttpEndpoints()
