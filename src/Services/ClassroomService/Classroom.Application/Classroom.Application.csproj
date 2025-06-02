@@ -6,11 +6,25 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+	<ItemGroup>
+		<PackageReference Include="Google.Protobuf" Version="3.31.0" />
+		<PackageReference Include="Grpc.AspNetCore" Version="2.71.0" />
+		<PackageReference Include="Grpc.Net.Client" Version="2.71.0" />
+		<PackageReference Include="Grpc.Net.ClientFactory" Version="2.71.0" />
+		<PackageReference Include="Grpc.Tools" Version="2.72.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="MassTransit.EntityFrameworkCore" Version="8.5.0-develop.2302" />
+		<PackageReference Include="MassTransit.RabbitMQ" Version="8.5.0-develop.2302" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.5" />
+		<PackageReference Include="MediatR" Version="12.5.0" />
+	</ItemGroup>
+	
   <ItemGroup>
     <Folder Include="Interfaces\Services\" />
     <Folder Include="Models\" />
     <Folder Include="Helpers\" />
-    <Folder Include="Extensions\" />
     <Folder Include="Commands\" />
     <Folder Include="Handlers\" />
     <Folder Include="Queries\" />
@@ -18,6 +32,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Shared\Shared.csproj" />
     <ProjectReference Include="..\Classroom.Domain\Classroom.Domain.csproj" />
   </ItemGroup>
 

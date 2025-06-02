@@ -20,7 +20,7 @@ namespace Shared.SeedWork
             AddRange(items);
         }
         private MetaData _metaData { get; }
-        public MetaData GetMetaData => _metaData;
+        public MetaData MetaData => _metaData;
         //public int PageNumber { get; }
         //public int PageSize { get; }
         //public int TotalCount { get; }
