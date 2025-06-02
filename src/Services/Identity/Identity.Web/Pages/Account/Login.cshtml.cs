@@ -45,6 +45,10 @@ public class LoginModel : PageModel
 		public bool RememberMe { get; set; }
 	}
 
+	// Captcha properties - not in InputModel to avoid model binding issues
+	public string? CaptchaInput { get; set; }
+	public string? CaptchaValue { get; set; }
+
 	public async Task OnGetAsync(string? returnUrl = null)
 	{
 		if (!string.IsNullOrEmpty(ErrorMessage))
@@ -63,6 +67,9 @@ public class LoginModel : PageModel
 	public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
 	{
 		returnUrl ??= Url.Content("~/");
+
+		// Validate captcha first
+
 
 		if (ModelState.IsValid)
 		{

@@ -4,10 +4,12 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
 namespace Identity.Web.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialIdentityMigration : Migration
+    public partial class RolelStaffMigration : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -298,6 +300,17 @@ namespace Identity.Web.Migrations
                         column: x => x.AuthorizationId,
                         principalTable: "OpenIddictAuthorizations",
                         principalColumn: "Id");
+                });
+
+            migrationBuilder.InsertData(
+                table: "AspNetRoles",
+                columns: new[] { "Id", "ConcurrencyStamp", "Name", "NormalizedName" },
+                values: new object[,]
+                {
+                    { new Guid("366016ac-65a3-4d7e-8ace-2208f3d1105a"), "cbe5d53f-a5ba-45f7-b2e6-ab81dd5f77b5", "Teacher", "TEACHER" },
+                    { new Guid("4c8b33a9-7e0b-4491-a71d-e4b2f744f28b"), "eaecdf4d-a10f-41ab-8530-3506785f617b", "Student", "STUDENT" },
+                    { new Guid("61b402c9-0be3-4614-96cc-c657f470af03"), "ee6cf2d2-c4c5-40af-a4b3-f114476ee445", "Admin", "ADMIN" },
+                    { new Guid("f9b16730-1120-4c6d-bcad-7713bc8ba4d8"), "04fb4751-2761-47c1-a144-d0c5f4c14966", "Staff", "STAFF" }
                 });
 
             migrationBuilder.CreateIndex(

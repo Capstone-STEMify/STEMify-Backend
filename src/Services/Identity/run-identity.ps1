@@ -69,7 +69,7 @@ function Start-StandaloneMode {
     Write-ColorOutput "Waiting for PostgreSQL to be ready..." -Color $Yellow
     do {
         Start-Sleep -Seconds 2
-        $ready = docker-compose -f docker-compose.dev.yml exec -T stemify-identity-postgres pg_isready -U postgres -d STEMifyIdentity
+        $ready = docker-compose -f docker-compose.dev.yml exec -T stemify-identity-postgres pg_isready -U postgres -d stemifyidentity
     } while ($LASTEXITCODE -ne 0)
     
     Write-ColorOutput "✅ PostgreSQL is ready!" -Color $Green

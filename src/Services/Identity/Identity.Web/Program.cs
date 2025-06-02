@@ -14,8 +14,8 @@ public class Program
         // Add all definitions
         builder.AddDefinitions();
 
-        // Add controllers and Razor pages
-        builder.Services.AddControllers();
+        // Add controllers with views and Razor pages
+        builder.Services.AddControllersWithViews();
         builder.Services.AddRazorPages();
 
         var app = builder.Build();
@@ -37,6 +37,10 @@ public class Program
         app.UseHttpsRedirection();
         app.UseStaticFiles();
         app.UseRouting();
+
+        app.MapControllerRoute(
+            name: "default",
+            pattern: "{controller=Home}/{action=Index}/{id?}");
 
         app.MapRazorPages();
         app.MapControllers();

@@ -85,9 +85,6 @@ public class SeedDataDefinition : Definition
 			logger.LogInformation("🌱 Seeding OAuth scopes and applications...");
 			SeedApplicationsAndScopes(applicationManager, scopeManager).GetAwaiter().GetResult();
 
-			logger.LogInformation("🌱 Seeding roles...");
-			SeedRoles(roleManager).GetAwaiter().GetResult();
-
 			logger.LogInformation("🌱 Seeding users...");
 			SeedUsers(userManager).GetAwaiter().GetResult();
 
@@ -195,15 +192,19 @@ public class SeedDataDefinition : Definition
 			});
 		}
 
-		// Create web client
+		// Create web client (Legacy - for Razor Pages)
 		const string webClientId = "stemify-web-client";
-		if (await applicationManager.FindByClientIdAsync(webClientId) == null)
+		var existingWebClient = await applicationManager.FindByClientIdAsync(webClientId);
+		if (existingWebClient != null)
+		{
+			await applicationManager.DeleteAsync(existingWebClient);
+		}
 		{
 			await applicationManager.CreateAsync(new OpenIddictApplicationDescriptor
 			{
 				ClientId = webClientId,
-				DisplayName = "STEMify Web Client",
-				ConsentType = ConsentTypes.Explicit,
+				DisplayName = "STEMify Web Client (Legacy)",
+				ConsentType = ConsentTypes.Implicit, // No consent screen needed
 				ClientType = ClientTypes.Public,
 				RedirectUris =
 				{
@@ -234,43 +235,61 @@ public class SeedDataDefinition : Definition
 				}
 			});
 		}
+
+		// 🔥 Create Next.js client - Authorization Code Flow với PKCE (CHUẨN)
+		const string nextjsClientId = "stemify-nextjs-client";
+		var existingNextjsClient = await applicationManager.FindByClientIdAsync(nextjsClientId);
+		if (existingNextjsClient != null)
+		{
+			await applicationManager.DeleteAsync(existingNextjsClient);
+		}
+		{
+			await applicationManager.CreateAsync(new OpenIddictApplicationDescriptor
+			{
+				ClientId = nextjsClientId,
+				DisplayName = "STEMify Next.js Client",
+				ConsentType = ConsentTypes.Implicit, // No consent screen needed
+				ClientType = ClientTypes.Public, // SPA = Public client
+				RedirectUris =
+				{
+					// Development URLs
+					new Uri("http://localhost:3000/auth/callback"),
+					new Uri("https://localhost:3000/auth/callback"),
+					
+					// Production URLs (update when deploy)
+					new Uri("https://stemify.com/auth/callback"),
+					new Uri("https://app.stemify.com/auth/callback")
+				},
+				PostLogoutRedirectUris =
+				{
+					new Uri("http://localhost:3000"),
+					new Uri("https://localhost:3000"),
+					new Uri("https://stemify.com"),
+					new Uri("https://app.stemify.com")
+				},
+				Permissions =
+				{
+					Permissions.Endpoints.Authorization,
+					Permissions.Endpoints.Token,
+					Permissions.Endpoints.EndSession,
+					Permissions.GrantTypes.AuthorizationCode,
+					Permissions.GrantTypes.RefreshToken,
+					Permissions.GrantTypes.Password, // For development only
+					Permissions.ResponseTypes.Code,
+					Permissions.Scopes.Email,
+					Permissions.Scopes.Profile,
+					Permissions.Scopes.Roles,
+					Permissions.Prefixes.Scope + "api"
+				},
+				Requirements =
+				{
+					Requirements.Features.ProofKeyForCodeExchange // PKCE required
+				}
+			});
+		}
 	}
 
-	private static async Task SeedRoles(RoleManager<ApplicationRole> roleManager)
-	{
-		// Create Administrator role
-		if (!await roleManager.RoleExistsAsync("Administrator"))
-		{
-			var adminRole = new ApplicationRole
-			{
-				Name = "Administrator",
-				NormalizedName = "ADMINISTRATOR"
-			};
-			await roleManager.CreateAsync(adminRole);
-		}
 
-		// Create Teacher role
-		if (!await roleManager.RoleExistsAsync("Teacher"))
-		{
-			var teacherRole = new ApplicationRole
-			{
-				Name = "Teacher",
-				NormalizedName = "TEACHER"
-			};
-			await roleManager.CreateAsync(teacherRole);
-		}
-
-		// Create Student role
-		if (!await roleManager.RoleExistsAsync("Student"))
-		{
-			var studentRole = new ApplicationRole
-			{
-				Name = "Student",
-				NormalizedName = "STUDENT"
-			};
-			await roleManager.CreateAsync(studentRole);
-		}
-	}
 
 	private static async Task SeedUsers(UserManager<ApplicationUser> userManager)
 	{

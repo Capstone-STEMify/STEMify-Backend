@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Identity.Web.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250601142333_InitialIdentityMigration")]
-    partial class InitialIdentityMigration
+    [Migration("20250602041958_RolelStaffMigration")]
+    partial class RolelStaffMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -93,6 +93,36 @@ namespace Identity.Web.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("61b402c9-0be3-4614-96cc-c657f470af03"),
+                            ConcurrencyStamp = "ee6cf2d2-c4c5-40af-a4b3-f114476ee445",
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        },
+                        new
+                        {
+                            Id = new Guid("366016ac-65a3-4d7e-8ace-2208f3d1105a"),
+                            ConcurrencyStamp = "cbe5d53f-a5ba-45f7-b2e6-ab81dd5f77b5",
+                            Name = "Teacher",
+                            NormalizedName = "TEACHER"
+                        },
+                        new
+                        {
+                            Id = new Guid("4c8b33a9-7e0b-4491-a71d-e4b2f744f28b"),
+                            ConcurrencyStamp = "eaecdf4d-a10f-41ab-8530-3506785f617b",
+                            Name = "Student",
+                            NormalizedName = "STUDENT"
+                        },
+                        new
+                        {
+                            Id = new Guid("f9b16730-1120-4c6d-bcad-7713bc8ba4d8"),
+                            ConcurrencyStamp = "04fb4751-2761-47c1-a144-d0c5f4c14966",
+                            Name = "Staff",
+                            NormalizedName = "STAFF"
+                        });
                 });
 
             modelBuilder.Entity("Identity.Infrastructor.Identity.ApplicationUser", b =>

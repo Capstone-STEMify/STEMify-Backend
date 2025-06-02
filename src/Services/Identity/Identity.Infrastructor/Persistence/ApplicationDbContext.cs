@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Identity.Infrastructor.Persistence
 {
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser,ApplicationRole,Guid>
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
@@ -21,16 +21,46 @@ namespace Identity.Infrastructor.Persistence
         {
             base.OnModelCreating(builder);
 
-            
+
             builder.Entity<ApplicationUser>()
                 .HasOne<TeacherProfile>()
-                .WithOne() 
+                .WithOne()
                 .HasForeignKey<TeacherProfile>(p => p.Id);
 
             builder.Entity<ApplicationUser>()
                 .HasOne<StudentProfile>()
                 .WithOne()
                 .HasForeignKey<StudentProfile>(p => p.Id);
+            builder.Entity<ApplicationRole>().HasData(
+               new ApplicationRole
+               {
+                   Id = Guid.NewGuid(),
+                   Name = "Admin",
+                   NormalizedName = "ADMIN",
+                   ConcurrencyStamp = Guid.NewGuid().ToString()
+               },
+               new ApplicationRole
+               {
+                   Id = Guid.NewGuid(),
+                   Name = "Teacher",
+                   NormalizedName = "TEACHER",
+                   ConcurrencyStamp = Guid.NewGuid().ToString()
+               },
+               new ApplicationRole
+               {
+                   Id = Guid.NewGuid(),
+                   Name = "Student",
+                   NormalizedName = "STUDENT",
+                   ConcurrencyStamp = Guid.NewGuid().ToString()
+               },
+               new ApplicationRole
+               {
+                   Id = Guid.NewGuid(),
+                   Name = "Staff",
+                   NormalizedName = "STAFF",
+                   ConcurrencyStamp = Guid.NewGuid().ToString()
+               }
+           );
         }
     }
 }

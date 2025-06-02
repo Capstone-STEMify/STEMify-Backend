@@ -52,7 +52,8 @@ public class IdentityDefinition : Definition
 				// Enable authorization code flow
 				options.AllowAuthorizationCodeFlow()
 					.AllowClientCredentialsFlow()
-					.AllowRefreshTokenFlow();
+					.AllowRefreshTokenFlow()
+					.AllowPasswordFlow(); // 🔥 Enable Resource Owner Password Flow for Next.js
 
 				// Enable PKCE
 				options.RequireProofKeyForCodeExchange();

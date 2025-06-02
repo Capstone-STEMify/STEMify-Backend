@@ -116,6 +116,13 @@ public class AuthorizationController : ControllerBase
 			case ConsentTypes.Explicit when authorizations.Any() && !request.HasPromptValue(PromptValues.Consent):
 				var principal = await _signInManager.CreateUserPrincipalAsync(user);
 
+				// Ensure the subject claim is set (required by OpenIddict)
+				var userId = await _userManager.GetUserIdAsync(user);
+				if (!principal.HasClaim(Claims.Subject))
+				{
+					principal.SetClaim(Claims.Subject, userId);
+				}
+
 				// Note: in this sample, the granted scopes match the requested scope
 				// but you may want to allow the user to uncheck specific scopes.
 				// For that, simply restrict the list of scopes before calling SetScopes.
@@ -134,7 +141,7 @@ public class AuthorizationController : ControllerBase
 				var authorization = authorizations.LastOrDefault();
 				authorization ??= await _authorizationManager.CreateAsync(
 					principal: principal,
-					subject: await _userManager.GetUserIdAsync(user),
+					subject: userId,
 					client: await _applicationManager.GetIdAsync(application),
 					type: AuthorizationTypes.Permanent,
 					scopes: principal.GetScopes());
@@ -235,6 +242,13 @@ public class AuthorizationController : ControllerBase
 
 			var principal = await _signInManager.CreateUserPrincipalAsync(user);
 
+			// Ensure the subject claim is set (required by OpenIddict)
+			var userId = await _userManager.GetUserIdAsync(user);
+			if (!principal.HasClaim(Claims.Subject))
+			{
+				principal.SetClaim(Claims.Subject, userId);
+			}
+
 			foreach (var claim in principal.Claims)
 			{
 				claim.SetDestinations(GetDestinations(claim, principal));
@@ -274,6 +288,70 @@ public class AuthorizationController : ControllerBase
 			}
 
 			var principal = await _signInManager.CreateUserPrincipalAsync(user);
+
+			// Ensure the subject claim is set (required by OpenIddict)
+			var userId = await _userManager.GetUserIdAsync(user);
+			if (!principal.HasClaim(Claims.Subject))
+			{
+				principal.SetClaim(Claims.Subject, userId);
+			}
+
+			foreach (var claim in principal.Claims)
+			{
+				claim.SetDestinations(GetDestinations(claim, principal));
+			}
+
+			return SignIn(principal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+		}
+
+		if (request.IsPasswordGrantType())
+		{
+			// Validate username/password credentials
+			var user = await _userManager.FindByEmailAsync(request.Username);
+			if (user == null)
+			{
+				return Forbid(
+					authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+					properties: new AuthenticationProperties(new Dictionary<string, string?>
+					{
+						[OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
+						[OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The username/password couple is invalid."
+					}));
+			}
+
+			// Validate the password
+			var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: false);
+			if (!result.Succeeded)
+			{
+				return Forbid(
+					authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+					properties: new AuthenticationProperties(new Dictionary<string, string?>
+					{
+						[OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
+						[OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The username/password couple is invalid."
+					}));
+			}
+
+			// Create a new ClaimsPrincipal containing the claims that will be used to create an id_token, a token or a code.
+			var principal = await _signInManager.CreateUserPrincipalAsync(user);
+
+			// Ensure the subject claim is set (required by OpenIddict)
+			var userId = await _userManager.GetUserIdAsync(user);
+			if (!principal.HasClaim(Claims.Subject))
+			{
+				principal.SetClaim(Claims.Subject, userId);
+			}
+
+			// Set the list of scopes granted to the client application.
+			principal.SetScopes(request.GetScopes());
+
+			// Get resources for scopes
+			var resources = new List<string>();
+			await foreach (var resource in _scopeManager.ListResourcesAsync(principal.GetScopes()))
+			{
+				resources.Add(resource);
+			}
+			principal.SetResources(resources);
 
 			foreach (var claim in principal.Claims)
 			{
