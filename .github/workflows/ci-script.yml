@@ -111,7 +111,7 @@ jobs:
         run: dotnet build ./tests/Identity/Domain.UnitTests --configuration Release --no-restore
 
       - name: Run Identity Domain Unit Tests
-        run: dotnet test ./tests/Identity/Domain.UnitTests --no-build --verbosity normal --logger trx --results-directory ./test-results
+        run: dotnet test ./tests/Identity/Domain.UnitTests --no-build --configuration Release --verbosity normal --logger trx --results-directory ./test-results
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
