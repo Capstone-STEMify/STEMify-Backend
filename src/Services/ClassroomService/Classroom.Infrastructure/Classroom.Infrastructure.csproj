@@ -17,7 +17,6 @@
 	</ItemGroup>
 	
   <ItemGroup>
-    <Folder Include="Configurations\" />
     <Folder Include="Helpers\SeedData\" />
     <Folder Include="Services\" />
   </ItemGroup>

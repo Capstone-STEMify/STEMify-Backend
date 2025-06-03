@@ -15,12 +15,12 @@ namespace Classroom.Infrastructure.Extensions
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddApplicationServices(this IServiceCollection services, IConfiguration config)
+        public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration config)
         {
             // Registers the database context with the DI container
             services.AddDbContext<ClassroomDbContext>(opt =>
             {
-                opt.UseNpgsql(config.GetConnectionString("DefaultConnection"));
+                opt.UseNpgsql(config.GetConnectionString("stemifyclassroom"));
             });
 
             // Registers app services
