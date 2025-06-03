@@ -1,4 +1,6 @@
 ﻿using Classroom.Application.Interfaces;
+using Classroom.Domain.Constants;
+using Classroom.Infrastructure.Helpers;
 
 namespace Classroom.Infrastructure.Persistence
 {
@@ -14,6 +16,9 @@ namespace Classroom.Infrastructure.Persistence
         public async Task SeedAsync()
         {
             // seed data if the database is empty
+            await new JsonDataSeeder<Domain.Entities.Classroom>(_fileReader, _dbContext).AddRelativeFilePath(AppCts.SeederRelativePath.ClassroomPath).SeedAsync();
+            await new JsonDataSeeder<Domain.Entities.ClassroomResource>(_fileReader, _dbContext).AddRelativeFilePath(AppCts.SeederRelativePath.ClassroomResourcePath).SeedAsync();
+            await new JsonDataSeeder<Domain.Entities.Annoucement>(_fileReader, _dbContext).AddRelativeFilePath(AppCts.SeederRelativePath.AnnouncementPath).SeedAsync();
         }
     }
     

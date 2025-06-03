@@ -22,9 +22,9 @@ namespace Classroom.Domain.Entities
         public int NumberOfStudents => Enrollments?.Count ?? 0;
 
         // Navigation properties
-        public virtual IReadOnlyList<ClassroomResource> Resources { get; set; } = [];
-        public virtual IReadOnlyList<Enrollment> Enrollments { get; set; } = [];
-        public virtual IReadOnlyList<Annoucement> Annoucements { get; set; } = [];
+        public virtual ICollection<ClassroomResource> Resources { get; set; } = [];
+        public virtual ICollection<Enrollment> Enrollments { get; set; } = [];
+        public virtual ICollection<Annoucement> Annoucements { get; set; } = [];
 
     }
 }
