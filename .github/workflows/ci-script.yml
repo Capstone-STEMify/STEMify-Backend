@@ -13,6 +13,7 @@ jobs:
     outputs:
       services: ${{ steps.filter.outputs.services }}
       identity: ${{ steps.filter.outputs.identity }}
+      classroom: ${{ steps.filter.outputs.classroom }}
       build_all: ${{ steps.filter.outputs.build_all }}
     steps:
       - uses: actions/checkout@v4
@@ -30,10 +31,13 @@ jobs:
               - 'src/Saga.Orchestrator/**'
               - 'src/Services/Hangfire.API/**'
             
-            # Identity service có cấu trúc riêng
             identity:
               - 'src/Services/Identity/**'
               - 'tests/Identity/**'
+            
+            classroom:
+              - 'src/Services/ClassroomService/**'
+              - 'tests/ClassroomService/**'
 
   # Job build và test các service đã được xác định ở trên
   build_and_test:
@@ -61,10 +65,23 @@ jobs:
       - name: Build ${{ matrix.service }}
         run: dotnet build ./src/${{ matrix.service }} --configuration Release --no-restore
 
+      - name: Check if test project exists for ${{ matrix.service }}
+        id: test-check
+        run: |
+          if [ -d "./tests/${{ matrix.service }}.Tests" ]; then
+            echo "test-exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "test-exists=false" >> $GITHUB_OUTPUT
+          fi
+
       - name: Test ${{ matrix.service }}
-        # Giả sử mỗi service có một project test tương ứng
-        # Ví dụ: tests/Saga.Orchestrator.Tests
+        if: steps.test-check.outputs.test-exists == 'true'
+        # Chỉ chạy test nếu test project tồn tại
         run: dotnet test ./tests/${{ matrix.service }}.Tests --no-build --verbosity normal
+
+      - name: Skip tests for ${{ matrix.service }}
+        if: steps.test-check.outputs.test-exists == 'false'
+        run: echo "⏭️ No test project found for ${{ matrix.service }}, skipping tests"
 
   # Job riêng cho Identity service với domain tests
   identity_build_and_test:
@@ -121,9 +138,86 @@ jobs:
           path: ./test-results/*.trx
           retention-days: 30
 
+  
+  classroom_build_and_test:
+    needs: changes
+    
+    if: needs.changes.outputs.classroom == 'true' || needs.changes.outputs.build_all == 'true'
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x' # global.json
+
+      - name: Restore dependencies for Classroom Domain
+        run: dotnet restore ./src/Services/ClassroomService/Classroom.Domain
+
+      - name: Restore dependencies for Classroom Application  
+        run: dotnet restore ./src/Services/ClassroomService/Classroom.Application
+
+      - name: Restore dependencies for Classroom Infrastructure
+        run: dotnet restore ./src/Services/ClassroomService/Classroom.Infrastructure
+
+      - name: Restore dependencies for Classroom API
+        run: dotnet restore ./src/Services/ClassroomService/Classroom.API
+
+      - name: Build Classroom Domain
+        run: dotnet build ./src/Services/ClassroomService/Classroom.Domain --configuration Release --no-restore
+
+      - name: Build Classroom Application
+        run: dotnet build ./src/Services/ClassroomService/Classroom.Application --configuration Release --no-restore
+
+      - name: Build Classroom Infrastructure  
+        run: dotnet build ./src/Services/ClassroomService/Classroom.Infrastructure --configuration Release --no-restore
+
+      - name: Build Classroom API
+        run: dotnet build ./src/Services/ClassroomService/Classroom.API --configuration Release --no-restore
+
+      - name: Check if Classroom test projects exist
+        id: classroom-test-check
+        run: |
+          if [ -d "./tests/ClassroomService" ]; then
+            echo "test-exists=true" >> $GITHUB_OUTPUT
+            if [ -d "./tests/ClassroomService/Domain.UnitTests" ]; then
+              echo "domain-tests=true" >> $GITHUB_OUTPUT
+            else
+              echo "domain-tests=false" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "test-exists=false" >> $GITHUB_OUTPUT
+            echo "domain-tests=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Restore dependencies for Classroom Domain Tests
+        if: steps.classroom-test-check.outputs.domain-tests == 'true'
+        run: dotnet restore ./tests/ClassroomService/Domain.UnitTests
+
+      - name: Build Classroom Domain Tests
+        if: steps.classroom-test-check.outputs.domain-tests == 'true'
+        run: dotnet build ./tests/ClassroomService/Domain.UnitTests --configuration Release --no-restore
+
+      - name: Run Classroom Domain Unit Tests
+        if: steps.classroom-test-check.outputs.domain-tests == 'true'
+        run: dotnet test ./tests/ClassroomService/Domain.UnitTests --no-build --configuration Release --verbosity normal --logger trx --results-directory ./test-results
+
+      - name: Upload Classroom test results
+        uses: actions/upload-artifact@v4
+        if: always() && steps.classroom-test-check.outputs.domain-tests == 'true'
+        with:
+          name: classroom-domain-test-results
+          path: ./test-results/*.trx
+          retention-days: 30
+
+      - name: Skip Classroom tests
+        if: steps.classroom-test-check.outputs.test-exists == 'false'
+        run: echo "⏭️ No test project found for ClassroomService, skipping tests"
+
   # Job tổng hợp kết quả
   test_summary:
-    needs: [build_and_test, identity_build_and_test]
+    needs: [build_and_test, identity_build_and_test, classroom_build_and_test]
     runs-on: ubuntu-latest
     if: always()
     
@@ -149,5 +243,13 @@ jobs:
             echo "⏭️ **Identity Domain Tests**: SKIPPED" >> $GITHUB_STEP_SUMMARY
           fi
           
+          if [ "${{ needs.classroom_build_and_test.result }}" == "success" ]; then
+            echo "✅ **Classroom Domain Tests**: PASSED" >> $GITHUB_STEP_SUMMARY
+          elif [ "${{ needs.classroom_build_and_test.result }}" == "failure" ]; then
+            echo "❌ **Classroom Domain Tests**: FAILED" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⏭️ **Classroom Domain Tests**: SKIPPED" >> $GITHUB_STEP_SUMMARY
+          fi
+          
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📊 **Total Tests Run**: 51 Domain Unit Tests" >> $GITHUB_STEP_SUMMARY
+          echo "📊 **Services Available**: Identity, Classroom, Saga.Orchestrator, Hangfire.API" >> $GITHUB_STEP_SUMMARY
