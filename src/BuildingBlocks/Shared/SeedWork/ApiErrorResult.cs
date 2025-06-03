@@ -6,21 +6,18 @@ using System.Threading.Tasks;
 
 namespace Shared.SeedWork
 {
-    public class ApiErrorResult<T> : ApiResult<T>
+    public class ApiErrorResult : ApiResult
     {
-        public ApiErrorResult(string message) : base(false, message)
+        public ApiErrorResult(string? message = "An error occurred, Please try later", int statusCode = 400) : base(false, statusCode, message)
         {
         }
 
-        public ApiErrorResult() : this("An error occurred, Please try later")
-        {
-
-        }
-
-        public ApiErrorResult(List<string> errors) : base(false)
+        public ApiErrorResult(List<string> errors, int statusCode = 400) : base(false, statusCode)
         {
             Errors = errors;
+            Message = "Multiple errors occurred.";
         }
-        public List<string> Errors { get; set; }
+        public List<string>? Errors { get; set; }
+
     }
 }
