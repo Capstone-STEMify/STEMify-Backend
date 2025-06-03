@@ -1,5 +1,5 @@
 # STEMify Backend
-
+[![Dynamic CI for Services](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/ci-script.yml/badge.svg)](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/ci-script.yml)
 > A comprehensive STEM education platform backend built with .NET 8 microservices architecture
 
 ## 🎯 Overview
