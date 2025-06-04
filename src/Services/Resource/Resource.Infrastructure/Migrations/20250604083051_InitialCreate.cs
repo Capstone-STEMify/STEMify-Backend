@@ -35,7 +35,6 @@ namespace Resource.Infrastructure.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     CategoryName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     Slug = table.Column<string>(type: "text", nullable: false),
-                    SectionId = table.Column<int>(type: "integer", nullable: true)
                 },
                 constraints: table =>
                 {

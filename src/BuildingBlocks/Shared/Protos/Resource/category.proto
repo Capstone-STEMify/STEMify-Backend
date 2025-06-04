@@ -18,20 +18,17 @@ message Category {
     int32 id = 1;
     string categoryName = 2;
     string slug = 3;
-    int32 sectionId = 4;
 }
 
 message CreateCategoryRequest {
     string categoryName = 1;
     string slug = 2;
-    int32 sectionId = 3;
 }
 
 message UpdateCategoryRequest {
     int32 id = 1;
     string categoryName = 2;
     string slug = 3;
-    int32 sectionId = 4;
 }
 
 message GetCategoryRequest {

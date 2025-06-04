@@ -9,7 +9,6 @@ namespace Resource.Domain.Entities
         [StringLength(100)]
         public string CategoryName { get; set; }
         public string Slug { get; set; }
-        public int? SectionId { get; set; }
 
         public virtual ICollection<CourseCategory> CourseCategories { get; set; }
     }

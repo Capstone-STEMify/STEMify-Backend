@@ -7,21 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Commands\AgeRange\" />
-    <Folder Include="Commands\Category\" />
-    <Folder Include="Commands\Skill\" />
-    <Folder Include="Commands\Standard\" />
-    <Folder Include="Handlers\AgeRange\" />
-    <Folder Include="Handlers\Category\" />
-    <Folder Include="Handlers\Skill\" />
-    <Folder Include="Handlers\Standard\" />
-    <Folder Include="Queries\Category\" />
-    <Folder Include="Queries\Skill\" />
-    <Folder Include="Queries\Standard\" />
-    <Folder Include="Queries\AgeRange\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Resource.Infrastructure\Resource.Infrastructure.csproj" />
   </ItemGroup>
 
