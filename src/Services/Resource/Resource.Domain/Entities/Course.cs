@@ -1,20 +1,24 @@
-﻿namespace Resource.Domain.Entities
+﻿using Contracts.Domains;
+using Resource.Domain.Enums;
+using System.ComponentModel.DataAnnotations;
+
+namespace Resource.Domain.Entities
 {
-    public class Course
+    public class Course : EntityAuditBase<int>
     {
-        public int Id { get; set; }
+        [StringLength(255)]
+        [Required]
         public string Title { get; set; }
         public string ImageUrl { get; set; }
         public string Slug { get; set; }
+        [Required]
         public string Description { get; set; }
-        public int NumberOfSection { get; set; }
-        public int Duration { get; set; }
-        public string Status { get; set; }
-        public int DownloadCount { get; set; }
-        public bool IsPublic { get; set; }
+        public int NumberOfSection { get; set; } = 0;
+        public int Duration { get; set; } = 0;
+        public CourseStatus Status { get; set; } = CourseStatus.Draft;
+        public int DownloadCount { get; set; } = 0;
+        public bool IsPublic { get; set; } = false;
         public string CreatedByUserId { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public DateTime UpdatedAt { get; set; }
 
         // Navigation properties
         public virtual ICollection<CourseSkill> CourseSkills { get; set; }

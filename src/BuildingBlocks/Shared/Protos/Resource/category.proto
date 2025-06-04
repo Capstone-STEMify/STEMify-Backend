@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/empty.proto";
+
+package resource;
+
+service CategoryService {
+    rpc CreateCategory (CreateCategoryRequest) returns (Category);
+    rpc GetCategory (GetCategoryRequest) returns (Category);
+    rpc UpdateCategory (UpdateCategoryRequest) returns (Category);
+    rpc DeleteCategory (DeleteCategoryRequest) returns (google.protobuf.Empty);
+    rpc ListCategories (google.protobuf.Empty) returns (CategoryList);
+}
+
+message Category {
+    int32 id = 1;
+    string categoryName = 2;
+    string slug = 3;
+    int32 sectionId = 4;
+}
+
+message CreateCategoryRequest {
+    string categoryName = 1;
+    string slug = 2;
+    int32 sectionId = 3;
+}
+
+message UpdateCategoryRequest {
+    int32 id = 1;
+    string categoryName = 2;
+    string slug = 3;
+    int32 sectionId = 4;
+}
+
+message GetCategoryRequest {
+    int32 id = 1;
+}
+
+message DeleteCategoryRequest {
+    int32 id = 1;
+}
+
+message CategoryList {
+    repeated Category categories = 1;
+}

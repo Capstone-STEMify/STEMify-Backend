@@ -1,8 +1,12 @@
-﻿namespace Resource.Domain.Entities
+﻿using Contracts.Domains;
+using System.ComponentModel.DataAnnotations;
+
+namespace Resource.Domain.Entities
 {
-    public class AgeRange
+    public class AgeRange : EntityBase<int>
     {
-        public int Id { get; set; }
+        [Required]
+        [StringLength(100)]
         public string AgeRangeLabel { get; set; }
         public int MinAge { get; set; }
         public int MaxAge { get; set; }

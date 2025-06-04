@@ -1,8 +1,12 @@
-﻿namespace Resource.Domain.Entities
+﻿using Contracts.Domains;
+using System.ComponentModel.DataAnnotations;
+
+namespace Resource.Domain.Entities
 {
-    public class Skill
+    public class Skill : EntityBase<int>
     {
-        public int Id { get; set; }
+        [Required]
+        [StringLength(100)]
         public string SkillName { get; set; }
         public string IconUrl { get; set; }
         public string Description { get; set; }

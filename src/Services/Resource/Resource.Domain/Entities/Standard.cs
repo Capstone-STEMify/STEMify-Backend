@@ -1,8 +1,12 @@
-﻿namespace Resource.Domain.Entities
+﻿using Contracts.Domains;
+using System.ComponentModel.DataAnnotations;
+
+namespace Resource.Domain.Entities
 {
-    public class Standard
+    public class Standard : EntityBase<int>
     {
-        public int Id { get; set; }
+        [Required]
+        [StringLength(255)]
         public string StandardName { get; set; }
 
         public virtual ICollection<CourseStandard> CourseStandards { get; set; }
