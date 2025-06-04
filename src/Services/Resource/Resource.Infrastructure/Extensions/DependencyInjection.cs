@@ -1,4 +1,6 @@
-﻿using Contracts.Common.Interfaces;
+﻿using Classroom.Infrastructure.Helpers;
+using Contracts.Common.Interfaces;
+using Contracts.Services;
 using Infrastructure.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -17,6 +19,8 @@ namespace Resource.Infrastructure.Extensions
                 opt.UseNpgsql(config.GetConnectionString("DefaultConnection"));
             });
 
+            services.AddScoped<IFileReader, FileReader>();
+            services.AddScoped<ResourceDbContextSeed>();
             services.AddScoped(typeof(IUnitOfWork<>), typeof(UnitOfWork<>));
             services.AddScoped(typeof(IRepositoryBaseAsync<,,>), typeof(RepositoryBaseAsync<,,>));
 

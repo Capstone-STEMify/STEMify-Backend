@@ -12,7 +12,7 @@ using Resource.Infrastructure.Persistence;
 namespace Resource.Infrastructure.Migrations
 {
     [DbContext(typeof(ResourceDbContext))]
-    [Migration("20250604083051_InitialCreate")]
+    [Migration("20250604170248_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -125,10 +125,11 @@ namespace Resource.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("Status")
+                    b.Property<string>("Status")
+                        .IsRequired()
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0);
+                        .HasColumnType("text")
+                        .HasDefaultValue("Draft");
 
                     b.Property<string>("Title")
                         .IsRequired()

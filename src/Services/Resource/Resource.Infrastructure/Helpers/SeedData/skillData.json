@@ -1,0 +1,27 @@
+[
+  {
+    "SkillName": "Creativity",
+    "IconUrl": "/icons/creativity.svg",
+    "Description": "Encourage original thinking and problem-solving."
+  },
+  {
+    "SkillName": "Teamwork",
+    "IconUrl": "/icons/teamwork.svg",
+    "Description": "Promote collaboration and communication."
+  },
+  {
+    "SkillName": "Critical Thinking",
+    "IconUrl": "/icons/critical-thinking.svg",
+    "Description": "Analyze situations and make decisions based on evidence."
+  },
+  {
+    "SkillName": "Coding",
+    "IconUrl": "/icons/coding.svg",
+    "Description": "Develop logical structures and software using code."
+  },
+  {
+    "SkillName": "Engineering Design",
+    "IconUrl": "/icons/engineering.svg",
+    "Description": "Apply the engineering design process to real-world challenges."
+  }
+]

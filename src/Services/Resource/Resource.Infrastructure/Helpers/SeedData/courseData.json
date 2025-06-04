@@ -1,0 +1,90 @@
+[
+  {
+    "Title": "Adventures for Little Inventors",
+    "Slug": "adventures-for-little-inventors",
+    "ImageUrl": "",
+    "Description": "Collection of 12 themes to engage in storytelling, play, and inventing with friends.",
+    "Duration": 360,
+    "IsPublic": true,
+    "DownloadCount": 0,
+    "Status": "Published",
+    "CreatedByUserId": "system"
+  },
+  {
+    "Title": "micro:bit Coding Cards",
+    "Slug": "microbit-coding-cards",
+    "ImageUrl": "",
+    "Description": "Kickstart program expression for interactive and captivating experiences.",
+    "Duration": 985,
+    "IsPublic": true,
+    "DownloadCount": 0,
+    "Status": "Published",
+    "CreatedByUserId": "system"
+  },
+  {
+    "Title": "City Building",
+    "Slug": "city-building",
+    "ImageUrl": "",
+    "Description": "Understand how urban spaces can shape residents’ lives.",
+    "Duration": 1385,
+    "IsPublic": true,
+    "DownloadCount": 0,
+    "Status": "Published",
+    "CreatedByUserId": "system"
+  },
+  {
+    "Title": "Biome Builders",
+    "Slug": "biome-builders",
+    "ImageUrl": "",
+    "Description": "Explore the characteristics between each biome and their inhabitants.",
+    "Duration": 645,
+    "IsPublic": true,
+    "DownloadCount": 0,
+    "Status": "Published",
+    "CreatedByUserId": "system"
+  },
+  {
+    "Title": "Plant and Animal Behaviors",
+    "Slug": "plant-and-animal-behaviors",
+    "ImageUrl": "",
+    "Description": "Explore the living organisms necessary for Earth.",
+    "Duration": 1355,
+    "IsPublic": true,
+    "DownloadCount": 0,
+    "Status": "Published",
+    "CreatedByUserId": "system"
+  },
+  {
+    "Title": "Phenomenal Forces",
+    "Slug": "phenomenal-forces",
+    "ImageUrl": "",
+    "Description": "Play with forces that affect objects in a variety of ways.",
+    "Duration": 1150,
+    "IsPublic": true,
+    "DownloadCount": 0,
+    "Status": "Published",
+    "CreatedByUserId": "system"
+  },
+  {
+    "Title": "Inventor's Imagination",
+    "Slug": "inventors-imagination",
+    "ImageUrl": "",
+    "Description": "Your imagination can take shape through the eyes of an inventor.",
+    "Duration": 185,
+    "IsPublic": true,
+    "DownloadCount": 0,
+    "Status": "Published",
+    "CreatedByUserId": "system"
+  },
+  {
+    "Title": "Supreme Simple Machines",
+    "Slug": "supreme-simple-machines",
+    "ImageUrl": "",
+    "Description": "Make a series of machines with supreme outcomes.",
+    "Duration": 600,
+    "IsPublic": true,
+    "DownloadCount": 0,
+    "Status": "Published",
+    "CreatedByUserId": "system"
+  }
+]

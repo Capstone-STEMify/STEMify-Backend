@@ -34,7 +34,7 @@ namespace Resource.Infrastructure.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     CategoryName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    Slug = table.Column<string>(type: "text", nullable: false),
+                    Slug = table.Column<string>(type: "text", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -53,7 +53,7 @@ namespace Resource.Infrastructure.Migrations
                     Description = table.Column<string>(type: "text", nullable: false),
                     NumberOfSection = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
                     Duration = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
-                    Status = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
+                    Status = table.Column<string>(type: "text", nullable: false, defaultValue: "Draft"),
                     DownloadCount = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
                     IsPublic = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     CreatedByUserId = table.Column<string>(type: "text", nullable: false),

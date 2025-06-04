@@ -69,7 +69,8 @@ public partial class ResourceDbContext : DbContext
                 .HasDefaultValue(0);
 
             entity.Property(e => e.Status)
-                .HasDefaultValue(Resource.Domain.Enums.CourseStatus.Draft);
+                    .HasDefaultValue(Resource.Domain.Enums.CourseStatus.Draft)
+                    .HasConversion<string>();
 
             entity.Property(e => e.DownloadCount)
                 .HasDefaultValue(0);

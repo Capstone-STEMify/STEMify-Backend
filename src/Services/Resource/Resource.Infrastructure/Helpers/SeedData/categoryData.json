@@ -1,0 +1,26 @@
+[
+  {
+    "CategoryName": "Storytelling",
+    "Slug": "storytelling"
+  },
+  {
+    "CategoryName": "Coding",
+    "Slug": "coding"
+  },
+  {
+    "CategoryName": "Urban Planning",
+    "Slug": "urban-planning"
+  },
+  {
+    "CategoryName": "Biology",
+    "Slug": "biology"
+  },
+  {
+    "CategoryName": "Physics",
+    "Slug": "physics"
+  },
+  {
+    "CategoryName": "Engineering",
+    "Slug": "engineering"
+  }
+]
