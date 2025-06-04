@@ -1,90 +1,97 @@
-//using Identity.Application.Common.Interfaces;
-//using Identity.Infrastructor.Identity;
-//using Identity.Infrastructor.Persistence;
-//using Identity.Infrastructor.Services;
-//using Microsoft.AspNetCore.Identity;
-//using Microsoft.EntityFrameworkCore;
-//using Microsoft.Extensions.DependencyInjection;
-//using OpenIddict.Abstractions;
+using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Infrastructor.Identity;
+using Identity.Infrastructor.Persistence;
+using Identity.Infrastructor.Persistence.Repositories;
+using Identity.Infrastructor.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
-//namespace Identity.Infrastructor.Extensions;
+namespace Identity.Infrastructor.Extensions;
 
-//public static class DependencyInjection
-//{
-//	public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, string connectionString)
-//	{
-//		// Database
-//		services.AddDbContext<ApplicationDbContext>(options =>
-//		{
-//			options.UseNpgsql(connectionString);
-//			options.UseOpenIddict<Guid>();
-//		});
+public static class DependencyInjection
+{
+	public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, string connectionString)
+	{
+		// Database
+		services.AddDbContext<ApplicationDbContext>(options =>
+		{
+			options.UseNpgsql(connectionString);
+			options.UseOpenIddict<Guid>();
+		});
 
-//		// Identity
-//		services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
-//		{
-//			options.Password.RequiredLength = 6;
-//			options.Password.RequireDigit = true;
-//			options.Password.RequireLowercase = true;
-//			options.Password.RequireUppercase = true;
-//			options.Password.RequireNonAlphanumeric = false;
+		// Identity
+		services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
+		{
+			options.Password.RequiredLength = 6;
+			options.Password.RequireDigit = true;
+			options.Password.RequireLowercase = true;
+			options.Password.RequireUppercase = true;
+			options.Password.RequireNonAlphanumeric = false;
 
-//			options.User.RequireUniqueEmail = true;
-//			options.SignIn.RequireConfirmedEmail = false;
-//		})
-//		.AddEntityFrameworkStores<ApplicationDbContext>()
-//		.AddDefaultTokenProviders();
+			options.User.RequireUniqueEmail = true;
+			options.SignIn.RequireConfirmedEmail = false;
+		})
+		.AddEntityFrameworkStores<ApplicationDbContext>()
+		.AddDefaultTokenProviders();
 
-//		// OpenIddict
-//		services.AddOpenIddict()
-//			.AddCore(options =>
-//			{
-//				options.UseEntityFrameworkCore()
-//					.UseDbContext<ApplicationDbContext>()
-//					.ReplaceDefaultEntities<Guid>();
-//			})
-//			.AddServer(options =>
-//			{
-//				// Set the authorization endpoint
-//				options.SetAuthorizationEndpointUris("/connect/authorize")
-//					.SetTokenEndpointUris("/connect/token")
-//					.SetUserInfoEndpointUris("/connect/userinfo")
-//					.SetEndSessionEndpointUris("/connect/logout")
-//					.SetIntrospectionEndpointUris("/connect/introspect");
+		// OpenIddict
+		services.AddOpenIddict()
+			.AddCore(options =>
+			{
+				options.UseEntityFrameworkCore()
+					.UseDbContext<ApplicationDbContext>()
+					.ReplaceDefaultEntities<Guid>();
+			})
+			.AddServer(options =>
+			{
+				// Set the authorization endpoint
+				options.SetAuthorizationEndpointUris("/connect/authorize")
+					.SetTokenEndpointUris("/connect/token")
+					.SetUserInfoEndpointUris("/connect/userinfo")
+					.SetEndSessionEndpointUris("/connect/logout")
+					.SetIntrospectionEndpointUris("/connect/introspect");
 
-//				// Enable authorization code flow
-//				options.AllowAuthorizationCodeFlow()
-//					.AllowClientCredentialsFlow()
-//					.AllowRefreshTokenFlow()
-//					.AllowPasswordFlow();
+				// Enable authorization code flow
+				options.AllowAuthorizationCodeFlow()
+					.AllowClientCredentialsFlow()
+					.AllowRefreshTokenFlow()
+					.AllowPasswordFlow();
 
-//				// Enable PKCE
-//				options.RequireProofKeyForCodeExchange();
+				// Enable PKCE
+				options.RequireProofKeyForCodeExchange();
 
-//				// Development certificates (replace with production certificates)
-//				options.AddDevelopmentEncryptionCertificate()
-//					.AddDevelopmentSigningCertificate();
+				// Development certificates (replace with production certificates)
+				options.AddDevelopmentEncryptionCertificate()
+					.AddDevelopmentSigningCertificate();
 
-//				// ASP.NET Core integration
-//				options.UseAspNetCore()
-//					.EnableAuthorizationEndpointPassthrough()
-//					.EnableTokenEndpointPassthrough()
-//					.EnableUserInfoEndpointPassthrough()
-//					.EnableEndSessionEndpointPassthrough();
+				// ASP.NET Core integration
+				options.UseAspNetCore()
+					.EnableAuthorizationEndpointPassthrough()
+					.EnableTokenEndpointPassthrough()
+					.EnableUserInfoEndpointPassthrough()
+					.EnableEndSessionEndpointPassthrough();
 
-//				// Disable access token encryption for simplicity
-//				options.DisableAccessTokenEncryption();
-//			})
-//			.AddValidation(options =>
-//			{
-//				options.UseLocalServer();
-//				options.UseAspNetCore();
-//			});
+				// Disable access token encryption for simplicity
+				options.DisableAccessTokenEncryption();
+			})
+			.AddValidation(options =>
+			{
+				options.UseLocalServer();
+				options.UseAspNetCore();
+			});
 
-//		// Application Services
-//		services.AddScoped<IIdentityService, IdentityService>();
-//		services.AddScoped<IOpenIddictService, OpenIddictService>();
+		// Repository Pattern & Unit of Work
+		services.AddScoped<IUserRepository, UserRepository>();
+		services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
+		services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();
+		services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
 
-//		return services;
-//	}
-//}
+		// Infrastructure Services (Adapters)
+		services.AddScoped<IIdentityService, IdentityService>();
+		services.AddScoped<IOpenIddictService, OpenIddictService>();
+
+		return services;
+	}
+}
