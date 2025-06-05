@@ -42,4 +42,13 @@ var classroomService = builder.AddProject<Projects.Classroom_API>("classroom-api
 	.WithExternalHttpEndpoints()
 	.WaitFor(classroomDb);
 
+builder.AddProject<Projects.Resource_API>("resource-api");
+
+//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
+
+//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
+//    .WithExternalHttpEndpoints()
+//    .WithReference(apiService)
+//    .WaitFor(apiService);
+
 builder.Build().Run();

@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/empty.proto";
+
+package resource;
+
+service StandardService {
+    rpc CreateStandard (CreateStandardRequest) returns (Standard);
+    rpc GetStandard (GetStandardRequest) returns (Standard);
+    rpc UpdateStandard (UpdateStandardRequest) returns (Standard);
+    rpc DeleteStandard (DeleteStandardRequest) returns (google.protobuf.Empty);
+    rpc ListStandards (google.protobuf.Empty) returns (StandardList);
+}
+
+message Standard {
+    int32 id = 1;
+    string standardName = 2;
+}
+
+message CreateStandardRequest {
+    string standardName = 1;
+}
+
+message UpdateStandardRequest {
+    int32 id = 1;
+    string standardName = 2;
+}
+
+message GetStandardRequest {
+    int32 id = 1;
+}
+
+message DeleteStandardRequest {
+    int32 id = 1;
+}
+
+message StandardList {
+    repeated Standard standards = 1;
+}

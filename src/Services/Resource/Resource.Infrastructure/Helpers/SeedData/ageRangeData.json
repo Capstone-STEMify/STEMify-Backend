@@ -1,0 +1,17 @@
+[
+  {
+    "AgeRangeLabel": "4-7",
+    "MinAge": 4,
+    "MaxAge": 7
+  },
+  {
+    "AgeRangeLabel": "8-10",
+    "MinAge": 8,
+    "MaxAge": 10
+  },
+  {
+    "AgeRangeLabel": "11-14",
+    "MinAge": 11,
+    "MaxAge": 14
+  }
+]

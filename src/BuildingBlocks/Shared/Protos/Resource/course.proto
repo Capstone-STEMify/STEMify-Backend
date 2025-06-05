@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+package resource;
+
+service CourseService {
+    rpc CreateCourse (CreateCourseRequest) returns (Course);
+    rpc GetCourse (GetCourseRequest) returns (Course);
+    rpc UpdateCourse (UpdateCourseRequest) returns (Course);
+    rpc DeleteCourse (DeleteCourseRequest) returns (google.protobuf.Empty);
+    rpc ListCourses (google.protobuf.Empty) returns (CourseList);
+}
+
+enum CourseStatus {
+    DRAFT = 0;
+    PUBLISHED = 1;
+    ARCHIVED = 2;
+    DELETED = 3;
+}
+
+message Course {
+    int32 id = 1;
+    string title = 2;
+    string imageUrl = 3;
+    string slug = 4;
+    string description = 5;
+    int32 numberOfSection = 6;
+    int32 duration = 7;
+    CourseStatus status = 8;
+    int32 downloadCount = 9;
+    bool isPublic = 10;
+    string createdByUserId = 11;
+    google.protobuf.Timestamp createdDate = 12;
+    google.protobuf.Timestamp lastModifiedDate = 13;
+}
+
+message CreateCourseRequest {
+    string title = 1;
+    string imageUrl = 2;
+    string slug = 3;
+    string description = 4;
+    int32 numberOfSection = 5;
+    int32 duration = 6;
+    CourseStatus status = 7;
+    bool isPublic = 8;
+    string createdByUserId = 9;
+}
+
+message UpdateCourseRequest {
+    int32 id = 1;
+    string title = 2;
+    string imageUrl = 3;
+    string slug = 4;
+    string description = 5;
+    int32 numberOfSection = 6;
+    int32 duration = 7;
+    CourseStatus status = 8;
+    bool isPublic = 9;
+}
+
+message GetCourseRequest {
+    int32 id = 1;
+}
+
+message DeleteCourseRequest {
+    int32 id = 1;
+}
+
+message CourseList {
+    repeated Course courses = 1;
+}

@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/empty.proto";
+
+package resource;
+
+service SkillService {
+    rpc CreateSkill (CreateSkillRequest) returns (Skill);
+    rpc GetSkill (GetSkillRequest) returns (Skill);
+    rpc UpdateSkill (UpdateSkillRequest) returns (Skill);
+    rpc DeleteSkill (DeleteSkillRequest) returns (google.protobuf.Empty);
+    rpc ListSkills (google.protobuf.Empty) returns (SkillList);
+}
+
+message Skill {
+    int32 id = 1;
+    string skillName = 2;
+    string iconUrl = 3;
+    string description = 4;
+}
+
+message CreateSkillRequest {
+    string skillName = 1;
+    string iconUrl = 2;
+    string description = 3;
+}
+
+message UpdateSkillRequest {
+    int32 id = 1;
+    string skillName = 2;
+    string iconUrl = 3;
+    string description = 4;
+}
+
+message GetSkillRequest {
+    int32 id = 1;
+}
+
+message DeleteSkillRequest {
+    int32 id = 1;
+}
+
+message SkillList {
+    repeated Skill skills = 1;
+}
