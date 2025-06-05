@@ -1,0 +1,90 @@
+//using Identity.Application.Common.Interfaces;
+//using Identity.Infrastructor.Identity;
+//using Identity.Infrastructor.Persistence;
+//using Identity.Infrastructor.Services;
+//using Microsoft.AspNetCore.Identity;
+//using Microsoft.EntityFrameworkCore;
+//using Microsoft.Extensions.DependencyInjection;
+//using OpenIddict.Abstractions;
+
+//namespace Identity.Infrastructor.Extensions;
+
+//public static class DependencyInjection
+//{
+//	public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, string connectionString)
+//	{
+//		// Database
+//		services.AddDbContext<ApplicationDbContext>(options =>
+//		{
+//			options.UseNpgsql(connectionString);
+//			options.UseOpenIddict<Guid>();
+//		});
+
+//		// Identity
+//		services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
+//		{
+//			options.Password.RequiredLength = 6;
+//			options.Password.RequireDigit = true;
+//			options.Password.RequireLowercase = true;
+//			options.Password.RequireUppercase = true;
+//			options.Password.RequireNonAlphanumeric = false;
+
+//			options.User.RequireUniqueEmail = true;
+//			options.SignIn.RequireConfirmedEmail = false;
+//		})
+//		.AddEntityFrameworkStores<ApplicationDbContext>()
+//		.AddDefaultTokenProviders();
+
+//		// OpenIddict
+//		services.AddOpenIddict()
+//			.AddCore(options =>
+//			{
+//				options.UseEntityFrameworkCore()
+//					.UseDbContext<ApplicationDbContext>()
+//					.ReplaceDefaultEntities<Guid>();
+//			})
+//			.AddServer(options =>
+//			{
+//				// Set the authorization endpoint
+//				options.SetAuthorizationEndpointUris("/connect/authorize")
+//					.SetTokenEndpointUris("/connect/token")
+//					.SetUserInfoEndpointUris("/connect/userinfo")
+//					.SetEndSessionEndpointUris("/connect/logout")
+//					.SetIntrospectionEndpointUris("/connect/introspect");
+
+//				// Enable authorization code flow
+//				options.AllowAuthorizationCodeFlow()
+//					.AllowClientCredentialsFlow()
+//					.AllowRefreshTokenFlow()
+//					.AllowPasswordFlow();
+
+//				// Enable PKCE
+//				options.RequireProofKeyForCodeExchange();
+
+//				// Development certificates (replace with production certificates)
+//				options.AddDevelopmentEncryptionCertificate()
+//					.AddDevelopmentSigningCertificate();
+
+//				// ASP.NET Core integration
+//				options.UseAspNetCore()
+//					.EnableAuthorizationEndpointPassthrough()
+//					.EnableTokenEndpointPassthrough()
+//					.EnableUserInfoEndpointPassthrough()
+//					.EnableEndSessionEndpointPassthrough();
+
+//				// Disable access token encryption for simplicity
+//				options.DisableAccessTokenEncryption();
+//			})
+//			.AddValidation(options =>
+//			{
+//				options.UseLocalServer();
+//				options.UseAspNetCore();
+//			});
+
+//		// Application Services
+//		services.AddScoped<IIdentityService, IdentityService>();
+//		services.AddScoped<IOpenIddictService, OpenIddictService>();
+
+//		return services;
+//	}
+//}

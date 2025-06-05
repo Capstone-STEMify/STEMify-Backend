@@ -13,11 +13,14 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="9.0.0" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="9.0.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Saga.Orchestrator\Saga.Orchestrator\Saga.Orchestrator.csproj" />
     <ProjectReference Include="..\..\Resource\Resource.API\Resource.API.csproj" />
+    <ProjectReference Include="..\..\ClassroomService\Classroom.API\Classroom.API.csproj" />
+    <ProjectReference Include="..\..\Identity\Identity.Web\Identity.Web.csproj" />
   </ItemGroup>
 
 </Project>

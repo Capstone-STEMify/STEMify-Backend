@@ -1,0 +1,131 @@
+[
+  {
+    "ClassroomId": 1,
+    "Title": "Chào mừng đến lớp học STEM",
+    "Content": "Hãy chuẩn bị cho hành trình khám phá khoa học!",
+    "FileUrl": null
+  },
+  {
+    "ClassroomId": 1,
+    "Title": "Lịch học tuần này",
+    "Content": "Tuần này chúng ta sẽ học về năng lượng tái tạo.",
+    "FileUrl": null
+  },
+
+  {
+    "ClassroomId": 2,
+    "Title": "Chào mừng các em!",
+    "Content": "Lớp học sẽ bắt đầu vào thứ Hai tuần sau.",
+    "FileUrl": null
+  },
+  {
+    "ClassroomId": 2,
+    "Title": "Chuẩn bị tài liệu",
+    "Content": "Hãy mang theo laptop và giấy ghi chú.",
+    "FileUrl": null
+  },
+
+  {
+    "ClassroomId": 3,
+    "Title": "Giới thiệu dự án STEM",
+    "Content": "Chúng ta sẽ bắt đầu dự án robot tuần này.",
+    "FileUrl": null
+  },
+  {
+    "ClassroomId": 3,
+    "Title": "Thí nghiệm đầu tiên",
+    "Content": "Hãy xem lại bài về phản ứng hóa học.",
+    "FileUrl": null
+  },
+
+  {
+    "ClassroomId": 4,
+    "Title": "Thông báo học nhóm",
+    "Content": "Nhóm sẽ họp vào chiều thứ Tư.",
+    "FileUrl": null
+  },
+  {
+    "ClassroomId": 4,
+    "Title": "Chụp hình lớp",
+    "Content": "Chụp hình tập thể vào sáng thứ Sáu.",
+    "FileUrl": null
+  },
+
+  {
+    "ClassroomId": 5,
+    "Title": "Lớp học mô hình 3D",
+    "Content": "Sẽ cần phần mềm Tinkercad cho buổi sau.",
+    "FileUrl": null
+  },
+  {
+    "ClassroomId": 5,
+    "Title": "Lịch kiểm tra",
+    "Content": "Kiểm tra giữa kỳ vào tuần tới.",
+    "FileUrl": null
+  },
+
+  {
+    "ClassroomId": 6,
+    "Title": "Khám phá vũ trụ",
+    "Content": "Bắt đầu chủ đề thiên văn học.",
+    "FileUrl": null
+  },
+  {
+    "ClassroomId": 6,
+    "Title": "Chuẩn bị kính thiên văn",
+    "Content": "Mang theo dụng cụ quan sát bầu trời.",
+    "FileUrl": null
+  },
+
+  {
+    "ClassroomId": 7,
+    "Title": "Buổi học ngoài trời",
+    "Content": "Thực hành tại sân vận động chiều thứ Ba.",
+    "FileUrl": null
+  },
+  {
+    "ClassroomId": 7,
+    "Title": "Làm bài tập nhóm",
+    "Content": "Nộp bài vào cuối tuần này.",
+    "FileUrl": null
+  },
+
+  {
+    "ClassroomId": 8,
+    "Title": "Thông báo đổi phòng học",
+    "Content": "Chuyển sang phòng Lab 2 từ tuần này.",
+    "FileUrl": null
+  },
+  {
+    "ClassroomId": 8,
+    "Title": "Chuyên đề kỹ thuật",
+    "Content": "Có diễn giả khách mời chia sẻ về công nghệ.",
+    "FileUrl": null
+  },
+
+  {
+    "ClassroomId": 9,
+    "Title": "Buổi học thực hành",
+    "Content": "Mang theo dụng cụ đo lường và bộ kit điện tử.",
+    "FileUrl": null
+  },
+  {
+    "ClassroomId": 9,
+    "Title": "Kiểm tra kỹ năng",
+    "Content": "Sẽ có bài đánh giá nhỏ vào cuối buổi học.",
+    "FileUrl": null
+  },
+
+  {
+    "ClassroomId": 10,
+    "Title": "Tổng kết học kỳ",
+    "Content": "Buổi tổng kết sẽ diễn ra vào thứ Sáu.",
+    "FileUrl": null
+  },
+  {
+    "ClassroomId": 10,
+    "Title": "Góp ý lớp học",
+    "Content": "Điền form khảo sát chất lượng giảng dạy.",
+    "FileUrl": null
+  }
+]
