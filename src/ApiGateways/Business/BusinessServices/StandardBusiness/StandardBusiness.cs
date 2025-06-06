@@ -1,0 +1,130 @@
+﻿using CacheRedis.Cache;
+using Microsoft.Extensions.Logging;
+using ProxyService.Proxy.StandardGrpcProxy;
+using Shared.Protos.Resource;
+
+namespace Business.BusinessServices.StandardBusiness
+{
+    public class StandardBusiness : IStandardBusiness
+    {
+        private readonly ICacheRedis _cache;
+        private readonly IStandardServiceProxy _standardServiceProxy;
+        private readonly ILogger<StandardBusiness> _logger;
+
+        public StandardBusiness(
+            ICacheRedis cache,
+            IStandardServiceProxy standardServiceProxy,
+            ILogger<StandardBusiness> logger)
+        {
+            _cache = cache;
+            _standardServiceProxy = standardServiceProxy;
+            _logger = logger;
+        }
+
+        public async Task<Standard> GetStandardByIdAsync(int id)
+        {
+            var cacheKey = $"{CacheKeys.Key_Standard_By_Id}{id}";
+            Standard standard = null;
+
+            try
+            {
+                standard = await _cache.GetAsync<Standard>(cacheKey);
+                if (standard != null)
+                {
+                    _logger.LogInformation("Returned standard {StandardId} from cache.", id);
+                    return standard;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for standard {StandardId}.", id);
+            }
+
+            standard = await _standardServiceProxy.GetStandardByIdAsync(id);
+            if (standard == null)
+            {
+                _logger.LogWarning("Standard {StandardId} not found.", id);
+                throw new Exception("Standard not found");
+            }
+
+            try
+            {
+                await _cache.SetAsync(cacheKey, standard, TimeSpan.FromDays(1));
+                _logger.LogInformation("Cached standard {StandardId}.", id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to cache standard {StandardId}. Continuing without caching.", id);
+            }
+
+            return standard;
+        }
+
+        public async Task<List<Standard>> GetAllStandardsAsync()
+        {
+            try
+            {
+                var result = await _standardServiceProxy.GetAllStandardsAsync();
+                _logger.LogInformation("Fetched {Count} standards from gRPC.", result.Count);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetAllStandardsAsync");
+                throw;
+            }
+        }
+
+        public async Task<Standard> CreateStandardAsync(CreateStandardRequest request)
+        {
+            try
+            {
+                var result = await _standardServiceProxy.CreateStandardAsync(request);
+                _logger.LogInformation("Created standard {StandardId}.", result.Id);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in CreateStandardAsync");
+                throw;
+            }
+        }
+
+        public async Task<Standard> UpdateStandardAsync(UpdateStandardRequest request)
+        {
+            var updatedStandard = await _standardServiceProxy.UpdateStandardAsync(request);
+            _logger.LogInformation("Updated standard {StandardId} via gRPC.", updatedStandard.Id);
+
+            try
+            {
+                var cacheKey = $"{CacheKeys.Key_Standard_By_Id}{updatedStandard.Id}";
+                await _cache.SetAsync(cacheKey, updatedStandard, TimeSpan.FromDays(1));
+                _logger.LogInformation("Updated cache for standard {StandardId}.", updatedStandard.Id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to update cache for standard {StandardId}.", updatedStandard.Id);
+            }
+
+            return updatedStandard;
+        }
+
+
+        public async Task DeleteStandardAsync(int id)
+        {
+            await _standardServiceProxy.DeleteStandardAsync(id);
+            _logger.LogInformation("Deleted standard {StandardId} via gRPC.", id);
+
+            try
+            {
+                var cacheKey = $"{CacheKeys.Key_Standard_By_Id}{id}";
+                await _cache.ClearAsync(cacheKey);
+                _logger.LogInformation("Cleared cache for standard {StandardId}.", id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to clear cache for standard {StandardId}.", id);
+            }
+        }
+    }
+}

@@ -1,4 +1,8 @@
 ﻿using Business.BusinessServices.CourseBusiness;
+using Business.BusinessServices.CategoryBusiness;
+using Business.BusinessServices.AgeRangeBusiness;
+using Business.BusinessServices.SkillBusiness;
+using Business.BusinessServices.StandardBusiness;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -10,6 +14,10 @@ namespace Business.Extensions
             IConfiguration configuration)
         {
             services.AddScoped<ICourseBusiness, CourseBusiness>();
+            services.AddScoped<ICategoryBusiness, CategoryBusiness>();
+            services.AddScoped<IAgeRangeBusiness, AgeRangeBusiness>();
+            services.AddScoped<ISkillBusiness, SkillBusiness>();
+            services.AddScoped<IStandardBusiness, StandardBusiness>();
 
             return services;
         }

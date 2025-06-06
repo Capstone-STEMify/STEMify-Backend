@@ -6,13 +6,13 @@ namespace ProxyService.Proxy.CourseGrpcProxy
 {
     public class CourseServiceProxy : BaseProxy, ICourseServiceProxy
     {
-        private readonly CourseService.CourseServiceClient _CourseClient;
+        private readonly CourseService.CourseServiceClient _courseClient;
 
         public CourseServiceProxy(
             CourseService.CourseServiceClient CourseClient)
             : base(typeof(CourseServiceProxy))
         {
-            _CourseClient = CourseClient ?? throw new ArgumentNullException(nameof(CourseClient));
+            _courseClient = CourseClient ?? throw new ArgumentNullException(nameof(CourseClient));
         }
 
         public async Task<Course> GetCourseByIdAsync(int CourseId)
@@ -20,7 +20,7 @@ namespace ProxyService.Proxy.CourseGrpcProxy
             try
             {
                 var request = new GetCourseRequest { Id = CourseId };
-                var response = await _CourseClient.GetCourseAsync(request);
+                var response = await _courseClient.GetCourseAsync(request);
                 return response;
             }
             catch (Exception ex)
@@ -33,7 +33,7 @@ namespace ProxyService.Proxy.CourseGrpcProxy
         {
             try
             {
-                var response = await _CourseClient.CreateCourseAsync(request);
+                var response = await _courseClient.CreateCourseAsync(request);
                 return response;
             }
             catch (Exception ex)
@@ -46,7 +46,7 @@ namespace ProxyService.Proxy.CourseGrpcProxy
         {
             try
             {
-                var response = await _CourseClient.UpdateCourseAsync(request);
+                var response = await _courseClient.UpdateCourseAsync(request);
                 return response;
             }
             catch (Exception ex)
@@ -60,7 +60,7 @@ namespace ProxyService.Proxy.CourseGrpcProxy
             try
             {
                 var request = new DeleteCourseRequest { Id = CourseId };
-                await _CourseClient.DeleteCourseAsync(request);
+                await _courseClient.DeleteCourseAsync(request);
             }
             catch (Exception ex)
             {
@@ -73,7 +73,7 @@ namespace ProxyService.Proxy.CourseGrpcProxy
             try
             {
                 var request = new Empty();
-                var response = await _CourseClient.ListCoursesAsync(request);
+                var response = await _courseClient.ListCoursesAsync(request);
                 return response.Courses.ToList();
             }
             catch (Exception ex)
