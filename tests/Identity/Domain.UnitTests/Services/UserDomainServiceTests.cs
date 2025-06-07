@@ -9,7 +9,6 @@ namespace Domain.UnitTests.Services;
 [TestFixture]
 public class UserDomainServiceTests
 {
-    private Mock<IUserRepository> _mockUserRepository;
     private UserDomainService _userDomainService;
     private static readonly Email TestEmail = Email.Create("test@example.com");
     private static readonly UserName TestUserName = UserName.Create("testuser");
@@ -17,56 +16,7 @@ public class UserDomainServiceTests
     [SetUp]
     public void SetUp()
     {
-        _mockUserRepository = new Mock<IUserRepository>();
-        _userDomainService = new UserDomainService(_mockUserRepository.Object);
-    }
-
-    [Test]
-    public async Task CanCreateUserAsync_WithUniqueCredentials_ShouldReturnTrue()
-    {
-        // Arrange
-        _mockUserRepository.Setup(x => x.GetByEmailAsync(TestEmail))
-            .ReturnsAsync((object?)null);
-        _mockUserRepository.Setup(x => x.GetByUserNameAsync(TestUserName))
-            .ReturnsAsync((object?)null);
-
-        // Act
-        var result = await _userDomainService.CanCreateUserAsync(TestEmail, TestUserName);
-
-        // Assert
-        result.Should().BeTrue();
-    }
-
-    [Test]
-    public async Task CanCreateUserAsync_WithExistingEmail_ShouldReturnFalse()
-    {
-        // Arrange
-        _mockUserRepository.Setup(x => x.GetByEmailAsync(TestEmail))
-            .ReturnsAsync(new object()); // Simulate existing user
-        _mockUserRepository.Setup(x => x.GetByUserNameAsync(TestUserName))
-            .ReturnsAsync((object?)null);
-
-        // Act
-        var result = await _userDomainService.CanCreateUserAsync(TestEmail, TestUserName);
-
-        // Assert
-        result.Should().BeFalse();
-    }
-
-    [Test]
-    public async Task CanCreateUserAsync_WithExistingUserName_ShouldReturnFalse()
-    {
-        // Arrange
-        _mockUserRepository.Setup(x => x.GetByEmailAsync(TestEmail))
-            .ReturnsAsync((object?)null);
-        _mockUserRepository.Setup(x => x.GetByUserNameAsync(TestUserName))
-            .ReturnsAsync(new object()); // Simulate existing user
-
-        // Act
-        var result = await _userDomainService.CanCreateUserAsync(TestEmail, TestUserName);
-
-        // Assert
-        result.Should().BeFalse();
+        _userDomainService = new UserDomainService();
     }
 
     [Test]
@@ -130,7 +80,7 @@ public class UserDomainServiceTests
     public void CanAccessResource_ShouldReturnExpectedResult(UserRole userRole, string resourceName, bool expected)
     {
         // Arrange
-        var service = new UserDomainService(_mockUserRepository.Object);
+        var service = new UserDomainService();
 
         // Act
         var result = service.CanAccessResource(userRole, resourceName);
@@ -164,19 +114,12 @@ public class UserDomainServiceTests
     public void CanActivateUser_ShouldReturnExpectedResult(UserStatus currentStatus, UserRole role, bool expected)
     {
         // Arrange
-        var service = new UserDomainService(_mockUserRepository.Object);
+        var service = new UserDomainService();
 
         // Act
         var result = service.CanActivateUser(currentStatus, role);
 
         // Assert
         result.Should().Be(expected);
-    }
-
-    [Test]
-    public void Constructor_WithNullRepository_ShouldThrowArgumentNullException()
-    {
-        // Act & Assert
-        Assert.Throws<ArgumentNullException>(() => new UserDomainService(null!));
     }
 }
