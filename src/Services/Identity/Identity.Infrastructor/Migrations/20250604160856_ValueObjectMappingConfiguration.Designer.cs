@@ -3,17 +3,20 @@ using System;
 using Identity.Infrastructor.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Identity.Web.Migrations
+namespace Identity.Infrastructor.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    partial class ApplicationDbContextModelSnapshot : ModelSnapshot
+    [Migration("20250604160856_ValueObjectMappingConfiguration")]
+    partial class ValueObjectMappingConfiguration
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -28,21 +31,31 @@ namespace Identity.Web.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("Bio")
-                        .HasColumnType("text");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("FullName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("FullName");
 
                     b.Property<string>("Major")
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.ToTable("StudentProfiles");
+                    b.ToTable("StudentProfiles", (string)null);
                 });
 
             modelBuilder.Entity("Identity.Domain.Entities.TeacherProfile", b =>
@@ -51,18 +64,77 @@ namespace Identity.Web.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("Bio")
-                        .HasColumnType("text");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("FullName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("FullName");
 
                     b.Property<string>("Specialization")
-                        .HasColumnType("text");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.ToTable("TeacherProfiles");
+                    b.ToTable("TeacherProfiles", (string)null);
+                });
+
+            modelBuilder.Entity("Identity.Domain.Entities.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("Email");
+
+                    b.Property<DateTime?>("EmailConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("UserName");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("UserName")
+                        .IsUnique();
+
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("Identity.Infrastructor.Identity.ApplicationRole", b =>
@@ -94,29 +166,29 @@ namespace Identity.Web.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("61b402c9-0be3-4614-96cc-c657f470af03"),
-                            ConcurrencyStamp = "ee6cf2d2-c4c5-40af-a4b3-f114476ee445",
+                            Id = new Guid("352ec670-b285-4503-92ce-1ad8332e2315"),
+                            ConcurrencyStamp = "1b97a4ca-b811-4315-a667-9835267c41b8",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = new Guid("366016ac-65a3-4d7e-8ace-2208f3d1105a"),
-                            ConcurrencyStamp = "cbe5d53f-a5ba-45f7-b2e6-ab81dd5f77b5",
+                            Id = new Guid("e61ab2fa-5581-4ad0-b71b-74f9f32505c4"),
+                            ConcurrencyStamp = "c85f6b1e-915b-4087-924d-2e010adc50a3",
                             Name = "Teacher",
                             NormalizedName = "TEACHER"
                         },
                         new
                         {
-                            Id = new Guid("4c8b33a9-7e0b-4491-a71d-e4b2f744f28b"),
-                            ConcurrencyStamp = "eaecdf4d-a10f-41ab-8530-3506785f617b",
+                            Id = new Guid("c77a720b-5e65-40df-89cb-4c8378a5f276"),
+                            ConcurrencyStamp = "44c920c8-faf6-4c19-ac6e-cc5bbfc1f3df",
                             Name = "Student",
                             NormalizedName = "STUDENT"
                         },
                         new
                         {
-                            Id = new Guid("f9b16730-1120-4c6d-bcad-7713bc8ba4d8"),
-                            ConcurrencyStamp = "04fb4751-2761-47c1-a144-d0c5f4c14966",
+                            Id = new Guid("43eec24d-2c93-4963-8479-06c77b3befe8"),
+                            ConcurrencyStamp = "72cd133b-6651-4633-b6d0-37a7b8328f22",
                             Name = "Staff",
                             NormalizedName = "STAFF"
                         });
@@ -500,6 +572,12 @@ namespace Identity.Web.Migrations
 
             modelBuilder.Entity("Identity.Domain.Entities.StudentProfile", b =>
                 {
+                    b.HasOne("Identity.Domain.Entities.User", null)
+                        .WithOne("StudentProfile")
+                        .HasForeignKey("Identity.Domain.Entities.StudentProfile", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Identity.Infrastructor.Identity.ApplicationUser", null)
                         .WithOne()
                         .HasForeignKey("Identity.Domain.Entities.StudentProfile", "Id")
@@ -509,6 +587,12 @@ namespace Identity.Web.Migrations
 
             modelBuilder.Entity("Identity.Domain.Entities.TeacherProfile", b =>
                 {
+                    b.HasOne("Identity.Domain.Entities.User", null)
+                        .WithOne("TeacherProfile")
+                        .HasForeignKey("Identity.Domain.Entities.TeacherProfile", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Identity.Infrastructor.Identity.ApplicationUser", null)
                         .WithOne()
                         .HasForeignKey("Identity.Domain.Entities.TeacherProfile", "Id")
@@ -589,6 +673,13 @@ namespace Identity.Web.Migrations
                     b.Navigation("Application");
 
                     b.Navigation("Authorization");
+                });
+
+            modelBuilder.Entity("Identity.Domain.Entities.User", b =>
+                {
+                    b.Navigation("StudentProfile");
+
+                    b.Navigation("TeacherProfile");
                 });
 
             modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication<System.Guid>", b =>

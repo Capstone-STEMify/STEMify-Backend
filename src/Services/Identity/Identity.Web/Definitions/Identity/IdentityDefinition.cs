@@ -1,7 +1,8 @@
 using Identity.Infrastructor.Identity;
 using Identity.Infrastructor.Persistence;
+using Identity.Web.Services;
 using Microsoft.AspNetCore.Identity;
-using OpenIddict.Abstractions;
+using OpenIddict.Validation.AspNetCore;
 
 namespace Identity.Web.Definitions.Identity;
 
@@ -20,11 +21,12 @@ public class IdentityDefinition : Definition
 		// Configure ASP.NET Core Identity
 		services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
 		{
-			options.Password.RequiredLength = 6;
+			// Password settings
 			options.Password.RequireDigit = true;
 			options.Password.RequireLowercase = true;
+			options.Password.RequireNonAlphanumeric = true;
 			options.Password.RequireUppercase = true;
-			options.Password.RequireNonAlphanumeric = false;
+			options.Password.RequiredLength = 8;
 
 			options.User.RequireUniqueEmail = true;
 			options.SignIn.RequireConfirmedEmail = false;
@@ -42,18 +44,18 @@ public class IdentityDefinition : Definition
 			})
 			.AddServer(options =>
 			{
-				// Set the authorization endpoint
+				// Set authorization and token endpoints
 				options.SetAuthorizationEndpointUris("/connect/authorize")
 					.SetTokenEndpointUris("/connect/token")
 					.SetUserInfoEndpointUris("/connect/userinfo")
 					.SetEndSessionEndpointUris("/connect/logout")
 					.SetIntrospectionEndpointUris("/connect/introspect");
 
-				// Enable authorization code flow
+				// Enable the authorization code flow
 				options.AllowAuthorizationCodeFlow()
 					.AllowClientCredentialsFlow()
-					.AllowRefreshTokenFlow()
-					.AllowPasswordFlow(); // 🔥 Enable Resource Owner Password Flow for Next.js
+					.AllowPasswordFlow()
+					.AllowRefreshTokenFlow();
 
 				// Enable PKCE
 				options.RequireProofKeyForCodeExchange();
@@ -62,7 +64,7 @@ public class IdentityDefinition : Definition
 				options.AddDevelopmentEncryptionCertificate()
 					.AddDevelopmentSigningCertificate();
 
-				// ASP.NET Core integration
+				// Register ASP.NET Core host
 				options.UseAspNetCore()
 					.EnableAuthorizationEndpointPassthrough()
 					.EnableTokenEndpointPassthrough()
@@ -77,6 +79,10 @@ public class IdentityDefinition : Definition
 				options.UseLocalServer();
 				options.UseAspNetCore();
 			});
+
+		// Register custom services
+		services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
+		services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
 
 		// Configure authentication
 		services.AddAuthentication()
@@ -99,5 +105,5 @@ public class IdentityDefinition : Definition
 		app.UseAuthorization();
 	}
 
-	public override int Order => 2;
+	public override int Order => 100;
 }
