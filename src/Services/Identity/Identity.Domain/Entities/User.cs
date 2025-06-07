@@ -37,7 +37,7 @@ public class User : AggregateRoot<Guid>
     public static User CreateTeacher(Guid id, Email email, UserName userName)
     {
         var user = new User(id, email, userName, UserRole.Teacher);
-        
+
         user.AddDomainEvent(new UserCreatedEvent(
             id,
             email,
@@ -52,7 +52,7 @@ public class User : AggregateRoot<Guid>
     public static User CreateStudent(Guid id, Email email, UserName userName)
     {
         var user = new User(id, email, userName, UserRole.Student);
-        
+
         user.AddDomainEvent(new UserCreatedEvent(
             id,
             email,
@@ -67,7 +67,7 @@ public class User : AggregateRoot<Guid>
     public static User CreateStaff(Guid id, Email email, UserName userName)
     {
         var user = new User(id, email, userName, UserRole.Staff);
-        
+
         user.AddDomainEvent(new UserCreatedEvent(
             id,
             email,
@@ -82,7 +82,7 @@ public class User : AggregateRoot<Guid>
     public static User CreateAdmin(Guid id, Email email, UserName userName)
     {
         var user = new User(id, email, userName, UserRole.Admin);
-        
+
         user.AddDomainEvent(new UserCreatedEvent(
             id,
             email,
@@ -173,4 +173,4 @@ public class User : AggregateRoot<Guid>
     public bool IsActive() => Status == UserStatus.Active;
     public bool IsEmailConfirmed() => EmailConfirmedAt.HasValue;
     public bool CanLogin() => Status == UserStatus.Active && IsEmailConfirmed();
-} 
+}

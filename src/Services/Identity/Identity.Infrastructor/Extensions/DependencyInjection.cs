@@ -63,8 +63,17 @@ public static class DependencyInjection
 				options.RequireProofKeyForCodeExchange();
 
 				// Development certificates (replace with production certificates)
+				// if (Environment.IsDevelopment())
+				// {
 				options.AddDevelopmentEncryptionCertificate()
 					.AddDevelopmentSigningCertificate();
+				// }
+				// else
+				// {
+				// TODO: Configure production certificates
+				// options.AddEncryptionCertificate(...)
+				// options.AddSigningCertificate(...)
+				//}
 
 				// ASP.NET Core integration
 				options.UseAspNetCore()
@@ -73,8 +82,11 @@ public static class DependencyInjection
 					.EnableUserInfoEndpointPassthrough()
 					.EnableEndSessionEndpointPassthrough();
 
-				// Disable access token encryption for simplicity
-				options.DisableAccessTokenEncryption();
+				// Consider enabling access token encryption for production
+				if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
+				{
+					options.DisableAccessTokenEncryption();
+				}
 			})
 			.AddValidation(options =>
 			{
@@ -83,9 +95,12 @@ public static class DependencyInjection
 			});
 
 		// Repository Pattern & Unit of Work
+		// Repositories - Scoped lifecycle for proper EF Core context handling
 		services.AddScoped<IUserRepository, UserRepository>();
 		services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
 		services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();
+
+		// Unit of Work - Uses DI for repositories (no manual instantiation)
 		services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
 
 		// Infrastructure Services (Adapters)

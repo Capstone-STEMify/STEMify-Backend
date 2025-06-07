@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
+using Identity.Domain.Services;
 
 namespace Identity.Application.Extensions;
 
@@ -11,6 +12,9 @@ public static class DependencyInjection
 		{
 			cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
 		});
+
+		// Register Domain Services
+		services.AddScoped<IUserDomainService, UserDomainService>();
 
 		return services;
 	}
