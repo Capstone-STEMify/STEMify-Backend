@@ -1,10 +1,11 @@
 ﻿using Classroom.Domain.Enums;
+using Contracts.Domains;
 using System.ComponentModel.DataAnnotations.Schema;
 
 
 namespace Classroom.Domain.Entities
 {
-    public class Classroom : BaseEntity
+    public class Classroom : EntityBase<int>
     {
         public string Name { get; set; } = string.Empty;
         public string Grade { get; set; } = string.Empty;

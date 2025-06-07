@@ -1,4 +1,5 @@
 ﻿using Classroom.Domain.Enums;
+using Contracts.Domains;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Classroom.Domain.Entities
 {
-    public class Enrollment : BaseEntity
+    public class Enrollment : EntityBase<int>
     {
         public Guid StudentId { get; set; }
         public int ClassroomId { get; set; }    

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Contracts.Domains;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Classroom.Domain.Entities
 {
-    public class Annoucement : BaseEntity
+    public class Annoucement : EntityBase<int>
     {
         public int ClassroomId { get; set; }
         public string Title { get; set; } = string.Empty;
