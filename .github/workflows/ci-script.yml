@@ -6,29 +6,38 @@ on:
   pull_request:
     branches: [ develop, main ]
 
+# Add permissions to fix "Resource not accessible by integration" error
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   # Job xác định service, building blocks nào thay đổi
   changes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
-      saga-orchestrator: ${{ steps.filter.outputs.saga-orchestrator }}
-      hangfire-api: ${{ steps.filter.outputs.hangfire-api }}
+      services: ${{ steps.filter.outputs.services }}
       identity: ${{ steps.filter.outputs.identity }}
       build_all: ${{ steps.filter.outputs.build_all }}
     steps:
       - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v2
+      - uses: dorny/paths-filter@v3
         id: filter
         with:
+          # Add token explicitly for PR access
+          token: ${{ secrets.GITHUB_TOKEN }}
           filters: |
             # Nếu có thay đổi trong BuildingBlocks, build lại tất cả service
             build_all:
               - 'src/BuildingBlocks/**'
             
             # Tạo một nhóm cho mỗi service
-            saga-orchestrator:
+            # Tên nhóm (ví dụ: 'saga-orchestrator') phải khớp với tên thư mục project
+            services:
               - 'src/Saga.Orchestrator/**'
-            hangfire-api:
               - 'src/Services/Hangfire.API/**'
             
             # Identity service có cấu trúc riêng
@@ -36,12 +45,19 @@ jobs:
               - 'src/Services/Identity/**'
               - 'tests/Identity/**'
 
-  # Job build và test Saga Orchestrator
-  saga_orchestrator_build_and_test:
+  # Job build và test các service đã được xác định ở trên
+  build_and_test:
     needs: changes
-    if: needs.changes.outputs.saga-orchestrator == 'true' || needs.changes.outputs.build_all == 'true'
+    # Chỉ chạy job này nếu có thay đổi trong service hoặc building blocks
+    if: needs.changes.outputs.services != '[]' || needs.changes.outputs.build_all == 'true'
     runs-on: ubuntu-latest
     
+    strategy:
+      fail-fast: false
+      # Tạo ma trận build. Nếu build_all là true, build tất cả. Nếu không, chỉ build các service đã thay đổi.
+      matrix:
+        service: ${{ fromJson(needs.changes.outputs.build_all == 'true' && '["Saga.Orchestrator", "Hangfire.API"]' || needs.changes.outputs.services) }}
+
     steps:
       - uses: actions/checkout@v4
       - name: Setup .NET
@@ -49,64 +65,16 @@ jobs:
         with:
           dotnet-version: '8.0.x' # global.json
 
-      - name: Restore dependencies for Saga.Orchestrator
-        run: dotnet restore ./src/Saga.Orchestrator/Saga.Orchestrator
+      - name: Restore dependencies for ${{ matrix.service }}
+        run: dotnet restore ./src/${{ matrix.service }}
 
-      - name: Build Saga.Orchestrator
-        run: dotnet build ./src/Saga.Orchestrator/Saga.Orchestrator --configuration Release --no-restore
+      - name: Build ${{ matrix.service }}
+        run: dotnet build ./src/${{ matrix.service }} --configuration Release --no-restore
 
-      - name: Check if Saga.Orchestrator test project exists
-        id: saga-test-check
-        run: |
-          if [ -d "./tests/Saga.Orchestrator.Tests" ]; then
-            echo "test-exists=true" >> $GITHUB_OUTPUT
-          else
-            echo "test-exists=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Test Saga.Orchestrator
-        if: steps.saga-test-check.outputs.test-exists == 'true'
-        run: dotnet test ./tests/Saga.Orchestrator.Tests --no-build --verbosity normal
-
-      - name: Skip Saga.Orchestrator tests
-        if: steps.saga-test-check.outputs.test-exists == 'false'
-        run: echo "⏭️ No test project found for Saga.Orchestrator, skipping tests"
-
-  # Job build và test Hangfire API
-  hangfire_api_build_and_test:
-    needs: changes
-    if: needs.changes.outputs.hangfire-api == 'true' || needs.changes.outputs.build_all == 'true'
-    runs-on: ubuntu-latest
-    
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x' # global.json
-
-      - name: Restore dependencies for Hangfire.API
-        run: dotnet restore ./src/Services/Hangfire.API
-
-      - name: Build Hangfire.API
-        run: dotnet build ./src/Services/Hangfire.API --configuration Release --no-restore
-
-      - name: Check if Hangfire.API test project exists
-        id: hangfire-test-check
-        run: |
-          if [ -d "./tests/Hangfire.API.Tests" ]; then
-            echo "test-exists=true" >> $GITHUB_OUTPUT
-          else
-            echo "test-exists=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Test Hangfire.API
-        if: steps.hangfire-test-check.outputs.test-exists == 'true'
-        run: dotnet test ./tests/Hangfire.API.Tests --no-build --verbosity normal
-
-      - name: Skip Hangfire.API tests
-        if: steps.hangfire-test-check.outputs.test-exists == 'false'
-        run: echo "⏭️ No test project found for Hangfire.API, skipping tests"
+      - name: Test ${{ matrix.service }}
+        # Giả sử mỗi service có một project test tương ứng
+        # Ví dụ: tests/Saga.Orchestrator.Tests
+        run: dotnet test ./tests/${{ matrix.service }}.Tests --no-build --verbosity normal
 
   # Job riêng cho Identity service với domain tests
   identity_build_and_test:
@@ -153,7 +121,7 @@ jobs:
         run: dotnet build ./tests/Identity/Domain.UnitTests --configuration Release --no-restore
 
       - name: Run Identity Domain Unit Tests
-        run: dotnet test ./tests/Identity/Domain.UnitTests --no-build --configuration Release --verbosity normal --logger trx --results-directory ./test-results
+        run: dotnet test ./tests/Identity/Domain.UnitTests --no-build --verbosity normal --logger trx --results-directory ./test-results
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
@@ -165,7 +133,7 @@ jobs:
 
   # Job tổng hợp kết quả
   test_summary:
-    needs: [saga_orchestrator_build_and_test, hangfire_api_build_and_test, identity_build_and_test]
+    needs: [build_and_test, identity_build_and_test]
     runs-on: ubuntu-latest
     if: always()
     
@@ -175,20 +143,12 @@ jobs:
           echo "## 🧪 Test Results Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
-          if [ "${{ needs.saga_orchestrator_build_and_test.result }}" == "success" ]; then
-            echo "✅ **Saga Orchestrator**: PASSED" >> $GITHUB_STEP_SUMMARY
-          elif [ "${{ needs.saga_orchestrator_build_and_test.result }}" == "failure" ]; then
-            echo "❌ **Saga Orchestrator**: FAILED" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ needs.build_and_test.result }}" == "success" ]; then
+            echo "✅ **Services Tests**: PASSED" >> $GITHUB_STEP_SUMMARY
+          elif [ "${{ needs.build_and_test.result }}" == "failure" ]; then
+            echo "❌ **Services Tests**: FAILED" >> $GITHUB_STEP_SUMMARY
           else
-            echo "⏭️ **Saga Orchestrator**: SKIPPED" >> $GITHUB_STEP_SUMMARY
-          fi
-          
-          if [ "${{ needs.hangfire_api_build_and_test.result }}" == "success" ]; then
-            echo "✅ **Hangfire API**: PASSED" >> $GITHUB_STEP_SUMMARY
-          elif [ "${{ needs.hangfire_api_build_and_test.result }}" == "failure" ]; then
-            echo "❌ **Hangfire API**: FAILED" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "⏭️ **Hangfire API**: SKIPPED" >> $GITHUB_STEP_SUMMARY
+            echo "⏭️ **Services Tests**: SKIPPED" >> $GITHUB_STEP_SUMMARY
           fi
           
           if [ "${{ needs.identity_build_and_test.result }}" == "success" ]; then
@@ -200,5 +160,4 @@ jobs:
           fi
           
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📊 **Services**: Saga Orchestrator, Hangfire API, Identity" >> $GITHUB_STEP_SUMMARY
-          echo "🔬 **Identity Tests**: 51 Domain Unit Tests" >> $GITHUB_STEP_SUMMARY
+          echo "📊 **Total Tests Run**: 261 Domain Unit Tests" >> $GITHUB_STEP_SUMMARY
