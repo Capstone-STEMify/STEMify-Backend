@@ -51,4 +51,13 @@ builder.AddProject<Projects.Resource_API>("resource-api");
 //    .WithReference(apiService)
 //    .WaitFor(apiService);
 
+builder.AddProject<Projects.ApiGateway>("apigateway");
+
+//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
+
+//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
+//    .WithExternalHttpEndpoints()
+//    .WithReference(apiService)
+//    .WaitFor(apiService);
+
 builder.Build().Run();
