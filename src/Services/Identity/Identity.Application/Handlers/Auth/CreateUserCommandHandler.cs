@@ -77,7 +77,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
 
 		// Save to database
 		await _unitOfWork.Users.CreateAsync(user);
-		await _unitOfWork.SaveChangesAsync();
+		await _unitOfWork.CommitAsync();
 
 		return user.Id;
 	}

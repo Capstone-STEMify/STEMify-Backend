@@ -1,6 +1,7 @@
 using Identity.Infrastructor.Identity;
 using Identity.Infrastructor.Persistence;
 using Identity.Web.Services;
+using Identity.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using OpenIddict.Validation.AspNetCore;
 
@@ -83,6 +84,8 @@ public class IdentityDefinition : Definition
 		// Register custom services
 		services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
 		services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
+		services.AddScoped<IOpenIddictApplicationService, OpenIddictApplicationService>();
+		services.AddHttpContextAccessor();
 
 		// Configure authentication
 		services.AddAuthentication()

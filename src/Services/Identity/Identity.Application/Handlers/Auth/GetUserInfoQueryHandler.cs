@@ -2,13 +2,16 @@ using Identity.Application.Common.Interfaces;
 using Identity.Application.DTOs.Auth;
 using Identity.Application.Queries.Auth;
 using MediatR;
-using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Identity.Application.Handlers.Auth;
 
 public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInfoDto>
 {
 	private readonly IIdentityUnitOfWork _unitOfWork;
+
+	// OpenIddict scope constants (copied to avoid dependency)
+	private const string EmailScope = "email";
+	private const string ProfileScope = "profile";
 
 	public GetUserInfoQueryHandler(IIdentityUnitOfWork unitOfWork)
 	{
@@ -26,13 +29,13 @@ public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInf
 			Sub = user.Id.ToString()
 		};
 
-		if (request.Scopes.Contains(Scopes.Email))
+		if (request.Scopes.Contains(EmailScope))
 		{
 			userInfo.Email = user.Email.Value;
 			userInfo.EmailVerified = user.IsEmailConfirmed();
 		}
 
-		if (request.Scopes.Contains(Scopes.Profile))
+		if (request.Scopes.Contains(ProfileScope))
 		{
 			if (user.TeacherProfile != null)
 			{
