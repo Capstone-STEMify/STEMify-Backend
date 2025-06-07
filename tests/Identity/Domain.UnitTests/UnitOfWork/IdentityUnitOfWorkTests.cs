@@ -3,16 +3,17 @@ using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Infrastructor.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Moq;
-using Xunit;
+using NUnit.Framework;
 
 namespace Domain.UnitTests.UnitOfWork;
 
 /// <summary>
 /// Unit tests for IdentityUnitOfWork with dependency injection
 /// </summary>
+[TestFixture]
 public class IdentityUnitOfWorkTests
 {
-	[Fact]
+	[Test]
 	public void Constructor_WithValidDependencies_ShouldInitializeRepositories()
 	{
 		// Arrange
@@ -29,16 +30,16 @@ public class IdentityUnitOfWorkTests
 			mockTeacherRepository.Object);
 
 		// Assert
-		Assert.NotNull(unitOfWork.Users);
-		Assert.NotNull(unitOfWork.StudentProfiles);
-		Assert.NotNull(unitOfWork.TeacherProfiles);
+		Assert.That(unitOfWork.Users, Is.Not.Null);
+		Assert.That(unitOfWork.StudentProfiles, Is.Not.Null);
+		Assert.That(unitOfWork.TeacherProfiles, Is.Not.Null);
 
-		Assert.Same(mockUserRepository.Object, unitOfWork.Users);
-		Assert.Same(mockStudentRepository.Object, unitOfWork.StudentProfiles);
-		Assert.Same(mockTeacherRepository.Object, unitOfWork.TeacherProfiles);
+		Assert.That(unitOfWork.Users, Is.SameAs(mockUserRepository.Object));
+		Assert.That(unitOfWork.StudentProfiles, Is.SameAs(mockStudentRepository.Object));
+		Assert.That(unitOfWork.TeacherProfiles, Is.SameAs(mockTeacherRepository.Object));
 	}
 
-	[Fact]
+	[Test]
 	public void Repositories_ShouldBeInjectedInstances_NotNewInstances()
 	{
 		// Arrange
@@ -54,12 +55,12 @@ public class IdentityUnitOfWorkTests
 			mockTeacherRepository.Object);
 
 		// Act & Assert - Multiple calls should return same instance
-		Assert.Same(unitOfWork.Users, unitOfWork.Users);
-		Assert.Same(unitOfWork.StudentProfiles, unitOfWork.StudentProfiles);
-		Assert.Same(unitOfWork.TeacherProfiles, unitOfWork.TeacherProfiles);
+		Assert.That(unitOfWork.Users, Is.SameAs(unitOfWork.Users));
+		Assert.That(unitOfWork.StudentProfiles, Is.SameAs(unitOfWork.StudentProfiles));
+		Assert.That(unitOfWork.TeacherProfiles, Is.SameAs(unitOfWork.TeacherProfiles));
 	}
 
-	[Fact]
+	[Test]
 	public void UnitOfWork_WithMockedRepositories_ShouldEnableTestingBusinessLogic()
 	{
 		// Arrange
@@ -82,7 +83,7 @@ public class IdentityUnitOfWorkTests
 		var userRepository = unitOfWork.Users;
 
 		// Assert
-		Assert.NotNull(userRepository);
+		Assert.That(userRepository, Is.Not.Null);
 		// Can verify mock interactions
 		mockUserRepository.Verify(x => x.GetByIdAsync(It.IsAny<Guid>()), Times.Never);
 	}
