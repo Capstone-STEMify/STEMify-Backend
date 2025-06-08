@@ -1,18 +1,42 @@
-using Identity.Web.Definitions;
+using Identity.Application.Extensions;
+using Identity.Infrastructor;
+using Identity.Infrastructor.Data;
+using Identity.Infrastructor.Identity;
+using Identity.Web.Services;
+using Identity.Application.Common.Interfaces;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using OpenIddict.Validation.AspNetCore;
 
 namespace Identity.Web;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
         // Add service defaults
         builder.AddServiceDefaults();
 
-        // Add all definitions
-        builder.AddDefinitions();
+        // Jason Taylor approach - Layer-based dependency injection
+        builder.Services.AddApplicationServices();
+        builder.Services.AddInfrastructureServices(builder.Configuration);
+
+        // Web layer services
+        builder.Services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
+        builder.Services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
+        builder.Services.AddScoped<IOpenIddictApplicationService, OpenIddictApplicationService>();
+        builder.Services.AddHttpContextAccessor();
+
+        // Authentication & Authorization
+        builder.Services.AddAuthentication()
+            .AddCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.LogoutPath = "/Account/Logout";
+            });
+        builder.Services.AddAuthorization();
 
         // Add controllers with views and Razor pages
         builder.Services.AddControllersWithViews();
@@ -23,8 +47,11 @@ public class Program
         // Map default endpoints
         app.MapDefaultEndpoints();
 
-        // Use all definitions
-        app.UseDefinitions();
+        // Jason Taylor approach - Middleware pipeline
+        await EnsureDatabaseInitialized(app);
+
+        // Seed default data (Jason Taylor pattern)
+        await SeedDefaultData(app);
 
         // Configure the HTTP request pipeline
         if (!app.Environment.IsDevelopment())
@@ -37,6 +64,8 @@ public class Program
         app.UseHttpsRedirection();
         app.UseStaticFiles();
         app.UseRouting();
+        app.UseAuthentication();
+        app.UseAuthorization();
 
         app.MapControllerRoute(
             name: "default",
@@ -46,5 +75,123 @@ public class Program
         app.MapControllers();
 
         app.Run();
+    }
+
+    private static async Task EnsureDatabaseInitialized(WebApplication app)
+    {
+        using var scope = app.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+        try
+        {
+            // Force apply migrations in development - essential for Aspire environment
+            if (app.Environment.IsDevelopment())
+            {
+                logger.LogInformation("=== INITIALIZING DATABASE ===");
+
+                // Check for FORCE_DB_RECREATE environment variable (for migration conflicts)
+                var forceRecreate = Environment.GetEnvironmentVariable("FORCE_DB_RECREATE");
+                logger.LogInformation("🔍 FORCE_DB_RECREATE environment variable: '{ForceRecreate}'", forceRecreate ?? "NULL");
+
+                if (forceRecreate?.ToLower() == "true")
+                {
+                    logger.LogWarning("🔄 FORCE_DB_RECREATE=true detected. Recreating database...");
+                    try
+                    {
+                        logger.LogInformation("🗑️ Attempting to delete database...");
+                        await context.Database.EnsureDeletedAsync();
+                        logger.LogInformation("✅ Database deleted successfully.");
+
+                        // Wait a bit for deletion to complete
+                        await Task.Delay(2000);
+                    }
+                    catch (Exception deleteEx)
+                    {
+                        logger.LogError(deleteEx, "❌ Failed to delete database: {Message}", deleteEx.Message);
+                    }
+                }
+
+                // Wait a bit for PostgreSQL to be fully ready
+                await Task.Delay(3000);
+
+                // Try to ensure database exists and apply migrations with retries
+                int retryCount = 0;
+                bool success = false;
+                while (retryCount < 15 && !success)
+                {
+                    try
+                    {
+                        retryCount++;
+                        logger.LogInformation("Database initialization attempt {RetryCount}/15...", retryCount);
+
+                        // Test connection first
+                        if (!await context.Database.CanConnectAsync())
+                        {
+                            logger.LogWarning("❌ Cannot connect to database server.");
+                            continue;
+                        }
+
+                        logger.LogInformation("✅ Database server connection verified!");
+
+                        // Apply migrations
+                        await context.Database.MigrateAsync();
+                        logger.LogInformation("✅ Database migrations applied successfully!");
+                        success = true;
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogWarning(ex, "Database initialization attempt {RetryCount} failed: {Message}", retryCount, ex.Message);
+
+                        if (retryCount < 15)
+                        {
+                            logger.LogInformation("Retrying in 3 seconds...");
+                            await Task.Delay(3000);
+                        }
+                    }
+                }
+
+                if (!success)
+                {
+                    logger.LogError("❌ Cannot initialize database after 15 attempts. Application will continue but may not work properly.");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "An error occurred while migrating the database: {ErrorMessage}", ex.Message);
+
+            // In development, don't throw to allow app to start without database
+            if (app.Environment.IsDevelopment())
+            {
+                logger.LogWarning("Continuing app startup without database migrations due to error.");
+            }
+            else
+            {
+                throw;
+            }
+        }
+    }
+
+    private static async Task SeedDefaultData(WebApplication app)
+    {
+        using var scope = app.Services.CreateScope();
+        var services = scope.ServiceProvider;
+
+        try
+        {
+            var context = services.GetRequiredService<ApplicationDbContext>();
+            var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+            var roleManager = services.GetRequiredService<RoleManager<ApplicationRole>>();
+            var logger = services.GetRequiredService<ILogger<Program>>();
+
+            await ApplicationDbContextSeed.SeedDefaultDataAsync(
+                context, userManager, roleManager, services, logger);
+        }
+        catch (Exception ex)
+        {
+            var logger = services.GetRequiredService<ILogger<Program>>();
+            logger.LogError(ex, "An error occurred while seeding the database");
+        }
     }
 }

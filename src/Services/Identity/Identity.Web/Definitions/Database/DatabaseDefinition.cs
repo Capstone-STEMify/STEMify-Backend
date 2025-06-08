@@ -1,4 +1,4 @@
-using Identity.Infrastructor.Persistence;
+using Identity.Infrastructor.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 

@@ -2,7 +2,7 @@ using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Infrastructure.Common;
 
-namespace Identity.Infrastructor.Persistence;
+namespace Identity.Infrastructor.Data;
 
 /// <summary>
 /// Identity Unit of Work implementation with dependency injection for repositories

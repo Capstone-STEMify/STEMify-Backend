@@ -1,11 +1,11 @@
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Domain.Entities;
-using Identity.Infrastructor.Persistence;
+using Identity.Infrastructor.Data;
 using Microsoft.EntityFrameworkCore;
 using Infrastructure.Common;
 using Contracts.Common.Interfaces;
 
-namespace Identity.Infrastructor.Persistence.Repositories;
+namespace Identity.Infrastructor.Repositories;
 
 public class StudentProfileRepository : RepositoryBaseAsync<StudentProfile, Guid, ApplicationDbContext>, IStudentProfileRepository
 {
