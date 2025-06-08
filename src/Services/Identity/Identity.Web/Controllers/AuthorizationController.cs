@@ -1,5 +1,6 @@
-using Identity.Application.Commands.Auth;
-using Identity.Application.Queries.Auth;
+using Identity.Application.Auth.Commands.ProcessAuthorization;
+using Identity.Application.Auth.Commands.ProcessTokenExchange;
+using Identity.Application.Users.Queries.GetUserInfoFromClaims;
 using MediatR;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
@@ -45,26 +46,18 @@ public class AuthorizationController : ControllerBase
 			CodeChallenge = request.CodeChallenge,
 			CodeChallengeMethod = request.CodeChallengeMethod,
 			Prompt = request.Prompt,
-			MaxAge = request.MaxAge,
+			MaxAge = (int?)request.MaxAge,
 			IsAuthenticated = authResult.Succeeded,
 			UserId = authResult.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value,
-			AuthenticationTime = authResult.Properties?.IssuedUtc,
+			AuthenticationTime = authResult.Properties?.IssuedUtc?.DateTime,
 			RequestPath = Request.PathBase + Request.Path,
-			QueryString = Request.QueryString.ToString(),
-			HasFormContentType = Request.HasFormContentType,
-			FormData = Request.HasFormContentType ?
-				Request.Form.ToDictionary(x => x.Key, x => x.Value.ToString()) :
-				new Dictionary<string, string>(),
-			QueryData = Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString())
+			QueryString = Request.QueryString.ToString()
 		};
 
 		var result = await _mediator.Send(command);
 
 		return result.Action switch
 		{
-			AuthorizationAction.SignIn => SignIn(
-				(ClaimsPrincipal)result.ActionData["principal"],
-				(string)result.ActionData["scheme"]),
 			AuthorizationAction.Challenge => Challenge(
 				authenticationSchemes: Microsoft.AspNetCore.Identity.IdentityConstants.ApplicationScheme,
 				properties: new AuthenticationProperties
@@ -105,31 +98,21 @@ public class AuthorizationController : ControllerBase
 			CodeVerifier = request.CodeVerifier
 		};
 
-		// Add any additional parameters
-		foreach (var param in request.GetParameters())
-		{
-			if (!command.AdditionalParameters.ContainsKey(param.Key))
-			{
-				command.AdditionalParameters[param.Key] = param.Value.ToString() ?? string.Empty;
-			}
-		}
-
 		var result = await _mediator.Send(command);
 
-		return result.Action switch
+		if (result.Success)
 		{
-			TokenAction.SignIn => SignIn(
-				(ClaimsPrincipal)result.ActionData["principal"],
-				(string)result.ActionData["scheme"]),
-			TokenAction.Forbid => Forbid(
-				authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-				properties: new AuthenticationProperties(new Dictionary<string, string?>
-				{
-					[OpenIddictServerAspNetCoreConstants.Properties.Error] = result.ErrorCode,
-					[OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = result.ErrorDescription
-				})),
-			_ => BadRequest(new { error = result.ErrorCode, error_description = result.ErrorDescription })
-		};
+			return Ok(new
+			{
+				access_token = result.AccessToken,
+				token_type = result.TokenType,
+				expires_in = result.ExpiresIn,
+				refresh_token = result.RefreshToken,
+				scope = result.Scope
+			});
+		}
+
+		return BadRequest(new { error = result.ErrorCode, error_description = result.ErrorDescription });
 	}
 
 	[HttpGet("userinfo")]
