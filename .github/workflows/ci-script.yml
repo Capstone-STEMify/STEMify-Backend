@@ -6,19 +6,29 @@ on:
   pull_request:
     branches: [ develop, main ]
 
+# Add permissions to fix "Resource not accessible by integration" error
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   # Job xác định service, building blocks nào thay đổi
   changes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       services: ${{ steps.filter.outputs.services }}
       identity: ${{ steps.filter.outputs.identity }}
       build_all: ${{ steps.filter.outputs.build_all }}
     steps:
       - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v2
+      - uses: dorny/paths-filter@v3
         id: filter
         with:
+          # Add token explicitly for PR access
+          token: ${{ secrets.GITHUB_TOKEN }}
           filters: |
             # Nếu có thay đổi trong BuildingBlocks, build lại tất cả service
             build_all:
@@ -150,4 +160,4 @@ jobs:
           fi
           
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📊 **Total Tests Run**: 51 Domain Unit Tests" >> $GITHUB_STEP_SUMMARY
+          echo "📊 **Total Tests Run**: 261 Domain Unit Tests" >> $GITHUB_STEP_SUMMARY
