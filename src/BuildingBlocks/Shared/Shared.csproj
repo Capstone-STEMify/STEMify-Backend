@@ -6,10 +6,23 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Folder Include="DTOs\" />
-    <Folder Include="Enums\" />
-    <Folder Include="Services\Email\" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Grpc.AspNetCore" Version="2.57.0" />
+		<PackageReference Include="MediatR" Version="12.5.0" />
+	</ItemGroup>
+
+    <ItemGroup>
+        <Folder Include="DTOs\" />
+        <Folder Include="Enums\" />
+        <Folder Include="Services\Email\" />
+    </ItemGroup>
+
+	<ItemGroup>
+		<Protobuf Include="Protos\Resource\age_range.proto" GrpcServices="Both" />
+		<Protobuf Include="Protos\Resource\category.proto" GrpcServices="Both" />
+		<Protobuf Include="Protos\Resource\course.proto" GrpcServices="Both" />
+		<Protobuf Include="Protos\Resource\skill.proto" GrpcServices="Both" />
+		<Protobuf Include="Protos\Resource\standard.proto" GrpcServices="Both" />
+	</ItemGroup>
 
 </Project>

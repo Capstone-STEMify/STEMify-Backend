@@ -107,6 +107,11 @@ public static class DependencyInjection
 		services.AddScoped<IIdentityService, IdentityService>();
 		services.AddScoped<IOpenIddictService, OpenIddictService>();
 
+		// Clean Architecture Services
+		services.AddScoped<ISeedDataService, SeedDataService>();
+		services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
+		services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
+
 		return services;
 	}
 }

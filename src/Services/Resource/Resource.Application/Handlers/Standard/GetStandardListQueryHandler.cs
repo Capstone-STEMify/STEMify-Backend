@@ -1,0 +1,40 @@
+﻿using Contracts.Common.Interfaces;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using Resource.Application.Queries.Standard;
+using Resource.Infrastructure.Persistence;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Resource.Application.Handlers.Standard
+{
+    public class GetStandardListQueryHandler : IRequestHandler<GetStandardListQuery, List<Shared.Protos.Resource.Standard>>
+    {
+        private readonly IRepositoryBaseAsync<Domain.Entities.Standard, int, ResourceDbContext> _repo;
+
+        public GetStandardListQueryHandler(IRepositoryBaseAsync<Domain.Entities.Standard, int, ResourceDbContext> repo)
+        {
+            _repo = repo;
+        }
+
+        public async Task<List<Shared.Protos.Resource.Standard>> Handle(GetStandardListQuery request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var standards = await _repo.FindAll().ToListAsync(cancellationToken);
+                return standards.Select(Standard => new Shared.Protos.Resource.Standard
+                {
+                    Id = Standard.Id,
+                    StandardName = Standard.StandardName,
+                }).ToList();
+            }
+            catch (Exception ex)
+            {
+                throw new ApplicationException($"An error occurred while retrieving the Standard list: {ex.Message}", ex);
+            }
+        }
+    }
+}

@@ -11,6 +11,9 @@ var postgres = builder.AddPostgres("stemify-postgres")
 // Note: Use lowercase for PostgreSQL database name to avoid issues
 var identityDb = postgres.AddDatabase("stemifyidentity");
 
+// Create STEMify ClassroomService database
+var classroomDb = postgres.AddDatabase("stemifyclassroom");
+
 // 🔐 Add Identity Service with database reference
 var identityService = builder.AddProject<Projects.Identity_Web>("identity")
 	.WithReference(identityDb)  // This injects the connection string automatically
@@ -27,6 +30,30 @@ var sagaOrchestrator = builder.AddProject<Projects.Saga_Orchestrator>("saga-orch
 //    .WithReference(identityService)
 //    .WithReference(identityDb)  // If API needs direct DB access
 //    .WaitFor(identityService);
+
+//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
+//    .WithExternalHttpEndpoints()
+//    .WithReference(apiService)
+//    .WaitFor(apiService);
+
+// Add Classroom service with database reference
+var classroomService = builder.AddProject<Projects.Classroom_API>("classroom-api")
+    .WithReference(classroomDb)
+	.WithExternalHttpEndpoints()
+	.WaitFor(classroomDb);
+
+builder.AddProject<Projects.Resource_API>("resource-api");
+
+//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
+
+//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
+//    .WithExternalHttpEndpoints()
+//    .WithReference(apiService)
+//    .WaitFor(apiService);
+
+builder.AddProject<Projects.ApiGateway>("apigateway");
+
+//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
 
 //builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
 //    .WithExternalHttpEndpoints()
