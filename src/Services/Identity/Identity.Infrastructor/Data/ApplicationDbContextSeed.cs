@@ -57,7 +57,8 @@ public static class ApplicationDbContextSeed
 		{
 			"Student",
 			"Teacher",
-			"Administrator"
+			"Staff",
+			"Admin"
 		};
 
 		foreach (var roleName in roles)
@@ -105,7 +106,7 @@ public static class ApplicationDbContextSeed
 			var result = await userManager.CreateAsync(adminUser, "Admin123!");
 			if (result.Succeeded)
 			{
-				await userManager.AddToRoleAsync(adminUser, "Administrator");
+				await userManager.AddToRoleAsync(adminUser, "Admin");
 				logger.LogInformation("✅ Created administrator user: {Email}", adminEmail);
 			}
 			else

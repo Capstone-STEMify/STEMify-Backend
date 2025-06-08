@@ -15,7 +15,7 @@ public static class SeedDataConstants
 		public static readonly UserSeedData Administrator = new(
 			Email: "admin@stemify.com",
 			Password: "Admin123!",
-			Role: "Administrator",
+			Role: "Admin",
 			IsSystem: true
 		);
 

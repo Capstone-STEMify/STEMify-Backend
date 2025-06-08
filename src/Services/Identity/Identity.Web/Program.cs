@@ -24,8 +24,6 @@ public class Program
         builder.Services.AddInfrastructureServices(builder.Configuration);
 
         // Web layer services
-        builder.Services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
-        builder.Services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
         builder.Services.AddScoped<IOpenIddictApplicationService, OpenIddictApplicationService>();
         builder.Services.AddHttpContextAccessor();
 

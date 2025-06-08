@@ -1,5 +1,5 @@
 using Identity.Application.Common.Interfaces;
-using Identity.Infrastructor.Persistence;
+using Identity.Infrastructor.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics;

@@ -1,6 +1,6 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
-using Identity.Infrastructor.Persistence;
+using Identity.Infrastructor.Data;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using NUnit.Framework;
