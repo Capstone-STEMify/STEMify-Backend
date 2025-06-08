@@ -1,16 +1,15 @@
-using Identity.Infrastructor.Identity;
-using Identity.Web.Services;
-using Microsoft.AspNetCore.Identity;
+using Identity.Application.Common.Interfaces;
 
 namespace Identity.Web.Definitions.Identity;
 
 /// <summary>
-/// Seed data definition - Simplified and Clean Architecture compliant
+/// Seed data definition - Clean Architecture compliant startup orchestration
+/// This layer only handles startup orchestration, business logic is in lower layers
 /// </summary>
 public class SeedDataDefinition : Definition
 {
 	/// <summary>
-	/// Configure application
+	/// Configure application - Only orchestrates seeding, doesn't contain business logic
 	/// </summary>
 	/// <param name="app"></param>
 	public override void ConfigureApplication(WebApplication app)
@@ -25,105 +24,54 @@ public class SeedDataDefinition : Definition
 
 		try
 		{
-			logger.LogInformation("🌱 Starting data seeding process...");
+			logger.LogInformation("🌱 Starting application data seeding...");
 
-			var databaseHealthService = scope.ServiceProvider.GetRequiredService<IDatabaseHealthService>();
-			var openIddictService = scope.ServiceProvider.GetRequiredService<IOpenIddictConfigurationService>();
-			var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+			// Use application service for seeding (Clean Architecture compliance)
+			var seedDataService = scope.ServiceProvider.GetRequiredService<ISeedDataService>();
 
-			// Wait for database to be ready
-			if (!databaseHealthService.WaitForDatabaseReadyAsync().GetAwaiter().GetResult())
+			var result = seedDataService.SeedAllDataAsync().GetAwaiter().GetResult();
+
+			if (result.Success)
 			{
-				logger.LogError("❌ Database not ready. Skipping data seeding.");
-				return;
+				logger.LogInformation("✅ {Message} (Duration: {Duration})",
+					result.Message, result.Duration);
+
+				// Log details if available
+				if (result.Details.Any())
+				{
+					foreach (var detail in result.Details)
+					{
+						logger.LogDebug("📊 {Key}: {@Value}", detail.Key, detail.Value);
+					}
+				}
 			}
+			else
+			{
+				logger.LogError("❌ {Message}", result.Message);
 
-			// Seed OpenIddict data
-			SeedOpenIddictDataAsync(openIddictService, logger).GetAwaiter().GetResult();
+				if (result.Exception != null)
+				{
+					logger.LogError(result.Exception, "Seeding failed with exception");
+				}
 
-			// Seed users
-			SeedUsersAsync(userManager, logger).GetAwaiter().GetResult();
+				if (!app.Environment.IsDevelopment())
+				{
+					throw new InvalidOperationException($"Seeding failed: {result.Message}", result.Exception);
+				}
 
-			logger.LogInformation("✅ Data seeding completed successfully!");
+				logger.LogWarning("Continuing app startup without data seeding due to error (Development mode).");
+			}
 		}
 		catch (Exception ex)
 		{
-			logger.LogError(ex, "An error occurred during data seeding: {ErrorMessage}", ex.Message);
+			logger.LogError(ex, "An error occurred during startup seeding orchestration");
 
 			if (!app.Environment.IsDevelopment())
 			{
 				throw;
 			}
 
-			logger.LogWarning("Continuing app startup without data seeding due to error.");
-		}
-	}
-
-	private static async Task SeedOpenIddictDataAsync(IOpenIddictConfigurationService service, ILogger logger)
-	{
-		logger.LogInformation("🌱 Seeding OAuth scopes and applications...");
-
-		if (!await service.EnsureScopesExistAsync())
-		{
-			throw new InvalidOperationException("Failed to create OpenIddict scopes");
-		}
-
-		if (!await service.EnsureApplicationsExistAsync())
-		{
-			throw new InvalidOperationException("Failed to create OpenIddict applications");
-		}
-
-		logger.LogInformation("✅ OpenIddict data seeded successfully!");
-	}
-
-	private static async Task SeedUsersAsync(UserManager<ApplicationUser> userManager, ILogger logger)
-	{
-		logger.LogInformation("🌱 Seeding users...");
-
-		var usersToCreate = new[]
-		{
-			new { Email = "admin@stemify.com", Password = "Admin123!", Role = "Administrator" },
-			new { Email = "teacher@stemify.com", Password = "Teacher123!", Role = "Teacher" },
-			new { Email = "student@stemify.com", Password = "Student123!", Role = "Student" }
-		};
-
-		foreach (var userData in usersToCreate)
-		{
-			await CreateUserIfNotExistsAsync(userManager, userData.Email, userData.Password, userData.Role, logger);
-		}
-
-		logger.LogInformation("✅ Users seeded successfully!");
-	}
-
-	private static async Task CreateUserIfNotExistsAsync(
-		UserManager<ApplicationUser> userManager,
-		string email,
-		string password,
-		string role,
-		ILogger logger)
-	{
-		if (await userManager.FindByEmailAsync(email) != null)
-		{
-			return; // User already exists
-		}
-
-		var user = new ApplicationUser
-		{
-			UserName = email,
-			Email = email,
-			EmailConfirmed = true
-		};
-
-		var result = await userManager.CreateAsync(user, password);
-		if (result.Succeeded)
-		{
-			await userManager.AddToRoleAsync(user, role);
-			logger.LogInformation("Created user: {Email} with role: {Role}", email, role);
-		}
-		else
-		{
-			logger.LogWarning("Failed to create user {Email}: {Errors}",
-				email, string.Join(", ", result.Errors.Select(e => e.Description)));
+			logger.LogWarning("Continuing app startup without data seeding due to error (Development mode).");
 		}
 	}
 
