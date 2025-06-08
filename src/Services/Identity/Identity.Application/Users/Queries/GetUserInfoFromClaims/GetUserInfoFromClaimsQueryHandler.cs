@@ -34,7 +34,7 @@ public class GetUserInfoFromClaimsQueryHandler : IRequestHandler<GetUserInfoFrom
 		};
 
 		// Include claims based on scopes
-		if (request.Scopes.Any(s => s.Equals("email", StringComparison.OrdinalIgnoreCase)))
+		if (request.Scopes.Contains("email"))
 		{
 			response.Email = user.Email.Value;
 		}
