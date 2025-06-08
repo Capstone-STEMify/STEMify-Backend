@@ -8,7 +8,7 @@ using OpenIddict.Validation.AspNetCore;
 namespace Identity.Web.Definitions.Identity;
 
 /// <summary>
-/// Identity definition
+/// Identity definition - Only Web-specific Identity services
 /// </summary>
 public class IdentityDefinition : Definition
 {
@@ -19,75 +19,13 @@ public class IdentityDefinition : Definition
 	/// <param name="builder"></param>
 	public override void ConfigureServices(IServiceCollection services, WebApplicationBuilder builder)
 	{
-		// Configure ASP.NET Core Identity
-		services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
-		{
-			// Password settings
-			options.Password.RequireDigit = true;
-			options.Password.RequireLowercase = true;
-			options.Password.RequireNonAlphanumeric = true;
-			options.Password.RequireUppercase = true;
-			options.Password.RequiredLength = 8;
-
-			options.User.RequireUniqueEmail = true;
-			options.SignIn.RequireConfirmedEmail = false;
-		})
-		.AddEntityFrameworkStores<ApplicationDbContext>()
-		.AddDefaultTokenProviders();
-
-		// Configure OpenIddict
-		services.AddOpenIddict()
-			.AddCore(options =>
-			{
-				options.UseEntityFrameworkCore()
-					.UseDbContext<ApplicationDbContext>()
-					.ReplaceDefaultEntities<Guid>();
-			})
-			.AddServer(options =>
-			{
-				// Set authorization and token endpoints
-				options.SetAuthorizationEndpointUris("/connect/authorize")
-					.SetTokenEndpointUris("/connect/token")
-					.SetUserInfoEndpointUris("/connect/userinfo")
-					.SetEndSessionEndpointUris("/connect/logout")
-					.SetIntrospectionEndpointUris("/connect/introspect");
-
-				// Enable the authorization code flow
-				options.AllowAuthorizationCodeFlow()
-					.AllowClientCredentialsFlow()
-					.AllowPasswordFlow()
-					.AllowRefreshTokenFlow();
-
-				// Enable PKCE
-				options.RequireProofKeyForCodeExchange();
-
-				// Development certificates (replace with production certificates)
-				options.AddDevelopmentEncryptionCertificate()
-					.AddDevelopmentSigningCertificate();
-
-				// Register ASP.NET Core host
-				options.UseAspNetCore()
-					.EnableAuthorizationEndpointPassthrough()
-					.EnableTokenEndpointPassthrough()
-					.EnableUserInfoEndpointPassthrough()
-					.EnableEndSessionEndpointPassthrough();
-
-				// Disable access token encryption for simplicity
-				options.DisableAccessTokenEncryption();
-			})
-			.AddValidation(options =>
-			{
-				options.UseLocalServer();
-				options.UseAspNetCore();
-			});
-
-		// Register custom services
+		// Register Web-specific services only (Infrastructure already handles Identity & OpenIddict)
 		services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
 		services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
 		services.AddScoped<IOpenIddictApplicationService, OpenIddictApplicationService>();
 		services.AddHttpContextAccessor();
 
-		// Configure authentication
+		// Configure authentication (only if not already configured)
 		services.AddAuthentication()
 			.AddCookie(options =>
 			{
@@ -108,5 +46,5 @@ public class IdentityDefinition : Definition
 		app.UseAuthorization();
 	}
 
-	public override int Order => 100;
+	public override int Order => 100; // After Infrastructure (Order=2)
 }
