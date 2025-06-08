@@ -1,4 +1,5 @@
-using Identity.Application.Commands.Auth;
+using Identity.Application.Auth.Commands.ProcessAuthorization;
+using Identity.Application.Auth.Commands.ProcessTokenExchange;
 
 namespace Identity.Application.Common.Interfaces;
 

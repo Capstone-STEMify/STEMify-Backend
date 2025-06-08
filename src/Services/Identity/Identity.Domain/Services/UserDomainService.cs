@@ -160,9 +160,3 @@ public class UserDomainService : IUserDomainService
     }
 }
 
-// This interface will be moved to Application layer later
-public interface IUserRepository
-{
-    Task<object?> GetByEmailAsync(Email email);
-    Task<object?> GetByUserNameAsync(UserName userName);
-}

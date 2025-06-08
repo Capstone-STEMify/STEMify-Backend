@@ -1,8 +1,8 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Infrastructor.Identity;
-using Identity.Infrastructor.Persistence;
-using Identity.Infrastructor.Persistence.Repositories;
+using Identity.Infrastructor.Data;
+using Identity.Infrastructor.Repositories;
 using Identity.Infrastructor.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
