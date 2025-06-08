@@ -46,10 +46,12 @@ public class AuthorizationController : ControllerBase
 			CodeChallenge = request.CodeChallenge,
 			CodeChallengeMethod = request.CodeChallengeMethod,
 			Prompt = request.Prompt,
-			MaxAge = (int?)request.MaxAge,
+			MaxAge = request.MaxAge.HasValue ?
+				(request.MaxAge.Value > int.MaxValue ? int.MaxValue : (int)request.MaxAge.Value) :
+				null,
 			IsAuthenticated = authResult.Succeeded,
 			UserId = authResult.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value,
-			AuthenticationTime = authResult.Properties?.IssuedUtc?.DateTime,
+			AuthenticationTime = authResult.Properties?.IssuedUtc?.UtcDateTime,
 			RequestPath = Request.PathBase + Request.Path,
 			QueryString = Request.QueryString.ToString()
 		};
@@ -65,6 +67,7 @@ public class AuthorizationController : ControllerBase
 					RedirectUri = result.RedirectUrl
 				}),
 			AuthorizationAction.Redirect => Redirect(result.RedirectUrl!),
+			AuthorizationAction.Success => Redirect(result.RedirectUrl!),
 			AuthorizationAction.Forbid => Forbid(
 				authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
 				properties: new AuthenticationProperties(new Dictionary<string, string?>

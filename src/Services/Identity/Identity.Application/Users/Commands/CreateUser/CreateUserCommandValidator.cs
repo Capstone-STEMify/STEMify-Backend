@@ -19,6 +19,13 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 			.MinimumLength(3).WithMessage("Username must be at least 3 characters")
 			.MaximumLength(50).WithMessage("Username must not exceed 50 characters");
 
+		RuleFor(x => x.Password)
+			.NotEmpty().WithMessage("Password is required")
+			.MinimumLength(6).WithMessage("Password must be at least 6 characters")
+			.Matches(@"[A-Z]").WithMessage("Password must contain at least one uppercase letter")
+			.Matches(@"[a-z]").WithMessage("Password must contain at least one lowercase letter")
+			.Matches(@"\d").WithMessage("Password must contain at least one digit");
+
 		RuleFor(x => x.Role)
 			.IsInEnum().WithMessage("Role must be a valid user role");
 

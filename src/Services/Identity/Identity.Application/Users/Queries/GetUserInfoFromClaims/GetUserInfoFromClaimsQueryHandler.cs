@@ -34,7 +34,7 @@ public class GetUserInfoFromClaimsQueryHandler : IRequestHandler<GetUserInfoFrom
 		};
 
 		// Include claims based on scopes
-		if (request.Scopes.Contains("email"))
+		if (request.Scopes.Any(s => s.Equals("email", StringComparison.OrdinalIgnoreCase)))
 		{
 			response.Email = user.Email.Value;
 		}
@@ -44,14 +44,16 @@ public class GetUserInfoFromClaimsQueryHandler : IRequestHandler<GetUserInfoFrom
 			if (user.TeacherProfile != null)
 			{
 				response.Name = user.TeacherProfile.FullName.Value;
-				response.GivenName = user.TeacherProfile.FullName.Value.Split(' ').FirstOrDefault();
-				response.FamilyName = user.TeacherProfile.FullName.Value.Split(' ').LastOrDefault();
+				var nameParts = user.TeacherProfile.FullName.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+				response.GivenName = nameParts.FirstOrDefault();
+				response.FamilyName = nameParts.Length > 1 ? nameParts.LastOrDefault() : null;
 			}
 			else if (user.StudentProfile != null)
 			{
 				response.Name = user.StudentProfile.FullName.Value;
-				response.GivenName = user.StudentProfile.FullName.Value.Split(' ').FirstOrDefault();
-				response.FamilyName = user.StudentProfile.FullName.Value.Split(' ').LastOrDefault();
+				var nameParts = user.StudentProfile.FullName.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+				response.GivenName = nameParts.FirstOrDefault();
+				response.FamilyName = nameParts.Length > 1 ? nameParts.LastOrDefault() : null;
 			}
 			else
 			{

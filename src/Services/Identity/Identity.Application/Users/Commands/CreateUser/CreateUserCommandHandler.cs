@@ -12,10 +12,12 @@ namespace Identity.Application.Users.Commands.CreateUser;
 public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
 {
 	private readonly IIdentityUnitOfWork _unitOfWork;
+	private readonly IIdentityService _identityService;
 
-	public CreateUserCommandHandler(IIdentityUnitOfWork unitOfWork)
+	public CreateUserCommandHandler(IIdentityUnitOfWork unitOfWork, IIdentityService identityService)
 	{
 		_unitOfWork = unitOfWork;
+		_identityService = identityService;
 	}
 
 	public async Task<Guid> Handle(CreateUserCommand request, CancellationToken cancellationToken)
@@ -33,23 +35,36 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
 		if (!isUserNameUnique)
 			throw new InvalidOperationException("Username already exists");
 
-		// Create user based on role
-		var userId = Guid.NewGuid();
-		User user;
+		// Create ASP.NET Identity user with password
+		var (result, identityUserId) = await _identityService.CreateUserAsync(request.Email, request.Password);
+		if (!result)
+			throw new InvalidOperationException("Failed to create ASP.NET Identity user");
 
-		if (request.Role == UserRole.Teacher)
+		// Parse the identity user ID
+		if (!Guid.TryParse(identityUserId, out var userId))
+			throw new InvalidOperationException("Invalid user ID returned from Identity service");
+
+		// Create domain user with the same ID
+		User user = request.Role switch
 		{
-			user = User.CreateTeacher(userId, email, userName);
-		}
-		else
+			UserRole.Teacher => User.CreateTeacher(userId, email, userName),
+			UserRole.Student => User.CreateStudent(userId, email, userName),
+			_ => throw new ArgumentOutOfRangeException(nameof(request.Role), "Unsupported role")
+		};
+
+		try
 		{
-			user = User.CreateStudent(userId, email, userName);
+			// Add to domain repository
+			await _unitOfWork.Users.CreateAsync(user);
+			await _unitOfWork.CommitAsync();
+
+			return user.Id;
 		}
-
-		// Add to repository
-		await _unitOfWork.Users.CreateAsync(user);
-		await _unitOfWork.CommitAsync();
-
-		return user.Id;
+		catch
+		{
+			// If domain user creation fails, cleanup the ASP.NET Identity user
+			await _identityService.DeleteUserAsync(identityUserId);
+			throw;
+		}
 	}
 }
