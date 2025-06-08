@@ -1,3 +1,5 @@
+using Identity.Application.Extensions;
+
 namespace Identity.Web.Definitions;
 
 /// <summary>
