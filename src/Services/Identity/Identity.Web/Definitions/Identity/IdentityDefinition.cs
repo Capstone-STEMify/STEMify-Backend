@@ -81,9 +81,7 @@ public class IdentityDefinition : Definition
 				options.UseAspNetCore();
 			});
 
-		// Register custom services
-		services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
-		services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
+		// Register custom services (Clean Architecture - services now registered in Infrastructure layer)
 		services.AddScoped<IOpenIddictApplicationService, OpenIddictApplicationService>();
 		services.AddHttpContextAccessor();
 
