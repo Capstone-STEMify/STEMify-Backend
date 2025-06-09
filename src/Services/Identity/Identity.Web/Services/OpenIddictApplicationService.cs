@@ -1,7 +1,7 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Auth.Commands.ProcessAuthorization;
 using Identity.Application.Auth.Commands.ProcessTokenExchange;
-using Identity.Infrastructor.Identity;
+using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http;
 using OpenIddict.Abstractions;

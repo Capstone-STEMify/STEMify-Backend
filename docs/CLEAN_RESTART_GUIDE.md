@@ -70,7 +70,7 @@ dotnet run
 
 ### **Reset Migrations Only:**
 ```bash
-cd src/Services/Identity/Identity.Infrastructor
+cd src/Services/Identity/Identity.Infrastructure
 
 # Remove migration (if needed)
 dotnet ef migrations remove --startup-project ../Identity.Web
@@ -163,7 +163,7 @@ AspNetRoles:
 ### **Issue: Staff role still missing**
 ```bash
 # 1. Check migration contains seed data
-grep -r "Staff.*STAFF" src/Services/Identity/Identity.Infrastructor/Migrations/
+grep -r "Staff.*STAFF" src/Services/Identity/Identity.Infrastructure/Migrations/
 
 # 2. Verify environment variable is working
 echo $FORCE_DB_RECREATE  # Should be 'true'

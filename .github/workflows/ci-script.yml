@@ -97,7 +97,7 @@ jobs:
         run: dotnet restore ./src/Services/Identity/Identity.Application
 
       - name: Restore dependencies for Identity Infrastructure
-        run: dotnet restore ./src/Services/Identity/Identity.Infrastructor
+        run: dotnet restore ./src/Services/Identity/Identity.Infrastructure
 
       - name: Restore dependencies for Identity Web
         run: dotnet restore ./src/Services/Identity/Identity.Web
@@ -109,7 +109,7 @@ jobs:
         run: dotnet build ./src/Services/Identity/Identity.Application --configuration Release --no-restore
 
       - name: Build Identity Infrastructure  
-        run: dotnet build ./src/Services/Identity/Identity.Infrastructor --configuration Release --no-restore
+        run: dotnet build ./src/Services/Identity/Identity.Infrastructure --configuration Release --no-restore
 
       - name: Build Identity Web
         run: dotnet build ./src/Services/Identity/Identity.Web --configuration Release --no-restore

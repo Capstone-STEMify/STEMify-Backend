@@ -5,7 +5,7 @@ namespace Saga.Orchestrator.Extensions
 {
     public static class ServiceExtensions
     {
-        public static IServiceCollection AddInfrastructor(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddControllers();
             services.AddEndpointsApiExplorer();
@@ -17,7 +17,7 @@ namespace Saga.Orchestrator.Extensions
 
         private static IServiceCollection AddInFrastructureServices(this IServiceCollection services)
         {
-           
+
             return services;
         }
 
@@ -28,7 +28,7 @@ namespace Saga.Orchestrator.Extensions
             {
                 throw new ArgumentNullException("Redis connection string is missing");
             }
-            
+
             return services;
         }
     }

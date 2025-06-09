@@ -1,17 +1,21 @@
 using Identity.Application.Common.Interfaces;
-using Identity.Application.DTOs.Auth;
+using Identity.Application.Common.Specifications;
+using Identity.Domain.Entities;
+using Contracts.Common.Interfaces;
 using MediatR;
+using Identity.Application.Common.Models.Auth;
 
 namespace Identity.Application.Users.Queries.GetUserInfoFromClaims;
 
 /// <summary>
-/// Handler for GetUserInfoFromClaimsQuery
+/// Handler for GetUserInfoFromClaimsQuery using Generic UnitOfWork + Specification Pattern
 /// </summary>
 public class GetUserInfoFromClaimsQueryHandler : IRequestHandler<GetUserInfoFromClaimsQuery, UserInfoResponseDto>
 {
-	private readonly IIdentityUnitOfWork _unitOfWork;
+	// ✅ NEW: Use Generic UnitOfWork instead of specific repositories
+	private readonly IUnitOfWork _unitOfWork;
 
-	public GetUserInfoFromClaimsQueryHandler(IIdentityUnitOfWork unitOfWork)
+	public GetUserInfoFromClaimsQueryHandler(IUnitOfWork unitOfWork)
 	{
 		_unitOfWork = unitOfWork;
 	}
@@ -24,7 +28,10 @@ public class GetUserInfoFromClaimsQueryHandler : IRequestHandler<GetUserInfoFrom
 		if (!Guid.TryParse(request.SubjectId, out var userId))
 			throw new InvalidOperationException("Invalid subject claim format");
 
-		var user = await _unitOfWork.Users.GetWithProfileAsync(userId);
+		// ✅ NEW: Use Specification with include
+		var spec = new UserWithProfileSpecification(userId);
+		var user = await _unitOfWork.Repository<User, Guid>()
+			.GetEntityWithSpecAsync(spec);
 		if (user == null)
 			throw new InvalidOperationException("User not found");
 
