@@ -36,36 +36,8 @@ namespace Identity.Infrastructure.Data
                 .HasOne<StudentProfile>()
                 .WithOne()
                 .HasForeignKey<StudentProfile>(p => p.Id);
-            builder.Entity<ApplicationRole>().HasData(
-               new ApplicationRole
-               {
-                   Id = Guid.NewGuid(),
-                   Name = "Admin",
-                   NormalizedName = "ADMIN",
-                   ConcurrencyStamp = Guid.NewGuid().ToString()
-               },
-               new ApplicationRole
-               {
-                   Id = Guid.NewGuid(),
-                   Name = "Teacher",
-                   NormalizedName = "TEACHER",
-                   ConcurrencyStamp = Guid.NewGuid().ToString()
-               },
-               new ApplicationRole
-               {
-                   Id = Guid.NewGuid(),
-                   Name = "Student",
-                   NormalizedName = "STUDENT",
-                   ConcurrencyStamp = Guid.NewGuid().ToString()
-               },
-               new ApplicationRole
-               {
-                   Id = Guid.NewGuid(),
-                   Name = "Staff",
-                   NormalizedName = "STAFF",
-                   ConcurrencyStamp = Guid.NewGuid().ToString()
-               }
-           );
+            // Role seeding is handled by ApplicationDbContextSeed.SeedRolesAsync()
+            // to avoid duplicate entries and use RoleManager for proper validation
         }
 
         private void ConfigureValueObjects(ModelBuilder builder)

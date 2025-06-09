@@ -3,17 +3,20 @@ using System;
 using Identity.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Identity.Infrastructure.Data.Migrations
+namespace Identity.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    partial class ApplicationDbContextModelSnapshot : ModelSnapshot
+    [Migration("20250609190340_0610_removeAdminRoleName")]
+    partial class _0610_removeAdminRoleName
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -163,29 +166,29 @@ namespace Identity.Infrastructure.Data.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("352ec670-b285-4503-92ce-1ad8332e2315"),
-                            ConcurrencyStamp = "1b97a4ca-b811-4315-a667-9835267c41b8",
+                            Id = new Guid("c0ba270d-e352-4c2a-8872-6229561c015d"),
+                            ConcurrencyStamp = "029b8140-5958-4420-ab7b-6b804516eccc",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = new Guid("e61ab2fa-5581-4ad0-b71b-74f9f32505c4"),
-                            ConcurrencyStamp = "c85f6b1e-915b-4087-924d-2e010adc50a3",
+                            Id = new Guid("c8216a10-6b81-491d-93d1-7ddcd51d9e58"),
+                            ConcurrencyStamp = "154f3f8e-0746-4ccc-b442-356668de7e90",
                             Name = "Teacher",
                             NormalizedName = "TEACHER"
                         },
                         new
                         {
-                            Id = new Guid("c77a720b-5e65-40df-89cb-4c8378a5f276"),
-                            ConcurrencyStamp = "44c920c8-faf6-4c19-ac6e-cc5bbfc1f3df",
+                            Id = new Guid("58c26fc1-544b-4efe-ac0d-56786955d99d"),
+                            ConcurrencyStamp = "a9725549-0947-4a17-9b14-e5cf7db9bea3",
                             Name = "Student",
                             NormalizedName = "STUDENT"
                         },
                         new
                         {
-                            Id = new Guid("43eec24d-2c93-4963-8479-06c77b3befe8"),
-                            ConcurrencyStamp = "72cd133b-6651-4633-b6d0-37a7b8328f22",
+                            Id = new Guid("94d0a404-f300-410a-aa6f-f984e5b63d12"),
+                            ConcurrencyStamp = "f6e70de9-9088-4f77-95c1-762acbe3eeb9",
                             Name = "Staff",
                             NormalizedName = "STAFF"
                         });

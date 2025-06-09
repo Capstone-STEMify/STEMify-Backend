@@ -6,10 +6,10 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace Identity.Infrastructure.Data.Migrations
+namespace Identity.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class ValueObjectMappingConfiguration : Migration
+    public partial class _0610_removeAdminRoleName : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -342,10 +342,10 @@ namespace Identity.Infrastructure.Data.Migrations
                 columns: new[] { "Id", "ConcurrencyStamp", "Name", "NormalizedName" },
                 values: new object[,]
                 {
-                    { new Guid("352ec670-b285-4503-92ce-1ad8332e2315"), "1b97a4ca-b811-4315-a667-9835267c41b8", "Admin", "ADMIN" },
-                    { new Guid("43eec24d-2c93-4963-8479-06c77b3befe8"), "72cd133b-6651-4633-b6d0-37a7b8328f22", "Staff", "STAFF" },
-                    { new Guid("c77a720b-5e65-40df-89cb-4c8378a5f276"), "44c920c8-faf6-4c19-ac6e-cc5bbfc1f3df", "Student", "STUDENT" },
-                    { new Guid("e61ab2fa-5581-4ad0-b71b-74f9f32505c4"), "c85f6b1e-915b-4087-924d-2e010adc50a3", "Teacher", "TEACHER" }
+                    { new Guid("58c26fc1-544b-4efe-ac0d-56786955d99d"), "a9725549-0947-4a17-9b14-e5cf7db9bea3", "Student", "STUDENT" },
+                    { new Guid("94d0a404-f300-410a-aa6f-f984e5b63d12"), "f6e70de9-9088-4f77-95c1-762acbe3eeb9", "Staff", "STAFF" },
+                    { new Guid("c0ba270d-e352-4c2a-8872-6229561c015d"), "029b8140-5958-4420-ab7b-6b804516eccc", "Admin", "ADMIN" },
+                    { new Guid("c8216a10-6b81-491d-93d1-7ddcd51d9e58"), "154f3f8e-0746-4ccc-b442-356668de7e90", "Teacher", "TEACHER" }
                 });
 
             migrationBuilder.CreateIndex(
