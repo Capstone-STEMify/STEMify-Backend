@@ -10,3 +10,9 @@ public interface IIdentityUnitOfWork : IUnitOfWork<DbContext>
 	IStudentProfileRepository StudentProfiles { get; }
 	ITeacherProfileRepository TeacherProfiles { get; }
 }
+
+// ✅ NEW: Generic Identity UnitOfWork
+public interface IGenericIdentityUnitOfWork : IUnitOfWork
+{
+	// Inherit generic Repository<T>() method from IUnitOfWork
+}

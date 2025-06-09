@@ -1,5 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Contracts.Common.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 
 namespace Infrastructure.Common
 {
@@ -8,7 +10,7 @@ namespace Infrastructure.Common
     /// Base specification for entities, including sorting, paging and other criterias.
     /// </summary>
     /// <typeparam name="T"></typeparam>
-    public class BaseSpecification<T> : ISpecification<T>
+    public class BaseSpecification<T> : ISpecification<T> where T : class
     {
         public BaseSpecification() { }
 
@@ -24,7 +26,7 @@ namespace Infrastructure.Common
         /// <summary>
         /// The conditions or criteria to get an entity or entities.
         /// </summary>
-        public Expression<Func<T, bool>> Criteria { get; }
+        public Expression<Func<T, bool>>? Criteria { get; }
 
         /// <summary>
         /// The list of Includes expressions that an entity includes the related entities 
@@ -35,12 +37,12 @@ namespace Infrastructure.Common
         /// <summary>
         /// Used for sorting ascendingly
         /// </summary>
-        public Expression<Func<T, object>> OrderBy { get; private set; }
+        public Expression<Func<T, object>>? OrderBy { get; private set; }
 
         /// <summary>
         /// Used for sorting descendingly
         /// </summary>
-        public Expression<Func<T, object>> OrderByDescending { get; private set; }
+        public Expression<Func<T, object>>? OrderByDescending { get; private set; }
 
         /// <summary>
         /// The number of items in a page.
@@ -60,12 +62,18 @@ namespace Infrastructure.Common
         /// <summary>
         /// Expression for GroupBy
         /// </summary>
-        public Expression<Func<T, object>> GroupBy { get; private set; }
+        public Expression<Func<T, object>>? GroupBy { get; private set; }
 
         /// <summary>
         /// Expression for custom Select / projection
         /// </summary>
-        public Expression<Func<T, object>> Select { get; private set; }
+        public Expression<Func<T, object>>? Select { get; private set; }
+
+
+        /// <summary>
+        /// The list of custom include queries for nested include entities
+        /// </summary>
+        public List<Func<IQueryable<T>, IIncludableQueryable<T, object>>> ThenIncludes { get; } = new List<Func<IQueryable<T>, IIncludableQueryable<T, object>>>();
 
         /// <summary>
         /// Adds Include expression to the Includes list
@@ -77,15 +85,38 @@ namespace Infrastructure.Common
         }
 
         /// <summary>
+        /// Add Include and ThenInclude expression to the ThenIncludes list
+        /// </summary>
+        /// <param name="customIncludeExpression"></param>
+        protected void AddThenInclude(Func<IQueryable<T>, IIncludableQueryable<T, object>> thenIncludeExpression)
+        {
+            ThenIncludes.Add(thenIncludeExpression);
+        }
+
+        /// <summary>
         /// Apply criteria only for paging without sorting or paging
         /// </summary>
         /// <param name="query"></param>
-        public IQueryable<T> ApplyCriteria(IQueryable<T> query)
+        public virtual IQueryable<T> ApplyCriteria(IQueryable<T> query)
         {
             if (Criteria != null)
-            {
                 query = query.Where(Criteria);
-            }
+
+            // Apply includes
+            query = Includes.Aggregate(query, (current, include) => current.Include(include));
+
+            // Apply ThenIncludes
+            query = ThenIncludes.Aggregate(query, (current, thenInclude) => thenInclude(current));
+
+            // Apply ordering
+            if (OrderBy != null)
+                query = query.OrderBy(OrderBy);
+            else if (OrderByDescending != null)
+                query = query.OrderByDescending(OrderByDescending);
+
+            // Apply paging
+            if (IsPagingEnabled)
+                query = query.Skip(Skip).Take(Take);
 
             return query;
         }
@@ -141,5 +172,6 @@ namespace Infrastructure.Common
 
             return null;
         }
+
     }
 }

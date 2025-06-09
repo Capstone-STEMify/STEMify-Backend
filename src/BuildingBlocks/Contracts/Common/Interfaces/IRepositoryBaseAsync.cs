@@ -20,20 +20,26 @@ namespace Contracts.Common.Interfaces
         Task<T?> GetByIdAsync(K id);
         Task<T?> GetByIdAsync(K id, params Expression<Func<T, object>>[] includeProperty);
     }
-    //triển khai action
+    // Generic Repository Interface với Specification Pattern
     public interface IRepositoryBaseAsync<T, K, TContext> : IRepositoryQueryBase<T, K, TContext> where T : EntityBase<K> where TContext : DbContext
     {
+        // Specification Pattern Methods
+        Task<T?> GetEntityWithSpecAsync(ISpecification<T> spec);
+        Task<IEnumerable<T>> GetEntitiesWithSpecAsync(ISpecification<T> spec);
+        Task<int> CountAsync(ISpecification<T> spec);
+        Task<int> CountAsync();
+
+        // Basic CRUD - KHÔNG có SaveChangesAsync
         Task<K> CreateAsync(T entity);
         Task<IList<K>> CreateListAsync(IEnumerable<T> entities);
         Task UpdateAsync(T entity);
         Task UpdateListAsync(IEnumerable<T> entities);
-
         Task DeleteAsync(T entity);
         Task DeleteListAsync(IEnumerable<T> entities);
-        Task<int> SaveChangesAsync();
-        Task<IDbContextTransaction> BeginTransactionAsync();
-        Task EndTransactionoAsync();
-        Task RollBackTransactionAsync();
 
+        // Transaction methods (keep for individual transactions)
+        Task<IDbContextTransaction> BeginTransactionAsync();
+        Task EndTransactionAsync();
+        Task RollBackTransactionAsync();
     }
 }
