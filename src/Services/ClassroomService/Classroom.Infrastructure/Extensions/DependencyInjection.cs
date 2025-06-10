@@ -1,6 +1,8 @@
 ﻿using Classroom.Application.Interfaces;
 using Classroom.Infrastructure.Helpers;
 using Classroom.Infrastructure.Persistence;
+using Contracts.Common.Interfaces;
+using Infrastructure.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +26,7 @@ namespace Classroom.Infrastructure.Extensions
 
             // Registers app services
             services.AddScoped<IFileReader, FileReader>();
+            services.AddScoped<IUnitOfWork, UnitOfWork<ClassroomDbContext>>();
             services.AddScoped<ClassroomDbContextSeed>();
             return services;
 

@@ -12,7 +12,7 @@ namespace Contracts.Common.Interfaces
     /// <summary>
     /// Interface for read-only repository operations
     /// </summary>
-    public interface IRepositoryQueryBase<T, K, TContext> where T : EntityBase<K> where TContext : DbContext
+    public interface IRepositoryQueryBase<T, K> where T : EntityBase<K> 
     {
         IQueryable<T> FindAll(bool trackChanges = false);
         IQueryable<T> FindAll(bool trackChanges = false, params Expression<Func<T, object>>[] includeProperties);
@@ -26,7 +26,7 @@ namespace Contracts.Common.Interfaces
     /// Generic Repository Interface with Specification Pattern Support
     /// Follows Single Responsibility Principle - only handles data access, no transaction management
     /// </summary>
-    public interface IRepositoryBaseAsync<T, K, TContext> : IRepositoryQueryBase<T, K, TContext> where T : EntityBase<K> where TContext : DbContext
+    public interface IRepositoryBaseAsync<T, K> : IRepositoryQueryBase<T, K> where T : EntityBase<K> 
     {
         // Specification Pattern Methods - Complete Integration
         Task<T?> GetEntityWithSpecAsync(ISpecification<T> spec);

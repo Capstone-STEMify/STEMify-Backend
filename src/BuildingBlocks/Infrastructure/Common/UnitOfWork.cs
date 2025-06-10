@@ -17,7 +17,7 @@ namespace Infrastructure.Common
     /// - Simplified repository access
     /// - Better separation of concerns
     /// </summary>
-    public class UnitOfWork<TContext> : IUnitOfWork<TContext> where TContext : DbContext
+    public class UnitOfWork<TContext> : IUnitOfWork where TContext : DbContext
     {
         private readonly TContext _context;
         private readonly ConcurrentDictionary<string, object> _repositories = new();
@@ -71,11 +71,11 @@ namespace Infrastructure.Common
         /// Note: In production, prefer dependency injection of specific repositories
         /// This generic method is useful for dynamic scenarios but harder to test
         /// </summary>
-        public IRepositoryBaseAsync<T, K, TContext> Repository<T, K>() where T : EntityBase<K>
+        public IRepositoryBaseAsync<T, K> Repository<T, K>() where T : EntityBase<K>
         {
             var type = typeof(T).Name;
 
-            return (IRepositoryBaseAsync<T, K, TContext>)_repositories.GetOrAdd(type, t =>
+            return (IRepositoryBaseAsync<T, K>)_repositories.GetOrAdd(type, t =>
             {
                 var repoType = typeof(RepositoryBaseAsync<,,>).MakeGenericType(typeof(T), typeof(K), typeof(TContext));
                 return Activator.CreateInstance(repoType, _context)
