@@ -1,7 +1,6 @@
 ﻿using Contracts.Common.Interfaces;
 using Contracts.Domains;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +10,15 @@ using System.Threading.Tasks;
 
 namespace Infrastructure.Common
 {
-    public class RepositoryBaseAsync<T, K, TContext> : RepositoryQueryBase<T, K, TContext>, IRepositoryBaseAsync<T, K, TContext> where T : EntityBase<K> where TContext : DbContext
+    /// <summary>
+    /// Improved Repository Base Implementation
+    /// - Removed transaction management (belongs to Unit of Work)
+    /// - Enhanced Specification pattern integration with SpecificationEvaluator
+    /// - Follows Single Responsibility Principle
+    /// </summary>
+    public class RepositoryBaseAsync<T, K, TContext> : RepositoryQueryBase<T, K, TContext>, IRepositoryBaseAsync<T, K, TContext>
+        where T : EntityBase<K>
+        where TContext : DbContext
     {
         protected readonly TContext _dbcontext;
 
@@ -19,7 +26,50 @@ namespace Infrastructure.Common
         {
             _dbcontext = dbcontext ?? throw new ArgumentNullException(nameof(dbcontext));
         }
-        public Task<IDbContextTransaction> BeginTransactionAsync() => _dbcontext.Database.BeginTransactionAsync();
+
+        #region ✅ Specification Pattern Methods - Complete Implementation
+
+        /// <summary>
+        /// Gets a single entity using specification with full feature support
+        /// </summary>
+        public async Task<T?> GetEntityWithSpecAsync(ISpecification<T> spec)
+        {
+            var query = _dbcontext.Set<T>().AsQueryable();
+            var specQuery = SpecificationEvaluator<T>.GetQuery(query, spec);
+            return await specQuery.FirstOrDefaultAsync();
+        }
+
+        /// <summary>
+        /// Gets multiple entities using specification with full feature support
+        /// </summary>
+        public async Task<IEnumerable<T>> GetEntitiesWithSpecAsync(ISpecification<T> spec)
+        {
+            var query = _dbcontext.Set<T>().AsQueryable();
+            var specQuery = SpecificationEvaluator<T>.GetQuery(query, spec);
+            return await specQuery.ToListAsync();
+        }
+
+        /// <summary>
+        /// Counts entities using specification (optimized for counting)
+        /// </summary>
+        public async Task<int> CountAsync(ISpecification<T> spec)
+        {
+            var query = _dbcontext.Set<T>().AsQueryable();
+            var specQuery = SpecificationEvaluator<T>.GetQueryForCount(query, spec);
+            return await specQuery.CountAsync();
+        }
+
+        /// <summary>
+        /// Counts all entities
+        /// </summary>
+        public async Task<int> CountAsync()
+        {
+            return await _dbcontext.Set<T>().CountAsync();
+        }
+
+        #endregion
+
+        #region ✅ Basic CRUD Operations - No SaveChanges (Unit of Work responsibility)
 
         public async Task<K> CreateAsync(T entity)
         {
@@ -31,6 +81,25 @@ namespace Infrastructure.Common
         {
             await _dbcontext.Set<T>().AddRangeAsync(entities);
             return entities.Select(x => x.Id).ToList();
+        }
+
+        public Task UpdateAsync(T entity)
+        {
+            if (_dbcontext.Entry(entity).State == EntityState.Unchanged)
+                return Task.CompletedTask;
+
+            T? exist = _dbcontext.Set<T>().Find(entity.Id);
+            if (exist != null)
+            {
+                _dbcontext.Entry(exist).CurrentValues.SetValues(entity);
+            }
+            return Task.CompletedTask;
+        }
+
+        public Task UpdateListAsync(IEnumerable<T> entities)
+        {
+            _dbcontext.Set<T>().UpdateRange(entities);
+            return Task.CompletedTask;
         }
 
         public Task DeleteAsync(T entity)
@@ -45,52 +114,11 @@ namespace Infrastructure.Common
             return Task.CompletedTask;
         }
 
-        // ✅ NEW: Specification Pattern Methods
-        public async Task<T?> GetEntityWithSpecAsync(ISpecification<T> spec)
-        {
-            var query = _dbcontext.Set<T>().AsQueryable();
-            return await spec.ApplyCriteria(query).FirstOrDefaultAsync();
-        }
+        #endregion
 
-        public async Task<IEnumerable<T>> GetEntitiesWithSpecAsync(ISpecification<T> spec)
-        {
-            var query = _dbcontext.Set<T>().AsQueryable();
-            return await spec.ApplyCriteria(query).ToListAsync();
-        }
-
-        public async Task<int> CountAsync(ISpecification<T> spec)
-        {
-            var query = _dbcontext.Set<T>().AsQueryable();
-            if (spec.Criteria != null)
-                query = query.Where(spec.Criteria);
-            return await query.CountAsync();
-        }
-
-        public async Task<int> CountAsync()
-        {
-            return await _dbcontext.Set<T>().CountAsync();
-        }
-
-        public async Task EndTransactionAsync()
-        {
-            await _dbcontext.SaveChangesAsync();
-            await _dbcontext.Database.CommitTransactionAsync();
-        }
-
-        public Task RollBackTransactionAsync() => _dbcontext.Database.RollbackTransactionAsync();
-
-
-        public Task UpdateAsync(T entity)
-        {
-            if (_dbcontext.Entry(entity).State == EntityState.Unchanged) return Task.CompletedTask;
-            T? exist = _dbcontext.Set<T>().Find(entity.Id);
-            if (exist != null)
-            {
-                _dbcontext.Entry(exist).CurrentValues.SetValues(entity);
-            }
-            return Task.CompletedTask;
-        }
-
-        public Task UpdateListAsync(IEnumerable<T> entities) => _dbcontext.Set<T>().AddRangeAsync(entities);
+        // ❌ REMOVED: Transaction methods - these are Unit of Work responsibility
+        // public Task<IDbContextTransaction> BeginTransactionAsync() => _dbcontext.Database.BeginTransactionAsync();
+        // public async Task EndTransactionAsync() { await _dbcontext.SaveChangesAsync(); await _dbcontext.Database.CommitTransactionAsync(); }
+        // public Task RollBackTransactionAsync() => _dbcontext.Database.RollbackTransactionAsync();
     }
 }

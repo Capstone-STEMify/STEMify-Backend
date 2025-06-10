@@ -129,7 +129,7 @@ jobs:
         run: dotnet build ./tests/Identity/Domain.UnitTests --configuration Release --no-restore
 
       - name: Run Identity Domain Unit Tests
-        run: dotnet test ./tests/Identity/Domain.UnitTests --configuration Release --verbosity normal --logger trx --results-directory ./test-results
+        run: dotnet test ./tests/Identity/Domain.UnitTests --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx" --results-directory ./test-results
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
@@ -176,5 +176,14 @@ jobs:
           fi
           
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📊 **Total Tests Run**: 261 Domain Unit Tests" >> $GITHUB_STEP_SUMMARY
-
+          echo "📊 **Total Tests Run**: ~${{ steps.test_count.outputs.total_tests }} Domain Unit Tests" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "🧪 **Test Categories**:" >> $GITHUB_STEP_SUMMARY
+          echo "- **Value Objects**: Email, UserName, FullName (~70 tests)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Entities**: User, StudentProfile, TeacherProfile (~120 tests)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Domain Services**: UserDomainService, UserBusinessRules (~35 tests)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Domain Events**: UserCreated, UserActivated, UserLoggedIn (~15 tests)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Domain Invariants**: Business rules validation (~30 tests)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Unit of Work**: Repository patterns (~5 tests)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "🎯 **Coverage includes**: Happy path, Edge cases, Business rules, Error handling" >> $GITHUB_STEP_SUMMARY
