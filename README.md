@@ -1,7 +1,16 @@
 # STEMify Backend
 [![Dynamic CI for Services](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/ci-script.yml/badge.svg)](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/ci-script.yml)
-> A comprehensive STEM education platform backend built with .NET 8 microservices architecture
+![MIT License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
+![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-5C2D91?style=for-the-badge&logo=dot-net&logoColor=white)
+![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927?style=for-the-badge&logo=microsoft-sql-server&logoColor=white)
+![Identity](https://img.shields.io/badge/Identity-0078D4?style=for-the-badge&logo=asp.net&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+![SignalR](https://img.shields.io/badge/SignalR-5C2D91?style=for-the-badge&logo=signalr&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-black?style=for-the-badge&logo=JSON%20web%20tokens)
+![Hangfire](https://img.shields.io/badge/Hangfire-FF5722?style=for-the-badge&logo=hangfire&logoColor=white)
+
+> A comprehensive STEM education platform backend built with .NET 8 microservices architecture
 ## 🎯 Overview
 
 STEMify is a modern educational platform designed to enhance STEM (Science, Technology, Engineering, and Mathematics) learning experiences. This backend provides a robust, scalable microservices architecture that powers interactive classrooms, user management, and educational content delivery.
