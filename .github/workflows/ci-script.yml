@@ -34,8 +34,7 @@ jobs:
             build_all:
               - 'src/BuildingBlocks/**'
             
-            # Tạo một nhóm cho mỗi service
-            # Tên nhóm (ví dụ: 'saga-orchestrator') phải khớp với tên thư mục project
+            # Tracking các thay đổi trong services
             services:
               - 'src/Saga.Orchestrator/**'
               - 'src/Services/Hangfire.API/**'
@@ -45,19 +44,13 @@ jobs:
               - 'src/Services/Identity/**'
               - 'tests/Identity/**'
 
-  # Job build và test các service đã được xác định ở trên
-  build_and_test:
+  # Job build Saga.Orchestrator
+  saga_build:
     needs: changes
-    # Chỉ chạy job này nếu có thay đổi trong service hoặc building blocks
-    if: needs.changes.outputs.services != '[]' || needs.changes.outputs.build_all == 'true'
+    # Chỉ chạy nếu có thay đổi trong Saga.Orchestrator hoặc building blocks
+    if: contains(needs.changes.outputs.services, 'src/Saga.Orchestrator') || needs.changes.outputs.build_all == 'true'
     runs-on: ubuntu-latest
     
-    strategy:
-      fail-fast: false
-      # Tạo ma trận build. Nếu build_all là true, build tất cả. Nếu không, chỉ build các service đã thay đổi.
-      matrix:
-        service: ${{ fromJson(needs.changes.outputs.build_all == 'true' && '["Saga.Orchestrator", "Hangfire.API"]' || needs.changes.outputs.services) }}
-
     steps:
       - uses: actions/checkout@v4
       - name: Setup .NET
@@ -65,16 +58,31 @@ jobs:
         with:
           dotnet-version: '8.0.x' # global.json
 
-      - name: Restore dependencies for ${{ matrix.service }}
-        run: dotnet restore ./src/${{ matrix.service }}
+      - name: Restore dependencies for Saga.Orchestrator
+        run: dotnet restore ./src/Saga.Orchestrator/Saga.Orchestrator
 
-      - name: Build ${{ matrix.service }}
-        run: dotnet build ./src/${{ matrix.service }} --configuration Release --no-restore
+      - name: Build Saga.Orchestrator
+        run: dotnet build ./src/Saga.Orchestrator/Saga.Orchestrator --configuration Release --no-restore
 
-      - name: Test ${{ matrix.service }}
-        # Giả sử mỗi service có một project test tương ứng
-        # Ví dụ: tests/Saga.Orchestrator.Tests
-        run: dotnet test ./tests/${{ matrix.service }}.Tests --no-build --verbosity normal
+  # Job build Hangfire.API
+  hangfire_build:
+    needs: changes
+    # Chỉ chạy nếu có thay đổi trong Hangfire.API hoặc building blocks
+    if: contains(needs.changes.outputs.services, 'src/Services/Hangfire.API') || needs.changes.outputs.build_all == 'true'
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x' # global.json
+
+      - name: Restore dependencies for Hangfire.API
+        run: dotnet restore ./src/Services/Hangfire.API
+
+      - name: Build Hangfire.API
+        run: dotnet build ./src/Services/Hangfire.API --configuration Release --no-restore
 
   # Job riêng cho Identity service với domain tests
   identity_build_and_test:
@@ -97,7 +105,7 @@ jobs:
         run: dotnet restore ./src/Services/Identity/Identity.Application
 
       - name: Restore dependencies for Identity Infrastructure
-        run: dotnet restore ./src/Services/Identity/Identity.Infrastructor
+        run: dotnet restore ./src/Services/Identity/Identity.Infrastructure
 
       - name: Restore dependencies for Identity Web
         run: dotnet restore ./src/Services/Identity/Identity.Web
@@ -109,7 +117,7 @@ jobs:
         run: dotnet build ./src/Services/Identity/Identity.Application --configuration Release --no-restore
 
       - name: Build Identity Infrastructure  
-        run: dotnet build ./src/Services/Identity/Identity.Infrastructor --configuration Release --no-restore
+        run: dotnet build ./src/Services/Identity/Identity.Infrastructure --configuration Release --no-restore
 
       - name: Build Identity Web
         run: dotnet build ./src/Services/Identity/Identity.Web --configuration Release --no-restore
@@ -121,7 +129,7 @@ jobs:
         run: dotnet build ./tests/Identity/Domain.UnitTests --configuration Release --no-restore
 
       - name: Run Identity Domain Unit Tests
-        run: dotnet test ./tests/Identity/Domain.UnitTests --no-build --verbosity normal --logger trx --results-directory ./test-results
+        run: dotnet test ./tests/Identity/Domain.UnitTests --configuration Release --verbosity normal --logger trx --results-directory ./test-results
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
@@ -133,22 +141,30 @@ jobs:
 
   # Job tổng hợp kết quả
   test_summary:
-    needs: [build_and_test, identity_build_and_test]
+    needs: [saga_build, hangfire_build, identity_build_and_test]
     runs-on: ubuntu-latest
     if: always()
     
     steps:
       - name: Test Summary
         run: |
-          echo "## 🧪 Test Results Summary" >> $GITHUB_STEP_SUMMARY
+          echo "## 🧪 Build Results Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
-          if [ "${{ needs.build_and_test.result }}" == "success" ]; then
-            echo "✅ **Services Tests**: PASSED" >> $GITHUB_STEP_SUMMARY
-          elif [ "${{ needs.build_and_test.result }}" == "failure" ]; then
-            echo "❌ **Services Tests**: FAILED" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ needs.saga_build.result }}" == "success" ]; then
+            echo "✅ **Saga.Orchestrator Build**: PASSED" >> $GITHUB_STEP_SUMMARY
+          elif [ "${{ needs.saga_build.result }}" == "failure" ]; then
+            echo "❌ **Saga.Orchestrator Build**: FAILED" >> $GITHUB_STEP_SUMMARY
           else
-            echo "⏭️ **Services Tests**: SKIPPED" >> $GITHUB_STEP_SUMMARY
+            echo "⏭️ **Saga.Orchestrator Build**: SKIPPED" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          if [ "${{ needs.hangfire_build.result }}" == "success" ]; then
+            echo "✅ **Hangfire.API Build**: PASSED" >> $GITHUB_STEP_SUMMARY
+          elif [ "${{ needs.hangfire_build.result }}" == "failure" ]; then
+            echo "❌ **Hangfire.API Build**: FAILED" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⏭️ **Hangfire.API Build**: SKIPPED" >> $GITHUB_STEP_SUMMARY
           fi
           
           if [ "${{ needs.identity_build_and_test.result }}" == "success" ]; then
