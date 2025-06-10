@@ -1,4 +1,4 @@
-using Identity.Infrastructor.Data;
+using Identity.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Identity.Web.Services;

@@ -1,4 +1,4 @@
-using Identity.Application.DTOs.Auth;
+using Identity.Application.Common.Models.Auth;
 using MediatR;
 
 namespace Identity.Application.Users.Queries.GetUserInfo;

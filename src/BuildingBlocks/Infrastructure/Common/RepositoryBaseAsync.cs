@@ -11,16 +11,15 @@ using System.Threading.Tasks;
 
 namespace Infrastructure.Common
 {
-    public class RepositoryBaseAsync<T, K, TContext> : RepositoryQueryBase<T,K,TContext> ,  IRepositoryBaseAsync<T, K, TContext> where T : EntityBase<K> where TContext : DbContext
+    public class RepositoryBaseAsync<T, K, TContext> : RepositoryQueryBase<T, K, TContext>, IRepositoryBaseAsync<T, K, TContext> where T : EntityBase<K> where TContext : DbContext
     {
-        private readonly TContext _dbcontext;
-        private readonly IUnitOfWork<TContext> _unitOfWork;
-        public RepositoryBaseAsync(TContext dbcontext, IUnitOfWork<TContext> unitOfWork) : base(dbcontext)
+        protected readonly TContext _dbcontext;
+
+        public RepositoryBaseAsync(TContext dbcontext) : base(dbcontext)
         {
             _dbcontext = dbcontext ?? throw new ArgumentNullException(nameof(dbcontext));
-            _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         }
-        public Task<IDbContextTransaction> BeginTransactionAsync()=> _dbcontext.Database.BeginTransactionAsync();
+        public Task<IDbContextTransaction> BeginTransactionAsync() => _dbcontext.Database.BeginTransactionAsync();
 
         public async Task<K> CreateAsync(T entity)
         {
@@ -46,22 +45,49 @@ namespace Infrastructure.Common
             return Task.CompletedTask;
         }
 
-        public async Task EndTransactionoAsync()
+        // ✅ NEW: Specification Pattern Methods
+        public async Task<T?> GetEntityWithSpecAsync(ISpecification<T> spec)
         {
-            await SaveChangesAsync();
+            var query = _dbcontext.Set<T>().AsQueryable();
+            return await spec.ApplyCriteria(query).FirstOrDefaultAsync();
+        }
+
+        public async Task<IEnumerable<T>> GetEntitiesWithSpecAsync(ISpecification<T> spec)
+        {
+            var query = _dbcontext.Set<T>().AsQueryable();
+            return await spec.ApplyCriteria(query).ToListAsync();
+        }
+
+        public async Task<int> CountAsync(ISpecification<T> spec)
+        {
+            var query = _dbcontext.Set<T>().AsQueryable();
+            if (spec.Criteria != null)
+                query = query.Where(spec.Criteria);
+            return await query.CountAsync();
+        }
+
+        public async Task<int> CountAsync()
+        {
+            return await _dbcontext.Set<T>().CountAsync();
+        }
+
+        public async Task EndTransactionAsync()
+        {
+            await _dbcontext.SaveChangesAsync();
             await _dbcontext.Database.CommitTransactionAsync();
         }
 
-       
         public Task RollBackTransactionAsync() => _dbcontext.Database.RollbackTransactionAsync();
 
-        public Task<int> SaveChangesAsync() => _unitOfWork.CommitAsync();  
 
         public Task UpdateAsync(T entity)
         {
             if (_dbcontext.Entry(entity).State == EntityState.Unchanged) return Task.CompletedTask;
-            T exist = _dbcontext.Set<T>().Find(entity.Id);
-            _dbcontext.Entry(exist).CurrentValues.SetValues(entity);
+            T? exist = _dbcontext.Set<T>().Find(entity.Id);
+            if (exist != null)
+            {
+                _dbcontext.Entry(exist).CurrentValues.SetValues(entity);
+            }
             return Task.CompletedTask;
         }
 

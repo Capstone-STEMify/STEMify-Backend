@@ -26,7 +26,7 @@ CI/CD pipeline được thiết kế để tự động build và test các serv
 ### Identity Service (Special Structure)
 - `Identity.Domain`
 - `Identity.Application`
-- `Identity.Infrastructor`
+- `Identity.Infrastructure`
 - `Identity.Web`
 
 ## 🧪 Test Integration

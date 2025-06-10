@@ -140,7 +140,7 @@ STEMify Identity Service
 ├── Identity.Web          # Web API layer (Controllers, Definitions)
 ├── Identity.Application   # Business logic layer
 ├── Identity.Domain       # Domain models (StudentProfile, TeacherProfile)
-└── Identity.Infrastructor # Data access (EF Core, Identity)
+└── Identity.Infrastructure # Data access (EF Core, Identity)
 ```
 
 ### Key Components

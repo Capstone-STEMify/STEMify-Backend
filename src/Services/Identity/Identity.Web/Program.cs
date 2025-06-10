@@ -1,7 +1,7 @@
 using Identity.Application.Extensions;
-using Identity.Infrastructor;
-using Identity.Infrastructor.Data;
-using Identity.Infrastructor.Identity;
+using Identity.Infrastructure;
+using Identity.Infrastructure.Data;
+using Identity.Infrastructure.Identity;
 using Identity.Web.Services;
 using Identity.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Identity;
