@@ -15,15 +15,6 @@ namespace Contracts.Common.Interfaces
         Task<IDbContextTransaction> BeginTransactionAsync();
         Task CommitTransactionAsync();
         Task RollbackTransactionAsync();
-    }
-
-    // ✅ NEW: Generic UnitOfWork Interface
-    public interface IUnitOfWork : IDisposable
-    {
-        IRepositoryBaseAsync<T, K, DbContext> Repository<T, K>() where T : EntityBase<K>;
-        Task<bool> CompleteAsync();
-        Task<IDbContextTransaction> BeginTransactionAsync();
-        Task CommitTransactionAsync();
-        Task RollbackTransactionAsync();
+        IRepositoryBaseAsync<T, K, TContext> Repository<T, K>() where T : EntityBase<K>;
     }
 }

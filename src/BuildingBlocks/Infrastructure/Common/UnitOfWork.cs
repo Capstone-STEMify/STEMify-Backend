@@ -11,53 +11,71 @@ using System.Threading.Tasks;
 
 namespace Infrastructure.Common
 {
+    /// <summary>
+    /// Improved Unit of Work Implementation
+    /// - Focused on transaction management and coordination
+    /// - Simplified repository access
+    /// - Better separation of concerns
+    /// </summary>
     public class UnitOfWork<TContext> : IUnitOfWork<TContext> where TContext : DbContext
     {
         private readonly TContext _context;
+        private readonly ConcurrentDictionary<string, object> _repositories = new();
+        private IDbContextTransaction? _currentTransaction;
+
         public UnitOfWork(TContext context)
         {
-            _context = context;
+            _context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
-        public void Dispose() => _context.Dispose();
+        #region Transaction Management (Core UoW Responsibility)
 
+        /// <summary>
+        /// Commits all changes to the database
+        /// </summary>
         public Task<int> CommitAsync()
         {
             return _context.SaveChangesAsync();
         }
 
+        /// <summary>
+        /// Begins a database transaction
+        /// </summary>
         public Task<IDbContextTransaction> BeginTransactionAsync()
         {
             return _context.Database.BeginTransactionAsync();
         }
 
+        /// <summary>
+        /// Commits the current transaction
+        /// </summary>
         public Task CommitTransactionAsync()
         {
             return _context.Database.CommitTransactionAsync();
         }
 
+        /// <summary>
+        /// Rolls back the current transaction
+        /// </summary>
         public Task RollbackTransactionAsync()
         {
             return _context.Database.RollbackTransactionAsync();
         }
-    }
 
-    // ✅ NEW: Generic UnitOfWork Implementation
-    public class GenericUnitOfWork<TContext> : IUnitOfWork where TContext : DbContext
-    {
-        private readonly TContext _context;
-        private readonly ConcurrentDictionary<string, object> _repositories = new();
+        #endregion
 
-        public GenericUnitOfWork(TContext context)
-        {
-            _context = context;
-        }
+        #region Repository Factory (Simplified - but still uses reflection for generic scenarios)
 
-        public IRepositoryBaseAsync<T, K, DbContext> Repository<T, K>() where T : EntityBase<K>
+        /// <summary>
+        /// Gets or creates a repository for the specified entity type
+        /// Note: In production, prefer dependency injection of specific repositories
+        /// This generic method is useful for dynamic scenarios but harder to test
+        /// </summary>
+        public IRepositoryBaseAsync<T, K, TContext> Repository<T, K>() where T : EntityBase<K>
         {
             var type = typeof(T).Name;
 
-            return (IRepositoryBaseAsync<T, K, DbContext>)_repositories.GetOrAdd(type, t =>
+            return (IRepositoryBaseAsync<T, K, TContext>)_repositories.GetOrAdd(type, t =>
             {
                 var repoType = typeof(RepositoryBaseAsync<,,>).MakeGenericType(typeof(T), typeof(K), typeof(TContext));
                 return Activator.CreateInstance(repoType, _context)
@@ -65,29 +83,19 @@ namespace Infrastructure.Common
             });
         }
 
-        public async Task<bool> CompleteAsync()
-        {
-            return await _context.SaveChangesAsync() > 0;
-        }
+        #endregion
 
-        public Task<IDbContextTransaction> BeginTransactionAsync()
-        {
-            return _context.Database.BeginTransactionAsync();
-        }
+        #region Resource Management
 
-        public Task CommitTransactionAsync()
-        {
-            return _context.Database.CommitTransactionAsync();
-        }
-
-        public Task RollbackTransactionAsync()
-        {
-            return _context.Database.RollbackTransactionAsync();
-        }
-
+        /// <summary>
+        /// Disposes the unit of work and its context
+        /// </summary>
         public void Dispose()
         {
+            _currentTransaction?.Dispose();
             _context.Dispose();
         }
+
+        #endregion
     }
 }
