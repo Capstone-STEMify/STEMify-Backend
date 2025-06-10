@@ -13,18 +13,18 @@ namespace Resource.Application.Handlers.AgeRange
 {
     public class GetAgeRangeListQueryHandler : IRequestHandler<GetAgeRangeListQuery, List<Shared.Protos.Resource.AgeRange>>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.AgeRange, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public GetAgeRangeListQueryHandler(IRepositoryBaseAsync<Domain.Entities.AgeRange, int, ResourceDbContext> repo)
+        public GetAgeRangeListQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<List<Shared.Protos.Resource.AgeRange>> Handle(GetAgeRangeListQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var ageRanges = await _repo.FindAll().ToListAsync(cancellationToken);
+                var ageRanges = await _unitOfWork.Repository<Domain.Entities.AgeRange, int>().FindAll().ToListAsync(cancellationToken);
                 return ageRanges.Select(AgeRange => new Shared.Protos.Resource.AgeRange
                 {
                     Id = AgeRange.Id,

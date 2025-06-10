@@ -1,4 +1,5 @@
 ﻿using Contracts.Common.Interfaces;
+using Infrastructure.Common;
 using MediatR;
 using Resource.Application.Commands.AgeRange;
 using Resource.Infrastructure.Persistence;
@@ -7,11 +8,11 @@ namespace Resource.Application.Handlers.AgeRange
 {
     public class CreateAgeRangeCommandHandler : IRequestHandler<CreateAgeRangeCommand, Shared.Protos.Resource.AgeRange>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.AgeRange, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public CreateAgeRangeCommandHandler(IRepositoryBaseAsync<Domain.Entities.AgeRange, int, ResourceDbContext> repo)
+        public CreateAgeRangeCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Shared.Protos.Resource.AgeRange> Handle(CreateAgeRangeCommand request, CancellationToken cancellationToken)
@@ -25,8 +26,8 @@ namespace Resource.Application.Handlers.AgeRange
                     MaxAge = request.MaxAge,
                 };
 
-                await _repo.CreateAsync(ageRange);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.AgeRange, int>().CreateAsync(ageRange);
+                await _unitOfWork.CommitAsync();
 
                 return new Shared.Protos.Resource.AgeRange()
                 {

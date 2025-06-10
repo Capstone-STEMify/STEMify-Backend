@@ -7,23 +7,23 @@ namespace Resource.Application.Handlers.Skill
 {
     public class DeleteSkillCommandHandler : IRequestHandler<DeleteSkillCommand>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Skill, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public DeleteSkillCommandHandler(IRepositoryBaseAsync<Domain.Entities.Skill, int, ResourceDbContext> repo)
+        public DeleteSkillCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task Handle(DeleteSkillCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var skill = await _repo.GetByIdAsync(request.Id);
+                var skill = await _unitOfWork.Repository<Domain.Entities.Skill, int>().GetByIdAsync(request.Id);
                 if (skill == null)
                     throw new KeyNotFoundException($"Skill with ID {request.Id} not found.");
 
-                await _repo.DeleteAsync(skill);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.Skill, int>().DeleteAsync(skill);
+                await _unitOfWork.CommitAsync();
             }
             catch (Exception ex)
             {

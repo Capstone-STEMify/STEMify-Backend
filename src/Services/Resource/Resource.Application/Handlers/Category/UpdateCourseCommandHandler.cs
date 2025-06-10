@@ -12,25 +12,26 @@ namespace Resource.Application.Handlers.Category
 {
     public class UpdateCategoryCommandHandler : IRequestHandler<UpdateCategoryCommand, Shared.Protos.Resource.Category>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Category, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public UpdateCategoryCommandHandler(IRepositoryBaseAsync<Domain.Entities.Category, int, ResourceDbContext> repo)
+        public UpdateCategoryCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Shared.Protos.Resource.Category> Handle(UpdateCategoryCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var category = await _repo.GetByIdAsync(request.Id);
+                var category = await _unitOfWork.Repository<Domain.Entities.Category, int>().GetByIdAsync(request.Id);
                 if (category == null) return null;
 
                 category.CategoryName = request.CategoryName;
                 category.Slug = request.Slug;
 
-                await _repo.UpdateAsync(category);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.Category, int>().UpdateAsync(category);
+                await _unitOfWork.CommitAsync();
+
                 return new Shared.Protos.Resource.Category()
                 {
                     Id = category.Id,

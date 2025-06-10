@@ -13,18 +13,20 @@ namespace Resource.Application.Handlers.Category
 {
     public class GetCategoryListQueryHandler : IRequestHandler<GetCategoryListQuery, List<Shared.Protos.Resource.Category>>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Category, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public GetCategoryListQueryHandler(IRepositoryBaseAsync<Domain.Entities.Category, int, ResourceDbContext> repo)
+        public GetCategoryListQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<List<Shared.Protos.Resource.Category>> Handle(GetCategoryListQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var categories = await _repo.FindAll().ToListAsync(cancellationToken);
+                var categories = await _unitOfWork.Repository<Domain.Entities.Category, int>()
+                    .FindAll()
+                    .ToListAsync(cancellationToken);
                 return categories.Select(Category => new Shared.Protos.Resource.Category
                 {
                     Id = Category.Id,

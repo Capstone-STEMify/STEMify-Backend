@@ -7,11 +7,11 @@ namespace Resource.Application.Handlers.Standard
 {
     public class CreateStandardCommandHandler : IRequestHandler<CreateStandardCommand, Shared.Protos.Resource.Standard>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Standard, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public CreateStandardCommandHandler(IRepositoryBaseAsync<Domain.Entities.Standard, int, ResourceDbContext> repo)
+        public CreateStandardCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Shared.Protos.Resource.Standard> Handle(CreateStandardCommand request, CancellationToken cancellationToken)
@@ -25,8 +25,8 @@ namespace Resource.Application.Handlers.Standard
 
                 };
 
-                await _repo.CreateAsync(standard);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.Standard, int>().CreateAsync(standard);
+                await _unitOfWork.CommitAsync();
 
                 return new Shared.Protos.Resource.Standard()
                 {

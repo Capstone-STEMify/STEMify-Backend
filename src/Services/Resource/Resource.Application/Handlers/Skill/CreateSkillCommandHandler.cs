@@ -7,11 +7,11 @@ namespace Resource.Application.Handlers.Skill
 {
     public class CreateSkillCommandHandler : IRequestHandler<CreateSkillCommand, Shared.Protos.Resource.Skill>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Skill, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public CreateSkillCommandHandler(IRepositoryBaseAsync<Domain.Entities.Skill, int, ResourceDbContext> repo)
+        public CreateSkillCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Shared.Protos.Resource.Skill> Handle(CreateSkillCommand request, CancellationToken cancellationToken)
@@ -26,8 +26,8 @@ namespace Resource.Application.Handlers.Skill
                     Description = request.Description,
                 };
 
-                await _repo.CreateAsync(skill);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.Skill, int>().CreateAsync(skill);
+                await _unitOfWork.CommitAsync();
 
                 return new Shared.Protos.Resource.Skill()
                 {

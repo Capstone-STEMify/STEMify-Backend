@@ -13,18 +13,20 @@ namespace Resource.Application.Handlers.Skill
 {
     public class GetSkillListQueryHandler : IRequestHandler<GetSkillListQuery, List<Shared.Protos.Resource.Skill>>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Skill, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public GetSkillListQueryHandler(IRepositoryBaseAsync<Domain.Entities.Skill, int, ResourceDbContext> repo)
+        public GetSkillListQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<List<Shared.Protos.Resource.Skill>> Handle(GetSkillListQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var skills = await _repo.FindAll().ToListAsync(cancellationToken);
+                var skills = await _unitOfWork.Repository<Domain.Entities.Skill, int>()
+                    .FindAll()
+                    .ToListAsync(cancellationToken);
                 return skills.Select(Skill => new Shared.Protos.Resource.Skill
                 {
                     Id = Skill.Id,
