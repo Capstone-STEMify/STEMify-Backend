@@ -7,23 +7,23 @@ namespace Resource.Application.Handlers.Standard
 {
     public class DeleteStandardCommandHandler : IRequestHandler<DeleteStandardCommand>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Standard, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public DeleteStandardCommandHandler(IRepositoryBaseAsync<Domain.Entities.Standard, int, ResourceDbContext> repo)
+        public DeleteStandardCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task Handle(DeleteStandardCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var standard = await _repo.GetByIdAsync(request.Id);
+                var standard = await _unitOfWork.Repository<Domain.Entities.Standard, int>().GetByIdAsync(request.Id);
                 if (standard == null)
                     throw new KeyNotFoundException($"Standard with ID {request.Id} not found.");
 
-                await _repo.DeleteAsync(standard);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.Standard, int>().DeleteAsync(standard);
+                await _unitOfWork.CommitAsync();
             }
             catch (Exception ex)
             {

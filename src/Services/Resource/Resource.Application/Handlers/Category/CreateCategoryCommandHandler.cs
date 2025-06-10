@@ -7,11 +7,11 @@ namespace Resource.Application.Handlers.Category
 {
     public class CreateCategoryCommandHandler : IRequestHandler<CreateCategoryCommand, Shared.Protos.Resource.Category>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Category, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public CreateCategoryCommandHandler(IRepositoryBaseAsync<Domain.Entities.Category, int, ResourceDbContext> repo)
+        public CreateCategoryCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Shared.Protos.Resource.Category> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
@@ -25,8 +25,8 @@ namespace Resource.Application.Handlers.Category
                     Slug = request.Slug,
                 };
 
-                await _repo.CreateAsync(category);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.Category, int>().CreateAsync(category);
+                await _unitOfWork.CommitAsync();
 
                 return new Shared.Protos.Resource.Category()
                 {

@@ -7,18 +7,18 @@ namespace Resource.Application.Handlers.AgeRange
 {
     public class GetAgeRangeByIdQueryHandler : IRequestHandler<GetAgeRangeByIdQuery, Shared.Protos.Resource.AgeRange>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.AgeRange, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public GetAgeRangeByIdQueryHandler(IRepositoryBaseAsync<Domain.Entities.AgeRange, int, ResourceDbContext> repo)
+        public GetAgeRangeByIdQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Shared.Protos.Resource.AgeRange> Handle(GetAgeRangeByIdQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var ageRange = await _repo.GetByIdAsync(request.Id);
+                var ageRange = await _unitOfWork.Repository<Domain.Entities.AgeRange, int>().GetByIdAsync(request.Id);
                 if (ageRange == null)
                     throw new KeyNotFoundException($"AgeRange with ID {request.Id} not found.");
 

@@ -7,23 +7,23 @@ namespace Resource.Application.Handlers.Category
 {
     public class DeleteCategoryCommandHandler : IRequestHandler<DeleteCategoryCommand>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Category, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public DeleteCategoryCommandHandler(IRepositoryBaseAsync<Domain.Entities.Category, int, ResourceDbContext> repo)
+        public DeleteCategoryCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task Handle(DeleteCategoryCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var category = await _repo.GetByIdAsync(request.Id);
+                var category = await _unitOfWork.Repository<Domain.Entities.Category, int>().GetByIdAsync(request.Id);
                 if (category == null)
                     throw new KeyNotFoundException($"Category with ID {request.Id} not found.");
 
-                await _repo.DeleteAsync(category);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.Category, int>().DeleteAsync(category);
+                await _unitOfWork.CommitAsync();
             }
             catch (Exception ex)
             {

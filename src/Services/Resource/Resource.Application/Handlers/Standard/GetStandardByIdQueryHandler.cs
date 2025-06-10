@@ -7,18 +7,18 @@ namespace Resource.Application.Handlers.Standard
 {
     public class GetStandardByIdQueryHandler : IRequestHandler<GetStandardByIdQuery, Shared.Protos.Resource.Standard>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Standard, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public GetStandardByIdQueryHandler(IRepositoryBaseAsync<Domain.Entities.Standard, int, ResourceDbContext> repo)
+        public GetStandardByIdQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Shared.Protos.Resource.Standard> Handle(GetStandardByIdQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var standard = await _repo.GetByIdAsync(request.Id);
+                var standard = await _unitOfWork.Repository<Domain.Entities.Standard, int>().GetByIdAsync(request.Id);
                 if (standard == null)
                     throw new KeyNotFoundException($"Standard with ID {request.Id} not found.");
 
