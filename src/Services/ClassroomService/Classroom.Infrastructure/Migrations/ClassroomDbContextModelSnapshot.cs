@@ -31,33 +31,50 @@ namespace Classroom.Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("ClassroomId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasComment("Foreign key to classroom");
 
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasMaxLength(2000)
-                        .HasColumnType("varchar(2000)");
+                        .HasColumnType("varchar(2000)")
+                        .HasComment("Announcement content");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                        .HasComment("Announcement creation timestamp");
 
                     b.Property<string>("FileUrl")
-                        .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasComment("Optional file attachment URL");
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)")
+                        .HasComment("Announcement title");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                        .HasComment("Announcement last update timestamp");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClassroomId");
+                    b.HasIndex("ClassroomId")
+                        .HasDatabaseName("IX_Announcements_ClassroomId");
 
-                    b.ToTable("Annoucement", (string)null);
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IX_Announcements_CreatedAt");
+
+                    b.HasIndex("ClassroomId", "CreatedAt")
+                        .HasDatabaseName("IX_Announcements_ClassroomCreatedAt");
+
+                    b.ToTable("Announcements", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Classroom", b =>
@@ -71,51 +88,76 @@ namespace Classroom.Infrastructure.Migrations
                     b.Property<string>("ClassCode")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("varchar(100)")
+                        .HasComment("Unique classroom code for joining");
 
                     b.Property<string>("CoverImageUrl")
                         .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                        .HasColumnType("varchar(200)")
+                        .HasComment("URL to classroom cover image");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                        .HasComment("Record creation timestamp");
 
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
-                        .HasColumnType("varchar(1000)");
+                        .HasColumnType("varchar(1000)")
+                        .HasComment("Classroom description");
 
                     b.Property<DateOnly>("EndDate")
-                        .HasColumnType("date");
+                        .HasColumnType("date")
+                        .HasComment("Classroom end date");
 
                     b.Property<string>("Grade")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("varchar(50)");
+                        .HasColumnType("varchar(50)")
+                        .HasComment("Grade level (e.g., Grade 1, Grade 2)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(255)
-                        .HasColumnType("varchar(255)");
+                        .HasColumnType("varchar(255)")
+                        .HasComment("Classroom display name");
 
                     b.Property<DateOnly>("StartDate")
-                        .HasColumnType("date");
+                        .HasColumnType("date")
+                        .HasComment("Classroom start date");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("varchar(50)");
+                        .HasColumnType("varchar(50)")
+                        .HasComment("Classroom status (Active, Inactive, Archived)");
 
                     b.Property<int>("TeacherId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasComment("Foreign key to teacher (Identity service)");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                        .HasComment("Record last update timestamp");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ClassCode")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("IX_Classrooms_ClassCode_Unique");
 
-                    b.ToTable("Classroom", (string)null);
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_Classrooms_Status");
+
+                    b.HasIndex("TeacherId")
+                        .HasDatabaseName("IX_Classrooms_TeacherId");
+
+                    b.HasIndex("StartDate", "EndDate")
+                        .HasDatabaseName("IX_Classrooms_DateRange");
+
+                    b.ToTable("Classrooms", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.ClassroomResource", b =>
@@ -127,16 +169,26 @@ namespace Classroom.Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("ClassroomId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasComment("Foreign key to classroom");
 
                     b.Property<int>("ResourceId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasComment("Foreign key to resource (Resource service)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClassroomId");
+                    b.HasIndex("ClassroomId")
+                        .HasDatabaseName("IX_ClassroomResources_ClassroomId");
 
-                    b.ToTable("ClassroomResource", (string)null);
+                    b.HasIndex("ResourceId")
+                        .HasDatabaseName("IX_ClassroomResources_ResourceId");
+
+                    b.HasIndex("ClassroomId", "ResourceId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ClassroomResources_ClassroomResource_Unique");
+
+                    b.ToTable("ClassroomResources", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Enrollment", b =>
@@ -148,23 +200,37 @@ namespace Classroom.Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("ClassroomId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasComment("Foreign key to classroom");
 
                     b.Property<DateTime>("EnrolledAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("varchar(50)");
+                        .HasColumnType("varchar(50)")
+                        .HasComment("Enrollment status (Active, Inactive, Pending, Cancelled)");
 
                     b.Property<Guid>("StudentId")
-                        .HasColumnType("uuid");
+                        .HasColumnType("uuid")
+                        .HasComment("Foreign key to student (Identity service)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClassroomId");
+                    b.HasIndex("ClassroomId")
+                        .HasDatabaseName("IX_Enrollments_ClassroomId");
 
-                    b.ToTable("Enrollment", (string)null);
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_Enrollments_Status");
+
+                    b.HasIndex("StudentId")
+                        .HasDatabaseName("IX_Enrollments_StudentId");
+
+                    b.HasIndex("ClassroomId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Enrollments_ClassroomStudent_Unique");
+
+                    b.ToTable("Enrollments", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Annoucement", b =>
@@ -172,8 +238,9 @@ namespace Classroom.Infrastructure.Migrations
                     b.HasOne("Classroom.Domain.Entities.Classroom", "Classroom")
                         .WithMany("Annoucements")
                         .HasForeignKey("ClassroomId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_Announcements_Classroom");
 
                     b.Navigation("Classroom");
                 });
@@ -183,8 +250,9 @@ namespace Classroom.Infrastructure.Migrations
                     b.HasOne("Classroom.Domain.Entities.Classroom", "Classroom")
                         .WithMany("Resources")
                         .HasForeignKey("ClassroomId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_ClassroomResources_Classroom");
 
                     b.Navigation("Classroom");
                 });
@@ -194,8 +262,9 @@ namespace Classroom.Infrastructure.Migrations
                     b.HasOne("Classroom.Domain.Entities.Classroom", "Classroom")
                         .WithMany("Enrollments")
                         .HasForeignKey("ClassroomId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_Enrollments_Classroom");
 
                     b.Navigation("Classroom");
                 });

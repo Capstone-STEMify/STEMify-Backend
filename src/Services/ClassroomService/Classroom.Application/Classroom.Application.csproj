@@ -26,12 +26,11 @@
     <Folder Include="Models\" />
     <Folder Include="Helpers\" />
     <Folder Include="Commands\" />
-    <Folder Include="Handlers\" />
-    <Folder Include="Queries\" />
     <Folder Include="protos\" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Infrastructure\Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Shared\Shared.csproj" />
     <ProjectReference Include="..\Classroom.Domain\Classroom.Domain.csproj" />
   </ItemGroup>

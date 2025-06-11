@@ -6,10 +6,13 @@ using System.Threading.Tasks;
 
 namespace Shared.SeedWork
 {
-    public class PagedList<T> : List<T>
+    public class PagedList<T> 
     {
+        private readonly List<T> _items;
+        private readonly MetaData _metaData;
         public PagedList(IEnumerable<T> items, long totalItems, int pageNumber, int pageSize)
         {
+            _items = new List<T>(items);
             _metaData = new MetaData
             {
                 TotalItems = totalItems,
@@ -17,10 +20,10 @@ namespace Shared.SeedWork
                 CurrentPage = pageNumber,
                 TotalPages = (int)Math.Ceiling(totalItems / (double)pageSize)
             };
-            AddRange(items);
         }
-        private MetaData _metaData { get; }
+        public IReadOnlyList<T> Items => _items.AsReadOnly();
         public MetaData MetaData => _metaData;
+
         //public int PageNumber { get; }
         //public int PageSize { get; }
         //public int TotalCount { get; }

@@ -9,12 +9,12 @@ using System.Threading.Tasks;
 
 namespace Contracts.Common.Interfaces
 {
-    public interface IUnitOfWork<TContext> : IDisposable where TContext : DbContext
+    public interface IUnitOfWork : IDisposable 
     {
         Task<int> CommitAsync();
         Task<IDbContextTransaction> BeginTransactionAsync();
         Task CommitTransactionAsync();
         Task RollbackTransactionAsync();
-        IRepositoryBaseAsync<T, K, TContext> Repository<T, K>() where T : EntityBase<K>;
+        IRepositoryBaseAsync<T, K> Repository<T, K>() where T : EntityBase<K>;
     }
 }

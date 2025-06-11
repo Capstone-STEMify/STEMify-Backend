@@ -16,7 +16,7 @@ namespace Infrastructure.Common
     /// - Enhanced Specification pattern integration with SpecificationEvaluator
     /// - Follows Single Responsibility Principle
     /// </summary>
-    public class RepositoryBaseAsync<T, K, TContext> : RepositoryQueryBase<T, K, TContext>, IRepositoryBaseAsync<T, K, TContext>
+    public class RepositoryBaseAsync<T, K, TContext> : RepositoryQueryBase<T, K, TContext>, IRepositoryBaseAsync<T, K>
         where T : EntityBase<K>
         where TContext : DbContext
     {
