@@ -127,5 +127,19 @@ namespace Resource.API.Services
                 throw new RpcException(new Status(StatusCode.Internal, $"ListCourses failed: {ex.Message}"));
             }
         }
+
+        public override async Task<CourseList> QueryCourses(ListCoursesRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var query = new QueryCoursesQuery(request);
+                var result = await _mediator.Send(query);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, $"QueryCourses failed: {ex.Message}"));
+            }
+        }
     }
 }

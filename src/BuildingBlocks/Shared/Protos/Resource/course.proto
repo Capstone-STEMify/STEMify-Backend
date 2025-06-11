@@ -13,6 +13,7 @@ service CourseService {
     rpc UpdateCourse (UpdateCourseRequest) returns (Course);
     rpc DeleteCourse (DeleteCourseRequest) returns (google.protobuf.Empty);
     rpc ListCourses (google.protobuf.Empty) returns (CourseList);
+    rpc QueryCourses (ListCoursesRequest) returns (CourseList);
 }
 
 enum CourseStatus {
@@ -68,6 +69,16 @@ message GetCourseRequest {
 
 message DeleteCourseRequest {
     int32 id = 1;
+}
+
+message ListCoursesRequest {
+    string search = 1;
+    string orderBy = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    string createdByUserId = 5;
+    string status = 6;
+    bool isPublic = 7;
 }
 
 message CourseList {
