@@ -62,7 +62,9 @@ namespace Infrastructure.Middlewares
             context.Response.ContentType = "application/json";
 
             // Show stack trace in development mode for debugging purposes
-            var response = new ApiErrorResult(ex.Message, statusCode);
+            var response = _env.IsDevelopment()
+                ? new ApiErrorResult(ex.Message, statusCode, ex.StackTrace)
+                : new ApiErrorResult(ex.Message, statusCode, "An unexpected error occurred.");
 
             await context.Response.WriteAsJsonAsync(response);
         }
