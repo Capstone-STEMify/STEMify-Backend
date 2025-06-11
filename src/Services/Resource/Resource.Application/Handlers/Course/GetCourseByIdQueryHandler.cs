@@ -7,18 +7,18 @@ namespace Resource.Application.Handlers.Course
 {
     public class GetCourseByIdQueryHandler : IRequestHandler<GetCourseByIdQuery, Shared.Protos.Resource.Course>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Course, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public GetCourseByIdQueryHandler(IRepositoryBaseAsync<Domain.Entities.Course, int, ResourceDbContext> repo)
+        public GetCourseByIdQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Shared.Protos.Resource.Course> Handle(GetCourseByIdQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var course = await _repo.GetByIdAsync(request.Id);
+                var course = await _unitOfWork.Repository<Domain.Entities.Course, int>().GetByIdAsync(request.Id);
                 if (course == null)
                     throw new KeyNotFoundException($"Course with ID {request.Id} not found.");
 

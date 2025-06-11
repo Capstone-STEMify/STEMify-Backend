@@ -7,23 +7,23 @@ namespace Resource.Application.Handlers.AgeRange
 {
     public class DeleteAgeRangeCommandHandler : IRequestHandler<DeleteAgeRangeCommand>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.AgeRange, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public DeleteAgeRangeCommandHandler(IRepositoryBaseAsync<Domain.Entities.AgeRange, int, ResourceDbContext> repo)
+        public DeleteAgeRangeCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task Handle(DeleteAgeRangeCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var ageRange = await _repo.GetByIdAsync(request.Id);
+                var ageRange = await _unitOfWork.Repository<Domain.Entities.AgeRange, int>().GetByIdAsync(request.Id);
                 if (ageRange == null)
                     throw new KeyNotFoundException($"AgeRange with ID {request.Id} not found.");
 
-                await _repo.DeleteAsync(ageRange);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.AgeRange, int>().DeleteAsync(ageRange);
+                await _unitOfWork.CommitAsync();
             }
             catch (Exception ex)
             {

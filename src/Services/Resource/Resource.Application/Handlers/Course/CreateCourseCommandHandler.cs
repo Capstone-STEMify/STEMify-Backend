@@ -7,11 +7,11 @@ namespace Resource.Application.Handlers.Course
 {
     public class CreateCourseCommandHandler : IRequestHandler<CreateCourseCommand, Shared.Protos.Resource.Course>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Course, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public CreateCourseCommandHandler(IRepositoryBaseAsync<Domain.Entities.Course, int, ResourceDbContext> repo)
+        public CreateCourseCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Shared.Protos.Resource.Course> Handle(CreateCourseCommand request, CancellationToken cancellationToken)
@@ -32,8 +32,8 @@ namespace Resource.Application.Handlers.Course
                     CreatedByUserId = request.CreatedByUserId,
                 };
 
-                await _repo.CreateAsync(course);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.Course, int>().CreateAsync(course);
+                await _unitOfWork.CommitAsync();
 
                 return new Shared.Protos.Resource.Course()
                 {

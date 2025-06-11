@@ -12,26 +12,26 @@ namespace Resource.Application.Handlers.Skill
 {
     public class UpdateSkillCommandHandler : IRequestHandler<UpdateSkillCommand, Shared.Protos.Resource.Skill>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Skill, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public UpdateSkillCommandHandler(IRepositoryBaseAsync<Domain.Entities.Skill, int, ResourceDbContext> repo)
+        public UpdateSkillCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Shared.Protos.Resource.Skill> Handle(UpdateSkillCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var skill = await _repo.GetByIdAsync(request.Id);
+                var skill = await _unitOfWork.Repository<Domain.Entities.Skill, int>().GetByIdAsync(request.Id);
                 if (skill == null) return null;
 
                 skill.SkillName = request.SkillName;
                 skill.Description = request.Description;
                 skill.IconUrl = request.IconUrl;
 
-                await _repo.UpdateAsync(skill);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.Skill, int>().UpdateAsync(skill);
+                await _unitOfWork.CommitAsync();
                 return new Shared.Protos.Resource.Skill()
                 {
                     Id = skill.Id,

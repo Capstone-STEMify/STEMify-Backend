@@ -7,23 +7,23 @@ namespace Resource.Application.Handlers.Course
 {
     public class DeleteCourseCommandHandler : IRequestHandler<DeleteCourseCommand>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Course, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public DeleteCourseCommandHandler(IRepositoryBaseAsync<Domain.Entities.Course, int, ResourceDbContext> repo)
+        public DeleteCourseCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task Handle(DeleteCourseCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var course = await _repo.GetByIdAsync(request.Id);
+                var course = await _unitOfWork.Repository<Domain.Entities.Course, int>().GetByIdAsync(request.Id);
                 if (course == null)
                     throw new KeyNotFoundException($"Course with ID {request.Id} not found.");
 
-                await _repo.DeleteAsync(course);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.Course, int>().DeleteAsync(course);
+                await _unitOfWork.CommitAsync();
             }
             catch (Exception ex)
             {

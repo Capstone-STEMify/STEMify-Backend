@@ -13,18 +13,20 @@ namespace Resource.Application.Handlers.Standard
 {
     public class GetStandardListQueryHandler : IRequestHandler<GetStandardListQuery, List<Shared.Protos.Resource.Standard>>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Standard, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public GetStandardListQueryHandler(IRepositoryBaseAsync<Domain.Entities.Standard, int, ResourceDbContext> repo)
+        public GetStandardListQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<List<Shared.Protos.Resource.Standard>> Handle(GetStandardListQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var standards = await _repo.FindAll().ToListAsync(cancellationToken);
+                var standards = await _unitOfWork.Repository<Domain.Entities.Standard, int>()
+                    .FindAll()
+                    .ToListAsync(cancellationToken);
                 return standards.Select(Standard => new Shared.Protos.Resource.Standard
                 {
                     Id = Standard.Id,

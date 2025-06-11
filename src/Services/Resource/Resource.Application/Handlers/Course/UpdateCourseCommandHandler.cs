@@ -12,18 +12,18 @@ namespace Resource.Application.Handlers.Course
 {
     public class UpdateCourseCommandHandler : IRequestHandler<UpdateCourseCommand, Shared.Protos.Resource.Course>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Course, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public UpdateCourseCommandHandler(IRepositoryBaseAsync<Domain.Entities.Course, int, ResourceDbContext> repo)
+        public UpdateCourseCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<Shared.Protos.Resource.Course> Handle(UpdateCourseCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var course = await _repo.GetByIdAsync(request.Id);
+                var course = await _unitOfWork.Repository<Domain.Entities.Course, int>().GetByIdAsync(request.Id);
                 if (course == null) return null;
 
                 course.Title = request.Title;
@@ -36,8 +36,9 @@ namespace Resource.Application.Handlers.Course
                 course.IsPublic = request.IsPublic;
                 course.LastModifiedDate = DateTime.UtcNow;
 
-                await _repo.UpdateAsync(course);
-                await _repo.SaveChangesAsync();
+                await _unitOfWork.Repository<Domain.Entities.Course, int>().UpdateAsync(course);
+                await _unitOfWork.CommitAsync();
+
                 return new Shared.Protos.Resource.Course()
                 {
                     Id = course.Id,

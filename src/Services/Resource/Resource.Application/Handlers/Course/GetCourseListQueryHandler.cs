@@ -13,18 +13,20 @@ namespace Resource.Application.Handlers.Course
 {
     public class GetCourseListQueryHandler : IRequestHandler<GetCourseListQuery, List<Shared.Protos.Resource.Course>>
     {
-        private readonly IRepositoryBaseAsync<Domain.Entities.Course, int, ResourceDbContext> _repo;
+        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
-        public GetCourseListQueryHandler(IRepositoryBaseAsync<Domain.Entities.Course, int, ResourceDbContext> repo)
+        public GetCourseListQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
         {
-            _repo = repo;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<List<Shared.Protos.Resource.Course>> Handle(GetCourseListQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var courses = await _repo.FindAll().ToListAsync(cancellationToken);
+                var courses = await _unitOfWork.Repository<Domain.Entities.Course, int>()
+                    .FindAll()
+                    .ToListAsync(cancellationToken);
                 return courses.Select(course => new Shared.Protos.Resource.Course
                 {
                     Id = course.Id,
