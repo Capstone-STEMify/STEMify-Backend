@@ -1,12 +1,12 @@
 ﻿using Classroom.Application.Extensions.Mapping;
+using Classroom.Application.Features.Classrooms.Queries.GetClassroomList;
 using Classroom.Application.Models.ClassroomModels;
-using Classroom.Application.Queries.Classrooms;
 using Classroom.Application.Specifications.Classrooms;
 using Contracts.Common.Interfaces;
 using MediatR;
 using Shared.SeedWork;
 
-namespace Classroom.Application.Handlers.Classrooms
+namespace Classroom.Application.Features.Classrooms.Queries.GetClassrooms
 {
     public class GetClassroomListQueryHandler : IRequestHandler<GetClassroomListQuery, PagedList<ClassroomModel>>
     {

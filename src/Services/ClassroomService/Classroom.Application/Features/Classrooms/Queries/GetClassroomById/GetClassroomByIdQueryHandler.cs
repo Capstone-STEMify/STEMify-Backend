@@ -1,13 +1,12 @@
 ﻿using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
-using Classroom.Application.Queries.Classrooms;
 using Classroom.Application.Specifications.Classrooms;
 using Contracts.Common.Interfaces;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Shared.Exceptions;
 
-namespace Classroom.Application.Handlers.Classrooms
+namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
 {
     public class GetClassroomByIdQueryHandler : IRequestHandler<GetClassroomByIdQuery, ClassroomModel>
     {

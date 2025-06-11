@@ -3,7 +3,7 @@ using Classroom.Application.Specifications.Classrooms;
 using MediatR;
 using Shared.SeedWork;
 
-namespace Classroom.Application.Queries.Classrooms
+namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomList
 {
     public class GetClassroomListQuery(ClassroomParams classroomParams) : IRequest<PagedList<ClassroomModel>>
     {

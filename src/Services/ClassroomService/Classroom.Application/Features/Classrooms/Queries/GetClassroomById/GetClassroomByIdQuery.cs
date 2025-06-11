@@ -1,7 +1,7 @@
 ﻿using Classroom.Application.Models.ClassroomModels;
 using MediatR;
 
-namespace Classroom.Application.Queries.Classrooms
+namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
 {
     public class GetClassroomByIdQuery(int id) : IRequest<ClassroomModel>
     {

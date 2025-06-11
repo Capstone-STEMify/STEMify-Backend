@@ -6,6 +6,10 @@ namespace Classroom.Application.Extensions.Mapping
     {
         public static ClassroomModel ToClassroomModel(this Domain.Entities.Classroom classroom)
         {
+            if(classroom == null)
+            {
+                throw new ArgumentNullException(nameof(classroom), "Classroom cannot be null");
+            }
             return new ClassroomModel
             {
                 Id = classroom.Id,
@@ -22,6 +26,24 @@ namespace Classroom.Application.Extensions.Mapping
                 StartDate = classroom.StartDate,
                 ResourceIds = classroom.Resources?.Select(r => r.Id).ToList() ?? [],
                 Status = classroom.Status.ToString(),
+            };
+        }
+
+        public static Domain.Entities.Classroom ToClassroomEntity(this CreateClassroomModel createClassroomModel)
+        {
+            if(createClassroomModel == null)
+            {
+                throw new ArgumentNullException(nameof(createClassroomModel), "CreateClassroomModel cannot be null");
+            }
+            return new Domain.Entities.Classroom
+            {
+                Name = createClassroomModel.Name,
+                Description = createClassroomModel.Description,
+                TeacherId = createClassroomModel.TeacherId,
+                EndDate = createClassroomModel.EndDate,
+                Grade = createClassroomModel.Grade,
+                StartDate = createClassroomModel.StartDate,
+                Status = Domain.Enums.ClassroomStatus.Active, // Default status
             };
         }
     }
