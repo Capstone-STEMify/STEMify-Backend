@@ -1,4 +1,4 @@
-﻿namespace Contracts.Common.Interfaces
+﻿namespace Contracts.Abstractions.Services
 {
     public interface IDataSeeder
     {

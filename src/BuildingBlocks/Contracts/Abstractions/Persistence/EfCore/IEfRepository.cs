@@ -7,7 +7,7 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Contracts.Common.Interfaces.Persistence.EfCore
+namespace Contracts.Abstractions.Persistence.EfCore
 {
     public interface IEfRepository<TEntity, TId> : IRepositoryBaseAsync<TEntity, TId>
     where TEntity : EntityBase<TId>

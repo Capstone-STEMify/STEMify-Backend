@@ -1,6 +1,6 @@
-﻿using Contracts.Common.Domain;
-using Contracts.Common.Interfaces.Event;
-using Contracts.Common.Interfaces.Persistence;
+﻿using Contracts.Abstractions.Event;
+using Contracts.Abstractions.Persistence;
+using Contracts.Common.Domain;
 using Contracts.Domains;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;

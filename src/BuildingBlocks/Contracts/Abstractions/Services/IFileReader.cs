@@ -1,4 +1,4 @@
-﻿namespace Contracts.Services
+﻿namespace Contracts.Abstractions.Services
 {
     public interface IFileReader
     {

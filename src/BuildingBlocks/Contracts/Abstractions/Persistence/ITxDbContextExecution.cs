@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Contracts.Common.Interfaces.Persistence
+namespace Contracts.Abstractions.Persistence
 {
     public interface ITxDbContextExecution
     {

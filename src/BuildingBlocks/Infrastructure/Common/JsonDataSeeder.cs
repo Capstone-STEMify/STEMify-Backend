@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using Contracts.Common.Interfaces;
-using Contracts.Services;
+using Contracts.Abstractions.Services;
 
 namespace Infrastructure.Common
 {

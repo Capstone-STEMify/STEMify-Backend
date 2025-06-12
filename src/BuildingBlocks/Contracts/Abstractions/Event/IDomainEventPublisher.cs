@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Contracts.Common.Interfaces.Event
+namespace Contracts.Abstractions.Event
 {
     public interface IDomainEventPublisher
     {

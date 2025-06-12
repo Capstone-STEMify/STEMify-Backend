@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 using Contracts.Domains.Interfaces;
 using Contracts.Common.Interfaces.Paging;
 
-namespace Contracts.Common.Interfaces
+namespace Contracts.Abstractions.Persistence
 {
     /// <summary>
     /// Interface for read-only repository operations

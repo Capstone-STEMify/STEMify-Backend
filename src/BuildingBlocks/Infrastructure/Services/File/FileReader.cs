@@ -1,5 +1,5 @@
 ﻿using System.Text;
-using Contracts.Services;
+using Contracts.Abstractions.Services;
 
 namespace Classroom.Infrastructure.Helpers
 {

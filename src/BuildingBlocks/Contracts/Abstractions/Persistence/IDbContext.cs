@@ -1,4 +1,4 @@
-﻿using Contracts.Common.Interfaces.Persistence.EfCore;
+﻿using Contracts.Abstractions.Persistence.EfCore;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Contracts.Common.Interfaces.Persistence
+namespace Contracts.Abstractions.Persistence
 {
     public interface IDbContext : ITxDbContextExecution, IRetryDbContextExecution
     {

@@ -1,4 +1,4 @@
-﻿using Contracts.Common.Interfaces.Event;
+﻿using Contracts.Abstractions.Event;
 using System;
 using System.Collections.Generic;
 using System.Linq;

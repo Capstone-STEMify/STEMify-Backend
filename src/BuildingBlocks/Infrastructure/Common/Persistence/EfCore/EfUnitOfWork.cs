@@ -1,5 +1,5 @@
-﻿using Contracts.Common.Interfaces.Event;
-using Contracts.Common.Interfaces.Persistence.EfCore;
+﻿using Contracts.Abstractions.Event;
+using Contracts.Abstractions.Persistence.EfCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
