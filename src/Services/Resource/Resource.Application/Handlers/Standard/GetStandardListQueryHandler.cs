@@ -3,11 +3,6 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Resource.Application.Queries.Standard;
 using Resource.Infrastructure.Persistence;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Resource.Application.Handlers.Standard
 {

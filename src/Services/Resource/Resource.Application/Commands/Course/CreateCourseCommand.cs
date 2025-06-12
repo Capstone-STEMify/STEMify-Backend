@@ -3,7 +3,7 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Commands.Course
 {
-    public class CreateCourseCommand : IRequest<Shared.Protos.Resource.Course>
+    public class CreateCourseCommand : IRequest<CourseResponse>
     {
         public string Title { get; set; }
         public string ImageUrl { get; set; }
