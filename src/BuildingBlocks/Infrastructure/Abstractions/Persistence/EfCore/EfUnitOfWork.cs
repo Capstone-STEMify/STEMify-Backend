@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using IsolationLevel = System.Data.IsolationLevel;
 
-namespace Infrastructure.Common.Persistence.EfCore
+namespace Infrastructure.Abstractions.Persistence.EfCore
 {
     // https://github.com/Daniel127/EF-Unit-Of-Work
     public class EfUnitOfWork<TDbContext>(

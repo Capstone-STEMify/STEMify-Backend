@@ -5,13 +5,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Infrastructure.Common.Paging
+namespace Infrastructure.Abstractions.Paging
 {
     public record PageList<T>(IReadOnlyList<T> Items, int PageNumber, int PageSize, int TotalCount) : IPageList<T>
     where T : class
     {
         public int CurrentPageSize => Items.Count;
-        public int CurrentStartIndex => TotalCount == 0 ? 0 : ((PageNumber - 1) * PageSize) + 1;
+        public int CurrentStartIndex => TotalCount == 0 ? 0 : (PageNumber - 1) * PageSize + 1;
         public int CurrentEndIndex => TotalCount == 0 ? 0 : CurrentStartIndex + CurrentPageSize - 1;
         public int TotalPages => (int)Math.Ceiling(TotalCount / (double)PageSize);
         public bool HasPrevious => PageNumber > 1;

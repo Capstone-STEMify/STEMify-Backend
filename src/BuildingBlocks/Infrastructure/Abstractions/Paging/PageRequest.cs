@@ -1,4 +1,4 @@
-﻿using Contracts.Common.Interfaces.Paging;
+﻿using Contracts.Abstractions.Paging;
 using Shared.SeedWork;
 using System;
 using System.Collections.Generic;

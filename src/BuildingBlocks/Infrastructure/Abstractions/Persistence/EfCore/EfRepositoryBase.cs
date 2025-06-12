@@ -20,7 +20,7 @@ using System.Text;
 using System.Threading.Tasks;
 using static Sieve.Extensions.MethodInfoExtended;
 
-namespace Infrastructure.Common.Persistence.EfCore
+namespace Infrastructure.Abstractions.Persistence.EfCore
 {
     public abstract class EfRepositoryBase<TDbContext, TEntity, TKey>(TDbContext dbContext, ISieveProcessor sieveProcessor)
      : IRepositoryBaseAsync<TEntity, TKey>

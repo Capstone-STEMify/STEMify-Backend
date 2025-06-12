@@ -1,7 +1,7 @@
 ﻿using System.Text;
 using Contracts.Abstractions.Services;
 
-namespace Classroom.Infrastructure.Helpers
+namespace Infrastructure.Abstractions.Services.File
 {
     public class FileReader : IFileReader
     {

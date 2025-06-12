@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using AutoMapper;
 
-namespace Infrastructure.Mappings
+namespace Infrastructure.Extensions
 {
     public static class AutoMapperExtensions
     {

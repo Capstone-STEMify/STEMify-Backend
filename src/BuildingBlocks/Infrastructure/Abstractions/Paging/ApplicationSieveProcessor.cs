@@ -8,7 +8,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Infrastructure.Common.Paging
+namespace Infrastructure.Abstractions.Paging
 {
     public class ApplicationSieveProcessor : SieveProcessor
     {

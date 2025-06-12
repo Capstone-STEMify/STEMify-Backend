@@ -14,7 +14,7 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Infrastructure.Common.Persistence.EfCore
+namespace Infrastructure.Abstractions.Persistence.EfCore
 {
     // https://learn.microsoft.com/en-us/ef/core/saving/transactions
     // https://learn.microsoft.com/en-us/ef/core/saving/

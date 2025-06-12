@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 
-namespace Infrastructure.Services.Email
+namespace Infrastructure.Abstractions.Services.Email
 {
     public class MailRequest
     {

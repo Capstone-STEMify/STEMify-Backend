@@ -7,7 +7,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using Contracts.Abstractions.Services;
 
-namespace Infrastructure.Common
+namespace Infrastructure.Abstractions.Services.Data
 {
     public class SerializeService : ISerializeService
     {
