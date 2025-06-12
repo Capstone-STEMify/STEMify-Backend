@@ -7,7 +7,8 @@ using Resource.Application.Common.Interfaces;
 using Resource.Application.Common.Interfaces.Repositories;
 using Resource.Infrastructure.Data;
 using Resource.Infrastructure.Persistence;
-using Resource.Infrastructure.Repositories;
+using Resource.Infrastructure.Persistence.Repositories;
+using Sieve.Services;
 
 namespace Resource.Infrastructure.Extensions
 {
@@ -20,6 +21,7 @@ namespace Resource.Infrastructure.Extensions
             {
                 opt.UseNpgsql(config.GetConnectionString("DefaultConnection"));
             });
+            services.AddScoped<ISieveProcessor, SieveProcessor>();
 
             services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
 

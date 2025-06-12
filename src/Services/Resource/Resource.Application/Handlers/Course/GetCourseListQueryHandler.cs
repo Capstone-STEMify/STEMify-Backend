@@ -1,6 +1,4 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
-using Microsoft.EntityFrameworkCore;
+﻿using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Course;
 using Shared.Protos.Resource;
@@ -9,7 +7,7 @@ namespace Resource.Application.Handlers.Course
 {
     public class GetCourseListQueryHandler : IRequestHandler<GetCourseListQuery, CourseList>
     {
-                private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
         public GetCourseListQueryHandler(IResourceUnitOfWork unitOfWork)
         {
