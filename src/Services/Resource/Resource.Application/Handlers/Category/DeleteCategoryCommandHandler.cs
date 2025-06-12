@@ -1,15 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Category;
-using Resource.Infrastructure.Persistence;
+using Resource.Application.Common.Interfaces;
 
 namespace Resource.Application.Handlers.Category
 {
     public class DeleteCategoryCommandHandler : IRequestHandler<DeleteCategoryCommand>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public DeleteCategoryCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public DeleteCategoryCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -18,12 +17,12 @@ namespace Resource.Application.Handlers.Category
         {
             try
             {
-                var category = await _unitOfWork.Repository<Domain.Entities.Category, int>().GetByIdAsync(request.Id);
+                var category = await _unitOfWork.Categories.FindByIdAsync(request.Id, cancellationToken);
                 if (category == null)
                     throw new KeyNotFoundException($"Category with ID {request.Id} not found.");
 
-                await _unitOfWork.Repository<Domain.Entities.Category, int>().DeleteAsync(category);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.Categories.DeleteAsync(category, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {

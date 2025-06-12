@@ -1,17 +1,15 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
-using Microsoft.EntityFrameworkCore;
+﻿using MediatR;
+using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Course;
-using Resource.Infrastructure.Persistence;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
 {
     public class GetCourseListQueryHandler : IRequestHandler<GetCourseListQuery, CourseList>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public GetCourseListQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public GetCourseListQueryHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -20,9 +18,7 @@ namespace Resource.Application.Handlers.Course
         {
             try
             {
-                var courses = await _unitOfWork.Repository<Domain.Entities.Course, int>()
-                    .FindAll()
-                    .ToListAsync(cancellationToken);
+                var courses = await _unitOfWork.Courses.GetAllAsync(cancellationToken: cancellationToken);
 
                 var list = new CourseList();
                 list.Courses.AddRange(courses.Select(course => new CourseResponse

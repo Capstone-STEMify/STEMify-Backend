@@ -1,15 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Skill;
-using Resource.Infrastructure.Persistence;
+using Resource.Application.Common.Interfaces;
 
 namespace Resource.Application.Handlers.Skill
 {
     public class DeleteSkillCommandHandler : IRequestHandler<DeleteSkillCommand>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public DeleteSkillCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public DeleteSkillCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -18,12 +17,12 @@ namespace Resource.Application.Handlers.Skill
         {
             try
             {
-                var skill = await _unitOfWork.Repository<Domain.Entities.Skill, int>().GetByIdAsync(request.Id);
+                var skill = await _unitOfWork.Courses.FindByIdAsync(request.Id, cancellationToken);
                 if (skill == null)
                     throw new KeyNotFoundException($"Skill with ID {request.Id} not found.");
 
-                await _unitOfWork.Repository<Domain.Entities.Skill, int>().DeleteAsync(skill);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.Courses.DeleteAsync(skill, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {

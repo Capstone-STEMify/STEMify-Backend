@@ -1,16 +1,15 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
+﻿using MediatR;
+using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Course;
-using Resource.Infrastructure.Persistence;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
 {
     public class GetCourseByIdQueryHandler : IRequestHandler<GetCourseByIdQuery, CourseResponse>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public GetCourseByIdQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public GetCourseByIdQueryHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -19,7 +18,7 @@ namespace Resource.Application.Handlers.Course
         {
             try
             {
-                var course = await _unitOfWork.Repository<Domain.Entities.Course, int>().GetByIdAsync(request.Id);
+                var course = await _unitOfWork.Courses.FindByIdAsync(request.Id, cancellationToken);
                 if (course == null)
                     throw new KeyNotFoundException($"Course with ID {request.Id} not found.");
 

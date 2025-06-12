@@ -1,16 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
-using Microsoft.EntityFrameworkCore;
+﻿using MediatR;
+using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.AgeRange;
-using Resource.Infrastructure.Persistence;
 
 namespace Resource.Application.Handlers.AgeRange
 {
     public class GetAgeRangeListQueryHandler : IRequestHandler<GetAgeRangeListQuery, List<Shared.Protos.Resource.AgeRange>>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public GetAgeRangeListQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public GetAgeRangeListQueryHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -19,7 +17,7 @@ namespace Resource.Application.Handlers.AgeRange
         {
             try
             {
-                var ageRanges = await _unitOfWork.Repository<Domain.Entities.AgeRange, int>().FindAll().ToListAsync(cancellationToken);
+                var ageRanges = await _unitOfWork.AgeRanges.GetAllAsync(cancellationToken: cancellationToken);
                 return ageRanges.Select(AgeRange => new Shared.Protos.Resource.AgeRange
                 {
                     Id = AgeRange.Id,

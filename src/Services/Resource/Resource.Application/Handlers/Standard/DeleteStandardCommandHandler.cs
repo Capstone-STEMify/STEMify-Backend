@@ -1,15 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Standard;
-using Resource.Infrastructure.Persistence;
+using Resource.Application.Common.Interfaces;
 
 namespace Resource.Application.Handlers.Standard
 {
     public class DeleteStandardCommandHandler : IRequestHandler<DeleteStandardCommand>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public DeleteStandardCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public DeleteStandardCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -18,12 +17,12 @@ namespace Resource.Application.Handlers.Standard
         {
             try
             {
-                var standard = await _unitOfWork.Repository<Domain.Entities.Standard, int>().GetByIdAsync(request.Id);
+                var standard = await _unitOfWork.Standards.FindByIdAsync(request.Id, cancellationToken);
                 if (standard == null)
                     throw new KeyNotFoundException($"Standard with ID {request.Id} not found.");
 
-                await _unitOfWork.Repository<Domain.Entities.Standard, int>().DeleteAsync(standard);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.Standards.DeleteAsync(standard, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {

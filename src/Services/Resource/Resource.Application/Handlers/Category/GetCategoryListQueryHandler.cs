@@ -1,16 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
-using Microsoft.EntityFrameworkCore;
+﻿using MediatR;
+using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Category;
-using Resource.Infrastructure.Persistence;
 
 namespace Resource.Application.Handlers.Category
 {
     public class GetCategoryListQueryHandler : IRequestHandler<GetCategoryListQuery, List<Shared.Protos.Resource.Category>>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public GetCategoryListQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public GetCategoryListQueryHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -19,9 +17,7 @@ namespace Resource.Application.Handlers.Category
         {
             try
             {
-                var categories = await _unitOfWork.Repository<Domain.Entities.Category, int>()
-                    .FindAll()
-                    .ToListAsync(cancellationToken);
+                var categories = await _unitOfWork.Categories.GetAllAsync(cancellationToken: cancellationToken);
                 return categories.Select(Category => new Shared.Protos.Resource.Category
                 {
                     Id = Category.Id,

@@ -1,15 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Category;
-using Resource.Infrastructure.Persistence;
+using Resource.Application.Common.Interfaces;
 
 namespace Resource.Application.Handlers.Category
 {
     public class CreateCategoryCommandHandler : IRequestHandler<CreateCategoryCommand, Shared.Protos.Resource.Category>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public CreateCategoryCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public CreateCategoryCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -25,8 +24,8 @@ namespace Resource.Application.Handlers.Category
                     Slug = request.Slug,
                 };
 
-                await _unitOfWork.Repository<Domain.Entities.Category, int>().CreateAsync(category);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.Categories.AddAsync(category, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 return new Shared.Protos.Resource.Category()
                 {

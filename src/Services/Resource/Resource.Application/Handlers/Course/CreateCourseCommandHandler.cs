@@ -1,16 +1,15 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Course;
-using Resource.Infrastructure.Persistence;
+using Resource.Application.Common.Interfaces;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
 {
     public class CreateCourseCommandHandler : IRequestHandler<CreateCourseCommand, CourseResponse>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public CreateCourseCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public CreateCourseCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -33,8 +32,8 @@ namespace Resource.Application.Handlers.Course
                     CreatedByUserId = request.CreatedByUserId,
                 };
 
-                await _unitOfWork.Repository<Domain.Entities.Course, int>().CreateAsync(course);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.Courses.AddAsync(course, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 return new CourseResponse()
                 {

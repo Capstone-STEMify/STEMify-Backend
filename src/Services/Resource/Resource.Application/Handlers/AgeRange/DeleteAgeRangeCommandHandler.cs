@@ -1,15 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.AgeRange;
-using Resource.Infrastructure.Persistence;
+using Resource.Application.Common.Interfaces;
 
 namespace Resource.Application.Handlers.AgeRange
 {
     public class DeleteAgeRangeCommandHandler : IRequestHandler<DeleteAgeRangeCommand>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public DeleteAgeRangeCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public DeleteAgeRangeCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -18,12 +17,12 @@ namespace Resource.Application.Handlers.AgeRange
         {
             try
             {
-                var ageRange = await _unitOfWork.Repository<Domain.Entities.AgeRange, int>().GetByIdAsync(request.Id);
+                var ageRange = await _unitOfWork.AgeRanges.FindByIdAsync(request.Id, cancellationToken);
                 if (ageRange == null)
                     throw new KeyNotFoundException($"AgeRange with ID {request.Id} not found.");
 
-                await _unitOfWork.Repository<Domain.Entities.AgeRange, int>().DeleteAsync(ageRange);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.AgeRanges.DeleteAsync(ageRange, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {

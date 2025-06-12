@@ -1,24 +1,14 @@
 ﻿using Ardalis.Specification;
-using Ardalis.Specification;
 using Ardalis.Specification.EntityFrameworkCore;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Contracts.Abstractions.Paging;
 using Contracts.Abstractions.Persistence;
-using Contracts.Common.Interfaces.Persistence.EfCore;
+using Contracts.Common.Interfaces.Paging;
 using Contracts.Domains;
-using Infrastructure.Common.Paging;
+using Infrastructure.Abstractions.Paging;
 using Microsoft.EntityFrameworkCore;
 using Shared.Exceptions;
 using Sieve.Services;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Security.Cryptography;
-using System.Text;
-using System.Threading.Tasks;
-using static Sieve.Extensions.MethodInfoExtended;
 
 namespace Infrastructure.Abstractions.Persistence.EfCore
 {

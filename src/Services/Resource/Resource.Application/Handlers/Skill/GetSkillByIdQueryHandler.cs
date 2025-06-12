@@ -1,15 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
+﻿using MediatR;
+using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Skill;
-using Resource.Infrastructure.Persistence;
 
 namespace Resource.Application.Handlers.Skill
 {
     public class GetSkillByIdQueryHandler : IRequestHandler<GetSkillByIdQuery, Shared.Protos.Resource.Skill>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public GetSkillByIdQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public GetSkillByIdQueryHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -18,7 +17,7 @@ namespace Resource.Application.Handlers.Skill
         {
             try
             {
-                var skill = await _unitOfWork.Repository<Domain.Entities.Skill, int>().GetByIdAsync(request.Id);
+                var skill = await _unitOfWork.Skills.FindByIdAsync(request.Id, cancellationToken);
                 if (skill == null)
                     throw new KeyNotFoundException($"Skill with ID {request.Id} not found.");
 
