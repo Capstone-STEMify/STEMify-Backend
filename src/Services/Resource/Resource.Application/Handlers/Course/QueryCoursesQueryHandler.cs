@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Course;
 using Shared.Protos.Resource;
 
@@ -6,9 +7,9 @@ namespace Resource.Application.Handlers.Course
 {
     public class QueryCoursesQueryHandler : IRequestHandler<QueryCoursesQuery, CourseList>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public QueryCoursesQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public QueryCoursesQueryHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }

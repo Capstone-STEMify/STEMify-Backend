@@ -1,14 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Course;
+using Resource.Application.Common.Interfaces;
 
 namespace Resource.Application.Handlers.Course
 {
     public class DeleteCourseCommandHandler : IRequestHandler<DeleteCourseCommand>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public DeleteCourseCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public DeleteCourseCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -17,12 +17,12 @@ namespace Resource.Application.Handlers.Course
         {
             try
             {
-                var course = await _unitOfWork.Repository<Domain.Entities.Course, int>().GetByIdAsync(request.Id);
+                var course = await _unitOfWork.Courses.FindByIdAsync(request.Id, cancellationToken);
                 if (course == null)
                     throw new KeyNotFoundException($"Course with ID {request.Id} not found.");
 
-                await _unitOfWork.Repository<Domain.Entities.Course, int>().DeleteAsync(course);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.Courses.DeleteAsync(course, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {

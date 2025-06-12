@@ -1,14 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Standard;
+using Resource.Application.Common.Interfaces;
 
 namespace Resource.Application.Handlers.Standard
 {
     public class UpdateStandardCommandHandler : IRequestHandler<UpdateStandardCommand, Shared.Protos.Resource.Standard>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public UpdateStandardCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public UpdateStandardCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -17,13 +17,14 @@ namespace Resource.Application.Handlers.Standard
         {
             try
             {
-                var standard = await _unitOfWork.Repository<Domain.Entities.Standard, int>().GetByIdAsync(request.Id);
+                var standard = await _unitOfWork.Standards.FindByIdAsync(request.Id, cancellationToken);
                 if (standard == null) return null;
 
                 standard.StandardName = request.StandardName;
 
-                await _unitOfWork.Repository<Domain.Entities.Standard, int>().UpdateAsync(standard);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.Standards.UpdateAsync(standard, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+
                 return new Shared.Protos.Resource.Standard()
                 {
                     Id = standard.Id,

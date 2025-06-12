@@ -1,14 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
+﻿using MediatR;
+using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Standard;
 
 namespace Resource.Application.Handlers.Standard
 {
     public class GetStandardByIdQueryHandler : IRequestHandler<GetStandardByIdQuery, Shared.Protos.Resource.Standard>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public GetStandardByIdQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public GetStandardByIdQueryHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -17,7 +17,7 @@ namespace Resource.Application.Handlers.Standard
         {
             try
             {
-                var standard = await _unitOfWork.Repository<Domain.Entities.Standard, int>().GetByIdAsync(request.Id);
+                var standard = await _unitOfWork.Standards.FindByIdAsync(request.Id, cancellationToken);
                 if (standard == null)
                     throw new KeyNotFoundException($"Standard with ID {request.Id} not found.");
 
