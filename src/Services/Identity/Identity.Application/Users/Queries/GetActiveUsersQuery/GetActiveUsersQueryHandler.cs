@@ -2,7 +2,6 @@ using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Specifications;
 using Identity.Domain.Entities;
 using MediatR;
-using Contracts.Common.Interfaces;
 
 namespace Identity.Application.Users.Queries.GetActiveUsersQuery;
 
@@ -19,24 +18,22 @@ public class ActiveUserDto
 }
 
 /// <summary>
-/// Handler for GetActiveUsersQuery using Generic UnitOfWork
+/// Handler for GetActiveUsersQuery using Identity UnitOfWork
 /// </summary>
 public class GetActiveUsersQueryHandler : IRequestHandler<GetActiveUsersQuery, IEnumerable<ActiveUserDto>>
 {
-	// ✅ Using Generic UnitOfWork
-	private readonly IUnitOfWork _unitOfWork;
+	private readonly IIdentityUnitOfWork _unitOfWork;
 
-	public GetActiveUsersQueryHandler(IUnitOfWork unitOfWork)
+	public GetActiveUsersQueryHandler(IIdentityUnitOfWork unitOfWork)
 	{
 		_unitOfWork = unitOfWork;
 	}
 
 	public async Task<IEnumerable<ActiveUserDto>> Handle(GetActiveUsersQuery request, CancellationToken cancellationToken)
 	{
-		// ✅ Using Specification Pattern
+		// Using Specification Pattern with Ardalis
 		var spec = new ActiveUsersSpecification();
-		var activeUsers = await _unitOfWork.Repository<User, Guid>()
-			.GetEntitiesWithSpecAsync(spec);
+		var activeUsers = await _unitOfWork.Users.GetAllAsync(spec, cancellationToken);
 
 		return activeUsers.Select(user => new ActiveUserDto
 		{

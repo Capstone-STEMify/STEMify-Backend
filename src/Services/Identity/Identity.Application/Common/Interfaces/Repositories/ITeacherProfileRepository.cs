@@ -1,10 +1,10 @@
 using Identity.Domain.Entities;
-using Contracts.Common.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Contracts.Abstractions.Persistence;
 
 namespace Identity.Application.Common.Interfaces.Repositories;
 
-public interface ITeacherProfileRepository : IRepositoryBaseAsync<TeacherProfile, Guid, DbContext>
+public interface ITeacherProfileRepository : IRepositoryBaseAsync<TeacherProfile, Guid>
 {
 	Task<TeacherProfile?> GetByUserIdAsync(Guid userId);
 	Task<IEnumerable<TeacherProfile>> GetBySpecializationAsync(string specialization);
