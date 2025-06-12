@@ -1,5 +1,6 @@
-﻿using System.Text;
+﻿using SystemFile = System.IO;
 using Contracts.Abstractions.Services;
+using System.Text;
 
 namespace Infrastructure.Abstractions.Services.File
 {
@@ -10,8 +11,8 @@ namespace Infrastructure.Abstractions.Services.File
             try
             {
                 // Check if file exists before proceeding
-                var isExist = File.Exists(filePath);
-                if (!File.Exists(filePath))
+                var isExist = SystemFile.File.Exists(filePath);
+                if (!SystemFile.File.Exists(filePath))
                 {
                     throw new FileNotFoundException($"File not found. {filePath}", filePath);
                 }
