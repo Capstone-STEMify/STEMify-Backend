@@ -1,4 +1,3 @@
-using Infrastructure.Middlewares;
 using Microsoft.EntityFrameworkCore;
 using Resource.API.Extensions;
 using Resource.API.Services;

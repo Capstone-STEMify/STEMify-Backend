@@ -1,9 +1,9 @@
-﻿using Grpc.Core;
+﻿using Google.Protobuf.WellKnownTypes;
+using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Queries.Course;
 using Shared.Protos.Resource;
-using Google.Protobuf.WellKnownTypes;
 
 namespace Resource.API.Services
 {
@@ -16,7 +16,7 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<Course> CreateCourse(CreateCourseRequest request, ServerCallContext context)
+        public override async Task<CourseResponse> CreateCourse(CreateCourseRequest request, ServerCallContext context)
         {
             try
             {
@@ -42,7 +42,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<Course> GetCourse(GetCourseRequest request, ServerCallContext context)
+        public override async Task<CourseResponse> GetCourse(GetCourseRequest request, ServerCallContext context)
         {
             try
             {
@@ -60,7 +60,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<Course> UpdateCourse(UpdateCourseRequest request, ServerCallContext context)
+        public override async Task<CourseResponse> UpdateCourse(UpdateCourseRequest request, ServerCallContext context)
         {
             try
             {
@@ -106,25 +106,26 @@ namespace Resource.API.Services
             try
             {
                 var result = await _mediator.Send(new GetCourseListQuery());
-                var list = new CourseList();
-                list.Courses.AddRange(result.Select(course => new Course
-                {
-                    Id = course.Id,
-                    Title = course.Title,
-                    ImageUrl = course.ImageUrl,
-                    Slug = course.Slug,
-                    Description = course.Description,
-                    NumberOfSection = course.NumberOfSection,
-                    Duration = course.Duration,
-                    Status = course.Status,
-                    IsPublic = course.IsPublic,
-                    CreatedByUserId = course.CreatedByUserId
-                }));
-                return list;
+                
+                return result;
             }
             catch (Exception ex)
             {
                 throw new RpcException(new Status(StatusCode.Internal, $"ListCourses failed: {ex.Message}"));
+            }
+        }
+
+        public override async Task<CourseList> QueryCourses(ListCoursesRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var query = new QueryCoursesQuery(request);
+                var result = await _mediator.Send(query);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, $"QueryCourses failed: {ex.Message}"));
             }
         }
     }

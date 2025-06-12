@@ -2,7 +2,6 @@
 using Infrastructure.Common;
 using Resource.Domain.Constants;
 using Resource.Domain.Entities;
-using Shared.SeedWork;
 
 namespace Resource.Infrastructure.Persistence
 {

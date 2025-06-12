@@ -1,5 +1,4 @@
 ﻿using Contracts.Common.Interfaces;
-using Infrastructure.Common;
 using MediatR;
 using Resource.Application.Commands.AgeRange;
 using Resource.Infrastructure.Persistence;
