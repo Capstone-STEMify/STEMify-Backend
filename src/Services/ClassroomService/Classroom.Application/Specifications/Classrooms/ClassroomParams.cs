@@ -3,7 +3,7 @@ using Shared.SeedWork;
 
 namespace Classroom.Application.Specifications.Classrooms
 {
-    public class ClassroomParams : PagingParamsBase
+    public class ClassroomParams : PagingRequestParam
     {
         private string? _search;
 

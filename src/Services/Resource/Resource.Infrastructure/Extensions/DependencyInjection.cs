@@ -22,7 +22,7 @@ namespace Resource.Infrastructure.Extensions
             services.AddScoped<IFileReader, FileReader>();
             services.AddScoped<ResourceDbContextSeed>();
             services.AddScoped(typeof(IUnitOfWork<>), typeof(UnitOfWork<>));
-            services.AddScoped(typeof(IRepositoryBaseAsync<,,>), typeof(RepositoryBaseAsync<,,>));
+            services.AddScoped(typeof(IRepositoryBaseAsync<,>), typeof(RepositoryBaseAsync<,>));
 
             return services;
         }

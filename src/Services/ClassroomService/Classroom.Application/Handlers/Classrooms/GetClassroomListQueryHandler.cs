@@ -4,11 +4,11 @@ using Classroom.Application.Queries.Classrooms;
 using Classroom.Application.Specifications.Classrooms;
 using Contracts.Abstractions.Persistence;
 using MediatR;
-using Shared.SeedWork;
+using Infrastructure.Abstractions.Paging;
 
 namespace Classroom.Application.Handlers.Classrooms
 {
-    public class GetClassroomListQueryHandler : IRequestHandler<GetClassroomListQuery, PagedList<ClassroomModel>>
+    public class GetClassroomListQueryHandler : IRequestHandler<GetClassroomListQuery, PageList<ClassroomModel>>
     {
         private readonly IUnitOfWork _unitOfWork;
         public GetClassroomListQueryHandler(IUnitOfWork unitOfWork)
@@ -16,13 +16,13 @@ namespace Classroom.Application.Handlers.Classrooms
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<PagedList<ClassroomModel>> Handle(GetClassroomListQuery request, CancellationToken cancellationToken)
+        public async Task<PageList<ClassroomModel>> Handle(GetClassroomListQuery request, CancellationToken cancellationToken)
         {
             var classroomList = await _unitOfWork.Repository<Domain.Entities.Classroom, int>().GetEntitiesWithSpecAsync(new ClassroomSpecification(request.ClassroomParams));
             var totalItems = await _unitOfWork.Repository<Domain.Entities.Classroom, int>().CountAsync(new ClassroomSpecification(request.ClassroomParams));
             var result = classroomList.Any() ? classroomList.Select(x => x.ToClassroomModel()).ToList() : [];
 
-            return new PagedList<ClassroomModel>(result, totalItems, request.ClassroomParams.PageNumber, request.ClassroomParams.PageSize);
+            return new PageList<ClassroomModel>(result, totalItems, request.ClassroomParams.PageNumber, request.ClassroomParams.PageSize);
         }
     }
 }

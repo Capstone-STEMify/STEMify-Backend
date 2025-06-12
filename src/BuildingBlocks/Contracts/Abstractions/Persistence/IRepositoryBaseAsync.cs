@@ -1,15 +1,8 @@
-﻿using Contracts.Domains;
-using Microsoft.EntityFrameworkCore;
-using System;
-using AutoMapper;
-using Ardalis.Specification;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
-using Contracts.Domains.Interfaces;
+﻿using Ardalis.Specification;
+using Contracts.Abstractions.Paging;
 using Contracts.Common.Interfaces.Paging;
+using Contracts.Domains;
+using System.Linq.Expressions;
 
 namespace Contracts.Abstractions.Persistence
 {

@@ -1,8 +1,8 @@
 ﻿using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Queries.Classrooms;
 using Classroom.Application.Specifications.Classrooms;
+using Infrastructure.Abstractions.Paging;
 using MediatR;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Shared.SeedWork;
 
@@ -19,11 +19,11 @@ namespace Classroom.API.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiSuccessResult<PagedList<ClassroomModel>>>> GetClassroomList([FromQuery] ClassroomParams classroomParams)
+        public async Task<ActionResult<ApiSuccessResult<PageList<ClassroomModel>>>> GetClassroomList([FromQuery] ClassroomParams classroomParams)
         {
             var query = new GetClassroomListQuery(classroomParams);
             var result = await _mediator.Send(query);
-            return Ok(new ApiSuccessResult<PagedList<ClassroomModel>>(result));
+            return Ok(new ApiSuccessResult<PageList<ClassroomModel>>(result));
         }
 
         [HttpGet("{id}")]

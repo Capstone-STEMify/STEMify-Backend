@@ -1,10 +1,5 @@
-﻿using Contracts.Abstractions.Paging;
+﻿using Contracts.Common.Interfaces.Paging;
 using Shared.SeedWork;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Infrastructure.Common.Paging
 {
@@ -72,7 +67,7 @@ namespace Infrastructure.Common.Paging
         }
 
         // Conversion from PagingParamsBase
-        public static PageRequest FromPagingParams(PagingParamsBase pagingParams)
+        public static PageRequest FromPagingParams(PagingRequestParam pagingParams)
         {
             return new PageRequest
             {
@@ -87,12 +82,12 @@ namespace Infrastructure.Common.Paging
     // Extension methods for easier conversion
     public static class PagingExtensions
     {
-        public static PageRequest ToPageRequest(this PagingParamsBase pagingParams)
+        public static PageRequest ToPageRequest(this PagingRequestParam pagingParams)
         {
             return PageRequest.FromPagingParams(pagingParams);
         }
 
-        public static IPageRequest ToPageRequest<T>(this T pagingParams) where T : PagingParamsBase
+        public static IPageRequest ToPageRequest<T>(this T pagingParams) where T : PagingRequestParam
         {
             return PageRequest.FromPagingParams(pagingParams);
         }
