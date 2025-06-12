@@ -1,31 +1,28 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Specifications;
 using Identity.Domain.Entities;
-using Contracts.Common.Interfaces;
 using MediatR;
 using Identity.Application.Common.Models.Auth;
 
 namespace Identity.Application.Users.Queries.GetUserInfo;
 
 /// <summary>
-/// Handler for GetUserInfoQuery using Generic UnitOfWork + Specification Pattern
+/// Handler for GetUserInfoQuery using Identity UnitOfWork + Specification Pattern
 /// </summary>
 public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInfoDto>
 {
-	// ✅ NEW: Use Generic UnitOfWork instead of specific repositories
-	private readonly IUnitOfWork _unitOfWork;
+	private readonly IIdentityUnitOfWork _unitOfWork;
 
-	public GetUserInfoQueryHandler(IUnitOfWork unitOfWork)
+	public GetUserInfoQueryHandler(IIdentityUnitOfWork unitOfWork)
 	{
 		_unitOfWork = unitOfWork;
 	}
 
 	public async Task<UserInfoDto> Handle(GetUserInfoQuery request, CancellationToken cancellationToken)
 	{
-		// ✅ NEW: Use Specification with include
+		// Use Specification with include
 		var spec = new UserWithProfileSpecification(request.UserId);
-		var user = await _unitOfWork.Repository<User, Guid>()
-			.GetEntityWithSpecAsync(spec);
+		var user = await _unitOfWork.Users.FirstOrDefaultAsync(spec, cancellationToken);
 		if (user == null)
 			throw new InvalidOperationException("User not found");
 

@@ -4,68 +4,62 @@ using Identity.Domain.ValueObjects;
 using Identity.Domain.Enums;
 using Identity.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Infrastructure.Common;
-using Contracts.Common.Interfaces;
+using Sieve.Services;
+using Infrastructure.Abstractions.Persistence.EfCore;
 
 namespace Identity.Infrastructure.Repositories;
 
-public class UserRepository : RepositoryBaseAsync<User, Guid, ApplicationDbContext>, IUserRepository
+public class UserRepository : EfRepositoryBase<ApplicationDbContext, User, Guid>, IUserRepository
 {
-	public UserRepository(ApplicationDbContext context) : base(context)
+	public UserRepository(ApplicationDbContext context, ISieveProcessor sieveProcessor) : base(context, sieveProcessor)
 	{
 	}
 
 	public async Task<User?> GetByEmailAsync(Email email)
 	{
-		return await FindByCondition(u => u.Email == email)
-			.FirstOrDefaultAsync();
+		return await FindOneAsync(u => u.Email == email);
 	}
 
 	public async Task<User?> GetByUserNameAsync(UserName userName)
 	{
-		return await FindByCondition(u => u.UserName == userName)
-			.FirstOrDefaultAsync();
+		return await FindOneAsync(u => u.UserName == userName);
 	}
 
 	public async Task<bool> IsEmailUniqueAsync(Email email, Guid? excludeUserId = null)
 	{
-		var query = FindByCondition(u => u.Email == email);
-
 		if (excludeUserId.HasValue)
 		{
-			query = query.Where(u => u.Id != excludeUserId.Value);
+			return !await AnyAsync(u => u.Email == email && u.Id != excludeUserId.Value);
 		}
 
-		return !await query.AnyAsync();
+		return !await AnyAsync(u => u.Email == email);
 	}
 
 	public async Task<bool> IsUserNameUniqueAsync(UserName userName, Guid? excludeUserId = null)
 	{
-		var query = FindByCondition(u => u.UserName == userName);
-
 		if (excludeUserId.HasValue)
 		{
-			query = query.Where(u => u.Id != excludeUserId.Value);
+			return !await AnyAsync(u => u.UserName == userName && u.Id != excludeUserId.Value);
 		}
 
-		return !await query.AnyAsync();
+		return !await AnyAsync(u => u.UserName == userName);
 	}
 
 	public async Task<IEnumerable<User>> GetActiveUsersAsync()
 	{
-		return await FindByCondition(u => u.Status == UserStatus.Active)
-			.ToListAsync();
+		return await FindAsync(u => u.Status == UserStatus.Active);
 	}
 
 	public async Task<IEnumerable<User>> GetUsersByRoleAsync(UserRole role)
 	{
-		return await FindByCondition(u => u.Role == role)
-			.ToListAsync();
+		return await FindAsync(u => u.Role == role);
 	}
 
 	public async Task<User?> GetWithProfileAsync(Guid userId)
 	{
-		return await FindByCondition(u => u.Id == userId)
+		// For complex queries with includes, we can still use DbSet directly
+		return await DbSet
+			.Where(u => u.Id == userId)
 			.Include(u => u.StudentProfile)
 			.Include(u => u.TeacherProfile)
 			.FirstOrDefaultAsync();

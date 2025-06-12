@@ -10,7 +10,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Infrastructure.Common;
+using Infrastructure.Common.Persistence.EfCore;
 using Contracts.Common.Interfaces;
+using Contracts.Common.Interfaces.Event;
+using Sieve.Services;
 
 namespace Identity.Infrastructure;
 
@@ -43,15 +46,18 @@ public static class DependencyInjection
 			options.UseOpenIddict<Guid>();
 		});
 
+		// Sieve for filtering, sorting, and pagination
+		services.AddScoped<ISieveProcessor, SieveProcessor>();
+
+		// Domain Events
+		// services.AddScoped<IDomainEventsAccessor, DomainEventsAccessor>();
+		// services.AddScoped<IDomainEventPublisher, DomainEventPublisher>();
+
 		// Unit of Work & Repository Pattern
-		services.AddScoped<IUnitOfWork<ApplicationDbContext>, UnitOfWork<ApplicationDbContext>>();
+		// services.AddScoped<IEfUnitOfWork<ApplicationDbContext>, EfUnitOfWork<ApplicationDbContext>>();
 		services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
 
-		// ✅ NEW: Generic UnitOfWork
-		services.AddScoped<IGenericIdentityUnitOfWork, GenericIdentityUnitOfWork>();
-		services.AddScoped<IUnitOfWork, GenericIdentityUnitOfWork>();
-
-		// Repositories (keep for backward compatibility during migration)
+		// Repositories
 		services.AddScoped<IUserRepository, UserRepository>();
 		services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
 		services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();

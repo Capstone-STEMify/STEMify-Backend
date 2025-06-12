@@ -1,21 +1,19 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Specifications;
 using Identity.Domain.Entities;
-using Contracts.Common.Interfaces;
 using MediatR;
 using Identity.Application.Common.Models.Auth;
 
 namespace Identity.Application.Users.Queries.GetUserInfoFromClaims;
 
 /// <summary>
-/// Handler for GetUserInfoFromClaimsQuery using Generic UnitOfWork + Specification Pattern
+/// Handler for GetUserInfoFromClaimsQuery using Identity UnitOfWork + Specification Pattern
 /// </summary>
 public class GetUserInfoFromClaimsQueryHandler : IRequestHandler<GetUserInfoFromClaimsQuery, UserInfoResponseDto>
 {
-	// ✅ NEW: Use Generic UnitOfWork instead of specific repositories
-	private readonly IUnitOfWork _unitOfWork;
+	private readonly IIdentityUnitOfWork _unitOfWork;
 
-	public GetUserInfoFromClaimsQueryHandler(IUnitOfWork unitOfWork)
+	public GetUserInfoFromClaimsQueryHandler(IIdentityUnitOfWork unitOfWork)
 	{
 		_unitOfWork = unitOfWork;
 	}
@@ -28,10 +26,9 @@ public class GetUserInfoFromClaimsQueryHandler : IRequestHandler<GetUserInfoFrom
 		if (!Guid.TryParse(request.SubjectId, out var userId))
 			throw new InvalidOperationException("Invalid subject claim format");
 
-		// ✅ NEW: Use Specification with include
+		// Use Specification with include
 		var spec = new UserWithProfileSpecification(userId);
-		var user = await _unitOfWork.Repository<User, Guid>()
-			.GetEntityWithSpecAsync(spec);
+		var user = await _unitOfWork.Users.FirstOrDefaultAsync(spec, cancellationToken);
 		if (user == null)
 			throw new InvalidOperationException("User not found");
 
@@ -51,16 +48,14 @@ public class GetUserInfoFromClaimsQueryHandler : IRequestHandler<GetUserInfoFrom
 			if (user.TeacherProfile != null)
 			{
 				response.Name = user.TeacherProfile.FullName.Value;
-				var nameParts = user.TeacherProfile.FullName.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-				response.GivenName = nameParts.FirstOrDefault();
-				response.FamilyName = nameParts.Length > 1 ? nameParts.LastOrDefault() : null;
+				response.GivenName = user.TeacherProfile.FullName.Value.Split(' ').FirstOrDefault();
+				response.FamilyName = user.TeacherProfile.FullName.Value.Split(' ').LastOrDefault();
 			}
 			else if (user.StudentProfile != null)
 			{
 				response.Name = user.StudentProfile.FullName.Value;
-				var nameParts = user.StudentProfile.FullName.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-				response.GivenName = nameParts.FirstOrDefault();
-				response.FamilyName = nameParts.Length > 1 ? nameParts.LastOrDefault() : null;
+				response.GivenName = user.StudentProfile.FullName.Value.Split(' ').FirstOrDefault();
+				response.FamilyName = user.StudentProfile.FullName.Value.Split(' ').LastOrDefault();
 			}
 			else
 			{

@@ -1,7 +1,7 @@
 ﻿using Classroom.Application.Interfaces;
 using Classroom.Infrastructure.Helpers;
 using Classroom.Infrastructure.Persistence;
-using Contracts.Common.Interfaces;
+using Contracts.Abstractions.Persistence;
 using Infrastructure.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

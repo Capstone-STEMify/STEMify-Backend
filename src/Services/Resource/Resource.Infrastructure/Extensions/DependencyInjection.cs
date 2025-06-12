@@ -1,6 +1,6 @@
-﻿using Classroom.Infrastructure.Helpers;
-using Contracts.Common.Interfaces;
-using Contracts.Services;
+﻿using Contracts.Abstractions.Persistence;
+using Contracts.Abstractions.Services;
+using Infrastructure.Abstractions.Services.File;
 using Infrastructure.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

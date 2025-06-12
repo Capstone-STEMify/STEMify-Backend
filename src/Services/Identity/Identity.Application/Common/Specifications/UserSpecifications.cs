@@ -1,67 +1,81 @@
-using Infrastructure.Common;
+using Ardalis.Specification;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
 using Identity.Domain.ValueObjects;
 
 namespace Identity.Application.Common.Specifications
 {
-	public class UserByEmailSpecification : BaseSpecification<User>
+	public class UserByEmailSpecification : Specification<User>
 	{
 		public UserByEmailSpecification(Email email)
-			: base(u => u.Email == email)
 		{
+			Query.Where(u => u.Email == email);
 		}
 	}
 
-	public class UserByUserNameSpecification : BaseSpecification<User>
+	public class UserByUserNameSpecification : Specification<User>
 	{
 		public UserByUserNameSpecification(UserName userName)
-			: base(u => u.UserName == userName)
 		{
+			Query.Where(u => u.UserName == userName);
 		}
 	}
 
-	public class ActiveUsersSpecification : BaseSpecification<User>
+	public class ActiveUsersSpecification : Specification<User>
 	{
 		public ActiveUsersSpecification()
-			: base(u => u.Status == UserStatus.Active)
 		{
-			AddOrderBy(u => u.UserName.Value);
+			Query.Where(u => u.Status == UserStatus.Active)
+				 .OrderBy(u => u.UserName.Value);
 		}
 	}
 
-	public class UsersByRoleSpecification : BaseSpecification<User>
+	public class UsersByRoleSpecification : Specification<User>
 	{
 		public UsersByRoleSpecification(UserRole role)
-			: base(u => u.Role == role)
 		{
-			AddOrderBy(u => u.CreatedAt);
+			Query.Where(u => u.Role == role)
+				 .OrderBy(u => u.CreatedAt);
 		}
 	}
 
-	public class UniqueEmailSpecification : BaseSpecification<User>
+	public class UniqueEmailSpecification : Specification<User>
 	{
 		public UniqueEmailSpecification(Email email, Guid? excludeUserId = null)
-			: base(u => u.Email == email && (excludeUserId == null || u.Id != excludeUserId))
 		{
+			if (excludeUserId.HasValue)
+			{
+				Query.Where(u => u.Email == email && u.Id != excludeUserId.Value);
+			}
+			else
+			{
+				Query.Where(u => u.Email == email);
+			}
 		}
 	}
 
-	public class UniqueUserNameSpecification : BaseSpecification<User>
+	public class UniqueUserNameSpecification : Specification<User>
 	{
 		public UniqueUserNameSpecification(UserName userName, Guid? excludeUserId = null)
-			: base(u => u.UserName == userName && (excludeUserId == null || u.Id != excludeUserId))
 		{
+			if (excludeUserId.HasValue)
+			{
+				Query.Where(u => u.UserName == userName && u.Id != excludeUserId.Value);
+			}
+			else
+			{
+				Query.Where(u => u.UserName == userName);
+			}
 		}
 	}
 
-	public class UserWithProfileSpecification : BaseSpecification<User>
+	public class UserWithProfileSpecification : Specification<User>
 	{
 		public UserWithProfileSpecification(Guid userId)
-			: base(u => u.Id == userId)
 		{
-			AddInclude(u => u.TeacherProfile);
-			AddInclude(u => u.StudentProfile);
+			Query.Where(u => u.Id == userId)
+				 .Include(u => u.TeacherProfile)
+				 .Include(u => u.StudentProfile);
 		}
 	}
 }

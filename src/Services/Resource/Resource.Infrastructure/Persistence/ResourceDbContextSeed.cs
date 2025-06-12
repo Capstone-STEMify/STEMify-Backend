@@ -1,4 +1,4 @@
-﻿using Contracts.Services;
+﻿using Contracts.Abstractions.Services;
 using Infrastructure.Common;
 using Resource.Domain.Constants;
 using Resource.Domain.Entities;
