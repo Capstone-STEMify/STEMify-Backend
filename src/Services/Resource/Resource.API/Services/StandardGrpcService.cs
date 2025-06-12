@@ -1,9 +1,9 @@
-﻿using Grpc.Core;
+﻿using Google.Protobuf.WellKnownTypes;
+using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Standard;
 using Resource.Application.Queries.Standard;
 using Shared.Protos.Resource;
-using Google.Protobuf.WellKnownTypes;
 
 namespace Resource.API.Services
 {

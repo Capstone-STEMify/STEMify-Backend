@@ -1,4 +1,3 @@
-using Resource.Domain.Enums;
 using Shared.SeedWork;
 
 namespace Resource.Domain.Specifications.Course

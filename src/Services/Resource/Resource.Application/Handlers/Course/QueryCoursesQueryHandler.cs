@@ -33,7 +33,7 @@ namespace Resource.Application.Handlers.Course
             var courses = await _unitOfWork.Repository<Domain.Entities.Course, int>().GetEntitiesWithSpecAsync(spec);
 
             var list = new CourseList();
-            list.Courses.AddRange(courses.Select(course => new Shared.Protos.Resource.Course
+            list.Courses.AddRange(courses.Select(course => new CourseResponse
             {
                 Id = course.Id,
                 Title = course.Title,
@@ -44,10 +44,12 @@ namespace Resource.Application.Handlers.Course
                 Duration = course.Duration,
                 Status = (CourseStatus)course.Status,
                 IsPublic = course.IsPublic,
-                CreatedByUserId = course.CreatedByUserId
+                CreatedByUserId = course.CreatedByUserId,
+                CreatedDate = course.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz"),
+                LastModifiedDate = course.LastModifiedDate.HasValue ? course.LastModifiedDate.Value.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz") : null
             }));
 
-            return await Task.FromResult(list);
+            return list;
         }
     }
 }

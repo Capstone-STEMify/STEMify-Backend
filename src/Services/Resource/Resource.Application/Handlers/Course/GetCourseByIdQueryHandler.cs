@@ -2,10 +2,11 @@
 using MediatR;
 using Resource.Application.Queries.Course;
 using Resource.Infrastructure.Persistence;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
 {
-    public class GetCourseByIdQueryHandler : IRequestHandler<GetCourseByIdQuery, Shared.Protos.Resource.Course>
+    public class GetCourseByIdQueryHandler : IRequestHandler<GetCourseByIdQuery, CourseResponse>
     {
         private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
 
@@ -14,7 +15,7 @@ namespace Resource.Application.Handlers.Course
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Shared.Protos.Resource.Course> Handle(GetCourseByIdQuery request, CancellationToken cancellationToken)
+        public async Task<CourseResponse> Handle(GetCourseByIdQuery request, CancellationToken cancellationToken)
         {
             try
             {
@@ -22,7 +23,7 @@ namespace Resource.Application.Handlers.Course
                 if (course == null)
                     throw new KeyNotFoundException($"Course with ID {request.Id} not found.");
 
-                return new Shared.Protos.Resource.Course()
+                return new CourseResponse()
                 {
                     Id = course.Id,
                     Title = course.Title,
@@ -31,9 +32,11 @@ namespace Resource.Application.Handlers.Course
                     Description = course.Description,
                     NumberOfSection = course.NumberOfSection,
                     Duration = course.Duration,
-                    Status = (Shared.Protos.Resource.CourseStatus)course.Status,
+                    Status = (CourseStatus)course.Status,
                     IsPublic = course.IsPublic,
-                    CreatedByUserId = course.CreatedByUserId
+                    CreatedByUserId = course.CreatedByUserId,
+                    CreatedDate = course.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz"),
+                    LastModifiedDate = course.LastModifiedDate.HasValue ? course.LastModifiedDate.Value.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz") : null
                 };
             }
             catch (Exception ex)

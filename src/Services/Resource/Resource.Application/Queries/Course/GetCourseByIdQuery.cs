@@ -3,7 +3,7 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Queries.Course
 {
-    public class GetCourseByIdQuery : IRequest<Shared.Protos.Resource.Course>
+    public class GetCourseByIdQuery : IRequest<CourseResponse>
     {
         public int Id { get; set; }
 

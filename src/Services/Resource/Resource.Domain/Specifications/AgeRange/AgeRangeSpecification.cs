@@ -1,6 +1,5 @@
 using Infrastructure.Common;
 using Microsoft.EntityFrameworkCore;
-using Resource.Domain.Entities;
 
 namespace Resource.Domain.Specifications.AgeRange
 {
