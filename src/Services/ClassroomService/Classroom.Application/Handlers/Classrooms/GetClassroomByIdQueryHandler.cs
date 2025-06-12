@@ -2,7 +2,7 @@
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Queries.Classrooms;
 using Classroom.Application.Specifications.Classrooms;
-using Contracts.Common.Interfaces;
+using Contracts.Abstractions.Persistence;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Shared.Exceptions;
