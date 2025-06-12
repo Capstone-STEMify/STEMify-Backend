@@ -1,8 +1,6 @@
 using Contracts.Abstractions.Persistence;
-using Infrastructure.Common;
 using MediatR;
 using Resource.Application.Commands.AgeRange;
-using Resource.Infrastructure.Persistence;
 
 namespace Resource.Application.Handlers.AgeRange
 {

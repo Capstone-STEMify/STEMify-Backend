@@ -106,7 +106,7 @@ namespace Resource.API.Services
             try
             {
                 var result = await _mediator.Send(new GetCourseListQuery());
-                
+
                 return result;
             }
             catch (Exception ex)

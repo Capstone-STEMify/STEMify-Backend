@@ -1,7 +1,6 @@
 ﻿using Contracts.Abstractions.Persistence;
 using MediatR;
 using Resource.Application.Commands.Course;
-using Resource.Infrastructure.Persistence;
 
 namespace Resource.Application.Handlers.Course
 {

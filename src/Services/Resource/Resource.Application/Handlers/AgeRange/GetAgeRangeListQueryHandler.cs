@@ -2,7 +2,6 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Resource.Application.Queries.AgeRange;
-using Resource.Infrastructure.Persistence;
 
 namespace Resource.Application.Handlers.AgeRange
 {

@@ -2,8 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Resource.API.Extensions;
 using Resource.API.Services;
 using Resource.Application.Extensions;
-using Resource.Infrastructure.Extensions;
-using Resource.Infrastructure.Persistence;
 
 namespace Resource.API;
 

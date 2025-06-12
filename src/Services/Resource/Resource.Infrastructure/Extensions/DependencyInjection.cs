@@ -1,11 +1,13 @@
-﻿using Contracts.Abstractions.Persistence;
-using Contracts.Abstractions.Services;
+﻿using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.File;
-using Infrastructure.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Resource.Application.Common.Interfaces;
+using Resource.Application.Common.Interfaces.Repositories;
+using Resource.Infrastructure.Data;
 using Resource.Infrastructure.Persistence;
+using Resource.Infrastructure.Repositories;
 
 namespace Resource.Infrastructure.Extensions
 {
@@ -19,10 +21,15 @@ namespace Resource.Infrastructure.Extensions
                 opt.UseNpgsql(config.GetConnectionString("DefaultConnection"));
             });
 
+            services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
+
             services.AddScoped<IFileReader, FileReader>();
             services.AddScoped<ResourceDbContextSeed>();
-            services.AddScoped(typeof(IUnitOfWork<>), typeof(UnitOfWork<>));
-            services.AddScoped(typeof(IRepositoryBaseAsync<,>), typeof(RepositoryBaseAsync<,>));
+            services.AddScoped<ICourseRepository, CourseRepository>();
+            services.AddScoped<ICategoryRepository, CategoryRepository>();
+            services.AddScoped<IAgeRangeRepository, AgeRangeRepository>();
+            services.AddScoped<ISkillRepository, SkillRepository>();
+            services.AddScoped<IStandardRepository, StandardRepository>();
 
             return services;
         }

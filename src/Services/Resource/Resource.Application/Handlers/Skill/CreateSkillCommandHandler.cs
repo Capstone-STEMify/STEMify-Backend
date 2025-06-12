@@ -1,7 +1,6 @@
 ﻿using Contracts.Abstractions.Persistence;
 using MediatR;
 using Resource.Application.Commands.Skill;
-using Resource.Infrastructure.Persistence;
 
 namespace Resource.Application.Handlers.Skill
 {

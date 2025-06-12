@@ -1,8 +1,5 @@
-﻿using Contracts.Common.Interfaces;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Queries.Course;
-using Resource.Domain.Specifications.Course;
-using Resource.Infrastructure.Persistence;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
