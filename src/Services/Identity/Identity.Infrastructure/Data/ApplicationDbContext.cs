@@ -2,7 +2,6 @@
 using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Infrastructure.Common.Persistence.EfCore;
 using Contracts.Domains.Interfaces;
 using System;
 using System.Collections.Generic;

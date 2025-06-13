@@ -1,12 +1,14 @@
+using Identity.Application.Common.Interfaces;
 using Identity.Application.Extensions;
 using Identity.Infrastructure;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Identity;
 using Identity.Web.Services;
-using Identity.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using OpenIddict.Validation.AspNetCore;
+using Common.Logging.Extensions;
 
 namespace Identity.Web;
 
@@ -16,10 +18,13 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
+        // Configure Serilog as early as possible
+        builder.AddCustomSerilog();
+
         // Add service defaults
         builder.AddServiceDefaults();
 
-        // Jason Taylor approach - Layer-based dependency injection
+        // Add application services (includes MediatR configuration)
         builder.Services.AddApplicationServices();
         builder.Services.AddInfrastructureServices(builder.Configuration);
 

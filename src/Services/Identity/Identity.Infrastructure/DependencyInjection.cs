@@ -10,9 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Infrastructure.Common;
-using Infrastructure.Common.Persistence.EfCore;
 using Contracts.Common.Interfaces;
-using Contracts.Common.Interfaces.Event;
 using Sieve.Services;
 
 namespace Identity.Infrastructure;

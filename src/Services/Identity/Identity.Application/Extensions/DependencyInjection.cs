@@ -4,6 +4,7 @@ using Identity.Application.Common.Behaviours;
 using Identity.Domain.Services;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using Common.Logging;
 
 namespace Identity.Application.Extensions;
 
@@ -26,7 +27,9 @@ public static class DependencyInjection
 		});
 
 		// Register MediatR Behaviors (Order matters!)
-		services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehaviour<,>));
+		// Use Common.Logging LoggingBehavior instead of local implementation
+		services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
+		services.AddTransient(typeof(IStreamPipelineBehavior<,>), typeof(StreamLoggingBehavior<,>));
 		services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
 		services.AddTransient(typeof(IPipelineBehavior<,>), typeof(PerformanceBehaviour<,>));
 

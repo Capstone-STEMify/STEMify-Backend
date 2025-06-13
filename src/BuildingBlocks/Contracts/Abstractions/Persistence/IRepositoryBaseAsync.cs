@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Contracts.Domains.Interfaces;
 using Contracts.Common.Interfaces.Paging;
+using Contracts.Abstractions.Paging;
 
 namespace Contracts.Abstractions.Persistence
 {

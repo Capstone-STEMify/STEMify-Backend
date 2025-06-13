@@ -1,5 +1,4 @@
 using Contracts.Abstractions.Persistence.EfCore;
-using Contracts.Common.Interfaces.Persistence;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Microsoft.EntityFrameworkCore;
