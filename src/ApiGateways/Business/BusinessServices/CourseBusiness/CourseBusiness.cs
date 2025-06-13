@@ -21,14 +21,14 @@ namespace Business.BusinessServices.CourseBusiness
             _logger = logger;
         }
 
-        public async Task<Course> GetCourseByIdAsync(int id)
+        public async Task<CourseResponse> GetCourseByIdAsync(int id)
         {
             var cacheKey = $"{CacheKeys.Key_Course_By_Id}{id}";
-            Course course = null;
+            CourseResponse course = null;
 
             try
             {
-                course = await _cache.GetAsync<Course>(cacheKey);
+                course = await _cache.GetAsync<CourseResponse>(cacheKey);
                 if (course != null)
                 {
                     _logger.LogInformation("Returned course {CourseId} from cache.", id);
@@ -60,12 +60,12 @@ namespace Business.BusinessServices.CourseBusiness
             return course;
         }
 
-        public async Task<List<Course>> GetAllCoursesAsync()
+        public async Task<CourseList> GetAllCoursesAsync()
         {
             try
             {
                 var result = await _courseServiceProxy.GetAllCoursesAsync();
-                _logger.LogInformation("Fetched {Count} courses from gRPC.", result.Count);
+                _logger.LogInformation("Fetched {Count} courses from gRPC.", result.Courses.Count);
                 return result;
             }
             catch (Exception ex)
@@ -75,7 +75,7 @@ namespace Business.BusinessServices.CourseBusiness
             }
         }
 
-        public async Task<Course> CreateCourseAsync(CreateCourseRequest request)
+        public async Task<CourseResponse> CreateCourseAsync(CreateCourseRequest request)
         {
             try
             {
@@ -90,7 +90,7 @@ namespace Business.BusinessServices.CourseBusiness
             }
         }
 
-        public async Task<Course> UpdateCourseAsync(UpdateCourseRequest request)
+        public async Task<CourseResponse> UpdateCourseAsync(UpdateCourseRequest request)
         {
             var updatedCourse = await _courseServiceProxy.UpdateCourseAsync(request);
             _logger.LogInformation("Updated course {CourseId} via gRPC.", updatedCourse.Id);
@@ -124,6 +124,21 @@ namespace Business.BusinessServices.CourseBusiness
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to clear cache for course {CourseId}.", id);
+            }
+        }
+
+        public async Task<PagedCourseList> GetPagedCourseList(QueryCoursesRequest request)
+        {
+            try
+            {
+                var result = await _courseServiceProxy.GetPagedCourseList(request);
+                _logger.LogInformation("Fetched paged course list with {Count} courses.", result.TotalCount);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetPagedCourseList");
+                throw;
             }
         }
     }

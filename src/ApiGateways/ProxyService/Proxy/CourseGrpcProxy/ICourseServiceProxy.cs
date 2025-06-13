@@ -9,5 +9,6 @@ namespace ProxyService.Proxy.CourseGrpcProxy
         Task<CourseResponse> UpdateCourseAsync(UpdateCourseRequest request);
         Task DeleteCourseAsync(int courseId);
         Task<CourseList> GetAllCoursesAsync();
+        Task<PagedCourseList> GetPagedCourseList(QueryCoursesRequest request);
     }
 }

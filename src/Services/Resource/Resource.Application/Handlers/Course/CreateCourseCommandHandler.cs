@@ -35,7 +35,7 @@ namespace Resource.Application.Handlers.Course
                 await _unitOfWork.Courses.AddAsync(course, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new CourseResponse()
+                var response = new CourseResponse
                 {
                     Id = course.Id,
                     Title = course.Title,
@@ -50,6 +50,13 @@ namespace Resource.Application.Handlers.Course
                     CreatedDate = course.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz"),
                     LastModifiedDate = course.LastModifiedDate.HasValue ? course.LastModifiedDate.Value.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz") : null
                 };
+
+                response.SkillIds.AddRange(course.CourseSkills?.Select(x => x.SkillId.ToString()) ?? Enumerable.Empty<string>());
+                response.CategoryIds.AddRange(course.CourseCategories?.Select(x => x.CategoryId.ToString()) ?? Enumerable.Empty<string>());
+                response.StandardIds.AddRange(course.CourseStandards?.Select(x => x.StandardId.ToString()) ?? Enumerable.Empty<string>());
+                response.AgeRangeIds.AddRange(course.CourseAgeRanges?.Select(x => x.AgeRangeId.ToString()) ?? Enumerable.Empty<string>());
+
+                return response;
             }
             catch (Exception ex)
             {

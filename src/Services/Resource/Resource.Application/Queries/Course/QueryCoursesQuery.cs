@@ -3,13 +3,14 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Queries.Course
 {
-    public class QueryCoursesQuery : IRequest<CourseList>
+    public class QueryCoursesQuery : IRequest<PagedCourseList>
     {
-        public ListCoursesRequest Request { get; }
-
-        public QueryCoursesQuery(ListCoursesRequest request)
-        {
-            Request = request;
-        }
+        public string Search { get; set; }
+        public int PageNumber { get; set; }
+        public int PageSize { get; set; }
+        public string OrderBy { get; set; }
+        public string CreatedByUserId { get; set; }
+        public Resource.Domain.Enums.CourseStatus? Status { get; set; }
+        public bool? IsPublic { get; set; }
     }
 }
