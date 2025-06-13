@@ -1,5 +1,4 @@
 ﻿using IdentityModel;
-using Infrastructure.Middlewares;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace Classroom.API.Extensions

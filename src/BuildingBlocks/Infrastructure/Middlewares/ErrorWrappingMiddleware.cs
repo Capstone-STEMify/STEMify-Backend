@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Shared.Exceptions;
@@ -8,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Infrastructure.Middlewares
 {
@@ -34,37 +36,49 @@ namespace Infrastructure.Middlewares
             }
             catch (NotFoundException ex)
             {
-                _logger.LogError(ex, ex.Message);
-                await WriteToResponse(context, StatusCodes.Status404NotFound, ex);
+                await HandleExceptionAsync(context, ex, StatusCodes.Status404NotFound);
             }
             catch (ArgumentException ex)
             {
-                _logger.LogError(ex, ex.Message);
-                await WriteToResponse(context, StatusCodes.Status400BadRequest, ex);
+                await HandleExceptionAsync(context, ex, StatusCodes.Status400BadRequest);
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogError(ex, ex.Message);
-                await WriteToResponse(context, StatusCodes.Status400BadRequest, ex);
+                await HandleExceptionAsync(context, ex, StatusCodes.Status400BadRequest);
+            }
+            catch (FluentValidation.ValidationException ex)
+            {
+                _logger.LogWarning(ex, "Validation failed: {Errors}", ex.Errors);
+                var errorMessages = ex.Errors
+                                    .Select(e => $"{e.PropertyName}: {e.ErrorMessage}")
+                                    .ToList();
+
+                var result = new ApiErrorResult(errorMessages, StatusCodes.Status400BadRequest);
+                await WriteToResponse(context, StatusCodes.Status400BadRequest, result);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, ex.Message);
-                await WriteToResponse(context, StatusCodes.Status500InternalServerError, ex);
+                await HandleExceptionAsync(context, ex, StatusCodes.Status500InternalServerError);
             }
         }
 
 
         // Format the error response
-        private async Task WriteToResponse(HttpContext context, int statusCode, Exception ex)
+        private async Task HandleExceptionAsync(HttpContext context, Exception ex, int statusCode)
+        {
+            _logger.LogError(ex, ex.Message);
+            var errorResult = _env.IsDevelopment()
+                ? new ApiErrorResult(ex.Message, statusCode, ex.StackTrace)
+                : new ApiErrorResult(ex.Message, statusCode, "An unexpected error occurred.");
+
+            await WriteToResponse(context, statusCode, errorResult);
+        }
+
+        private async Task WriteToResponse(HttpContext context, int statusCode, ApiErrorResult errorResult)
         {
             context.Response.StatusCode = statusCode;
             context.Response.ContentType = "application/json";
-
-            // Show stack trace in development mode for debugging purposes
-            var response = new ApiErrorResult(ex.Message, statusCode);
-
-            await context.Response.WriteAsJsonAsync(response);
+            await context.Response.WriteAsJsonAsync(errorResult);
         }
     }
 }

@@ -1,16 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
-using Microsoft.EntityFrameworkCore;
+﻿using MediatR;
+using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Standard;
-using Resource.Infrastructure.Persistence;
 
 namespace Resource.Application.Handlers.Standard
 {
     public class GetStandardListQueryHandler : IRequestHandler<GetStandardListQuery, List<Shared.Protos.Resource.Standard>>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public GetStandardListQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public GetStandardListQueryHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -19,9 +17,7 @@ namespace Resource.Application.Handlers.Standard
         {
             try
             {
-                var standards = await _unitOfWork.Repository<Domain.Entities.Standard, int>()
-                    .FindAll()
-                    .ToListAsync(cancellationToken);
+                var standards = await _unitOfWork.Standards.GetAllAsync(cancellationToken: cancellationToken);
                 return standards.Select(Standard => new Shared.Protos.Resource.Standard
                 {
                     Id = Standard.Id,

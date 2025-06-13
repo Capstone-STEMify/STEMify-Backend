@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FluentValidation;
+using MediatR;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Commands.Course
@@ -15,5 +16,35 @@ namespace Resource.Application.Commands.Course
         public bool IsPublic { get; set; }
         public string CreatedByUserId { get; set; }
     }
+    public class CreateCourseCommandValidator : AbstractValidator<CreateCourseCommand>
+    {
+        public CreateCourseCommandValidator()
+        {
+            RuleFor(x => x.Title)
+                .NotEmpty().WithMessage("Title is required.")
+                .MaximumLength(255).WithMessage("Title must not exceed 255 characters.");
 
+            RuleFor(x => x.Slug)
+                .NotEmpty().WithMessage("Slug is required.")
+                .Matches("^[a-z0-9]+(?:-[a-z0-9]+)*$").WithMessage("Slug must be lowercase and hyphen-separated.");
+
+            RuleFor(x => x.ImageUrl)
+                .NotEmpty().WithMessage("Image URL is required.");
+
+            RuleFor(x => x.Description)
+                .NotEmpty().WithMessage("Description is required.");
+
+            RuleFor(x => x.NumberOfSection)
+                .GreaterThanOrEqualTo(0).WithMessage("Number of sections must be 0 or greater.");
+
+            RuleFor(x => x.Duration)
+                .GreaterThanOrEqualTo(0).WithMessage("Duration must be 0 or greater.");
+
+            RuleFor(x => x.Status)
+                .IsInEnum().WithMessage("Status must be a valid enum value.");
+
+            RuleFor(x => x.CreatedByUserId)
+                .NotEmpty().WithMessage("CreatedByUserId is required.");
+        }
+    }
 }

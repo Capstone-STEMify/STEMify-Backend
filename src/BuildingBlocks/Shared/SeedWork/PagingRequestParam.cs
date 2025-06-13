@@ -11,7 +11,7 @@ namespace Shared.SeedWork
     /// Contains validation logic merged from PagingRequestParam
     /// Services should convert this to PageRequest when calling Infrastructure layer
     /// </summary>
-    public abstract class PagingParamsBase
+    public abstract class PagingRequestParam
     {
         private const int MaxPageSize = 50;
         private const int DefaultPageSize = 10;

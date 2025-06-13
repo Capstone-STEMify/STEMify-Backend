@@ -14,7 +14,7 @@ service CourseService {
     rpc UpdateCourse (UpdateCourseRequest) returns (CourseResponse);
     rpc DeleteCourse (DeleteCourseRequest) returns (google.protobuf.Empty);
     rpc ListCourses (google.protobuf.Empty) returns (CourseList);
-    rpc QueryCourses (ListCoursesRequest) returns (CourseList);
+    rpc QueryCourses (QueryCoursesRequest) returns (PagedCourseList);
 }
 
 enum CourseStatus {
@@ -72,11 +72,11 @@ message DeleteCourseRequest {
     int32 id = 1;
 }
 
-message ListCoursesRequest {
+message QueryCoursesRequest {
     string search = 1;
-    string orderBy = 2;
-    int32 pageNumber = 3;
-    int32 pageSize = 4;
+    int32 pageNumber = 2;
+    int32 pageSize = 3;
+    string orderBy = 4;
     string createdByUserId = 5;
     string status = 6;
     google.protobuf.BoolValue isPublic = 7;
@@ -100,4 +100,16 @@ message CourseResponse {
     string createdByUserId = 11;
     string createdDate = 12;
     string lastModifiedDate = 13;
+    repeated string categoryIds = 14;
+    repeated string ageRangeIds = 15;
+    repeated string skillIds = 16;
+    repeated string standardIds = 17;
+}
+
+message PagedCourseList {
+    repeated CourseResponse courses = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
 }

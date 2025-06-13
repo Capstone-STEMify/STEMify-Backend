@@ -1,46 +1,61 @@
-﻿using Infrastructure.Common;
+﻿using Ardalis.Specification;
+using Classroom.Domain.Enums;
+using Contracts.Common.Interfaces.Paging;
+using Infrastructure.Common;
 
 namespace Classroom.Application.Specifications.Classrooms
 {
-    public class ClassroomSpecification : BaseSpecification<Domain.Entities.Classroom>       
+    //public class ClassroomFilterSpecification : Specification<Domain.Entities.Classroom>
+    //{
+    //    public ClassroomFilterSpecification(IPageRequest pageRequest, string? search = null, ClassroomStatus? status = null, Guid? teacherId = default)
+    //    {
+    //        // Apply filter
+    //        if (!string.IsNullOrEmpty(search))
+    //            Query.Where(c => c.Name.Contains(search));
+
+    //        if (status.HasValue)
+    //            Query.Where(c => c.Status == status);
+
+    //        //if (teacherId.HasValue)
+    //        //    Query.Where(c => c.TeacherId == teacherId);
+
+    //        // Apply sorting
+    //        if (!string.IsNullOrEmpty(pageRequest.SortOrder))
+    //        {
+    //            switch (pageRequest.SortOrder.ToLower())
+    //            {
+    //                case "nameasc":
+    //                    Query.OrderBy(c => c.Name);
+    //                    break;
+    //                case "namedesc":
+    //                    Query.OrderByDescending(c => c.Name);
+    //                    break;
+    //                case "createddateasc":
+    //                    Query.OrderBy(c => c.CreatedAt);
+    //                    break;
+    //                case "createddatedesc":
+    //                    Query.OrderByDescending(c => c.CreatedAt);
+    //                    break;
+    //                default:
+    //                    Query.OrderByDescending(c => c.CreatedAt);
+    //                    break;
+    //            }
+    //        }
+
+    //        // Apply pagination
+    //        Query.Skip((pageRequest.PageNumber - 1) * pageRequest.PageSize)
+    //         .Take(pageRequest.PageSize);
+    //    }
+    //}
+
+    public class ClassroomByIdSpecification : Specification<Domain.Entities.Classroom>
     {
-        public ClassroomSpecification(ClassroomParams classroomParams)
-            : base(x => (string.IsNullOrEmpty(classroomParams.Search) || x.Name.ToLower().Contains(classroomParams.Search)) &&
-                         (!classroomParams.TeacherId.HasValue || x.TeacherId == classroomParams.TeacherId) &&
-                         (string.IsNullOrEmpty(classroomParams.ClassCode) || x.ClassCode == classroomParams.ClassCode) &&
-                         (!classroomParams.Status.HasValue || x.Status == classroomParams.Status))
+        public ClassroomByIdSpecification(int id)
         {
-            ApplyPaging(classroomParams.PageSize * (classroomParams.PageNumber - 1), classroomParams.PageSize);
-
-            if(!string.IsNullOrEmpty(classroomParams.OrderBy))
-            {
-                switch (classroomParams.OrderBy.ToLower())
-                {
-                    case "name":
-                        AddOrderBy(x => x.Name);
-                        break;
-                    case "dateAsc":
-                        AddOrderBy(x => x.CreatedAt);
-                        break;
-                    case "dateDesc":
-                        AddOrderByDescending(x => x.CreatedAt);
-                        break;
-                    default:
-                        AddOrderByDescending(x => x.CreatedAt);
-                        break;
-                }
-            }
-            else
-            {
-                AddOrderByDescending(x => x.CreatedAt);
-            }
-        }
-
-        public ClassroomSpecification(int id) : base(x => x.Id == id)
-        {
-            AddInclude(x => x.Enrollments);
-            AddInclude(x => x.Resources);
-            AddInclude(x => x.Annoucements);
+            Query.Where(c => c.Id == id)
+                .Include(c => c.Enrollments)
+                .Include(c => c.Annoucements)
+                .Include(c => c.Resources);
         }
     }
 }

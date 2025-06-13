@@ -1,16 +1,14 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
-using Microsoft.EntityFrameworkCore;
+﻿using MediatR;
+using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Skill;
-using Resource.Infrastructure.Persistence;
 
 namespace Resource.Application.Handlers.Skill
 {
     public class GetSkillListQueryHandler : IRequestHandler<GetSkillListQuery, List<Shared.Protos.Resource.Skill>>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public GetSkillListQueryHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public GetSkillListQueryHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -19,9 +17,7 @@ namespace Resource.Application.Handlers.Skill
         {
             try
             {
-                var skills = await _unitOfWork.Repository<Domain.Entities.Skill, int>()
-                    .FindAll()
-                    .ToListAsync(cancellationToken);
+                var skills = await _unitOfWork.Skills.GetAllAsync(cancellationToken: cancellationToken);
                 return skills.Select(Skill => new Shared.Protos.Resource.Skill
                 {
                     Id = Skill.Id,

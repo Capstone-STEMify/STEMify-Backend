@@ -106,7 +106,7 @@ namespace Resource.API.Services
             try
             {
                 var result = await _mediator.Send(new GetCourseListQuery());
-                
+
                 return result;
             }
             catch (Exception ex)
@@ -115,11 +115,29 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<CourseList> QueryCourses(ListCoursesRequest request, ServerCallContext context)
+        public override async Task<PagedCourseList> QueryCourses(QueryCoursesRequest request, ServerCallContext context)
         {
             try
             {
-                var query = new QueryCoursesQuery(request);
+                Domain.Enums.CourseStatus? status = null;
+                if (!string.IsNullOrWhiteSpace(request.Status))
+                {
+                    if (System.Enum.TryParse<Domain.Enums.CourseStatus>(request.Status, true, out var parsedStatus))
+                    {
+                        status = parsedStatus;
+                    }
+                }
+
+                var query = new QueryCoursesQuery
+                {
+                    Search = request.Search,
+                    PageNumber = request.PageNumber,
+                    PageSize = request.PageSize,
+                    OrderBy = request.OrderBy,
+                    CreatedByUserId = request.CreatedByUserId,
+                    Status = status,
+                    IsPublic = request.IsPublic
+                };
                 var result = await _mediator.Send(query);
                 return result;
             }
@@ -128,5 +146,6 @@ namespace Resource.API.Services
                 throw new RpcException(new Status(StatusCode.Internal, $"QueryCourses failed: {ex.Message}"));
             }
         }
+
     }
 }

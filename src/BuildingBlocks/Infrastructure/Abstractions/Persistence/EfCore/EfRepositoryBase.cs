@@ -1,8 +1,5 @@
 ﻿using Ardalis.Specification;
-using Ardalis.Specification;
 using Ardalis.Specification.EntityFrameworkCore;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Contracts.Abstractions.Paging;
 using Contracts.Abstractions.Persistence;
 using Contracts.Common.Interfaces.Paging;
@@ -12,14 +9,7 @@ using Infrastructure.Common.Paging;
 using Microsoft.EntityFrameworkCore;
 using Shared.Exceptions;
 using Sieve.Services;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Security.Cryptography;
-using System.Text;
-using System.Threading.Tasks;
-using static Sieve.Extensions.MethodInfoExtended;
 
 namespace Infrastructure.Abstractions.Persistence.EfCore
 {
@@ -188,7 +178,7 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
                                  .Take(pageRequest.PageSize)
                                  .ToListAsync(cancellationToken);
 
-            return new PageList<TEntity>(items, totalCount, pageRequest.PageNumber, pageRequest.PageSize);
+            return new PageList<TEntity>(items, pageRequest.PageNumber, pageRequest.PageSize, totalCount);
         }
 
         public async Task<IPageList<TResult>> GetByPageFilter<TSortKey, TResult>(
@@ -217,7 +207,7 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
                                            .Take(pageRequest.PageSize)
                                            .ToListAsync(cancellationToken);
 
-            return new PageList<TResult>(items, totalCount, pageRequest.PageNumber, pageRequest.PageSize);
+            return new PageList<TResult>(items, pageRequest.PageNumber, pageRequest.PageSize, totalCount);
         }
 
         public async Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default)

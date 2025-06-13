@@ -1,11 +1,7 @@
-﻿using Contracts.Abstractions.Paging;
+
+using Contracts.Abstractions.Paging;
 using Contracts.Common.Interfaces.Paging;
 using Shared.SeedWork;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Infrastructure.Common.Paging
 {
@@ -15,8 +11,8 @@ namespace Infrastructure.Common.Paging
         private const int DefaultPageSize = 10;
         private const int DefaultPageNumber = 1;
 
-        private readonly int _pageNumber = DefaultPageNumber;
-        private readonly int _pageSize = DefaultPageSize;
+        private int _pageNumber = DefaultPageNumber;
+        private int _pageSize = DefaultPageSize;
 
         public int PageNumber
         {
@@ -73,7 +69,7 @@ namespace Infrastructure.Common.Paging
         }
 
         // Conversion from PagingParamsBase
-        public static PageRequest FromPagingParams(PagingParamsBase pagingParams)
+        public static PageRequest FromPagingParams(PagingRequestParam pagingParams)
         {
             return new PageRequest
             {
@@ -88,12 +84,12 @@ namespace Infrastructure.Common.Paging
     // Extension methods for easier conversion
     public static class PagingExtensions
     {
-        public static PageRequest ToPageRequest(this PagingParamsBase pagingParams)
+        public static PageRequest ToPageRequest(this PagingRequestParam pagingParams)
         {
             return PageRequest.FromPagingParams(pagingParams);
         }
 
-        public static IPageRequest ToPageRequest<T>(this T pagingParams) where T : PagingParamsBase
+        public static IPageRequest ToPageRequest<T>(this T pagingParams) where T : PagingRequestParam
         {
             return PageRequest.FromPagingParams(pagingParams);
         }

@@ -1,6 +1,6 @@
-﻿using Classroom.Application.Interfaces;
-using Classroom.Domain.Constants;
-using Classroom.Infrastructure.Helpers;
+﻿using Classroom.Domain.Constants;
+using Contracts.Abstractions.Services;
+using Infrastructure.Common;
 
 namespace Classroom.Infrastructure.Persistence
 {
@@ -15,11 +15,15 @@ namespace Classroom.Infrastructure.Persistence
         }
         public async Task SeedAsync()
         {
+            var rootPath = AppCts.AbsoluteProjectPath;
             // seed data if the database is empty
-            await new JsonDataSeeder<Domain.Entities.Classroom>(_fileReader, _dbContext).AddRelativeFilePath(AppCts.SeederRelativePath.ClassroomPath).SeedAsync();
-            await new JsonDataSeeder<Domain.Entities.ClassroomResource>(_fileReader, _dbContext).AddRelativeFilePath(AppCts.SeederRelativePath.ClassroomResourcePath).SeedAsync();
-            await new JsonDataSeeder<Domain.Entities.Annoucement>(_fileReader, _dbContext).AddRelativeFilePath(AppCts.SeederRelativePath.AnnouncementPath).SeedAsync();
+            await new JsonDataSeeder<Domain.Entities.Classroom, ClassroomDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.ClassroomPath).SeedAsync();
+            await new JsonDataSeeder<Domain.Entities.ClassroomResource, ClassroomDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.ClassroomResourcePath).SeedAsync();
+            await new JsonDataSeeder<Domain.Entities.Annoucement, ClassroomDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.AnnouncementPath).SeedAsync();
         }
     }
-    
+
 }
