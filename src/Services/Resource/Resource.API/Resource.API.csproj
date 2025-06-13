@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\STEMify-Backend\STEMify-Backend.ServiceDefaults\STEMify-Backend.ServiceDefaults.csproj" />
     <ProjectReference Include="..\Resource.Application\Resource.Application.csproj" />
+    <ProjectReference Include="..\Resource.Infrastructure\Resource.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

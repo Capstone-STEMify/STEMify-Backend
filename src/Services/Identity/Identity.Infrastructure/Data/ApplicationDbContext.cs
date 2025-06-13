@@ -2,11 +2,6 @@
 using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Identity.Infrastructure.Data
 {
@@ -19,9 +14,16 @@ namespace Identity.Infrastructure.Data
         public DbSet<TeacherProfile> TeacherProfiles { get; set; }
         public DbSet<StudentProfile> StudentProfiles { get; set; }
 
+        // // ASP.NET Identity entities (manual configuration since we're not using IdentityDbContext)
+        // public DbSet<ApplicationUser> AspNetUsers { get; set; }
+        // public DbSet<ApplicationRole> AspNetRoles { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            // Configure ASP.NET Identity manually
+            // ConfigureIdentity(builder);
 
             // Configure Value Objects inline to avoid namespace issues
             ConfigureValueObjects(builder);

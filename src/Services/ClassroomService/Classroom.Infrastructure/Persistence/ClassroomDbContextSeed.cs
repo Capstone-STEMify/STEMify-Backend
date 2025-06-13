@@ -21,5 +21,5 @@ namespace Classroom.Infrastructure.Persistence
             await new JsonDataSeeder<Domain.Entities.Annoucement>(_fileReader, _dbContext).AddRelativeFilePath(AppCts.SeederRelativePath.AnnouncementPath).SeedAsync();
         }
     }
-    
+
 }

@@ -8,9 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Infrastructure.Common;
-using Contracts.Common.Interfaces;
+using Sieve.Services;
 
 namespace Identity.Infrastructure;
 
@@ -20,132 +18,135 @@ namespace Identity.Infrastructure;
 /// </summary>
 public static class DependencyInjection
 {
-	public static IServiceCollection AddInfrastructureServices(
-		this IServiceCollection services,
-		IConfiguration configuration)
-	{
-		// Database Context Configuration
-		services.AddDbContext<ApplicationDbContext>(options =>
-		{
-			// Smart connection strategy (support both Aspire and Standalone)
-			var connectionString = GetConnectionString(configuration);
+    public static IServiceCollection AddInfrastructureServices(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        // Database Context Configuration
+        services.AddDbContext<ApplicationDbContext>(options =>
+        {
+            // Smart connection strategy (support both Aspire and Standalone)
+            var connectionString = GetConnectionString(configuration);
 
-			options.UseNpgsql(connectionString, npgsqlOptions =>
-			{
-				npgsqlOptions.MigrationsAssembly("Identity.Infrastructure");
-				npgsqlOptions.EnableRetryOnFailure(
-					maxRetryCount: 3,
-					maxRetryDelay: TimeSpan.FromSeconds(30),
-					errorCodesToAdd: null);
-			});
+            options.UseNpgsql(connectionString, npgsqlOptions =>
+            {
+                npgsqlOptions.MigrationsAssembly("Identity.Infrastructure");
+                npgsqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 3,
+                    maxRetryDelay: TimeSpan.FromSeconds(30),
+                    errorCodesToAdd: null);
+            });
 
-			// Enable OpenIddict entities
-			options.UseOpenIddict<Guid>();
-		});
+            // Enable OpenIddict entities
+            options.UseOpenIddict<Guid>();
+        });
 
-		// Unit of Work & Repository Pattern
-		services.AddScoped<IUnitOfWork<ApplicationDbContext>, UnitOfWork<ApplicationDbContext>>();
-		services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
+        // Sieve for filtering, sorting, and pagination
+        services.AddScoped<ISieveProcessor, SieveProcessor>();
 
-		// ✅ NEW: Generic UnitOfWork
-		services.AddScoped<IGenericIdentityUnitOfWork, GenericIdentityUnitOfWork>();
-		services.AddScoped<IUnitOfWork, GenericIdentityUnitOfWork>();
+        // Domain Events
+        // services.AddScoped<IDomainEventsAccessor, DomainEventsAccessor>();
+        // services.AddScoped<IDomainEventPublisher, DomainEventPublisher>();
 
-		// Repositories (keep for backward compatibility during migration)
-		services.AddScoped<IUserRepository, UserRepository>();
-		services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
-		services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();
+        // Unit of Work & Repository Pattern
+        // services.AddScoped<IEfUnitOfWork<ApplicationDbContext>, EfUnitOfWork<ApplicationDbContext>>();
+        services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
 
-		// Identity Framework Configuration
-		services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
-		{
-			options.Password.RequiredLength = 6;
-			options.Password.RequireDigit = true;
-			options.Password.RequireLowercase = true;
-			options.Password.RequireUppercase = true;
-			options.Password.RequireNonAlphanumeric = false;
-			options.User.RequireUniqueEmail = true;
-			options.SignIn.RequireConfirmedEmail = false;
-		})
-		.AddEntityFrameworkStores<ApplicationDbContext>()
-		.AddDefaultTokenProviders();
+        // Repositories
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
+        services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();
 
-		// OpenIddict Configuration
-		services.AddOpenIddict()
-			.AddCore(options =>
-			{
-				options.UseEntityFrameworkCore()
-					.UseDbContext<ApplicationDbContext>()
-					.ReplaceDefaultEntities<Guid>();
-			})
-			.AddServer(options =>
-			{
-				options.SetAuthorizationEndpointUris("/connect/authorize")
-					.SetTokenEndpointUris("/connect/token")
-					.SetUserInfoEndpointUris("/connect/userinfo")
-					.SetEndSessionEndpointUris("/connect/logout")
-					.SetIntrospectionEndpointUris("/connect/introspect");
+        // Identity Framework Configuration
+        services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
+        {
+            options.Password.RequiredLength = 6;
+            options.Password.RequireDigit = true;
+            options.Password.RequireLowercase = true;
+            options.Password.RequireUppercase = true;
+            options.Password.RequireNonAlphanumeric = false;
+            options.User.RequireUniqueEmail = true;
+            options.SignIn.RequireConfirmedEmail = false;
+        })
+        .AddEntityFrameworkStores<ApplicationDbContext>()
+        .AddDefaultTokenProviders();
 
-				options.AllowAuthorizationCodeFlow()
-					.AllowClientCredentialsFlow()
-					.AllowRefreshTokenFlow()
-					.AllowPasswordFlow();
+        // OpenIddict Configuration
+        services.AddOpenIddict()
+            .AddCore(options =>
+            {
+                options.UseEntityFrameworkCore()
+                    .UseDbContext<ApplicationDbContext>()
+                    .ReplaceDefaultEntities<Guid>();
+            })
+            .AddServer(options =>
+            {
+                options.SetAuthorizationEndpointUris("/connect/authorize")
+                    .SetTokenEndpointUris("/connect/token")
+                    .SetUserInfoEndpointUris("/connect/userinfo")
+                    .SetEndSessionEndpointUris("/connect/logout")
+                    .SetIntrospectionEndpointUris("/connect/introspect");
 
-				options.RequireProofKeyForCodeExchange();
+                options.AllowAuthorizationCodeFlow()
+                    .AllowClientCredentialsFlow()
+                    .AllowRefreshTokenFlow()
+                    .AllowPasswordFlow();
 
-				options.AddDevelopmentEncryptionCertificate()
-					.AddDevelopmentSigningCertificate();
+                options.RequireProofKeyForCodeExchange();
 
-				options.UseAspNetCore()
-					.EnableAuthorizationEndpointPassthrough()
-					.EnableTokenEndpointPassthrough()
-					.EnableUserInfoEndpointPassthrough()
-					.EnableEndSessionEndpointPassthrough();
+                options.AddDevelopmentEncryptionCertificate()
+                    .AddDevelopmentSigningCertificate();
 
-				// Disable access token encryption in development
-				if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
-				{
-					options.DisableAccessTokenEncryption();
-				}
-			})
-			.AddValidation(options =>
-			{
-				options.UseLocalServer();
-				options.UseAspNetCore();
-			});
+                options.UseAspNetCore()
+                    .EnableAuthorizationEndpointPassthrough()
+                    .EnableTokenEndpointPassthrough()
+                    .EnableUserInfoEndpointPassthrough()
+                    .EnableEndSessionEndpointPassthrough();
 
-		// Infrastructure Services
-		services.AddScoped<IIdentityService, IdentityService>();
-		services.AddScoped<IOpenIddictService, OpenIddictService>();
+                // Disable access token encryption in development
+                if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
+                {
+                    options.DisableAccessTokenEncryption();
+                }
+            })
+            .AddValidation(options =>
+            {
+                options.UseLocalServer();
+                options.UseAspNetCore();
+            });
 
-		return services;
-	}
+        // Infrastructure Services
+        services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IOpenIddictService, OpenIddictService>();
 
-	private static string GetConnectionString(IConfiguration configuration)
-	{
-		// 1. Try Aspire connection (for container orchestration)
-		var aspireConnectionString = configuration.GetConnectionString("STEMifyIdentity");
-		if (!string.IsNullOrEmpty(aspireConnectionString))
-		{
-			return aspireConnectionString;
-		}
+        return services;
+    }
 
-		// 2. Try DefaultConnection (for standalone development)
-		var defaultConnectionString = configuration.GetConnectionString("DefaultConnection");
-		if (!string.IsNullOrEmpty(defaultConnectionString))
-		{
-			return defaultConnectionString;
-		}
+    private static string GetConnectionString(IConfiguration configuration)
+    {
+        // 1. Try Aspire connection (for container orchestration)
+        var aspireConnectionString = configuration.GetConnectionString("STEMifyIdentity");
+        if (!string.IsNullOrEmpty(aspireConnectionString))
+        {
+            return aspireConnectionString;
+        }
 
-		// 3. Try environment variable (for production)
-		var envConnectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
-		if (!string.IsNullOrEmpty(envConnectionString))
-		{
-			return envConnectionString;
-		}
+        // 2. Try DefaultConnection (for standalone development)
+        var defaultConnectionString = configuration.GetConnectionString("DefaultConnection");
+        if (!string.IsNullOrEmpty(defaultConnectionString))
+        {
+            return defaultConnectionString;
+        }
 
-		throw new InvalidOperationException(
-			"No database connection string found. Please configure 'DefaultConnection' in appsettings.json, " +
-			"'STEMifyIdentity' for Aspire, or set POSTGRES_CONNECTION_STRING environment variable.");
-	}
+        // 3. Try environment variable (for production)
+        var envConnectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
+        if (!string.IsNullOrEmpty(envConnectionString))
+        {
+            return envConnectionString;
+        }
+
+        throw new InvalidOperationException(
+            "No database connection string found. Please configure 'DefaultConnection' in appsettings.json, " +
+            "'STEMifyIdentity' for Aspire, or set POSTGRES_CONNECTION_STRING environment variable.");
+    }
 }

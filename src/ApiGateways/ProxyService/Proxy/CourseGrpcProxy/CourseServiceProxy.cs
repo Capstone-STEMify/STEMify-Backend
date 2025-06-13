@@ -15,7 +15,7 @@ namespace ProxyService.Proxy.CourseGrpcProxy
             _courseClient = CourseClient ?? throw new ArgumentNullException(nameof(CourseClient));
         }
 
-        public async Task<Course> GetCourseByIdAsync(int CourseId)
+        public async Task<CourseResponse> GetCourseByIdAsync(int CourseId)
         {
             try
             {
@@ -29,7 +29,7 @@ namespace ProxyService.Proxy.CourseGrpcProxy
             }
         }
 
-        public async Task<Course> CreateCourseAsync(CreateCourseRequest request)
+        public async Task<CourseResponse> CreateCourseAsync(CreateCourseRequest request)
         {
             try
             {
@@ -42,7 +42,7 @@ namespace ProxyService.Proxy.CourseGrpcProxy
             }
         }
 
-        public async Task<Course> UpdateCourseAsync(UpdateCourseRequest request)
+        public async Task<CourseResponse> UpdateCourseAsync(UpdateCourseRequest request)
         {
             try
             {
@@ -68,13 +68,13 @@ namespace ProxyService.Proxy.CourseGrpcProxy
             }
         }
 
-        public async Task<List<Course>> GetAllCoursesAsync()
+        public async Task<CourseList> GetAllCoursesAsync()
         {
             try
             {
                 var request = new Empty();
                 var response = await _courseClient.ListCoursesAsync(request);
-                return response.Courses.ToList();
+                return response;
             }
             catch (Exception ex)
             {

@@ -1,16 +1,14 @@
-﻿using Classroom.Application.Interfaces;
+﻿using Classroom.Application.Common.Interfaces;
+using Classroom.Application.Common.Interfaces.Repositories;
+using Classroom.Application.Interfaces;
+using Classroom.Infrastructure.Data;
 using Classroom.Infrastructure.Helpers;
 using Classroom.Infrastructure.Persistence;
-using Contracts.Common.Interfaces;
-using Infrastructure.Common;
+using Classroom.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Sieve.Services;
 
 namespace Classroom.Infrastructure.Extensions
 {
@@ -25,9 +23,17 @@ namespace Classroom.Infrastructure.Extensions
             });
 
             // Registers app services
-            services.AddScoped<IFileReader, FileReader>();
-            services.AddScoped<IUnitOfWork, UnitOfWork<ClassroomDbContext>>();
             services.AddScoped<ClassroomDbContextSeed>();
+
+
+            services.AddScoped<ISieveProcessor, SieveProcessor>();
+
+            services.AddScoped<IClassroomUnitOfWork, ClassroomUnitOfWork>();
+
+            services.AddScoped<IFileReader, FileReader>();
+
+            services.AddScoped<IAnnoucementRepository, AnnoucementRepository>();
+            services.AddScoped<IClassroomRepository, ClassroomRepository>();
             return services;
 
         }

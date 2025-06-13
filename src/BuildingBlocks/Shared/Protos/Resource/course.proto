@@ -4,15 +4,17 @@ option csharp_namespace = "Shared.Protos.Resource";
 
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
 
 package resource;
 
 service CourseService {
-    rpc CreateCourse (CreateCourseRequest) returns (Course);
-    rpc GetCourse (GetCourseRequest) returns (Course);
-    rpc UpdateCourse (UpdateCourseRequest) returns (Course);
+    rpc CreateCourse (CreateCourseRequest) returns (CourseResponse);
+    rpc GetCourse (GetCourseRequest) returns (CourseResponse);
+    rpc UpdateCourse (UpdateCourseRequest) returns (CourseResponse);
     rpc DeleteCourse (DeleteCourseRequest) returns (google.protobuf.Empty);
     rpc ListCourses (google.protobuf.Empty) returns (CourseList);
+    rpc QueryCourses (ListCoursesRequest) returns (CourseList);
 }
 
 enum CourseStatus {
@@ -70,6 +72,32 @@ message DeleteCourseRequest {
     int32 id = 1;
 }
 
+message ListCoursesRequest {
+    string search = 1;
+    string orderBy = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    string createdByUserId = 5;
+    string status = 6;
+    google.protobuf.BoolValue isPublic = 7;
+}
+
 message CourseList {
-    repeated Course courses = 1;
+    repeated CourseResponse courses = 1;
+}
+
+message CourseResponse {
+    int32 id = 1;
+    string title = 2;
+    string imageUrl = 3;
+    string slug = 4;
+    string description = 5;
+    int32 numberOfSection = 6;
+    int32 duration = 7;
+    CourseStatus status = 8;
+    int32 downloadCount = 9;
+    bool isPublic = 10;
+    string createdByUserId = 11;
+    string createdDate = 12;
+    string lastModifiedDate = 13;
 }

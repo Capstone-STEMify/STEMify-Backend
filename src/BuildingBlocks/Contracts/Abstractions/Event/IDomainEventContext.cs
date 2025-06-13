@@ -1,0 +1,15 @@
+﻿using Contracts.Domains;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Contracts.Abstractions.Event
+{
+    public interface IDomainEventContext
+    {
+        IReadOnlyList<IDomainEvent> DequeueUncommittedDomainEvents();
+    }
+
+}

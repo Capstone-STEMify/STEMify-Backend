@@ -1,20 +1,14 @@
-﻿using Contracts.Common.Interfaces;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Skill;
-using Resource.Infrastructure.Persistence;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Resource.Application.Common.Interfaces;
 
 namespace Resource.Application.Handlers.Skill
 {
     public class UpdateSkillCommandHandler : IRequestHandler<UpdateSkillCommand, Shared.Protos.Resource.Skill>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public UpdateSkillCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public UpdateSkillCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -23,15 +17,16 @@ namespace Resource.Application.Handlers.Skill
         {
             try
             {
-                var skill = await _unitOfWork.Repository<Domain.Entities.Skill, int>().GetByIdAsync(request.Id);
+                var skill = await _unitOfWork.Skills.FindByIdAsync(request.Id, cancellationToken);
                 if (skill == null) return null;
 
                 skill.SkillName = request.SkillName;
                 skill.Description = request.Description;
                 skill.IconUrl = request.IconUrl;
 
-                await _unitOfWork.Repository<Domain.Entities.Skill, int>().UpdateAsync(skill);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.Skills.UpdateAsync(skill, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+
                 return new Shared.Protos.Resource.Skill()
                 {
                     Id = skill.Id,

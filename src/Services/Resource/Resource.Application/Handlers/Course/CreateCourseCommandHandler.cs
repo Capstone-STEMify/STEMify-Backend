@@ -1,20 +1,20 @@
-﻿using Contracts.Common.Interfaces;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Course;
-using Resource.Infrastructure.Persistence;
+using Resource.Application.Common.Interfaces;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
 {
-    public class CreateCourseCommandHandler : IRequestHandler<CreateCourseCommand, Shared.Protos.Resource.Course>
+    public class CreateCourseCommandHandler : IRequestHandler<CreateCourseCommand, CourseResponse>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public CreateCourseCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public CreateCourseCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Shared.Protos.Resource.Course> Handle(CreateCourseCommand request, CancellationToken cancellationToken)
+        public async Task<CourseResponse> Handle(CreateCourseCommand request, CancellationToken cancellationToken)
         {
             try
             {
@@ -32,10 +32,10 @@ namespace Resource.Application.Handlers.Course
                     CreatedByUserId = request.CreatedByUserId,
                 };
 
-                await _unitOfWork.Repository<Domain.Entities.Course, int>().CreateAsync(course);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.Courses.AddAsync(course, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new Shared.Protos.Resource.Course()
+                return new CourseResponse()
                 {
                     Id = course.Id,
                     Title = course.Title,
@@ -44,9 +44,11 @@ namespace Resource.Application.Handlers.Course
                     Description = course.Description,
                     NumberOfSection = course.NumberOfSection,
                     Duration = course.Duration,
-                    Status = (Shared.Protos.Resource.CourseStatus)course.Status,
+                    Status = (CourseStatus)course.Status,
                     IsPublic = course.IsPublic,
-                    CreatedByUserId = course.CreatedByUserId
+                    CreatedByUserId = course.CreatedByUserId,
+                    CreatedDate = course.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz"),
+                    LastModifiedDate = course.LastModifiedDate.HasValue ? course.LastModifiedDate.Value.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz") : null
                 };
             }
             catch (Exception ex)

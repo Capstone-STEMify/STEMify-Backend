@@ -1,20 +1,14 @@
-﻿using Contracts.Common.Interfaces;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Category;
-using Resource.Infrastructure.Persistence;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Resource.Application.Common.Interfaces;
 
 namespace Resource.Application.Handlers.Category
 {
     public class UpdateCategoryCommandHandler : IRequestHandler<UpdateCategoryCommand, Shared.Protos.Resource.Category>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public UpdateCategoryCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public UpdateCategoryCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -23,14 +17,14 @@ namespace Resource.Application.Handlers.Category
         {
             try
             {
-                var category = await _unitOfWork.Repository<Domain.Entities.Category, int>().GetByIdAsync(request.Id);
+                var category = await _unitOfWork.Categories.FindByIdAsync(request.Id, cancellationToken);
                 if (category == null) return null;
 
                 category.CategoryName = request.CategoryName;
                 category.Slug = request.Slug;
 
-                await _unitOfWork.Repository<Domain.Entities.Category, int>().UpdateAsync(category);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.Categories.UpdateAsync(category, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 return new Shared.Protos.Resource.Category()
                 {

@@ -1,11 +1,14 @@
-﻿using Classroom.Infrastructure.Helpers;
-using Contracts.Common.Interfaces;
-using Contracts.Services;
-using Infrastructure.Common;
+﻿using Contracts.Abstractions.Services;
+using Infrastructure.Abstractions.Services.File;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Resource.Application.Common.Interfaces;
+using Resource.Application.Common.Interfaces.Repositories;
+using Resource.Infrastructure.Data;
 using Resource.Infrastructure.Persistence;
+using Resource.Infrastructure.Persistence.Repositories;
+using Sieve.Services;
 
 namespace Resource.Infrastructure.Extensions
 {
@@ -18,11 +21,17 @@ namespace Resource.Infrastructure.Extensions
             {
                 opt.UseNpgsql(config.GetConnectionString("DefaultConnection"));
             });
+            services.AddScoped<ISieveProcessor, SieveProcessor>();
+
+            services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();
             services.AddScoped<ResourceDbContextSeed>();
-            services.AddScoped(typeof(IUnitOfWork<>), typeof(UnitOfWork<>));
-            services.AddScoped(typeof(IRepositoryBaseAsync<,,>), typeof(RepositoryBaseAsync<,,>));
+            services.AddScoped<ICourseRepository, CourseRepository>();
+            services.AddScoped<ICategoryRepository, CategoryRepository>();
+            services.AddScoped<IAgeRangeRepository, AgeRangeRepository>();
+            services.AddScoped<ISkillRepository, SkillRepository>();
+            services.AddScoped<IStandardRepository, StandardRepository>();
 
             return services;
         }

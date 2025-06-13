@@ -1,12 +1,12 @@
-﻿using Classroom.Application.Models.ClassroomModels;
-using Classroom.Application.Specifications.Classrooms;
-using MediatR;
-using Shared.SeedWork;
+﻿//using Classroom.Application.Models.ClassroomModels;
+//using Classroom.Application.Specifications.Classrooms;
+//using Infrastructure.Abstractions.Paging;
+//using MediatR;
 
-namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomList
-{
-    public class GetClassroomListQuery(ClassroomParams classroomParams) : IRequest<PagedList<ClassroomModel>>
-    {
-        public ClassroomParams ClassroomParams { get; set; } = classroomParams;
-    }
-}
+//namespace Classroom.Application.Queries.Classrooms
+//{
+//    public class GetClassroomListQuery(ClassroomParams classroomParams) : IRequest<PageList<ClassroomModel>>
+//    {
+//        public ClassroomParams ClassroomParams { get; set; } = classroomParams;
+//    }
+//}

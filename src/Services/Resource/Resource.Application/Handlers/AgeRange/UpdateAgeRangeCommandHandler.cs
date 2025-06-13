@@ -1,20 +1,14 @@
-﻿using Contracts.Common.Interfaces;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.AgeRange;
-using Resource.Infrastructure.Persistence;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Resource.Application.Common.Interfaces;
 
 namespace Resource.Application.Handlers.AgeRange
 {
     public class UpdateAgeRangeCommandHandler : IRequestHandler<UpdateAgeRangeCommand, Shared.Protos.Resource.AgeRange>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public UpdateAgeRangeCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public UpdateAgeRangeCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -23,15 +17,16 @@ namespace Resource.Application.Handlers.AgeRange
         {
             try
             {
-                var ageRange = await _unitOfWork.Repository<Domain.Entities.AgeRange, int>().GetByIdAsync(request.Id);
+                var ageRange = await _unitOfWork.AgeRanges.FindByIdAsync(request.Id, cancellationToken);
                 if (ageRange == null) return null;
 
                 ageRange.AgeRangeLabel = request.AgeRangeLabel;
                 ageRange.MaxAge = request.MaxAge;
                 ageRange.MinAge = request.MinAge;
 
-                await _unitOfWork.Repository<Domain.Entities.AgeRange, int>().UpdateAsync(ageRange);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.AgeRanges.UpdateAsync(ageRange, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+
                 return new Shared.Protos.Resource.AgeRange()
                 {
                     Id = ageRange.Id,

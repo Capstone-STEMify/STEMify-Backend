@@ -1,15 +1,14 @@
-﻿using Contracts.Common.Interfaces;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Standard;
-using Resource.Infrastructure.Persistence;
+using Resource.Application.Common.Interfaces;
 
 namespace Resource.Application.Handlers.Standard
 {
     public class CreateStandardCommandHandler : IRequestHandler<CreateStandardCommand, Shared.Protos.Resource.Standard>
     {
-        private readonly IUnitOfWork<ResourceDbContext> _unitOfWork;
+        private readonly IResourceUnitOfWork _unitOfWork;
 
-        public CreateStandardCommandHandler(IUnitOfWork<ResourceDbContext> unitOfWork)
+        public CreateStandardCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
@@ -25,8 +24,8 @@ namespace Resource.Application.Handlers.Standard
 
                 };
 
-                await _unitOfWork.Repository<Domain.Entities.Standard, int>().CreateAsync(standard);
-                await _unitOfWork.CommitAsync();
+                await _unitOfWork.Standards.AddAsync(standard, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 return new Shared.Protos.Resource.Standard()
                 {

@@ -6,21 +6,36 @@ using System.Threading.Tasks;
 
 namespace Shared.SeedWork
 {
-    public class PagingRequestParam
+    /// <summary>
+    /// Base class for paging parameters with inheritance support for service-specific parameters
+    /// Contains validation logic merged from PagingRequestParam
+    /// Services should convert this to PageRequest when calling Infrastructure layer
+    /// </summary>
+    public abstract class PagingRequestParam
     {
-        private int _pageNumber = 1;
-        private int _pageSize = 10;
         private const int MaxPageSize = 50;
-        public int PageNumber
+        private const int DefaultPageSize = 10;
+        private const int DefaultPageNumber = 1;
+
+        private int _pageNumber = DefaultPageNumber;
+        private int _pageSize = DefaultPageSize;
+
+        public virtual int PageNumber
         {
             get => _pageNumber;
-            set => _pageNumber = value < 1 ? 1 : value;
+            set => _pageNumber = value < 1 ? DefaultPageNumber : value;
         }
-        public int PageSize
+
+        public virtual int PageSize
         {
             get => _pageSize;
-            set => _pageSize = value > MaxPageSize ? MaxPageSize : value;
+            set => _pageSize = value > MaxPageSize ? MaxPageSize : (value < 1 ? DefaultPageSize : value);
         }
+
         public string? OrderBy { get; set; }
+
+        // Optional filters for advanced scenarios
+        public string? Filters { get; set; }
+        public string? SortOrder => OrderBy; // Alias for compatibility
     }
 }
