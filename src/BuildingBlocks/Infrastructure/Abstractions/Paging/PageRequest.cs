@@ -9,8 +9,8 @@ namespace Infrastructure.Common.Paging
         private const int DefaultPageSize = 10;
         private const int DefaultPageNumber = 1;
 
-        private readonly int _pageNumber = DefaultPageNumber;
-        private readonly int _pageSize = DefaultPageSize;
+        private int _pageNumber = DefaultPageNumber;
+        private int _pageSize = DefaultPageSize;
 
         public int PageNumber
         {

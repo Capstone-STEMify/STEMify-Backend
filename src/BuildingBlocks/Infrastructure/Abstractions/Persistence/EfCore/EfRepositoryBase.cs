@@ -177,7 +177,7 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
                                  .Take(pageRequest.PageSize)
                                  .ToListAsync(cancellationToken);
 
-            return new PageList<TEntity>(items, totalCount, pageRequest.PageNumber, pageRequest.PageSize);
+            return new PageList<TEntity>(items, pageRequest.PageNumber, pageRequest.PageSize, totalCount);
         }
 
         public async Task<IPageList<TResult>> GetByPageFilter<TSortKey, TResult>(
@@ -206,7 +206,7 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
                                            .Take(pageRequest.PageSize)
                                            .ToListAsync(cancellationToken);
 
-            return new PageList<TResult>(items, totalCount, pageRequest.PageNumber, pageRequest.PageSize);
+            return new PageList<TResult>(items, pageRequest.PageNumber, pageRequest.PageSize, totalCount);
         }
 
         public async Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default)
