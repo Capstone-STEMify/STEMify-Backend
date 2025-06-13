@@ -11,7 +11,7 @@ using Shared.SeedWork;
 namespace Classroom.API.Controllers
 {
     [Route("api/[controller]")]
-    [ApiController]
+    //[ApiController]
     public class ClassroomsController : ControllerBase
     {
         private readonly IMediator _mediator;
