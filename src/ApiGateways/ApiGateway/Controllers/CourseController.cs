@@ -96,7 +96,7 @@ namespace ApiGateway.Controllers
             }
         }
 
-        [HttpGet]
+        [HttpGet("course-list")]
         public async Task<IActionResult> GetAllCourses()
         {
             try
@@ -108,6 +108,21 @@ namespace ApiGateway.Controllers
             {
                 _logger.LogError(ex, "Error retrieving all courses");
                 return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the courses.");
+            }
+        }
+
+        [HttpGet("paged-course-list")]
+        public async Task<IActionResult> GetPagedCourseList([FromQuery] QueryCoursesRequest request)
+        {
+            try
+            {
+                var courses = await _courseBusiness.GetPagedCourseList(request);
+                return Ok(courses);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching for courses with request {@Request}", request);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while searching for courses.");
             }
         }
     }

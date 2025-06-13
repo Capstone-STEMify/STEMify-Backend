@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Course;
+using Resource.Application.Specifications.Courses;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
@@ -18,11 +19,13 @@ namespace Resource.Application.Handlers.Course
         {
             try
             {
-                var course = await _unitOfWork.Courses.FindByIdAsync(request.Id, cancellationToken);
+                var spec = new CourseByIdSpecification(request.Id);
+                var course = await _unitOfWork.Courses.FirstOrDefaultAsync(spec, cancellationToken);
+
                 if (course == null)
                     throw new KeyNotFoundException($"Course with ID {request.Id} not found.");
 
-                return new CourseResponse()
+                var response = new CourseResponse
                 {
                     Id = course.Id,
                     Title = course.Title,
@@ -30,13 +33,20 @@ namespace Resource.Application.Handlers.Course
                     Slug = course.Slug,
                     Description = course.Description,
                     NumberOfSection = course.NumberOfSection,
+                    DownloadCount = course.DownloadCount,
                     Duration = course.Duration,
                     Status = (CourseStatus)course.Status,
                     IsPublic = course.IsPublic,
                     CreatedByUserId = course.CreatedByUserId,
                     CreatedDate = course.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz"),
-                    LastModifiedDate = course.LastModifiedDate.HasValue ? course.LastModifiedDate.Value.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz") : null
+                    LastModifiedDate = course.LastModifiedDate?.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz"),
                 };
+                response.SkillIds.AddRange(course.CourseSkills?.Select(cs => cs.SkillId.ToString()) ?? Enumerable.Empty<string>());
+                response.CategoryIds.AddRange(course.CourseCategories?.Select(cc => cc.CategoryId.ToString()) ?? Enumerable.Empty<string>());
+                response.StandardIds.AddRange(course.CourseStandards?.Select(cs => cs.StandardId.ToString()) ?? Enumerable.Empty<string>());
+                response.AgeRangeIds.AddRange(course.CourseAgeRanges?.Select(ca => ca.AgeRangeId.ToString()) ?? Enumerable.Empty<string>());
+
+                return response;
             }
             catch (Exception ex)
             {

@@ -9,23 +9,23 @@ namespace ProxyService.Proxy.CourseGrpcProxy
         private readonly CourseService.CourseServiceClient _courseClient;
 
         public CourseServiceProxy(
-            CourseService.CourseServiceClient CourseClient)
+            CourseService.CourseServiceClient courseClient)
             : base(typeof(CourseServiceProxy))
         {
-            _courseClient = CourseClient ?? throw new ArgumentNullException(nameof(CourseClient));
+            _courseClient = courseClient ?? throw new ArgumentNullException(nameof(courseClient));
         }
 
-        public async Task<CourseResponse> GetCourseByIdAsync(int CourseId)
+        public async Task<CourseResponse> GetCourseByIdAsync(int courseId)
         {
             try
             {
-                var request = new GetCourseRequest { Id = CourseId };
+                var request = new GetCourseRequest { Id = courseId };
                 var response = await _courseClient.GetCourseAsync(request);
                 return response;
             }
             catch (Exception ex)
             {
-                throw new Exception($"Error fetching Course with ID {CourseId}: {ex.Message}", ex);
+                throw new Exception($"Error fetching Course with ID {courseId}: {ex.Message}", ex);
             }
         }
 
@@ -55,16 +55,16 @@ namespace ProxyService.Proxy.CourseGrpcProxy
             }
         }
 
-        public async Task DeleteCourseAsync(int CourseId)
+        public async Task DeleteCourseAsync(int courseId)
         {
             try
             {
-                var request = new DeleteCourseRequest { Id = CourseId };
+                var request = new DeleteCourseRequest { Id = courseId };
                 await _courseClient.DeleteCourseAsync(request);
             }
             catch (Exception ex)
             {
-                throw new Exception($"Error deleting Course with ID {CourseId}: {ex.Message}", ex);
+                throw new Exception($"Error deleting Course with ID {courseId}: {ex.Message}", ex);
             }
         }
 
@@ -80,7 +80,19 @@ namespace ProxyService.Proxy.CourseGrpcProxy
             {
                 throw new Exception($"Error fetching all Courses: {ex.Message}", ex);
             }
+        }
 
+        public async Task<PagedCourseList> GetPagedCourseList(QueryCoursesRequest request)
+        {
+            try
+            {
+                var response = await _courseClient.QueryCoursesAsync(request);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error fetching paged Course list: {ex.Message}", ex);
+            }
         }
     }
 }
