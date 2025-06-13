@@ -1,10 +1,9 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Repositories;
-using Classroom.Infrastructure.Persistence;
 using Contracts.Abstractions.Persistence.EfCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace Classroom.Infrastructure.Data
+namespace Classroom.Infrastructure.Persistence
 {
     public class ClassroomUnitOfWork : IEfUnitOfWork<ClassroomDbContext>, IClassroomUnitOfWork
     {

@@ -1,10 +1,9 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Repositories;
-using Classroom.Application.Interfaces;
-using Classroom.Infrastructure.Data;
-using Classroom.Infrastructure.Helpers;
 using Classroom.Infrastructure.Persistence;
 using Classroom.Infrastructure.Persistence.Repositories;
+using Contracts.Abstractions.Services;
+using Infrastructure.Abstractions.Services.File;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
