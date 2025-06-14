@@ -110,5 +110,20 @@ namespace ApiGateway.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the categories.");
             }
         }
+
+        [HttpGet("paged-category-list")]
+        public async Task<IActionResult> GetPagedCategoryList([FromQuery] QueryCategoriesRequest request)
+        {
+            try
+            {
+                var categorys = await _categoryBusiness.GetPagedCategoryListAsync(request);
+                return Ok(categorys);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching for categorys with request {@Request}", request);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while searching for categorys.");
+            }
+        }
     }
 }

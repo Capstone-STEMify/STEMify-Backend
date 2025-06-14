@@ -1,14 +1,14 @@
-﻿using CacheRedis.Cache;
-using Shared.Protos.Resource;
+﻿using Shared.Protos.Resource;
 
 namespace Business.BusinessServices.CategoryBusiness
 {
     public interface ICategoryBusiness
     {
-        Task<Category> GetCategoryByIdAsync(int categoryId);
-        Task<List<Category>> GetAllCategoriesAsync();
-        Task<Category> CreateCategoryAsync(CreateCategoryRequest request);
-        Task<Category> UpdateCategoryAsync(UpdateCategoryRequest request);
+        Task<CategoryResponse> GetCategoryByIdAsync(int categoryId);
+        Task<CategoryList> GetAllCategoriesAsync();
+        Task<CategoryResponse> CreateCategoryAsync(CreateCategoryRequest request);
+        Task<CategoryResponse> UpdateCategoryAsync(UpdateCategoryRequest request);
         Task DeleteCategoryAsync(int id);
+        Task<PagedCategoryList> GetPagedCategoryListAsync(QueryCategoriesRequest request);
     }
 }

@@ -1,10 +1,12 @@
 ﻿using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Category;
+using Resource.Application.Specifications.Categories;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Category
 {
-    public class GetCategoryListQueryHandler : IRequestHandler<GetCategoryListQuery, List<Shared.Protos.Resource.Category>>
+    public class GetCategoryListQueryHandler : IRequestHandler<GetCategoryListQuery, CategoryList>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -13,17 +15,27 @@ namespace Resource.Application.Handlers.Category
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<List<Shared.Protos.Resource.Category>> Handle(GetCategoryListQuery request, CancellationToken cancellationToken)
+        public async Task<CategoryList> Handle(GetCategoryListQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var categories = await _unitOfWork.Categories.GetAllAsync(cancellationToken: cancellationToken);
-                return categories.Select(Category => new Shared.Protos.Resource.Category
+                var spec = new CategoryWithIncludesSpecification();
+                var categories = await _unitOfWork.Categories.GetAllAsync(spec, cancellationToken);
+
+                var categoryList = new CategoryList();
+                foreach (var category in categories)
                 {
-                    Id = Category.Id,
-                    CategoryName = Category.CategoryName,
-                    Slug = Category.Slug
-                }).ToList();
+                    var response = new CategoryResponse
+                    {
+                        Id = category.Id,
+                        CategoryName = category.CategoryName,
+                        Slug = category.Slug
+                    };
+                    response.CourseIds.AddRange(category.CourseCategories?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                    categoryList.Categories.Add(response);
+                }
+
+                return categoryList;
             }
             catch (Exception ex)
             {
