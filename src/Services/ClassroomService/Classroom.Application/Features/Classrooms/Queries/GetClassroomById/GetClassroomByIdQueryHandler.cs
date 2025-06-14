@@ -13,10 +13,10 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
 
         public async Task<ClassroomModel> Handle(GetClassroomByIdQuery request, CancellationToken cancellationToken)
         {
-            var classroom = await _unitOfWork.Classrooms.FirstOrDefaultAsync(new ClassroomByIdSpecification(request.Id));
+            var classroom = await _unitOfWork.Classrooms.FirstOrDefaultAsync(new ClassroomByIdSpecification(request.Id), cancellationToken);
             if (classroom == null)
             {
-                throw new NotFoundException("Classroom not found");
+                throw new NotFoundException($"Classroom with ID {request.Id} not found.");
             }
             return classroom.ToClassroomModel();
         }

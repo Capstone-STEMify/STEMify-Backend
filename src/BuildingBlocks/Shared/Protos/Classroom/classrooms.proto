@@ -28,12 +28,12 @@ message CreateClassroomRequest {
 
 message UpdateClassroomRequest {
 	int32 id = 1;
-	string name = 2;
-	string grade = 3;
-	string description = 4;
-	google.protobuf.Timestamp startDate = 5;
-	google.protobuf.Timestamp endDate = 6;
-	string coverImageUrl = 7;
+	google.protobuf.StringValue name = 2;
+	google.protobuf.StringValue grade = 3;
+	google.protobuf.StringValue description = 4;
+	optional google.protobuf.Timestamp startDate = 5;
+	optional google.protobuf.Timestamp endDate = 6;
+	google.protobuf.StringValue coverImageUrl = 7;
 }
 
 message DeleteClassroomRequest {

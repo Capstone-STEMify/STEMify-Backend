@@ -26,7 +26,7 @@ namespace Business.Extensions.Mapping
                 CreatedAt = grpcClassroomModel.CreatedAt.ToDateTime(),
                 UpdatedAt = grpcClassroomModel.UpdatedAt.ToDateTime(),
                 StartDate = DateOnly.FromDateTime(grpcClassroomModel.StartDate.ToDateTime()),
-                EndDate = DateOnly.FromDateTime(grpcClassroomModel.CreatedAt.ToDateTime()),
+                EndDate = DateOnly.FromDateTime(grpcClassroomModel.EndDate.ToDateTime()),
                 TeacherId = Guid.TryParse(grpcClassroomModel.TeacherId, out var guid)
                             ? guid : throw new FormatException("TeacherId is not a valid GUID"),
                 ClassCode = grpcClassroomModel.ClassCode,
@@ -84,6 +84,21 @@ namespace Business.Extensions.Mapping
             };
         }
 
-        
+        public static UpdateClassroomRequest ToUpdateClassroomRequest(this ClassroomUpdateRequest classroomUpdate)
+        {
+            if (classroomUpdate == null)
+            {
+                throw new ArgumentNullException(nameof(classroomUpdate), "Classroom update request cannot be null");
+            }
+            return new UpdateClassroomRequest
+            {
+                Name = classroomUpdate.Name,
+                Grade = classroomUpdate.Grade,
+                Description = classroomUpdate.Description,
+                StartDate = classroomUpdate.StartDate.HasValue ? Timestamp.FromDateTime(classroomUpdate.StartDate.Value.ToDateTime(TimeOnly.MinValue).ToUniversalTime()) : null,
+                EndDate = classroomUpdate.EndDate.HasValue ? Timestamp.FromDateTime(classroomUpdate.EndDate.Value.ToDateTime(TimeOnly.MinValue).ToUniversalTime()) : null,
+                CoverImageUrl = classroomUpdate.CoverImageUrl
+            };
+        }
     }
 }

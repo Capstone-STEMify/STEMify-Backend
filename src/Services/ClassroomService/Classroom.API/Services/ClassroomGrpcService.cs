@@ -43,12 +43,6 @@ namespace Classroom.API.Services
         public override async Task<GrpcClassroomResponse> GetClassroomById(GetClassroomRequest request, ServerCallContext context)
         {
             var result = await _mediator.Send(new GetClassroomByIdQuery(request.Id));
-            
-            if (result == null)
-            {
-                throw new RpcException(new Status(StatusCode.NotFound, $"Classroom with ID {request.Id} not found."));
-            }
-
             // Map result domain → gRPC
             var response = new GrpcClassroomResponse
             {
@@ -63,6 +57,19 @@ namespace Classroom.API.Services
             // Map request gRPC → domain model
             var createClassroomModel = request.ToCreateClassroomModel();
             var result = await _mediator.Send(new CreateClassroomCommand(createClassroomModel));
+            // Map result domain → gRPC
+            var response = new GrpcClassroomResponse
+            {
+                Classroom = result.ToGrpcClassroomModel()
+            };
+            return response;
+        }
+
+        public override async Task<GrpcClassroomResponse> UpdateClassroom(UpdateClassroomRequest request, ServerCallContext context)
+        {
+            // Map request gRPC → domain model
+            var command = request.ToUpdateClassroomCommand();
+            var result = await _mediator.Send(command);
             // Map result domain → gRPC
             var response = new GrpcClassroomResponse
             {

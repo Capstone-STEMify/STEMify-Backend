@@ -1,5 +1,6 @@
 ﻿using Business.BusinessServices.ClassroomBusiness;
 using Business.Models.Classroom;
+using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Shared.Protos.Resource;
@@ -28,15 +29,23 @@ namespace ApiGateway.Controllers
         [HttpGet]
         public async Task<IActionResult> GetClassroomList([FromQuery] ClassroomParams classroomParams)
         {
-            var courses = await _classroomBusiness.GetPagedClassroomsAsync(classroomParams);
-            return Ok(courses);
+            var classroomList = await _classroomBusiness.GetPagedClassroomsAsync(classroomParams);
+            return Ok(new ApiSuccessResult<PageList<ClassroomResponse>>(classroomList));
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateClassroom([FromBody] ClassroomCreateRequest classroomCreate)
         {
             var classroom = await _classroomBusiness.CreateClassroomAsync(classroomCreate);
-            return CreatedAtAction(nameof(GetClassroomById), new { id = classroom.Id }, classroom);
+            return CreatedAtAction(nameof(GetClassroomById), new { id = classroom.Id }, 
+                new ApiSuccessResult<ClassroomResponse>(classroom, message: "Successfully create classroom"));
+        }
+
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> UpdateClassroom(int id, [FromBody] ClassroomUpdateRequest classroomUpdate)
+        {
+            var classroom = await _classroomBusiness.UpdateClassroomAsync(id, classroomUpdate);
+            return Ok(new ApiSuccessResult<ClassroomResponse>(classroom, message: "Successfully update classroom"));
         }
     }
 }

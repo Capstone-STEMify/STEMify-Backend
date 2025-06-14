@@ -37,7 +37,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             classroomEntity.ClassCode = GenerateClassCode(classroomEntity.Name);
 
             // Add classroom entity
-            await _unitOfWork.Classrooms.AddAsync(classroomEntity);
+            await _unitOfWork.Classrooms.AddAsync(classroomEntity, cancellationToken);
 
             // Publish events to queue if any
 

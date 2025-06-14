@@ -1,4 +1,5 @@
-﻿using Classroom.Application.Models.ClassroomModels;
+﻿using Classroom.Application.Features.Classrooms.Commands.UpdateClassroom;
+using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Specifications.Classrooms;
 using Google.Protobuf.WellKnownTypes;
 using Infrastructure.Abstractions.Paging;
@@ -53,6 +54,30 @@ namespace Classroom.Application.Extensions.Mapping
                 Status = Domain.Enums.ClassroomStatus.Active, // Default status
             };
         }
+
+        public static void PatchFromCommand(this Domain.Entities.Classroom entity, UpdateClassroomCommand command)
+        {
+            if (entity == null) throw new ArgumentNullException(nameof(entity));
+            if (command == null) throw new ArgumentNullException(nameof(command));
+
+            if (!string.IsNullOrEmpty(command.Name))
+                entity.Name = command.Name;
+
+            if (!string.IsNullOrEmpty(command.Grade))
+                entity.Grade = command.Grade;
+
+            if (!string.IsNullOrEmpty(command.Description))
+                entity.Description = command.Description;
+
+            if (command.StartDate.HasValue)
+                entity.StartDate = command.StartDate.Value;
+
+            if (command.EndDate.HasValue)
+                entity.EndDate = command.EndDate.Value;
+
+            entity.UpdatedAt = DateTime.UtcNow; // Update the timestamp on modification
+        }
+
 
         // Map result domain → gRPC
         public static GrpcClassroomModel ToGrpcClassroomModel (this ClassroomModel classroomModel)
@@ -114,6 +139,24 @@ namespace Classroom.Application.Extensions.Mapping
                 EndDate = DateOnly.FromDateTime(request.EndDate.ToDateTime()),
                 TeacherId = Guid.TryParse(request.TeacherId, out var teacherId)
                             ? teacherId : throw new FormatException("TeacherId is not a valid GUID"),
+                CoverImageUrl = request.CoverImageUrl
+            };
+        }
+
+        public static UpdateClassroomCommand ToUpdateClassroomCommand(this UpdateClassroomRequest request)
+        {
+            if (request == null)
+            {
+                throw new ArgumentNullException(nameof(request), "UpdateClassroomRequest cannot be null");
+            }
+            return new UpdateClassroomCommand
+            {
+                Id = request.Id,
+                Name = request.Name,
+                Grade = request.Grade,
+                Description = request.Description,
+                StartDate = request.StartDate != null ? DateOnly.FromDateTime(request.StartDate.ToDateTime()) : null,
+                EndDate = request.EndDate != null ? DateOnly.FromDateTime(request.EndDate.ToDateTime()) : null,
                 CoverImageUrl = request.CoverImageUrl
             };
         }
