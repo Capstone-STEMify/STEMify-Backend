@@ -1,7 +1,7 @@
 ﻿using Business.BusinessServices.CategoryBusiness;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Shared.Protos.Resource;   
+using Shared.Protos.Resource;
 
 namespace ApiGateway.Controllers
 {

@@ -1,5 +1,4 @@
-﻿using CacheRedis.Cache;
-using Shared.Protos.Resource;
+﻿using Shared.Protos.Resource;
 
 namespace Business.BusinessServices.AgeRangeBusiness
 {

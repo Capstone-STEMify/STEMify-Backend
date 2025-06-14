@@ -1,6 +1,6 @@
-﻿using Shared.Protos.Resource;
-using Google.Protobuf.WellKnownTypes;
+﻿using Google.Protobuf.WellKnownTypes;
 using ProxyService.Proxy.Base;
+using Shared.Protos.Resource;
 
 namespace ProxyService.Proxy.StandardGrpcProxy
 {
