@@ -43,15 +43,8 @@ namespace ProxyService.Proxy.ClassroomGrpcProxy
 
         public async Task<GrpcClassroomResponse> CreateClassroomAsync(CreateClassroomRequest request)
         {
-            try
-            {
-                var response = await _client.CreateClassroomAsync(request);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error creating Classroom: {ex.Message}", ex);
-            }
+            var response = await _client.CreateClassroomAsync(request);
+            return response;
         }
 
         public Task DeleteClassroomAsync(int classroomId)

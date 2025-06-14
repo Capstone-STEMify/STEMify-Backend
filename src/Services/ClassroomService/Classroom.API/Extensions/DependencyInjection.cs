@@ -1,4 +1,5 @@
 ﻿using IdentityModel;
+using Infrastructure.Middlewares;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace Classroom.API.Extensions
@@ -26,6 +27,13 @@ namespace Classroom.API.Extensions
                     options.TokenValidationParameters.NameClaimType = JwtClaimTypes.Email;
                     options.TokenValidationParameters.NameClaimType = JwtClaimTypes.Role;
                 });
+
+
+            // Add Grpc
+            services.AddGrpc(options =>
+            {
+                options.Interceptors.Add<GrpcExceptionInterceptor>();
+            });
 
             return services;
         }
