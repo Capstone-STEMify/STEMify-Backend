@@ -4,10 +4,11 @@ namespace Business.BusinessServices.SkillBusiness
 {
     public interface ISkillBusiness
     {
-        Task<Skill> GetSkillByIdAsync(int skillId);
-        Task<List<Skill>> GetAllSkillsAsync();
-        Task<Skill> CreateSkillAsync(CreateSkillRequest request);
-        Task<Skill> UpdateSkillAsync(UpdateSkillRequest request);
+        Task<SkillResponse> GetSkillByIdAsync(int skillId);
+        Task<SkillList> GetAllSkillsAsync();
+        Task<SkillResponse> CreateSkillAsync(CreateSkillRequest request);
+        Task<SkillResponse> UpdateSkillAsync(UpdateSkillRequest request);
         Task DeleteSkillAsync(int id);
+        Task<PagedSkillList> GetPagedSkillListAsync(QuerySkillsRequest request);
     }
 }

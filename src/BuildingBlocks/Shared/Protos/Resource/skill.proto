@@ -7,11 +7,12 @@ import "google/protobuf/empty.proto";
 package resource;
 
 service SkillService {
-    rpc CreateSkill (CreateSkillRequest) returns (Skill);
-    rpc GetSkill (GetSkillRequest) returns (Skill);
-    rpc UpdateSkill (UpdateSkillRequest) returns (Skill);
+    rpc CreateSkill (CreateSkillRequest) returns (SkillResponse);
+    rpc GetSkill (GetSkillRequest) returns (SkillResponse);
+    rpc UpdateSkill (UpdateSkillRequest) returns (SkillResponse);
     rpc DeleteSkill (DeleteSkillRequest) returns (google.protobuf.Empty);
     rpc ListSkills (google.protobuf.Empty) returns (SkillList);
+    rpc QuerySkills (QuerySkillsRequest) returns (PagedSkillList);
 }
 
 message Skill {
@@ -43,5 +44,28 @@ message DeleteSkillRequest {
 }
 
 message SkillList {
-    repeated Skill skills = 1;
+    repeated SkillResponse skills = 1;
+}
+
+message PagedSkillList {
+    repeated SkillResponse skills = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}
+
+message SkillResponse {
+    int32 id = 1;
+    string skillName = 2;
+    string iconUrl = 3;
+    string description = 4;
+    repeated string courseIds = 5;
+}
+
+message QuerySkillsRequest {
+    string search = 1;
+    int32 pageNumber = 2;
+    int32 pageSize = 3;
+    string orderBy = 4;
 }

@@ -4,10 +4,11 @@ namespace ProxyService.Proxy.SkillGrpcProxy
 {
     public interface ISkillServiceProxy
     {
-        Task<Skill> GetSkillByIdAsync(int skillId);
-        Task<Skill> CreateSkillAsync(CreateSkillRequest request);
-        Task<Skill> UpdateSkillAsync(UpdateSkillRequest request);
+        Task<SkillResponse> GetSkillByIdAsync(int skillId);
+        Task<SkillResponse> CreateSkillAsync(CreateSkillRequest request);
+        Task<SkillResponse> UpdateSkillAsync(UpdateSkillRequest request);
         Task DeleteSkillAsync(int skillId);
-        Task<List<Skill>> GetAllSkillsAsync();
+        Task<SkillList> GetAllSkillsAsync();
+        Task<PagedSkillList> GetPagedSkillList(QuerySkillsRequest request);
     }
 }

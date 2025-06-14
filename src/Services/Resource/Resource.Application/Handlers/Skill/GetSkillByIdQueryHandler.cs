@@ -1,10 +1,12 @@
 ﻿using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Skill;
+using Resource.Application.Specifications.Skills;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Skill
 {
-    public class GetSkillByIdQueryHandler : IRequestHandler<GetSkillByIdQuery, Shared.Protos.Resource.Skill>
+    public class GetSkillByIdQueryHandler : IRequestHandler<GetSkillByIdQuery, SkillResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -13,21 +15,25 @@ namespace Resource.Application.Handlers.Skill
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Shared.Protos.Resource.Skill> Handle(GetSkillByIdQuery request, CancellationToken cancellationToken)
+        public async Task<SkillResponse> Handle(GetSkillByIdQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var skill = await _unitOfWork.Skills.FindByIdAsync(request.Id, cancellationToken);
+                var spec = new SkillByIdSpecification(request.Id);
+                var skill = await _unitOfWork.Skills.FirstOrDefaultAsync(spec, cancellationToken);
                 if (skill == null)
                     throw new KeyNotFoundException($"Skill with ID {request.Id} not found.");
 
-                return new Shared.Protos.Resource.Skill()
+                var reponse = new SkillResponse()
                 {
                     Id = skill.Id,
                     SkillName = skill.SkillName,
                     Description = skill.Description,
                     IconUrl = skill.IconUrl,
                 };
+                reponse.CourseIds.AddRange(skill.CourseSkills?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+
+                return reponse;
             }
             catch (Exception ex)
             {

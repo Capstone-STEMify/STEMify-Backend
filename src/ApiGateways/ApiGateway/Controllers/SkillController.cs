@@ -110,5 +110,20 @@ namespace ApiGateway.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the skills.");
             }
         }
+
+        [HttpGet("paged-skill-list")]
+        public async Task<IActionResult> GetPagedSkillList([FromQuery] QuerySkillsRequest request)
+        {
+            try
+            {
+                var skills = await _skillBusiness.GetPagedSkillListAsync(request);
+                return Ok(skills);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching for skills with request {@Request}", request);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while searching for skills.");
+            }
+        }
     }
 }

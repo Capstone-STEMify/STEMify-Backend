@@ -21,14 +21,14 @@ namespace Business.BusinessServices.SkillBusiness
             _logger = logger;
         }
 
-        public async Task<Skill> GetSkillByIdAsync(int id)
+        public async Task<SkillResponse> GetSkillByIdAsync(int id)
         {
             var cacheKey = $"{CacheKeys.Key_Skill_By_Id}{id}";
-            Skill skill = null;
+            SkillResponse skill = null;
 
             try
             {
-                skill = await _cache.GetAsync<Skill>(cacheKey);
+                skill = await _cache.GetAsync<SkillResponse>(cacheKey);
                 if (skill != null)
                 {
                     _logger.LogInformation("Returned skill {SkillId} from cache.", id);
@@ -60,12 +60,12 @@ namespace Business.BusinessServices.SkillBusiness
             return skill;
         }
 
-        public async Task<List<Skill>> GetAllSkillsAsync()
+        public async Task<SkillList> GetAllSkillsAsync()
         {
             try
             {
                 var result = await _skillServiceProxy.GetAllSkillsAsync();
-                _logger.LogInformation("Fetched {Count} skills from gRPC.", result.Count);
+                _logger.LogInformation("Fetched {Count} skills from gRPC.", result.Skills.Count);
                 return result;
             }
             catch (Exception ex)
@@ -75,7 +75,7 @@ namespace Business.BusinessServices.SkillBusiness
             }
         }
 
-        public async Task<Skill> CreateSkillAsync(CreateSkillRequest request)
+        public async Task<SkillResponse> CreateSkillAsync(CreateSkillRequest request)
         {
             try
             {
@@ -90,7 +90,7 @@ namespace Business.BusinessServices.SkillBusiness
             }
         }
 
-        public async Task<Skill> UpdateSkillAsync(UpdateSkillRequest request)
+        public async Task<SkillResponse> UpdateSkillAsync(UpdateSkillRequest request)
         {
             var updatedSkill = await _skillServiceProxy.UpdateSkillAsync(request);
             _logger.LogInformation("Updated skill {SkillId} via gRPC.", updatedSkill.Id);
@@ -124,6 +124,21 @@ namespace Business.BusinessServices.SkillBusiness
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to clear cache for skill {SkillId}.", id);
+            }
+        }
+
+        public async Task<PagedSkillList> GetPagedSkillListAsync(QuerySkillsRequest request)
+        {
+            try
+            {
+                var result = await _skillServiceProxy.GetPagedSkillList(request);
+                _logger.LogInformation("Fetched {Count} categories with pagination from gRPC.", result.Skills.Count);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetPagedSkillListAsync");
+                throw;
             }
         }
     }

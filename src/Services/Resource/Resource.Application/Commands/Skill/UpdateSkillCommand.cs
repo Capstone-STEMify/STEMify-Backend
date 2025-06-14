@@ -1,9 +1,10 @@
 ﻿using FluentValidation;
 using MediatR;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Commands.Skill
 {
-    public class UpdateSkillCommand : IRequest<Shared.Protos.Resource.Skill>
+    public class UpdateSkillCommand : IRequest<SkillResponse>
     {
         public int Id { get; set; }
         public string SkillName { get; set; }
