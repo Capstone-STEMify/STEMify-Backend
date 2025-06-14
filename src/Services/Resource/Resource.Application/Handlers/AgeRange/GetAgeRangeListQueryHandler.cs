@@ -1,10 +1,12 @@
 ﻿using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.AgeRange;
+using Resource.Application.Specifications.AgeRanges;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.AgeRange
 {
-    public class GetAgeRangeListQueryHandler : IRequestHandler<GetAgeRangeListQuery, List<Shared.Protos.Resource.AgeRange>>
+    public class GetAgeRangeListQueryHandler : IRequestHandler<GetAgeRangeListQuery, AgeRangeList>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -13,18 +15,28 @@ namespace Resource.Application.Handlers.AgeRange
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<List<Shared.Protos.Resource.AgeRange>> Handle(GetAgeRangeListQuery request, CancellationToken cancellationToken)
+        public async Task<AgeRangeList> Handle(GetAgeRangeListQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var ageRanges = await _unitOfWork.AgeRanges.GetAllAsync(cancellationToken: cancellationToken);
-                return ageRanges.Select(AgeRange => new Shared.Protos.Resource.AgeRange
+                var spec = new AgeRangeWithIncludesSpecification();
+                var ageRanges = await _unitOfWork.AgeRanges.GetAllAsync(spec, cancellationToken);
+
+                var ageRangeList = new AgeRangeList();
+                foreach (var ageRange in ageRanges)
                 {
-                    Id = AgeRange.Id,
-                    AgeRangeLabel = AgeRange.AgeRangeLabel,
-                    MaxAge = AgeRange.MaxAge,
-                    MinAge = AgeRange.MinAge
-                }).ToList();
+                    var response = new AgeRangeResponse
+                    {
+                        Id = ageRange.Id,
+                        AgeRangeLabel = ageRange.AgeRangeLabel,
+                        MinAge = ageRange.MinAge,
+                        MaxAge = ageRange.MaxAge
+                    };
+                    response.CourseIds.AddRange(ageRange.CourseAgeRanges?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                    ageRangeList.AgeRanges.Add(response);
+                }
+
+                return ageRangeList;
             }
             catch (Exception ex)
             {

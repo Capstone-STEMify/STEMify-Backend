@@ -4,10 +4,11 @@ namespace ProxyService.Proxy.AgeRangeGrpcProxy
 {
     public interface IAgeRangeServiceProxy
     {
-        Task<AgeRange> GetAgeRangeByIdAsync(int ageRangeId);
-        Task<AgeRange> CreateAgeRangeAsync(CreateAgeRangeRequest request);
-        Task<AgeRange> UpdateAgeRangeAsync(UpdateAgeRangeRequest request);
+        Task<AgeRangeResponse> GetAgeRangeByIdAsync(int ageRangeId);
+        Task<AgeRangeResponse> CreateAgeRangeAsync(CreateAgeRangeRequest request);
+        Task<AgeRangeResponse> UpdateAgeRangeAsync(UpdateAgeRangeRequest request);
         Task DeleteAgeRangeAsync(int ageRangeId);
-        Task<List<AgeRange>> GetAllAgeRangesAsync();
+        Task<AgeRangeList> GetAllAgeRangesAsync();
+        Task<PagedAgeRangeList> GetPagedAgeRangeList(QueryAgeRangesRequest request);
     }
 }

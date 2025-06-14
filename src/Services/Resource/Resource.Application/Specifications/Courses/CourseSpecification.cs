@@ -1,6 +1,5 @@
 ﻿using Ardalis.Specification;
 using Resource.Domain.Entities;
-using System.Linq.Expressions;
 
 namespace Resource.Application.Specifications.Courses
 {
