@@ -1,8 +1,9 @@
 ﻿using MediatR;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Queries.Standard
 {
-    public class GetStandardByIdQuery : IRequest<Shared.Protos.Resource.Standard>
+    public class GetStandardByIdQuery : IRequest<StandardResponse>
     {
         public int Id { get; set; }
 

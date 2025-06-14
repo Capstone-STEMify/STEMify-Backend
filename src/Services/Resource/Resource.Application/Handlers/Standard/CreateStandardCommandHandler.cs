@@ -1,10 +1,11 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Standard;
 using Resource.Application.Common.Interfaces;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Standard
 {
-    public class CreateStandardCommandHandler : IRequestHandler<CreateStandardCommand, Shared.Protos.Resource.Standard>
+    public class CreateStandardCommandHandler : IRequestHandler<CreateStandardCommand, StandardResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -13,21 +14,19 @@ namespace Resource.Application.Handlers.Standard
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Shared.Protos.Resource.Standard> Handle(CreateStandardCommand request, CancellationToken cancellationToken)
+        public async Task<StandardResponse> Handle(CreateStandardCommand request, CancellationToken cancellationToken)
         {
             try
             {
-
                 var standard = new Domain.Entities.Standard
                 {
                     StandardName = request.StandardName,
-
                 };
 
                 await _unitOfWork.Standards.AddAsync(standard, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new Shared.Protos.Resource.Standard()
+                return new StandardResponse()
                 {
                     Id = standard.Id,
                     StandardName = standard.StandardName,

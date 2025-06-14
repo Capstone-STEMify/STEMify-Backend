@@ -16,7 +16,7 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<Standard> CreateStandard(CreateStandardRequest request, ServerCallContext context)
+        public override async Task<StandardResponse> CreateStandard(CreateStandardRequest request, ServerCallContext context)
         {
             try
             {
@@ -34,7 +34,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<Standard> GetStandard(GetStandardRequest request, ServerCallContext context)
+        public override async Task<StandardResponse> GetStandard(GetStandardRequest request, ServerCallContext context)
         {
             try
             {
@@ -52,7 +52,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<Standard> UpdateStandard(UpdateStandardRequest request, ServerCallContext context)
+        public override async Task<StandardResponse> UpdateStandard(UpdateStandardRequest request, ServerCallContext context)
         {
             try
             {
@@ -91,17 +91,32 @@ namespace Resource.API.Services
             try
             {
                 var result = await _mediator.Send(new GetStandardListQuery());
-                var list = new StandardList();
-                list.Standards.AddRange(result.Select(Standard => new Standard
-                {
-                    Id = Standard.Id,
-                    StandardName = Standard.StandardName
-                }));
-                return list;
+                return result;
             }
             catch (Exception ex)
             {
                 throw new RpcException(new Status(StatusCode.Internal, $"ListStandards failed: {ex.Message}"));
+            }
+        }
+
+        public override async Task<PagedStandardList> QueryStandards(QueryStandardsRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var query = new QueryStandardsQuery
+                {
+                    Search = request.Search,
+                    PageNumber = request.PageNumber,
+                    PageSize = request.PageSize,
+                    OrderBy = request.OrderBy,
+                };
+                var result = await _mediator.Send(query);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, $"QueryStandards failed: {ex.Message}"));
             }
         }
     }

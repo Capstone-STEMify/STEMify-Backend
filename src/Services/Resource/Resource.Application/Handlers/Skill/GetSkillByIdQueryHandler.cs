@@ -24,16 +24,16 @@ namespace Resource.Application.Handlers.Skill
                 if (skill == null)
                     throw new KeyNotFoundException($"Skill with ID {request.Id} not found.");
 
-                var reponse = new SkillResponse()
+                var response = new SkillResponse()
                 {
                     Id = skill.Id,
                     SkillName = skill.SkillName,
                     Description = skill.Description,
                     IconUrl = skill.IconUrl,
                 };
-                reponse.CourseIds.AddRange(skill.CourseSkills?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                response.CourseIds.AddRange(skill.CourseSkills?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
 
-                return reponse;
+                return response;
             }
             catch (Exception ex)
             {

@@ -7,11 +7,12 @@ import "google/protobuf/empty.proto";
 package resource;
 
 service StandardService {
-    rpc CreateStandard (CreateStandardRequest) returns (Standard);
-    rpc GetStandard (GetStandardRequest) returns (Standard);
-    rpc UpdateStandard (UpdateStandardRequest) returns (Standard);
+    rpc CreateStandard (CreateStandardRequest) returns (StandardResponse);
+    rpc GetStandard (GetStandardRequest) returns (StandardResponse);
+    rpc UpdateStandard (UpdateStandardRequest) returns (StandardResponse);
     rpc DeleteStandard (DeleteStandardRequest) returns (google.protobuf.Empty);
     rpc ListStandards (google.protobuf.Empty) returns (StandardList);
+    rpc QueryStandards (QueryStandardsRequest) returns (PagedStandardList);
 }
 
 message Standard {
@@ -37,5 +38,26 @@ message DeleteStandardRequest {
 }
 
 message StandardList {
-    repeated Standard standards = 1;
+    repeated StandardResponse standards = 1;
+}
+
+message PagedStandardList {
+    repeated StandardResponse standards = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}
+
+message StandardResponse {
+    int32 id = 1;
+    string standardName = 2;
+    repeated string courseIds = 3;
+}
+
+message QueryStandardsRequest {
+    string search = 1;
+    int32 pageNumber = 2;
+    int32 pageSize = 3;
+    string orderBy = 4;
 }

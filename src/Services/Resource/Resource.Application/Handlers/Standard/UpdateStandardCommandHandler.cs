@@ -1,10 +1,12 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Standard;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Specifications.Standards;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Standard
 {
-    public class UpdateStandardCommandHandler : IRequestHandler<UpdateStandardCommand, Shared.Protos.Resource.Standard>
+    public class UpdateStandardCommandHandler : IRequestHandler<UpdateStandardCommand, StandardResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -13,11 +15,12 @@ namespace Resource.Application.Handlers.Standard
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Shared.Protos.Resource.Standard> Handle(UpdateStandardCommand request, CancellationToken cancellationToken)
+        public async Task<StandardResponse> Handle(UpdateStandardCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var standard = await _unitOfWork.Standards.FindByIdAsync(request.Id, cancellationToken);
+                var spec = new StandardByIdSpecification(request.Id);
+                var standard = await _unitOfWork.Standards.FirstOrDefaultAsync(spec, cancellationToken);
                 if (standard == null) return null;
 
                 standard.StandardName = request.StandardName;
@@ -25,11 +28,14 @@ namespace Resource.Application.Handlers.Standard
                 await _unitOfWork.Standards.UpdateAsync(standard, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new Shared.Protos.Resource.Standard()
+                var response = new StandardResponse()
                 {
                     Id = standard.Id,
                     StandardName = standard.StandardName,
                 };
+                response.CourseIds.AddRange(standard.CourseStandards?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+
+                return response;
             }
             catch (Exception ex)
             {

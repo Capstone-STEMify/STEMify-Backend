@@ -15,7 +15,7 @@ namespace ProxyService.Proxy.StandardGrpcProxy
             _standardClient = StandardClient ?? throw new ArgumentNullException(nameof(StandardClient));
         }
 
-        public async Task<Standard> GetStandardByIdAsync(int StandardId)
+        public async Task<StandardResponse> GetStandardByIdAsync(int StandardId)
         {
             try
             {
@@ -29,7 +29,7 @@ namespace ProxyService.Proxy.StandardGrpcProxy
             }
         }
 
-        public async Task<Standard> CreateStandardAsync(CreateStandardRequest request)
+        public async Task<StandardResponse> CreateStandardAsync(CreateStandardRequest request)
         {
             try
             {
@@ -42,7 +42,7 @@ namespace ProxyService.Proxy.StandardGrpcProxy
             }
         }
 
-        public async Task<Standard> UpdateStandardAsync(UpdateStandardRequest request)
+        public async Task<StandardResponse> UpdateStandardAsync(UpdateStandardRequest request)
         {
             try
             {
@@ -68,17 +68,30 @@ namespace ProxyService.Proxy.StandardGrpcProxy
             }
         }
 
-        public async Task<List<Standard>> GetAllStandardsAsync()
+        public async Task<StandardList> GetAllStandardsAsync()
         {
             try
             {
                 var request = new Empty();
                 var response = await _standardClient.ListStandardsAsync(request);
-                return response.Standards.ToList();
+                return response;
             }
             catch (Exception ex)
             {
                 throw new Exception($"Error fetching all Standards: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<PagedStandardList> GetPagedStandardList(QueryStandardsRequest request)
+        {
+            try
+            {
+                var response = await _standardClient.QueryStandardsAsync(request);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error fetching paged Categories: {ex.Message}", ex);
             }
         }
     }

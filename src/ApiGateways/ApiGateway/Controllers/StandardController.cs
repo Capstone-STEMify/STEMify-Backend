@@ -110,5 +110,20 @@ namespace ApiGateway.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the standards.");
             }
         }
+
+        [HttpGet("paged-standard-list")]
+        public async Task<IActionResult> GetPagedStandardList([FromQuery] QueryStandardsRequest request)
+        {
+            try
+            {
+                var standards = await _standardBusiness.GetPagedStandardListAsync(request);
+                return Ok(standards);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching for standards with request {@Request}", request);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while searching for standards.");
+            }
+        }
     }
 }
