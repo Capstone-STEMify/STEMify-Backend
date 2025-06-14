@@ -1,18 +1,17 @@
-using Identity.Domain.Entities;
-using Identity.Domain.ValueObjects;
-using Identity.Domain.Enums;
-using Microsoft.EntityFrameworkCore;
 using Contracts.Abstractions.Persistence;
+using Identity.Domain.Entities;
+using Identity.Domain.Enums;
+using Identity.Domain.ValueObjects;
 
 namespace Identity.Application.Common.Interfaces.Repositories;
 
 public interface IUserRepository : IRepositoryBaseAsync<User, Guid>
 {
-	Task<User?> GetByEmailAsync(Email email);
-	Task<User?> GetByUserNameAsync(UserName userName);
-	Task<bool> IsEmailUniqueAsync(Email email, Guid? excludeUserId = null);
-	Task<bool> IsUserNameUniqueAsync(UserName userName, Guid? excludeUserId = null);
-	Task<IEnumerable<User>> GetActiveUsersAsync();
-	Task<IEnumerable<User>> GetUsersByRoleAsync(UserRole role);
-	Task<User?> GetWithProfileAsync(Guid userId);
+    Task<User?> GetByEmailAsync(Email email);
+    Task<User?> GetByUserNameAsync(UserName userName);
+    Task<bool> IsEmailUniqueAsync(Email email, Guid? excludeUserId = null);
+    Task<bool> IsUserNameUniqueAsync(UserName userName, Guid? excludeUserId = null);
+    Task<IEnumerable<User>> GetActiveUsersAsync();
+    Task<IEnumerable<User>> GetUsersByRoleAsync(UserRole role);
+    Task<User?> GetWithProfileAsync(Guid userId);
 }

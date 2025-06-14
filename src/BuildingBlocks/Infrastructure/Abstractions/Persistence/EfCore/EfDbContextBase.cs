@@ -1,18 +1,12 @@
 ﻿using Contracts.Abstractions.Event;
 using Contracts.Abstractions.Persistence;
 using Contracts.Common.Domain;
-using Contracts.Domains;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage;
-using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Data;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Infrastructure.Abstractions.Persistence.EfCore
 {

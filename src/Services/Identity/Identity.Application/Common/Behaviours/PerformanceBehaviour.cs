@@ -1,6 +1,6 @@
-using System.Diagnostics;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using System.Diagnostics;
 
 namespace Identity.Application.Common.Behaviours;
 
@@ -10,35 +10,35 @@ namespace Identity.Application.Common.Behaviours;
 /// <typeparam name="TRequest"></typeparam>
 /// <typeparam name="TResponse"></typeparam>
 public class PerformanceBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
-	where TRequest : notnull
+    where TRequest : notnull
 {
-	private readonly Stopwatch _timer;
-	private readonly ILogger<PerformanceBehaviour<TRequest, TResponse>> _logger;
+    private readonly Stopwatch _timer;
+    private readonly ILogger<PerformanceBehaviour<TRequest, TResponse>> _logger;
 
-	public PerformanceBehaviour(ILogger<PerformanceBehaviour<TRequest, TResponse>> logger)
-	{
-		_timer = new Stopwatch();
-		_logger = logger;
-	}
+    public PerformanceBehaviour(ILogger<PerformanceBehaviour<TRequest, TResponse>> logger)
+    {
+        _timer = new Stopwatch();
+        _logger = logger;
+    }
 
-	public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
-	{
-		_timer.Start();
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    {
+        _timer.Start();
 
-		var response = await next();
+        var response = await next();
 
-		_timer.Stop();
+        _timer.Stop();
 
-		var elapsedMilliseconds = _timer.ElapsedMilliseconds;
+        var elapsedMilliseconds = _timer.ElapsedMilliseconds;
 
-		if (elapsedMilliseconds > 500)
-		{
-			var requestName = typeof(TRequest).Name;
+        if (elapsedMilliseconds > 500)
+        {
+            var requestName = typeof(TRequest).Name;
 
-			_logger.LogWarning("Identity Long Running Request: {Name} ({ElapsedMilliseconds} milliseconds) {@Request}",
-				requestName, elapsedMilliseconds, request);
-		}
+            _logger.LogWarning("Identity Long Running Request: {Name} ({ElapsedMilliseconds} milliseconds) {@Request}",
+                requestName, elapsedMilliseconds, request);
+        }
 
-		return response;
-	}
+        return response;
+    }
 }

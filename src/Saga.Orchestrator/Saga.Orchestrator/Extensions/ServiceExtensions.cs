@@ -1,7 +1,4 @@
-﻿using Contracts.Common.Interfaces;
-using Infrastructure.Common;
-
-namespace Saga.Orchestrator.Extensions
+﻿namespace Saga.Orchestrator.Extensions
 {
     public static class ServiceExtensions
     {

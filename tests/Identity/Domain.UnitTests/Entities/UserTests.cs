@@ -1,8 +1,8 @@
 using FluentAssertions;
 using Identity.Domain.Entities;
-using Identity.Domain.ValueObjects;
 using Identity.Domain.Enums;
 using Identity.Domain.Events;
+using Identity.Domain.ValueObjects;
 
 namespace Domain.UnitTests.Entities;
 
@@ -249,7 +249,7 @@ public class UserTests
         var user = User.CreateStudent(Guid.NewGuid(), TestEmail, TestUserName);
 
         // Act & Assert
-        var exception = Assert.Throws<InvalidOperationException>(() => 
+        var exception = Assert.Throws<InvalidOperationException>(() =>
             user.CreateTeacherProfile(TestFullName));
         exception.Message.Should().Contain("Chỉ giáo viên mới có thể tạo profile giáo viên");
     }
@@ -262,7 +262,7 @@ public class UserTests
         user.CreateTeacherProfile(TestFullName);
 
         // Act & Assert
-        var exception = Assert.Throws<InvalidOperationException>(() => 
+        var exception = Assert.Throws<InvalidOperationException>(() =>
             user.CreateTeacherProfile(TestFullName));
         exception.Message.Should().Contain("Profile giáo viên đã tồn tại");
     }
@@ -295,7 +295,7 @@ public class UserTests
         var dateOfBirth = DateTime.Today.AddYears(-20);
 
         // Act & Assert
-        var exception = Assert.Throws<InvalidOperationException>(() => 
+        var exception = Assert.Throws<InvalidOperationException>(() =>
             user.CreateStudentProfile(TestFullName, dateOfBirth));
         exception.Message.Should().Contain("Chỉ học sinh mới có thể tạo profile học sinh");
     }
@@ -366,4 +366,4 @@ public class UserTests
         // Act & Assert
         user.CanLogin().Should().BeFalse();
     }
-} 
+}

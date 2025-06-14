@@ -48,7 +48,7 @@ public class Program
         catch (Exception ex)
         {
             string type = ex.GetType().Name;
-            if (type == "OperationCanceledException" || type == "TaskCanceledException" || type.Equals("StopTheHostException",StringComparison.Ordinal)) throw;
+            if (type == "OperationCanceledException" || type == "TaskCanceledException" || type.Equals("StopTheHostException", StringComparison.Ordinal)) throw;
             Log.Fatal(ex, $"Unhandled exception: {ex.Message}");
         }
         finally

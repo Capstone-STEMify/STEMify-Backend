@@ -1,9 +1,7 @@
-using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Moq;
-using NUnit.Framework;
 
 namespace Domain.UnitTests.UnitOfWork;
 
@@ -13,93 +11,93 @@ namespace Domain.UnitTests.UnitOfWork;
 [TestFixture]
 public class IdentityUnitOfWorkTests
 {
-	[Test]
-	public void Constructor_WithValidDependencies_ShouldInitializeRepositories()
-	{
-		// Arrange
-		var mockContext = CreateMockDbContext();
-		var mockUserRepository = new Mock<IUserRepository>();
-		var mockStudentRepository = new Mock<IStudentProfileRepository>();
-		var mockTeacherRepository = new Mock<ITeacherProfileRepository>();
+    [Test]
+    public void Constructor_WithValidDependencies_ShouldInitializeRepositories()
+    {
+        // Arrange
+        var mockContext = CreateMockDbContext();
+        var mockUserRepository = new Mock<IUserRepository>();
+        var mockStudentRepository = new Mock<IStudentProfileRepository>();
+        var mockTeacherRepository = new Mock<ITeacherProfileRepository>();
 
-		// Act
-		var unitOfWork = new IdentityUnitOfWork(
-			mockContext,
-			mockUserRepository.Object,
-			mockStudentRepository.Object,
-			mockTeacherRepository.Object);
+        // Act
+        var unitOfWork = new IdentityUnitOfWork(
+            mockContext,
+            mockUserRepository.Object,
+            mockStudentRepository.Object,
+            mockTeacherRepository.Object);
 
-		// Assert
-		Assert.That(unitOfWork.Users, Is.Not.Null);
-		Assert.That(unitOfWork.StudentProfiles, Is.Not.Null);
-		Assert.That(unitOfWork.TeacherProfiles, Is.Not.Null);
+        // Assert
+        Assert.That(unitOfWork.Users, Is.Not.Null);
+        Assert.That(unitOfWork.StudentProfiles, Is.Not.Null);
+        Assert.That(unitOfWork.TeacherProfiles, Is.Not.Null);
 
-		Assert.That(unitOfWork.Users, Is.SameAs(mockUserRepository.Object));
-		Assert.That(unitOfWork.StudentProfiles, Is.SameAs(mockStudentRepository.Object));
-		Assert.That(unitOfWork.TeacherProfiles, Is.SameAs(mockTeacherRepository.Object));
-	}
+        Assert.That(unitOfWork.Users, Is.SameAs(mockUserRepository.Object));
+        Assert.That(unitOfWork.StudentProfiles, Is.SameAs(mockStudentRepository.Object));
+        Assert.That(unitOfWork.TeacherProfiles, Is.SameAs(mockTeacherRepository.Object));
+    }
 
-	[Test]
-	public void Repositories_ShouldBeInjectedInstances_NotNewInstances()
-	{
-		// Arrange
-		var mockContext = CreateMockDbContext();
-		var mockUserRepository = new Mock<IUserRepository>();
-		var mockStudentRepository = new Mock<IStudentProfileRepository>();
-		var mockTeacherRepository = new Mock<ITeacherProfileRepository>();
+    [Test]
+    public void Repositories_ShouldBeInjectedInstances_NotNewInstances()
+    {
+        // Arrange
+        var mockContext = CreateMockDbContext();
+        var mockUserRepository = new Mock<IUserRepository>();
+        var mockStudentRepository = new Mock<IStudentProfileRepository>();
+        var mockTeacherRepository = new Mock<ITeacherProfileRepository>();
 
-		var unitOfWork = new IdentityUnitOfWork(
-			mockContext,
-			mockUserRepository.Object,
-			mockStudentRepository.Object,
-			mockTeacherRepository.Object);
+        var unitOfWork = new IdentityUnitOfWork(
+            mockContext,
+            mockUserRepository.Object,
+            mockStudentRepository.Object,
+            mockTeacherRepository.Object);
 
-		// Act & Assert - Multiple calls should return same instance
-		Assert.That(unitOfWork.Users, Is.SameAs(unitOfWork.Users));
-		Assert.That(unitOfWork.StudentProfiles, Is.SameAs(unitOfWork.StudentProfiles));
-		Assert.That(unitOfWork.TeacherProfiles, Is.SameAs(unitOfWork.TeacherProfiles));
-	}
+        // Act & Assert - Multiple calls should return same instance
+        Assert.That(unitOfWork.Users, Is.SameAs(unitOfWork.Users));
+        Assert.That(unitOfWork.StudentProfiles, Is.SameAs(unitOfWork.StudentProfiles));
+        Assert.That(unitOfWork.TeacherProfiles, Is.SameAs(unitOfWork.TeacherProfiles));
+    }
 
-	[Test]
-	public void UnitOfWork_WithMockedRepositories_ShouldEnableTestingBusinessLogic()
-	{
-		// Arrange
-		var mockContext = CreateMockDbContext();
-		var mockUserRepository = new Mock<IUserRepository>();
-		var mockStudentRepository = new Mock<IStudentProfileRepository>();
-		var mockTeacherRepository = new Mock<ITeacherProfileRepository>();
+    [Test]
+    public void UnitOfWork_WithMockedRepositories_ShouldEnableTestingBusinessLogic()
+    {
+        // Arrange
+        var mockContext = CreateMockDbContext();
+        var mockUserRepository = new Mock<IUserRepository>();
+        var mockStudentRepository = new Mock<IStudentProfileRepository>();
+        var mockTeacherRepository = new Mock<ITeacherProfileRepository>();
 
-		// Setup mock behavior
-		mockUserRepository.Setup(x => x.GetByIdAsync(It.IsAny<Guid>()))
-			.ReturnsAsync((Identity.Domain.Entities.User?)null);
+        // Setup mock behavior
+        mockUserRepository.Setup(x => x.GetByIdAsync(It.IsAny<Guid>()))
+            .ReturnsAsync((Identity.Domain.Entities.User?)null);
 
-		var unitOfWork = new IdentityUnitOfWork(
-			mockContext,
-			mockUserRepository.Object,
-			mockStudentRepository.Object,
-			mockTeacherRepository.Object);
+        var unitOfWork = new IdentityUnitOfWork(
+            mockContext,
+            mockUserRepository.Object,
+            mockStudentRepository.Object,
+            mockTeacherRepository.Object);
 
-		// Act
-		var userRepository = unitOfWork.Users;
+        // Act
+        var userRepository = unitOfWork.Users;
 
-		// Assert
-		Assert.That(userRepository, Is.Not.Null);
-		// Can verify mock interactions
-		mockUserRepository.Verify(x => x.GetByIdAsync(It.IsAny<Guid>()), Times.Never);
-	}
+        // Assert
+        Assert.That(userRepository, Is.Not.Null);
+        // Can verify mock interactions
+        mockUserRepository.Verify(x => x.GetByIdAsync(It.IsAny<Guid>()), Times.Never);
+    }
 
-	/// <summary>
-	/// Creates a mock ApplicationDbContext for testing
-	/// </summary>
-	/// <returns>Mocked ApplicationDbContext</returns>
-	private static ApplicationDbContext CreateMockDbContext()
-	{
-		var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-			.UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-			.Options;
+    /// <summary>
+    /// Creates a mock ApplicationDbContext for testing
+    /// </summary>
+    /// <returns>Mocked ApplicationDbContext</returns>
+    private static ApplicationDbContext CreateMockDbContext()
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
 
-		return new ApplicationDbContext(options);
-	}
+        return new ApplicationDbContext(options);
+    }
 }
 
 /// <summary>
@@ -107,8 +105,8 @@ public class IdentityUnitOfWorkTests
 /// </summary>
 public class LegacyUnitOfWorkExample
 {
-	// ❌ OLD APPROACH - Hard to test due to manual instantiation
-	/*
+    // ❌ OLD APPROACH - Hard to test due to manual instantiation
+    /*
 	public class OldIdentityUnitOfWork : UnitOfWork<ApplicationDbContext>
 	{
 		public IUserRepository Users => _users ??= new UserRepository(Context, this);
@@ -119,6 +117,6 @@ public class LegacyUnitOfWorkExample
 	}
 	*/
 
-	// ✅ NEW APPROACH - Easy to test with dependency injection
-	// See IdentityUnitOfWorkTests above for examples
+    // ✅ NEW APPROACH - Easy to test with dependency injection
+    // See IdentityUnitOfWorkTests above for examples
 }

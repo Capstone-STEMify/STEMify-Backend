@@ -1,3 +1,4 @@
+using Common.Logging.Extensions;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Extensions;
 using Identity.Infrastructure;
@@ -6,9 +7,6 @@ using Identity.Infrastructure.Identity;
 using Identity.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using OpenIddict.Validation.AspNetCore;
-using Common.Logging.Extensions;
 
 namespace Identity.Web;
 

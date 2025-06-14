@@ -1,18 +1,15 @@
-﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.DependencyInjection;
-using Serilog;
-using Serilog.Settings.Configuration;
-using System;
-using Elastic.Channels;
+﻿using Elastic.Channels;
 using Elastic.Ingest.Elasticsearch;
 using Elastic.Ingest.Elasticsearch.DataStreams;
 using Elastic.Serilog.Sinks;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Logging;
+using Serilog;
 using Serilog.Exceptions;
 using Serilog.Exceptions.Core;
+using Serilog.Settings.Configuration;
 using Serilog.Sinks.Grafana.Loki;
 using Serilog.Sinks.Spectre;
-using Common.Logging.Extensions;
 using Shared.Extensions;
 
 namespace Common.Logging.Extensions

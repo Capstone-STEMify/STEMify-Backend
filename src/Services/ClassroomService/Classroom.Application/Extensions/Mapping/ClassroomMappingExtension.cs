@@ -6,7 +6,7 @@ namespace Classroom.Application.Extensions.Mapping
     {
         public static ClassroomModel ToClassroomModel(this Domain.Entities.Classroom classroom)
         {
-            if(classroom == null)
+            if (classroom == null)
             {
                 throw new ArgumentNullException(nameof(classroom), "Classroom cannot be null");
             }
@@ -31,7 +31,7 @@ namespace Classroom.Application.Extensions.Mapping
 
         public static Domain.Entities.Classroom ToClassroomEntity(this CreateClassroomModel createClassroomModel)
         {
-            if(createClassroomModel == null)
+            if (createClassroomModel == null)
             {
                 throw new ArgumentNullException(nameof(createClassroomModel), "CreateClassroomModel cannot be null");
             }

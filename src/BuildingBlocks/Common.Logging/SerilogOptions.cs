@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Hosting;
-using Serilog;
-namespace Common.Logging
+﻿namespace Common.Logging
 {
     public sealed class SerilogOptions
     {

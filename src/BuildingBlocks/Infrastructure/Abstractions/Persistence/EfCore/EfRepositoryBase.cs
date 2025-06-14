@@ -5,7 +5,6 @@ using Contracts.Abstractions.Persistence;
 using Contracts.Common.Interfaces.Paging;
 using Contracts.Domains;
 using Infrastructure.Abstractions.Paging;
-using Infrastructure.Common.Paging;
 using Microsoft.EntityFrameworkCore;
 using Shared.Exceptions;
 using Sieve.Services;

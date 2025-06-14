@@ -8,9 +8,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Infrastructure.Common;
-using Contracts.Common.Interfaces;
 using Sieve.Services;
 
 namespace Identity.Infrastructure;

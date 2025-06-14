@@ -41,6 +41,6 @@ public record UserName
     }
 
     public static implicit operator string(UserName userName) => userName.Value;
-    
+
     public override string ToString() => Value;
-} 
+}

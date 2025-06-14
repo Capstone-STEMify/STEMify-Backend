@@ -1,7 +1,6 @@
 ﻿using Ardalis.Specification;
 using Contracts.Abstractions.Paging;
 using Contracts.Common.Interfaces.Paging;
-using Contracts.Abstractions.Paging;
 using Contracts.Domains;
 using System.Linq.Expressions;
 

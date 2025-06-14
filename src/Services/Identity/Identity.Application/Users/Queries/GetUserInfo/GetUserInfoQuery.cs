@@ -8,10 +8,10 @@ namespace Identity.Application.Users.Queries.GetUserInfo;
 /// </summary>
 public class GetUserInfoQuery : IRequest<UserInfoDto>
 {
-	public Guid UserId { get; init; }
+    public Guid UserId { get; init; }
 
-	public GetUserInfoQuery(Guid userId)
-	{
-		UserId = userId;
-	}
+    public GetUserInfoQuery(Guid userId)
+    {
+        UserId = userId;
+    }
 }

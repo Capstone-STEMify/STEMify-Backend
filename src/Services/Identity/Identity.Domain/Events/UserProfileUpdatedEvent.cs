@@ -8,4 +8,4 @@ public record UserProfileUpdatedEvent(
     string UpdatedFields,
     DateTime UpdatedAt,
     string? UpdatedBy = null
-) : DomainEvent; 
+) : DomainEvent;

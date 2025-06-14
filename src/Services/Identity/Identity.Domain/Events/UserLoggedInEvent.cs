@@ -8,4 +8,4 @@ public record UserLoggedInEvent(
     DateTime LoggedInAt,
     string? IpAddress = null,
     string? UserAgent = null
-) : DomainEvent; 
+) : DomainEvent;

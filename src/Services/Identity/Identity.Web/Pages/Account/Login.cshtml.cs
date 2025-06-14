@@ -9,100 +9,100 @@ namespace Identity.Web.Pages.Account;
 
 public class LoginModel : PageModel
 {
-	private readonly SignInManager<ApplicationUser> _signInManager;
-	private readonly UserManager<ApplicationUser> _userManager;
-	private readonly ILogger<LoginModel> _logger;
+    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ILogger<LoginModel> _logger;
 
-	public LoginModel(
-		SignInManager<ApplicationUser> signInManager,
-		UserManager<ApplicationUser> userManager,
-		ILogger<LoginModel> logger)
-	{
-		_signInManager = signInManager;
-		_userManager = userManager;
-		_logger = logger;
-	}
+    public LoginModel(
+        SignInManager<ApplicationUser> signInManager,
+        UserManager<ApplicationUser> userManager,
+        ILogger<LoginModel> logger)
+    {
+        _signInManager = signInManager;
+        _userManager = userManager;
+        _logger = logger;
+    }
 
-	[BindProperty]
-	public InputModel Input { get; set; } = new();
+    [BindProperty]
+    public InputModel Input { get; set; } = new();
 
-	public string? ReturnUrl { get; set; }
+    public string? ReturnUrl { get; set; }
 
-	[TempData]
-	public string? ErrorMessage { get; set; }
+    [TempData]
+    public string? ErrorMessage { get; set; }
 
-	public class InputModel
-	{
-		[Required]
-		[EmailAddress]
-		public string Email { get; set; } = string.Empty;
+    public class InputModel
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
 
-		[Required]
-		[DataType(DataType.Password)]
-		public string Password { get; set; } = string.Empty;
+        [Required]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = string.Empty;
 
-		[Display(Name = "Remember me?")]
-		public bool RememberMe { get; set; }
-	}
+        [Display(Name = "Remember me?")]
+        public bool RememberMe { get; set; }
+    }
 
-	// Captcha properties - not in InputModel to avoid model binding issues
-	public string? CaptchaInput { get; set; }
-	public string? CaptchaValue { get; set; }
+    // Captcha properties - not in InputModel to avoid model binding issues
+    public string? CaptchaInput { get; set; }
+    public string? CaptchaValue { get; set; }
 
-	public async Task OnGetAsync(string? returnUrl = null)
-	{
-		if (!string.IsNullOrEmpty(ErrorMessage))
-		{
-			ModelState.AddModelError(string.Empty, ErrorMessage);
-		}
+    public async Task OnGetAsync(string? returnUrl = null)
+    {
+        if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            ModelState.AddModelError(string.Empty, ErrorMessage);
+        }
 
-		returnUrl ??= Url.Content("~/");
+        returnUrl ??= Url.Content("~/");
 
-		// Clear the existing external cookie to ensure a clean login process
-		await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        // Clear the existing external cookie to ensure a clean login process
+        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
-		ReturnUrl = returnUrl;
-	}
+        ReturnUrl = returnUrl;
+    }
 
-	public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
-	{
-		returnUrl ??= Url.Content("~/");
+    public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
+    {
+        returnUrl ??= Url.Content("~/");
 
-		// Validate captcha first
+        // Validate captcha first
 
 
-		if (ModelState.IsValid)
-		{
-			// Find user by email
-			var user = await _userManager.FindByEmailAsync(Input.Email);
-			if (user != null)
-			{
-				// This doesn't count login failures towards account lockout
-				// To enable password failures to trigger account lockout, set lockoutOnFailure: true
-				var result = await _signInManager.PasswordSignInAsync(user.UserName!, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+        if (ModelState.IsValid)
+        {
+            // Find user by email
+            var user = await _userManager.FindByEmailAsync(Input.Email);
+            if (user != null)
+            {
+                // This doesn't count login failures towards account lockout
+                // To enable password failures to trigger account lockout, set lockoutOnFailure: true
+                var result = await _signInManager.PasswordSignInAsync(user.UserName!, Input.Password, Input.RememberMe, lockoutOnFailure: false);
 
-				if (result.Succeeded)
-				{
-					_logger.LogInformation("User logged in.");
-					return LocalRedirect(returnUrl);
-				}
+                if (result.Succeeded)
+                {
+                    _logger.LogInformation("User logged in.");
+                    return LocalRedirect(returnUrl);
+                }
 
-				if (result.RequiresTwoFactor)
-				{
-					return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
-				}
+                if (result.RequiresTwoFactor)
+                {
+                    return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
+                }
 
-				if (result.IsLockedOut)
-				{
-					_logger.LogWarning("User account locked out.");
-					return RedirectToPage("./Lockout");
-				}
-			}
+                if (result.IsLockedOut)
+                {
+                    _logger.LogWarning("User account locked out.");
+                    return RedirectToPage("./Lockout");
+                }
+            }
 
-			ModelState.AddModelError(string.Empty, "Invalid login attempt.");
-		}
+            ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+        }
 
-		// If we got this far, something failed, redisplay form
-		return Page();
-	}
+        // If we got this far, something failed, redisplay form
+        return Page();
+    }
 }

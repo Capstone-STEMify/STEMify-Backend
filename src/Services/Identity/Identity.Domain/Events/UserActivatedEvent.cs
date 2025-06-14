@@ -7,4 +7,4 @@ public record UserActivatedEvent(
     string Email,
     DateTime ActivatedAt,
     string? ActivatedBy = null
-) : DomainEvent; 
+) : DomainEvent;
