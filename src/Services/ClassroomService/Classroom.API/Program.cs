@@ -1,4 +1,5 @@
 using Classroom.API.Extensions;
+using Classroom.API.Services;
 using Classroom.Application.Extensions;
 using Classroom.Infrastructure.Extensions;
 using Classroom.Infrastructure.Persistence;
@@ -39,6 +40,8 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapGrpcService<ClassroomGrpcService>();
 
 app.MapControllers();
 

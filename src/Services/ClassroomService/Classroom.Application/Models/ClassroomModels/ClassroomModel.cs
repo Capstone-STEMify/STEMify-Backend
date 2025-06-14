@@ -10,7 +10,7 @@
         public DateTime UpdatedAt { get; set; }
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }
-        public int TeacherId { get; set; }
+        public Guid TeacherId { get; set; }
         public string ClassCode { get; set; } = string.Empty;
         public string? CoverImageUrl { get; set; }
         public string Status { get; set; } = string.Empty;

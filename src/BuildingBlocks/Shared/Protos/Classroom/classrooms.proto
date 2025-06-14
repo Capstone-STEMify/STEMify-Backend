@@ -1,0 +1,91 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Classroom";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+
+package classroom;
+
+service GrpcClassroom {
+	rpc CreateClassroom (CreateClassroomRequest) returns (GrpcClassroomResponse);
+	rpc UpdateClassroom (UpdateClassroomRequest) returns (GrpcClassroomResponse);
+	rpc DeleteClassroom (DeleteClassroomRequest) returns (google.protobuf.Empty);
+	rpc GetClassroomById (GetClassroomRequest) returns (GrpcClassroomResponse);
+	rpc GetPagedClassrooms (GetClassroomsRequest) returns (GrpcPagedClassroomsResponse);
+}
+
+message CreateClassroomRequest {
+	string name = 1;
+	string grade = 2;
+	google.protobuf.StringValue description= 3;
+	google.protobuf.Timestamp startDate = 4;
+	google.protobuf.Timestamp endDate = 5;
+	google.protobuf.StringValue coverImageUrl = 6;
+	string teacherId = 7;
+}
+
+message UpdateClassroomRequest {
+	int32 id = 1;
+	string name = 2;
+	string grade = 3;
+	string description = 4;
+	google.protobuf.Timestamp startDate = 5;
+	google.protobuf.Timestamp endDate = 6;
+	string coverImageUrl = 7;
+}
+
+message DeleteClassroomRequest {
+	int32 id = 1;
+}
+
+message GetClassroomRequest {
+	int32 id = 1;
+}
+
+message GetClassroomsRequest {
+	int32 pageNumber = 1;
+	int32 pageSize = 2;
+	string search = 3;
+	string orderBy = 4;
+	string teacherId = 5;
+	ClassroomStatus status = 6;
+}
+
+message GrpcClassroomResponse {
+	GrpcClassroomModel classroom = 1;
+}
+
+message GrpcPagedClassroomsResponse {
+	repeated GrpcClassroomModel classrooms = 1;
+	int32 totalCount = 2;
+	int32 pageNumber = 3;
+	int32 pageSize = 4;
+	int32 totalPages = 5;
+}
+
+message GrpcClassroomModel {
+	int32 id = 1;
+	string name = 2;
+	string grade = 3;
+	google.protobuf.StringValue description = 4;
+	google.protobuf.Timestamp createdAt = 5;
+	google.protobuf.Timestamp updatedAt = 6;
+	google.protobuf.Timestamp startDate = 7;
+	google.protobuf.Timestamp endDate = 8;
+	string teacherId = 9;
+	string classCode = 10;
+	google.protobuf.StringValue coverImageUrl = 11;
+	string status = 12;
+	int32 numberOfStudents = 13;
+	repeated int32 ResourceIds = 14;
+}
+
+enum ClassroomStatus {
+	UNKNOWN = 0;
+	ACTIVE = 1;
+	INACTIVE = 2;
+	ARCHIVED = 3;
+	DELETED = 4;
+}

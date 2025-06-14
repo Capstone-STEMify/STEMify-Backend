@@ -1,0 +1,14 @@
+﻿using Business.Models.Classroom;
+using Infrastructure.Abstractions.Paging;
+
+namespace Business.BusinessServices.ClassroomBusiness
+{
+    public interface IClassroomBusiness
+    {
+        Task<ClassroomResponse> GetClassroomByIdAsync(int classroomId);
+        Task<PageList<ClassroomResponse>> GetPagedClassroomsAsync(ClassroomParams classroomParams);
+        Task<ClassroomResponse> CreateClassroomAsync(ClassroomCreateRequest classroomCreate);
+        Task<ClassroomResponse> UpdateClassroomAsync(ClassroomUpdateRequest classroomUpdate);
+        Task DeleteClassroomAsync(int classroomId);
+    }
+}

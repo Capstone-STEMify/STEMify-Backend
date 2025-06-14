@@ -21,17 +21,17 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             var classroomEntity = createClassroomModel.ToClassroomEntity();
 
             // Get file from Form if provided
-            if (createClassroomModel.CoverImage != null)
-            {
-                // Try to upload the file and get the URL
-                var coverImageUrl = await UploadFileAsync(createClassroomModel.CoverImage);
+            //if (createClassroomModel.CoverImage != null)
+            //{
+            //    // Try to upload the file and get the URL
+            //    var coverImageUrl = await UploadFileAsync(createClassroomModel.CoverImage);
 
-                if (string.IsNullOrEmpty(coverImageUrl))
-                {
-                    throw new InvalidOperationException("Failed to upload image");
-                }
-                classroomEntity.CoverImageUrl = coverImageUrl;
-            }
+            //    if (string.IsNullOrEmpty(coverImageUrl))
+            //    {
+            //        throw new InvalidOperationException("Failed to upload image");
+            //    }
+            //    classroomEntity.CoverImageUrl = coverImageUrl;
+            //}
 
             // generate class code
             classroomEntity.ClassCode = GenerateClassCode(classroomEntity.Name);

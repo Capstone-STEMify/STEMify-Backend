@@ -22,9 +22,6 @@ namespace Classroom.Application.Extensions
             // Add fluent validation
             services.AddValidatorsFromAssembly(currentAssembly);
 
-            // Add Grpc
-            services.AddGrpc();
-
             // Configure MassTransit
 
             return services;

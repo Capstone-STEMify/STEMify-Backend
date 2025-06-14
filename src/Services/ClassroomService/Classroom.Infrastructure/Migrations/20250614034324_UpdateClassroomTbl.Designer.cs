@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Classroom.Infrastructure.Migrations
 {
     [DbContext(typeof(ClassroomDbContext))]
-    [Migration("20250610190415_UpdateMigration")]
-    partial class UpdateMigration
+    [Migration("20250614034324_UpdateClassroomTbl")]
+    partial class UpdateClassroomTbl
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -135,8 +135,8 @@ namespace Classroom.Infrastructure.Migrations
                         .HasColumnType("varchar(50)")
                         .HasComment("Classroom status (Active, Inactive, Archived)");
 
-                    b.Property<int>("TeacherId")
-                        .HasColumnType("integer")
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uuid")
                         .HasComment("Foreign key to teacher (Identity service)");
 
                     b.Property<DateTime>("UpdatedAt")

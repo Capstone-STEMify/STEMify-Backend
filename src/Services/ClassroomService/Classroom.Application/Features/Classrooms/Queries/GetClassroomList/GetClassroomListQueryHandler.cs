@@ -21,7 +21,8 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomList
             // Optional predicate
             Expression<Func<Domain.Entities.Classroom, bool>>? predicate = c =>
                 (string.IsNullOrEmpty(param.Search) || c.Name.ToLower().Contains(param.Search)) &&
-                (!param.Status.HasValue || c.Status == param.Status);
+                (!param.Status.HasValue || c.Status == param.Status) &&
+                (!param.TeacherId.HasValue || c.TeacherId == param.TeacherId);
 
             // Optional sort expression
             Expression<Func<Domain.Entities.Classroom, object>>? sortExpression = param.OrderBy?.ToLower() switch
