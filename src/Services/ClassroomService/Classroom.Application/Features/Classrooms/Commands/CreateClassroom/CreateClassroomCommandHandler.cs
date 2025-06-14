@@ -15,7 +15,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             var createClassroomModel = request.CreateClassroomModel;
 
             // TODO: Validate and fetch external resources if needed
-            
+
 
             // Convert the CreateClassroomModel to a Classroom entity
             var classroomEntity = createClassroomModel.ToClassroomEntity();

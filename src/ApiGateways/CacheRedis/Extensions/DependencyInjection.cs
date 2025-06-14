@@ -1,6 +1,6 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using CacheRedis.Cache;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using CacheRedis.Cache;
 
 namespace CacheRedis.Extensions
 {

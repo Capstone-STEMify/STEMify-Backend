@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Shared.SeedWork
+﻿namespace Shared.SeedWork
 {
     /// <summary>
     /// Base class for paging parameters with inheritance support for service-specific parameters

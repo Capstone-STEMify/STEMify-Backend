@@ -1,7 +1,7 @@
 ﻿using Business.BusinessServices.AgeRangeBusiness;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Shared.Protos.Resource;   
+using Shared.Protos.Resource;
 
 namespace ApiGateway.Controllers
 {
@@ -108,6 +108,21 @@ namespace ApiGateway.Controllers
             {
                 _logger.LogError(ex, "Error retrieving all ageRanges");
                 return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the ageRanges.");
+            }
+        }
+
+        [HttpGet("paged-age-range-list")]
+        public async Task<IActionResult> GetPagedAgeRangeListAsync([FromQuery] QueryAgeRangesRequest query)
+        {
+            try
+            {
+                var ageRanges = await _ageRangeBusiness.GetPagedAgeRangeListAsync(query);
+                return Ok(ageRanges);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching ageRanges with query {Query}", query);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while searching for ageRanges.");
             }
         }
     }

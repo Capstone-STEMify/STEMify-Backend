@@ -1,9 +1,10 @@
 ﻿using FluentValidation;
 using MediatR;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Commands.Category
 {
-    public class UpdateCategoryCommand : IRequest<Shared.Protos.Resource.Category>
+    public class UpdateCategoryCommand : IRequest<CategoryResponse>
     {
         public int Id { get; set; }
         public string CategoryName { get; set; }

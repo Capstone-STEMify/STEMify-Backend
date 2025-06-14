@@ -4,10 +4,11 @@ namespace ProxyService.Proxy.StandardGrpcProxy
 {
     public interface IStandardServiceProxy
     {
-        Task<Standard> GetStandardByIdAsync(int standardId);
-        Task<Standard> CreateStandardAsync(CreateStandardRequest request);
-        Task<Standard> UpdateStandardAsync(UpdateStandardRequest request);
+        Task<StandardResponse> GetStandardByIdAsync(int standardId);
+        Task<StandardResponse> CreateStandardAsync(CreateStandardRequest request);
+        Task<StandardResponse> UpdateStandardAsync(UpdateStandardRequest request);
         Task DeleteStandardAsync(int standardId);
-        Task<List<Standard>> GetAllStandardsAsync();
+        Task<StandardList> GetAllStandardsAsync();
+        Task<PagedStandardList> GetPagedStandardList(QueryStandardsRequest request);
     }
 }

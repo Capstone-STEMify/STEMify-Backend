@@ -8,6 +8,6 @@ namespace Identity.Application.Users.Queries.GetUserInfoFromClaims;
 /// </summary>
 public class GetUserInfoFromClaimsQuery : IRequest<UserInfoResponseDto>
 {
-	public string SubjectId { get; init; } = string.Empty;
-	public List<string> Scopes { get; init; } = new();
+    public string SubjectId { get; init; } = string.Empty;
+    public List<string> Scopes { get; init; } = new();
 }

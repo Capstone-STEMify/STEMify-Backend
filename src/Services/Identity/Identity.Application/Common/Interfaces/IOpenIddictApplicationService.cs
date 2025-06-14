@@ -5,6 +5,6 @@ namespace Identity.Application.Common.Interfaces;
 
 public interface IOpenIddictApplicationService
 {
-	Task<AuthorizationResult> ProcessAuthorizationAsync(ProcessAuthorizationCommand command);
-	Task<TokenExchangeResult> ProcessTokenExchangeAsync(ProcessTokenExchangeCommand command);
+    Task<AuthorizationResult> ProcessAuthorizationAsync(ProcessAuthorizationCommand command);
+    Task<TokenExchangeResult> ProcessTokenExchangeAsync(ProcessTokenExchangeCommand command);
 }

@@ -1,10 +1,12 @@
 ﻿using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Skill;
+using Resource.Application.Specifications.Skills;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Skill
 {
-    public class GetSkillListQueryHandler : IRequestHandler<GetSkillListQuery, List<Shared.Protos.Resource.Skill>>
+    public class GetSkillListQueryHandler : IRequestHandler<GetSkillListQuery, SkillList>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -13,18 +15,28 @@ namespace Resource.Application.Handlers.Skill
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<List<Shared.Protos.Resource.Skill>> Handle(GetSkillListQuery request, CancellationToken cancellationToken)
+        public async Task<SkillList> Handle(GetSkillListQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var skills = await _unitOfWork.Skills.GetAllAsync(cancellationToken: cancellationToken);
-                return skills.Select(Skill => new Shared.Protos.Resource.Skill
+                var spec = new SkillWithIncludesSpecification();
+                var skills = await _unitOfWork.Skills.GetAllAsync(spec, cancellationToken);
+
+                var skillList = new SkillList();
+                foreach (var skill in skills)
                 {
-                    Id = Skill.Id,
-                    SkillName = Skill.SkillName,
-                    Description = Skill.Description,
-                    IconUrl = Skill.IconUrl,
-                }).ToList();
+                    var response = new SkillResponse
+                    {
+                        Id = skill.Id,
+                        SkillName = skill.SkillName,
+                        Description = skill.Description,
+                        IconUrl = skill.IconUrl,
+                    };
+                    response.CourseIds.AddRange(skill.CourseSkills?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                    skillList.Skills.Add(response);
+                }
+
+                return skillList;
             }
             catch (Exception ex)
             {

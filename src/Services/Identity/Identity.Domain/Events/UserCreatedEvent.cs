@@ -8,4 +8,4 @@ public record UserCreatedEvent(
     string UserName,
     string Role,
     DateTime CreatedAt
-) : DomainEvent; 
+) : DomainEvent;

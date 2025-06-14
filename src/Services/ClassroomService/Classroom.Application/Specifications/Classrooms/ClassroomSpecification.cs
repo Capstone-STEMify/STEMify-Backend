@@ -1,7 +1,4 @@
 ﻿using Ardalis.Specification;
-using Classroom.Domain.Enums;
-using Contracts.Common.Interfaces.Paging;
-using Infrastructure.Common;
 
 namespace Classroom.Application.Specifications.Classrooms
 {

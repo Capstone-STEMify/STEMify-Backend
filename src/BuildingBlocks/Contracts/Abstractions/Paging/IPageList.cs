@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Contracts.Abstractions.Paging
+﻿namespace Contracts.Abstractions.Paging
 {
     public interface IPageList<T>
      where T : class

@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Contracts.Abstractions.Services;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
-using Contracts.Abstractions.Services;
 
 namespace Infrastructure.Abstractions.Services.Data
 {
@@ -18,15 +13,15 @@ namespace Infrastructure.Abstractions.Services.Data
 
         public string Serialize<T>(T obj)
         {
-          return  JsonConvert.SerializeObject(obj, new JsonSerializerSettings 
+            return JsonConvert.SerializeObject(obj, new JsonSerializerSettings
             {
                 ContractResolver = new CamelCasePropertyNamesContractResolver(),
                 NullValueHandling = NullValueHandling.Ignore,
-                Converters = new List<JsonConverter> 
+                Converters = new List<JsonConverter>
                 { new Newtonsoft.Json.Converters.StringEnumConverter
                     {
                         NamingStrategy = new CamelCaseNamingStrategy()
-                    } 
+                    }
                 }
             });
         }

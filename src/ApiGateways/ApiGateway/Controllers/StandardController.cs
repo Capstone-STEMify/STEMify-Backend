@@ -1,7 +1,7 @@
 ﻿using Business.BusinessServices.StandardBusiness;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Shared.Protos.Resource;   
+using Shared.Protos.Resource;
 
 namespace ApiGateway.Controllers
 {
@@ -108,6 +108,21 @@ namespace ApiGateway.Controllers
             {
                 _logger.LogError(ex, "Error retrieving all standards");
                 return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the standards.");
+            }
+        }
+
+        [HttpGet("paged-standard-list")]
+        public async Task<IActionResult> GetPagedStandardList([FromQuery] QueryStandardsRequest request)
+        {
+            try
+            {
+                var standards = await _standardBusiness.GetPagedStandardListAsync(request);
+                return Ok(standards);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching for standards with request {@Request}", request);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while searching for standards.");
             }
         }
     }

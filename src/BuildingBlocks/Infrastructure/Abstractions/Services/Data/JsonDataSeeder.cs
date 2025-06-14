@@ -1,10 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Contracts.Abstractions.Services;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using Contracts.Abstractions.Services;
 
 namespace Infrastructure.Common
 {
-    public class JsonDataSeeder<T, TContext> : IDataSeeder 
+    public class JsonDataSeeder<T, TContext> : IDataSeeder
         where T : class
         where TContext : DbContext
     {

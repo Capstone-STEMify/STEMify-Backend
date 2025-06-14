@@ -2,11 +2,6 @@
 using Contracts.Abstractions.Persistence.EfCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using IsolationLevel = System.Data.IsolationLevel;
 
 namespace Infrastructure.Abstractions.Persistence.EfCore

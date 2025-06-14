@@ -16,7 +16,7 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<Category> CreateCategory(CreateCategoryRequest request, ServerCallContext context)
+        public override async Task<CategoryResponse> CreateCategory(CreateCategoryRequest request, ServerCallContext context)
         {
             try
             {
@@ -35,7 +35,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<Category> GetCategory(GetCategoryRequest request, ServerCallContext context)
+        public override async Task<CategoryResponse> GetCategory(GetCategoryRequest request, ServerCallContext context)
         {
             try
             {
@@ -53,7 +53,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<Category> UpdateCategory(UpdateCategoryRequest request, ServerCallContext context)
+        public override async Task<CategoryResponse> UpdateCategory(UpdateCategoryRequest request, ServerCallContext context)
         {
             try
             {
@@ -93,18 +93,33 @@ namespace Resource.API.Services
             try
             {
                 var result = await _mediator.Send(new GetCategoryListQuery());
-                var list = new CategoryList();
-                list.Categories.AddRange(result.Select(Category => new Category
-                {
-                    Id = Category.Id,
-                    CategoryName = Category.CategoryName,
-                    Slug = Category.Slug,
-                }));
-                return list;
+
+                return result;
             }
             catch (Exception ex)
             {
                 throw new RpcException(new Status(StatusCode.Internal, $"ListCategorys failed: {ex.Message}"));
+            }
+        }
+
+        public override async Task<PagedCategoryList> QueryCategories(QueryCategoriesRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var query = new QueryCategoriesQuery
+                {
+                    Search = request.Search,
+                    PageNumber = request.PageNumber,
+                    PageSize = request.PageSize,
+                    OrderBy = request.OrderBy,
+                };
+                var result = await _mediator.Send(query);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, $"SearchCategories failed: {ex.Message}"));
             }
         }
     }

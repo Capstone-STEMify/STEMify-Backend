@@ -1,6 +1,6 @@
-﻿using Shared.Protos.Resource;
-using Google.Protobuf.WellKnownTypes;
+﻿using Google.Protobuf.WellKnownTypes;
 using ProxyService.Proxy.Base;
+using Shared.Protos.Resource;
 
 namespace ProxyService.Proxy.AgeRangeGrpcProxy
 {
@@ -15,7 +15,7 @@ namespace ProxyService.Proxy.AgeRangeGrpcProxy
             _ageRangeClient = ageRangeClient ?? throw new ArgumentNullException(nameof(ageRangeClient));
         }
 
-        public async Task<AgeRange> GetAgeRangeByIdAsync(int AgeRangeId)
+        public async Task<AgeRangeResponse> GetAgeRangeByIdAsync(int AgeRangeId)
         {
             try
             {
@@ -29,7 +29,7 @@ namespace ProxyService.Proxy.AgeRangeGrpcProxy
             }
         }
 
-        public async Task<AgeRange> CreateAgeRangeAsync(CreateAgeRangeRequest request)
+        public async Task<AgeRangeResponse> CreateAgeRangeAsync(CreateAgeRangeRequest request)
         {
             try
             {
@@ -42,7 +42,7 @@ namespace ProxyService.Proxy.AgeRangeGrpcProxy
             }
         }
 
-        public async Task<AgeRange> UpdateAgeRangeAsync(UpdateAgeRangeRequest request)
+        public async Task<AgeRangeResponse> UpdateAgeRangeAsync(UpdateAgeRangeRequest request)
         {
             try
             {
@@ -68,19 +68,31 @@ namespace ProxyService.Proxy.AgeRangeGrpcProxy
             }
         }
 
-        public async Task<List<AgeRange>> GetAllAgeRangesAsync()
+        public async Task<AgeRangeList> GetAllAgeRangesAsync()
         {
             try
             {
                 var request = new Empty();
                 var response = await _ageRangeClient.ListAgeRangesAsync(request);
-                return response.Ageranges.ToList();
+                return response;
             }
             catch (Exception ex)
             {
                 throw new Exception($"Error fetching all AgeRanges: {ex.Message}", ex);
             }
+        }
 
+        public async Task<PagedAgeRangeList> GetPagedAgeRangeList(QueryAgeRangesRequest request)
+        {
+            try
+            {
+                var response = await _ageRangeClient.QueryAgeRangesAsync(request);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error fetching paged AgeRanges: {ex.Message}", ex);
+            }
         }
     }
 }

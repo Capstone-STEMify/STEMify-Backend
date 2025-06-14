@@ -1,10 +1,12 @@
 ﻿using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Standard;
+using Resource.Application.Specifications.Standards;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Standard
 {
-    public class GetStandardListQueryHandler : IRequestHandler<GetStandardListQuery, List<Shared.Protos.Resource.Standard>>
+    public class GetStandardListQueryHandler : IRequestHandler<GetStandardListQuery, StandardList>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -13,16 +15,26 @@ namespace Resource.Application.Handlers.Standard
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<List<Shared.Protos.Resource.Standard>> Handle(GetStandardListQuery request, CancellationToken cancellationToken)
+        public async Task<StandardList> Handle(GetStandardListQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var standards = await _unitOfWork.Standards.GetAllAsync(cancellationToken: cancellationToken);
-                return standards.Select(Standard => new Shared.Protos.Resource.Standard
+                var spec = new StandardWithIncludesSpecification();
+                var standards = await _unitOfWork.Standards.GetAllAsync(spec, cancellationToken);
+
+                var standardList = new StandardList();
+                foreach (var standard in standards)
                 {
-                    Id = Standard.Id,
-                    StandardName = Standard.StandardName,
-                }).ToList();
+                    var response = new StandardResponse
+                    {
+                        Id = standard.Id,
+                        StandardName = standard.StandardName,
+                    };
+                    response.CourseIds.AddRange(standard.CourseStandards?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                    standardList.Standards.Add(response);
+                }
+
+                return standardList;
             }
             catch (Exception ex)
             {

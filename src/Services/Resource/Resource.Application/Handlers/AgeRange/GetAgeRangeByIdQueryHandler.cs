@@ -1,10 +1,12 @@
 ﻿using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.AgeRange;
+using Resource.Application.Specifications.AgeRanges;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.AgeRange
 {
-    public class GetAgeRangeByIdQueryHandler : IRequestHandler<GetAgeRangeByIdQuery, Shared.Protos.Resource.AgeRange>
+    public class GetAgeRangeByIdQueryHandler : IRequestHandler<GetAgeRangeByIdQuery, AgeRangeResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -13,21 +15,25 @@ namespace Resource.Application.Handlers.AgeRange
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Shared.Protos.Resource.AgeRange> Handle(GetAgeRangeByIdQuery request, CancellationToken cancellationToken)
+        public async Task<AgeRangeResponse> Handle(GetAgeRangeByIdQuery request, CancellationToken cancellationToken)
         {
             try
             {
-                var ageRange = await _unitOfWork.AgeRanges.FindByIdAsync(request.Id, cancellationToken);
+                var spec = new AgeRangeByIdSpecification(request.Id);
+                var ageRange = await _unitOfWork.AgeRanges.FirstOrDefaultAsync(spec, cancellationToken);
                 if (ageRange == null)
                     throw new KeyNotFoundException($"AgeRange with ID {request.Id} not found.");
 
-                return new Shared.Protos.Resource.AgeRange()
+                var response = new AgeRangeResponse()
                 {
                     Id = ageRange.Id,
                     AgeRangeLabel = ageRange.AgeRangeLabel,
                     MaxAge = ageRange.MaxAge,
                     MinAge = ageRange.MinAge
                 };
+                response.CourseIds.AddRange(ageRange.CourseAgeRanges?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+
+                return response;
             }
             catch (Exception ex)
             {

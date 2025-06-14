@@ -1,7 +1,7 @@
 using Contracts.Domains;
-using Identity.Domain.ValueObjects;
-using Identity.Domain.Events;
 using Identity.Domain.Enums;
+using Identity.Domain.Events;
+using Identity.Domain.ValueObjects;
 
 namespace Identity.Domain.Entities;
 

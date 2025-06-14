@@ -1,4 +1,4 @@
-﻿using Contracts.Common.Interfaces.Paging;
+using Contracts.Common.Interfaces.Paging;
 using Shared.SeedWork;
 
 namespace Infrastructure.Common.Paging

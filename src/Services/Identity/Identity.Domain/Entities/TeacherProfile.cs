@@ -1,7 +1,5 @@
 ﻿using Contracts.Domains;
 using Identity.Domain.ValueObjects;
-using Identity.Domain.Events;
-using Identity.Domain.Enums;
 
 namespace Identity.Domain.Entities;
 
@@ -29,7 +27,7 @@ public class TeacherProfile : EntityBase<Guid>
     public static TeacherProfile Create(Guid userId, FullName fullName, string? bio = null, string? specialization = null)
     {
         var profile = new TeacherProfile(userId, fullName, bio, specialization);
-        
+
         // Domain events will be handled by the User aggregate root
         return profile;
     }
@@ -75,6 +73,6 @@ public class TeacherProfile : EntityBase<Guid>
     }
 
     public bool HasSpecialization() => !string.IsNullOrWhiteSpace(Specialization);
-    
+
     public bool IsProfileComplete() => HasSpecialization() && !string.IsNullOrWhiteSpace(Bio);
 }

@@ -1,8 +1,7 @@
 using FluentAssertions;
-using Identity.Domain.Services;
 using Identity.Domain.Enums;
+using Identity.Domain.Services;
 using Identity.Domain.ValueObjects;
-using Moq;
 
 namespace Domain.UnitTests.Services;
 

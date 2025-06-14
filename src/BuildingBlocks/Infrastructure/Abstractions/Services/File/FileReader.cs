@@ -1,6 +1,6 @@
-﻿using SystemFile = System.IO;
-using Contracts.Abstractions.Services;
+﻿using Contracts.Abstractions.Services;
 using System.Text;
+using SystemFile = System.IO;
 
 namespace Infrastructure.Abstractions.Services.File
 {

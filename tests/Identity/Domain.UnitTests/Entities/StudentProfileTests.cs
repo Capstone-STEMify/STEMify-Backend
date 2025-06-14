@@ -1,7 +1,6 @@
 using FluentAssertions;
 using Identity.Domain.Entities;
 using Identity.Domain.ValueObjects;
-using Identity.Domain.Enums;
 
 namespace Domain.UnitTests.Entities;
 

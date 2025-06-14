@@ -16,7 +16,7 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<Skill> CreateSkill(CreateSkillRequest request, ServerCallContext context)
+        public override async Task<SkillResponse> CreateSkill(CreateSkillRequest request, ServerCallContext context)
         {
             try
             {
@@ -36,7 +36,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<Skill> GetSkill(GetSkillRequest request, ServerCallContext context)
+        public override async Task<SkillResponse> GetSkill(GetSkillRequest request, ServerCallContext context)
         {
             try
             {
@@ -54,7 +54,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<Skill> UpdateSkill(UpdateSkillRequest request, ServerCallContext context)
+        public override async Task<SkillResponse> UpdateSkill(UpdateSkillRequest request, ServerCallContext context)
         {
             try
             {
@@ -95,19 +95,32 @@ namespace Resource.API.Services
             try
             {
                 var result = await _mediator.Send(new GetSkillListQuery());
-                var list = new SkillList();
-                list.Skills.AddRange(result.Select(Skill => new Skill
-                {
-                    Id = Skill.Id,
-                    SkillName = Skill.SkillName,
-                    IconUrl = Skill.IconUrl,
-                    Description = Skill.Description,
-                }));
-                return list;
+                return result;
             }
             catch (Exception ex)
             {
                 throw new RpcException(new Status(StatusCode.Internal, $"ListSkills failed: {ex.Message}"));
+            }
+        }
+
+        public override async Task<PagedSkillList> QuerySkills(QuerySkillsRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var query = new QuerySkillsQuery
+                {
+                    Search = request.Search,
+                    PageNumber = request.PageNumber,
+                    PageSize = request.PageSize,
+                    OrderBy = request.OrderBy,
+                };
+                var result = await _mediator.Send(query);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, $"QuerySkills failed: {ex.Message}"));
             }
         }
     }

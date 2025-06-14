@@ -38,6 +38,6 @@ public record FullName
     }
 
     public static implicit operator string(FullName fullName) => fullName.Value;
-    
+
     public override string ToString() => Value;
-} 
+}

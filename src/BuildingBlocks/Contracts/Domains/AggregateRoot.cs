@@ -1,11 +1,9 @@
-using System.Collections.Generic;
-
 namespace Contracts.Domains;
 
 public abstract class AggregateRoot<TKey> : EntityBase<TKey>
 {
     private readonly List<DomainEvent> _domainEvents = new();
-    
+
     public IReadOnlyCollection<DomainEvent> DomainEvents => _domainEvents.AsReadOnly();
 
     public void AddDomainEvent(DomainEvent domainEvent)
@@ -22,4 +20,4 @@ public abstract class AggregateRoot<TKey> : EntityBase<TKey>
     {
         _domainEvents.Clear();
     }
-} 
+}

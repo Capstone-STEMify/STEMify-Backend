@@ -1,7 +1,7 @@
 ﻿using Business.BusinessServices.SkillBusiness;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Shared.Protos.Resource;   
+using Shared.Protos.Resource;
 
 namespace ApiGateway.Controllers
 {
@@ -108,6 +108,21 @@ namespace ApiGateway.Controllers
             {
                 _logger.LogError(ex, "Error retrieving all skills");
                 return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the skills.");
+            }
+        }
+
+        [HttpGet("paged-skill-list")]
+        public async Task<IActionResult> GetPagedSkillList([FromQuery] QuerySkillsRequest request)
+        {
+            try
+            {
+                var skills = await _skillBusiness.GetPagedSkillListAsync(request);
+                return Ok(skills);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching for skills with request {@Request}", request);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while searching for skills.");
             }
         }
     }

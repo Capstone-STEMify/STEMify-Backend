@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using FluentAssertions;
 using Identity.Domain.ValueObjects;
 

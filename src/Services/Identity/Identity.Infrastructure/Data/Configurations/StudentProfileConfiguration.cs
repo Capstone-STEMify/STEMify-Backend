@@ -6,37 +6,37 @@ namespace Identity.Infrastructure.Data.Configurations;
 
 public class StudentProfileConfiguration : IEntityTypeConfiguration<StudentProfile>
 {
-	public void Configure(EntityTypeBuilder<StudentProfile> builder)
-	{
-		builder.ToTable("StudentProfiles");
+    public void Configure(EntityTypeBuilder<StudentProfile> builder)
+    {
+        builder.ToTable("StudentProfiles");
 
-		builder.HasKey(sp => sp.Id);
+        builder.HasKey(sp => sp.Id);
 
-		// Configure FullName Value Object
-		builder.Property(sp => sp.FullName)
-			.HasConversion(ValueObjectConverters.FullNameConverter)
-			.HasColumnName("FullName")
-			.HasMaxLength(100)
-			.IsRequired();
+        // Configure FullName Value Object
+        builder.Property(sp => sp.FullName)
+            .HasConversion(ValueObjectConverters.FullNameConverter)
+            .HasColumnName("FullName")
+            .HasMaxLength(100)
+            .IsRequired();
 
-		// Configure other properties
-		builder.Property(sp => sp.DateOfBirth)
-			.IsRequired();
+        // Configure other properties
+        builder.Property(sp => sp.DateOfBirth)
+            .IsRequired();
 
-		builder.Property(sp => sp.Major)
-			.HasMaxLength(100);
+        builder.Property(sp => sp.Major)
+            .HasMaxLength(100);
 
-		builder.Property(sp => sp.Bio)
-			.HasMaxLength(500);
+        builder.Property(sp => sp.Bio)
+            .HasMaxLength(500);
 
-		builder.Property(sp => sp.CreatedAt)
-			.IsRequired();
+        builder.Property(sp => sp.CreatedAt)
+            .IsRequired();
 
-		builder.Property(sp => sp.UpdatedAt)
-			.IsRequired();
+        builder.Property(sp => sp.UpdatedAt)
+            .IsRequired();
 
-		// Indexes
-		builder.HasIndex(sp => sp.Major);
-		builder.HasIndex(sp => sp.DateOfBirth);
-	}
+        // Indexes
+        builder.HasIndex(sp => sp.Major);
+        builder.HasIndex(sp => sp.DateOfBirth);
+    }
 }

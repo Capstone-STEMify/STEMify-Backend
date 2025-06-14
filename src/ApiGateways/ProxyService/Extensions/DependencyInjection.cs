@@ -1,8 +1,8 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using ProxyService.Proxy.CourseGrpcProxy;
 using ProxyService.Proxy.AgeRangeGrpcProxy;
 using ProxyService.Proxy.CategoryGrpcProxy;
+using ProxyService.Proxy.CourseGrpcProxy;
 using ProxyService.Proxy.SkillGrpcProxy;
 using ProxyService.Proxy.StandardGrpcProxy;
 using Shared.Protos.Resource;

@@ -1,8 +1,9 @@
 ﻿using MediatR;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Queries.Category
 {
-    public class GetCategoryByIdQuery : IRequest<Shared.Protos.Resource.Category>
+    public class GetCategoryByIdQuery : IRequest<CategoryResponse>
     {
         public int Id { get; set; }
 

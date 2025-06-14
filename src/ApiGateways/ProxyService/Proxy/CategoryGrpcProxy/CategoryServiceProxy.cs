@@ -1,6 +1,6 @@
-﻿using Shared.Protos.Resource;
-using Google.Protobuf.WellKnownTypes;
+﻿using Google.Protobuf.WellKnownTypes;
 using ProxyService.Proxy.Base;
+using Shared.Protos.Resource;
 
 namespace ProxyService.Proxy.CategoryGrpcProxy
 {
@@ -15,7 +15,7 @@ namespace ProxyService.Proxy.CategoryGrpcProxy
             _categoryClient = CategoryClient ?? throw new ArgumentNullException(nameof(CategoryClient));
         }
 
-        public async Task<Category> GetCategoryByIdAsync(int CategoryId)
+        public async Task<CategoryResponse> GetCategoryByIdAsync(int CategoryId)
         {
             try
             {
@@ -29,7 +29,7 @@ namespace ProxyService.Proxy.CategoryGrpcProxy
             }
         }
 
-        public async Task<Category> CreateCategoryAsync(CreateCategoryRequest request)
+        public async Task<CategoryResponse> CreateCategoryAsync(CreateCategoryRequest request)
         {
             try
             {
@@ -42,7 +42,7 @@ namespace ProxyService.Proxy.CategoryGrpcProxy
             }
         }
 
-        public async Task<Category> UpdateCategoryAsync(UpdateCategoryRequest request)
+        public async Task<CategoryResponse> UpdateCategoryAsync(UpdateCategoryRequest request)
         {
             try
             {
@@ -68,19 +68,31 @@ namespace ProxyService.Proxy.CategoryGrpcProxy
             }
         }
 
-        public async Task<List<Category>> GetAllCategoriesAsync()
+        public async Task<CategoryList> GetAllCategoriesAsync()
         {
             try
             {
                 var request = new Empty();
                 var response = await _categoryClient.ListCategoriesAsync(request);
-                return response.Categories.ToList();
+                return response;
             }
             catch (Exception ex)
             {
                 throw new Exception($"Error fetching all Categories: {ex.Message}", ex);
             }
+        }
 
+        public async Task<PagedCategoryList> GetPagedCategoryList(QueryCategoriesRequest request)
+        {
+            try
+            {
+                var response = await _categoryClient.QueryCategoriesAsync(request);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error fetching paged Categories: {ex.Message}", ex);
+            }
         }
     }
 }

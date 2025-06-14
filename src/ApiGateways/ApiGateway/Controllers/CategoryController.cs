@@ -1,7 +1,7 @@
 ﻿using Business.BusinessServices.CategoryBusiness;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Shared.Protos.Resource;   
+using Shared.Protos.Resource;
 
 namespace ApiGateway.Controllers
 {
@@ -108,6 +108,21 @@ namespace ApiGateway.Controllers
             {
                 _logger.LogError(ex, "Error retrieving all categories");
                 return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the categories.");
+            }
+        }
+
+        [HttpGet("paged-category-list")]
+        public async Task<IActionResult> GetPagedCategoryList([FromQuery] QueryCategoriesRequest request)
+        {
+            try
+            {
+                var categorys = await _categoryBusiness.GetPagedCategoryListAsync(request);
+                return Ok(categorys);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching for categorys with request {@Request}", request);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while searching for categorys.");
             }
         }
     }

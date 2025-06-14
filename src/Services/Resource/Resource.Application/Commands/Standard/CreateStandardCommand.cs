@@ -1,9 +1,10 @@
 ﻿using FluentValidation;
 using MediatR;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Commands.Standard
 {
-    public class CreateStandardCommand : IRequest<Shared.Protos.Resource.Standard>
+    public class CreateStandardCommand : IRequest<StandardResponse>
     {
         public string StandardName { get; set; }
     }

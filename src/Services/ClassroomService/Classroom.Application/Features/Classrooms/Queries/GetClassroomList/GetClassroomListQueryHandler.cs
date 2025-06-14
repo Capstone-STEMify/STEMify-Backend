@@ -1,10 +1,10 @@
-﻿using Classroom.Application.Extensions.Mapping;
+﻿using Classroom.Application.Common.Interfaces;
+using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Queries.Classrooms;
-using MediatR;
 using Infrastructure.Abstractions.Paging;
-using Classroom.Application.Common.Interfaces;
 using Infrastructure.Common.Paging;
+using MediatR;
 using System.Linq.Expressions;
 
 namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomList

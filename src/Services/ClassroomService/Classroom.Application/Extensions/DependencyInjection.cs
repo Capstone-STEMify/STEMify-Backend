@@ -1,6 +1,5 @@
 ﻿using Classroom.Application.Common.Behaviors;
 using FluentValidation;
-using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,7 +14,7 @@ namespace Classroom.Application.Extensions
             Assembly currentAssembly = Assembly.GetExecutingAssembly();
 
             // Add MediatR
-            services.AddMediatR(config => config.RegisterServicesFromAssembly(currentAssembly));               
+            services.AddMediatR(config => config.RegisterServicesFromAssembly(currentAssembly));
 
             // add MediatR Behaviors 
             services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));

@@ -1,5 +1,4 @@
 ﻿using FluentValidation;
-using MassTransit;
 using MediatR;
 
 namespace Classroom.Application.Common.Behaviors
