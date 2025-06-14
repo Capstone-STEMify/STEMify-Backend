@@ -98,5 +98,24 @@ namespace Classroom.Application.Extensions.Mapping
                         : null
             };
         }
+
+        public static CreateClassroomModel ToCreateClassroomModel(this CreateClassroomRequest request)
+        {
+            if (request == null)
+            {
+                throw new ArgumentNullException(nameof(request), "CreateClassroomRequest cannot be null");
+            }
+            return new CreateClassroomModel
+            {
+                Name = request.Name,
+                Grade = request.Grade,
+                Description = request.Description,
+                StartDate = DateOnly.FromDateTime(request.StartDate.ToDateTime()),
+                EndDate = DateOnly.FromDateTime(request.EndDate.ToDateTime()),
+                TeacherId = Guid.TryParse(request.TeacherId, out var teacherId)
+                            ? teacherId : throw new FormatException("TeacherId is not a valid GUID"),
+                CoverImageUrl = request.CoverImageUrl
+            };
+        }
     }
 }

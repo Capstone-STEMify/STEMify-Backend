@@ -2,6 +2,7 @@
 using Business.Models.Classroom;
 using CacheRedis.Cache;
 using Infrastructure.Abstractions.Paging;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.ClassroomProxy;
 using Shared.Exceptions;
@@ -57,9 +58,12 @@ namespace Business.BusinessServices.ClassroomBusiness
             
             return result.ToPagedClassroomResponse();
         }
-        public Task<GrpcClassroomResponse> CreateClassroomAsync(CreateClassroomRequest request)
+        public async Task<ClassroomResponse> CreateClassroomAsync(ClassroomCreateRequest classroomCreate)
         {
-            throw new NotImplementedException();
+            var request = classroomCreate.TocreateClassroomRequest();
+            var result = await _classroomServiceProxy.CreateClassroomAsync(request);
+            var response = result.Classroom.ToClassroomResponse();
+            return response;
         }
 
         public Task DeleteClassroomAsync(int classroomId)
@@ -67,7 +71,7 @@ namespace Business.BusinessServices.ClassroomBusiness
             throw new NotImplementedException();
         }
 
-        public Task<GrpcClassroomResponse> UpdateClassroomAsync(UpdateClassroomRequest request)
+        public Task<ClassroomResponse> UpdateClassroomAsync(ClassroomUpdateRequest classroomUpdate)
         {
             throw new NotImplementedException();
         }

@@ -2,11 +2,13 @@
 using Business.Models.Classroom;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Shared.Protos.Resource;
 using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
     [Route("api/classrooms")]
+    [ApiController]
     public class ClassroomController : ControllerBase
     {
         private readonly IClassroomBusiness _classroomBusiness;
@@ -28,6 +30,13 @@ namespace ApiGateway.Controllers
         {
             var courses = await _classroomBusiness.GetPagedClassroomsAsync(classroomParams);
             return Ok(courses);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateClassroom([FromBody] ClassroomCreateRequest classroomCreate)
+        {
+            var classroom = await _classroomBusiness.CreateClassroomAsync(classroomCreate);
+            return CreatedAtAction(nameof(GetClassroomById), new { id = classroom.Id }, classroom);
         }
     }
 }

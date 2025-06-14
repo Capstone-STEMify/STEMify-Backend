@@ -1,5 +1,6 @@
 ﻿
 using Classroom.Application.Extensions.Mapping;
+using Classroom.Application.Features.Classrooms.Commands.CreateClassroom;
 using Classroom.Application.Features.Classrooms.Queries.GetClassroomById;
 using Classroom.Application.Queries.Classrooms;
 using Classroom.Application.Specifications.Classrooms;
@@ -54,6 +55,19 @@ namespace Classroom.API.Services
                 Classroom = result.ToGrpcClassroomModel()
             };
 
+            return response;
+        }
+
+        public override async Task<GrpcClassroomResponse> CreateClassroom(CreateClassroomRequest request, ServerCallContext context)
+        {
+            // Map request gRPC → domain model
+            var createClassroomModel = request.ToCreateClassroomModel();
+            var result = await _mediator.Send(new CreateClassroomCommand(createClassroomModel));
+            // Map result domain → gRPC
+            var response = new GrpcClassroomResponse
+            {
+                Classroom = result.ToGrpcClassroomModel()
+            };
             return response;
         }
     }

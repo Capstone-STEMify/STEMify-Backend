@@ -1,4 +1,5 @@
 ﻿using Business.Models.Classroom;
+using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Infrastructure.Abstractions.Paging;
 using Shared.Protos.Classroom;
@@ -9,7 +10,7 @@ namespace Business.Extensions.Mapping
 {
     public static class ClassroomMappingExtension
     {
-        // Mapping from GRPC Model to Domain Model
+        // Mapping from GRPC Response to Domain Model
         public static ClassroomResponse ToClassroomResponse(this GrpcClassroomModel grpcClassroomModel)
         {
             if (grpcClassroomModel == null)
@@ -46,24 +47,23 @@ namespace Business.Extensions.Mapping
         }
 
 
-        // Mapping from Domain Model to GRPC Model
+        // Mapping from Request Model to GRPC request
 
-        public static ClassroomCreateRequest ToClassroomCreateRequest(this CreateClassroomRequest grpcClassroomRequest)
+        public static CreateClassroomRequest TocreateClassroomRequest(this ClassroomCreateRequest classroomCreate)
         {
-            if (grpcClassroomRequest == null)
+            if (classroomCreate == null)
             {
-                throw new ArgumentNullException(nameof(grpcClassroomRequest), "GRPC Classroom request cannot be null");
+                throw new ArgumentNullException(nameof(classroomCreate), "Classroom create request cannot be null");
             }
-            return new ClassroomCreateRequest
+            return new CreateClassroomRequest
             {
-                Name = grpcClassroomRequest.Name,
-                Grade = grpcClassroomRequest.Grade,
-                Description = grpcClassroomRequest.Description,
-                StartDate = DateOnly.FromDateTime(grpcClassroomRequest.StartDate.ToDateTime()),
-                EndDate = DateOnly.FromDateTime(grpcClassroomRequest.EndDate.ToDateTime()),
-                TeacherId = Guid.TryParse(grpcClassroomRequest.TeacherId, out var guid)
-                            ? guid : throw new FormatException("TeacherId is not a valid GUID"),
-                CoverImageUrl = grpcClassroomRequest.CoverImageUrl
+                Name = classroomCreate.Name,
+                Grade = classroomCreate.Grade,
+                Description = classroomCreate.Description,
+                StartDate = Timestamp.FromDateTime(classroomCreate.StartDate.ToDateTime(TimeOnly.MinValue).ToUniversalTime()),
+                EndDate = Timestamp.FromDateTime(classroomCreate.EndDate.ToDateTime(TimeOnly.MinValue).ToUniversalTime()),
+                TeacherId = classroomCreate.TeacherId.ToString(),
+                CoverImageUrl = classroomCreate.CoverImageUrl
             };
         }
 

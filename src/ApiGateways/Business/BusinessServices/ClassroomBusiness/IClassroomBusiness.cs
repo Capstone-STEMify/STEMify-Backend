@@ -1,7 +1,5 @@
 ﻿using Business.Models.Classroom;
 using Infrastructure.Abstractions.Paging;
-using Shared.Protos.Classroom;
-using Shared.Protos.Resource;
 
 namespace Business.BusinessServices.ClassroomBusiness
 {
@@ -9,8 +7,8 @@ namespace Business.BusinessServices.ClassroomBusiness
     {
         Task<ClassroomResponse> GetClassroomByIdAsync(int classroomId);
         Task<PageList<ClassroomResponse>> GetPagedClassroomsAsync(ClassroomParams classroomParams);
-        Task<GrpcClassroomResponse> CreateClassroomAsync(CreateClassroomRequest request);
-        Task<GrpcClassroomResponse> UpdateClassroomAsync(UpdateClassroomRequest request);
+        Task<ClassroomResponse> CreateClassroomAsync(ClassroomCreateRequest classroomCreate);
+        Task<ClassroomResponse> UpdateClassroomAsync(ClassroomUpdateRequest classroomUpdate);
         Task DeleteClassroomAsync(int classroomId);
     }
 }
