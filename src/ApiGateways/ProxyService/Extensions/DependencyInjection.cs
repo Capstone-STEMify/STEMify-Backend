@@ -10,6 +10,7 @@ using Shared.Protos.Classroom;
 using ProxyService.Proxy.ClassroomProxy;
 using ProxyService.Proxy.ClassroomGrpcProxy;
 using Grpc.Net.Client.Configuration;
+using Shared.Extensions;
 
 namespace ProxyService.Extensions
 {
@@ -18,30 +19,13 @@ namespace ProxyService.Extensions
         public static IServiceCollection AddGrpcClients(this IServiceCollection services,
             IConfiguration config)
         {
-            services.AddGrpcClient<CourseService.CourseServiceClient>(o =>
-            {
-                o.Address = new Uri(config["AppSettings:ResourceUrl"]);
-            });
-            services.AddGrpcClient<AgeRangeService.AgeRangeServiceClient>(o =>
-            {
-                o.Address = new Uri(config["AppSettings:ResourceUrl"]);
-            });
-            services.AddGrpcClient<CategoryService.CategoryServiceClient>(o =>
-            {
-                o.Address = new Uri(config["AppSettings:ResourceUrl"]);
-            });
-            services.AddGrpcClient<SkillService.SkillServiceClient>(o =>
-            {
-                o.Address = new Uri(config["AppSettings:ResourceUrl"]);
-            });
-            services.AddGrpcClient<StandardService.StandardServiceClient>(o =>
-            {
-                o.Address = new Uri(config["AppSettings:ResourceUrl"]);
-            });
-            services.AddGrpcClient<GrpcClassroom.GrpcClassroomClient>(o =>
-            {
-                o.Address = new Uri(config["GrpcClassroom"]);
-            });
+            // Add Grpc client factory
+            services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(config["AppSettings:ResourceUrl"]);
+            services.AddConfiguredGrpcClient<AgeRangeService.AgeRangeServiceClient>(config["AppSettings:ResourceUrl"]);
+            services.AddConfiguredGrpcClient<CategoryService.CategoryServiceClient>(config["AppSettings:ResourceUrl"]);
+            services.AddConfiguredGrpcClient<SkillService.SkillServiceClient>(config["AppSettings:ResourceUrl"]);
+            services.AddConfiguredGrpcClient<StandardService.StandardServiceClient>(config["AppSettings:ResourceUrl"]);
+            services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(config["ClassroomUrl"]);
 
             services.AddScoped<ICourseServiceProxy, CourseServiceProxy>();
             services.AddScoped<IAgeRangeServiceProxy, AgeRangeServiceProxy>();

@@ -2,7 +2,6 @@
 using Business.Models.Classroom;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Shared.Protos.Resource;
 using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
