@@ -1,10 +1,11 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Category;
 using Resource.Application.Common.Interfaces;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Category
 {
-    public class CreateCategoryCommandHandler : IRequestHandler<CreateCategoryCommand, Shared.Protos.Resource.Category>
+    public class CreateCategoryCommandHandler : IRequestHandler<CreateCategoryCommand, CategoryResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -13,11 +14,10 @@ namespace Resource.Application.Handlers.Category
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Shared.Protos.Resource.Category> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
+        public async Task<CategoryResponse> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
         {
             try
             {
-
                 var category = new Domain.Entities.Category
                 {
                     CategoryName = request.CategoryName,
@@ -27,7 +27,7 @@ namespace Resource.Application.Handlers.Category
                 await _unitOfWork.Categories.AddAsync(category, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new Shared.Protos.Resource.Category()
+                return new CategoryResponse()
                 {
                     Id = category.Id,
                     CategoryName = category.CategoryName,

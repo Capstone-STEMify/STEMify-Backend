@@ -1,10 +1,12 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Skill;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Specifications.Skills;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Skill
 {
-    public class UpdateSkillCommandHandler : IRequestHandler<UpdateSkillCommand, Shared.Protos.Resource.Skill>
+    public class UpdateSkillCommandHandler : IRequestHandler<UpdateSkillCommand, SkillResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -13,11 +15,12 @@ namespace Resource.Application.Handlers.Skill
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Shared.Protos.Resource.Skill> Handle(UpdateSkillCommand request, CancellationToken cancellationToken)
+        public async Task<SkillResponse> Handle(UpdateSkillCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var skill = await _unitOfWork.Skills.FindByIdAsync(request.Id, cancellationToken);
+                var spec = new SkillByIdSpecification(request.Id);
+                var skill = await _unitOfWork.Skills.FirstOrDefaultAsync(spec, cancellationToken);
                 if (skill == null) return null;
 
                 skill.SkillName = request.SkillName;
@@ -27,13 +30,17 @@ namespace Resource.Application.Handlers.Skill
                 await _unitOfWork.Skills.UpdateAsync(skill, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new Shared.Protos.Resource.Skill()
+                var response = new SkillResponse()
                 {
                     Id = skill.Id,
                     SkillName = skill.SkillName,
                     Description = skill.Description,
                     IconUrl = skill.IconUrl,
                 };
+
+                response.CourseIds.AddRange(skill.CourseSkills?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+
+                return response;
             }
             catch (Exception ex)
             {

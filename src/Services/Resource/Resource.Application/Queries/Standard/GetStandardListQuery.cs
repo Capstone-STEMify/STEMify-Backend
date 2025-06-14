@@ -1,8 +1,9 @@
 ﻿using MediatR;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Queries.Standard
 {
-    public class GetStandardListQuery : IRequest<List<Shared.Protos.Resource.Standard>>
+    public class GetStandardListQuery : IRequest<StandardList>
     {
     }
 }

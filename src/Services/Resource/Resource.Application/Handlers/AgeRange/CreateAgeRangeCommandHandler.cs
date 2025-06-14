@@ -1,10 +1,11 @@
 using MediatR;
 using Resource.Application.Commands.AgeRange;
 using Resource.Application.Common.Interfaces;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.AgeRange
 {
-    public class CreateAgeRangeCommandHandler : IRequestHandler<CreateAgeRangeCommand, Shared.Protos.Resource.AgeRange>
+    public class CreateAgeRangeCommandHandler : IRequestHandler<CreateAgeRangeCommand, AgeRangeResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -13,7 +14,7 @@ namespace Resource.Application.Handlers.AgeRange
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Shared.Protos.Resource.AgeRange> Handle(CreateAgeRangeCommand request, CancellationToken cancellationToken)
+        public async Task<AgeRangeResponse> Handle(CreateAgeRangeCommand request, CancellationToken cancellationToken)
         {
             try
             {
@@ -27,13 +28,16 @@ namespace Resource.Application.Handlers.AgeRange
                 await _unitOfWork.AgeRanges.AddAsync(ageRange, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new Shared.Protos.Resource.AgeRange()
+                var response = new AgeRangeResponse()
                 {
                     Id = ageRange.Id,
                     AgeRangeLabel = ageRange.AgeRangeLabel,
                     MinAge = ageRange.MinAge,
                     MaxAge = ageRange.MaxAge
                 };
+                response.CourseIds.AddRange(ageRange.CourseAgeRanges?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+
+                return response;
             }
             catch (Exception ex)
             {

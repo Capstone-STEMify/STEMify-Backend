@@ -1,26 +1,26 @@
-﻿using Shared.Protos.Resource;
-using Google.Protobuf.WellKnownTypes;
+﻿using Google.Protobuf.WellKnownTypes;
 using ProxyService.Proxy.Base;
+using Shared.Protos.Resource;
 
 namespace ProxyService.Proxy.SkillGrpcProxy
 {
     public class SkillServiceProxy : BaseProxy, ISkillServiceProxy
     {
-        private readonly SkillService.SkillServiceClient _SkillClient;
+        private readonly SkillService.SkillServiceClient _skillClient;
 
         public SkillServiceProxy(
             SkillService.SkillServiceClient SkillClient)
             : base(typeof(SkillServiceProxy))
         {
-            _SkillClient = SkillClient ?? throw new ArgumentNullException(nameof(SkillClient));
+            _skillClient = SkillClient ?? throw new ArgumentNullException(nameof(SkillClient));
         }
 
-        public async Task<Skill> GetSkillByIdAsync(int SkillId)
+        public async Task<SkillResponse> GetSkillByIdAsync(int SkillId)
         {
             try
             {
                 var request = new GetSkillRequest { Id = SkillId };
-                var response = await _SkillClient.GetSkillAsync(request);
+                var response = await _skillClient.GetSkillAsync(request);
                 return response;
             }
             catch (Exception ex)
@@ -29,11 +29,11 @@ namespace ProxyService.Proxy.SkillGrpcProxy
             }
         }
 
-        public async Task<Skill> CreateSkillAsync(CreateSkillRequest request)
+        public async Task<SkillResponse> CreateSkillAsync(CreateSkillRequest request)
         {
             try
             {
-                var response = await _SkillClient.CreateSkillAsync(request);
+                var response = await _skillClient.CreateSkillAsync(request);
                 return response;
             }
             catch (Exception ex)
@@ -42,11 +42,11 @@ namespace ProxyService.Proxy.SkillGrpcProxy
             }
         }
 
-        public async Task<Skill> UpdateSkillAsync(UpdateSkillRequest request)
+        public async Task<SkillResponse> UpdateSkillAsync(UpdateSkillRequest request)
         {
             try
             {
-                var response = await _SkillClient.UpdateSkillAsync(request);
+                var response = await _skillClient.UpdateSkillAsync(request);
                 return response;
             }
             catch (Exception ex)
@@ -60,7 +60,7 @@ namespace ProxyService.Proxy.SkillGrpcProxy
             try
             {
                 var request = new DeleteSkillRequest { Id = SkillId };
-                await _SkillClient.DeleteSkillAsync(request);
+                await _skillClient.DeleteSkillAsync(request);
             }
             catch (Exception ex)
             {
@@ -68,17 +68,30 @@ namespace ProxyService.Proxy.SkillGrpcProxy
             }
         }
 
-        public async Task<List<Skill>> GetAllSkillsAsync()
+        public async Task<SkillList> GetAllSkillsAsync()
         {
             try
             {
                 var request = new Empty();
-                var response = await _SkillClient.ListSkillsAsync(request);
-                return response.Skills.ToList();
+                var response = await _skillClient.ListSkillsAsync(request);
+                return response;
             }
             catch (Exception ex)
             {
                 throw new Exception($"Error fetching all Skills: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<PagedSkillList> GetPagedSkillList(QuerySkillsRequest request)
+        {
+            try
+            {
+                var response = await _skillClient.QuerySkillsAsync(request);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error fetching paged Categories: {ex.Message}", ex);
             }
         }
     }

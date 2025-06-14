@@ -1,10 +1,12 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Category;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Specifications.Categories;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Category
 {
-    public class UpdateCategoryCommandHandler : IRequestHandler<UpdateCategoryCommand, Shared.Protos.Resource.Category>
+    public class UpdateCategoryCommandHandler : IRequestHandler<UpdateCategoryCommand, CategoryResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -13,11 +15,12 @@ namespace Resource.Application.Handlers.Category
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<Shared.Protos.Resource.Category> Handle(UpdateCategoryCommand request, CancellationToken cancellationToken)
+        public async Task<CategoryResponse> Handle(UpdateCategoryCommand request, CancellationToken cancellationToken)
         {
             try
             {
-                var category = await _unitOfWork.Categories.FindByIdAsync(request.Id, cancellationToken);
+                var spec = new CategoryByIdSpecification(request.Id);
+                var category = await _unitOfWork.Categories.FirstOrDefaultAsync(spec, cancellationToken);
                 if (category == null) return null;
 
                 category.CategoryName = request.CategoryName;
@@ -26,12 +29,15 @@ namespace Resource.Application.Handlers.Category
                 await _unitOfWork.Categories.UpdateAsync(category, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new Shared.Protos.Resource.Category()
+                var response = new CategoryResponse()
                 {
                     Id = category.Id,
                     CategoryName = category.CategoryName,
                     Slug = category.Slug,
                 };
+                response.CourseIds.AddRange(category.CourseCategories?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+
+                return response;
             }
             catch (Exception ex)
             {

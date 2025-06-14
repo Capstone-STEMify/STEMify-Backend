@@ -21,14 +21,14 @@ namespace Business.BusinessServices.AgeRangeBusiness
             _logger = logger;
         }
 
-        public async Task<AgeRange> GetAgeRangeByIdAsync(int id)
+        public async Task<AgeRangeResponse> GetAgeRangeByIdAsync(int id)
         {
             var cacheKey = $"{CacheKeys.Key_Age_Range_By_Id}{id}";
-            AgeRange ageRange = null;
+            AgeRangeResponse ageRange = null;
 
             try
             {
-                ageRange = await _cache.GetAsync<AgeRange>(cacheKey);
+                ageRange = await _cache.GetAsync<AgeRangeResponse>(cacheKey);
                 if (ageRange != null)
                 {
                     _logger.LogInformation("Returned ageRange {AgeRangeId} from cache.", id);
@@ -60,12 +60,12 @@ namespace Business.BusinessServices.AgeRangeBusiness
             return ageRange;
         }
 
-        public async Task<List<AgeRange>> GetAllAgeRangesAsync()
+        public async Task<AgeRangeList> GetAllAgeRangesAsync()
         {
             try
             {
                 var result = await _ageRangeServiceProxy.GetAllAgeRangesAsync();
-                _logger.LogInformation("Fetched {Count} ageRanges from gRPC.", result.Count);
+                _logger.LogInformation("Fetched {Count} ageRanges from gRPC.", result.AgeRanges.Count);
                 return result;
             }
             catch (Exception ex)
@@ -75,7 +75,7 @@ namespace Business.BusinessServices.AgeRangeBusiness
             }
         }
 
-        public async Task<AgeRange> CreateAgeRangeAsync(CreateAgeRangeRequest request)
+        public async Task<AgeRangeResponse> CreateAgeRangeAsync(CreateAgeRangeRequest request)
         {
             try
             {
@@ -90,7 +90,7 @@ namespace Business.BusinessServices.AgeRangeBusiness
             }
         }
 
-        public async Task<AgeRange> UpdateAgeRangeAsync(UpdateAgeRangeRequest request)
+        public async Task<AgeRangeResponse> UpdateAgeRangeAsync(UpdateAgeRangeRequest request)
         {
             var updatedAgeRange = await _ageRangeServiceProxy.UpdateAgeRangeAsync(request);
             _logger.LogInformation("Updated ageRange {AgeRangeId} via gRPC.", updatedAgeRange.Id);
@@ -124,6 +124,21 @@ namespace Business.BusinessServices.AgeRangeBusiness
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to clear cache for ageRange {AgeRangeId}.", id);
+            }
+        }
+
+        public async Task<PagedAgeRangeList> GetPagedAgeRangeListAsync(QueryAgeRangesRequest request)
+        {
+            try
+            {
+                var result = await _ageRangeServiceProxy.GetPagedAgeRangeList(request);
+                _logger.LogInformation("Fetched {Count} ageRanges from gRPC with pagination.", result.AgeRanges.Count);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetPagedAgeRangeListAsync");
+                throw;
             }
         }
     }

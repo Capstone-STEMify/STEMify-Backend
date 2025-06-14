@@ -16,7 +16,7 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<AgeRange> CreateAgeRange(CreateAgeRangeRequest request, ServerCallContext context)
+        public override async Task<AgeRangeResponse> CreateAgeRange(CreateAgeRangeRequest request, ServerCallContext context)
         {
             try
             {
@@ -36,7 +36,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<AgeRange> GetAgeRange(GetAgeRangeRequest request, ServerCallContext context)
+        public override async Task<AgeRangeResponse> GetAgeRange(GetAgeRangeRequest request, ServerCallContext context)
         {
             try
             {
@@ -54,7 +54,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<AgeRange> UpdateAgeRange(UpdateAgeRangeRequest request, ServerCallContext context)
+        public override async Task<AgeRangeResponse> UpdateAgeRange(UpdateAgeRangeRequest request, ServerCallContext context)
         {
             try
             {
@@ -95,19 +95,33 @@ namespace Resource.API.Services
             try
             {
                 var result = await _mediator.Send(new GetAgeRangeListQuery());
-                var list = new AgeRangeList();
-                list.Ageranges.AddRange(result.Select(AgeRange => new AgeRange
-                {
-                    Id = AgeRange.Id,
-                    AgeRangeLabel = AgeRange.AgeRangeLabel,
-                    MinAge = AgeRange.MinAge,
-                    MaxAge = AgeRange.MaxAge,
-                }));
-                return list;
+                return result;
             }
             catch (Exception ex)
             {
                 throw new RpcException(new Status(StatusCode.Internal, $"ListAgeRanges failed: {ex.Message}"));
+            }
+        }
+
+        public override async Task<PagedAgeRangeList> QueryAgeRanges(QueryAgeRangesRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var query = new QueryAgeRangesQuery
+                {
+                    Search = request.Search,
+                    PageNumber = request.PageNumber,
+                    PageSize = request.PageSize,
+                    OrderBy = request.OrderBy,
+                    Age = request.Age
+                };
+
+                var result = await _mediator.Send(query);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, $"QueryAgeRanges failed: {ex.Message}"));
             }
         }
     }

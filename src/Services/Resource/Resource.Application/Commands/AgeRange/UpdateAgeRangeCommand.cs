@@ -1,9 +1,10 @@
 ﻿using FluentValidation;
 using MediatR;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Commands.AgeRange
 {
-    public class UpdateAgeRangeCommand : IRequest<Shared.Protos.Resource.AgeRange>
+    public class UpdateAgeRangeCommand : IRequest<AgeRangeResponse>
     {
         public int Id { get; set; }
         public string AgeRangeLabel { get; set; }

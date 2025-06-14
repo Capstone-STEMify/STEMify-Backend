@@ -21,14 +21,14 @@ namespace Business.BusinessServices.StandardBusiness
             _logger = logger;
         }
 
-        public async Task<Standard> GetStandardByIdAsync(int id)
+        public async Task<StandardResponse> GetStandardByIdAsync(int id)
         {
             var cacheKey = $"{CacheKeys.Key_Standard_By_Id}{id}";
-            Standard standard = null;
+            StandardResponse standard = null;
 
             try
             {
-                standard = await _cache.GetAsync<Standard>(cacheKey);
+                standard = await _cache.GetAsync<StandardResponse>(cacheKey);
                 if (standard != null)
                 {
                     _logger.LogInformation("Returned standard {StandardId} from cache.", id);
@@ -60,12 +60,12 @@ namespace Business.BusinessServices.StandardBusiness
             return standard;
         }
 
-        public async Task<List<Standard>> GetAllStandardsAsync()
+        public async Task<StandardList> GetAllStandardsAsync()
         {
             try
             {
                 var result = await _standardServiceProxy.GetAllStandardsAsync();
-                _logger.LogInformation("Fetched {Count} standards from gRPC.", result.Count);
+                _logger.LogInformation("Fetched {Count} standards from gRPC.", result.Standards.Count);
                 return result;
             }
             catch (Exception ex)
@@ -75,7 +75,7 @@ namespace Business.BusinessServices.StandardBusiness
             }
         }
 
-        public async Task<Standard> CreateStandardAsync(CreateStandardRequest request)
+        public async Task<StandardResponse> CreateStandardAsync(CreateStandardRequest request)
         {
             try
             {
@@ -90,7 +90,7 @@ namespace Business.BusinessServices.StandardBusiness
             }
         }
 
-        public async Task<Standard> UpdateStandardAsync(UpdateStandardRequest request)
+        public async Task<StandardResponse> UpdateStandardAsync(UpdateStandardRequest request)
         {
             var updatedStandard = await _standardServiceProxy.UpdateStandardAsync(request);
             _logger.LogInformation("Updated standard {StandardId} via gRPC.", updatedStandard.Id);
@@ -124,6 +124,21 @@ namespace Business.BusinessServices.StandardBusiness
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to clear cache for standard {StandardId}.", id);
+            }
+        }
+
+        public async Task<PagedStandardList> GetPagedStandardListAsync(QueryStandardsRequest request)
+        {
+            try
+            {
+                var result = await _standardServiceProxy.GetPagedStandardList(request);
+                _logger.LogInformation("Fetched {Count} categories with pagination from gRPC.", result.Standards.Count);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetPagedStandardListAsync");
+                throw;
             }
         }
     }

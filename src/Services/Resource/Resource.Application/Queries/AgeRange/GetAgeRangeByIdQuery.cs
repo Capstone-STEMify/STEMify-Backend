@@ -1,8 +1,9 @@
 ﻿using MediatR;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Queries.AgeRange
 {
-    public class GetAgeRangeByIdQuery : IRequest<Shared.Protos.Resource.AgeRange>
+    public class GetAgeRangeByIdQuery : IRequest<AgeRangeResponse>
     {
         public int Id { get; set; }
 

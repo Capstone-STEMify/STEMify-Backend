@@ -21,14 +21,14 @@ namespace Business.BusinessServices.CategoryBusiness
             _logger = logger;
         }
 
-        public async Task<Category> GetCategoryByIdAsync(int id)
+        public async Task<CategoryResponse> GetCategoryByIdAsync(int id)
         {
             var cacheKey = $"{CacheKeys.Key_Category_By_Id}{id}";
-            Category category = null;
+            CategoryResponse category = null;
 
             try
             {
-                category = await _cache.GetAsync<Category>(cacheKey);
+                category = await _cache.GetAsync<CategoryResponse>(cacheKey);
                 if (category != null)
                 {
                     _logger.LogInformation("Returned category {CategoryId} from cache.", id);
@@ -60,12 +60,12 @@ namespace Business.BusinessServices.CategoryBusiness
             return category;
         }
 
-        public async Task<List<Category>> GetAllCategoriesAsync()
+        public async Task<CategoryList> GetAllCategoriesAsync()
         {
             try
             {
                 var result = await _categoryServiceProxy.GetAllCategoriesAsync();
-                _logger.LogInformation("Fetched {Count} categories from gRPC.", result.Count);
+                _logger.LogInformation("Fetched {Count} categories from gRPC.", result.Categories.Count);
                 return result;
             }
             catch (Exception ex)
@@ -75,7 +75,7 @@ namespace Business.BusinessServices.CategoryBusiness
             }
         }
 
-        public async Task<Category> CreateCategoryAsync(CreateCategoryRequest request)
+        public async Task<CategoryResponse> CreateCategoryAsync(CreateCategoryRequest request)
         {
             try
             {
@@ -90,7 +90,7 @@ namespace Business.BusinessServices.CategoryBusiness
             }
         }
 
-        public async Task<Category> UpdateCategoryAsync(UpdateCategoryRequest request)
+        public async Task<CategoryResponse> UpdateCategoryAsync(UpdateCategoryRequest request)
         {
             var updatedCategory = await _categoryServiceProxy.UpdateCategoryAsync(request);
             _logger.LogInformation("Updated category {CategoryId} via gRPC.", updatedCategory.Id);
@@ -109,7 +109,6 @@ namespace Business.BusinessServices.CategoryBusiness
             return updatedCategory;
         }
 
-
         public async Task DeleteCategoryAsync(int id)
         {
             await _categoryServiceProxy.DeleteCategoryAsync(id);
@@ -124,6 +123,21 @@ namespace Business.BusinessServices.CategoryBusiness
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to clear cache for category {CategoryId}.", id);
+            }
+        }
+
+        public async Task<PagedCategoryList> GetPagedCategoryListAsync(QueryCategoriesRequest request)
+        {
+            try
+            {
+                var result = await _categoryServiceProxy.GetPagedCategoryList(request);
+                _logger.LogInformation("Fetched {Count} categories with pagination from gRPC.", result.Categories.Count);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in GetPagedCategoryListAsync");
+                throw;
             }
         }
     }

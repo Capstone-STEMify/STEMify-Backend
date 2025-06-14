@@ -1,14 +1,14 @@
-﻿using CacheRedis.Cache;
-using Shared.Protos.Resource;
+﻿using Shared.Protos.Resource;
 
 namespace Business.BusinessServices.AgeRangeBusiness
 {
     public interface IAgeRangeBusiness
     {
-        Task<AgeRange> GetAgeRangeByIdAsync(int ageRangeId);
-        Task<List<AgeRange>> GetAllAgeRangesAsync();
-        Task<AgeRange> CreateAgeRangeAsync(CreateAgeRangeRequest request);
-        Task<AgeRange> UpdateAgeRangeAsync(UpdateAgeRangeRequest request);
+        Task<AgeRangeResponse> GetAgeRangeByIdAsync(int ageRangeId);
+        Task<AgeRangeList> GetAllAgeRangesAsync();
+        Task<AgeRangeResponse> CreateAgeRangeAsync(CreateAgeRangeRequest request);
+        Task<AgeRangeResponse> UpdateAgeRangeAsync(UpdateAgeRangeRequest request);
         Task DeleteAgeRangeAsync(int id);
+        Task<PagedAgeRangeList> GetPagedAgeRangeListAsync(QueryAgeRangesRequest request);
     }
 }

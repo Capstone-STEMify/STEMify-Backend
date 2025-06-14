@@ -7,11 +7,12 @@ import "google/protobuf/empty.proto";
 package resource;
 
 service CategoryService {
-    rpc CreateCategory (CreateCategoryRequest) returns (Category);
-    rpc GetCategory (GetCategoryRequest) returns (Category);
-    rpc UpdateCategory (UpdateCategoryRequest) returns (Category);
+    rpc CreateCategory (CreateCategoryRequest) returns (CategoryResponse);
+    rpc GetCategory (GetCategoryRequest) returns (CategoryResponse);
+    rpc UpdateCategory (UpdateCategoryRequest) returns (CategoryResponse);
     rpc DeleteCategory (DeleteCategoryRequest) returns (google.protobuf.Empty);
     rpc ListCategories (google.protobuf.Empty) returns (CategoryList);
+    rpc QueryCategories (QueryCategoriesRequest) returns (PagedCategoryList);
 }
 
 message Category {
@@ -40,5 +41,27 @@ message DeleteCategoryRequest {
 }
 
 message CategoryList {
-    repeated Category categories = 1;
+    repeated CategoryResponse categories = 1;
+}
+
+message QueryCategoriesRequest {
+    string search = 1;
+    int32 pageNumber = 2;
+    int32 pageSize = 3;
+    string orderBy = 4;
+}
+
+message CategoryResponse {
+    int32 id = 1;
+    string categoryName = 2;
+    string slug = 3;
+    repeated string courseIds = 4;
+}
+
+message PagedCategoryList {
+    repeated CategoryResponse categories = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
 }
