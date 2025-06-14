@@ -10,8 +10,8 @@ namespace Classroom.Application.Models.ClassroomModels
         public string? Description { get; set; }
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }
-        public int TeacherId { get; set; }
-        public IFormFile? CoverImage { get; set; }
+        public Guid TeacherId { get; set; }
+        public string? CoverImageUrl { get; set; }
 
     }
 }

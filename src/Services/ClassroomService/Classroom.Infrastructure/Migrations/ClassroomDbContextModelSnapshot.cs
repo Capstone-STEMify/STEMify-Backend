@@ -132,8 +132,8 @@ namespace Classroom.Infrastructure.Migrations
                         .HasColumnType("varchar(50)")
                         .HasComment("Classroom status (Active, Inactive, Archived)");
 
-                    b.Property<int>("TeacherId")
-                        .HasColumnType("integer")
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uuid")
                         .HasComment("Foreign key to teacher (Identity service)");
 
                     b.Property<DateTime>("UpdatedAt")

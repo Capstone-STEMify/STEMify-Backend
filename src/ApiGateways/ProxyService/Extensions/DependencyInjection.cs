@@ -6,6 +6,10 @@ using ProxyService.Proxy.CategoryGrpcProxy;
 using ProxyService.Proxy.SkillGrpcProxy;
 using ProxyService.Proxy.StandardGrpcProxy;
 using Shared.Protos.Resource;
+using Shared.Protos.Classroom;
+using ProxyService.Proxy.ClassroomProxy;
+using ProxyService.Proxy.ClassroomGrpcProxy;
+using Grpc.Net.Client.Configuration;
 
 namespace ProxyService.Extensions
 {
@@ -34,12 +38,17 @@ namespace ProxyService.Extensions
             {
                 o.Address = new Uri(config["AppSettings:ResourceUrl"]);
             });
+            services.AddGrpcClient<GrpcClassroom.GrpcClassroomClient>(o =>
+            {
+                o.Address = new Uri(config["GrpcClassroom"]);
+            });
 
             services.AddScoped<ICourseServiceProxy, CourseServiceProxy>();
             services.AddScoped<IAgeRangeServiceProxy, AgeRangeServiceProxy>();
             services.AddScoped<ICategoryServiceProxy, CategoryServiceProxy>();
             services.AddScoped<ISkillServiceProxy, SkillServiceProxy>();
             services.AddScoped<IStandardServiceProxy, StandardServiceProxy>();
+            services.AddScoped<IClassroomServiceProxy, ClassroomServiceProxy>();
 
             return services;
         }

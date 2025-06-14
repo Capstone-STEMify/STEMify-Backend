@@ -42,6 +42,10 @@ namespace Infrastructure.Middlewares
             {
                 await HandleExceptionAsync(context, ex, StatusCodes.Status400BadRequest);
             }
+            catch (FormatException ex) 
+            {
+                await HandleExceptionAsync(context, ex, StatusCodes.Status400BadRequest);
+            }
             catch (InvalidOperationException ex)
             {
                 await HandleExceptionAsync(context, ex, StatusCodes.Status400BadRequest);

@@ -5,6 +5,7 @@ using Business.BusinessServices.SkillBusiness;
 using Business.BusinessServices.StandardBusiness;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Business.BusinessServices.ClassroomBusiness;
 
 namespace Business.Extensions
 {
@@ -18,6 +19,7 @@ namespace Business.Extensions
             services.AddScoped<IAgeRangeBusiness, AgeRangeBusiness>();
             services.AddScoped<ISkillBusiness, SkillBusiness>();
             services.AddScoped<IStandardBusiness, StandardBusiness>();
+            services.AddScoped<IClassroomBusiness, ClassroomBusiness>();
 
             return services;
         }

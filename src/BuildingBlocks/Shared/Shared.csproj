@@ -23,6 +23,7 @@
 		<Protobuf Include="Protos\Resource\course.proto" GrpcServices="Both" />
 		<Protobuf Include="Protos\Resource\skill.proto" GrpcServices="Both" />
 		<Protobuf Include="Protos\Resource\standard.proto" GrpcServices="Both" />
+		<Protobuf Include="Protos\Classroom\classrooms.proto" GrpcServices="Both" />
 	</ItemGroup>
 
 </Project>
