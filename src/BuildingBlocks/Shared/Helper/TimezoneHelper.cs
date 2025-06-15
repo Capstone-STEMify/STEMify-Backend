@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using Google.Protobuf.WellKnownTypes;
+using System.Runtime.InteropServices;
 
 namespace Shared.Helper
 {
@@ -24,6 +25,41 @@ namespace Shared.Helper
             {
                 return DateTimeOffset.UtcNow;
             }
+        }
+
+        // DateOnly → Timestamp (UTC)
+        public static Timestamp ToTimestamp(this DateOnly date)
+        {
+            var utcDateTime = DateTime.SpecifyKind(date.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
+            return Timestamp.FromDateTime(utcDateTime);
+        }
+
+        // Timestamp → DateOnly (UTC)
+        public static DateOnly ToDateOnly(this Timestamp timestamp)
+        {
+            var utcDateTime = timestamp.ToDateTime();
+            return DateOnly.FromDateTime(utcDateTime);
+        }
+
+        // DateTime → Timestamp
+        public static Timestamp ToUtcTimestamp(this DateTime dateTime)
+        {
+            if (dateTime.Kind == DateTimeKind.Unspecified)
+            {
+                dateTime = DateTime.SpecifyKind(dateTime, DateTimeKind.Utc);
+            }
+            else if (dateTime.Kind == DateTimeKind.Local)
+            {
+                dateTime = dateTime.ToUniversalTime();
+            }
+
+            return Timestamp.FromDateTime(dateTime);
+        }
+
+        // Timestamp → DateTime (UTC)
+        public static DateTime ToDateTimeUtc(this Timestamp timestamp)
+        {
+            return timestamp.ToDateTime(); 
         }
     }
 }

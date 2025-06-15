@@ -4,6 +4,7 @@ using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Specifications.Classrooms;
 using Google.Protobuf.WellKnownTypes;
 using Infrastructure.Abstractions.Paging;
+using Shared.Helper;
 using Shared.Protos.Classroom;
 using static MassTransit.ValidationResultExtensions;
 
@@ -93,10 +94,10 @@ namespace Classroom.Application.Extensions.Mapping
                 Name = classroomModel.Name,
                 Grade = classroomModel.Grade,
                 Description = classroomModel.Description,
-                CreatedAt = Timestamp.FromDateTime(classroomModel.CreatedAt.ToUniversalTime()),
-                UpdatedAt = Timestamp.FromDateTime(classroomModel.UpdatedAt.ToUniversalTime()),
-                StartDate = Timestamp.FromDateTime(classroomModel.StartDate.ToDateTime(TimeOnly.MinValue).ToUniversalTime()),
-                EndDate = Timestamp.FromDateTime(classroomModel.EndDate.ToDateTime(TimeOnly.MinValue).ToUniversalTime()),
+                CreatedAt = classroomModel.CreatedAt.ToUtcTimestamp(),
+                UpdatedAt = classroomModel.UpdatedAt.ToUtcTimestamp(),
+                StartDate = classroomModel.StartDate.ToTimestamp(),
+                EndDate = classroomModel.EndDate.ToTimestamp(),
                 TeacherId = classroomModel.TeacherId.ToString(),
                 ClassCode = classroomModel.ClassCode,
                 CoverImageUrl = classroomModel.CoverImageUrl,
@@ -136,8 +137,8 @@ namespace Classroom.Application.Extensions.Mapping
                 Name = request.Name,
                 Grade = request.Grade,
                 Description = request.Description,
-                StartDate = DateOnly.FromDateTime(request.StartDate.ToDateTime()),
-                EndDate = DateOnly.FromDateTime(request.EndDate.ToDateTime()),
+                StartDate = request.StartDate.ToDateOnly(),
+                EndDate = request.EndDate.ToDateOnly(),
                 TeacherId = Guid.TryParse(request.TeacherId, out var teacherId)
                             ? teacherId : throw new FormatException("TeacherId is not a valid GUID"),
                 CoverImageUrl = request.CoverImageUrl
@@ -156,8 +157,8 @@ namespace Classroom.Application.Extensions.Mapping
                 Name = request.Name,
                 Grade = request.Grade,
                 Description = request.Description,
-                StartDate = request.StartDate != null ? DateOnly.FromDateTime(request.StartDate.ToDateTime()) : null,
-                EndDate = request.EndDate != null ? DateOnly.FromDateTime(request.EndDate.ToDateTime()) : null,
+                StartDate = request.StartDate != null ? request.StartDate.ToDateOnly() : null,
+                EndDate = request.EndDate != null ? request.EndDate.ToDateOnly() : null,
                 CoverImageUrl = request.CoverImageUrl
             };
         }
