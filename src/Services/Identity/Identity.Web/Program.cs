@@ -4,9 +4,11 @@ using Identity.Application.Extensions;
 using Identity.Infrastructure;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Identity;
+using Identity.Web.Middlewares;
 using Identity.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Identity.Web;
 
@@ -27,6 +29,7 @@ public class Program
         builder.Services.AddInfrastructureServices(builder.Configuration);
 
         // Web layer services
+        builder.Services.TryAddSingleton<RevokeAccessTokenMiddleware>();
         builder.Services.AddScoped<IOpenIddictApplicationService, OpenIddictApplicationService>();
         builder.Services.AddHttpContextAccessor();
 
@@ -61,7 +64,7 @@ public class Program
             // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
             app.UseHsts();
         }
-
+        app.UseRevokeAccessTokenMiddleware();
         app.UseHttpsRedirection();
         app.UseStaticFiles();
         app.UseRouting();
