@@ -12,13 +12,11 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
         private readonly IClassroomUnitOfWork _unitOfWork = unitOfWork;
         public async Task<ClassroomModel> Handle(CreateClassroomCommand request, CancellationToken cancellationToken)
         {
-            var createClassroomModel = request.CreateClassroomModel;
-
             // TODO: Validate and fetch external resources if needed
 
 
             // Convert the CreateClassroomModel to a Classroom entity
-            var classroomEntity = createClassroomModel.ToClassroomEntity();
+            var classroomEntity = request.ToClassroomEntity();
 
             // Get file from Form if provided
             //if (createClassroomModel.CoverImage != null)

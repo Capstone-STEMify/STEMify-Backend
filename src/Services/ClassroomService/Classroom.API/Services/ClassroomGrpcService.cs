@@ -1,15 +1,11 @@
 ﻿
 using Classroom.Application.Extensions.Mapping;
-using Classroom.Application.Features.Classrooms.Commands.CreateClassroom;
 using Classroom.Application.Features.Classrooms.Commands.DeleteClassroom;
 using Classroom.Application.Features.Classrooms.Queries.GetClassroomById;
 using Classroom.Application.Queries.Classrooms;
-using Classroom.Application.Specifications.Classrooms;
-using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using MediatR;
 using Shared.Protos.Classroom;
-using Enum = System.Enum;
 
 namespace Classroom.API.Services
 {
@@ -56,8 +52,8 @@ namespace Classroom.API.Services
         public override async Task<GrpcClassroomResponse> CreateClassroom(CreateClassroomRequest request, ServerCallContext context)
         {
             // Map request gRPC → domain model
-            var createClassroomModel = request.ToCreateClassroomModel();
-            var result = await _mediator.Send(new CreateClassroomCommand(createClassroomModel));
+            var command = request.ToCreateClassroomCommand();
+            var result = await _mediator.Send(command);
             // Map result domain → gRPC
             var response = new GrpcClassroomResponse
             {

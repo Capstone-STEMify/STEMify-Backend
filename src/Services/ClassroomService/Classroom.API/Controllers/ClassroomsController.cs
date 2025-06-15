@@ -37,9 +37,8 @@ namespace Classroom.API.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<ApiSuccessResult<ClassroomModel>>> CreateClassroom([FromForm] CreateClassroomModel createClassroomModel)
+        public async Task<ActionResult<ApiSuccessResult<ClassroomModel>>> CreateClassroom([FromForm] CreateClassroomCommand command)
         {
-            var command = new CreateClassroomCommand(createClassroomModel);
             var result = await _mediator.Send(command);
             return CreatedAtAction(nameof(GetClassroomById), new { id = result.Id }, new ApiSuccessResult<ClassroomModel>(result));
         }

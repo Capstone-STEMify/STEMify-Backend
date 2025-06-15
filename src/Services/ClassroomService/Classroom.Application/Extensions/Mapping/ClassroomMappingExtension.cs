@@ -1,4 +1,5 @@
-﻿using Classroom.Application.Features.Classrooms.Commands.UpdateClassroom;
+﻿using Classroom.Application.Features.Classrooms.Commands.CreateClassroom;
+using Classroom.Application.Features.Classrooms.Commands.UpdateClassroom;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Specifications.Classrooms;
 using Google.Protobuf.WellKnownTypes;
@@ -37,20 +38,20 @@ namespace Classroom.Application.Extensions.Mapping
         }
 
         // Mapping from application model to domain model
-        public static Domain.Entities.Classroom ToClassroomEntity(this CreateClassroomModel createClassroomModel)
+        public static Domain.Entities.Classroom ToClassroomEntity(this CreateClassroomCommand command)
         {
-            if (createClassroomModel == null)
+            if (command == null)
             {
-                throw new ArgumentNullException(nameof(createClassroomModel), "CreateClassroomModel cannot be null");
+                throw new ArgumentNullException(nameof(CreateClassroomCommand), "CreateClassroomCommand cannot be null");
             }
             return new Domain.Entities.Classroom
             {
-                Name = createClassroomModel.Name,
-                Description = createClassroomModel.Description,
-                TeacherId = createClassroomModel.TeacherId,
-                EndDate = createClassroomModel.EndDate,
-                Grade = createClassroomModel.Grade,
-                StartDate = createClassroomModel.StartDate,
+                Name = command.Name,
+                Description = command.Description,
+                TeacherId = command.TeacherId,
+                EndDate = command.EndDate,
+                Grade = command.Grade,
+                StartDate = command.StartDate,
                 Status = Domain.Enums.ClassroomStatus.Active, // Default status
             };
         }
@@ -124,13 +125,13 @@ namespace Classroom.Application.Extensions.Mapping
             };
         }
 
-        public static CreateClassroomModel ToCreateClassroomModel(this CreateClassroomRequest request)
+        public static CreateClassroomCommand ToCreateClassroomCommand(this CreateClassroomRequest request)
         {
             if (request == null)
             {
                 throw new ArgumentNullException(nameof(request), "CreateClassroomRequest cannot be null");
             }
-            return new CreateClassroomModel
+            return new CreateClassroomCommand
             {
                 Name = request.Name,
                 Grade = request.Grade,
