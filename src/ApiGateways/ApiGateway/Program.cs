@@ -47,6 +47,9 @@ public class Program
             app.UseSwagger();
             app.UseSwaggerUI();
         }
+
+        app.UseCors("customPolicy");
+
         app.UseMiddleware<ErrorWrappingApiMiddleware>();
 
         app.UseHttpsRedirection();
