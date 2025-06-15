@@ -33,6 +33,7 @@ namespace Classroom.Infrastructure.Extensions
 
             services.AddScoped<IAnnoucementRepository, AnnoucementRepository>();
             services.AddScoped<IClassroomRepository, ClassroomRepository>();
+            services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
             return services;
 
         }
