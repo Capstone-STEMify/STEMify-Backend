@@ -40,7 +40,7 @@ message GetEnrollmentsRequest {
 	int32 pageSize = 2;
 	google.protobuf.StringValue search = 3;
 	google.protobuf.StringValue orderBy = 4;
-	google.protobuf.StringValue studentId = 5;
+	google.protobuf.StringValue studentId = 5; 
 	EnrollmentStatus status = 6;
 }
 

@@ -32,6 +32,8 @@ namespace Classroom.Application.Extensions.Mapping
                 ClassroomId = enrollment.ClassroomId,
                 EnrolledAt = enrollment.EnrolledAt,
                 Status = enrollment.Status.ToString(),
+                ClassroomName = enrollment.Classroom.Name,
+                CoverImageUrl = enrollment.Classroom.CoverImageUrl
             };
         }
 
@@ -75,7 +77,9 @@ namespace Classroom.Application.Extensions.Mapping
                 StudentId = model.StudentId.ToString(),
                 ClassroomId = model.ClassroomId,
                 EnrolledAt = model.EnrolledAt.ToUtcTimestamp(),
-                Status = model.Status
+                Status = model.Status,
+                ClassroomName = model.ClassroomName,
+                CoverImageUrl = model.CoverImageUrl
             };
 
         }

@@ -8,5 +8,6 @@
         public static string Key_Skill_By_Id => "key_skill_by_id";
         public static string Key_Age_Range_By_Id => "key_age_range_by_id";
         public static string Key_Classroom_By_Id => "key_classroom_by_id";
+        public static string Key_Enrollment_By_Id => "key_enrollment_by_id";
     }
 }
