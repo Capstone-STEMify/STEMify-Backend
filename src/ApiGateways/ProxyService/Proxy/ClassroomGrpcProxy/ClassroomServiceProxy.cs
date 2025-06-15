@@ -32,9 +32,9 @@ namespace ProxyService.Proxy.ClassroomGrpcProxy
             return response;
         }
 
-        public async Task DeleteClassroomAsync(int classroomId)
+        public async Task<DeleteClassroomResponse> DeleteClassroomAsync(int classroomId)
         {
-            await _client.DeleteClassroomAsync(new DeleteClassroomRequest { Id = classroomId });
+           return (await _client.DeleteClassroomAsync(new DeleteClassroomRequest { Id = classroomId }));
         }
 
         public async Task<GrpcClassroomResponse> UpdateClassroomAsync(UpdateClassroomRequest request)

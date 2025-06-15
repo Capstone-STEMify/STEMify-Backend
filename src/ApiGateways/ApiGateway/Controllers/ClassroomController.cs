@@ -1,5 +1,6 @@
 ﻿using Business.BusinessServices.ClassroomBusiness;
 using Business.Models.Classroom;
+using Google.Protobuf.WellKnownTypes;
 using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -46,6 +47,14 @@ namespace ApiGateway.Controllers
         {
             var classroom = await _classroomBusiness.UpdateClassroomAsync(id, classroomUpdate);
             return Ok(new ApiSuccessResult<ClassroomResponse>(classroom, message: "Successfully update classroom"));
+        }
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteClassroom(int id)
+        {
+            var result = await _classroomBusiness.DeleteClassroomAsync(id);
+            if(!result)
+                return BadRequest(new ApiErrorResult("Failed to delete classroom."));
+            return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete classroom"));
         }
     }
 }

@@ -59,9 +59,11 @@ namespace Business.BusinessServices.ClassroomBusiness
             return response;
         }
 
-        public Task DeleteClassroomAsync(int classroomId)
+        public async Task<bool> DeleteClassroomAsync(int classroomId)
         {
-            throw new NotImplementedException();
+            var request = new DeleteClassroomRequest { Id = classroomId };
+            var result = await _classroomServiceProxy.DeleteClassroomAsync(classroomId);
+            return result.Success;
         }
 
         public async Task<ClassroomResponse> UpdateClassroomAsync(int id, ClassroomUpdateRequest classroomUpdate)

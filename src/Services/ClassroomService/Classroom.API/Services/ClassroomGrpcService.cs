@@ -1,6 +1,7 @@
 ﻿
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Features.Classrooms.Commands.CreateClassroom;
+using Classroom.Application.Features.Classrooms.Commands.DeleteClassroom;
 using Classroom.Application.Features.Classrooms.Queries.GetClassroomById;
 using Classroom.Application.Queries.Classrooms;
 using Classroom.Application.Specifications.Classrooms;
@@ -19,7 +20,7 @@ namespace Classroom.API.Services
         {
             _mediator = mediator;
         }
-        
+
         public override async Task<GrpcPagedClassroomsResponse> GetPagedClassrooms(GetClassroomsRequest request, ServerCallContext context)
         {
             // Map request gRPC → domain params
@@ -77,6 +78,18 @@ namespace Classroom.API.Services
             };
             return response;
         }
-    }
 
+        public override async Task<DeleteClassroomResponse> DeleteClassroom(DeleteClassroomRequest request, ServerCallContext context)
+        {
+            // Map request gRPC → domain model
+            var command = new DeleteClassroomCommand(request.Id);
+            var result = await _mediator.Send(command);
+            
+            var response = new DeleteClassroomResponse
+            {
+                Success = result
+            };
+            return response;
+        }
+    }
 }

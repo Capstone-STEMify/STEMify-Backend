@@ -9,6 +9,6 @@ namespace Business.BusinessServices.ClassroomBusiness
         Task<PageList<ClassroomResponse>> GetPagedClassroomsAsync(ClassroomParams classroomParams);
         Task<ClassroomResponse> CreateClassroomAsync(ClassroomCreateRequest classroomCreate);
         Task<ClassroomResponse> UpdateClassroomAsync(int classroomId, ClassroomUpdateRequest classroomUpdate);
-        Task DeleteClassroomAsync(int classroomId);
+        Task<bool> DeleteClassroomAsync(int classroomId);
     }
 }
