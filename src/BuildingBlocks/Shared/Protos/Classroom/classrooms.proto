@@ -11,7 +11,7 @@ package classroom;
 service GrpcClassroom {
 	rpc CreateClassroom (CreateClassroomRequest) returns (GrpcClassroomResponse);
 	rpc UpdateClassroom (UpdateClassroomRequest) returns (GrpcClassroomResponse);
-	rpc DeleteClassroom (DeleteClassroomRequest) returns (google.protobuf.Empty);
+	rpc DeleteClassroom (DeleteClassroomRequest) returns (DeleteClassroomResponse);
 	rpc GetClassroomById (GetClassroomRequest) returns (GrpcClassroomResponse);
 	rpc GetPagedClassrooms (GetClassroomsRequest) returns (GrpcPagedClassroomsResponse);
 }
@@ -28,12 +28,12 @@ message CreateClassroomRequest {
 
 message UpdateClassroomRequest {
 	int32 id = 1;
-	string name = 2;
-	string grade = 3;
-	string description = 4;
-	google.protobuf.Timestamp startDate = 5;
-	google.protobuf.Timestamp endDate = 6;
-	string coverImageUrl = 7;
+	google.protobuf.StringValue name = 2;
+	google.protobuf.StringValue grade = 3;
+	google.protobuf.StringValue description = 4;
+	optional google.protobuf.Timestamp startDate = 5;
+	optional google.protobuf.Timestamp endDate = 6;
+	google.protobuf.StringValue coverImageUrl = 7;
 }
 
 message DeleteClassroomRequest {
@@ -63,6 +63,10 @@ message GrpcPagedClassroomsResponse {
 	int32 pageNumber = 3;
 	int32 pageSize = 4;
 	int32 totalPages = 5;
+}
+
+message DeleteClassroomResponse {
+  bool success = 1;
 }
 
 message GrpcClassroomModel {

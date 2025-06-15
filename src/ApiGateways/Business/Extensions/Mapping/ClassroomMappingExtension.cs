@@ -2,6 +2,7 @@
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Infrastructure.Abstractions.Paging;
+using Shared.Helper;
 using Shared.Protos.Classroom;
 using Shared.Protos.Resource;
 using ClassroomStatus = Shared.Protos.Classroom.ClassroomStatus;
@@ -25,8 +26,8 @@ namespace Business.Extensions.Mapping
                 Description = grpcClassroomModel.Description,
                 CreatedAt = grpcClassroomModel.CreatedAt.ToDateTime(),
                 UpdatedAt = grpcClassroomModel.UpdatedAt.ToDateTime(),
-                StartDate = DateOnly.FromDateTime(grpcClassroomModel.StartDate.ToDateTime()),
-                EndDate = DateOnly.FromDateTime(grpcClassroomModel.CreatedAt.ToDateTime()),
+                StartDate = grpcClassroomModel.StartDate.ToDateOnly(),
+                EndDate = grpcClassroomModel.EndDate.ToDateOnly(),
                 TeacherId = Guid.TryParse(grpcClassroomModel.TeacherId, out var guid)
                             ? guid : throw new FormatException("TeacherId is not a valid GUID"),
                 ClassCode = grpcClassroomModel.ClassCode,
@@ -60,8 +61,8 @@ namespace Business.Extensions.Mapping
                 Name = classroomCreate.Name,
                 Grade = classroomCreate.Grade,
                 Description = classroomCreate.Description,
-                StartDate = Timestamp.FromDateTime(classroomCreate.StartDate.ToDateTime(TimeOnly.MinValue).ToUniversalTime()),
-                EndDate = Timestamp.FromDateTime(classroomCreate.EndDate.ToDateTime(TimeOnly.MinValue).ToUniversalTime()),
+                StartDate = classroomCreate.StartDate.ToTimestamp(),
+                EndDate = classroomCreate.EndDate.ToTimestamp(),
                 TeacherId = classroomCreate.TeacherId.ToString(),
                 CoverImageUrl = classroomCreate.CoverImageUrl
             };
@@ -84,6 +85,21 @@ namespace Business.Extensions.Mapping
             };
         }
 
-        
+        public static UpdateClassroomRequest ToUpdateClassroomRequest(this ClassroomUpdateRequest classroomUpdate)
+        {
+            if (classroomUpdate == null)
+            {
+                throw new ArgumentNullException(nameof(classroomUpdate), "Classroom update request cannot be null");
+            }
+            return new UpdateClassroomRequest
+            {
+                Name = classroomUpdate.Name,
+                Grade = classroomUpdate.Grade,
+                Description = classroomUpdate.Description,
+                StartDate = classroomUpdate.StartDate.HasValue ? classroomUpdate.StartDate.Value.ToTimestamp() : null,
+                EndDate = classroomUpdate.EndDate.HasValue ? classroomUpdate.EndDate.Value.ToTimestamp() : null,
+                CoverImageUrl = classroomUpdate.CoverImageUrl
+            };
+        }
     }
 }

@@ -35,17 +35,10 @@ namespace Business.BusinessServices.ClassroomBusiness
             }
 
             var response = await _classroomServiceProxy.GetClassroomByIdAsync(classroomId);
-            if( response.Classroom == null)
-            {
-                _logger.LogWarning("Course {ClassroomId} not found.", classroomId);
-                throw new NotFoundException($"Classroom with ID {classroomId} not found.");
-            }
-
             classroom = response.Classroom.ToClassroomResponse();
 
             await _cache.SetAsync(cacheKey, classroom, TimeSpan.FromDays(1));
             _logger.LogInformation("Cached classroom {ClassroomId}.", classroomId);
-
 
             return classroom;
         }
@@ -66,14 +59,20 @@ namespace Business.BusinessServices.ClassroomBusiness
             return response;
         }
 
-        public Task DeleteClassroomAsync(int classroomId)
+        public async Task<bool> DeleteClassroomAsync(int classroomId)
         {
-            throw new NotImplementedException();
+            var request = new DeleteClassroomRequest { Id = classroomId };
+            var result = await _classroomServiceProxy.DeleteClassroomAsync(classroomId);
+            return result.Success;
         }
 
-        public Task<ClassroomResponse> UpdateClassroomAsync(ClassroomUpdateRequest classroomUpdate)
+        public async Task<ClassroomResponse> UpdateClassroomAsync(int id, ClassroomUpdateRequest classroomUpdate)
         {
-            throw new NotImplementedException();
+            var request = classroomUpdate.ToUpdateClassroomRequest();
+            request.Id = id;
+            var result = await _classroomServiceProxy.UpdateClassroomAsync(request);
+            var response = result.Classroom.ToClassroomResponse();
+            return response;
         }
     }
 }

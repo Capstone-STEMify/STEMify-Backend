@@ -9,6 +9,6 @@ namespace ProxyService.Proxy.ClassroomProxy
         Task<GrpcPagedClassroomsResponse> GetPagedClassroomsAsync(GetClassroomsRequest request);
         Task<GrpcClassroomResponse> CreateClassroomAsync(CreateClassroomRequest request);
         Task<GrpcClassroomResponse> UpdateClassroomAsync(UpdateClassroomRequest request);
-        Task DeleteClassroomAsync(int classroomId);
+        Task<DeleteClassroomResponse> DeleteClassroomAsync(int classroomId);
     }
 }

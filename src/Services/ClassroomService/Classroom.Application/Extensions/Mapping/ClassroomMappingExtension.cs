@@ -1,7 +1,10 @@
-﻿using Classroom.Application.Models.ClassroomModels;
+﻿using Classroom.Application.Features.Classrooms.Commands.CreateClassroom;
+using Classroom.Application.Features.Classrooms.Commands.UpdateClassroom;
+using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Specifications.Classrooms;
 using Google.Protobuf.WellKnownTypes;
 using Infrastructure.Abstractions.Paging;
+using Shared.Helper;
 using Shared.Protos.Classroom;
 using static MassTransit.ValidationResultExtensions;
 
@@ -36,23 +39,47 @@ namespace Classroom.Application.Extensions.Mapping
         }
 
         // Mapping from application model to domain model
-        public static Domain.Entities.Classroom ToClassroomEntity(this CreateClassroomModel createClassroomModel)
+        public static Domain.Entities.Classroom ToClassroomEntity(this CreateClassroomCommand command)
         {
-            if (createClassroomModel == null)
+            if (command == null)
             {
-                throw new ArgumentNullException(nameof(createClassroomModel), "CreateClassroomModel cannot be null");
+                throw new ArgumentNullException(nameof(CreateClassroomCommand), "CreateClassroomCommand cannot be null");
             }
             return new Domain.Entities.Classroom
             {
-                Name = createClassroomModel.Name,
-                Description = createClassroomModel.Description,
-                TeacherId = createClassroomModel.TeacherId,
-                EndDate = createClassroomModel.EndDate,
-                Grade = createClassroomModel.Grade,
-                StartDate = createClassroomModel.StartDate,
+                Name = command.Name,
+                Description = command.Description,
+                TeacherId = command.TeacherId,
+                EndDate = command.EndDate,
+                Grade = command.Grade,
+                StartDate = command.StartDate,
                 Status = Domain.Enums.ClassroomStatus.Active, // Default status
             };
         }
+
+        public static void PatchFromCommand(this Domain.Entities.Classroom entity, UpdateClassroomCommand command)
+        {
+            if (entity == null) throw new ArgumentNullException(nameof(entity));
+            if (command == null) throw new ArgumentNullException(nameof(command));
+
+            if (!string.IsNullOrEmpty(command.Name))
+                entity.Name = command.Name;
+
+            if (!string.IsNullOrEmpty(command.Grade))
+                entity.Grade = command.Grade;
+
+            if (!string.IsNullOrEmpty(command.Description))
+                entity.Description = command.Description;
+
+            if (command.StartDate.HasValue)
+                entity.StartDate = command.StartDate.Value;
+
+            if (command.EndDate.HasValue)
+                entity.EndDate = command.EndDate.Value;
+
+            entity.UpdatedAt = DateTime.UtcNow; // Update the timestamp on modification
+        }
+
 
         // Map result domain → gRPC
         public static GrpcClassroomModel ToGrpcClassroomModel (this ClassroomModel classroomModel)
@@ -67,10 +94,10 @@ namespace Classroom.Application.Extensions.Mapping
                 Name = classroomModel.Name,
                 Grade = classroomModel.Grade,
                 Description = classroomModel.Description,
-                CreatedAt = Timestamp.FromDateTime(classroomModel.CreatedAt.ToUniversalTime()),
-                UpdatedAt = Timestamp.FromDateTime(classroomModel.UpdatedAt.ToUniversalTime()),
-                StartDate = Timestamp.FromDateTime(classroomModel.StartDate.ToDateTime(TimeOnly.MinValue).ToUniversalTime()),
-                EndDate = Timestamp.FromDateTime(classroomModel.EndDate.ToDateTime(TimeOnly.MinValue).ToUniversalTime()),
+                CreatedAt = classroomModel.CreatedAt.ToUtcTimestamp(),
+                UpdatedAt = classroomModel.UpdatedAt.ToUtcTimestamp(),
+                StartDate = classroomModel.StartDate.ToTimestamp(),
+                EndDate = classroomModel.EndDate.ToTimestamp(),
                 TeacherId = classroomModel.TeacherId.ToString(),
                 ClassCode = classroomModel.ClassCode,
                 CoverImageUrl = classroomModel.CoverImageUrl,
@@ -99,21 +126,39 @@ namespace Classroom.Application.Extensions.Mapping
             };
         }
 
-        public static CreateClassroomModel ToCreateClassroomModel(this CreateClassroomRequest request)
+        public static CreateClassroomCommand ToCreateClassroomCommand(this CreateClassroomRequest request)
         {
             if (request == null)
             {
                 throw new ArgumentNullException(nameof(request), "CreateClassroomRequest cannot be null");
             }
-            return new CreateClassroomModel
+            return new CreateClassroomCommand
             {
                 Name = request.Name,
                 Grade = request.Grade,
                 Description = request.Description,
-                StartDate = DateOnly.FromDateTime(request.StartDate.ToDateTime()),
-                EndDate = DateOnly.FromDateTime(request.EndDate.ToDateTime()),
+                StartDate = request.StartDate.ToDateOnly(),
+                EndDate = request.EndDate.ToDateOnly(),
                 TeacherId = Guid.TryParse(request.TeacherId, out var teacherId)
                             ? teacherId : throw new FormatException("TeacherId is not a valid GUID"),
+                CoverImageUrl = request.CoverImageUrl
+            };
+        }
+
+        public static UpdateClassroomCommand ToUpdateClassroomCommand(this UpdateClassroomRequest request)
+        {
+            if (request == null)
+            {
+                throw new ArgumentNullException(nameof(request), "UpdateClassroomRequest cannot be null");
+            }
+            return new UpdateClassroomCommand
+            {
+                Id = request.Id,
+                Name = request.Name,
+                Grade = request.Grade,
+                Description = request.Description,
+                StartDate = request.StartDate != null ? request.StartDate.ToDateOnly() : null,
+                EndDate = request.EndDate != null ? request.EndDate.ToDateOnly() : null,
                 CoverImageUrl = request.CoverImageUrl
             };
         }

@@ -1,4 +1,5 @@
 ﻿using Ardalis.Specification;
+using Classroom.Domain.Enums;
 
 namespace Classroom.Application.Specifications.Classrooms
 {
@@ -49,7 +50,7 @@ namespace Classroom.Application.Specifications.Classrooms
     {
         public ClassroomByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id)
+            Query.Where(c => c.Id == id && c.Status != ClassroomStatus.Deleted)
                 .Include(c => c.Enrollments)
                 .Include(c => c.Annoucements)
                 .Include(c => c.Resources);

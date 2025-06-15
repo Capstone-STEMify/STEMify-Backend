@@ -85,9 +85,9 @@ namespace Resource.Infrastructure.Data
             }
         }
 
-        public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
+        public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            await _context.SaveChangesAsync(cancellationToken);
+            return await _context.SaveChangesAsync(cancellationToken);
         }
 
         public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)

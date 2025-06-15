@@ -2,8 +2,14 @@
 using MediatR;
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 {
-    public class CreateClassroomCommand(CreateClassroomModel createClassroomModel) : IRequest<ClassroomModel>
+    public class CreateClassroomCommand : IRequest<ClassroomModel>
     {
-        public CreateClassroomModel CreateClassroomModel { get; } = createClassroomModel;
+        public string Name { get; set; } = string.Empty;
+        public string Grade { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public DateOnly StartDate { get; set; }
+        public DateOnly EndDate { get; set; }
+        public Guid TeacherId { get; set; }
+        public string? CoverImageUrl { get; set; }
     }
 }

@@ -41,12 +41,12 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             await context.CommitTransactionAsync(cancellationToken);
         }
 
-        public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
+        public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
             var domainEvents = domainEventsAccessor.DequeueUncommittedDomainEvents();
             await domainEventPublisher.PublishAsync(domainEvents.ToArray(), cancellationToken);
 
-            await context.SaveChangesAsync(cancellationToken);
+            return await context.SaveChangesAsync(cancellationToken);
         }
 
         public Task RollbackTransactionAsync(CancellationToken cancellationToken = default)

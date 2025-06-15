@@ -1,9 +1,8 @@
-﻿using Classroom.Application.Models.ClassroomModels;
-using FluentValidation;
+﻿using FluentValidation;
 
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 {
-    public class CreateClassroomModelValidator : AbstractValidator<CreateClassroomModel>
+    public class CreateClassroomModelValidator : AbstractValidator<CreateClassroomCommand>
     {
         public CreateClassroomModelValidator()
         {
@@ -35,15 +34,4 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 
         }
     }
-
-    public class CreateClassroomCommandValidator : AbstractValidator<CreateClassroomCommand>
-    {
-        public CreateClassroomCommandValidator()
-        {
-            RuleFor(x => x.CreateClassroomModel)
-                .NotNull().WithMessage("Model is required.")
-                .SetValidator(new CreateClassroomModelValidator());
-        }
-    }
-
 }

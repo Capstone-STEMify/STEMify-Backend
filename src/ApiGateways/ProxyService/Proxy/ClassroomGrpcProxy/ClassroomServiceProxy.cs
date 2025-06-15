@@ -1,8 +1,7 @@
-﻿using ProxyService.Proxy.Base;
+﻿using MediatR;
+using ProxyService.Proxy.Base;
 using ProxyService.Proxy.ClassroomProxy;
-using Shared.Exceptions;
 using Shared.Protos.Classroom;
-using Shared.Protos.Resource;
 
 namespace ProxyService.Proxy.ClassroomGrpcProxy
 {
@@ -16,29 +15,15 @@ namespace ProxyService.Proxy.ClassroomGrpcProxy
 
         public async Task<GrpcClassroomResponse> GetClassroomByIdAsync(int classroomId)
         {
-            try
-            {
-                var request = new GetClassroomRequest { Id = classroomId };
-                var response = await _client.GetClassroomByIdAsync(request);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error fetching Classroom with ID {classroomId}: {ex.Message}", ex);
-            }
+            var request = new GetClassroomRequest { Id = classroomId };
+            var response = await _client.GetClassroomByIdAsync(request);
+            return response;
         }
 
         public async Task<GrpcPagedClassroomsResponse> GetPagedClassroomsAsync(GetClassroomsRequest request)
         {
-            try
-            {
-                var response = await _client.GetPagedClassroomsAsync(request);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error fetching paged classrooms: {ex.Message}", ex);
-            }
+            var response = await _client.GetPagedClassroomsAsync(request);
+            return response;
         }
 
         public async Task<GrpcClassroomResponse> CreateClassroomAsync(CreateClassroomRequest request)
@@ -47,14 +32,15 @@ namespace ProxyService.Proxy.ClassroomGrpcProxy
             return response;
         }
 
-        public Task DeleteClassroomAsync(int classroomId)
+        public async Task<DeleteClassroomResponse> DeleteClassroomAsync(int classroomId)
         {
-            throw new NotImplementedException();
+           return (await _client.DeleteClassroomAsync(new DeleteClassroomRequest { Id = classroomId }));
         }
 
-        public Task<GrpcClassroomResponse> UpdateClassroomAsync(UpdateClassroomRequest request)
+        public async Task<GrpcClassroomResponse> UpdateClassroomAsync(UpdateClassroomRequest request)
         {
-            throw new NotImplementedException();
+            var response = await _client.UpdateClassroomAsync(request);
+            return response;
         }
     }
 }
