@@ -1,10 +1,8 @@
 ﻿using Business.Models.Classroom;
 using Google.Protobuf.WellKnownTypes;
-using Grpc.Core;
 using Infrastructure.Abstractions.Paging;
 using Shared.Helper;
 using Shared.Protos.Classroom;
-using Shared.Protos.Resource;
 using ClassroomStatus = Shared.Protos.Classroom.ClassroomStatus;
 
 namespace Business.Extensions.Mapping
