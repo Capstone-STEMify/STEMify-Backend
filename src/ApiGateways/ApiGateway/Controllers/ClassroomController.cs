@@ -1,10 +1,8 @@
 ﻿using Business.BusinessServices.ClassroomBusiness;
 using Business.Models.Classroom;
-using Google.Protobuf.WellKnownTypes;
 using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Shared.Protos.Resource;
 using Shared.SeedWork;
 
 namespace ApiGateway.Controllers

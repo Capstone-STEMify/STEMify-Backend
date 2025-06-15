@@ -2,10 +2,8 @@
 using Business.Models.Classroom;
 using CacheRedis.Cache;
 using Infrastructure.Abstractions.Paging;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.ClassroomProxy;
-using Shared.Exceptions;
 using Shared.Protos.Classroom;
 
 namespace Business.BusinessServices.ClassroomBusiness
@@ -55,14 +53,15 @@ namespace Business.BusinessServices.ClassroomBusiness
         {
             var request = classroomCreate.TocreateClassroomRequest();
             var result = await _classroomServiceProxy.CreateClassroomAsync(request);
+            _logger.LogInformation("Created classroom {Id}.", result.Classroom.Id);
             var response = result.Classroom.ToClassroomResponse();
             return response;
         }
 
         public async Task<bool> DeleteClassroomAsync(int classroomId)
         {
-            var request = new DeleteClassroomRequest { Id = classroomId };
             var result = await _classroomServiceProxy.DeleteClassroomAsync(classroomId);
+            _logger.LogInformation("Deleted classroom {Id} via gRPC.", classroomId);
             return result.Success;
         }
 
@@ -71,6 +70,7 @@ namespace Business.BusinessServices.ClassroomBusiness
             var request = classroomUpdate.ToUpdateClassroomRequest();
             request.Id = id;
             var result = await _classroomServiceProxy.UpdateClassroomAsync(request);
+            _logger.LogInformation("Updated classroom {Id} via gRPC.", id);
             var response = result.Classroom.ToClassroomResponse();
             return response;
         }

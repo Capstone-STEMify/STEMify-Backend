@@ -1,3 +1,4 @@
+using ApiGateway.Extensions;
 using ApiGateway.Middleware;
 using Business.Extensions;
 using CacheRedis.Extensions;
@@ -20,6 +21,7 @@ public class Program
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
 
+        builder.Services.AddApiServices(builder.Configuration);
         builder.Services.AddRedisCaching(builder.Configuration);
         builder.Services.AddGrpcClients(builder.Configuration);
         builder.Services.AddBusinessServices(builder.Configuration);
@@ -47,6 +49,9 @@ public class Program
             app.UseSwagger();
             app.UseSwaggerUI();
         }
+
+        app.UseCors("customPolicy");
+
         app.UseMiddleware<ErrorWrappingApiMiddleware>();
 
         app.UseHttpsRedirection();

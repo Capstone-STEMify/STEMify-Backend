@@ -80,7 +80,7 @@ namespace Business.Extensions.Mapping
                 PageSize = classroomParams.PageSize,
                 Search = classroomParams.Search ?? string.Empty,
                 OrderBy = classroomParams.OrderBy ?? string.Empty,
-                TeacherId = classroomParams.TeacherId,
+                TeacherId = classroomParams.TeacherId ?? string.Empty,
                 Status = classroomParams.Status.HasValue ? (ClassroomStatus)classroomParams.Status.Value : ClassroomStatus.Unknown
             };
         }

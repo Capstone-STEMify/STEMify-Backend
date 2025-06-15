@@ -6,6 +6,7 @@ using Business.BusinessServices.StandardBusiness;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Business.BusinessServices.ClassroomBusiness;
+using Business.BusinessServices.EnrollmentBusiness;
 
 namespace Business.Extensions
 {
@@ -20,6 +21,7 @@ namespace Business.Extensions
             services.AddScoped<ISkillBusiness, SkillBusiness>();
             services.AddScoped<IStandardBusiness, StandardBusiness>();
             services.AddScoped<IClassroomBusiness, ClassroomBusiness>();
+            services.AddScoped<IEnrollmentBusiness, EnrollmentBusiness>();
 
             return services;
         }
