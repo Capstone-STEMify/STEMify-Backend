@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Identity.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250609190340_0610_removeAdminRoleName")]
-    partial class _0610_removeAdminRoleName
+    [Migration("20250616013613_InitialMigrationWithCleanArchitecture")]
+    partial class InitialMigrationWithCleanArchitecture
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -28,32 +28,52 @@ namespace Identity.Infrastructure.Migrations
             modelBuilder.Entity("Identity.Domain.Entities.StudentProfile", b =>
                 {
                     b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Bio")
                         .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                        .HasColumnType("varchar(500)")
+                        .HasComment("Student biography/description");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                        .HasComment("Profile creation timestamp");
 
                     b.Property<DateTime>("DateOfBirth")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Student date of birth");
 
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
-                        .HasColumnName("FullName");
+                        .HasColumnName("FullName")
+                        .HasComment("Student full name (Value Object)");
 
                     b.Property<string>("Major")
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("varchar(100)")
+                        .HasComment("Student major/field of study");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                        .HasComment("Profile last update timestamp");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IX_StudentProfiles_CreatedAt");
+
+                    b.HasIndex("DateOfBirth")
+                        .HasDatabaseName("IX_StudentProfiles_DateOfBirth");
+
+                    b.HasIndex("Major")
+                        .HasDatabaseName("IX_StudentProfiles_Major");
 
                     b.ToTable("StudentProfiles", (string)null);
                 });
@@ -61,29 +81,45 @@ namespace Identity.Infrastructure.Migrations
             modelBuilder.Entity("Identity.Domain.Entities.TeacherProfile", b =>
                 {
                     b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Bio")
                         .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
+                        .HasColumnType("varchar(500)")
+                        .HasComment("Teacher biography/description");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                        .HasComment("Profile creation timestamp");
 
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
-                        .HasColumnName("FullName");
+                        .HasColumnName("FullName")
+                        .HasComment("Teacher full name (Value Object)");
 
                     b.Property<string>("Specialization")
                         .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasColumnType("varchar(200)")
+                        .HasComment("Teacher specialization/subject area");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                        .HasComment("Profile last update timestamp");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IX_TeacherProfiles_CreatedAt");
+
+                    b.HasIndex("Specialization")
+                        .HasDatabaseName("IX_TeacherProfiles_Specialization");
 
                     b.ToTable("TeacherProfiles", (string)null);
                 });
@@ -95,44 +131,75 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                        .HasComment("User account creation timestamp");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)")
-                        .HasColumnName("Email");
+                        .HasColumnName("Email")
+                        .HasComment("User email address (Value Object)");
 
                     b.Property<DateTime?>("EmailConfirmedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Email confirmation timestamp");
 
                     b.Property<DateTime?>("LastLoginAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("User last login timestamp");
 
                     b.Property<string>("Role")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasComment("User role (Student, Teacher, Staff, Admin, Guest)");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasComment("User status (Pending, Active, Disabled, Deleted, Locked)");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                        .HasComment("User account last update timestamp");
 
                     b.Property<string>("UserName")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
-                        .HasColumnName("UserName");
+                        .HasColumnName("UserName")
+                        .HasComment("User display name (Value Object)");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IX_Users_CreatedAt");
+
                     b.HasIndex("Email")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("IX_Users_Email_Unique");
+
+                    b.HasIndex("LastLoginAt")
+                        .HasDatabaseName("IX_Users_LastLoginAt");
+
+                    b.HasIndex("Role")
+                        .HasDatabaseName("IX_Users_Role");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_Users_Status");
 
                     b.HasIndex("UserName")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("IX_Users_UserName_Unique");
+
+                    b.HasIndex("Role", "Status")
+                        .HasDatabaseName("IX_Users_Role_Status");
 
                     b.ToTable("Users", (string)null);
                 });
@@ -162,36 +229,6 @@ namespace Identity.Infrastructure.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("AspNetRoles", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("c0ba270d-e352-4c2a-8872-6229561c015d"),
-                            ConcurrencyStamp = "029b8140-5958-4420-ab7b-6b804516eccc",
-                            Name = "Admin",
-                            NormalizedName = "ADMIN"
-                        },
-                        new
-                        {
-                            Id = new Guid("c8216a10-6b81-491d-93d1-7ddcd51d9e58"),
-                            ConcurrencyStamp = "154f3f8e-0746-4ccc-b442-356668de7e90",
-                            Name = "Teacher",
-                            NormalizedName = "TEACHER"
-                        },
-                        new
-                        {
-                            Id = new Guid("58c26fc1-544b-4efe-ac0d-56786955d99d"),
-                            ConcurrencyStamp = "a9725549-0947-4a17-9b14-e5cf7db9bea3",
-                            Name = "Student",
-                            NormalizedName = "STUDENT"
-                        },
-                        new
-                        {
-                            Id = new Guid("94d0a404-f300-410a-aa6f-f984e5b63d12"),
-                            ConcurrencyStamp = "f6e70de9-9088-4f77-95c1-762acbe3eeb9",
-                            Name = "Staff",
-                            NormalizedName = "STAFF"
-                        });
                 });
 
             modelBuilder.Entity("Identity.Infrastructure.Identity.ApplicationUser", b =>

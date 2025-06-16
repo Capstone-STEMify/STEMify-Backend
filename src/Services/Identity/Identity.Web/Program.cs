@@ -54,7 +54,7 @@ public class Program
         // Jason Taylor approach - Middleware pipeline
         await EnsureDatabaseInitialized(app);
 
-        // Seed default data (Jason Taylor pattern)
+        // Seed default data 
         await SeedDefaultData(app);
 
         // Configure the HTTP request pipeline

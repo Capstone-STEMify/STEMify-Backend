@@ -1,14 +1,13 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
-
 namespace Identity.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class _0610_removeAdminRoleName : Migration
+    public partial class InitialMigrationWithCleanArchitecture : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -102,14 +101,14 @@ namespace Identity.Infrastructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                    UserName = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    Role = table.Column<string>(type: "text", nullable: false),
-                    Status = table.Column<string>(type: "text", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    LastLoginAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    EmailConfirmedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                    Email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false, comment: "User email address (Value Object)"),
+                    UserName = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false, comment: "User display name (Value Object)"),
+                    Role = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false, comment: "User role (Student, Teacher, Staff, Admin, Guest)"),
+                    Status = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false, comment: "User status (Pending, Active, Disabled, Deleted, Locked)"),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP", comment: "User account creation timestamp"),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP", comment: "User account last update timestamp"),
+                    LastLoginAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true, comment: "User last login timestamp"),
+                    EmailConfirmedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true, comment: "Email confirmation timestamp")
                 },
                 constraints: table =>
                 {
@@ -251,12 +250,12 @@ namespace Identity.Infrastructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    FullName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    Bio = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
-                    Major = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                    DateOfBirth = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    FullName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false, comment: "Student full name (Value Object)"),
+                    Bio = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true, comment: "Student biography/description"),
+                    Major = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true, comment: "Student major/field of study"),
+                    DateOfBirth = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, comment: "Student date of birth"),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP", comment: "Profile creation timestamp"),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP", comment: "Profile last update timestamp")
                 },
                 constraints: table =>
                 {
@@ -280,11 +279,11 @@ namespace Identity.Infrastructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    FullName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    Bio = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
-                    Specialization = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    FullName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false, comment: "Teacher full name (Value Object)"),
+                    Bio = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true, comment: "Teacher biography/description"),
+                    Specialization = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true, comment: "Teacher specialization/subject area"),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP", comment: "Profile creation timestamp"),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP", comment: "Profile last update timestamp")
                 },
                 constraints: table =>
                 {
@@ -334,17 +333,6 @@ namespace Identity.Infrastructure.Migrations
                         column: x => x.AuthorizationId,
                         principalTable: "OpenIddictAuthorizations",
                         principalColumn: "Id");
-                });
-
-            migrationBuilder.InsertData(
-                table: "AspNetRoles",
-                columns: new[] { "Id", "ConcurrencyStamp", "Name", "NormalizedName" },
-                values: new object[,]
-                {
-                    { new Guid("58c26fc1-544b-4efe-ac0d-56786955d99d"), "a9725549-0947-4a17-9b14-e5cf7db9bea3", "Student", "STUDENT" },
-                    { new Guid("94d0a404-f300-410a-aa6f-f984e5b63d12"), "f6e70de9-9088-4f77-95c1-762acbe3eeb9", "Staff", "STAFF" },
-                    { new Guid("c0ba270d-e352-4c2a-8872-6229561c015d"), "029b8140-5958-4420-ab7b-6b804516eccc", "Admin", "ADMIN" },
-                    { new Guid("c8216a10-6b81-491d-93d1-7ddcd51d9e58"), "154f3f8e-0746-4ccc-b442-356668de7e90", "Teacher", "TEACHER" }
                 });
 
             migrationBuilder.CreateIndex(
@@ -418,13 +406,63 @@ namespace Identity.Infrastructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Users_Email",
+                name: "IX_StudentProfiles_CreatedAt",
+                table: "StudentProfiles",
+                column: "CreatedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentProfiles_DateOfBirth",
+                table: "StudentProfiles",
+                column: "DateOfBirth");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentProfiles_Major",
+                table: "StudentProfiles",
+                column: "Major");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TeacherProfiles_CreatedAt",
+                table: "TeacherProfiles",
+                column: "CreatedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TeacherProfiles_Specialization",
+                table: "TeacherProfiles",
+                column: "Specialization");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_CreatedAt",
+                table: "Users",
+                column: "CreatedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_Email_Unique",
                 table: "Users",
                 column: "Email",
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Users_UserName",
+                name: "IX_Users_LastLoginAt",
+                table: "Users",
+                column: "LastLoginAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_Role",
+                table: "Users",
+                column: "Role");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_Role_Status",
+                table: "Users",
+                columns: new[] { "Role", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_Status",
+                table: "Users",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_UserName_Unique",
                 table: "Users",
                 column: "UserName",
                 unique: true);

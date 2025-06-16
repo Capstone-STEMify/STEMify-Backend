@@ -1,8 +1,7 @@
-﻿using Caching;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using Shared.Exceptions;
-
 using Microsoft.Extensions.Caching.Hybrid;
+using Caching;
 
 namespace Identity.Web.Middlewares
 {
