@@ -37,6 +37,58 @@ public class AuthorizationResult
     public string? AccessToken { get; set; }
     public string? IdToken { get; set; }
     public int? ExpiresIn { get; set; }
+    public System.Security.Claims.ClaimsPrincipal? Principal { get; set; }
+
+    public static AuthorizationResult Challenge(string authenticationScheme, string redirectUrl)
+    {
+        return new AuthorizationResult
+        {
+            Success = false,
+            Action = AuthorizationAction.Challenge,
+            RedirectUrl = redirectUrl
+        };
+    }
+
+    public static AuthorizationResult ForbidConsentRequired()
+    {
+        return new AuthorizationResult
+        {
+            Success = false,
+            Action = AuthorizationAction.Forbid,
+            ErrorCode = "consent_required",
+            ErrorDescription = "User consent is required."
+        };
+    }
+
+    public static AuthorizationResult SignIn(System.Security.Claims.ClaimsPrincipal principal)
+    {
+        return new AuthorizationResult
+        {
+            Success = true,
+            Action = AuthorizationAction.Success,
+            Principal = principal
+        };
+    }
+
+    public static AuthorizationResult ConsentForm(string appName, string scope)
+    {
+        return new AuthorizationResult
+        {
+            Success = false,
+            Action = AuthorizationAction.Redirect,
+            RedirectUrl = $"/consent?application={appName}&scope={scope}"
+        };
+    }
+
+    public static AuthorizationResult Redirect(string redirectUrl)
+    {
+        return new AuthorizationResult
+        {
+            Success = false,
+            Action = AuthorizationAction.Redirect,
+            RedirectUrl = redirectUrl
+        };
+    }
 }
 
 /// <summary>

@@ -213,7 +213,35 @@ public class OpenIddictConfigurationService : IOpenIddictConfigurationService
                     "https://stemify.com/",
                     "https://app.stemify.com/"
                 },
-                                Permissions =
+                Permissions =
+                {
+                    Permissions.Endpoints.Authorization,
+                    Permissions.Endpoints.Token,
+                    Permissions.GrantTypes.AuthorizationCode,
+                    Permissions.GrantTypes.RefreshToken,
+                    Permissions.ResponseTypes.Code,
+                    Permissions.Scopes.Email,
+                    Permissions.Scopes.Profile,
+                    Permissions.Scopes.Roles,
+                    Permissions.Prefixes.Scope + "api"
+                },
+                Requirements = { Requirements.Features.ProofKeyForCodeExchange }
+            },
+            new()
+            {
+                ClientId = "postman-testing",
+                DisplayName = "Postman Testing Client",
+                ConsentType = ConsentTypes.Implicit,
+                ClientType = ClientTypes.Public,
+                ForceRecreate = forceRecreate,
+                RedirectUris =
+                {
+                    "https://oauth.pstmn.io/v1/callback",
+                    "http://localhost:8080/callback",
+                    "http://localhost:3000/callback",
+                    "https://localhost:3000/callback"
+                },
+                Permissions =
                 {
                     Permissions.Endpoints.Authorization,
                     Permissions.Endpoints.Token,

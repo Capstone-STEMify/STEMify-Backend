@@ -1,15 +1,17 @@
-using Identity.Application.Auth.Commands.ProcessAuthorization;
-using Identity.Application.Auth.Commands.ProcessTokenExchange;
-using Identity.Application.Users.Queries.GetUserInfoFromClaims;
-using MediatR;
+using Identity.Application.Common.Interfaces;
+using Identity.Infrastructure.Identity;
+using Identity.Web.Controllers;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
 using System.Security.Claims;
 using static OpenIddict.Abstractions.OpenIddictConstants;
+using Microsoft.Extensions.Logging;
 
 namespace Identity.Web.Controllers;
 
@@ -17,106 +19,315 @@ namespace Identity.Web.Controllers;
 [Route("connect")]
 public class AuthorizationController : ControllerBase
 {
-    private readonly IMediator _mediator;
+    private readonly IAuthorizationProcessingService _authorizationService;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly IOpenIddictApplicationManager _applicationManager;
+    private readonly IOpenIddictAuthorizationManager _authorizationManager;
+    private readonly IOpenIddictScopeManager _scopeManager;
+    private readonly ILogger<AuthorizationController> _logger;
 
-    public AuthorizationController(IMediator mediator)
+    public AuthorizationController(
+        IAuthorizationProcessingService authorizationService,
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
+        IOpenIddictApplicationManager applicationManager,
+        IOpenIddictAuthorizationManager authorizationManager,
+        IOpenIddictScopeManager scopeManager,
+        ILogger<AuthorizationController> logger)
     {
-        _mediator = mediator;
+        _authorizationService = authorizationService;
+        _userManager = userManager;
+        _signInManager = signInManager;
+        _applicationManager = applicationManager;
+        _authorizationManager = authorizationManager;
+        _scopeManager = scopeManager;
+        _logger = logger;
     }
 
+    /// <summary>
+    /// OAuth2/OpenID Connect Authorization Endpoint
+    /// Handles steps 2-19 in the sequence diagram
+    /// </summary>
     [HttpGet("authorize")]
     [HttpPost("authorize")]
     [IgnoreAntiforgeryToken]
     public async Task<IActionResult> Authorize()
     {
+        // Step 2: Get OpenID Connect request
         var request = HttpContext.GetOpenIddictServerRequest() ??
             throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
 
-        // Get authentication result
-        var authResult = await HttpContext.AuthenticateAsync();
+        // Step 3-4: Check user authentication
+        var authResult = await HttpContext.AuthenticateAsync(IdentityConstants.ApplicationScheme);
 
-        var command = new ProcessAuthorizationCommand
+        // Step 5: If not authenticated, redirect to login
+        if (!authResult.Succeeded)
         {
-            ClientId = request.ClientId,
-            RedirectUri = request.RedirectUri,
-            ResponseType = request.ResponseType,
-            Scope = request.Scope,
-            State = request.State,
-            CodeChallenge = request.CodeChallenge,
-            CodeChallengeMethod = request.CodeChallengeMethod,
-            Prompt = request.Prompt,
-            MaxAge = request.MaxAge.HasValue ?
-                (request.MaxAge.Value > int.MaxValue ? int.MaxValue : (int)request.MaxAge.Value) :
-                null,
-            IsAuthenticated = authResult.Succeeded,
-            UserId = authResult.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value,
-            AuthenticationTime = authResult.Properties?.IssuedUtc?.UtcDateTime,
-            RequestPath = Request.PathBase + Request.Path,
-            QueryString = Request.QueryString.ToString()
-        };
+            return Challenge(
+                new AuthenticationProperties
+                {
+                    RedirectUri = Request.PathBase + Request.Path + Request.QueryString.Value
+                },
+                IdentityConstants.ApplicationScheme);
+        }
 
-        var result = await _mediator.Send(command);
+        // Step 6-8: User is authenticated, proceed with authorization
+        var user = await _userManager.GetUserAsync(authResult.Principal!)
+            ?? throw new InvalidOperationException("User not found.");
 
-        return result.Action switch
+        // Log the authorization request details for debugging
+        _logger.LogInformation("🔐 OAuth2 Authorization Request - Client: {ClientId}, User: {UserId}, Scopes: {Scopes}, RedirectUri: {RedirectUri}",
+            request.ClientId, user.Id, request.Scope, request.RedirectUri);
+
+        // Step 9-10: Get application info from database
+        var application = await _applicationManager.FindByClientIdAsync(request.ClientId!)
+            ?? throw new InvalidOperationException($"Details concerning the calling client application cannot be found.");
+
+        // Step 11: Check consent requirements
+        var authorizations = new List<object>();
+        var subject = await _userManager.GetUserIdAsync(user);
+        var client = await _applicationManager.GetIdAsync(application);
+        var scopes = request.GetScopes();
+
+        await foreach (var authorization in _authorizationManager.FindAsync(
+            subject: subject,
+            client: client!,
+            status: Statuses.Valid,
+            type: AuthorizationTypes.Permanent,
+            scopes: scopes))
         {
-            AuthorizationAction.Challenge => Challenge(
-                authenticationSchemes: Microsoft.AspNetCore.Identity.IdentityConstants.ApplicationScheme,
-                properties: new AuthenticationProperties
-                {
-                    RedirectUri = result.RedirectUrl
-                }),
-            AuthorizationAction.Redirect => Redirect(result.RedirectUrl!),
-            AuthorizationAction.Success => Redirect(result.RedirectUrl!),
-            AuthorizationAction.Forbid => Forbid(
-                authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-                properties: new AuthenticationProperties(new Dictionary<string, string?>
-                {
-                    [OpenIddictServerAspNetCoreConstants.Properties.Error] = result.ErrorCode,
-                    [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = result.ErrorDescription
-                })),
-            _ => BadRequest(new { error = result.ErrorCode, error_description = result.ErrorDescription })
-        };
+            authorizations.Add(authorization);
+        }
+
+        var consentType = await _applicationManager.GetConsentTypeAsync(application);
+        var consentGranted = HttpContext.Request.Query["consent_granted"].ToString() == "true";
+
+        // Step 12-15: Handle consent flow
+        if (consentType != ConsentTypes.Implicit && !authorizations.Any() && !consentGranted)
+        {
+            // Check for prompt=none (can't show consent UI)
+            if (request.GetParameter("prompt")?.ToString()?.Contains("none") == true)
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(new Dictionary<string, string?>
+                    {
+                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.ConsentRequired,
+                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                            "Interactive user consent is required."
+                    }));
+            }
+
+            // Redirect to consent page (preserving all parameters)
+            return Redirect($"/Account/Consent{Request.QueryString}");
+        }
+
+        // Step 16-17: Create ClaimsPrincipal and save authorization
+        var principal = await _signInManager.CreateUserPrincipalAsync(user);
+
+        // Ensure subject claim is properly set
+        var identity = principal.Identity as ClaimsIdentity;
+        if (identity != null)
+        {
+            // Remove existing subject claims if any
+            var existingSubjectClaims = identity.FindAll(Claims.Subject).ToList();
+            foreach (var claim in existingSubjectClaims)
+            {
+                identity.RemoveClaim(claim);
+            }
+
+            // Add the required subject claim
+            identity.AddClaim(new Claim(Claims.Subject, await _userManager.GetUserIdAsync(user)));
+
+            // Ensure other required claims are present
+            if (!identity.HasClaim(Claims.Name))
+            {
+                identity.AddClaim(new Claim(Claims.Name, await _userManager.GetUserNameAsync(user) ?? string.Empty));
+            }
+            if (!identity.HasClaim(Claims.Email))
+            {
+                identity.AddClaim(new Claim(Claims.Email, await _userManager.GetEmailAsync(user) ?? string.Empty));
+            }
+        }
+
+        // Set scopes
+        principal.SetScopes(scopes);
+
+        // Set resources
+        var resources = new List<string>();
+        await foreach (var resource in _scopeManager.ListResourcesAsync(scopes))
+        {
+            resources.Add(resource);
+        }
+        principal.SetResources(resources);
+
+        // Create authorization if it doesn't exist or if consent was just granted
+        if (!authorizations.Any() || consentGranted)
+        {
+            var authorizationDescriptor = new OpenIddictAuthorizationDescriptor
+            {
+                ApplicationId = client,
+                Subject = subject,
+                Type = AuthorizationTypes.Permanent
+            };
+
+            authorizationDescriptor.Scopes.UnionWith(scopes);
+
+            var newAuthorization = await _authorizationManager.CreateAsync(authorizationDescriptor);
+            principal.SetAuthorizationId(await _authorizationManager.GetIdAsync(newAuthorization));
+
+            _logger.LogInformation("🔑 Created new authorization for user {UserId} and client {ClientId}", user.Id, request.ClientId);
+        }
+        else
+        {
+            var authorization = authorizations.Last();
+            principal.SetAuthorizationId(await _authorizationManager.GetIdAsync(authorization));
+
+            _logger.LogInformation("🔑 Using existing authorization for user {UserId} and client {ClientId}", user.Id, request.ClientId);
+        }
+
+        // Set claim destinations
+        foreach (var claim in principal.Claims)
+        {
+            claim.SetDestinations(GetDestinations(claim, principal));
+        }
+
+        // Debug: Log claims to ensure subject is present
+        var subjectClaim = principal.FindFirst(Claims.Subject);
+        _logger.LogInformation("🔍 Principal claims - Subject: {Subject}, Total Claims: {ClaimCount}",
+            subjectClaim?.Value ?? "MISSING", principal.Claims.Count());
+
+        foreach (var claim in principal.Claims.Take(10)) // Log first 10 claims
+        {
+            _logger.LogDebug("Claim: {Type} = {Value}", claim.Type, claim.Value);
+        }
+
+        // Step 18-19: Sign in and generate authorization code
+        // OpenIddict will automatically generate the authorization code and redirect
+        return SignIn(principal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
+    /// <summary>
+    /// OAuth2 Token Endpoint
+    /// Handles steps 21-25 in the sequence diagram
+    /// OpenIddict middleware automatically handles token generation
+    /// </summary>
     [HttpPost("token")]
     [IgnoreAntiforgeryToken]
     [Produces("application/json")]
     public async Task<IActionResult> Exchange()
     {
+        // Step 21-22: OpenIddict middleware handles request validation
         var request = HttpContext.GetOpenIddictServerRequest() ??
             throw new InvalidOperationException("The OpenID Connect request cannot be retrieved.");
 
-        var command = new ProcessTokenExchangeCommand
+        if (request.IsAuthorizationCodeGrantType())
         {
-            GrantType = request.GrantType!,
-            ClientId = request.ClientId,
-            ClientSecret = request.ClientSecret,
-            Username = request.Username,
-            Password = request.Password,
-            Code = request.Code,
-            RedirectUri = request.RedirectUri,
-            RefreshToken = request.RefreshToken,
-            Scope = request.Scope,
-            CodeVerifier = request.CodeVerifier
-        };
+            // Step 22-24: Validate code and generate tokens
+            // Retrieve the claims principal stored in the authorization code
+            var principal = (await HttpContext.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme)).Principal!;
 
-        var result = await _mediator.Send(command);
-
-        if (result.Success)
-        {
-            return Ok(new
+            // Retrieve the user profile corresponding to the authorization code
+            var user = await _userManager.FindByIdAsync(principal.GetClaim(Claims.Subject)!);
+            if (user == null)
             {
-                access_token = result.AccessToken,
-                token_type = result.TokenType,
-                expires_in = result.ExpiresIn,
-                refresh_token = result.RefreshToken,
-                scope = result.Scope
-            });
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(new Dictionary<string, string?>
+                    {
+                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
+                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The token is no longer valid."
+                    }));
+            }
+
+            // Ensure the user is still allowed to sign in
+            if (!await _signInManager.CanSignInAsync(user))
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(new Dictionary<string, string?>
+                    {
+                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
+                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The user is no longer allowed to sign in."
+                    }));
+            }
+
+            // Create new principal for the access token
+            var identity = new ClaimsIdentity(principal.Claims, TokenValidationParameters.DefaultAuthenticationType, Claims.Name, Claims.Role);
+
+            // Override the user claims present in the principal in case they changed since the authorization code was issued
+            identity.SetClaim(Claims.Subject, await _userManager.GetUserIdAsync(user))
+                   .SetClaim(Claims.Email, await _userManager.GetEmailAsync(user))
+                   .SetClaim(Claims.Name, await _userManager.GetUserNameAsync(user))
+                   .SetClaim(Claims.PreferredUsername, await _userManager.GetUserNameAsync(user));
+
+            // Set destinations for the claims
+            var newPrincipal = new ClaimsPrincipal(identity);
+            newPrincipal.SetScopes(principal.GetScopes());
+            newPrincipal.SetResources(principal.GetResources());
+
+            foreach (var claim in newPrincipal.Claims)
+            {
+                claim.SetDestinations(GetDestinations(claim, newPrincipal));
+            }
+
+            // Step 25: Return tokens (OpenIddict generates them automatically)
+            return SignIn(newPrincipal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
-        return BadRequest(new { error = result.ErrorCode, error_description = result.ErrorDescription });
+        if (request.IsRefreshTokenGrantType())
+        {
+            // Handle refresh token
+            var principal = (await HttpContext.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme)).Principal!;
+            var user = await _userManager.FindByIdAsync(principal.GetClaim(Claims.Subject)!);
+
+            if (user == null)
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(new Dictionary<string, string?>
+                    {
+                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
+                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The refresh token is no longer valid."
+                    }));
+            }
+
+            if (!await _signInManager.CanSignInAsync(user))
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(new Dictionary<string, string?>
+                    {
+                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.InvalidGrant,
+                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = "The user is no longer allowed to sign in."
+                    }));
+            }
+
+            // Create new principal
+            var identity = new ClaimsIdentity(principal.Claims, TokenValidationParameters.DefaultAuthenticationType, Claims.Name, Claims.Role);
+            var newPrincipal = new ClaimsPrincipal(identity);
+            newPrincipal.SetScopes(principal.GetScopes());
+            newPrincipal.SetResources(principal.GetResources());
+
+            foreach (var claim in newPrincipal.Claims)
+            {
+                claim.SetDestinations(GetDestinations(claim, newPrincipal));
+            }
+
+            return SignIn(newPrincipal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        }
+
+        return BadRequest(new
+        {
+            error = Errors.UnsupportedGrantType,
+            error_description = "The specified grant type is not supported."
+        });
     }
 
+    /// <summary>
+    /// OpenID Connect UserInfo Endpoint
+    /// </summary>
     [HttpGet("userinfo")]
     [HttpPost("userinfo")]
     [Authorize(AuthenticationSchemes = OpenIddictServerAspNetCoreDefaults.AuthenticationScheme)]
@@ -124,36 +335,8 @@ public class AuthorizationController : ControllerBase
     [Produces("application/json")]
     public async Task<IActionResult> Userinfo()
     {
-        // Extract subject from claims
-        var subjectId = User.GetClaim(Claims.Subject);
-        if (string.IsNullOrEmpty(subjectId))
-        {
-            return BadRequest(new
-            {
-                error = Errors.InvalidToken,
-                error_description = "The subject claim is missing from the access token."
-            });
-        }
-
-        // Extract scopes from the current user
-        var scopes = new List<string>();
-        if (User.HasScope(Scopes.Email)) scopes.Add("email");
-        if (User.HasScope(Scopes.Profile)) scopes.Add("profile");
-        if (User.HasScope(Scopes.Phone)) scopes.Add("phone");
-        if (User.HasScope(Scopes.Roles)) scopes.Add("roles");
-
-        var query = new GetUserInfoFromClaimsQuery
-        {
-            SubjectId = subjectId,
-            Scopes = scopes
-        };
-
-        try
-        {
-            var result = await _mediator.Send(query);
-            return Ok(result.ToDictionary());
-        }
-        catch (InvalidOperationException ex) when (ex.Message.Contains("User not found"))
+        var user = await _userManager.FindByIdAsync(User.GetClaim(Claims.Subject)!);
+        if (user == null)
         {
             return BadRequest(new
             {
@@ -161,13 +344,60 @@ public class AuthorizationController : ControllerBase
                 error_description = "The specified access token is bound to an account that no longer exists."
             });
         }
-        catch (InvalidOperationException ex) when (ex.Message.Contains("Subject claim not found"))
+
+        var claims = new Dictionary<string, object>(StringComparer.Ordinal)
         {
-            return BadRequest(new
-            {
-                error = Errors.InvalidToken,
-                error_description = "The subject claim is missing from the access token."
-            });
+            [Claims.Subject] = await _userManager.GetUserIdAsync(user)
+        };
+
+        if (User.HasScope(Scopes.Email))
+        {
+            claims[Claims.Email] = await _userManager.GetEmailAsync(user) ?? string.Empty;
+            claims[Claims.EmailVerified] = await _userManager.IsEmailConfirmedAsync(user);
+        }
+
+        if (User.HasScope(Scopes.Profile))
+        {
+            claims[Claims.Name] = await _userManager.GetUserNameAsync(user) ?? string.Empty;
+            claims[Claims.PreferredUsername] = await _userManager.GetUserNameAsync(user) ?? string.Empty;
+        }
+
+        if (User.HasScope(Scopes.Roles))
+        {
+            claims[Claims.Role] = await _userManager.GetRolesAsync(user);
+        }
+
+        return Ok(claims);
+    }
+
+    private static IEnumerable<string> GetDestinations(Claim claim, ClaimsPrincipal principal)
+    {
+        switch (claim.Type)
+        {
+            case Claims.Name:
+                yield return Destinations.AccessToken;
+                if (principal.HasScope(Scopes.Profile))
+                    yield return Destinations.IdentityToken;
+                yield break;
+
+            case Claims.Email:
+                yield return Destinations.AccessToken;
+                if (principal.HasScope(Scopes.Email))
+                    yield return Destinations.IdentityToken;
+                yield break;
+
+            case Claims.Role:
+                yield return Destinations.AccessToken;
+                if (principal.HasScope(Scopes.Roles))
+                    yield return Destinations.IdentityToken;
+                yield break;
+
+            case "AspNet.Identity.SecurityStamp":
+                yield break;
+
+            default:
+                yield return Destinations.AccessToken;
+                yield break;
         }
     }
 }

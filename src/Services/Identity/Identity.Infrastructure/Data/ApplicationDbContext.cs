@@ -2,6 +2,10 @@
 using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection;
+using System.Linq;
+using System;
+using Contracts.Domains;
 
 namespace Identity.Infrastructure.Data
 {
@@ -9,26 +13,37 @@ namespace Identity.Infrastructure.Data
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
-        // Domain Entities  
-        public new DbSet<User> Users { get; set; }
+        //// Domain Entities  
+        //public DbSet<ApplicationUser> ApplicationUsers { get; set; }
+
         public DbSet<TeacherProfile> TeacherProfiles { get; set; }
         public DbSet<StudentProfile> StudentProfiles { get; set; }
-
-        // // ASP.NET Identity entities (manual configuration since we're not using IdentityDbContext)
-        // public DbSet<ApplicationUser> AspNetUsers { get; set; }
-        // public DbSet<ApplicationRole> AspNetRoles { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
-            // Configure ASP.NET Identity manually
-            // ConfigureIdentity(builder);
+            // Apply all configurations from the Configurations folder
+            // This follows the Clean Architecture pattern used in Classroom service
+            builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
-            // Configure Value Objects inline to avoid namespace issues
-            ConfigureValueObjects(builder);
+            // Ignore DomainEvents collection in all aggregate roots
+            builder.Ignore<DomainEvent>();
+            builder.Model.GetEntityTypes()
+                .Where(e => IsAssignableFromGenericType(e.ClrType, typeof(AggregateRoot<>)))
+                .ToList()
+                .ForEach(e => builder.Entity(e.ClrType).Ignore(nameof(AggregateRoot<Guid>.DomainEvents)));
 
-            // Legacy ASP.NET Identity relationships (if needed)
+            // Legacy ASP.NET Identity relationships (if needed for existing data)
+            ConfigureLegacyRelationships(builder);
+        }
+
+        /// <summary>
+        /// Configure legacy ASP.NET Identity relationships for backward compatibility
+        /// This ensures existing data relationships are maintained during migration
+        /// </summary>
+        private static void ConfigureLegacyRelationships(ModelBuilder builder)
+        {
             builder.Entity<ApplicationUser>()
                 .HasOne<TeacherProfile>()
                 .WithOne()
@@ -38,93 +53,24 @@ namespace Identity.Infrastructure.Data
                 .HasOne<StudentProfile>()
                 .WithOne()
                 .HasForeignKey<StudentProfile>(p => p.Id);
-            // Role seeding is handled by ApplicationDbContextSeed.SeedRolesAsync()
-            // to avoid duplicate entries and use RoleManager for proper validation
         }
 
-        private void ConfigureValueObjects(ModelBuilder builder)
+        // Helper method to check if a type is assignable to a generic type
+        private static bool IsAssignableFromGenericType(Type givenType, Type genericType)
         {
-            // Configure User entity with Value Objects
-            builder.Entity<User>(entity =>
+            if (givenType.IsGenericType && givenType.GetGenericTypeDefinition() == genericType)
+                return true;
+
+            foreach (var interfaceType in givenType.GetInterfaces())
             {
-                entity.ToTable("Users");
-                entity.HasKey(u => u.Id);
+                if (interfaceType.IsGenericType && interfaceType.GetGenericTypeDefinition() == genericType)
+                    return true;
+            }
 
-                // Value Object Converters
-                entity.Property(u => u.Email)
-                    .HasConversion(
-                        email => email.Value,
-                        value => global::Identity.Domain.ValueObjects.Email.Create(value))
-                    .HasColumnName("Email")
-                    .HasMaxLength(256)
-                    .IsRequired();
+            if (givenType.BaseType == null)
+                return false;
 
-                entity.Property(u => u.UserName)
-                    .HasConversion(
-                        userName => userName.Value,
-                        value => global::Identity.Domain.ValueObjects.UserName.Create(value))
-                    .HasColumnName("UserName")
-                    .HasMaxLength(50)
-                    .IsRequired();
-
-                // Enums
-                entity.Property(u => u.Role).HasConversion<string>();
-                entity.Property(u => u.Status).HasConversion<string>();
-
-                // Relationships
-                entity.HasOne(u => u.TeacherProfile)
-                    .WithOne()
-                    .HasForeignKey<TeacherProfile>(tp => tp.Id)
-                    .OnDelete(DeleteBehavior.Cascade);
-
-                entity.HasOne(u => u.StudentProfile)
-                    .WithOne()
-                    .HasForeignKey<StudentProfile>(sp => sp.Id)
-                    .OnDelete(DeleteBehavior.Cascade);
-
-                // Indexes
-                entity.HasIndex(u => u.Email).IsUnique();
-                entity.HasIndex(u => u.UserName).IsUnique();
-
-                // Ignore Domain Events
-                entity.Ignore(u => u.DomainEvents);
-            });
-
-            // Configure StudentProfile entity
-            builder.Entity<StudentProfile>(entity =>
-            {
-                entity.ToTable("StudentProfiles");
-                entity.HasKey(sp => sp.Id);
-
-                entity.Property(sp => sp.FullName)
-                    .HasConversion(
-                        fullName => fullName.Value,
-                        value => global::Identity.Domain.ValueObjects.FullName.Create(value))
-                    .HasColumnName("FullName")
-                    .HasMaxLength(100)
-                    .IsRequired();
-
-                entity.Property(sp => sp.Major).HasMaxLength(100);
-                entity.Property(sp => sp.Bio).HasMaxLength(500);
-            });
-
-            // Configure TeacherProfile entity
-            builder.Entity<TeacherProfile>(entity =>
-            {
-                entity.ToTable("TeacherProfiles");
-                entity.HasKey(tp => tp.Id);
-
-                entity.Property(tp => tp.FullName)
-                    .HasConversion(
-                        fullName => fullName.Value,
-                        value => global::Identity.Domain.ValueObjects.FullName.Create(value))
-                    .HasColumnName("FullName")
-                    .HasMaxLength(100)
-                    .IsRequired();
-
-                entity.Property(tp => tp.Specialization).HasMaxLength(200);
-                entity.Property(tp => tp.Bio).HasMaxLength(500);
-            });
+            return IsAssignableFromGenericType(givenType.BaseType, genericType);
         }
     }
 }

@@ -101,7 +101,7 @@ public class User : AggregateRoot<Guid>
             return;
 
         if (Status == UserStatus.Deleted)
-            throw new InvalidOperationException("Không thể kích hoạt người dùng đã bị xóa");
+            throw new InvalidOperationException("Cannot activate deleted user");
 
         Status = UserStatus.Active;
         UpdatedAt = DateTime.UtcNow;
@@ -117,7 +117,7 @@ public class User : AggregateRoot<Guid>
     public void Login(string? ipAddress = null, string? userAgent = null)
     {
         if (Status != UserStatus.Active)
-            throw new InvalidOperationException("Chỉ người dùng đang hoạt động mới có thể đăng nhập");
+            throw new InvalidOperationException("Only active users can log in");
 
         LastLoginAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
@@ -134,10 +134,10 @@ public class User : AggregateRoot<Guid>
     public void CreateTeacherProfile(FullName fullName, string? bio = null, string? specialization = null)
     {
         if (Role != UserRole.Teacher)
-            throw new InvalidOperationException("Chỉ giáo viên mới có thể tạo profile giáo viên");
+            throw new InvalidOperationException("Only teachers can create teacher profiles");
 
         if (TeacherProfile != null)
-            throw new InvalidOperationException("Profile giáo viên đã tồn tại");
+            throw new InvalidOperationException("Teacher profile already exists");
 
         TeacherProfile = TeacherProfile.Create(Id, fullName, bio, specialization);
         UpdatedAt = DateTime.UtcNow;
@@ -153,10 +153,10 @@ public class User : AggregateRoot<Guid>
     public void CreateStudentProfile(FullName fullName, DateTime dateOfBirth, string? bio = null, string? major = null)
     {
         if (Role != UserRole.Student)
-            throw new InvalidOperationException("Chỉ học sinh mới có thể tạo profile học sinh");
+            throw new InvalidOperationException("Only students can create student profiles.");
 
         if (StudentProfile != null)
-            throw new InvalidOperationException("Profile học sinh đã tồn tại");
+            throw new InvalidOperationException("Student profile already exists");
 
         StudentProfile = StudentProfile.Create(Id, fullName, dateOfBirth, bio, major);
         UpdatedAt = DateTime.UtcNow;
