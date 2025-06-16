@@ -233,6 +233,48 @@ namespace Classroom.Infrastructure.Migrations
                     b.ToTable("Enrollments", (string)null);
                 });
 
+            modelBuilder.Entity("Classroom.Domain.Entities.Student", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("StudentImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasComment("URL of the student's image");
+
+                    b.Property<string>("StudentName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasComment("Name of the student");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Students", (string)null);
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.Teacher", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasComment("URL of the teacher's image");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasComment("Name of the teacher");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Teachers", (string)null);
+                });
+
             modelBuilder.Entity("Classroom.Domain.Entities.Annoucement", b =>
                 {
                     b.HasOne("Classroom.Domain.Entities.Classroom", "Classroom")
@@ -243,6 +285,18 @@ namespace Classroom.Infrastructure.Migrations
                         .HasConstraintName("FK_Announcements_Classroom");
 
                     b.Navigation("Classroom");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.Classroom", b =>
+                {
+                    b.HasOne("Classroom.Domain.Entities.Teacher", "Teacher")
+                        .WithMany("Classrooms")
+                        .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Classrooms_Teacher");
+
+                    b.Navigation("Teacher");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.ClassroomResource", b =>
@@ -266,7 +320,16 @@ namespace Classroom.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_Enrollments_Classroom");
 
+                    b.HasOne("Classroom.Domain.Entities.Student", "Student")
+                        .WithMany("Enrollments")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_Enrollments_Student");
+
                     b.Navigation("Classroom");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Classroom", b =>
@@ -276,6 +339,16 @@ namespace Classroom.Infrastructure.Migrations
                     b.Navigation("Enrollments");
 
                     b.Navigation("Resources");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.Student", b =>
+                {
+                    b.Navigation("Enrollments");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.Teacher", b =>
+                {
+                    b.Navigation("Classrooms");
                 });
 #pragma warning restore 612, 618
         }
