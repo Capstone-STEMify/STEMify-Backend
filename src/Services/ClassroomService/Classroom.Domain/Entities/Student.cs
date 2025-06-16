@@ -5,6 +5,7 @@ namespace Classroom.Domain.Entities
     public class Student : EntityBase<Guid>
     {
         public string StudentName { get; set; } = string.Empty;
+        public string StudentEmail { get; set; } = string.Empty;
         public string? StudentImageUrl { get; set; }
 
         // Navigation properties

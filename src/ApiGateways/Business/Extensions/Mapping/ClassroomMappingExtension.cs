@@ -34,7 +34,15 @@ namespace Business.Extensions.Mapping
                 CoverImageUrl = grpcClassroomModel.CoverImageUrl,
                 Status = grpcClassroomModel.Status,
                 NumberOfStudents = grpcClassroomModel.NumberOfStudents,
-                ResourceIds = grpcClassroomModel.ResourceIds
+                ResourceIds = grpcClassroomModel.ResourceIds,
+                Students = grpcClassroomModel.Students.Select(s => new Student
+                {
+                    Id = s.Id,
+                    StudentName = s.StudentName,
+                    StudentEmail = s.StudentEmail,
+                    StudentImageUrl = s.StudentImageUrl
+                }).ToList()
+
             };
         }
         public static PageList<ClassroomResponse> ToPagedClassroomResponse(this GrpcPagedClassroomsResponse grpcPagedClassroomsResponse)

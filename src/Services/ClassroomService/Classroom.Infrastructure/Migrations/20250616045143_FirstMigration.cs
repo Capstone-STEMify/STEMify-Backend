@@ -18,6 +18,7 @@ namespace Classroom.Infrastructure.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     StudentName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false, comment: "Name of the student"),
+                    StudentEmail = table.Column<string>(type: "text", nullable: false),
                     StudentImageUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true, comment: "URL of the student's image")
                 },
                 constraints: table =>
@@ -31,6 +32,7 @@ namespace Classroom.Infrastructure.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false, comment: "Name of the teacher"),
+                    Email = table.Column<string>(type: "text", nullable: false),
                     ImageUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true, comment: "URL of the teacher's image")
                 },
                 constraints: table =>
