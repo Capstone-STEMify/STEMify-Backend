@@ -35,18 +35,10 @@ public class Program
         builder.Services.AddScoped<IOpenIddictApplicationService, OpenIddictApplicationService>();
         builder.Services.AddHttpContextAccessor();
 
-        // Authentication & Authorization
-        builder.Services.AddAuthentication()
-            .AddCookie(options =>
-            {
-                options.LoginPath = "/Account/Login";
-                options.LogoutPath = "/Account/Logout";
-            });
-        builder.Services.AddAuthorization();
 
-        // Add controllers with views and Razor pages
+
+        // Add controllers with views (MVC pattern for OAuth2 flow)
         builder.Services.AddControllersWithViews();
-        builder.Services.AddRazorPages();
 
         var app = builder.Build();
 
@@ -76,14 +68,13 @@ public class Program
             name: "default",
             pattern: "{controller=Home}/{action=Index}/{id?}");
 
-        app.MapRazorPages();
         app.MapControllers();
 
         // Create a scope and call the service manually - Following Classroom service pattern
         using var scope = app.Services.CreateScope();
         var services = scope.ServiceProvider;
         var context = services.GetRequiredService<ApplicationDbContext>();
-        var seeder = services.GetRequiredService<Identity.Infrastructure.Persistence.ApplicationDbContextSeed>();
+        var seeder = services.GetRequiredService<ApplicationDbContextSeed>();
         var logger = services.GetRequiredService<ILogger<Program>>();
 
         try

@@ -2,7 +2,7 @@ using Identity.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Identity.Infrastructure.Configurations;
+namespace Identity.Infrastructure.Data.Configurations;
 
 /// <summary>
 /// Entity configuration for StudentProfile entity
@@ -39,7 +39,7 @@ public class StudentProfileConfiguration : BaseGuidEntityConfiguration<StudentPr
 		builder.Property(sp => sp.FullName)
 			.HasConversion(
 				fullName => fullName.Value,
-				value => global::Identity.Domain.ValueObjects.FullName.Create(value))
+				value => Domain.ValueObjects.FullName.Create(value))
 			.HasColumnName("FullName")
 			.HasMaxLength(100)
 			.IsRequired()

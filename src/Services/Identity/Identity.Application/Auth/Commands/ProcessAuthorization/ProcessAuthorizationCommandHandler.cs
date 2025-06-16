@@ -1,4 +1,5 @@
-using MediatR;
+﻿using MediatR;
+using Identity.Application.Common.Interfaces;
 
 namespace Identity.Application.Auth.Commands.ProcessAuthorization;
 
@@ -7,29 +8,15 @@ namespace Identity.Application.Auth.Commands.ProcessAuthorization;
 /// </summary>
 public class ProcessAuthorizationCommandHandler : IRequestHandler<ProcessAuthorizationCommand, AuthorizationResult>
 {
-    public ProcessAuthorizationCommandHandler()
+    private readonly IAuthorizationProcessingService _authorizationService;
+
+    public ProcessAuthorizationCommandHandler(IAuthorizationProcessingService authorizationService)
     {
+        _authorizationService = authorizationService;
     }
 
     public async Task<AuthorizationResult> Handle(ProcessAuthorizationCommand request, CancellationToken cancellationToken)
     {
-        // TODO: Implement authorization logic
-        // This is a placeholder implementation
-
-        if (!request.IsAuthenticated)
-        {
-            return new AuthorizationResult
-            {
-                Success = false,
-                Action = AuthorizationAction.Challenge,
-                RedirectUrl = "/Account/Login"
-            };
-        }
-
-        return new AuthorizationResult
-        {
-            Success = true,
-            Action = AuthorizationAction.Success
-        };
+        return await _authorizationService.ProcessAuthorizationAsync(request);
     }
 }

@@ -2,7 +2,7 @@ using Contracts.Domains;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Identity.Infrastructure.Configurations;
+namespace Identity.Infrastructure.Data.Configurations;
 
 /// <summary>
 /// Base entity configuration for all domain entities in Identity service

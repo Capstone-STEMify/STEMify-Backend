@@ -14,13 +14,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, string connectionString)
     {
-        // Database
-        services.AddDbContext<ApplicationDbContext>(options =>
-        {
-            options.UseNpgsql(connectionString);
-            options.UseOpenIddict<Guid>();
-        });
-
+        
         // Identity
         services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
         {
@@ -96,21 +90,13 @@ public static class DependencyInjection
 
         // Repository Pattern & Unit of Work
         // Repositories - Scoped lifecycle for proper EF Core context handling
-        services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
-        services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();
+        
 
         // Unit of Work - Uses DI for repositories (no manual instantiation)
-        services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
+        
 
         // Infrastructure Services (Adapters)
-        services.AddScoped<IIdentityService, IdentityService>();
-        services.AddScoped<IOpenIddictService, OpenIddictService>();
-
-        // Clean Architecture Services
-        services.AddScoped<ISeedDataService, SeedDataService>();
-        services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
-        services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
+        
 
         // Database Seeding - Following Classroom service pattern
         services.AddScoped<ApplicationDbContextSeed>();

@@ -1,11 +1,11 @@
-using Identity.Infrastructure.Data;
+using Identity.Application.Common.Interfaces;
 using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OpenIddict.Abstractions;
 
-namespace Identity.Infrastructure.Persistence;
+namespace Identity.Infrastructure.Data;
 
 /// <summary>
 /// Database seeding following Classroom service pattern
@@ -180,79 +180,37 @@ public class ApplicationDbContextSeed
 	{
 		_logger.LogInformation("Seeding OpenIddict applications...");
 
-		var applicationManager = _serviceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+		// Use the proper OpenIddictConfigurationService instead of duplicating configuration
+		var configService = _serviceProvider.GetRequiredService<IOpenIddictConfigurationService>();
 
-		// STEMify Web Application
-		if (await applicationManager.FindByClientIdAsync("stemify-web") == null)
+		try
 		{
-			await applicationManager.CreateAsync(new OpenIddictApplicationDescriptor
+			// Ensure scopes exist first
+			var scopesCreated = await configService.EnsureScopesExistAsync();
+			if (scopesCreated)
 			{
-				ClientId = "stemify-web",
-				ClientSecret = "stemify-web-secret",
-				ConsentType = OpenIddictConstants.ConsentTypes.Explicit,
-				DisplayName = "STEMify Web Application",
-				ClientType = OpenIddictConstants.ClientTypes.Confidential,
-				PostLogoutRedirectUris =
-				{
-					new Uri("https://localhost:3000/signout-callback-oidc"),
-					new Uri("https://localhost:3000/")
-				},
-				RedirectUris =
-				{
-					new Uri("https://localhost:3000/signin-oidc")
-				},
-				Requirements =
-				{
-					OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange
-				},
-				Permissions =
-				{
-					OpenIddictConstants.Permissions.Endpoints.Authorization,
-					OpenIddictConstants.Permissions.Endpoints.EndSession,
-					OpenIddictConstants.Permissions.Endpoints.Token,
-					OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode,
-					OpenIddictConstants.Permissions.GrantTypes.RefreshToken,
-					OpenIddictConstants.Permissions.ResponseTypes.Code,
-					OpenIddictConstants.Permissions.Scopes.Email,
-					OpenIddictConstants.Permissions.Scopes.Profile,
-					OpenIddictConstants.Permissions.Scopes.Roles
-				}
-			});
+				_logger.LogInformation("✅ OpenIddict scopes configured successfully");
+			}
+			else
+			{
+				_logger.LogWarning("⚠️ Failed to configure OpenIddict scopes");
+			}
 
-			_logger.LogInformation("Created OpenIddict application: stemify-web");
+			// Ensure applications exist  
+			var appsCreated = await configService.EnsureApplicationsExistAsync();
+			if (appsCreated)
+			{
+				_logger.LogInformation("✅ OpenIddict applications configured successfully");
+			}
+			else
+			{
+				_logger.LogWarning("⚠️ Failed to configure OpenIddict applications");
+			}
 		}
-
-		// STEMify Mobile Application
-		if (await applicationManager.FindByClientIdAsync("stemify-mobile") == null)
+		catch (Exception ex)
 		{
-			await applicationManager.CreateAsync(new OpenIddictApplicationDescriptor
-			{
-				ClientId = "stemify-mobile",
-				ConsentType = OpenIddictConstants.ConsentTypes.Systematic,
-				DisplayName = "STEMify Mobile Application",
-				ClientType = OpenIddictConstants.ClientTypes.Public,
-				RedirectUris =
-				{
-					new Uri("com.stemify.mobile://callback")
-				},
-				Requirements =
-				{
-					OpenIddictConstants.Requirements.Features.ProofKeyForCodeExchange
-				},
-				Permissions =
-				{
-					OpenIddictConstants.Permissions.Endpoints.Authorization,
-					OpenIddictConstants.Permissions.Endpoints.Token,
-					OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode,
-					OpenIddictConstants.Permissions.GrantTypes.RefreshToken,
-					OpenIddictConstants.Permissions.ResponseTypes.Code,
-					OpenIddictConstants.Permissions.Scopes.Email,
-					OpenIddictConstants.Permissions.Scopes.Profile,
-					OpenIddictConstants.Permissions.Scopes.Roles
-				}
-			});
-
-			_logger.LogInformation("Created OpenIddict application: stemify-mobile");
+			_logger.LogError(ex, "❌ Failed to seed OpenIddict applications: {Message}", ex.Message);
+			throw;
 		}
 	}
 

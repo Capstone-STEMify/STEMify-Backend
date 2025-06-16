@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Sieve.Services;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Identity.Infrastructure;
 
@@ -101,6 +102,8 @@ public static class DependencyInjection
                     .AllowRefreshTokenFlow()
                     .AllowPasswordFlow();
 
+                options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles);
+                options.IgnoreScopePermissions();
                 options.RequireProofKeyForCodeExchange();
 
                 options.AddDevelopmentEncryptionCertificate()
@@ -124,9 +127,27 @@ public static class DependencyInjection
                 options.UseAspNetCore();
             });
 
+        // Authentication & Authorization  
+        services.AddAuthentication()
+            .AddCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.LogoutPath = "/Account/Logout";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+                options.ReturnUrlParameter = "returnUrl";
+            });
+        services.AddAuthorization();
+
         // Infrastructure Services
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IOpenIddictService, OpenIddictService>();
+        services.AddScoped<IAuthorizationProcessingService, AuthorizationProcessingService>();
+        services.AddScoped<ITokenExchangeService, TokenExchangeService>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
+        services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();
+        services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
+        services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
 
         return services;
     }

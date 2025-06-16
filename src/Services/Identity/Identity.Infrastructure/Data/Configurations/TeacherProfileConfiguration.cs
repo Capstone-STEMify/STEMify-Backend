@@ -3,7 +3,7 @@ using Identity.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Identity.Infrastructure.Configurations;
+namespace Identity.Infrastructure.Data.Configurations;
 
 /// <summary>
 /// Entity configuration for TeacherProfile entity
@@ -40,7 +40,7 @@ public class TeacherProfileConfiguration : BaseGuidEntityConfiguration<TeacherPr
 		builder.Property(tp => tp.FullName)
 			.HasConversion(
 				fullName => fullName.Value,
-				value => global::Identity.Domain.ValueObjects.FullName.Create(value))
+				value => Domain.ValueObjects.FullName.Create(value))
 			.HasColumnName("FullName")
 			.HasMaxLength(100)
 			.IsRequired()
