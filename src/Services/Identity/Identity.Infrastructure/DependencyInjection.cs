@@ -14,7 +14,6 @@ namespace Identity.Infrastructure;
 
 /// <summary>
 /// Infrastructure layer dependency injection configuration
-/// Following Jason Taylor Clean Architecture pattern
 /// </summary>
 public static class DependencyInjection
 {
@@ -22,24 +21,34 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        var connectionString = GetConnectionString(configuration);
+        Console.WriteLine($"Using connection string: {connectionString}");
         // Database Context Configuration
         services.AddDbContext<ApplicationDbContext>(options =>
         {
-            // Smart connection strategy (support both Aspire and Standalone)
-            var connectionString = GetConnectionString(configuration);
-
             options.UseNpgsql(connectionString, npgsqlOptions =>
             {
                 npgsqlOptions.MigrationsAssembly("Identity.Infrastructure");
                 npgsqlOptions.EnableRetryOnFailure(
-                    maxRetryCount: 3,
-                    maxRetryDelay: TimeSpan.FromSeconds(30),
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(10),
                     errorCodesToAdd: null);
+
+                // Aspire-specific settings
+                npgsqlOptions.CommandTimeout(30);
             });
 
             // Enable OpenIddict entities
             options.UseOpenIddict<Guid>();
+
+            // Enable sensitive data logging in development
+            if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
+            {
+                options.EnableSensitiveDataLogging();
+                options.EnableDetailedErrors();
+            }
         });
+        services.AddScoped<ApplicationDbContextSeed>();
 
         // Sieve for filtering, sorting, and pagination
         services.AddScoped<ISieveProcessor, SieveProcessor>();
@@ -124,17 +133,32 @@ public static class DependencyInjection
 
     private static string GetConnectionString(IConfiguration configuration)
     {
-        // 1. Try Aspire connection (for container orchestration)
-        var aspireConnectionString = configuration.GetConnectionString("STEMifyIdentity");
-        if (!string.IsNullOrEmpty(aspireConnectionString))
+        // Log all available connection strings for debugging
+        var logger = configuration.GetSection("Logging").Get<object>();
+
+        // 1. Try multiple Aspire connection string variations
+        var aspireConnectionStrings = new[] {
+            "sTemifyidentity",
+            "stemifyidentity",
+            "stemify-identity",
+            "identity"
+        };
+
+        foreach (var connName in aspireConnectionStrings)
         {
-            return aspireConnectionString;
+            var connString = configuration.GetConnectionString(connName);
+            if (!string.IsNullOrEmpty(connString))
+            {
+                Console.WriteLine($"Found Aspire connection string: {connName}");
+                return connString;
+            }
         }
 
         // 2. Try DefaultConnection (for standalone development)
         var defaultConnectionString = configuration.GetConnectionString("DefaultConnection");
         if (!string.IsNullOrEmpty(defaultConnectionString))
         {
+            Console.WriteLine("Using DefaultConnection");
             return defaultConnectionString;
         }
 
@@ -142,11 +166,20 @@ public static class DependencyInjection
         var envConnectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
         if (!string.IsNullOrEmpty(envConnectionString))
         {
+            Console.WriteLine("Using environment variable connection string");
             return envConnectionString;
+        }
+
+        // Debug: Log all available connection strings
+        var connectionStrings = configuration.GetSection("ConnectionStrings").GetChildren();
+        Console.WriteLine("Available connection strings:");
+        foreach (var conn in connectionStrings)
+        {
+            Console.WriteLine($"   - {conn.Key}: {conn.Value}");
         }
 
         throw new InvalidOperationException(
             "No database connection string found. Please configure 'DefaultConnection' in appsettings.json, " +
-            "'STEMifyIdentity' for Aspire, or set POSTGRES_CONNECTION_STRING environment variable.");
+            "or ensure Aspire is injecting the connection string properly.");
     }
 }

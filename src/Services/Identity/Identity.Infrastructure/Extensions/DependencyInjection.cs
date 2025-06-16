@@ -112,6 +112,9 @@ public static class DependencyInjection
         services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
         services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
 
+        // Database Seeding - Following Classroom service pattern
+        services.AddScoped<ApplicationDbContextSeed>();
+
         return services;
     }
 }
