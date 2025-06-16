@@ -44,6 +44,9 @@ namespace Classroom.Application.Specifications.Enrollments
                         Query.OrderByDescending(c => c.EnrolledAt);
                         break;
                 }
+            } else
+            {
+                Query.OrderByDescending(c => c.EnrolledAt);
             }
 
             // Include related entities
@@ -52,6 +55,15 @@ namespace Classroom.Application.Specifications.Enrollments
             // Apply pagination
             Query.Skip((enrollmentParams.PageNumber - 1) * enrollmentParams.PageSize)
              .Take(enrollmentParams.PageSize);
+        }
+    }
+
+    public class EnrollmentByIdSpecification : Specification<Enrollment>
+    {
+        public EnrollmentByIdSpecification(int id)
+        {
+            Query.Where(e => e.Id == id);
+            Query.Include(e => e.Classroom);
         }
     }
 }

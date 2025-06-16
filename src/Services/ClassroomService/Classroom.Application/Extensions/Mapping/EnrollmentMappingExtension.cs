@@ -3,7 +3,6 @@ using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.Enrollments;
 using Classroom.Domain.Entities;
 using Shared.Helper;
-using Shared.Protos.Classroom;
 using Shared.Protos.Enrollment;
 
 namespace Classroom.Application.Extensions.Mapping
@@ -28,7 +27,7 @@ namespace Classroom.Application.Extensions.Mapping
             return new EnrollmentModel
             {
                 Id = enrollment.Id,
-                StudentId = enrollment.StudentId,
+                StudentId = enrollment.StudentId.ToString(),
                 ClassroomId = enrollment.ClassroomId,
                 EnrolledAt = enrollment.EnrolledAt,
                 Status = enrollment.Status.ToString(),

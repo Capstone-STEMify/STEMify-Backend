@@ -22,7 +22,7 @@ namespace Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList
 
             var enrollments = await _unitOfWork.Enrollments.GetAllAsync(spec, cancellationToken);
             var result = new PageList<EnrollmentModel>(enrollments.Select(x => x.ToEnrollmentModel()).ToList(),
-                                                        enrollments.Count(), param.PageNumber, param.PageSize);
+                                                         param.PageNumber, param.PageSize, enrollments.Count);
             return result;
         }
     }
