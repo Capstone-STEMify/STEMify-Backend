@@ -1,8 +1,9 @@
 ﻿using Shared.Enums;
+using Shared.SeedWork;
 
 namespace Business.Models.Course
 {
-    public class CourseParams
+    public class CourseParams : PagingRequestParam
     {
         private string? _search;
 

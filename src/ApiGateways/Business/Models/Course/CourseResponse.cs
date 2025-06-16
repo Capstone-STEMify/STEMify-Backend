@@ -1,6 +1,4 @@
-﻿using Shared.Enums;
-
-namespace Business.Models.Course
+﻿namespace Business.Models.Course
 {
     public class CourseResponse
     {
@@ -9,11 +7,11 @@ namespace Business.Models.Course
         public string ImageUrl { get; set; }
         public string Slug { get; set; }
         public string Description { get; set; }
-        public int NumberOfSection { get; set; } = 0;
-        public int Duration { get; set; } = 0;
-        public CourseStatus Status { get; set; } = CourseStatus.Draft;
-        public int DownloadCount { get; set; } = 0;
-        public bool IsPublic { get; set; } = false;
+        public int NumberOfSection { get; set; }
+        public int Duration { get; set; }
+        public string Status { get; set; }
+        public int DownloadCount { get; set; }
+        public bool IsPublic { get; set; }
         public string CreatedByUserId { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? LastModifiedDate { get; set; }

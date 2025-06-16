@@ -1,14 +1,15 @@
-﻿using Shared.Protos.Resource;
+﻿using Business.Models.Course;
+using Infrastructure.Abstractions.Paging;
 
 namespace Business.BusinessServices.CourseBusiness
 {
     public interface ICourseBusiness
     {
         Task<CourseResponse> GetCourseByIdAsync(int courseId);
-        Task<CourseList> GetAllCoursesAsync();
-        Task<CourseResponse> CreateCourseAsync(CreateCourseRequest request);
-        Task<CourseResponse> UpdateCourseAsync(UpdateCourseRequest request);
+        Task<List<CourseResponse>> GetAllCoursesAsync();
+        Task<CourseResponse> CreateCourseAsync(CourseCreateRequest request);
+        Task<CourseResponse> UpdateCourseAsync(int id, CourseUpdateRequest request);
         Task DeleteCourseAsync(int id);
-        Task<PagedCourseList> GetPagedCourseList(QueryCoursesRequest request);
+        Task<PageList<CourseResponse>> GetPagedCourseList(CourseParams request);
     }
 }
