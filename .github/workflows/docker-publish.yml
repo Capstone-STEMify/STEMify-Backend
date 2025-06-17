@@ -4,7 +4,7 @@ name: Build and Push Docker Images
 on:
   workflow_dispatch:
   push:
-    branches: ['STEM-38/classroom-management']
+    branches: ['main']
 
 jobs:
   build:
