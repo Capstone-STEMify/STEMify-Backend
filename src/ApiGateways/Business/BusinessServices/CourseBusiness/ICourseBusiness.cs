@@ -10,6 +10,6 @@ namespace Business.BusinessServices.CourseBusiness
         Task<CourseResponse> CreateCourseAsync(CourseCreateRequest request);
         Task<CourseResponse> UpdateCourseAsync(int id, CourseUpdateRequest request);
         Task DeleteCourseAsync(int id);
-        Task<PageList<CourseResponse>> GetPagedCourseList(CourseParams request);
+        Task<PageList<CourseResponse>> GetPagedCourseListAsync(CourseParams request);
     }
 }

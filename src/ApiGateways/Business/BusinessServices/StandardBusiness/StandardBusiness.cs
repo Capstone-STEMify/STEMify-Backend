@@ -1,7 +1,9 @@
-﻿using CacheRedis.Cache;
+﻿using Business.Extensions.Mapping;
+using Business.Models.Standard;
+using CacheRedis.Cache;
+using Infrastructure.Abstractions.Paging;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.StandardGrpcProxy;
-using Shared.Protos.Resource;
 
 namespace Business.BusinessServices.StandardBusiness
 {
@@ -39,8 +41,9 @@ namespace Business.BusinessServices.StandardBusiness
             {
                 _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for standard {StandardId}.", id);
             }
+            var standardGrpcResponse = await _standardServiceProxy.GetStandardByIdAsync(id);
+            standard = standardGrpcResponse.ToStandardResponse();
 
-            standard = await _standardServiceProxy.GetStandardByIdAsync(id);
             if (standard == null)
             {
                 _logger.LogWarning("Standard {StandardId} not found.", id);
@@ -60,13 +63,22 @@ namespace Business.BusinessServices.StandardBusiness
             return standard;
         }
 
-        public async Task<StandardList> GetAllStandardsAsync()
+        public async Task<List<StandardResponse>> GetAllStandardsAsync()
         {
             try
             {
                 var result = await _standardServiceProxy.GetAllStandardsAsync();
                 _logger.LogInformation("Fetched {Count} standards from gRPC.", result.Standards.Count);
-                return result;
+
+                if (result.Standards.Count == 0)
+                {
+                    _logger.LogInformation("No standards found.");
+                    return new List<StandardResponse>();
+                }
+
+                var standards = result.Standards.Select(c => c.ToStandardResponse()).ToList();
+
+                return standards;
             }
             catch (Exception ex)
             {
@@ -75,13 +87,19 @@ namespace Business.BusinessServices.StandardBusiness
             }
         }
 
-        public async Task<StandardResponse> CreateStandardAsync(CreateStandardRequest request)
+        public async Task<StandardResponse> CreateStandardAsync(StandardCreateRequest request)
         {
             try
             {
-                var result = await _standardServiceProxy.CreateStandardAsync(request);
+                _logger.LogInformation("Creating standard with name: {StandardName}", request.StandardName);
+                var standardCreateRequest = request.ToCreateStandardRequest();
+
+                var result = await _standardServiceProxy.CreateStandardAsync(standardCreateRequest);
                 _logger.LogInformation("Created standard {StandardId}.", result.Id);
-                return result;
+
+                var response = result.ToStandardResponse();
+
+                return response;
             }
             catch (Exception ex)
             {
@@ -90,9 +108,12 @@ namespace Business.BusinessServices.StandardBusiness
             }
         }
 
-        public async Task<StandardResponse> UpdateStandardAsync(UpdateStandardRequest request)
+        public async Task<StandardResponse> UpdateStandardAsync(int id, StandardUpdateRequest request)
         {
-            var updatedStandard = await _standardServiceProxy.UpdateStandardAsync(request);
+            var standardUpdateRequest = request.ToUpdateStandardRequest();
+            standardUpdateRequest.Id = id;
+
+            var updatedStandard = await _standardServiceProxy.UpdateStandardAsync(standardUpdateRequest);
             _logger.LogInformation("Updated standard {StandardId} via gRPC.", updatedStandard.Id);
 
             try
@@ -106,9 +127,10 @@ namespace Business.BusinessServices.StandardBusiness
                 _logger.LogWarning(ex, "Failed to update cache for standard {StandardId}.", updatedStandard.Id);
             }
 
-            return updatedStandard;
-        }
+            var response = updatedStandard.ToStandardResponse();
 
+            return response;
+        }
 
         public async Task DeleteStandardAsync(int id)
         {
@@ -127,17 +149,19 @@ namespace Business.BusinessServices.StandardBusiness
             }
         }
 
-        public async Task<PagedStandardList> GetPagedStandardListAsync(QueryStandardsRequest request)
+        public async Task<PageList<StandardResponse>> GetPagedStandardListAsync(StandardParams request)
         {
             try
             {
-                var result = await _standardServiceProxy.GetPagedStandardList(request);
-                _logger.LogInformation("Fetched {Count} categories with pagination from gRPC.", result.Standards.Count);
-                return result;
+                var pagedRequest = request.ToGetStandardsRequest();
+                var result = await _standardServiceProxy.GetPagedStandardList(pagedRequest);
+                _logger.LogInformation("Fetched paged standard list with {Count} standards.", result.TotalCount);
+
+                return result.ToPagedStandardResponse();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error in GetPagedStandardListAsync");
+                _logger.LogError(ex, "Error in GetPagedStandardList");
                 throw;
             }
         }

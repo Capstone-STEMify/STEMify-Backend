@@ -1,6 +1,8 @@
-﻿namespace Business.Models.Standard
+﻿using Shared.SeedWork;
+
+namespace Business.Models.Standard
 {
-    public class StandardParams
+    public class StandardParams : PagingRequestParam
     {
         private string? _search;
 

@@ -73,7 +73,7 @@ namespace ApiGateway.Controllers
         [HttpGet]
         public async Task<IActionResult> GetPagedCourseList([FromQuery] CourseParams request)
         {
-            var courses = await _courseBusiness.GetPagedCourseList(request);
+            var courses = await _courseBusiness.GetPagedCourseListAsync(request);
 
             return Ok(new ApiSuccessResult<PageList<CourseResponse>>(courses));
         }

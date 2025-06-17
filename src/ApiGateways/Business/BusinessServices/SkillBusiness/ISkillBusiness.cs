@@ -1,14 +1,15 @@
-﻿using Shared.Protos.Resource;
+﻿using Business.Models.Skill;
+using Infrastructure.Abstractions.Paging;
 
 namespace Business.BusinessServices.SkillBusiness
 {
     public interface ISkillBusiness
     {
         Task<SkillResponse> GetSkillByIdAsync(int skillId);
-        Task<SkillList> GetAllSkillsAsync();
-        Task<SkillResponse> CreateSkillAsync(CreateSkillRequest request);
-        Task<SkillResponse> UpdateSkillAsync(UpdateSkillRequest request);
+        Task<List<SkillResponse>> GetAllSkillsAsync();
+        Task<SkillResponse> CreateSkillAsync(SkillCreateRequest request);
+        Task<SkillResponse> UpdateSkillAsync(int id, SkillUpdateRequest request);
         Task DeleteSkillAsync(int id);
-        Task<PagedSkillList> GetPagedSkillListAsync(QuerySkillsRequest request);
+        Task<PageList<SkillResponse>> GetPagedSkillListAsync(SkillParams request);
     }
 }

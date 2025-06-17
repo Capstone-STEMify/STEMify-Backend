@@ -1,6 +1,8 @@
-﻿namespace Business.Models.Skill
+﻿using Shared.SeedWork;
+
+namespace Business.Models.Skill
 {
-    public class SkillParams
+    public class SkillParams : PagingRequestParam
     {
         private string? _search;
 

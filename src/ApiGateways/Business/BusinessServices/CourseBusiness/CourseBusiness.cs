@@ -150,7 +150,7 @@ namespace Business.BusinessServices.CourseBusiness
             }
         }
 
-        public async Task<PageList<CourseResponse>> GetPagedCourseList(CourseParams request)
+        public async Task<PageList<CourseResponse>> GetPagedCourseListAsync(CourseParams request)
         {
             try
             {

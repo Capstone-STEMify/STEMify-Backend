@@ -1,14 +1,15 @@
-﻿using Shared.Protos.Resource;
+﻿using Business.Models.AgeRange;
+using Infrastructure.Abstractions.Paging;
 
 namespace Business.BusinessServices.AgeRangeBusiness
 {
     public interface IAgeRangeBusiness
     {
         Task<AgeRangeResponse> GetAgeRangeByIdAsync(int ageRangeId);
-        Task<AgeRangeList> GetAllAgeRangesAsync();
-        Task<AgeRangeResponse> CreateAgeRangeAsync(CreateAgeRangeRequest request);
-        Task<AgeRangeResponse> UpdateAgeRangeAsync(UpdateAgeRangeRequest request);
+        Task<List<AgeRangeResponse>> GetAllAgeRangesAsync();
+        Task<AgeRangeResponse> CreateAgeRangeAsync(AgeRangeCreateRequest request);
+        Task<AgeRangeResponse> UpdateAgeRangeAsync(int id, AgeRangeUpdateRequest request);
         Task DeleteAgeRangeAsync(int id);
-        Task<PagedAgeRangeList> GetPagedAgeRangeListAsync(QueryAgeRangesRequest request);
+        Task<PageList<AgeRangeResponse>> GetPagedAgeRangeListAsync(AgeRangeParams request);
     }
 }

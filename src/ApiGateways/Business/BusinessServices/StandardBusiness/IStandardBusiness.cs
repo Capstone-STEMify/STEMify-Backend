@@ -1,14 +1,15 @@
-﻿using Shared.Protos.Resource;
+﻿using Business.Models.Standard;
+using Infrastructure.Abstractions.Paging;
 
 namespace Business.BusinessServices.StandardBusiness
 {
     public interface IStandardBusiness
     {
         Task<StandardResponse> GetStandardByIdAsync(int standardId);
-        Task<StandardList> GetAllStandardsAsync();
-        Task<StandardResponse> CreateStandardAsync(CreateStandardRequest request);
-        Task<StandardResponse> UpdateStandardAsync(UpdateStandardRequest request);
+        Task<List<StandardResponse>> GetAllStandardsAsync();
+        Task<StandardResponse> CreateStandardAsync(StandardCreateRequest request);
+        Task<StandardResponse> UpdateStandardAsync(int id, StandardUpdateRequest request);
         Task DeleteStandardAsync(int id);
-        Task<PagedStandardList> GetPagedStandardListAsync(QueryStandardsRequest request);
+        Task<PageList<StandardResponse>> GetPagedStandardListAsync(StandardParams request);
     }
 }

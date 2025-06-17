@@ -1,7 +1,9 @@
-﻿using CacheRedis.Cache;
+﻿using Business.Extensions.Mapping;
+using Business.Models.Skill;
+using CacheRedis.Cache;
+using Infrastructure.Abstractions.Paging;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.SkillGrpcProxy;
-using Shared.Protos.Resource;
 
 namespace Business.BusinessServices.SkillBusiness
 {
@@ -39,8 +41,9 @@ namespace Business.BusinessServices.SkillBusiness
             {
                 _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for skill {SkillId}.", id);
             }
+            var skillGrpcResponse = await _skillServiceProxy.GetSkillByIdAsync(id);
+            skill = skillGrpcResponse.ToSkillResponse();
 
-            skill = await _skillServiceProxy.GetSkillByIdAsync(id);
             if (skill == null)
             {
                 _logger.LogWarning("Skill {SkillId} not found.", id);
@@ -60,13 +63,22 @@ namespace Business.BusinessServices.SkillBusiness
             return skill;
         }
 
-        public async Task<SkillList> GetAllSkillsAsync()
+        public async Task<List<SkillResponse>> GetAllSkillsAsync()
         {
             try
             {
                 var result = await _skillServiceProxy.GetAllSkillsAsync();
                 _logger.LogInformation("Fetched {Count} skills from gRPC.", result.Skills.Count);
-                return result;
+
+                if (result.Skills.Count == 0)
+                {
+                    _logger.LogInformation("No skills found.");
+                    return new List<SkillResponse>();
+                }
+
+                var skills = result.Skills.Select(c => c.ToSkillResponse()).ToList();
+
+                return skills;
             }
             catch (Exception ex)
             {
@@ -75,13 +87,19 @@ namespace Business.BusinessServices.SkillBusiness
             }
         }
 
-        public async Task<SkillResponse> CreateSkillAsync(CreateSkillRequest request)
+        public async Task<SkillResponse> CreateSkillAsync(SkillCreateRequest request)
         {
             try
             {
-                var result = await _skillServiceProxy.CreateSkillAsync(request);
+                _logger.LogInformation("Creating skill with name: {SkillName}", request.SkillName);
+                var skillCreateRequest = request.ToCreateSkillRequest();
+
+                var result = await _skillServiceProxy.CreateSkillAsync(skillCreateRequest);
                 _logger.LogInformation("Created skill {SkillId}.", result.Id);
-                return result;
+
+                var response = result.ToSkillResponse();
+
+                return response;
             }
             catch (Exception ex)
             {
@@ -90,9 +108,12 @@ namespace Business.BusinessServices.SkillBusiness
             }
         }
 
-        public async Task<SkillResponse> UpdateSkillAsync(UpdateSkillRequest request)
+        public async Task<SkillResponse> UpdateSkillAsync(int id, SkillUpdateRequest request)
         {
-            var updatedSkill = await _skillServiceProxy.UpdateSkillAsync(request);
+            var skillUpdateRequest = request.ToUpdateSkillRequest();
+            skillUpdateRequest.Id = id;
+
+            var updatedSkill = await _skillServiceProxy.UpdateSkillAsync(skillUpdateRequest);
             _logger.LogInformation("Updated skill {SkillId} via gRPC.", updatedSkill.Id);
 
             try
@@ -106,7 +127,9 @@ namespace Business.BusinessServices.SkillBusiness
                 _logger.LogWarning(ex, "Failed to update cache for skill {SkillId}.", updatedSkill.Id);
             }
 
-            return updatedSkill;
+            var response = updatedSkill.ToSkillResponse();
+
+            return response;
         }
 
 
@@ -127,17 +150,19 @@ namespace Business.BusinessServices.SkillBusiness
             }
         }
 
-        public async Task<PagedSkillList> GetPagedSkillListAsync(QuerySkillsRequest request)
+        public async Task<PageList<SkillResponse>> GetPagedSkillListAsync(SkillParams request)
         {
             try
             {
-                var result = await _skillServiceProxy.GetPagedSkillList(request);
-                _logger.LogInformation("Fetched {Count} categories with pagination from gRPC.", result.Skills.Count);
-                return result;
+                var pagedRequest = request.ToGetSkillsRequest();
+                var result = await _skillServiceProxy.GetPagedSkillList(pagedRequest);
+                _logger.LogInformation("Fetched paged skill list with {Count} skills.", result.TotalCount);
+
+                return result.ToPagedSkillResponse();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error in GetPagedSkillListAsync");
+                _logger.LogError(ex, "Error in GetPagedSkillList");
                 throw;
             }
         }

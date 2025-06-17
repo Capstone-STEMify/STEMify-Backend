@@ -1,6 +1,8 @@
-﻿namespace Business.Models.Category
+﻿using Shared.SeedWork;
+
+namespace Business.Models.Category
 {
-    public class CategoryParams
+    public class CategoryParams : PagingRequestParam
     {
         private string? _search;
 

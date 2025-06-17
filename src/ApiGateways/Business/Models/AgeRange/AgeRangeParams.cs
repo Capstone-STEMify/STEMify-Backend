@@ -1,6 +1,8 @@
-﻿namespace Business.Models.AgeRange
+﻿using Shared.SeedWork;
+
+namespace Business.Models.AgeRange
 {
-    public class AgeRangeParams
+    public class AgeRangeParams : PagingRequestParam
     {
         private string? _search;
 
