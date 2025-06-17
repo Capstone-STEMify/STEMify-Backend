@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 using Serilog;
 using Serilog.Events;
-using System.Security.Claims;
 
 namespace Common.Logging.Enrichers
 {
@@ -12,7 +12,10 @@ namespace Common.Logging.Enrichers
         /// </summary>
         /// <param name="diagnosticContext">The Serilog diagnostic context.</param>
         /// <param name="httpContext">The current HTTP Context.</param>
-        public static void EnrichFromRequest(IDiagnosticContext diagnosticContext, HttpContext httpContext)
+        public static void EnrichFromRequest(
+            IDiagnosticContext diagnosticContext,
+            HttpContext httpContext
+        )
         {
             var request = httpContext.Request;
 
@@ -31,7 +34,10 @@ namespace Common.Logging.Enrichers
             diagnosticContext.Set("ContentType", httpContext.Response.ContentType);
 
             // Set userId
-            diagnosticContext.Set("UserId", httpContext.User.FindFirst(x => x.Type == ClaimTypes.NameIdentifier)?.Value);
+            diagnosticContext.Set(
+                "UserId",
+                httpContext.User.FindFirst(x => x.Type == ClaimTypes.NameIdentifier)?.Value
+            );
 
             // Retrieve the IEndpointFeature selected for the request
             var endpoint = httpContext.GetEndpoint();
@@ -56,14 +62,16 @@ namespace Common.Logging.Enrichers
 
         private static bool IsSwagger(HttpContext ctx)
         {
-            var isHealth = ctx.Request.Path.Value?.Contains("swagger", StringComparison.Ordinal) ?? false;
+            var isHealth =
+                ctx.Request.Path.Value?.Contains("swagger", StringComparison.Ordinal) ?? false;
 
             return isHealth;
         }
 
         private static bool IsHealthCheckEndpoint(HttpContext ctx)
         {
-            var isHealth = ctx.Request.Path.Value?.Contains("health", StringComparison.Ordinal) ?? false;
+            var isHealth =
+                ctx.Request.Path.Value?.Contains("health", StringComparison.Ordinal) ?? false;
 
             return isHealth;
         }

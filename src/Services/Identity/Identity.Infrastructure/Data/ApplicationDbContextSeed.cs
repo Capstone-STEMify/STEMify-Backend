@@ -12,271 +12,310 @@ namespace Identity.Infrastructure.Data;
 /// </summary>
 public class ApplicationDbContextSeed
 {
-	private readonly ApplicationDbContext _context;
-	private readonly UserManager<ApplicationUser> _userManager;
-	private readonly RoleManager<ApplicationRole> _roleManager;
-	private readonly IServiceProvider _serviceProvider;
-	private readonly ILogger _logger;
+    private readonly ApplicationDbContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly RoleManager<ApplicationRole> _roleManager;
+    private readonly IServiceProvider _serviceProvider;
+    private readonly ILogger _logger;
 
-	public ApplicationDbContextSeed(
-		ApplicationDbContext context,
-		UserManager<ApplicationUser> userManager,
-		RoleManager<ApplicationRole> roleManager,
-		IServiceProvider serviceProvider,
-		ILogger<ApplicationDbContextSeed> logger)
-	{
-		_context = context;
-		_userManager = userManager;
-		_roleManager = roleManager;
-		_serviceProvider = serviceProvider;
-		_logger = logger;
-	}
+    public ApplicationDbContextSeed(
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager,
+        RoleManager<ApplicationRole> roleManager,
+        IServiceProvider serviceProvider,
+        ILogger<ApplicationDbContextSeed> logger
+    )
+    {
+        _context = context;
+        _userManager = userManager;
+        _roleManager = roleManager;
+        _serviceProvider = serviceProvider;
+        _logger = logger;
+    }
 
-	public async Task SeedAsync()
-	{
-		try
-		{
-			_logger.LogInformation("Starting database seeding...");
+    public async Task SeedAsync()
+    {
+        try
+        {
+            _logger.LogInformation("Starting database seeding...");
 
-			// Seed Roles
-			await SeedRolesAsync();
+            // Seed Roles
+            await SeedRolesAsync();
 
-			// Seed Default Users
-			await SeedUsersAsync();
+            // Seed Default Users
+            await SeedUsersAsync();
 
-			// Seed OpenIddict Applications
-			await SeedOpenIddictApplicationsAsync();
+            // Seed OpenIddict Applications
+            await SeedOpenIddictApplicationsAsync();
 
-			// Seed OpenIddict Scopes
-			await SeedOpenIddictScopesAsync();
+            // Seed OpenIddict Scopes
+            await SeedOpenIddictScopesAsync();
 
-			// Seed Sample Data (if in Development)
-			var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
-			if (environment == "Development")
-			{
-				await SeedSampleDataAsync();
-			}
+            // Seed Sample Data (if in Development)
+            var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+            if (environment == "Development")
+            {
+                await SeedSampleDataAsync();
+            }
 
-			_logger.LogInformation("Database seeding completed successfully!");
-		}
-		catch (Exception ex)
-		{
-			_logger.LogError(ex, "An error occurred while seeding the database");
-			throw;
-		}
-	}
+            _logger.LogInformation("Database seeding completed successfully!");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "An error occurred while seeding the database");
+            throw;
+        }
+    }
 
-	private async Task SeedRolesAsync()
-	{
-		_logger.LogInformation("Seeding roles...");
+    private async Task SeedRolesAsync()
+    {
+        _logger.LogInformation("Seeding roles...");
 
-		var roles = new[]
-		{
-			"Student",
-			"Teacher",
-			"Staff",
-			"Admin"
-		};
+        var roles = new[] { "Student", "Teacher", "Staff", "Admin" };
 
-		foreach (var roleName in roles)
-		{
-			if (!await _roleManager.RoleExistsAsync(roleName))
-			{
-				var role = new ApplicationRole
-				{
-					Id = Guid.NewGuid(),
-					Name = roleName,
-					NormalizedName = roleName.ToUpper()
-				};
+        foreach (var roleName in roles)
+        {
+            if (!await _roleManager.RoleExistsAsync(roleName))
+            {
+                var role = new ApplicationRole
+                {
+                    Id = Guid.NewGuid(),
+                    Name = roleName,
+                    NormalizedName = roleName.ToUpper(),
+                };
 
-				var result = await _roleManager.CreateAsync(role);
-				if (result.Succeeded)
-				{
-					_logger.LogInformation("✅ Created role: {RoleName}", roleName);
-				}
-				else
-				{
-					_logger.LogError("Failed to create role {RoleName}: {Errors}",
-						roleName, string.Join(", ", result.Errors.Select(e => e.Description)));
-				}
-			}
-		}
-	}
+                var result = await _roleManager.CreateAsync(role);
+                if (result.Succeeded)
+                {
+                    _logger.LogInformation("✅ Created role: {RoleName}", roleName);
+                }
+                else
+                {
+                    _logger.LogError(
+                        "Failed to create role {RoleName}: {Errors}",
+                        roleName,
+                        string.Join(", ", result.Errors.Select(e => e.Description))
+                    );
+                }
+            }
+        }
+    }
 
-	private async Task SeedUsersAsync()
-	{
-		_logger.LogInformation("Seeding default users...");
+    private async Task SeedUsersAsync()
+    {
+        _logger.LogInformation("Seeding default users...");
 
-		// Create Administrator
-		var adminEmail = "admin@stemify.edu.vn";
-		if (await _userManager.FindByEmailAsync(adminEmail) == null)
-		{
-			var adminUser = new ApplicationUser
-			{
-				Id = Guid.NewGuid(),
-				UserName = adminEmail,
-				Email = adminEmail,
-				EmailConfirmed = true,
-				PhoneNumber = "0123456789",
-				CreatedAt = DateTime.UtcNow,
-				UpdatedAt = DateTime.UtcNow,
-				LastLoginAt = DateTime.UtcNow,
-				EmailConfirmedAt = DateTime.UtcNow
-			};
+        // Create Administrator
+        var adminEmail = "admin@stemify.edu.vn";
+        if (await _userManager.FindByEmailAsync(adminEmail) == null)
+        {
+            var adminUser = new ApplicationUser
+            {
+                Id = Guid.NewGuid(),
+                UserName = adminEmail,
+                Email = adminEmail,
+                EmailConfirmed = true,
+                PhoneNumber = "0123456789",
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+                LastLoginAt = DateTime.UtcNow,
+                EmailConfirmedAt = DateTime.UtcNow,
+            };
 
-			var result = await _userManager.CreateAsync(adminUser, "Admin123!");
-			if (result.Succeeded)
-			{
-				await _userManager.AddToRoleAsync(adminUser, "Admin");
-				_logger.LogInformation("Created administrator user: {Email}", adminEmail);
-			}
-			else
-			{
-				_logger.LogError("Failed to create admin user: {Errors}",
-					string.Join(", ", result.Errors.Select(e => e.Description)));
-			}
-		}
+            var result = await _userManager.CreateAsync(adminUser, "Admin123!");
+            if (result.Succeeded)
+            {
+                await _userManager.AddToRoleAsync(adminUser, "Admin");
+                _logger.LogInformation("Created administrator user: {Email}", adminEmail);
+            }
+            else
+            {
+                _logger.LogError(
+                    "Failed to create admin user: {Errors}",
+                    string.Join(", ", result.Errors.Select(e => e.Description))
+                );
+            }
+        }
 
-		// Create Test Teacher
-		var teacherEmail = "teacher@stemify.edu.vn";
-		if (await _userManager.FindByEmailAsync(teacherEmail) == null)
-		{
-			var teacherUser = new ApplicationUser
-			{
-				Id = Guid.NewGuid(),
-				UserName = teacherEmail,
-				Email = teacherEmail,
-				EmailConfirmed = true,
-				PhoneNumber = "0987654321",
-				CreatedAt = DateTime.UtcNow,
-				UpdatedAt = DateTime.UtcNow,
-				LastLoginAt = DateTime.UtcNow,
-				EmailConfirmedAt = DateTime.UtcNow
-			};
+        // Create Test Teacher
+        var teacherEmail = "teacher@stemify.edu.vn";
+        if (await _userManager.FindByEmailAsync(teacherEmail) == null)
+        {
+            var teacherUser = new ApplicationUser
+            {
+                Id = Guid.NewGuid(),
+                UserName = teacherEmail,
+                Email = teacherEmail,
+                EmailConfirmed = true,
+                PhoneNumber = "0987654321",
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+                LastLoginAt = DateTime.UtcNow,
+                EmailConfirmedAt = DateTime.UtcNow,
+            };
 
-			var result = await _userManager.CreateAsync(teacherUser, "Teacher123!");
-			if (result.Succeeded)
-			{
-				await _userManager.AddToRoleAsync(teacherUser, "Teacher");
-				_logger.LogInformation("Created teacher user: {Email}", teacherEmail);
-			}
-		}
+            var result = await _userManager.CreateAsync(teacherUser, "Teacher123!");
+            if (result.Succeeded)
+            {
+                await _userManager.AddToRoleAsync(teacherUser, "Teacher");
+                _logger.LogInformation("Created teacher user: {Email}", teacherEmail);
+            }
+        }
 
-		// Create Test Student
-		var studentEmail = "student@stemify.edu.vn";
-		if (await _userManager.FindByEmailAsync(studentEmail) == null)
-		{
-			var studentUser = new ApplicationUser
-			{
-				Id = Guid.NewGuid(),
-				UserName = studentEmail,
-				Email = studentEmail,
-				EmailConfirmed = true,
-				PhoneNumber = "0123987654",
-				CreatedAt = DateTime.UtcNow,
-				UpdatedAt = DateTime.UtcNow,
-				LastLoginAt = DateTime.UtcNow,
-				EmailConfirmedAt = DateTime.UtcNow
-			};
+        // Create Test Student
+        var studentEmail = "student@stemify.edu.vn";
+        if (await _userManager.FindByEmailAsync(studentEmail) == null)
+        {
+            var studentUser = new ApplicationUser
+            {
+                Id = Guid.NewGuid(),
+                UserName = studentEmail,
+                Email = studentEmail,
+                EmailConfirmed = true,
+                PhoneNumber = "0123987654",
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+                LastLoginAt = DateTime.UtcNow,
+                EmailConfirmedAt = DateTime.UtcNow,
+            };
 
-			var result = await _userManager.CreateAsync(studentUser, "Student123!");
-			if (result.Succeeded)
-			{
-				await _userManager.AddToRoleAsync(studentUser, "Student");
-				_logger.LogInformation("Created student user: {Email}", studentEmail);
-			}
-		}
-	}
+            var result = await _userManager.CreateAsync(studentUser, "Student123!");
+            if (result.Succeeded)
+            {
+                await _userManager.AddToRoleAsync(studentUser, "Student");
+                _logger.LogInformation("Created student user: {Email}", studentEmail);
+            }
+        }
+    }
 
-	private async Task SeedOpenIddictApplicationsAsync()
-	{
-		_logger.LogInformation("Seeding OpenIddict applications...");
+    private async Task SeedOpenIddictApplicationsAsync()
+    {
+        _logger.LogInformation("Seeding OpenIddict applications...");
 
-		// Use the proper OpenIddictConfigurationService instead of duplicating configuration
-		var configService = _serviceProvider.GetRequiredService<IOpenIddictConfigurationService>();
+        // Use the proper OpenIddictConfigurationService instead of duplicating configuration
+        var configService = _serviceProvider.GetRequiredService<IOpenIddictConfigurationService>();
 
-		try
-		{
-			// Ensure scopes exist first
-			var scopesCreated = await configService.EnsureScopesExistAsync();
-			if (scopesCreated)
-			{
-				_logger.LogInformation("✅ OpenIddict scopes configured successfully");
-			}
-			else
-			{
-				_logger.LogWarning("⚠️ Failed to configure OpenIddict scopes");
-			}
+        try
+        {
+            // Ensure scopes exist first
+            var scopesCreated = await configService.EnsureScopesExistAsync();
+            if (scopesCreated)
+            {
+                _logger.LogInformation("✅ OpenIddict scopes configured successfully");
+            }
+            else
+            {
+                _logger.LogWarning("⚠️ Failed to configure OpenIddict scopes");
+            }
 
-			// Ensure applications exist  
-			var appsCreated = await configService.EnsureApplicationsExistAsync();
-			if (appsCreated)
-			{
-				_logger.LogInformation("✅ OpenIddict applications configured successfully");
-			}
-			else
-			{
-				_logger.LogWarning("⚠️ Failed to configure OpenIddict applications");
-			}
-		}
-		catch (Exception ex)
-		{
-			_logger.LogError(ex, "❌ Failed to seed OpenIddict applications: {Message}", ex.Message);
-			throw;
-		}
-	}
+            // Ensure applications exist
+            var appsCreated = await configService.EnsureApplicationsExistAsync();
+            if (appsCreated)
+            {
+                _logger.LogInformation("✅ OpenIddict applications configured successfully");
+            }
+            else
+            {
+                _logger.LogWarning("⚠️ Failed to configure OpenIddict applications");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "❌ Failed to seed OpenIddict applications: {Message}", ex.Message);
+            throw;
+        }
+    }
 
-	private async Task SeedOpenIddictScopesAsync()
-	{
-		_logger.LogInformation("Seeding OpenIddict scopes...");
+    private async Task SeedOpenIddictScopesAsync()
+    {
+        _logger.LogInformation("Seeding OpenIddict scopes...");
 
-		var scopeManager = _serviceProvider.GetRequiredService<IOpenIddictScopeManager>();
+        var scopeManager = _serviceProvider.GetRequiredService<IOpenIddictScopeManager>();
 
-		// Enterprise-standard scopes
-		var scopes = new[]
-		{
+        // Enterprise-standard scopes
+        var scopes = new[]
+        {
             // Standard OIDC scopes
-            new { Name = "openid", DisplayName = "OpenID Connect", Resources = new string[0] },
-			new { Name = "profile", DisplayName = "User Profile", Resources = new string[0] },
-			new { Name = "email", DisplayName = "Email Address", Resources = new string[0] },
-			new { Name = "roles", DisplayName = "User Roles", Resources = new string[0] },
-			new { Name = "offline_access", DisplayName = "Offline Access", Resources = new string[0] },
-            
+            new
+            {
+                Name = "openid",
+                DisplayName = "OpenID Connect",
+                Resources = new string[0],
+            },
+            new
+            {
+                Name = "profile",
+                DisplayName = "User Profile",
+                Resources = new string[0],
+            },
+            new
+            {
+                Name = "email",
+                DisplayName = "Email Address",
+                Resources = new string[0],
+            },
+            new
+            {
+                Name = "roles",
+                DisplayName = "User Roles",
+                Resources = new string[0],
+            },
+            new
+            {
+                Name = "offline_access",
+                DisplayName = "Offline Access",
+                Resources = new string[0],
+            },
             // Custom API scopes for STEMify
-            new { Name = "stemify_api", DisplayName = "STEMify API Access", Resources = new[] { "stemify-web", "stemify-mobile" } },
-			new { Name = "classroom_api", DisplayName = "Classroom API Access", Resources = new[] { "stemify-web", "stemify-mobile" } },
-			new { Name = "resource_api", DisplayName = "Resource API Access", Resources = new[] { "stemify-web", "stemify-mobile" } }
-		};
+            new
+            {
+                Name = "stemify_api",
+                DisplayName = "STEMify API Access",
+                Resources = new[] { "stemify-web", "stemify-mobile" },
+            },
+            new
+            {
+                Name = "classroom_api",
+                DisplayName = "Classroom API Access",
+                Resources = new[] { "stemify-web", "stemify-mobile" },
+            },
+            new
+            {
+                Name = "resource_api",
+                DisplayName = "Resource API Access",
+                Resources = new[] { "stemify-web", "stemify-mobile" },
+            },
+        };
 
-		foreach (var scope in scopes)
-		{
-			if (await scopeManager.FindByNameAsync(scope.Name) == null)
-			{
-				var descriptor = new OpenIddictScopeDescriptor
-				{
-					Name = scope.Name,
-					DisplayName = scope.DisplayName
-				};
+        foreach (var scope in scopes)
+        {
+            if (await scopeManager.FindByNameAsync(scope.Name) == null)
+            {
+                var descriptor = new OpenIddictScopeDescriptor
+                {
+                    Name = scope.Name,
+                    DisplayName = scope.DisplayName,
+                };
 
-				foreach (var resource in scope.Resources)
-				{
-					descriptor.Resources.Add(resource);
-				}
+                foreach (var resource in scope.Resources)
+                {
+                    descriptor.Resources.Add(resource);
+                }
 
-				await scopeManager.CreateAsync(descriptor);
-				_logger.LogInformation("✅ Created scope: {ScopeName}", scope.Name);
-			}
-		}
-	}
+                await scopeManager.CreateAsync(descriptor);
+                _logger.LogInformation("✅ Created scope: {ScopeName}", scope.Name);
+            }
+        }
+    }
 
-	private async Task SeedSampleDataAsync()
-	{
-		_logger.LogInformation("Seeding sample data for development...");
+    private async Task SeedSampleDataAsync()
+    {
+        _logger.LogInformation("Seeding sample data for development...");
 
-		// Add more sample users, profiles, etc. for development
-		// This is where you can add test data for development environment
+        // Add more sample users, profiles, etc. for development
+        // This is where you can add test data for development environment
 
-		await _context.SaveChangesAsync();
-		_logger.LogInformation("Sample data seeded successfully!");
-	}
+        await _context.SaveChangesAsync();
+        _logger.LogInformation("Sample data seeded successfully!");
+    }
 }

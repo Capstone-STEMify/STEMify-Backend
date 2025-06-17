@@ -1,9 +1,10 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
 // Create PostgreSQL container for STEMify Identity database
-var postgres = builder.AddPostgres("stemify-postgres")
-    .WithDataVolume()  // Persist data between container restarts
-    .WithPgAdmin();    // Optional: Add pgAdmin for database management
+var postgres = builder
+    .AddPostgres("stemify-postgres")
+    .WithDataVolume() // Persist data between container restarts
+    .WithPgAdmin(); // Optional: Add pgAdmin for database management
 
 // Create STEMify Identity database
 // Note: Use lowercase for PostgreSQL database name to avoid issues
@@ -13,13 +14,15 @@ var identityDb = postgres.AddDatabase("stemifyidentity");
 var classroomDb = postgres.AddDatabase("stemifyclassroom");
 
 // Add Identity Service with database reference
-var identityService = builder.AddProject<Projects.Identity_Web>("identity")
-    .WithReference(identityDb)  // This injects the connection string automatically
+var identityService = builder
+    .AddProject<Projects.Identity_Web>("identity")
+    .WithReference(identityDb) // This injects the connection string automatically
     .WithExternalHttpEndpoints()
-   .WaitFor(identityDb);
+    .WaitFor(identityDb);
 
 // Add Identity API Service with database reference
-var identityApiService = builder.AddProject<Projects.Identity_API>("identityAPI")
+var identityApiService = builder
+    .AddProject<Projects.Identity_API>("identityAPI")
     .WithReference(identityDb)
     .WithReference(identityService)
     .WithExternalHttpEndpoints()
@@ -27,7 +30,8 @@ var identityApiService = builder.AddProject<Projects.Identity_API>("identityAPI"
     .WaitFor(identityService);
 
 // Add Saga Orchestrator with Identity reference
-var sagaOrchestrator = builder.AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
+var sagaOrchestrator = builder
+    .AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
     .WithReference(identityService)
     .WaitFor(identityService);
 
@@ -43,7 +47,8 @@ var sagaOrchestrator = builder.AddProject<Projects.Saga_Orchestrator>("saga-orch
 //    .WaitFor(apiService);
 
 // Add Classroom service with database reference
-var classroomService = builder.AddProject<Projects.Classroom_API>("classroom-api")
+var classroomService = builder
+    .AddProject<Projects.Classroom_API>("classroom-api")
     .WithReference(classroomDb)
     .WithExternalHttpEndpoints()
     .WaitFor(classroomDb);

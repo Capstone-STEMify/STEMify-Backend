@@ -10,11 +10,16 @@ namespace Business.Extensions.Mapping
     public static class ClassroomMappingExtension
     {
         // Mapping from GRPC Response to Domain Model
-        public static ClassroomResponse ToClassroomResponse(this GrpcClassroomModel grpcClassroomModel)
+        public static ClassroomResponse ToClassroomResponse(
+            this GrpcClassroomModel grpcClassroomModel
+        )
         {
             if (grpcClassroomModel == null)
             {
-                throw new ArgumentNullException(nameof(grpcClassroomModel), "GRPC Classroom model cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcClassroomModel),
+                    "GRPC Classroom model cannot be null"
+                );
             }
             return new ClassroomResponse
             {
@@ -27,40 +32,59 @@ namespace Business.Extensions.Mapping
                 StartDate = grpcClassroomModel.StartDate.ToDateOnly(),
                 EndDate = grpcClassroomModel.EndDate.ToDateOnly(),
                 TeacherId = Guid.TryParse(grpcClassroomModel.TeacherId, out var guid)
-                            ? guid : throw new FormatException("TeacherId is not a valid GUID"),
+                    ? guid
+                    : throw new FormatException("TeacherId is not a valid GUID"),
                 ClassCode = grpcClassroomModel.ClassCode,
                 CoverImageUrl = grpcClassroomModel.CoverImageUrl,
                 Status = grpcClassroomModel.Status,
                 NumberOfStudents = grpcClassroomModel.NumberOfStudents,
                 ResourceIds = grpcClassroomModel.ResourceIds,
-                Students = grpcClassroomModel.Students.Select(s => new Student
-                {
-                    Id = s.Id,
-                    StudentName = s.StudentName,
-                    StudentEmail = s.StudentEmail,
-                    StudentImageUrl = s.StudentImageUrl
-                }).ToList()
-
+                Students = grpcClassroomModel
+                    .Students.Select(s => new Student
+                    {
+                        Id = s.Id,
+                        StudentName = s.StudentName,
+                        StudentEmail = s.StudentEmail,
+                        StudentImageUrl = s.StudentImageUrl,
+                    })
+                    .ToList(),
             };
         }
-        public static PageList<ClassroomResponse> ToPagedClassroomResponse(this GrpcPagedClassroomsResponse grpcPagedClassroomsResponse)
+
+        public static PageList<ClassroomResponse> ToPagedClassroomResponse(
+            this GrpcPagedClassroomsResponse grpcPagedClassroomsResponse
+        )
         {
             if (grpcPagedClassroomsResponse == null)
             {
-                throw new ArgumentNullException(nameof(grpcPagedClassroomsResponse), "GRPC Paged Classrooms response cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcPagedClassroomsResponse),
+                    "GRPC Paged Classrooms response cannot be null"
+                );
             }
-            var items = grpcPagedClassroomsResponse.Classrooms.Select(c => c.ToClassroomResponse()).ToList();
-            return new PageList<ClassroomResponse>(items, grpcPagedClassroomsResponse.PageNumber, grpcPagedClassroomsResponse.PageSize, grpcPagedClassroomsResponse.TotalCount);
+            var items = grpcPagedClassroomsResponse
+                .Classrooms.Select(c => c.ToClassroomResponse())
+                .ToList();
+            return new PageList<ClassroomResponse>(
+                items,
+                grpcPagedClassroomsResponse.PageNumber,
+                grpcPagedClassroomsResponse.PageSize,
+                grpcPagedClassroomsResponse.TotalCount
+            );
         }
-
 
         // Mapping from Request Model to GRPC request
 
-        public static CreateClassroomRequest TocreateClassroomRequest(this ClassroomCreateRequest classroomCreate)
+        public static CreateClassroomRequest TocreateClassroomRequest(
+            this ClassroomCreateRequest classroomCreate
+        )
         {
             if (classroomCreate == null)
             {
-                throw new ArgumentNullException(nameof(classroomCreate), "Classroom create request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(classroomCreate),
+                    "Classroom create request cannot be null"
+                );
             }
             return new CreateClassroomRequest
             {
@@ -70,15 +94,20 @@ namespace Business.Extensions.Mapping
                 StartDate = classroomCreate.StartDate.ToTimestamp(),
                 EndDate = classroomCreate.EndDate.ToTimestamp(),
                 TeacherId = classroomCreate.TeacherId.ToString(),
-                CoverImageUrl = classroomCreate.CoverImageUrl
+                CoverImageUrl = classroomCreate.CoverImageUrl,
             };
         }
 
-        public static GetClassroomsRequest ToGetClassroomsRequest(this ClassroomParams classroomParams)
+        public static GetClassroomsRequest ToGetClassroomsRequest(
+            this ClassroomParams classroomParams
+        )
         {
             if (classroomParams == null)
             {
-                throw new ArgumentNullException(nameof(classroomParams), "Classroom parameters cannot be null");
+                throw new ArgumentNullException(
+                    nameof(classroomParams),
+                    "Classroom parameters cannot be null"
+                );
             }
             return new GetClassroomsRequest
             {
@@ -87,24 +116,35 @@ namespace Business.Extensions.Mapping
                 Search = classroomParams.Search ?? string.Empty,
                 OrderBy = classroomParams.OrderBy ?? string.Empty,
                 TeacherId = classroomParams.TeacherId ?? string.Empty,
-                Status = classroomParams.Status.HasValue ? (ClassroomStatus)classroomParams.Status.Value : ClassroomStatus.Unknown
+                Status = classroomParams.Status.HasValue
+                    ? (ClassroomStatus)classroomParams.Status.Value
+                    : ClassroomStatus.Unknown,
             };
         }
 
-        public static UpdateClassroomRequest ToUpdateClassroomRequest(this ClassroomUpdateRequest classroomUpdate)
+        public static UpdateClassroomRequest ToUpdateClassroomRequest(
+            this ClassroomUpdateRequest classroomUpdate
+        )
         {
             if (classroomUpdate == null)
             {
-                throw new ArgumentNullException(nameof(classroomUpdate), "Classroom update request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(classroomUpdate),
+                    "Classroom update request cannot be null"
+                );
             }
             return new UpdateClassroomRequest
             {
                 Name = classroomUpdate.Name,
                 Grade = classroomUpdate.Grade,
                 Description = classroomUpdate.Description,
-                StartDate = classroomUpdate.StartDate.HasValue ? classroomUpdate.StartDate.Value.ToTimestamp() : null,
-                EndDate = classroomUpdate.EndDate.HasValue ? classroomUpdate.EndDate.Value.ToTimestamp() : null,
-                CoverImageUrl = classroomUpdate.CoverImageUrl
+                StartDate = classroomUpdate.StartDate.HasValue
+                    ? classroomUpdate.StartDate.Value.ToTimestamp()
+                    : null,
+                EndDate = classroomUpdate.EndDate.HasValue
+                    ? classroomUpdate.EndDate.Value.ToTimestamp()
+                    : null,
+                CoverImageUrl = classroomUpdate.CoverImageUrl,
             };
         }
     }

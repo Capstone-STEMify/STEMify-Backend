@@ -15,7 +15,8 @@ namespace ApiGateway.Controllers
 
         public CategoryController(ICategoryBusiness courseBusiness)
         {
-            _courseBusiness = courseBusiness ?? throw new ArgumentNullException(nameof(courseBusiness));
+            _courseBusiness =
+                courseBusiness ?? throw new ArgumentNullException(nameof(courseBusiness));
         }
 
         [EnableRateLimiting("Fixed")]
@@ -39,17 +40,27 @@ namespace ApiGateway.Controllers
             }
             var course = await _courseBusiness.CreateCategoryAsync(request);
 
-            return CreatedAtAction(nameof(GetCategoryById), new { id = course.Id },
-                new ApiSuccessResult<CategoryResponse>(course, message: "Successfully create course"));
-
+            return CreatedAtAction(
+                nameof(GetCategoryById),
+                new { id = course.Id },
+                new ApiSuccessResult<CategoryResponse>(
+                    course,
+                    message: "Successfully create course"
+                )
+            );
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateCategory(int id, [FromBody] CategoryUpdateRequest request)
+        public async Task<IActionResult> UpdateCategory(
+            int id,
+            [FromBody] CategoryUpdateRequest request
+        )
         {
             if (request == null)
             {
-                return BadRequest(new ApiErrorResult("Category ID and request body cannot be null or empty."));
+                return BadRequest(
+                    new ApiErrorResult("Category ID and request body cannot be null or empty.")
+                );
             }
 
             var updatedCategory = await _courseBusiness.UpdateCategoryAsync(id, request);
@@ -58,7 +69,12 @@ namespace ApiGateway.Controllers
                 return NotFound($"Category with ID {id} not found.");
             }
 
-            return Ok(new ApiSuccessResult<CategoryResponse>(updatedCategory, message: "Successfully update course"));
+            return Ok(
+                new ApiSuccessResult<CategoryResponse>(
+                    updatedCategory,
+                    message: "Successfully update course"
+                )
+            );
         }
 
         [HttpDelete("{id}")]
@@ -67,7 +83,6 @@ namespace ApiGateway.Controllers
             await _courseBusiness.DeleteCategoryAsync(id);
 
             return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete course"));
-
         }
 
         [HttpGet]

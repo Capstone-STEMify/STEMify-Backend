@@ -14,25 +14,27 @@ namespace Classroom.Infrastructure.Configurations
             // Table mapping
             builder.ToTable("Teachers");
 
-            builder.Property(s => s.Id)
-                    .ValueGeneratedNever();
+            builder.Property(s => s.Id).ValueGeneratedNever();
 
             // Configure properties
-            builder.Property(s => s.Name)
+            builder
+                .Property(s => s.Name)
                 .IsRequired()
                 .HasMaxLength(100)
                 .HasComment("Name of the teacher");
 
-            builder.Property(s => s.ImageUrl)
+            builder
+                .Property(s => s.ImageUrl)
                 .HasMaxLength(500)
                 .HasComment("URL of the teacher's image");
 
             // configure relationships
-            // One-to-many: Teacher -> Classrooms  
-            builder.HasMany(c => c.Classrooms)
+            // One-to-many: Teacher -> Classrooms
+            builder
+                .HasMany(c => c.Classrooms)
                 .WithOne(e => e.Teacher)
                 .HasForeignKey(e => e.TeacherId)
-                .OnDelete(DeleteBehavior.Restrict)  
+                .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("FK_Classrooms_Teacher");
         }
     }

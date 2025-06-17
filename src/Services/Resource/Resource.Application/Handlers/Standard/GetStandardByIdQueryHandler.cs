@@ -6,7 +6,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Standard
 {
-    public class GetStandardByIdQueryHandler : IRequestHandler<GetStandardByIdQuery, StandardResponse>
+    public class GetStandardByIdQueryHandler
+        : IRequestHandler<GetStandardByIdQuery, StandardResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -15,12 +16,18 @@ namespace Resource.Application.Handlers.Standard
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<StandardResponse> Handle(GetStandardByIdQuery request, CancellationToken cancellationToken)
+        public async Task<StandardResponse> Handle(
+            GetStandardByIdQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
                 var spec = new StandardByIdSpecification(request.Id);
-                var standard = await _unitOfWork.Standards.FirstOrDefaultAsync(spec, cancellationToken);
+                var standard = await _unitOfWork.Standards.FirstOrDefaultAsync(
+                    spec,
+                    cancellationToken
+                );
 
                 if (standard == null)
                     throw new KeyNotFoundException($"Standard with ID {request.Id} not found.");
@@ -30,13 +37,19 @@ namespace Resource.Application.Handlers.Standard
                     Id = standard.Id,
                     StandardName = standard.StandardName,
                 };
-                response.CourseIds.AddRange(standard.CourseStandards?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                response.CourseIds.AddRange(
+                    standard.CourseStandards?.Select(x => x.CourseId.ToString())
+                        ?? Enumerable.Empty<string>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the Standard: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the Standard: {ex.Message}",
+                    ex
+                );
             }
         }
     }

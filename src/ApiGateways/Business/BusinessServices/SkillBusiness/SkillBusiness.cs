@@ -16,7 +16,8 @@ namespace Business.BusinessServices.SkillBusiness
         public SkillBusiness(
             ICacheRedis cache,
             ISkillServiceProxy skillServiceProxy,
-            ILogger<SkillBusiness> logger)
+            ILogger<SkillBusiness> logger
+        )
         {
             _cache = cache;
             _skillServiceProxy = skillServiceProxy;
@@ -39,7 +40,11 @@ namespace Business.BusinessServices.SkillBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for skill {SkillId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Redis unavailable or failed on GetAsync for skill {SkillId}.",
+                    id
+                );
             }
             var skillGrpcResponse = await _skillServiceProxy.GetSkillByIdAsync(id);
             skill = skillGrpcResponse.ToSkillResponse();
@@ -57,7 +62,11 @@ namespace Business.BusinessServices.SkillBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to cache skill {SkillId}. Continuing without caching.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to cache skill {SkillId}. Continuing without caching.",
+                    id
+                );
             }
 
             return skill;
@@ -124,14 +133,17 @@ namespace Business.BusinessServices.SkillBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update cache for skill {SkillId}.", updatedSkill.Id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to update cache for skill {SkillId}.",
+                    updatedSkill.Id
+                );
             }
 
             var response = updatedSkill.ToSkillResponse();
 
             return response;
         }
-
 
         public async Task DeleteSkillAsync(int id)
         {
@@ -156,7 +168,10 @@ namespace Business.BusinessServices.SkillBusiness
             {
                 var pagedRequest = request.ToGetSkillsRequest();
                 var result = await _skillServiceProxy.GetPagedSkillList(pagedRequest);
-                _logger.LogInformation("Fetched paged skill list with {Count} skills.", result.TotalCount);
+                _logger.LogInformation(
+                    "Fetched paged skill list with {Count} skills.",
+                    result.TotalCount
+                );
 
                 return result.ToPagedSkillResponse();
             }

@@ -26,15 +26,12 @@ public class Program
         builder.AddServiceDefaults();
 
         // Add application services (includes MediatR configuration)
-        builder.Services.AddApplicationServices()
-                        .AddInfrastructureServices(builder.Configuration);
+        builder.Services.AddApplicationServices().AddInfrastructureServices(builder.Configuration);
 
         // Web layer services
         builder.Services.AddHybridCache();
         builder.Services.TryAddSingleton<RevokeAccessTokenMiddleware>();
         builder.Services.AddHttpContextAccessor();
-
-
 
         // Add controllers with views (MVC pattern for OAuth2 flow)
         builder.Services.AddControllersWithViews();
@@ -63,9 +60,7 @@ public class Program
         app.UseAuthentication();
         app.UseAuthorization();
 
-        app.MapControllerRoute(
-            name: "default",
-            pattern: "{controller=Home}/{action=Index}/{id?}");
+        app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
 
         app.MapControllers();
 
@@ -104,7 +99,10 @@ public class Program
 
                 // Check for FORCE_DB_RECREATE environment variable (for migration conflicts)
                 var forceRecreate = Environment.GetEnvironmentVariable("FORCE_DB_RECREATE");
-                logger.LogInformation("🔍 FORCE_DB_RECREATE environment variable: '{ForceRecreate}'", forceRecreate ?? "NULL");
+                logger.LogInformation(
+                    "🔍 FORCE_DB_RECREATE environment variable: '{ForceRecreate}'",
+                    forceRecreate ?? "NULL"
+                );
 
                 if (forceRecreate?.ToLower() == "true")
                 {
@@ -120,7 +118,11 @@ public class Program
                     }
                     catch (Exception deleteEx)
                     {
-                        logger.LogError(deleteEx, "❌ Failed to delete database: {Message}", deleteEx.Message);
+                        logger.LogError(
+                            deleteEx,
+                            "❌ Failed to delete database: {Message}",
+                            deleteEx.Message
+                        );
                     }
                 }
 
@@ -135,7 +137,10 @@ public class Program
                     try
                     {
                         retryCount++;
-                        logger.LogInformation("Database initialization attempt {RetryCount}/15...", retryCount);
+                        logger.LogInformation(
+                            "Database initialization attempt {RetryCount}/15...",
+                            retryCount
+                        );
 
                         // Use the production-safe migration method
                         await context.SafelyApplyMigrationsAsync(logger);
@@ -144,16 +149,28 @@ public class Program
                     }
                     catch (Exception ex)
                     {
-                        logger.LogWarning(ex, "Database initialization attempt {RetryCount} failed: {Message}", retryCount, ex.Message);
+                        logger.LogWarning(
+                            ex,
+                            "Database initialization attempt {RetryCount} failed: {Message}",
+                            retryCount,
+                            ex.Message
+                        );
 
                         // Check if this is a known constraint issue and provide specific guidance
-                        if (ex.Message.Contains("FK_StudentProfiles_Users_Id") || ex.Message.Contains("FK_TeacherProfiles_Users_Id"))
+                        if (
+                            ex.Message.Contains("FK_StudentProfiles_Users_Id")
+                            || ex.Message.Contains("FK_TeacherProfiles_Users_Id")
+                        )
                         {
-                            logger.LogWarning("🔧 Constraint conflict detected. This will be handled automatically on retry.");
+                            logger.LogWarning(
+                                "🔧 Constraint conflict detected. This will be handled automatically on retry."
+                            );
                         }
                         else if (ex.Message.Contains("does not exist"))
                         {
-                            logger.LogWarning("Database does not exist, will be created on next attempt");
+                            logger.LogWarning(
+                                "Database does not exist, will be created on next attempt"
+                            );
                         }
 
                         if (retryCount < 15)
@@ -166,18 +183,26 @@ public class Program
 
                 if (!success)
                 {
-                    logger.LogError("❌ Cannot initialize database after 15 attempts. Application will continue but may not work properly.");
+                    logger.LogError(
+                        "❌ Cannot initialize database after 15 attempts. Application will continue but may not work properly."
+                    );
                 }
             }
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "An error occurred while migrating the database: {ErrorMessage}", ex.Message);
+            logger.LogError(
+                ex,
+                "An error occurred while migrating the database: {ErrorMessage}",
+                ex.Message
+            );
 
             // In development, don't throw to allow app to start without database
             if (app.Environment.IsDevelopment())
             {
-                logger.LogWarning("Continuing app startup without database migrations due to error.");
+                logger.LogWarning(
+                    "Continuing app startup without database migrations due to error."
+                );
             }
             else
             {
@@ -185,6 +210,4 @@ public class Program
             }
         }
     }
-
-
 }

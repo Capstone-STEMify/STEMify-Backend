@@ -29,5 +29,4 @@ namespace Contracts.Abstractions.Event
         /// </summary>
         public string EventType { get; }
     }
-
 }

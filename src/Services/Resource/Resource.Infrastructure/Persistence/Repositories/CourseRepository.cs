@@ -7,7 +7,6 @@ namespace Resource.Infrastructure.Persistence.Repositories;
 
 public class CourseRepository : EfRepositoryBase<ResourceDbContext, Course, int>, ICourseRepository
 {
-    public CourseRepository(ResourceDbContext context, ISieveProcessor sieveProcessor) : base(context, sieveProcessor)
-    {
-    }
+    public CourseRepository(ResourceDbContext context, ISieveProcessor sieveProcessor)
+        : base(context, sieveProcessor) { }
 }

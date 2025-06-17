@@ -15,7 +15,10 @@ namespace Resource.Application.Handlers.AgeRange
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<AgeRangeList> Handle(GetAgeRangeListQuery request, CancellationToken cancellationToken)
+        public async Task<AgeRangeList> Handle(
+            GetAgeRangeListQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -30,9 +33,12 @@ namespace Resource.Application.Handlers.AgeRange
                         Id = ageRange.Id,
                         AgeRangeLabel = ageRange.AgeRangeLabel,
                         MinAge = ageRange.MinAge,
-                        MaxAge = ageRange.MaxAge
+                        MaxAge = ageRange.MaxAge,
                     };
-                    response.CourseIds.AddRange(ageRange.CourseAgeRanges?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                    response.CourseIds.AddRange(
+                        ageRange.CourseAgeRanges?.Select(x => x.CourseId.ToString())
+                            ?? Enumerable.Empty<string>()
+                    );
                     ageRangeList.AgeRanges.Add(response);
                 }
 
@@ -40,7 +46,10 @@ namespace Resource.Application.Handlers.AgeRange
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the AgeRange list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the AgeRange list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

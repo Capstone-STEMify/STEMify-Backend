@@ -52,7 +52,8 @@ namespace Resource.Infrastructure.Data
             IAgeRangeRepository ageRangeRepository,
             ICourseRepository courseRepository,
             ISkillRepository skillRepository,
-            IStandardRepository standardRepository)
+            IStandardRepository standardRepository
+        )
         {
             _context = context;
             Categories = categoryRepository;
@@ -62,12 +63,16 @@ namespace Resource.Infrastructure.Data
             Standards = standardRepository;
         }
 
-        public DbSet<TEntity> Set<TEntity>() where TEntity : class
+        public DbSet<TEntity> Set<TEntity>()
+            where TEntity : class
         {
             return _context.Set<TEntity>();
         }
 
-        public Task BeginTransactionAsync(System.Data.IsolationLevel isolationLevel, CancellationToken cancellationToken = default)
+        public Task BeginTransactionAsync(
+            System.Data.IsolationLevel isolationLevel,
+            CancellationToken cancellationToken = default
+        )
         {
             return _context.Database.BeginTransactionAsync(isolationLevel, cancellationToken);
         }
@@ -110,9 +115,14 @@ namespace Resource.Infrastructure.Data
             return operation();
         }
 
-        public async Task ExecuteTransactionalAsync(Func<Task> action, CancellationToken cancellationToken = default)
+        public async Task ExecuteTransactionalAsync(
+            Func<Task> action,
+            CancellationToken cancellationToken = default
+        )
         {
-            using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            using var transaction = await _context.Database.BeginTransactionAsync(
+                cancellationToken
+            );
             try
             {
                 await action();
@@ -125,9 +135,14 @@ namespace Resource.Infrastructure.Data
             }
         }
 
-        public async Task<T> ExecuteTransactionalAsync<T>(Func<Task<T>> action, CancellationToken cancellationToken = default)
+        public async Task<T> ExecuteTransactionalAsync<T>(
+            Func<Task<T>> action,
+            CancellationToken cancellationToken = default
+        )
         {
-            using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            using var transaction = await _context.Database.BeginTransactionAsync(
+                cancellationToken
+            );
             try
             {
                 var result = await action();

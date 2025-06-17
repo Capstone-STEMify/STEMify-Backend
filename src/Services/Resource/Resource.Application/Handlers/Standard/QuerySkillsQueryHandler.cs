@@ -1,14 +1,15 @@
-﻿using Infrastructure.Common.Paging;
+﻿using System.Linq.Expressions;
+using Infrastructure.Common.Paging;
 using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Standard;
 using Resource.Application.Specifications.Standards;
 using Shared.Protos.Resource;
-using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Standard
 {
-    public class QueryStandardsQueryHandler : IRequestHandler<QueryStandardsQuery, PagedStandardList>
+    public class QueryStandardsQueryHandler
+        : IRequestHandler<QueryStandardsQuery, PagedStandardList>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -17,7 +18,10 @@ namespace Resource.Application.Handlers.Standard
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<PagedStandardList> Handle(QueryStandardsQuery request, CancellationToken cancellationToken)
+        public async Task<PagedStandardList> Handle(
+            QueryStandardsQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -32,13 +36,17 @@ namespace Resource.Application.Handlers.Standard
                 var pageRequest = filter.ToPageRequest();
 
                 Expression<Func<Domain.Entities.Standard, bool>> predicate = c =>
-                    (string.IsNullOrEmpty(filter.Search) || c.StandardName.ToLower().Contains(filter.Search));
+                    (
+                        string.IsNullOrEmpty(filter.Search)
+                        || c.StandardName.ToLower().Contains(filter.Search)
+                    );
 
-                Expression<Func<Domain.Entities.Standard, object>>? sortExpression = request.OrderBy?.ToLower() switch
-                {
-                    "name" => c => c.StandardName,
-                    _ => c => c.StandardName
-                };
+                Expression<Func<Domain.Entities.Standard, object>>? sortExpression =
+                    request.OrderBy?.ToLower() switch
+                    {
+                        "name" => c => c.StandardName,
+                        _ => c => c.StandardName,
+                    };
 
                 var paged = await _unitOfWork.Standards.GetByPageFilter(
                     pageRequest,
@@ -52,7 +60,7 @@ namespace Resource.Application.Handlers.Standard
                     TotalCount = paged.TotalCount,
                     PageNumber = paged.PageNumber,
                     PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages
+                    TotalPages = paged.TotalPages,
                 };
 
                 foreach (var Standard in paged.Items)
@@ -70,7 +78,10 @@ namespace Resource.Application.Handlers.Standard
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the Standard list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the Standard list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

@@ -1,5 +1,5 @@
-﻿using Contracts.Abstractions.Services;
-using System.Text;
+﻿using System.Text;
+using Contracts.Abstractions.Services;
 using SystemFile = System.IO;
 
 namespace Infrastructure.Abstractions.Services.File
@@ -17,7 +17,12 @@ namespace Infrastructure.Abstractions.Services.File
                     throw new FileNotFoundException($"File not found. {filePath}", filePath);
                 }
 
-                using var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                using var fileStream = new FileStream(
+                    filePath,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.Read
+                );
                 using var readerStream = new StreamReader(fileStream, Encoding.UTF8);
 
                 return await readerStream.ReadToEndAsync();

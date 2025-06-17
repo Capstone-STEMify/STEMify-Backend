@@ -45,7 +45,7 @@ public class AuthorizationResult
         {
             Success = false,
             Action = AuthorizationAction.Challenge,
-            RedirectUrl = redirectUrl
+            RedirectUrl = redirectUrl,
         };
     }
 
@@ -56,7 +56,7 @@ public class AuthorizationResult
             Success = false,
             Action = AuthorizationAction.Forbid,
             ErrorCode = "consent_required",
-            ErrorDescription = "User consent is required."
+            ErrorDescription = "User consent is required.",
         };
     }
 
@@ -66,7 +66,7 @@ public class AuthorizationResult
         {
             Success = true,
             Action = AuthorizationAction.Success,
-            Principal = principal
+            Principal = principal,
         };
     }
 
@@ -76,7 +76,7 @@ public class AuthorizationResult
         {
             Success = false,
             Action = AuthorizationAction.Redirect,
-            RedirectUrl = $"/consent?application={appName}&scope={scope}"
+            RedirectUrl = $"/consent?application={appName}&scope={scope}",
         };
     }
 
@@ -86,7 +86,7 @@ public class AuthorizationResult
         {
             Success = false,
             Action = AuthorizationAction.Redirect,
-            RedirectUrl = redirectUrl
+            RedirectUrl = redirectUrl,
         };
     }
 }
@@ -100,5 +100,5 @@ public enum AuthorizationAction
     Forbid,
     Error,
     Redirect,
-    Success
+    Success,
 }

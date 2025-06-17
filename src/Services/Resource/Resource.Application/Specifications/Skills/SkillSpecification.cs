@@ -7,10 +7,10 @@ namespace Resource.Application.Specifications.Skills
     {
         public SkillByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id)
-                .Include(c => c.CourseSkills);
+            Query.Where(c => c.Id == id).Include(c => c.CourseSkills);
         }
     }
+
     public class SkillWithIncludesSpecification : Specification<Skill>
     {
         public SkillWithIncludesSpecification()

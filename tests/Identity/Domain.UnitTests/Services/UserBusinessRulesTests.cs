@@ -73,7 +73,11 @@ public class UserBusinessRulesTests
     [TestCase(UserRole.Admin, UserRole.Staff, UserRole.Admin, true)]
     [TestCase(UserRole.Staff, UserRole.Teacher, UserRole.Admin, true)]
     public void CanChangeRole_WithVariousScenarios_ShouldReturnExpectedResult(
-        UserRole currentRole, UserRole newRole, UserRole requestedByRole, bool expected)
+        UserRole currentRole,
+        UserRole newRole,
+        UserRole requestedByRole,
+        bool expected
+    )
     {
         // Act
         var result = _userDomainService.CanChangeRole(currentRole, newRole, requestedByRole);
@@ -101,7 +105,10 @@ public class UserBusinessRulesTests
     [TestCase(UserRole.Guest, "PublicCourses", true)]
     [TestCase(UserRole.Guest, "StudentDashboard", false)]
     public void CanAccessResource_WithComplexRules_ShouldReturnExpectedResult(
-        UserRole userRole, string resourceName, bool expected)
+        UserRole userRole,
+        string resourceName,
+        bool expected
+    )
     {
         // Act
         var result = _userDomainService.CanAccessResource(userRole, resourceName);
@@ -120,7 +127,7 @@ public class UserBusinessRulesTests
             "User_Profile",
             "System.Settings",
             "Admin@Panel",
-            "Resources/Files"
+            "Resources/Files",
         };
 
         // Act & Assert
@@ -131,7 +138,10 @@ public class UserBusinessRulesTests
 
             var guestResult = _userDomainService.CanAccessResource(UserRole.Guest, resourceName);
             // Guests can only access public resources
-            var expectedGuestResult = resourceName.StartsWith("Public", StringComparison.OrdinalIgnoreCase);
+            var expectedGuestResult = resourceName.StartsWith(
+                "Public",
+                StringComparison.OrdinalIgnoreCase
+            );
             guestResult.Should().Be(expectedGuestResult);
         }
     }
@@ -145,7 +155,10 @@ public class UserBusinessRulesTests
     [TestCase(UserRole.Admin, false)]
     [TestCase(UserRole.Staff, false)]
     [TestCase(UserRole.Guest, false)]
-    public void IsProfileRequired_WithDifferentRoles_ShouldReturnExpectedResult(UserRole role, bool expected)
+    public void IsProfileRequired_WithDifferentRoles_ShouldReturnExpectedResult(
+        UserRole role,
+        bool expected
+    )
     {
         // Act
         var result = _userDomainService.IsProfileRequired(role);
@@ -172,7 +185,10 @@ public class UserBusinessRulesTests
     [TestCase(UserStatus.Disabled, UserRole.Guest, false)]
     [TestCase(UserStatus.Locked, UserRole.Guest, false)]
     public void CanActivateUser_WithComplexScenarios_ShouldReturnExpectedResult(
-        UserStatus currentStatus, UserRole role, bool expected)
+        UserStatus currentStatus,
+        UserRole role,
+        bool expected
+    )
     {
         // Act
         var result = _userDomainService.CanActivateUser(currentStatus, role);
@@ -194,8 +210,13 @@ public class UserBusinessRulesTests
         // Act & Assert - Admin should have access to all resources
         var resourceNames = new[]
         {
-            "AdminPanel", "UserManagement", "SystemSettings", "TeacherResources",
-            "StudentDashboard", "PublicContent", "ClassroomManagement"
+            "AdminPanel",
+            "UserManagement",
+            "SystemSettings",
+            "TeacherResources",
+            "StudentDashboard",
+            "PublicContent",
+            "ClassroomManagement",
         };
 
         foreach (var resourceName in resourceNames)
@@ -214,8 +235,13 @@ public class UserBusinessRulesTests
         // Act & Assert - Guest should have limited access
         var restrictedResources = new[]
         {
-            "AdminPanel", "UserManagement", "SystemSettings", "TeacherResources",
-            "StudentDashboard", "ClassroomManagement", "CourseCreation"
+            "AdminPanel",
+            "UserManagement",
+            "SystemSettings",
+            "TeacherResources",
+            "StudentDashboard",
+            "ClassroomManagement",
+            "CourseCreation",
         };
 
         foreach (var resourceName in restrictedResources)
@@ -238,17 +264,38 @@ public class UserBusinessRulesTests
     {
         // Arrange & Act & Assert
         // Admin can change any role (except to same role)
-        _userDomainService.CanChangeRole(UserRole.Student, UserRole.Teacher, UserRole.Admin).Should().BeTrue();
-        _userDomainService.CanChangeRole(UserRole.Teacher, UserRole.Staff, UserRole.Admin).Should().BeTrue();
-        _userDomainService.CanChangeRole(UserRole.Staff, UserRole.Student, UserRole.Admin).Should().BeTrue();
+        _userDomainService
+            .CanChangeRole(UserRole.Student, UserRole.Teacher, UserRole.Admin)
+            .Should()
+            .BeTrue();
+        _userDomainService
+            .CanChangeRole(UserRole.Teacher, UserRole.Staff, UserRole.Admin)
+            .Should()
+            .BeTrue();
+        _userDomainService
+            .CanChangeRole(UserRole.Staff, UserRole.Student, UserRole.Admin)
+            .Should()
+            .BeTrue();
 
         // Staff has limited privileges
-        _userDomainService.CanChangeRole(UserRole.Student, UserRole.Teacher, UserRole.Staff).Should().BeFalse();
-        _userDomainService.CanChangeRole(UserRole.Teacher, UserRole.Admin, UserRole.Staff).Should().BeFalse();
+        _userDomainService
+            .CanChangeRole(UserRole.Student, UserRole.Teacher, UserRole.Staff)
+            .Should()
+            .BeFalse();
+        _userDomainService
+            .CanChangeRole(UserRole.Teacher, UserRole.Admin, UserRole.Staff)
+            .Should()
+            .BeFalse();
 
         // Teachers cannot change roles
-        _userDomainService.CanChangeRole(UserRole.Student, UserRole.Staff, UserRole.Teacher).Should().BeFalse();
-        _userDomainService.CanChangeRole(UserRole.Student, UserRole.Admin, UserRole.Teacher).Should().BeFalse();
+        _userDomainService
+            .CanChangeRole(UserRole.Student, UserRole.Staff, UserRole.Teacher)
+            .Should()
+            .BeFalse();
+        _userDomainService
+            .CanChangeRole(UserRole.Student, UserRole.Admin, UserRole.Teacher)
+            .Should()
+            .BeFalse();
     }
 
     [Test]
@@ -260,7 +307,7 @@ public class UserBusinessRulesTests
             (UserRole.Teacher, "TeacherResources"),
             (UserRole.Student, "StudentDashboard"),
             (UserRole.Staff, "UserManagement"),
-            (UserRole.Admin, "AdminPanel")
+            (UserRole.Admin, "AdminPanel"),
         };
 
         // Act & Assert - Multiple calls should return consistent results
@@ -295,9 +342,21 @@ public class UserBusinessRulesTests
         var invalidRole = (UserRole)999; // Invalid enum value
 
         // Act & Assert - Should not throw exceptions
-        var result1 = _userDomainService.CanChangeRole(invalidRole, UserRole.Student, UserRole.Admin);
-        var result2 = _userDomainService.CanChangeRole(UserRole.Student, invalidRole, UserRole.Admin);
-        var result3 = _userDomainService.CanChangeRole(UserRole.Student, UserRole.Teacher, invalidRole);
+        var result1 = _userDomainService.CanChangeRole(
+            invalidRole,
+            UserRole.Student,
+            UserRole.Admin
+        );
+        var result2 = _userDomainService.CanChangeRole(
+            UserRole.Student,
+            invalidRole,
+            UserRole.Admin
+        );
+        var result3 = _userDomainService.CanChangeRole(
+            UserRole.Student,
+            UserRole.Teacher,
+            invalidRole
+        );
 
         result1.Should().BeFalse();
         result2.Should().BeFalse();

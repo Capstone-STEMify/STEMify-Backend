@@ -8,11 +8,11 @@ namespace ProxyService.Proxy.StandardGrpcProxy
     {
         private readonly StandardService.StandardServiceClient _standardClient;
 
-        public StandardServiceProxy(
-            StandardService.StandardServiceClient standardClient)
+        public StandardServiceProxy(StandardService.StandardServiceClient standardClient)
             : base(typeof(StandardServiceProxy))
         {
-            _standardClient = standardClient ?? throw new ArgumentNullException(nameof(standardClient));
+            _standardClient =
+                standardClient ?? throw new ArgumentNullException(nameof(standardClient));
         }
 
         public async Task<StandardResponse> GetStandardByIdAsync(int standardId)

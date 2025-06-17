@@ -5,6 +5,6 @@
         Active,
         Inactive,
         Archived,
-        Deleted // soft delete
+        Deleted, // soft delete
     }
 }

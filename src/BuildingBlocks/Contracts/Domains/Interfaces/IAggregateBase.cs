@@ -39,5 +39,4 @@ namespace Contracts.Common.Domain
         /// <param name="rule"></param>
         void CheckRule(IBusinessRule rule);
     }
-
 }

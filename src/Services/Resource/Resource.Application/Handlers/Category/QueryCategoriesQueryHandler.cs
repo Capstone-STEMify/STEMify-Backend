@@ -1,14 +1,15 @@
-﻿using Infrastructure.Common.Paging;
+﻿using System.Linq.Expressions;
+using Infrastructure.Common.Paging;
 using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Category;
 using Resource.Application.Specifications.Categories;
 using Shared.Protos.Resource;
-using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Category
 {
-    public class QueryCategoriesQueryHandler : IRequestHandler<QueryCategoriesQuery, PagedCategoryList>
+    public class QueryCategoriesQueryHandler
+        : IRequestHandler<QueryCategoriesQuery, PagedCategoryList>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -17,7 +18,10 @@ namespace Resource.Application.Handlers.Category
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<PagedCategoryList> Handle(QueryCategoriesQuery request, CancellationToken cancellationToken)
+        public async Task<PagedCategoryList> Handle(
+            QueryCategoriesQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -32,13 +36,18 @@ namespace Resource.Application.Handlers.Category
                 var pageRequest = filter.ToPageRequest();
 
                 Expression<Func<Domain.Entities.Category, bool>> predicate = c =>
-                    (string.IsNullOrEmpty(filter.Search) || c.CategoryName.ToLower().Contains(filter.Search) || c.Slug.ToLower().Contains(filter.Search));
+                    (
+                        string.IsNullOrEmpty(filter.Search)
+                        || c.CategoryName.ToLower().Contains(filter.Search)
+                        || c.Slug.ToLower().Contains(filter.Search)
+                    );
 
-                Expression<Func<Domain.Entities.Category, object>>? sortExpression = request.OrderBy?.ToLower() switch
-                {
-                    "name" => c => c.CategoryName,
-                    _ => c => c.CategoryName
-                };
+                Expression<Func<Domain.Entities.Category, object>>? sortExpression =
+                    request.OrderBy?.ToLower() switch
+                    {
+                        "name" => c => c.CategoryName,
+                        _ => c => c.CategoryName,
+                    };
 
                 var paged = await _unitOfWork.Categories.GetByPageFilter(
                     pageRequest,
@@ -52,7 +61,7 @@ namespace Resource.Application.Handlers.Category
                     TotalCount = paged.TotalCount,
                     PageNumber = paged.PageNumber,
                     PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages
+                    TotalPages = paged.TotalPages,
                 };
 
                 foreach (var Category in paged.Items)
@@ -71,7 +80,10 @@ namespace Resource.Application.Handlers.Category
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the Category list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the Category list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

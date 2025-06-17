@@ -7,12 +7,10 @@ namespace Identity.Application.Users.Queries.GetStudentProfile;
 /// </summary>
 public class GetStudentProfileQuery : IRequest<GetStudentProfileResponse>
 {
-	public Guid UserId { get; init; }
+    public Guid UserId { get; init; }
 }
 
 /// <summary>
 /// Query to get current user's student profile
 /// </summary>
-public class GetMyStudentProfileQuery : IRequest<GetStudentProfileResponse>
-{
-}
+public class GetMyStudentProfileQuery : IRequest<GetStudentProfileResponse> { }

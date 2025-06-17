@@ -16,7 +16,10 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<CategoryResponse> CreateCategory(CreateCategoryRequest request, ServerCallContext context)
+        public override async Task<CategoryResponse> CreateCategory(
+            CreateCategoryRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -31,11 +34,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"CreateCategory failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"CreateCategory failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<CategoryResponse> GetCategory(GetCategoryRequest request, ServerCallContext context)
+        public override async Task<CategoryResponse> GetCategory(
+            GetCategoryRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -43,17 +51,24 @@ namespace Resource.API.Services
                 var result = await _mediator.Send(query);
 
                 if (result == null)
-                    throw new RpcException(new Status(StatusCode.NotFound, $"Category with ID {request.Id} not found."));
+                    throw new RpcException(
+                        new Status(StatusCode.NotFound, $"Category with ID {request.Id} not found.")
+                    );
 
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"GetCategory failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"GetCategory failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<CategoryResponse> UpdateCategory(UpdateCategoryRequest request, ServerCallContext context)
+        public override async Task<CategoryResponse> UpdateCategory(
+            UpdateCategoryRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -69,11 +84,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"UpdateCategory failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateCategory failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<Empty> DeleteCategory(DeleteCategoryRequest request, ServerCallContext context)
+        public override async Task<Empty> DeleteCategory(
+            DeleteCategoryRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -84,11 +104,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"DeleteCategory failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"DeleteCategory failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<CategoryList> ListCategories(Empty request, ServerCallContext context)
+        public override async Task<CategoryList> ListCategories(
+            Empty request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -98,11 +123,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"ListCategorys failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"ListCategorys failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<PagedCategoryList> QueryCategories(QueryCategoriesRequest request, ServerCallContext context)
+        public override async Task<PagedCategoryList> QueryCategories(
+            QueryCategoriesRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -119,7 +149,9 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"SearchCategories failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"SearchCategories failed: {ex.Message}")
+                );
             }
         }
     }

@@ -16,7 +16,10 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<AgeRangeResponse> CreateAgeRange(CreateAgeRangeRequest request, ServerCallContext context)
+        public override async Task<AgeRangeResponse> CreateAgeRange(
+            CreateAgeRangeRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -32,11 +35,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"CreateAgeRange failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"CreateAgeRange failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<AgeRangeResponse> GetAgeRange(GetAgeRangeRequest request, ServerCallContext context)
+        public override async Task<AgeRangeResponse> GetAgeRange(
+            GetAgeRangeRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -44,17 +52,24 @@ namespace Resource.API.Services
                 var result = await _mediator.Send(query);
 
                 if (result == null)
-                    throw new RpcException(new Status(StatusCode.NotFound, $"AgeRange with ID {request.Id} not found."));
+                    throw new RpcException(
+                        new Status(StatusCode.NotFound, $"AgeRange with ID {request.Id} not found.")
+                    );
 
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"GetAgeRange failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"GetAgeRange failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<AgeRangeResponse> UpdateAgeRange(UpdateAgeRangeRequest request, ServerCallContext context)
+        public override async Task<AgeRangeResponse> UpdateAgeRange(
+            UpdateAgeRangeRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -71,11 +86,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"UpdateAgeRange failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateAgeRange failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<Empty> DeleteAgeRange(DeleteAgeRangeRequest request, ServerCallContext context)
+        public override async Task<Empty> DeleteAgeRange(
+            DeleteAgeRangeRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -86,11 +106,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"DeleteAgeRange failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"DeleteAgeRange failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<AgeRangeList> ListAgeRanges(Empty request, ServerCallContext context)
+        public override async Task<AgeRangeList> ListAgeRanges(
+            Empty request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -99,11 +124,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"ListAgeRanges failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"ListAgeRanges failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<PagedAgeRangeList> QueryAgeRanges(QueryAgeRangesRequest request, ServerCallContext context)
+        public override async Task<PagedAgeRangeList> QueryAgeRanges(
+            QueryAgeRangesRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -113,7 +143,7 @@ namespace Resource.API.Services
                     PageNumber = request.PageNumber,
                     PageSize = request.PageSize,
                     OrderBy = request.OrderBy,
-                    Age = request.Age
+                    Age = request.Age,
                 };
 
                 var result = await _mediator.Send(query);
@@ -121,7 +151,9 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"QueryAgeRanges failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"QueryAgeRanges failed: {ex.Message}")
+                );
             }
         }
     }

@@ -1,15 +1,13 @@
-﻿using Classroom.Domain.Entities;
+﻿using System.Reflection;
+using Classroom.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection;
 
 namespace Classroom.Infrastructure.Persistence
 {
     public class ClassroomDbContext : DbContext
     {
         public ClassroomDbContext(DbContextOptions<ClassroomDbContext> options)
-            : base(options)
-        {
-        }
+            : base(options) { }
 
         // DbSet properties for your entities go here
         public DbSet<Domain.Entities.Classroom> Classrooms { get; set; }
@@ -18,7 +16,6 @@ namespace Classroom.Infrastructure.Persistence
         public DbSet<Enrollment> Enrollments { get; set; }
         public DbSet<Student> Students { get; set; }
         public DbSet<Teacher> Teachers { get; set; }
-
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -4,9 +4,7 @@ using MediatR;
 
 namespace Identity.Application.Users.Queries.GetActiveUsersQuery;
 
-public class GetActiveUsersQuery : IRequest<IEnumerable<ActiveUserDto>>
-{
-}
+public class GetActiveUsersQuery : IRequest<IEnumerable<ActiveUserDto>> { }
 
 public class ActiveUserDto
 {
@@ -19,7 +17,8 @@ public class ActiveUserDto
 /// <summary>
 /// Handler for GetActiveUsersQuery using Identity UnitOfWork
 /// </summary>
-public class GetActiveUsersQueryHandler : IRequestHandler<GetActiveUsersQuery, IEnumerable<ActiveUserDto>>
+public class GetActiveUsersQueryHandler
+    : IRequestHandler<GetActiveUsersQuery, IEnumerable<ActiveUserDto>>
 {
     private readonly IIdentityUnitOfWork _unitOfWork;
 
@@ -28,7 +27,10 @@ public class GetActiveUsersQueryHandler : IRequestHandler<GetActiveUsersQuery, I
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<IEnumerable<ActiveUserDto>> Handle(GetActiveUsersQuery request, CancellationToken cancellationToken)
+    public async Task<IEnumerable<ActiveUserDto>> Handle(
+        GetActiveUsersQuery request,
+        CancellationToken cancellationToken
+    )
     {
         // Using Specification Pattern with Ardalis
         var spec = new ActiveUsersSpecification();
@@ -39,7 +41,7 @@ public class GetActiveUsersQueryHandler : IRequestHandler<GetActiveUsersQuery, I
             Id = user.Id,
             Email = user.Email.Value,
             UserName = user.UserName.Value,
-            Role = user.Role.ToString()
+            Role = user.Role.ToString(),
         });
     }
 }

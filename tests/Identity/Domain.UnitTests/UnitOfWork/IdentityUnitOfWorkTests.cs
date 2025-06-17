@@ -25,7 +25,8 @@ public class IdentityUnitOfWorkTests
             mockContext,
             mockUserRepository.Object,
             mockStudentRepository.Object,
-            mockTeacherRepository.Object);
+            mockTeacherRepository.Object
+        );
 
         // Assert
         Assert.That(unitOfWork.Users, Is.Not.Null);
@@ -50,7 +51,8 @@ public class IdentityUnitOfWorkTests
             mockContext,
             mockUserRepository.Object,
             mockStudentRepository.Object,
-            mockTeacherRepository.Object);
+            mockTeacherRepository.Object
+        );
 
         // Act & Assert - Multiple calls should return same instance
         Assert.That(unitOfWork.Users, Is.SameAs(unitOfWork.Users));
@@ -69,14 +71,16 @@ public class IdentityUnitOfWorkTests
 
         // Setup mock behavior
         var testGuid = Guid.NewGuid();
-        mockUserRepository.Setup(x => x.FindByIdAsync(testGuid, It.IsAny<CancellationToken>()))
+        mockUserRepository
+            .Setup(x => x.FindByIdAsync(testGuid, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Identity.Domain.Entities.User?)null);
 
         var unitOfWork = new IdentityUnitOfWork(
             mockContext,
             mockUserRepository.Object,
             mockStudentRepository.Object,
-            mockTeacherRepository.Object);
+            mockTeacherRepository.Object
+        );
 
         // Act
         var userRepository = unitOfWork.Users;
@@ -84,7 +88,10 @@ public class IdentityUnitOfWorkTests
         // Assert
         Assert.That(userRepository, Is.Not.Null);
         // Can verify mock interactions
-        mockUserRepository.Verify(x => x.FindByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+        mockUserRepository.Verify(
+            x => x.FindByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            Times.Never
+        );
     }
 
     /// <summary>
@@ -108,15 +115,15 @@ public class LegacyUnitOfWorkExample
 {
     // ❌ OLD APPROACH - Hard to test due to manual instantiation
     /*
-	public class OldIdentityUnitOfWork : UnitOfWork<ApplicationDbContext>
-	{
-		public IUserRepository Users => _users ??= new UserRepository(Context, this);
-		
-		// Problem: Cannot mock UserRepository in unit tests
-		// Problem: Tight coupling to concrete implementation
-		// Problem: Violates Dependency Inversion Principle
-	}
-	*/
+    public class OldIdentityUnitOfWork : UnitOfWork<ApplicationDbContext>
+    {
+        public IUserRepository Users => _users ??= new UserRepository(Context, this);
+        
+        // Problem: Cannot mock UserRepository in unit tests
+        // Problem: Tight coupling to concrete implementation
+        // Problem: Violates Dependency Inversion Principle
+    }
+    */
 
     // ✅ NEW APPROACH - Easy to test with dependency injection
     // See IdentityUnitOfWorkTests above for examples

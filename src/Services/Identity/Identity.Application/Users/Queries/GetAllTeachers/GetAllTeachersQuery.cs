@@ -8,8 +8,8 @@ namespace Identity.Application.Users.Queries.GetAllTeachers;
 /// </summary>
 public class GetAllTeachersQuery : PagingRequestParam, IRequest<GetAllTeachersResponse>
 {
-	public bool? IsProfileComplete { get; init; }
-	public bool? HasSpecialization { get; init; }
+    public bool? IsProfileComplete { get; init; }
+    public bool? HasSpecialization { get; init; }
 }
 
 /// <summary>
@@ -17,6 +17,6 @@ public class GetAllTeachersQuery : PagingRequestParam, IRequest<GetAllTeachersRe
 /// </summary>
 public class SearchTeachersQuery : PagingRequestParam, IRequest<GetAllTeachersResponse>
 {
-	public string? Specialization { get; init; }
-	public string? SearchTerm { get; init; }
+    public string? Specialization { get; init; }
+    public string? SearchTerm { get; init; }
 }

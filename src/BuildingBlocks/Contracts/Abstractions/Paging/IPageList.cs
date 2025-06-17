@@ -1,7 +1,7 @@
 ﻿namespace Contracts.Abstractions.Paging
 {
     public interface IPageList<T>
-     where T : class
+        where T : class
     {
         int CurrentPageSize { get; }
         int CurrentStartIndex { get; }

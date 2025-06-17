@@ -16,7 +16,10 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<CourseResponse> CreateCourse(CreateCourseRequest request, ServerCallContext context)
+        public override async Task<CourseResponse> CreateCourse(
+            CreateCourseRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -30,7 +33,7 @@ namespace Resource.API.Services
                     Duration = request.Duration,
                     Status = request.Status,
                     IsPublic = request.IsPublic,
-                    CreatedByUserId = request.CreatedByUserId
+                    CreatedByUserId = request.CreatedByUserId,
                 };
 
                 var result = await _mediator.Send(command);
@@ -38,11 +41,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"CreateCourse failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"CreateCourse failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<CourseResponse> GetCourse(GetCourseRequest request, ServerCallContext context)
+        public override async Task<CourseResponse> GetCourse(
+            GetCourseRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -50,17 +58,24 @@ namespace Resource.API.Services
                 var result = await _mediator.Send(query);
 
                 if (result == null)
-                    throw new RpcException(new Status(StatusCode.NotFound, $"Course with ID {request.Id} not found."));
+                    throw new RpcException(
+                        new Status(StatusCode.NotFound, $"Course with ID {request.Id} not found.")
+                    );
 
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"GetCourse failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"GetCourse failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<CourseResponse> UpdateCourse(UpdateCourseRequest request, ServerCallContext context)
+        public override async Task<CourseResponse> UpdateCourse(
+            UpdateCourseRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -74,7 +89,7 @@ namespace Resource.API.Services
                     NumberOfSection = request.NumberOfSection,
                     Duration = request.Duration,
                     Status = request.Status,
-                    IsPublic = request.IsPublic
+                    IsPublic = request.IsPublic,
                 };
 
                 var result = await _mediator.Send(command);
@@ -82,11 +97,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"UpdateCourse failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateCourse failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<Empty> DeleteCourse(DeleteCourseRequest request, ServerCallContext context)
+        public override async Task<Empty> DeleteCourse(
+            DeleteCourseRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -97,7 +117,9 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"DeleteCourse failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"DeleteCourse failed: {ex.Message}")
+                );
             }
         }
 
@@ -111,18 +133,29 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"ListCourses failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"ListCourses failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<PagedCourseList> QueryCourses(QueryCoursesRequest request, ServerCallContext context)
+        public override async Task<PagedCourseList> QueryCourses(
+            QueryCoursesRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
                 Domain.Enums.CourseStatus? status = null;
                 if (!string.IsNullOrWhiteSpace(request.Status))
                 {
-                    if (System.Enum.TryParse<Domain.Enums.CourseStatus>(request.Status, true, out var parsedStatus))
+                    if (
+                        System.Enum.TryParse<Domain.Enums.CourseStatus>(
+                            request.Status,
+                            true,
+                            out var parsedStatus
+                        )
+                    )
                     {
                         status = parsedStatus;
                     }
@@ -136,16 +169,17 @@ namespace Resource.API.Services
                     OrderBy = request.OrderBy,
                     CreatedByUserId = request.CreatedByUserId,
                     Status = status,
-                    IsPublic = request.IsPublic
+                    IsPublic = request.IsPublic,
                 };
                 var result = await _mediator.Send(query);
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"QueryCourses failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"QueryCourses failed: {ex.Message}")
+                );
             }
         }
-
     }
 }

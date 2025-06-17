@@ -40,7 +40,8 @@ public class IdentityUnitOfWork : IEfUnitOfWork<ApplicationDbContext>, IIdentity
         ApplicationDbContext context,
         IUserRepository userRepository,
         IStudentProfileRepository studentProfileRepository,
-        ITeacherProfileRepository teacherProfileRepository)
+        ITeacherProfileRepository teacherProfileRepository
+    )
     {
         _context = context;
         Users = userRepository;
@@ -48,12 +49,16 @@ public class IdentityUnitOfWork : IEfUnitOfWork<ApplicationDbContext>, IIdentity
         TeacherProfiles = teacherProfileRepository;
     }
 
-    public DbSet<TEntity> Set<TEntity>() where TEntity : class
+    public DbSet<TEntity> Set<TEntity>()
+        where TEntity : class
     {
         return _context.Set<TEntity>();
     }
 
-    public Task BeginTransactionAsync(System.Data.IsolationLevel isolationLevel, CancellationToken cancellationToken = default)
+    public Task BeginTransactionAsync(
+        System.Data.IsolationLevel isolationLevel,
+        CancellationToken cancellationToken = default
+    )
     {
         return _context.Database.BeginTransactionAsync(isolationLevel, cancellationToken);
     }
@@ -96,7 +101,10 @@ public class IdentityUnitOfWork : IEfUnitOfWork<ApplicationDbContext>, IIdentity
         return operation();
     }
 
-    public async Task ExecuteTransactionalAsync(Func<Task> action, CancellationToken cancellationToken = default)
+    public async Task ExecuteTransactionalAsync(
+        Func<Task> action,
+        CancellationToken cancellationToken = default
+    )
     {
         using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
         try
@@ -111,7 +119,10 @@ public class IdentityUnitOfWork : IEfUnitOfWork<ApplicationDbContext>, IIdentity
         }
     }
 
-    public async Task<T> ExecuteTransactionalAsync<T>(Func<Task<T>> action, CancellationToken cancellationToken = default)
+    public async Task<T> ExecuteTransactionalAsync<T>(
+        Func<Task<T>> action,
+        CancellationToken cancellationToken = default
+    )
     {
         using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
         try

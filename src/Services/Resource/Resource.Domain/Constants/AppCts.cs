@@ -4,7 +4,8 @@ namespace Resource.Domain.Constants
 {
     public class AppCts
     {
-        public static readonly string AbsoluteProjectPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? string.Empty;
+        public static readonly string AbsoluteProjectPath =
+            Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? string.Empty;
 
         /// <summary>
         /// Location of Fake Json Filepath
@@ -18,10 +19,19 @@ namespace Resource.Domain.Constants
             public static string AgeRangePath = Path.Combine(JsonPath, "ageRangeData.json");
             public static string SkillPath = Path.Combine(JsonPath, "skillData.json");
             public static string StandardPath = Path.Combine(JsonPath, "standardData.json");
-            public static string CourseAgeRangePath = Path.Combine(JsonPath, "courseAgeRangeData.json");
-            public static string CourseCategoryPath = Path.Combine(JsonPath, "courseCategoryData.json");
+            public static string CourseAgeRangePath = Path.Combine(
+                JsonPath,
+                "courseAgeRangeData.json"
+            );
+            public static string CourseCategoryPath = Path.Combine(
+                JsonPath,
+                "courseCategoryData.json"
+            );
             public static string CourseSkillPath = Path.Combine(JsonPath, "courseSkillData.json");
-            public static string CourseStandardPath = Path.Combine(JsonPath, "courseStandardData.json");
+            public static string CourseStandardPath = Path.Combine(
+                JsonPath,
+                "courseStandardData.json"
+            );
         }
     }
 }

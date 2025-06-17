@@ -8,16 +8,26 @@ namespace Classroom.Application.Features.Enrollments.Commands.DeleteEnrollment
     public class DeleteEnrollmentCommandHandler : IRequestHandler<DeleteEnrollmentCommand, bool>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
+
         public DeleteEnrollmentCommandHandler(IClassroomUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
-        public async Task<bool> Handle(DeleteEnrollmentCommand request, CancellationToken cancellationToken)
+
+        public async Task<bool> Handle(
+            DeleteEnrollmentCommand request,
+            CancellationToken cancellationToken
+        )
         {
-            var enrollment = await _unitOfWork.Enrollments.FindByIdAsync(request.EnrollmentId, cancellationToken);
+            var enrollment = await _unitOfWork.Enrollments.FindByIdAsync(
+                request.EnrollmentId,
+                cancellationToken
+            );
             if (enrollment == null)
             {
-                throw new NotFoundException($"Enrollment with ID {request.EnrollmentId} not found.");
+                throw new NotFoundException(
+                    $"Enrollment with ID {request.EnrollmentId} not found."
+                );
             }
 
             enrollment.Status = EnrollmentStatus.Withdrawn;

@@ -15,7 +15,8 @@ namespace ApiGateway.Controllers
 
         public CourseController(ICourseBusiness courseBusiness)
         {
-            _courseBusiness = courseBusiness ?? throw new ArgumentNullException(nameof(courseBusiness));
+            _courseBusiness =
+                courseBusiness ?? throw new ArgumentNullException(nameof(courseBusiness));
         }
 
         [EnableRateLimiting("Fixed")]
@@ -39,17 +40,24 @@ namespace ApiGateway.Controllers
             }
             var course = await _courseBusiness.CreateCourseAsync(request);
 
-            return CreatedAtAction(nameof(GetCourseById), new { id = course.Id },
-                new ApiSuccessResult<CourseResponse>(course, message: "Successfully create course"));
-
+            return CreatedAtAction(
+                nameof(GetCourseById),
+                new { id = course.Id },
+                new ApiSuccessResult<CourseResponse>(course, message: "Successfully create course")
+            );
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateCourse(int id, [FromBody] CourseUpdateRequest request)
+        public async Task<IActionResult> UpdateCourse(
+            int id,
+            [FromBody] CourseUpdateRequest request
+        )
         {
             if (request == null)
             {
-                return BadRequest(new ApiErrorResult("Course ID and request body cannot be null or empty."));
+                return BadRequest(
+                    new ApiErrorResult("Course ID and request body cannot be null or empty.")
+                );
             }
 
             var updatedCourse = await _courseBusiness.UpdateCourseAsync(id, request);
@@ -58,7 +66,12 @@ namespace ApiGateway.Controllers
                 return NotFound($"Course with ID {id} not found.");
             }
 
-            return Ok(new ApiSuccessResult<CourseResponse>(updatedCourse, message: "Successfully update course"));
+            return Ok(
+                new ApiSuccessResult<CourseResponse>(
+                    updatedCourse,
+                    message: "Successfully update course"
+                )
+            );
         }
 
         [HttpDelete("{id}")]
@@ -67,7 +80,6 @@ namespace ApiGateway.Controllers
             await _courseBusiness.DeleteCourseAsync(id);
 
             return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete course"));
-
         }
 
         [HttpGet]

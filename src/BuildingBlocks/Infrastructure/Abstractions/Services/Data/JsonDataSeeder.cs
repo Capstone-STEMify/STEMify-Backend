@@ -8,7 +8,6 @@ namespace Infrastructure.Common
         where T : class
         where TContext : DbContext
     {
-
         private readonly IFileReader _fileReader;
         private string _absoluteFilePathJson = default!;
         private readonly TContext _dbContext;
@@ -24,7 +23,10 @@ namespace Infrastructure.Common
         /// </summary>
         /// <param name="relativeFilePath"></param>
         /// <returns></returns>
-        public JsonDataSeeder<T, TContext> AddRelativeFilePath(string basePath, string relativeFilePath)
+        public JsonDataSeeder<T, TContext> AddRelativeFilePath(
+            string basePath,
+            string relativeFilePath
+        )
         {
             _absoluteFilePathJson = Path.Combine(basePath, relativeFilePath);
             return this;
@@ -47,7 +49,9 @@ namespace Infrastructure.Common
                     DateFormatHandling = DateFormatHandling.IsoDateFormat,
                 };
 
-                var data = JsonConvert.DeserializeObject<IEnumerable<T>>(json, settings) ?? Enumerable.Empty<T>();
+                var data =
+                    JsonConvert.DeserializeObject<IEnumerable<T>>(json, settings)
+                    ?? Enumerable.Empty<T>();
                 return data;
             }
             catch (Exception ex)
@@ -65,7 +69,8 @@ namespace Infrastructure.Common
             try
             {
                 // check file exists first
-                if (string.IsNullOrEmpty(_absoluteFilePathJson)) throw new FileNotFoundException("Does not have file");
+                if (string.IsNullOrEmpty(_absoluteFilePathJson))
+                    throw new FileNotFoundException("Does not have file");
 
                 // Seed data based on entity
                 if (await _dbContext.Database.CanConnectAsync())

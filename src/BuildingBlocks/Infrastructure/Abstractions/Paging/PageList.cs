@@ -2,8 +2,9 @@
 
 namespace Infrastructure.Abstractions.Paging
 {
-    public record PageList<T>(IReadOnlyList<T> Items, int PageNumber, int PageSize, int TotalCount) : IPageList<T>
-    where T : class
+    public record PageList<T>(IReadOnlyList<T> Items, int PageNumber, int PageSize, int TotalCount)
+        : IPageList<T>
+        where T : class
     {
         public int CurrentPageSize => Items.Count;
         public int CurrentStartIndex => TotalCount == 0 ? 0 : (PageNumber - 1) * PageSize + 1;
@@ -14,7 +15,12 @@ namespace Infrastructure.Abstractions.Paging
 
         public static PageList<T> Empty => new(Enumerable.Empty<T>().ToList(), 0, 0, 0);
 
-        public static PageList<T> Create(IReadOnlyList<T> items, int pageNumber, int pageSize, int totalItems)
+        public static PageList<T> Create(
+            IReadOnlyList<T> items,
+            int pageNumber,
+            int pageSize,
+            int totalItems
+        )
         {
             return new PageList<T>(items, pageNumber, pageSize, totalItems);
         }
@@ -22,7 +28,12 @@ namespace Infrastructure.Abstractions.Paging
         public IPageList<TR> MapTo<TR>(Func<T, TR> map)
             where TR : class
         {
-            return PageList<TR>.Create(Items.Select(map).ToList(), PageNumber, PageSize, TotalCount);
+            return PageList<TR>.Create(
+                Items.Select(map).ToList(),
+                PageNumber,
+                PageSize,
+                TotalCount
+            );
         }
     }
 }

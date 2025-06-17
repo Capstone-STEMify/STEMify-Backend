@@ -7,10 +7,10 @@ namespace Resource.Application.Specifications.Categories
     {
         public CategoryByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id)
-                .Include(c => c.CourseCategories);
+            Query.Where(c => c.Id == id).Include(c => c.CourseCategories);
         }
     }
+
     public class CategoryWithIncludesSpecification : Specification<Category>
     {
         public CategoryWithIncludesSpecification()

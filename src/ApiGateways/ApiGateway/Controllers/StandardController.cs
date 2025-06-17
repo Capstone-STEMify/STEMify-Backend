@@ -15,7 +15,8 @@ namespace ApiGateway.Controllers
 
         public StandardController(IStandardBusiness standardBusiness)
         {
-            _standardBusiness = standardBusiness ?? throw new ArgumentNullException(nameof(standardBusiness));
+            _standardBusiness =
+                standardBusiness ?? throw new ArgumentNullException(nameof(standardBusiness));
         }
 
         [EnableRateLimiting("Fixed")]
@@ -39,17 +40,27 @@ namespace ApiGateway.Controllers
             }
             var standard = await _standardBusiness.CreateStandardAsync(request);
 
-            return CreatedAtAction(nameof(GetStandardById), new { id = standard.Id },
-                new ApiSuccessResult<StandardResponse>(standard, message: "Successfully create standard"));
-
+            return CreatedAtAction(
+                nameof(GetStandardById),
+                new { id = standard.Id },
+                new ApiSuccessResult<StandardResponse>(
+                    standard,
+                    message: "Successfully create standard"
+                )
+            );
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateStandard(int id, [FromBody] StandardUpdateRequest request)
+        public async Task<IActionResult> UpdateStandard(
+            int id,
+            [FromBody] StandardUpdateRequest request
+        )
         {
             if (request == null)
             {
-                return BadRequest(new ApiErrorResult("Standard ID and request body cannot be null or empty."));
+                return BadRequest(
+                    new ApiErrorResult("Standard ID and request body cannot be null or empty.")
+                );
             }
 
             var updatedStandard = await _standardBusiness.UpdateStandardAsync(id, request);
@@ -58,7 +69,12 @@ namespace ApiGateway.Controllers
                 return NotFound($"Standard with ID {id} not found.");
             }
 
-            return Ok(new ApiSuccessResult<StandardResponse>(updatedStandard, message: "Successfully update standard"));
+            return Ok(
+                new ApiSuccessResult<StandardResponse>(
+                    updatedStandard,
+                    message: "Successfully update standard"
+                )
+            );
         }
 
         [HttpDelete("{id}")]
@@ -67,7 +83,6 @@ namespace ApiGateway.Controllers
             await _standardBusiness.DeleteStandardAsync(id);
 
             return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete standard"));
-
         }
 
         [HttpGet]

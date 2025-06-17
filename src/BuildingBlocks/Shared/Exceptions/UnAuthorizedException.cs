@@ -1,12 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 
 namespace Shared.Exceptions
 {
     public class UnAuthorizedException(string message, System.Exception? innerException = null)
-    : IdentityException(message, StatusCodes.Status401Unauthorized, innerException);
+        : IdentityException(message, StatusCodes.Status401Unauthorized, innerException);
 }

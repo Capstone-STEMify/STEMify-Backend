@@ -1,6 +1,6 @@
+using System.Diagnostics;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using System.Diagnostics;
 
 namespace Identity.Application.Common.Behaviours;
 
@@ -21,7 +21,11 @@ public class PerformanceBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequ
         _logger = logger;
     }
 
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    public async Task<TResponse> Handle(
+        TRequest request,
+        RequestHandlerDelegate<TResponse> next,
+        CancellationToken cancellationToken
+    )
     {
         _timer.Start();
 
@@ -35,8 +39,12 @@ public class PerformanceBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequ
         {
             var requestName = typeof(TRequest).Name;
 
-            _logger.LogWarning("Identity Long Running Request: {Name} ({ElapsedMilliseconds} milliseconds) {@Request}",
-                requestName, elapsedMilliseconds, request);
+            _logger.LogWarning(
+                "Identity Long Running Request: {Name} ({ElapsedMilliseconds} milliseconds) {@Request}",
+                requestName,
+                elapsedMilliseconds,
+                request
+            );
         }
 
         return response;

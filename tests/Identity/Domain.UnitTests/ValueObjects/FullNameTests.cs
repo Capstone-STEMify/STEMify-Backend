@@ -126,7 +126,9 @@ public class FullNameTests
     {
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() => FullName.Create(invalidName));
-        exception.Message.Should().Contain("Full name can only contain letters, spaces, quotes and hyphens");
+        exception
+            .Message.Should()
+            .Contain("Full name can only contain letters, spaces, quotes and hyphens");
     }
 
     [Test]
@@ -217,7 +219,8 @@ public class FullNameTests
         var fullName = FullName.Create(nameValue);
 
         // Act & Assert - Record should support with expressions
-        var newFullName = fullName with { };
+        var newFullName = fullName with
+        { };
         newFullName.Should().Be(fullName);
         newFullName.Value.Should().Be(fullName.Value);
     }

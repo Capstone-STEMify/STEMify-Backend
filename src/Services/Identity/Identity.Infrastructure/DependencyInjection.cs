@@ -20,24 +20,29 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructureServices(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration
+    )
     {
         var connectionString = GetConnectionString(configuration);
         Console.WriteLine($"Using connection string: {connectionString}");
         // Database Context Configuration
         services.AddDbContext<ApplicationDbContext>(options =>
         {
-            options.UseNpgsql(connectionString, npgsqlOptions =>
-            {
-                npgsqlOptions.MigrationsAssembly("Identity.Infrastructure");
-                npgsqlOptions.EnableRetryOnFailure(
-                    maxRetryCount: 5,
-                    maxRetryDelay: TimeSpan.FromSeconds(10),
-                    errorCodesToAdd: null);
+            options.UseNpgsql(
+                connectionString,
+                npgsqlOptions =>
+                {
+                    npgsqlOptions.MigrationsAssembly("Identity.Infrastructure");
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorCodesToAdd: null
+                    );
 
-                // Aspire-specific settings
-                npgsqlOptions.CommandTimeout(30);
-            });
+                    // Aspire-specific settings
+                    npgsqlOptions.CommandTimeout(30);
+                }
+            );
 
             // Enable OpenIddict entities
             options.UseOpenIddict<Guid>();
@@ -68,36 +73,41 @@ public static class DependencyInjection
         services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();
 
         // Identity Framework Configuration
-        services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
-        {
-            options.Password.RequiredLength = 6;
-            options.Password.RequireDigit = true;
-            options.Password.RequireLowercase = true;
-            options.Password.RequireUppercase = true;
-            options.Password.RequireNonAlphanumeric = false;
-            options.User.RequireUniqueEmail = true;
-            options.SignIn.RequireConfirmedEmail = false;
-        })
-        .AddEntityFrameworkStores<ApplicationDbContext>()
-        .AddDefaultTokenProviders();
+        services
+            .AddIdentity<ApplicationUser, ApplicationRole>(options =>
+            {
+                options.Password.RequiredLength = 6;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+                options.User.RequireUniqueEmail = true;
+                options.SignIn.RequireConfirmedEmail = false;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
 
         // OpenIddict Configuration
-        services.AddOpenIddict()
+        services
+            .AddOpenIddict()
             .AddCore(options =>
             {
-                options.UseEntityFrameworkCore()
+                options
+                    .UseEntityFrameworkCore()
                     .UseDbContext<ApplicationDbContext>()
                     .ReplaceDefaultEntities<Guid>();
             })
             .AddServer(options =>
             {
-                options.SetAuthorizationEndpointUris("/connect/authorize")
+                options
+                    .SetAuthorizationEndpointUris("/connect/authorize")
                     .SetTokenEndpointUris("/connect/token")
                     .SetUserInfoEndpointUris("/connect/userinfo")
                     .SetEndSessionEndpointUris("/connect/logout")
                     .SetIntrospectionEndpointUris("/connect/introspect");
 
-                options.AllowAuthorizationCodeFlow()
+                options
+                    .AllowAuthorizationCodeFlow()
                     .AllowClientCredentialsFlow()
                     .AllowRefreshTokenFlow()
                     .AllowPasswordFlow();
@@ -106,10 +116,10 @@ public static class DependencyInjection
                 options.IgnoreScopePermissions();
                 options.RequireProofKeyForCodeExchange();
 
-                options.AddDevelopmentEncryptionCertificate()
-                    .AddDevelopmentSigningCertificate();
+                options.AddDevelopmentEncryptionCertificate().AddDevelopmentSigningCertificate();
 
-                options.UseAspNetCore()
+                options
+                    .UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
                     .EnableTokenEndpointPassthrough()
                     .EnableUserInfoEndpointPassthrough()
@@ -127,8 +137,9 @@ public static class DependencyInjection
                 options.UseAspNetCore();
             });
 
-        // Authentication & Authorization  
-        services.AddAuthentication()
+        // Authentication & Authorization
+        services
+            .AddAuthentication()
             .AddCookie(options =>
             {
                 options.LoginPath = "/Account/Login";
@@ -158,11 +169,12 @@ public static class DependencyInjection
         var logger = configuration.GetSection("Logging").Get<object>();
 
         // 1. Try multiple Aspire connection string variations
-        var aspireConnectionStrings = new[] {
+        var aspireConnectionStrings = new[]
+        {
             "sTemifyidentity",
             "stemifyidentity",
             "stemify-identity",
-            "identity"
+            "identity",
         };
 
         foreach (var connName in aspireConnectionStrings)
@@ -200,7 +212,8 @@ public static class DependencyInjection
         }
 
         throw new InvalidOperationException(
-            "No database connection string found. Please configure 'DefaultConnection' in appsettings.json, " +
-            "or ensure Aspire is injecting the connection string properly.");
+            "No database connection string found. Please configure 'DefaultConnection' in appsettings.json, "
+                + "or ensure Aspire is injecting the connection string properly."
+        );
     }
 }

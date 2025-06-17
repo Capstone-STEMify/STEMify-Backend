@@ -5,7 +5,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.AgeRange
 {
-    public class CreateAgeRangeCommandHandler : IRequestHandler<CreateAgeRangeCommand, AgeRangeResponse>
+    public class CreateAgeRangeCommandHandler
+        : IRequestHandler<CreateAgeRangeCommand, AgeRangeResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -14,7 +15,10 @@ namespace Resource.Application.Handlers.AgeRange
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<AgeRangeResponse> Handle(CreateAgeRangeCommand request, CancellationToken cancellationToken)
+        public async Task<AgeRangeResponse> Handle(
+            CreateAgeRangeCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -33,15 +37,21 @@ namespace Resource.Application.Handlers.AgeRange
                     Id = ageRange.Id,
                     AgeRangeLabel = ageRange.AgeRangeLabel,
                     MinAge = ageRange.MinAge,
-                    MaxAge = ageRange.MaxAge
+                    MaxAge = ageRange.MaxAge,
                 };
-                response.CourseIds.AddRange(ageRange.CourseAgeRanges?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                response.CourseIds.AddRange(
+                    ageRange.CourseAgeRanges?.Select(x => x.CourseId.ToString())
+                        ?? Enumerable.Empty<string>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while creating the AgeRange: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while creating the AgeRange: {ex.Message}",
+                    ex
+                );
             }
         }
     }

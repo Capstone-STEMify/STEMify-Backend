@@ -17,5 +17,5 @@ public enum UserStatus
     Deleted = 3,
 
     [Description("Locked")]
-    Locked = 4
+    Locked = 4,
 }

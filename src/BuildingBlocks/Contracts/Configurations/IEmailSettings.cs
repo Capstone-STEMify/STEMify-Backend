@@ -2,7 +2,6 @@
 {
     public interface IEmailSettings
     {
-
         string SMTPServer { get; set; }
 
         int Port { get; set; }

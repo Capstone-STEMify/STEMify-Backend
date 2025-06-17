@@ -15,7 +15,10 @@ namespace Resource.Application.Handlers.Standard
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<StandardList> Handle(GetStandardListQuery request, CancellationToken cancellationToken)
+        public async Task<StandardList> Handle(
+            GetStandardListQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -30,7 +33,10 @@ namespace Resource.Application.Handlers.Standard
                         Id = standard.Id,
                         StandardName = standard.StandardName,
                     };
-                    response.CourseIds.AddRange(standard.CourseStandards?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                    response.CourseIds.AddRange(
+                        standard.CourseStandards?.Select(x => x.CourseId.ToString())
+                            ?? Enumerable.Empty<string>()
+                    );
                     standardList.Standards.Add(response);
                 }
 
@@ -38,7 +44,10 @@ namespace Resource.Application.Handlers.Standard
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the Standard list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the Standard list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

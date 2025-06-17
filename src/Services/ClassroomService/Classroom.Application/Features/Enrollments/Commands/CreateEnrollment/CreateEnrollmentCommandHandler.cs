@@ -7,20 +7,28 @@ using MediatR;
 
 namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
 {
-    public class CreateEnrollmentCommandHandler : IRequestHandler<CreateEnrollmentCommand, EnrollmentModel>
+    public class CreateEnrollmentCommandHandler
+        : IRequestHandler<CreateEnrollmentCommand, EnrollmentModel>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
+
         public CreateEnrollmentCommandHandler(IClassroomUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         }
-        public async Task<EnrollmentModel> Handle(CreateEnrollmentCommand request, CancellationToken cancellationToken)
+
+        public async Task<EnrollmentModel> Handle(
+            CreateEnrollmentCommand request,
+            CancellationToken cancellationToken
+        )
         {
             var enrollment = request.ToEnrollmentEntity();
-            var existingEnrollment = await _unitOfWork.Enrollments
-                .FindOneAsync(e => e.StudentId == enrollment.StudentId && e.ClassroomId == enrollment.ClassroomId, cancellationToken);
-            
-            if (existingEnrollment == null) 
+            var existingEnrollment = await _unitOfWork.Enrollments.FindOneAsync(
+                e => e.StudentId == enrollment.StudentId && e.ClassroomId == enrollment.ClassroomId,
+                cancellationToken
+            );
+
+            if (existingEnrollment == null)
             {
                 await _unitOfWork.Enrollments.AddAsync(enrollment, cancellationToken);
             }
@@ -33,15 +41,22 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
             // Prevent duplicate enrollment
             else
             {
-                throw new InvalidOperationException($"The student is already enrolled in this class.");
+                throw new InvalidOperationException(
+                    $"The student is already enrolled in this class."
+                );
             }
 
             // TODO: Publish events to queue if any
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            var result = await _unitOfWork.Enrollments.FirstOrDefaultAsync(new EnrollmentByIdSpecification(enrollment.Id), cancellationToken);
-            return result?.ToEnrollmentModel() ?? throw new InvalidOperationException("Failed to retrieve the saved enrollment."); ;
+            var result = await _unitOfWork.Enrollments.FirstOrDefaultAsync(
+                new EnrollmentByIdSpecification(enrollment.Id),
+                cancellationToken
+            );
+            return result?.ToEnrollmentModel()
+                ?? throw new InvalidOperationException("Failed to retrieve the saved enrollment.");
+            ;
         }
     }
 }

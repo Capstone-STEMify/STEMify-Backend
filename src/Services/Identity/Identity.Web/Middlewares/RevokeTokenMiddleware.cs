@@ -1,15 +1,21 @@
-﻿using Microsoft.Extensions.Options;
-using Shared.Exceptions;
+﻿using Caching;
 using Microsoft.Extensions.Caching.Hybrid;
-using Caching;
+using Microsoft.Extensions.Options;
+using Shared.Exceptions;
 
 namespace Identity.Web.Middlewares
 {
-    public class RevokeAccessTokenMiddleware(IOptions<CacheOptions> options, HybridCache hybridCache) : IMiddleware
+    public class RevokeAccessTokenMiddleware(
+        IOptions<CacheOptions> options,
+        HybridCache hybridCache
+    ) : IMiddleware
     {
         public async Task InvokeAsync(HttpContext context, RequestDelegate next)
         {
-            if (context.User.Identity is null || string.IsNullOrWhiteSpace(context.User.Identity.Name))
+            if (
+                context.User.Identity is null
+                || string.IsNullOrWhiteSpace(context.User.Identity.Name)
+            )
             {
                 await next(context);
                 return;
@@ -23,7 +29,8 @@ namespace Identity.Web.Middlewares
             }
 
             var userName = context.User.Identity.Name;
-            var cacheKey = $"{options.Value.DefaultCachePrefix}{userName}_{accessToken}_revoked_token";
+            var cacheKey =
+                $"{options.Value.DefaultCachePrefix}{userName}_{accessToken}_revoked_token";
 
             // Use GetOrCreateAsync to check if the key exists without creating it
             var revokedToken = await hybridCache.GetOrCreateAsync<string>(
@@ -34,7 +41,9 @@ namespace Identity.Web.Middlewares
             if (revokedToken is not null)
             {
                 // If the token is found in the cache, it's revoked
-                throw new UnAuthorizedException("Access token is revoked, User is not authorized to access this resource");
+                throw new UnAuthorizedException(
+                    "Access token is revoked, User is not authorized to access this resource"
+                );
             }
 
             await next(context);
@@ -44,7 +53,10 @@ namespace Identity.Web.Middlewares
         {
             var authorizationHeader = context.Request.Headers["Authorization"].ToString();
 
-            if (string.IsNullOrWhiteSpace(authorizationHeader) || !authorizationHeader.StartsWith("Bearer "))
+            if (
+                string.IsNullOrWhiteSpace(authorizationHeader)
+                || !authorizationHeader.StartsWith("Bearer ")
+            )
             {
                 return null;
             }
@@ -55,7 +67,9 @@ namespace Identity.Web.Middlewares
 
     public static class MiddlewareExtensions
     {
-        public static IApplicationBuilder UseRevokeAccessTokenMiddleware(this IApplicationBuilder builder)
+        public static IApplicationBuilder UseRevokeAccessTokenMiddleware(
+            this IApplicationBuilder builder
+        )
         {
             return builder.UseMiddleware<RevokeAccessTokenMiddleware>();
         }

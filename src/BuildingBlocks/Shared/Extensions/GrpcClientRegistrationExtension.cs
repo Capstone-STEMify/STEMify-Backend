@@ -18,21 +18,23 @@ namespace Shared.Extensions
             this IServiceCollection services,
             string address,
             MethodConfig? methodConfig = null
-        ) where T : ClientBase<T>
+        )
+            where T : ClientBase<T>
         {
-            services.AddGrpcClient<T>(options =>
-            {
-                // Set gRPC service base address
-                options.Address = new Uri(address);
-            })
-            .ConfigureChannel(c =>
-            {
-                // Apply retry and method config policy
-                c.ServiceConfig = new ServiceConfig
+            services
+                .AddGrpcClient<T>(options =>
                 {
-                    MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() }
-                };
-            });
+                    // Set gRPC service base address
+                    options.Address = new Uri(address);
+                })
+                .ConfigureChannel(c =>
+                {
+                    // Apply retry and method config policy
+                    c.ServiceConfig = new ServiceConfig
+                    {
+                        MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() },
+                    };
+                });
 
             return services;
         }
@@ -53,8 +55,8 @@ namespace Shared.Extensions
                     MaxBackoff = TimeSpan.FromSeconds(5),
                     BackoffMultiplier = 2,
                     // Only retry on transient errors
-                    RetryableStatusCodes = { StatusCode.Unavailable, StatusCode.DeadlineExceeded }
-                }
+                    RetryableStatusCodes = { StatusCode.Unavailable, StatusCode.DeadlineExceeded },
+                },
             };
         }
     }

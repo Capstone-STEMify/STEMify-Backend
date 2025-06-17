@@ -20,6 +20,6 @@ namespace Business.Models.Classroom
         Active,
         Inactive,
         Archived,
-        Deleted // soft delete
+        Deleted, // soft delete
     }
 }

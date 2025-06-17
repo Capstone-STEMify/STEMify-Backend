@@ -16,7 +16,8 @@ namespace Business.BusinessServices.CategoryBusiness
         public CategoryBusiness(
             ICacheRedis cache,
             ICategoryServiceProxy courseServiceProxy,
-            ILogger<CategoryBusiness> logger)
+            ILogger<CategoryBusiness> logger
+        )
         {
             _cache = cache;
             _courseServiceProxy = courseServiceProxy;
@@ -39,7 +40,11 @@ namespace Business.BusinessServices.CategoryBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for course {CategoryId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Redis unavailable or failed on GetAsync for course {CategoryId}.",
+                    id
+                );
             }
             var courseGrpcResponse = await _courseServiceProxy.GetCategoryByIdAsync(id);
             course = courseGrpcResponse.ToCategoryResponse();
@@ -57,7 +62,11 @@ namespace Business.BusinessServices.CategoryBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to cache course {CategoryId}. Continuing without caching.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to cache course {CategoryId}. Continuing without caching.",
+                    id
+                );
             }
 
             return course;
@@ -68,7 +77,10 @@ namespace Business.BusinessServices.CategoryBusiness
             try
             {
                 var result = await _courseServiceProxy.GetAllCategoriesAsync();
-                _logger.LogInformation("Fetched {Count} categories from gRPC.", result.Categories.Count);
+                _logger.LogInformation(
+                    "Fetched {Count} categories from gRPC.",
+                    result.Categories.Count
+                );
 
                 if (result.Categories.Count == 0)
                 {
@@ -91,7 +103,10 @@ namespace Business.BusinessServices.CategoryBusiness
         {
             try
             {
-                _logger.LogInformation("Creating course with name: {CategoryName}", request.CategoryName);
+                _logger.LogInformation(
+                    "Creating course with name: {CategoryName}",
+                    request.CategoryName
+                );
                 var courseCreateRequest = request.ToCreateCategoryRequest();
 
                 var result = await _courseServiceProxy.CreateCategoryAsync(courseCreateRequest);
@@ -108,30 +123,41 @@ namespace Business.BusinessServices.CategoryBusiness
             }
         }
 
-        public async Task<CategoryResponse> UpdateCategoryAsync(int id, CategoryUpdateRequest request)
+        public async Task<CategoryResponse> UpdateCategoryAsync(
+            int id,
+            CategoryUpdateRequest request
+        )
         {
             var courseUpdateRequest = request.ToUpdateCategoryRequest();
             courseUpdateRequest.Id = id;
 
-            var updatedCategory = await _courseServiceProxy.UpdateCategoryAsync(courseUpdateRequest);
+            var updatedCategory = await _courseServiceProxy.UpdateCategoryAsync(
+                courseUpdateRequest
+            );
             _logger.LogInformation("Updated course {CategoryId} via gRPC.", updatedCategory.Id);
 
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Category_By_Id}{updatedCategory.Id}";
                 await _cache.SetAsync(cacheKey, updatedCategory, TimeSpan.FromDays(1));
-                _logger.LogInformation("Updated cache for course {CategoryId}.", updatedCategory.Id);
+                _logger.LogInformation(
+                    "Updated cache for course {CategoryId}.",
+                    updatedCategory.Id
+                );
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update cache for course {CategoryId}.", updatedCategory.Id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to update cache for course {CategoryId}.",
+                    updatedCategory.Id
+                );
             }
 
             var response = updatedCategory.ToCategoryResponse();
 
             return response;
         }
-
 
         public async Task DeleteCategoryAsync(int id)
         {
@@ -150,13 +176,18 @@ namespace Business.BusinessServices.CategoryBusiness
             }
         }
 
-        public async Task<PageList<CategoryResponse>> GetPagedCategoryListAsync(CategoryParams request)
+        public async Task<PageList<CategoryResponse>> GetPagedCategoryListAsync(
+            CategoryParams request
+        )
         {
             try
             {
                 var pagedRequest = request.ToGetCategoriesRequest();
                 var result = await _courseServiceProxy.GetPagedCategoryList(pagedRequest);
-                _logger.LogInformation("Fetched paged course list with {Count} categories.", result.TotalCount);
+                _logger.LogInformation(
+                    "Fetched paged course list with {Count} categories.",
+                    result.TotalCount
+                );
 
                 return result.ToPagedCategoryResponse();
             }

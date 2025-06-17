@@ -7,16 +7,25 @@ using Shared.Exceptions;
 
 namespace Classroom.Application.Features.Classrooms.Commands.UpdateClassroom
 {
-    public class UpdateClassroomCommandHandler : IRequestHandler<UpdateClassroomCommand, ClassroomModel>
+    public class UpdateClassroomCommandHandler
+        : IRequestHandler<UpdateClassroomCommand, ClassroomModel>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
+
         public UpdateClassroomCommandHandler(IClassroomUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
-        public async Task<ClassroomModel> Handle(UpdateClassroomCommand request, CancellationToken cancellationToken)
+
+        public async Task<ClassroomModel> Handle(
+            UpdateClassroomCommand request,
+            CancellationToken cancellationToken
+        )
         {
-            var classroomEntity = await _unitOfWork.Classrooms.FirstOrDefaultAsync(new ClassroomByIdSpecification(request.Id), cancellationToken);
+            var classroomEntity = await _unitOfWork.Classrooms.FirstOrDefaultAsync(
+                new ClassroomByIdSpecification(request.Id),
+                cancellationToken
+            );
             if (classroomEntity == null)
             {
                 throw new NotFoundException($"Classroom with ID {request.Id} not found.");

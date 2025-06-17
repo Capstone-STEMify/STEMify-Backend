@@ -40,32 +40,39 @@ public class ClassroomConfiguration : BaseIntEntityConfiguration<Domain.Entities
     /// <summary>
     /// Configure string properties with validation and constraints
     /// </summary>
-    private static void ConfigureStringProperties(EntityTypeBuilder<Domain.Entities.Classroom> builder)
+    private static void ConfigureStringProperties(
+        EntityTypeBuilder<Domain.Entities.Classroom> builder
+    )
     {
-        builder.Property(c => c.Name)
+        builder
+            .Property(c => c.Name)
             .IsRequired()
             .HasMaxLength(255)
             .HasColumnType("varchar(255)")
             .HasComment("Classroom display name");
 
-        builder.Property(c => c.Grade)
+        builder
+            .Property(c => c.Grade)
             .IsRequired()
             .HasMaxLength(50)
             .HasColumnType("varchar(50)")
             .HasComment("Grade level (e.g., Grade 1, Grade 2)");
 
-        builder.Property(c => c.Description)
+        builder
+            .Property(c => c.Description)
             .HasMaxLength(1000)
             .HasColumnType("varchar(1000)")
             .HasComment("Classroom description");
 
-        builder.Property(c => c.ClassCode)
+        builder
+            .Property(c => c.ClassCode)
             .IsRequired()
             .HasMaxLength(100)
             .HasColumnType("varchar(100)")
             .HasComment("Unique classroom code for joining");
 
-        builder.Property(c => c.CoverImageUrl)
+        builder
+            .Property(c => c.CoverImageUrl)
             .HasMaxLength(200)
             .HasColumnType("varchar(200)")
             .HasComment("URL to classroom cover image");
@@ -74,22 +81,22 @@ public class ClassroomConfiguration : BaseIntEntityConfiguration<Domain.Entities
     /// <summary>
     /// Configure date and time properties
     /// </summary>
-    private static void ConfigureDateProperties(EntityTypeBuilder<Domain.Entities.Classroom> builder)
+    private static void ConfigureDateProperties(
+        EntityTypeBuilder<Domain.Entities.Classroom> builder
+    )
     {
-        builder.Property(c => c.StartDate)
-            .IsRequired()
-            .HasComment("Classroom start date");
+        builder.Property(c => c.StartDate).IsRequired().HasComment("Classroom start date");
 
-        builder.Property(c => c.EndDate)
-            .IsRequired()
-            .HasComment("Classroom end date");
+        builder.Property(c => c.EndDate).IsRequired().HasComment("Classroom end date");
 
-        builder.Property(c => c.CreatedAt)
+        builder
+            .Property(c => c.CreatedAt)
             .IsRequired()
             .HasDefaultValueSql("CURRENT_TIMESTAMP")
             .HasComment("Record creation timestamp");
 
-        builder.Property(c => c.UpdatedAt)
+        builder
+            .Property(c => c.UpdatedAt)
             .IsRequired()
             .HasDefaultValueSql("CURRENT_TIMESTAMP")
             .ValueGeneratedOnAddOrUpdate()
@@ -99,9 +106,12 @@ public class ClassroomConfiguration : BaseIntEntityConfiguration<Domain.Entities
     /// <summary>
     /// Configure teacher relationship
     /// </summary>
-    private static void ConfigureTeacherRelationship(EntityTypeBuilder<Domain.Entities.Classroom> builder)
+    private static void ConfigureTeacherRelationship(
+        EntityTypeBuilder<Domain.Entities.Classroom> builder
+    )
     {
-        builder.Property(c => c.TeacherId)
+        builder
+            .Property(c => c.TeacherId)
             .IsRequired()
             .HasComment("Foreign key to teacher (Identity service)");
 
@@ -112,13 +122,17 @@ public class ClassroomConfiguration : BaseIntEntityConfiguration<Domain.Entities
     /// <summary>
     /// Configure enum properties with proper conversion
     /// </summary>
-    private static void ConfigureEnumProperties(EntityTypeBuilder<Domain.Entities.Classroom> builder)
+    private static void ConfigureEnumProperties(
+        EntityTypeBuilder<Domain.Entities.Classroom> builder
+    )
     {
-        builder.Property(c => c.Status)
+        builder
+            .Property(c => c.Status)
             .IsRequired()
             .HasConversion(
                 status => status.ToString(),
-                status => (ClassroomStatus)Enum.Parse(typeof(ClassroomStatus), status))
+                status => (ClassroomStatus)Enum.Parse(typeof(ClassroomStatus), status)
+            )
             .HasColumnType("varchar(50)")
             .HasComment("Classroom status (Active, Inactive, Archived)");
     }
@@ -129,21 +143,24 @@ public class ClassroomConfiguration : BaseIntEntityConfiguration<Domain.Entities
     private static void ConfigureRelationships(EntityTypeBuilder<Domain.Entities.Classroom> builder)
     {
         // One-to-many: Classroom -> Resources
-        builder.HasMany(c => c.Resources)
+        builder
+            .HasMany(c => c.Resources)
             .WithOne(r => r.Classroom)
             .HasForeignKey(r => r.ClassroomId)
             .OnDelete(DeleteBehavior.Cascade) // When classroom deleted, delete resources
             .HasConstraintName("FK_ClassroomResources_Classroom");
 
-        // One-to-many: Classroom -> Enrollments  
-        builder.HasMany(c => c.Enrollments)
+        // One-to-many: Classroom -> Enrollments
+        builder
+            .HasMany(c => c.Enrollments)
             .WithOne(e => e.Classroom)
             .HasForeignKey(e => e.ClassroomId)
             .OnDelete(DeleteBehavior.Cascade) // When classroom deleted, delete enrollments
             .HasConstraintName("FK_Enrollments_Classroom");
 
         // One-to-many: Classroom -> Announcements
-        builder.HasMany(c => c.Annoucements)
+        builder
+            .HasMany(c => c.Annoucements)
             .WithOne(a => a.Classroom)
             .HasForeignKey(a => a.ClassroomId)
             .OnDelete(DeleteBehavior.Cascade) // When classroom deleted, delete announcements
@@ -156,20 +173,20 @@ public class ClassroomConfiguration : BaseIntEntityConfiguration<Domain.Entities
     private static void ConfigureIndexes(EntityTypeBuilder<Domain.Entities.Classroom> builder)
     {
         // Unique index on ClassCode for fast lookups and uniqueness
-        builder.HasIndex(c => c.ClassCode)
+        builder
+            .HasIndex(c => c.ClassCode)
             .IsUnique()
             .HasDatabaseName("IX_Classrooms_ClassCode_Unique");
 
         // Index on TeacherId for teacher's classrooms queries
-        builder.HasIndex(c => c.TeacherId)
-            .HasDatabaseName("IX_Classrooms_TeacherId");
+        builder.HasIndex(c => c.TeacherId).HasDatabaseName("IX_Classrooms_TeacherId");
 
         // Index on Status for filtering active/inactive classrooms
-        builder.HasIndex(c => c.Status)
-            .HasDatabaseName("IX_Classrooms_Status");
+        builder.HasIndex(c => c.Status).HasDatabaseName("IX_Classrooms_Status");
 
         // Composite index for date range queries
-        builder.HasIndex(c => new { c.StartDate, c.EndDate })
+        builder
+            .HasIndex(c => new { c.StartDate, c.EndDate })
             .HasDatabaseName("IX_Classrooms_DateRange");
     }
 }

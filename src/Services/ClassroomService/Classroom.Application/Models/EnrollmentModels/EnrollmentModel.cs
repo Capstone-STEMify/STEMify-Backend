@@ -9,6 +9,5 @@
         public string? CoverImageUrl { get; set; }
         public DateTime EnrolledAt { get; set; }
         public string Status { get; set; }
-
     }
 }

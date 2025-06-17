@@ -246,10 +246,12 @@ public class UserInvariantsTests
 
         // Act & Assert
         Assert.Throws<InvalidOperationException>(() =>
-            student.CreateTeacherProfile(TestFirstName, TestLastName, "Bio", "Specialization"));
+            student.CreateTeacherProfile(TestFirstName, TestLastName, "Bio", "Specialization")
+        );
 
         Assert.Throws<InvalidOperationException>(() =>
-            admin.CreateTeacherProfile(TestFirstName, TestLastName, "Bio", "Specialization"));
+            admin.CreateTeacherProfile(TestFirstName, TestLastName, "Bio", "Specialization")
+        );
     }
 
     [Test]
@@ -262,10 +264,12 @@ public class UserInvariantsTests
 
         // Act & Assert
         Assert.Throws<InvalidOperationException>(() =>
-            teacher.CreateStudentProfile(TestFirstName, TestLastName, dateOfBirth, "Bio", "Major"));
+            teacher.CreateStudentProfile(TestFirstName, TestLastName, dateOfBirth, "Bio", "Major")
+        );
 
         Assert.Throws<InvalidOperationException>(() =>
-            admin.CreateStudentProfile(TestFirstName, TestLastName, dateOfBirth, "Bio", "Major"));
+            admin.CreateStudentProfile(TestFirstName, TestLastName, dateOfBirth, "Bio", "Major")
+        );
     }
 
     #endregion
@@ -425,7 +429,13 @@ public class UserInvariantsTests
 
         // Act
         teacher.CreateTeacherProfile(TestFirstName, TestLastName, "Bio", "Specialization");
-        student.CreateStudentProfile(TestFirstName, TestLastName, DateTime.Today.AddYears(-20), "Bio", "Major");
+        student.CreateStudentProfile(
+            TestFirstName,
+            TestLastName,
+            DateTime.Today.AddYears(-20),
+            "Bio",
+            "Major"
+        );
 
         // Assert
         teacher.TeacherProfile.Should().NotBeNull();

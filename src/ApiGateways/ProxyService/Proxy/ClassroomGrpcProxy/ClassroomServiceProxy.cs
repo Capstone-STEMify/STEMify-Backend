@@ -8,7 +8,9 @@ namespace ProxyService.Proxy.ClassroomGrpcProxy
     public class ClassroomServiceProxy : BaseProxy, IClassroomServiceProxy
     {
         private readonly GrpcClassroom.GrpcClassroomClient _client;
-        public ClassroomServiceProxy(GrpcClassroom.GrpcClassroomClient client) : base(typeof(ClassroomServiceProxy))
+
+        public ClassroomServiceProxy(GrpcClassroom.GrpcClassroomClient client)
+            : base(typeof(ClassroomServiceProxy))
         {
             _client = client ?? throw new ArgumentNullException(nameof(client));
         }
@@ -20,13 +22,17 @@ namespace ProxyService.Proxy.ClassroomGrpcProxy
             return response;
         }
 
-        public async Task<GrpcPagedClassroomsResponse> GetPagedClassroomsAsync(GetClassroomsRequest request)
+        public async Task<GrpcPagedClassroomsResponse> GetPagedClassroomsAsync(
+            GetClassroomsRequest request
+        )
         {
             var response = await _client.GetPagedClassroomsAsync(request);
             return response;
         }
 
-        public async Task<GrpcClassroomResponse> CreateClassroomAsync(CreateClassroomRequest request)
+        public async Task<GrpcClassroomResponse> CreateClassroomAsync(
+            CreateClassroomRequest request
+        )
         {
             var response = await _client.CreateClassroomAsync(request);
             return response;
@@ -34,10 +40,14 @@ namespace ProxyService.Proxy.ClassroomGrpcProxy
 
         public async Task<DeleteClassroomResponse> DeleteClassroomAsync(int classroomId)
         {
-           return (await _client.DeleteClassroomAsync(new DeleteClassroomRequest { Id = classroomId }));
+            return (
+                await _client.DeleteClassroomAsync(new DeleteClassroomRequest { Id = classroomId })
+            );
         }
 
-        public async Task<GrpcClassroomResponse> UpdateClassroomAsync(UpdateClassroomRequest request)
+        public async Task<GrpcClassroomResponse> UpdateClassroomAsync(
+            UpdateClassroomRequest request
+        )
         {
             var response = await _client.UpdateClassroomAsync(request);
             return response;

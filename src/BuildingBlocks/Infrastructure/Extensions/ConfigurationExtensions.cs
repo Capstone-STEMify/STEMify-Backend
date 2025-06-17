@@ -51,5 +51,4 @@ namespace Infrastructure.Extensions
             return BindOptions(configuration, typeof(TOptions).Name, configurator);
         }
     }
-
 }

@@ -13,11 +13,14 @@ namespace Classroom.Infrastructure.Extensions
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration config)
+        public static IServiceCollection AddInfrastructureServices(
+            this IServiceCollection services,
+            IConfiguration config
+        )
         {
             // Registers the database context with the DI container
             var connectionString = config.GetConnectionString("stemifyclassroom");
-            if(string.IsNullOrEmpty(connectionString))
+            if (string.IsNullOrEmpty(connectionString))
             {
                 connectionString = config.GetConnectionString("DefaultConnection");
             }
@@ -28,7 +31,6 @@ namespace Classroom.Infrastructure.Extensions
 
             // Registers app services
             services.AddScoped<ClassroomDbContextSeed>();
-
 
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
@@ -41,7 +43,6 @@ namespace Classroom.Infrastructure.Extensions
             services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
             services.AddScoped<IStudentRepository, StudentRepository>();
             return services;
-
         }
     }
 }

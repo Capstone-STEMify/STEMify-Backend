@@ -7,11 +7,12 @@ using Sieve.Services;
 
 namespace Identity.Infrastructure.Repositories;
 
-public class StudentProfileRepository : EfRepositoryBase<ApplicationDbContext, StudentProfile, Guid>, IStudentProfileRepository
+public class StudentProfileRepository
+    : EfRepositoryBase<ApplicationDbContext, StudentProfile, Guid>,
+        IStudentProfileRepository
 {
-    public StudentProfileRepository(ApplicationDbContext context, ISieveProcessor sieveProcessor) : base(context, sieveProcessor)
-    {
-    }
+    public StudentProfileRepository(ApplicationDbContext context, ISieveProcessor sieveProcessor)
+        : base(context, sieveProcessor) { }
 
     public async Task<StudentProfile?> GetByUserIdAsync(Guid userId)
     {
@@ -28,12 +29,16 @@ public class StudentProfileRepository : EfRepositoryBase<ApplicationDbContext, S
         var minBirthDate = DateTime.Today.AddYears(-maxAge);
         var maxBirthDate = DateTime.Today.AddYears(-minAge);
 
-        return await FindAsync(sp => sp.DateOfBirth >= minBirthDate && sp.DateOfBirth <= maxBirthDate);
+        return await FindAsync(sp =>
+            sp.DateOfBirth >= minBirthDate && sp.DateOfBirth <= maxBirthDate
+        );
     }
 
     public async Task<IEnumerable<StudentProfile>> GetIncompleteProfilesAsync()
     {
-        return await FindAsync(sp => string.IsNullOrWhiteSpace(sp.Major) || string.IsNullOrWhiteSpace(sp.Bio));
+        return await FindAsync(sp =>
+            string.IsNullOrWhiteSpace(sp.Major) || string.IsNullOrWhiteSpace(sp.Bio)
+        );
     }
 
     public async Task<int> CountByMajorAsync(string major)

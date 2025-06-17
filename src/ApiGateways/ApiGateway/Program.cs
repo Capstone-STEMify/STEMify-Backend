@@ -1,11 +1,11 @@
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using ApiGateway.Extensions;
 using ApiGateway.Middleware;
 using Business.Extensions;
 using CacheRedis.Extensions;
 using Microsoft.AspNetCore.RateLimiting;
 using ProxyService.Extensions;
-using System.Threading.RateLimiting;
-using System.Text.Json.Serialization;
 
 namespace ApiGateway;
 
@@ -17,11 +17,12 @@ public class Program
 
         // Add services to the container.
 
-        builder.Services.AddControllers()
-                .AddJsonOptions(opts =>
-                {
-                    opts.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-                });        
+        builder
+            .Services.AddControllers()
+            .AddJsonOptions(opts =>
+            {
+                opts.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            });
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 
         builder.Services.AddEndpointsApiExplorer();
@@ -36,13 +37,16 @@ public class Program
 
         builder.Services.AddRateLimiter(options =>
         {
-            options.AddFixedWindowLimiter("Fixed", opt =>
-            {
-                opt.Window = TimeSpan.FromMinutes(1);
-                opt.PermitLimit = 5; // Allow 5 requests per minute
-                opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-                opt.QueueLimit = 0; // No queueing
-            });
+            options.AddFixedWindowLimiter(
+                "Fixed",
+                opt =>
+                {
+                    opt.Window = TimeSpan.FromMinutes(1);
+                    opt.PermitLimit = 5; // Allow 5 requests per minute
+                    opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+                    opt.QueueLimit = 0; // No queueing
+                }
+            );
         });
 
         var app = builder.Build();

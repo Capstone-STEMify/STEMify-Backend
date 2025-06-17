@@ -1,6 +1,6 @@
-﻿using Serilog.Core;
+﻿using System.Diagnostics;
+using Serilog.Core;
 using Serilog.Events;
-using System.Diagnostics;
 
 namespace Common.Logging.Enrichers
 {
@@ -15,8 +15,6 @@ namespace Common.Logging.Enrichers
             {
                 logEvent.AddPropertyIfAbsent(propertyFactory.CreateProperty(key, value));
             }
-
         }
     }
-
 }

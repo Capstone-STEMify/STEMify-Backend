@@ -3,7 +3,5 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Queries.AgeRange
 {
-    public class GetAgeRangeListQuery : IRequest<AgeRangeList>
-    {
-    }
+    public class GetAgeRangeListQuery : IRequest<AgeRangeList> { }
 }

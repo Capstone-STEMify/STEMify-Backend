@@ -23,7 +23,10 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             return context.Set<TEntity>();
         }
 
-        public Task BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken cancellationToken = default)
+        public Task BeginTransactionAsync(
+            IsolationLevel isolationLevel,
+            CancellationToken cancellationToken = default
+        )
         {
             return context.BeginTransactionAsync(isolationLevel, cancellationToken);
         }
@@ -69,15 +72,20 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             GC.SuppressFinalize(this);
         }
 
-        public Task ExecuteTransactionalAsync(Func<Task> action, CancellationToken cancellationToken = default)
+        public Task ExecuteTransactionalAsync(
+            Func<Task> action,
+            CancellationToken cancellationToken = default
+        )
         {
             return context.ExecuteTransactionalAsync(action, cancellationToken);
         }
 
-        public Task<T> ExecuteTransactionalAsync<T>(Func<Task<T>> action, CancellationToken cancellationToken = default)
+        public Task<T> ExecuteTransactionalAsync<T>(
+            Func<Task<T>> action,
+            CancellationToken cancellationToken = default
+        )
         {
             return context.ExecuteTransactionalAsync(action, cancellationToken);
         }
     }
-
 }
