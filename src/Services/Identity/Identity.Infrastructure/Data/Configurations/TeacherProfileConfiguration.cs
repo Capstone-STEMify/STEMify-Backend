@@ -37,14 +37,20 @@ public class TeacherProfileConfiguration : BaseGuidEntityConfiguration<TeacherPr
 	/// </summary>
 	private static void ConfigureStringProperties(EntityTypeBuilder<TeacherProfile> builder)
 	{
-		builder.Property(tp => tp.FullName)
-			.HasConversion(
-				fullName => fullName.Value,
-				value => Domain.ValueObjects.FullName.Create(value))
-			.HasColumnName("FullName")
-			.HasMaxLength(100)
+		builder.Property(tp => tp.FirstName)
+			.HasColumnName("FirstName")
+			.HasMaxLength(50)
 			.IsRequired()
-			.HasComment("Teacher full name (Value Object)");
+			.HasComment("Teacher first name");
+
+		builder.Property(tp => tp.LastName)
+			.HasColumnName("LastName")
+			.HasMaxLength(50)
+			.IsRequired()
+			.HasComment("Teacher last name");
+
+		// Ignore computed property
+		builder.Ignore(tp => tp.FullName);
 
 		builder.Property(tp => tp.Bio)
 			.HasMaxLength(500)
@@ -94,9 +100,9 @@ public class TeacherProfileConfiguration : BaseGuidEntityConfiguration<TeacherPr
 	/// </summary>
 	private static void ConfigureRelationships(EntityTypeBuilder<TeacherProfile> builder)
 	{
-		 builder.HasOne<ApplicationUser>()
-            .WithOne()
-            .HasForeignKey<TeacherProfile>(tp => tp.Id)
-            .OnDelete(DeleteBehavior.Cascade);
-    }
+		builder.HasOne<ApplicationUser>()
+		   .WithOne()
+		   .HasForeignKey<TeacherProfile>(tp => tp.Id)
+		   .OnDelete(DeleteBehavior.Cascade);
+	}
 }

@@ -131,7 +131,7 @@ public class User : AggregateRoot<Guid>
         ));
     }
 
-    public void CreateTeacherProfile(FullName fullName, string? bio = null, string? specialization = null)
+    public void CreateTeacherProfile(string firstName, string lastName, string? bio = null, string? specialization = null)
     {
         if (Role != UserRole.Teacher)
             throw new InvalidOperationException("Only teachers can create teacher profiles");
@@ -139,7 +139,7 @@ public class User : AggregateRoot<Guid>
         if (TeacherProfile != null)
             throw new InvalidOperationException("Teacher profile already exists");
 
-        TeacherProfile = TeacherProfile.Create(Id, fullName, bio, specialization);
+        TeacherProfile = TeacherProfile.Create(Id, firstName, lastName, bio, specialization);
         UpdatedAt = DateTime.UtcNow;
 
         AddDomainEvent(new UserProfileUpdatedEvent(
@@ -150,7 +150,7 @@ public class User : AggregateRoot<Guid>
         ));
     }
 
-    public void CreateStudentProfile(FullName fullName, DateTime dateOfBirth, string? bio = null, string? major = null)
+    public void CreateStudentProfile(string firstName, string lastName, DateTime dateOfBirth, string? bio = null, string? major = null)
     {
         if (Role != UserRole.Student)
             throw new InvalidOperationException("Only students can create student profiles.");
@@ -158,7 +158,7 @@ public class User : AggregateRoot<Guid>
         if (StudentProfile != null)
             throw new InvalidOperationException("Student profile already exists");
 
-        StudentProfile = StudentProfile.Create(Id, fullName, dateOfBirth, bio, major);
+        StudentProfile = StudentProfile.Create(Id, firstName, lastName, dateOfBirth, bio, major);
         UpdatedAt = DateTime.UtcNow;
 
         AddDomainEvent(new UserProfileUpdatedEvent(

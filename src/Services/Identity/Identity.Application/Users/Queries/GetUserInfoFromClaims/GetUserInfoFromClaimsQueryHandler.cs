@@ -46,15 +46,15 @@ public class GetUserInfoFromClaimsQueryHandler : IRequestHandler<GetUserInfoFrom
         {
             if (user.TeacherProfile != null)
             {
-                response.Name = user.TeacherProfile.FullName.Value;
-                response.GivenName = user.TeacherProfile.FullName.Value.Split(' ').FirstOrDefault();
-                response.FamilyName = user.TeacherProfile.FullName.Value.Split(' ').LastOrDefault();
+                response.Name = user.TeacherProfile.FullName;
+                response.GivenName = user.TeacherProfile.FirstName;
+                response.FamilyName = user.TeacherProfile.LastName;
             }
             else if (user.StudentProfile != null)
             {
-                response.Name = user.StudentProfile.FullName.Value;
-                response.GivenName = user.StudentProfile.FullName.Value.Split(' ').FirstOrDefault();
-                response.FamilyName = user.StudentProfile.FullName.Value.Split(' ').LastOrDefault();
+                response.Name = user.StudentProfile.FullName;
+                response.GivenName = user.StudentProfile.FirstName;
+                response.FamilyName = user.StudentProfile.LastName;
             }
             else
             {
