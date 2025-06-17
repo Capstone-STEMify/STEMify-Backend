@@ -62,7 +62,7 @@ jobs:
         shell: bash
         run: |
           echo "📦 Installing CSharpier"
-          dotnet tool install --global csharpier --version 0.24.1
+          dotnet tool install --global csharpier --version 1.0.2
           echo "Adding CSharpier global tools directory to PATH"
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
