@@ -197,11 +197,11 @@ public class OpenIddictConfigurationService : IOpenIddictConfigurationService
             ForceRecreate = forceRecreate,
             RedirectUris  =
             {
-               "https://localhost:3000/signin-oidc"
+               "https://localhost:3000/api/auth/callback/oidc"
             },
             PostLogoutRedirectUris =
             {
-                "https://localhost:3000/logout-oidc"
+                "https://localhost:3000/api/auth/logout-oidc"
             },
             Permissions =
             {

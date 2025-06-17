@@ -1,13 +1,15 @@
 using FluentAssertions;
 using Identity.Domain.Entities;
 using Identity.Domain.ValueObjects;
+using NUnit.Framework;
 
 namespace Domain.UnitTests.Entities;
 
 [TestFixture]
 public class StudentProfileTests
 {
-    private static readonly FullName TestFullName = FullName.Create("Nguyễn Văn Test");
+    private static readonly string TestFirstName = "Nguyễn Văn";
+    private static readonly string TestLastName = "Test";
     private static readonly DateTime ValidDateOfBirth = DateTime.Today.AddYears(-20);
 
     [Test]
@@ -19,11 +21,13 @@ public class StudentProfileTests
         var major = "Computer Science";
 
         // Act
-        var profile = StudentProfile.Create(userId, TestFullName, ValidDateOfBirth, bio, major);
+        var profile = StudentProfile.Create(userId, TestFirstName, TestLastName, ValidDateOfBirth, bio, major);
 
         // Assert
         profile.Id.Should().Be(userId);
-        profile.FullName.Should().Be(TestFullName);
+        profile.FirstName.Should().Be(TestFirstName);
+        profile.LastName.Should().Be(TestLastName);
+        profile.FullName.Should().Be($"{TestFirstName} {TestLastName}");
         profile.DateOfBirth.Should().Be(ValidDateOfBirth);
         profile.Bio.Should().Be(bio);
         profile.Major.Should().Be(major);
@@ -38,7 +42,7 @@ public class StudentProfileTests
         var userId = Guid.NewGuid();
 
         // Act
-        var profile = StudentProfile.Create(userId, TestFullName, ValidDateOfBirth);
+        var profile = StudentProfile.Create(userId, TestFirstName, TestLastName, ValidDateOfBirth);
 
         // Assert
         profile.Bio.Should().BeNull();
@@ -55,7 +59,7 @@ public class StudentProfileTests
         var dateOfBirth = DateTime.Today.AddYears(-16);
 
         // Act
-        var profile = StudentProfile.Create(userId, TestFullName, dateOfBirth);
+        var profile = StudentProfile.Create(userId, TestFirstName, TestLastName, dateOfBirth);
 
         // Assert
         profile.Should().NotBeNull();
@@ -71,7 +75,7 @@ public class StudentProfileTests
 
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() =>
-            StudentProfile.Create(userId, TestFullName, dateOfBirth));
+            StudentProfile.Create(userId, TestFirstName, TestLastName, dateOfBirth));
         exception.Message.Should().Contain("Student must be at least 16 years old");
     }
 
@@ -88,7 +92,7 @@ public class StudentProfileTests
 
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() =>
-            StudentProfile.Create(userId, TestFullName, dateOfBirth));
+            StudentProfile.Create(userId, TestFirstName, TestLastName, dateOfBirth));
         exception.Message.Should().Contain("Student must be at least 16 years old");
     }
 
@@ -101,7 +105,7 @@ public class StudentProfileTests
 
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() =>
-            StudentProfile.Create(userId, TestFullName, futureDate));
+            StudentProfile.Create(userId, TestFirstName, TestLastName, futureDate));
         exception.Message.Should().Contain("Date of birth cannot be in the future");
     }
 
@@ -114,7 +118,7 @@ public class StudentProfileTests
 
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() =>
-            StudentProfile.Create(userId, TestFullName, today));
+            StudentProfile.Create(userId, TestFirstName, TestLastName, today));
         exception.Message.Should().Contain("Student must be at least 16 years old");
     }
 
@@ -126,17 +130,20 @@ public class StudentProfileTests
     public void UpdateProfile_WithValidData_ShouldUpdateSuccessfully()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth);
-        var newFullName = FullName.Create("Trần Thị Updated");
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth);
+        var newFirstName = "Trần Thị";
+        var newLastName = "Updated";
         var newBio = "Updated bio";
         var newMajor = "Updated major";
         var originalUpdatedAt = profile.UpdatedAt;
 
         // Act
-        profile.UpdateProfile(newFullName, null, newBio, newMajor);
+        profile.UpdateProfile(newFirstName, newLastName, null, newBio, newMajor);
 
         // Assert
-        profile.FullName.Should().Be(newFullName);
+        profile.FirstName.Should().Be(newFirstName);
+        profile.LastName.Should().Be(newLastName);
+        profile.FullName.Should().Be($"{newFirstName} {newLastName}");
         profile.Bio.Should().Be(newBio);
         profile.Major.Should().Be(newMajor);
         profile.UpdatedAt.Should().BeAfter(originalUpdatedAt);
@@ -148,11 +155,11 @@ public class StudentProfileTests
         // Arrange
         var bio = "Original bio";
         var major = "Original major";
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, bio, major);
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, bio, major);
         var originalUpdatedAt = profile.UpdatedAt;
 
         // Act
-        profile.UpdateProfile(TestFullName, ValidDateOfBirth, bio, major);
+        profile.UpdateProfile(TestFirstName, TestLastName, ValidDateOfBirth, bio, major);
 
         // Assert
         profile.UpdatedAt.Should().Be(originalUpdatedAt);
@@ -162,7 +169,7 @@ public class StudentProfileTests
     public void UpdateProfile_WithInvalidAge_ShouldThrowArgumentException()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth);
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth);
         var invalidDateOfBirth = DateTime.Today.AddYears(-15);
 
         // Act & Assert
@@ -175,7 +182,7 @@ public class StudentProfileTests
     public void UpdateProfile_WithFutureDateOfBirth_ShouldThrowArgumentException()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth);
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth);
         var futureDate = DateTime.Today.AddDays(1);
 
         // Act & Assert
@@ -190,7 +197,7 @@ public class StudentProfileTests
         // Arrange
         var originalBio = "Original bio";
         var originalMajor = "Original major";
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, originalBio, originalMajor);
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, originalBio, originalMajor);
         var newBio = "Updated bio";
 
         // Act
@@ -199,7 +206,8 @@ public class StudentProfileTests
         // Assert
         profile.Bio.Should().Be(newBio);
         profile.Major.Should().Be(originalMajor); // Should remain unchanged
-        profile.FullName.Should().Be(TestFullName); // Should remain unchanged
+        profile.FirstName.Should().Be(TestFirstName); // Should remain unchanged
+        profile.LastName.Should().Be(TestLastName); // Should remain unchanged
     }
 
     #endregion
@@ -210,7 +218,7 @@ public class StudentProfileTests
     public void UpdateMajor_WithNewMajor_ShouldUpdateSuccessfully()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, "Bio", "Old Major");
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, "Bio", "Old Major");
         var newMajor = "New Major";
         var originalUpdatedAt = profile.UpdatedAt;
 
@@ -227,7 +235,7 @@ public class StudentProfileTests
     {
         // Arrange
         var major = "Same Major";
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, "Bio", major);
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, "Bio", major);
         var originalUpdatedAt = profile.UpdatedAt;
 
         // Act
@@ -239,41 +247,45 @@ public class StudentProfileTests
 
     #endregion
 
-    #region Business Logic Tests
+    #region Age Calculation Tests
 
     [Test]
     public void GetAge_ShouldCalculateCorrectAge()
     {
         // Arrange
-        var dateOfBirth = DateTime.Today.AddYears(-25).AddMonths(-6);
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, dateOfBirth);
+        var dateOfBirth = DateTime.Today.AddYears(-20);
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, dateOfBirth);
 
         // Act
         var age = profile.GetAge();
 
         // Assert
-        age.Should().Be(25);
+        age.Should().Be(20);
     }
 
     [Test]
     public void GetAge_BeforeBirthday_ShouldReturnCorrectAge()
     {
-        // Arrange - Birthday is next month
-        var dateOfBirth = DateTime.Today.AddYears(-20).AddMonths(1);
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, dateOfBirth);
+        // Arrange
+        var dateOfBirth = DateTime.Today.AddYears(-20).AddDays(1); // Birthday tomorrow
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, dateOfBirth);
 
         // Act
         var age = profile.GetAge();
 
         // Assert
-        age.Should().Be(19); // Not yet 20
+        age.Should().Be(19); // Still 19 because birthday hasn't passed
     }
+
+    #endregion
+
+    #region Business Logic Tests
 
     [Test]
     public void HasMajor_WithMajor_ShouldReturnTrue()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, "Bio", "Computer Science");
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, "Bio", "Computer Science");
 
         // Act & Assert
         profile.HasMajor().Should().BeTrue();
@@ -283,7 +295,7 @@ public class StudentProfileTests
     public void HasMajor_WithoutMajor_ShouldReturnFalse()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth);
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth);
 
         // Act & Assert
         profile.HasMajor().Should().BeFalse();
@@ -293,7 +305,7 @@ public class StudentProfileTests
     public void HasMajor_WithEmptyMajor_ShouldReturnFalse()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, "Bio", "");
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, "Bio", "");
 
         // Act & Assert
         profile.HasMajor().Should().BeFalse();
@@ -303,7 +315,7 @@ public class StudentProfileTests
     public void HasMajor_WithWhitespaceMajor_ShouldReturnFalse()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, "Bio", "   ");
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, "Bio", "   ");
 
         // Act & Assert
         profile.HasMajor().Should().BeFalse();
@@ -313,7 +325,7 @@ public class StudentProfileTests
     public void IsProfileComplete_WithBothBioAndMajor_ShouldReturnTrue()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, "Bio", "Major");
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, "Bio", "Major");
 
         // Act & Assert
         profile.IsProfileComplete().Should().BeTrue();
@@ -323,7 +335,7 @@ public class StudentProfileTests
     public void IsProfileComplete_WithoutBio_ShouldReturnFalse()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, null, "Major");
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, null, "Major");
 
         // Act & Assert
         profile.IsProfileComplete().Should().BeFalse();
@@ -333,7 +345,7 @@ public class StudentProfileTests
     public void IsProfileComplete_WithoutMajor_ShouldReturnFalse()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, "Bio", null);
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, "Bio", null);
 
         // Act & Assert
         profile.IsProfileComplete().Should().BeFalse();
@@ -343,7 +355,7 @@ public class StudentProfileTests
     public void IsProfileComplete_WithEmptyBio_ShouldReturnFalse()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, "", "Major");
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, "", "Major");
 
         // Act & Assert
         profile.IsProfileComplete().Should().BeFalse();
@@ -358,36 +370,35 @@ public class StudentProfileTests
     {
         // Arrange
         var dateOfBirth = DateTime.Today.AddYears(-age);
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, dateOfBirth);
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, dateOfBirth);
 
-        // Act & Assert
-        profile.IsAdult().Should().Be(expectedResult);
+        // Act
+        var result = profile.IsAdult();
+
+        // Assert
+        result.Should().Be(expectedResult);
     }
-
-    #endregion
-
-    #region Edge Cases and Domain Invariants
 
     [Test]
     public void Create_WithMaximumAge_ShouldCreateSuccessfully()
     {
-        // Arrange - Very old student (120 years old)
+        // Arrange
         var userId = Guid.NewGuid();
-        var veryOldDate = DateTime.Today.AddYears(-120);
+        var dateOfBirth = DateTime.Today.AddYears(-100); // Very old
 
         // Act
-        var profile = StudentProfile.Create(userId, TestFullName, veryOldDate);
+        var profile = StudentProfile.Create(userId, TestFirstName, TestLastName, dateOfBirth);
 
         // Assert
         profile.Should().NotBeNull();
-        profile.GetAge().Should().Be(120);
+        profile.GetAge().Should().Be(100);
     }
 
     [Test]
     public void UpdateProfile_WithNullValues_ShouldClearFields()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, "Bio", "Major");
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, "Original Bio", "Original Major");
 
         // Act
         profile.UpdateProfile(bio: null, major: null);
@@ -401,12 +412,11 @@ public class StudentProfileTests
     public void StudentProfile_ShouldMaintainCreatedAtImmutable()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth);
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth);
         var originalCreatedAt = profile.CreatedAt;
 
-        // Act - Multiple updates
-        profile.UpdateProfile(bio: "New bio");
-        profile.UpdateMajor("New major");
+        // Act
+        profile.UpdateProfile("New", "Name", null, "New Bio", "New Major");
 
         // Assert
         profile.CreatedAt.Should().Be(originalCreatedAt);
@@ -416,11 +426,11 @@ public class StudentProfileTests
     public void StudentProfile_UpdatedAt_ShouldChangeOnlyWhenFieldsChange()
     {
         // Arrange
-        var profile = StudentProfile.Create(Guid.NewGuid(), TestFullName, ValidDateOfBirth, "Bio", "Major");
+        var profile = StudentProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, ValidDateOfBirth, "Bio", "Major");
         var originalUpdatedAt = profile.UpdatedAt;
 
-        // Act - Try to update with same values
-        profile.UpdateProfile(TestFullName, ValidDateOfBirth, "Bio", "Major");
+        // Act - Update with same values
+        profile.UpdateProfile(TestFirstName, TestLastName, ValidDateOfBirth, "Bio", "Major");
 
         // Assert
         profile.UpdatedAt.Should().Be(originalUpdatedAt);

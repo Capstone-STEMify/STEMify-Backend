@@ -16,7 +16,15 @@ var classroomDb = postgres.AddDatabase("stemifyclassroom");
 var identityService = builder.AddProject<Projects.Identity_Web>("identity")
     .WithReference(identityDb)  // This injects the connection string automatically
     .WithExternalHttpEndpoints()
-    .WaitFor(identityDb);
+   .WaitFor(identityDb);
+
+// Add Identity API Service with database reference
+var identityApiService = builder.AddProject<Projects.Identity_API>("identityAPI")
+    .WithReference(identityDb)
+    .WithReference(identityService)
+    .WithExternalHttpEndpoints()
+    .WaitFor(identityDb)
+    .WaitFor(identityService);
 
 // Add Saga Orchestrator with Identity reference
 var sagaOrchestrator = builder.AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")

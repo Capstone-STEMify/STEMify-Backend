@@ -19,7 +19,7 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         // Configure Serilog as early as possible
-        //builder.AddCustomSerilog();
+        builder.AddCustomSerilog();
 
         // Add service defaults
         builder.AddServiceDefaults();

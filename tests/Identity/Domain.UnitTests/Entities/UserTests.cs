@@ -11,7 +11,8 @@ public class UserTests
 {
     private static readonly Email TestEmail = Email.Create("test@example.com");
     private static readonly UserName TestUserName = UserName.Create("testuser");
-    private static readonly FullName TestFullName = FullName.Create("Nguyễn Văn Test");
+    private static readonly string TestFirstName = "Nguyễn Văn";
+    private static readonly string TestLastName = "Test";
 
     [Test]
     public void CreateTeacher_WithValidData_ShouldCreateTeacherWithCorrectProperties()
@@ -155,7 +156,7 @@ public class UserTests
 
         // Act & Assert
         var exception = Assert.Throws<InvalidOperationException>(() => user.Activate());
-        exception.Message.Should().Contain("Không thể kích hoạt người dùng đã bị xóa");
+        exception.Message.Should().Contain("Cannot activate deleted user");
     }
 
     [Test]
@@ -204,7 +205,7 @@ public class UserTests
 
         // Act & Assert
         var exception = Assert.Throws<InvalidOperationException>(() => user.Login());
-        exception.Message.Should().Contain("Chỉ người dùng đang hoạt động mới có thể đăng nhập");
+        exception.Message.Should().Contain("Only active users can login");
     }
 
     [Test]
@@ -216,11 +217,13 @@ public class UserTests
         var specialization = "Mathematics";
 
         // Act
-        user.CreateTeacherProfile(TestFullName, bio, specialization);
+        user.CreateTeacherProfile(TestFirstName, TestLastName, bio, specialization);
 
         // Assert
         user.TeacherProfile.Should().NotBeNull();
-        user.TeacherProfile!.FullName.Should().Be(TestFullName);
+        user.TeacherProfile!.FirstName.Should().Be(TestFirstName);
+        user.TeacherProfile.LastName.Should().Be(TestLastName);
+        user.TeacherProfile.FullName.Should().Be($"{TestFirstName} {TestLastName}");
         user.TeacherProfile.Bio.Should().Be(bio);
         user.TeacherProfile.Specialization.Should().Be(specialization);
         user.UpdatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(1));
@@ -233,7 +236,7 @@ public class UserTests
         var user = User.CreateTeacher(Guid.NewGuid(), TestEmail, TestUserName);
 
         // Act
-        user.CreateTeacherProfile(TestFullName);
+        user.CreateTeacherProfile(TestFirstName, TestLastName);
 
         // Assert
         var profileEvent = user.DomainEvents.OfType<UserProfileUpdatedEvent>().First();
@@ -250,8 +253,8 @@ public class UserTests
 
         // Act & Assert
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            user.CreateTeacherProfile(TestFullName));
-        exception.Message.Should().Contain("Chỉ giáo viên mới có thể tạo profile giáo viên");
+            user.CreateTeacherProfile(TestFirstName, TestLastName));
+        exception.Message.Should().Contain("Only teachers can create teacher profile");
     }
 
     [Test]
@@ -259,12 +262,12 @@ public class UserTests
     {
         // Arrange
         var user = User.CreateTeacher(Guid.NewGuid(), TestEmail, TestUserName);
-        user.CreateTeacherProfile(TestFullName);
+        user.CreateTeacherProfile(TestFirstName, TestLastName);
 
         // Act & Assert
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            user.CreateTeacherProfile(TestFullName));
-        exception.Message.Should().Contain("Profile giáo viên đã tồn tại");
+            user.CreateTeacherProfile(TestFirstName, TestLastName));
+        exception.Message.Should().Contain("Teacher profile already exists");
     }
 
     [Test]
@@ -277,11 +280,13 @@ public class UserTests
         var major = "Computer Science";
 
         // Act
-        user.CreateStudentProfile(TestFullName, dateOfBirth, bio, major);
+        user.CreateStudentProfile(TestFirstName, TestLastName, dateOfBirth, bio, major);
 
         // Assert
         user.StudentProfile.Should().NotBeNull();
-        user.StudentProfile!.FullName.Should().Be(TestFullName);
+        user.StudentProfile!.FirstName.Should().Be(TestFirstName);
+        user.StudentProfile.LastName.Should().Be(TestLastName);
+        user.StudentProfile.FullName.Should().Be($"{TestFirstName} {TestLastName}");
         user.StudentProfile.DateOfBirth.Should().Be(dateOfBirth);
         user.StudentProfile.Bio.Should().Be(bio);
         user.StudentProfile.Major.Should().Be(major);
@@ -296,8 +301,8 @@ public class UserTests
 
         // Act & Assert
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            user.CreateStudentProfile(TestFullName, dateOfBirth));
-        exception.Message.Should().Contain("Chỉ học sinh mới có thể tạo profile học sinh");
+            user.CreateStudentProfile(TestFirstName, TestLastName, dateOfBirth));
+        exception.Message.Should().Contain("Only students can create student profile");
     }
 
     [Test]

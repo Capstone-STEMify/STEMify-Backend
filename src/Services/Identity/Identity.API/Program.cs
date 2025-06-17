@@ -7,8 +7,8 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add Serilog
-builder.AddCustomSerilog();
+// Add service defaults (includes Aspire integration)
+builder.AddServiceDefaults();
 
 // Add services to the container
 builder.Services.AddControllers();
@@ -93,6 +93,9 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Map default endpoints (Aspire)
+app.MapDefaultEndpoints();
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -115,7 +118,3 @@ app.MapControllers();
 
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
