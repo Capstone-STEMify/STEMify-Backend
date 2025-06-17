@@ -1,5 +1,7 @@
-﻿using IdentityModel;
+﻿using Classroom.API.Consumers;
+using IdentityModel;
 using Infrastructure.Middlewares;
+using MassTransit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace Classroom.API.Extensions
@@ -33,6 +35,35 @@ namespace Classroom.API.Extensions
             services.AddGrpc(options =>
             {
                 options.Interceptors.Add<GrpcExceptionInterceptor>();
+            });
+
+            // Configure MassTransit
+            services.AddMassTransit(x =>
+            {
+                // Add contract created consumer
+                x.AddConsumersFromNamespaceContaining<StudentCreatedConsumer>();
+
+                // Set endpoint for the exchange
+                x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("classroom", false));
+
+                x.UsingRabbitMq((context, cfg) =>
+                {
+                    cfg.Host(config["RabbitMq:Host"], "/", h =>
+                    {
+                        h.Username(config.GetValue("RabbitMQ:Username", "guest"));
+                        h.Password(config.GetValue("RabbitMQ:Password", "guest"));
+                    });
+
+                    cfg.ReceiveEndpoint("classroom-student-created", e =>
+                    {
+                        // Retry consume company created failed
+                        e.UseMessageRetry(r => r.Interval(5, 5));
+
+                        e.ConfigureConsumer<StudentCreatedConsumer>(context);
+                    });
+
+                    cfg.ConfigureEndpoints(context);
+                });
             });
 
             return services;

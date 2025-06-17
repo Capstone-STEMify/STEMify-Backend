@@ -26,6 +26,7 @@ namespace Classroom.Domain.Entities
         public virtual ICollection<ClassroomResource> Resources { get; set; } = [];
         public virtual ICollection<Enrollment> Enrollments { get; set; } = [];
         public virtual ICollection<Annoucement> Annoucements { get; set; } = [];
+        public virtual Teacher Teacher { get; set; } = null!;   
 
     }
 }

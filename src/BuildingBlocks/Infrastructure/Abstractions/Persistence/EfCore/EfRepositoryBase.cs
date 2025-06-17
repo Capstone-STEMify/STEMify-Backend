@@ -125,7 +125,7 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             CancellationToken cancellationToken = default
         )
         {
-            return await ApplySpecification(specification).CountAsync(cancellationToken);
+            return await ApplySpecification(specification, true).CountAsync(cancellationToken);
         }
 
         public async Task<int> CountAsync(CancellationToken cancellationToken = default)

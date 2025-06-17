@@ -11,6 +11,8 @@ using ProxyService.Proxy.ClassroomProxy;
 using ProxyService.Proxy.ClassroomGrpcProxy;
 using Grpc.Net.Client.Configuration;
 using Shared.Extensions;
+using ProxyService.Proxy.EnrollmentGrpcProxy;
+using Shared.Protos.Enrollment;
 
 namespace ProxyService.Extensions
 {
@@ -20,12 +22,13 @@ namespace ProxyService.Extensions
             IConfiguration config)
         {
             // Add Grpc client factory
-            services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(config["AppSettings:ResourceUrl"]);
-            services.AddConfiguredGrpcClient<AgeRangeService.AgeRangeServiceClient>(config["AppSettings:ResourceUrl"]);
-            services.AddConfiguredGrpcClient<CategoryService.CategoryServiceClient>(config["AppSettings:ResourceUrl"]);
-            services.AddConfiguredGrpcClient<SkillService.SkillServiceClient>(config["AppSettings:ResourceUrl"]);
-            services.AddConfiguredGrpcClient<StandardService.StandardServiceClient>(config["AppSettings:ResourceUrl"]);
-            services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(config["ClassroomUrl"]);
+            services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(config["GrpcResourceUrl"]);
+            services.AddConfiguredGrpcClient<AgeRangeService.AgeRangeServiceClient>(config["GrpcResourceUrl"]);
+            services.AddConfiguredGrpcClient<CategoryService.CategoryServiceClient>(config["GrpcResourceUrl"]);
+            services.AddConfiguredGrpcClient<SkillService.SkillServiceClient>(config["GrpcResourceUrl"]);
+            services.AddConfiguredGrpcClient<StandardService.StandardServiceClient>(config["GrpcResourceUrl"]);
+            services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(config["GrpcClassroomUrl"]);
+            services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(config["GrpcClassroomUrl"]);
 
             services.AddScoped<ICourseServiceProxy, CourseServiceProxy>();
             services.AddScoped<IAgeRangeServiceProxy, AgeRangeServiceProxy>();
@@ -33,6 +36,7 @@ namespace ProxyService.Extensions
             services.AddScoped<ISkillServiceProxy, SkillServiceProxy>();
             services.AddScoped<IStandardServiceProxy, StandardServiceProxy>();
             services.AddScoped<IClassroomServiceProxy, ClassroomServiceProxy>();
+            services.AddScoped<IEnrollmentServiceProxy, EnrollmentServiceProxy>();
 
             return services;
         }

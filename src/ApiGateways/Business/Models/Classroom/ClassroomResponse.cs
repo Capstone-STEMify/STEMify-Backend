@@ -16,6 +16,14 @@
         public string Status { get; set; } = string.Empty;
         public int NumberOfStudents { get; set; }
         public IEnumerable<int> ResourceIds { get; set; } = [];
+        public IEnumerable<Student> Students { get; set; } = [];
 
+    }
+    public class Student
+    {
+        public string Id { get; set; } = string.Empty;
+        public string StudentName { get; set; } = string.Empty;
+        public string StudentEmail { get; set; } = string.Empty;
+        public string? StudentImageUrl { get; set; }
     }
 }

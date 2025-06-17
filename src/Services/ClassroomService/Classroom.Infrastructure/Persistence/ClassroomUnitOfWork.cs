@@ -20,6 +20,14 @@ namespace Classroom.Infrastructure.Persistence
         /// Classroom repository - injected via DI
         /// </summary>
         public IClassroomRepository Classrooms { get; }
+        /// <summary>
+        /// Enrollment repository - injected via DI
+        /// </summary>
+        public IEnrollmentRepository Enrollments { get; }
+        /// <summary>
+        /// Student repository - injected via DI
+        /// </summary>
+        public IStudentRepository Students { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -30,11 +38,16 @@ namespace Classroom.Infrastructure.Persistence
         public ClassroomUnitOfWork(
             ClassroomDbContext context,
             IAnnoucementRepository annoucementRepository,
-            IClassroomRepository classroomRepository)
+            IClassroomRepository classroomRepository,
+            IEnrollmentRepository enrollmentRepository,
+            IStudentRepository studentRepository)
         {
             _context = context;
             Annoucements = annoucementRepository ?? throw new ArgumentNullException(nameof(annoucementRepository));
             Classrooms = classroomRepository ?? throw new ArgumentNullException(nameof(classroomRepository));
+            Enrollments = enrollmentRepository ?? throw new ArgumentNullException(nameof(enrollmentRepository));
+            Enrollments = enrollmentRepository ?? throw new ArgumentNullException(nameof(enrollmentRepository));
+            Students = studentRepository ?? throw new ArgumentNullException(nameof(studentRepository));
         }
 
         public DbSet<TEntity> Set<TEntity>() where TEntity : class

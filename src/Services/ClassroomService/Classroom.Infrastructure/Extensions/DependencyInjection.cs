@@ -16,9 +16,14 @@ namespace Classroom.Infrastructure.Extensions
         public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration config)
         {
             // Registers the database context with the DI container
+            var connectionString = config.GetConnectionString("stemifyclassroom");
+            if(string.IsNullOrEmpty(connectionString))
+            {
+                connectionString = config.GetConnectionString("DefaultConnection");
+            }
             services.AddDbContext<ClassroomDbContext>(opt =>
             {
-                opt.UseNpgsql(config.GetConnectionString("stemifyclassroom"));
+                opt.UseNpgsql(connectionString);
             });
 
             // Registers app services
@@ -33,6 +38,8 @@ namespace Classroom.Infrastructure.Extensions
 
             services.AddScoped<IAnnoucementRepository, AnnoucementRepository>();
             services.AddScoped<IClassroomRepository, ClassroomRepository>();
+            services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
+            services.AddScoped<IStudentRepository, StudentRepository>();
             return services;
 
         }

@@ -4,9 +4,12 @@ using Identity.Application.Extensions;
 using Identity.Infrastructure;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Identity;
+using Identity.Web.Middlewares;
 using Identity.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Identity.Web;
 
@@ -17,31 +20,25 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         // Configure Serilog as early as possible
-        builder.AddCustomSerilog();
+        //builder.AddCustomSerilog();
 
         // Add service defaults
         builder.AddServiceDefaults();
 
         // Add application services (includes MediatR configuration)
-        builder.Services.AddApplicationServices();
-        builder.Services.AddInfrastructureServices(builder.Configuration);
+        builder.Services.AddApplicationServices()
+                        .AddInfrastructureServices(builder.Configuration);
 
         // Web layer services
+        builder.Services.AddHybridCache();
+        builder.Services.TryAddSingleton<RevokeAccessTokenMiddleware>();
         builder.Services.AddScoped<IOpenIddictApplicationService, OpenIddictApplicationService>();
         builder.Services.AddHttpContextAccessor();
 
-        // Authentication & Authorization
-        builder.Services.AddAuthentication()
-            .AddCookie(options =>
-            {
-                options.LoginPath = "/Account/Login";
-                options.LogoutPath = "/Account/Logout";
-            });
-        builder.Services.AddAuthorization();
 
-        // Add controllers with views and Razor pages
+
+        // Add controllers with views (MVC pattern for OAuth2 flow)
         builder.Services.AddControllersWithViews();
-        builder.Services.AddRazorPages();
 
         var app = builder.Build();
 
@@ -51,9 +48,6 @@ public class Program
         // Jason Taylor approach - Middleware pipeline
         await EnsureDatabaseInitialized(app);
 
-        // Seed default data (Jason Taylor pattern)
-        await SeedDefaultData(app);
-
         // Configure the HTTP request pipeline
         if (!app.Environment.IsDevelopment())
         {
@@ -62,6 +56,8 @@ public class Program
             app.UseHsts();
         }
 
+        app.UseMiddleware<RevokeAccessTokenMiddleware>();
+        app.UseRevokeAccessTokenMiddleware();
         app.UseHttpsRedirection();
         app.UseStaticFiles();
         app.UseRouting();
@@ -72,8 +68,24 @@ public class Program
             name: "default",
             pattern: "{controller=Home}/{action=Index}/{id?}");
 
-        app.MapRazorPages();
         app.MapControllers();
+
+        // Create a scope and call the service manually - Following Classroom service pattern
+        using var scope = app.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var context = services.GetRequiredService<ApplicationDbContext>();
+        var seeder = services.GetRequiredService<ApplicationDbContextSeed>();
+        var logger = services.GetRequiredService<ILogger<Program>>();
+
+        try
+        {
+            // Seed the database with data
+            await seeder.SeedAsync();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "An error occurred during seeding");
+        }
 
         app.Run();
     }
@@ -126,16 +138,13 @@ public class Program
                         retryCount++;
                         logger.LogInformation("Database initialization attempt {RetryCount}/15...", retryCount);
 
-                        // Test connection first
-                        if (!await context.Database.CanConnectAsync())
-                        {
-                            logger.LogWarning("❌ Cannot connect to database server.");
-                            continue;
-                        }
+                        // First, ensure database exists (critical for Aspire)
+                        logger.LogInformation("🔧 Ensuring database exists...");
+                        await context.Database.EnsureCreatedAsync();
+                        logger.LogInformation("✅ Database creation/verification completed!");
 
-                        logger.LogInformation("✅ Database server connection verified!");
-
-                        // Apply migrations
+                        // Apply migrations (this will handle schema updates)
+                        logger.LogInformation("🔄 Applying migrations...");
                         await context.Database.MigrateAsync();
                         logger.LogInformation("✅ Database migrations applied successfully!");
                         success = true;
@@ -143,6 +152,12 @@ public class Program
                     catch (Exception ex)
                     {
                         logger.LogWarning(ex, "Database initialization attempt {RetryCount} failed: {Message}", retryCount, ex.Message);
+
+                        // Special handling for database not exist error
+                        if (ex.Message.Contains("does not exist"))
+                        {
+                            logger.LogWarning("Database does not exist, will try EnsureCreated on next attempt");
+                        }
 
                         if (retryCount < 15)
                         {
@@ -174,25 +189,5 @@ public class Program
         }
     }
 
-    private static async Task SeedDefaultData(WebApplication app)
-    {
-        using var scope = app.Services.CreateScope();
-        var services = scope.ServiceProvider;
 
-        try
-        {
-            var context = services.GetRequiredService<ApplicationDbContext>();
-            var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-            var roleManager = services.GetRequiredService<RoleManager<ApplicationRole>>();
-            var logger = services.GetRequiredService<ILogger<Program>>();
-
-            await ApplicationDbContextSeed.SeedDefaultDataAsync(
-                context, userManager, roleManager, services, logger);
-        }
-        catch (Exception ex)
-        {
-            var logger = services.GetRequiredService<ILogger<Program>>();
-            logger.LogError(ex, "An error occurred while seeding the database");
-        }
-    }
 }

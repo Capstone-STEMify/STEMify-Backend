@@ -32,7 +32,15 @@ namespace Business.Extensions.Mapping
                 CoverImageUrl = grpcClassroomModel.CoverImageUrl,
                 Status = grpcClassroomModel.Status,
                 NumberOfStudents = grpcClassroomModel.NumberOfStudents,
-                ResourceIds = grpcClassroomModel.ResourceIds
+                ResourceIds = grpcClassroomModel.ResourceIds,
+                Students = grpcClassroomModel.Students.Select(s => new Student
+                {
+                    Id = s.Id,
+                    StudentName = s.StudentName,
+                    StudentEmail = s.StudentEmail,
+                    StudentImageUrl = s.StudentImageUrl
+                }).ToList()
+
             };
         }
         public static PageList<ClassroomResponse> ToPagedClassroomResponse(this GrpcPagedClassroomsResponse grpcPagedClassroomsResponse)
@@ -78,7 +86,7 @@ namespace Business.Extensions.Mapping
                 PageSize = classroomParams.PageSize,
                 Search = classroomParams.Search ?? string.Empty,
                 OrderBy = classroomParams.OrderBy ?? string.Empty,
-                TeacherId = classroomParams.TeacherId,
+                TeacherId = classroomParams.TeacherId ?? string.Empty,
                 Status = classroomParams.Status.HasValue ? (ClassroomStatus)classroomParams.Status.Value : ClassroomStatus.Unknown
             };
         }

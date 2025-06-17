@@ -1,6 +1,7 @@
 ﻿using Classroom.Application.Features.Classrooms.Commands.CreateClassroom;
 using Classroom.Application.Features.Classrooms.Commands.UpdateClassroom;
 using Classroom.Application.Models.ClassroomModels;
+using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.Classrooms;
 using Google.Protobuf.WellKnownTypes;
 using Infrastructure.Abstractions.Paging;
@@ -31,10 +32,16 @@ namespace Classroom.Application.Extensions.Mapping
                 CoverImageUrl = classroom.CoverImageUrl,
                 EndDate = classroom.EndDate,
                 Grade = classroom.Grade,
-                NumberOfStudents = classroom.Enrollments?.Count ?? 0,
                 StartDate = classroom.StartDate,
                 ResourceIds = classroom.Resources?.Select(r => r.Id).ToList() ?? [],
                 Status = classroom.Status.ToString(),
+                Students = classroom.Enrollments?.Select(e => new StudentModel
+                {
+                    Id = e.Student.Id,
+                    StudentName = e.Student.StudentName,
+                    StudentEmail = e.Student.StudentEmail,
+                    StudentImageUrl = e.Student.StudentImageUrl
+                }).ToList() ?? []
             };
         }
 
@@ -103,7 +110,14 @@ namespace Classroom.Application.Extensions.Mapping
                 CoverImageUrl = classroomModel.CoverImageUrl,
                 Status = classroomModel.Status,
                 NumberOfStudents = classroomModel.NumberOfStudents,
-                ResourceIds = { classroomModel.ResourceIds }
+                ResourceIds = { classroomModel.ResourceIds },
+                Students = { classroomModel.Students.Select(s => new GrpcStudentModel
+                {
+                    Id = s.Id.ToString(),
+                    StudentName = s.StudentName,
+                    StudentImageUrl = s.StudentImageUrl,
+                    StudentEmail = s.StudentEmail,
+                }) }
             };
         }
 

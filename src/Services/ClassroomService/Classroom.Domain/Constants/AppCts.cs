@@ -16,6 +16,8 @@ namespace Classroom.Domain.Constants
             public static string ClassroomPath = Path.Combine(JsonPath, "classroomData.json");
             public static string ClassroomResourcePath = Path.Combine(JsonPath, "classroomResourceData.json");
             public static string AnnouncementPath = Path.Combine(JsonPath, "announcementData.json");
+            public static string StudentPath = Path.Combine(JsonPath, "studentData.json");
+            public static string TeacherPath = Path.Combine(JsonPath, "teacherData.json");
         }
     }
 }

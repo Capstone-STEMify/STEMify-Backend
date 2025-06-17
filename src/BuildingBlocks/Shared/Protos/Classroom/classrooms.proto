@@ -84,6 +84,14 @@ message GrpcClassroomModel {
 	string status = 12;
 	int32 numberOfStudents = 13;
 	repeated int32 ResourceIds = 14;
+	repeated GrpcStudentModel students = 15;
+}
+
+message GrpcStudentModel {
+	string id = 1;
+	string studentName = 2;
+	string studentEmail = 3;
+	google.protobuf.StringValue studentImageUrl = 4;
 }
 
 enum ClassroomStatus {

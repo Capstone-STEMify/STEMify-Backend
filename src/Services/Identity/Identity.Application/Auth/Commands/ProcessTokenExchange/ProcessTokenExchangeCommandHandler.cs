@@ -1,37 +1,25 @@
 using MediatR;
+using Identity.Application.Common.Interfaces;
 
 namespace Identity.Application.Auth.Commands.ProcessTokenExchange;
 
 /// <summary>
-/// Handler for ProcessTokenExchangeCommand
+/// Handler for ProcessTokenExchangeCommand - Clean Application Layer
+/// Delegates to Infrastructure service for OAuth2 implementation
 /// </summary>
 public class ProcessTokenExchangeCommandHandler : IRequestHandler<ProcessTokenExchangeCommand, TokenExchangeResult>
 {
-    public ProcessTokenExchangeCommandHandler()
+    private readonly ITokenExchangeService _tokenExchangeService;
+
+    public ProcessTokenExchangeCommandHandler(ITokenExchangeService tokenExchangeService)
     {
+        _tokenExchangeService = tokenExchangeService;
     }
 
     public async Task<TokenExchangeResult> Handle(ProcessTokenExchangeCommand request, CancellationToken cancellationToken)
     {
-        // TODO: Implement token exchange logic
-        // This is a placeholder implementation
-
-        if (string.IsNullOrEmpty(request.GrantType))
-        {
-            return new TokenExchangeResult
-            {
-                Success = false,
-                ErrorCode = "invalid_grant",
-                ErrorDescription = "Grant type is required"
-            };
-        }
-
-        return new TokenExchangeResult
-        {
-            Success = true,
-            AccessToken = "sample_access_token",
-            TokenType = "Bearer",
-            ExpiresIn = 3600
-        };
+        // Application layer only coordinates business logic
+        // All OAuth2/OpenIddict implementation details are in Infrastructure layer
+        return await _tokenExchangeService.ExchangeTokenAsync(request, cancellationToken);
     }
 }
