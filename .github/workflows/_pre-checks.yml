@@ -73,12 +73,12 @@ jobs:
         id: format
         run: |
           echo "🧹 Checking format in folder: ${{ inputs.project-path }}"
-          # directly call the global tool—no restore needed
-          csharpier ${{ inputs.project-path }} --check
+          # use the `check` subcommand, not a --check flag:
+          csharpier check ${{ inputs.project-path }}
 
           echo "🧹 Checking format in folder: ${{ inputs.tests-path }}"
-          csharpier ${{ inputs.tests-path }} --check
-
+          csharpier check ${{ inputs.tests-path }}
+          
       - name: Run Style Task
         if: success()
         shell: bash
