@@ -100,7 +100,7 @@
                 <div class="form-group">
                     <label for="client_id">Client ID</label>
                     <select id="client_id">
-                        <option value="stemify-web-client">stemify-web-client (Recommended)</option>
+                        <option value="stemify-web">stemify-web (Recommended)</option>
                         <option value="stemify-nextjs-client">stemify-nextjs-client</option>
                         <option value="swagger-ui">swagger-ui</option>
                     </select>
@@ -108,12 +108,12 @@
 
                 <div class="form-group">
                     <label for="redirect_uri">Redirect URI</label>
-                    <input type="url" id="redirect_uri" value="https://localhost:7000/authentication/login-callback" />
+                    <input type="url" id="redirect_uri" value="https://localhost:3000/signin-oidc" />
                 </div>
 
                 <div class="form-group">
                     <label for="scopes">Scopes (space-separated)</label>
-                    <input type="text" id="scopes" value="openid profile email api" />
+                    <input type="text" id="scopes" value= "stemify_api" />
                 </div>
 
                 <div class="form-group">
