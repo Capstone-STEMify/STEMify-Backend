@@ -69,7 +69,7 @@ jobs:
 
       # (tuỳ chọn) chạy test domain
       - name: Run Domain Tests
-        run: dotnet test tests/Identity/Domain.UnitTests/Domain.UnitTests.csproj -c Release --no-build
+        run: dotnet test tests/Identity/Domain.UnitTests/Domain.UnitTests.csproj -c Release --no-restore
 
       # Login ACR
       - name: Login to ACR
