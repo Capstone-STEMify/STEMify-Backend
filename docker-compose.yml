@@ -21,6 +21,23 @@ services:
     ports:
       - 5672:5672
       - 15672:15672
+  redis:
+    image: redis:latest
+    ports:
+      - 6379:6379
+    command: [ "redis-server", "--appendonly", "yes" ]
+    volumes:
+      - redis-data:/data
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+      - HTTP_USER=root
+      - HTTP_PASSWORD=secret
+    ports:
+      - 8082:8082
+    depends_on:
+      - redis
   classroom-service:
     image: rosie91/stemify:classroom-service
     build:
@@ -74,6 +91,12 @@ services:
       - GrpcClassroomUrl=http://classroom-service:7777
       - GrpcResourceUrl=http://resource-service:7777
       - RabbitMq__Host=rabbitmq
+      - RedisConfig__Host=redis
+      - RedisConfig__Port=6379
+      - RedisConfig__Password=secret
+      - RedisConfig__Ssl=false
       - ClientApp=https://localhost:3000
     ports:
       - 6001:80
+volumes:
+  redis-data:
