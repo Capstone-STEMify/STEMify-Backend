@@ -1,11 +1,12 @@
-﻿using Shared.Protos.Enrollment;
+﻿using Business.Models.Enrollment;
+using Infrastructure.Abstractions.Paging;
 
 namespace Business.BusinessServices.EnrollmentBusiness
 {
     public interface IEnrollmentBusiness
     {
-        Task<GrpcEnrollmentResponse> CreateEnrollmentAsync(CreateEnrollmentRequest request);
+        Task<EnrollmentResponse> CreateEnrollmentAsync(EnrollmentCreateRequest request);
         Task<bool> DeleteEnrollmentAsync(int id);
-        Task<GrpcPagedEnrollmentsResponse> GetPagedEnrollmentList(GetEnrollmentsRequest request);
+        Task<PageList<EnrollmentResponse>> GetPagedEnrollmentList(EnrollmentParams request);
     }
 }

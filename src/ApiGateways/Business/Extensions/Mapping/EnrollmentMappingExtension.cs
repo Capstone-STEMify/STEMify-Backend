@@ -1,10 +1,7 @@
-﻿using Business.Models.Classroom;
-using Business.Models.Enrollment;
+﻿using Business.Models.Enrollment;
 using Infrastructure.Abstractions.Paging;
-using Shared.Helper;
-using Shared.Protos.Classroom;
 using Shared.Protos.Enrollment;
-using System.Runtime.CompilerServices;
+using EnrollmentStatus = Shared.Protos.Enrollment.EnrollmentStatus;
 
 namespace Business.Extensions.Mapping
 {
@@ -40,38 +37,33 @@ namespace Business.Extensions.Mapping
         }
 
         // Mapping from Request Model to GRPC request
-        public static CreateClassroomRequest TocreateClassroomRequest(this ClassroomCreateRequest classroomCreate)
+        public static CreateEnrollmentRequest TocreateEnrollmentRequest(this EnrollmentCreateRequest enrollmentCreate)
         {
-            if (classroomCreate == null)
+            if (enrollmentCreate == null)
             {
-                throw new ArgumentNullException(nameof(classroomCreate), "Classroom create request cannot be null");
+                throw new ArgumentNullException(nameof(enrollmentCreate), "Enrollment create request cannot be null");
             }
-            return new CreateClassroomRequest
+            return new CreateEnrollmentRequest
             {
-                Name = classroomCreate.Name,
-                Grade = classroomCreate.Grade,
-                Description = classroomCreate.Description,
-                StartDate = classroomCreate.StartDate.ToTimestamp(),
-                EndDate = classroomCreate.EndDate.ToTimestamp(),
-                TeacherId = classroomCreate.TeacherId.ToString(),
-                CoverImageUrl = classroomCreate.CoverImageUrl
+                StudentId = enrollmentCreate.StudentId ,
+                ClassroomId = enrollmentCreate.ClassroomId
             };
         }
 
-        public static GetClassroomsRequest ToGetClassroomsRequest(this ClassroomParams classroomParams)
+        public static GetEnrollmentsRequest ToGetEnrollmentsRequest(this EnrollmentParams enrollmentParams)
         {
-            if (classroomParams == null)
+            if (enrollmentParams == null)
             {
-                throw new ArgumentNullException(nameof(classroomParams), "Classroom parameters cannot be null");
+                throw new ArgumentNullException(nameof(enrollmentParams), "Enrollment parameters cannot be null");
             }
-            return new GetClassroomsRequest
+            return new GetEnrollmentsRequest
             {
-                PageNumber = classroomParams.PageNumber,
-                PageSize = classroomParams.PageSize,
-                Search = classroomParams.Search ?? string.Empty,
-                OrderBy = classroomParams.OrderBy ?? string.Empty,
-                TeacherId = classroomParams.TeacherId ?? string.Empty,
-                Status = classroomParams.Status.HasValue ? (ClassroomStatus)classroomParams.Status.Value : ClassroomStatus.Unknown
+                PageNumber = enrollmentParams.PageNumber,
+                PageSize = enrollmentParams.PageSize,
+                Search = enrollmentParams.Search ?? string.Empty,
+                OrderBy = enrollmentParams.OrderBy ?? string.Empty,
+                StudentId = enrollmentParams.StudentId,
+                Status = enrollmentParams.Status.HasValue ? (EnrollmentStatus)enrollmentParams.Status.Value : EnrollmentStatus.Unknown
             };
         }
     }

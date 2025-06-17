@@ -21,8 +21,9 @@ namespace Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList
             var spec = new EnrollmentsByStudentSpecification(param);
 
             var enrollments = await _unitOfWork.Enrollments.GetAllAsync(spec, cancellationToken);
+            var totalCount = await _unitOfWork.Enrollments.CountAsync(spec, cancellationToken);
             var result = new PageList<EnrollmentModel>(enrollments.Select(x => x.ToEnrollmentModel()).ToList(),
-                                                         param.PageNumber, param.PageSize, enrollments.Count);
+                                                         param.PageNumber, param.PageSize, totalCount);
             return result;
         }
     }

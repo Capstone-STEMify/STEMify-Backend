@@ -1,6 +1,7 @@
 ﻿using Business.BusinessServices.EnrollmentBusiness;
+using Business.Models.Enrollment;
+using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Mvc;
-using Shared.Protos.Enrollment;
 using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
@@ -16,17 +17,17 @@ namespace ApiGateway.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetEnrollmentList([FromQuery] GetEnrollmentsRequest enrollmentParams)
+        public async Task<IActionResult> GetEnrollmentList([FromQuery] EnrollmentParams enrollmentParams)
         {
             var enrollmentList = await _enrollmentBusiness.GetPagedEnrollmentList(enrollmentParams);
-            return Ok(new ApiSuccessResult<GrpcPagedEnrollmentsResponse>(enrollmentList));
+            return Ok(new ApiSuccessResult<PageList<EnrollmentResponse>>(enrollmentList));
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateEnrollment([FromBody] CreateEnrollmentRequest enrollmentCreate)
+        public async Task<IActionResult> CreateEnrollment([FromBody] EnrollmentCreateRequest enrollmentCreate)
         {
             var enrollment = await _enrollmentBusiness.CreateEnrollmentAsync(enrollmentCreate);
-            return Ok(new ApiSuccessResult<GrpcEnrollmentResponse>(enrollment, message: "Enrolled successfully"));
+            return Ok(new ApiSuccessResult<EnrollmentResponse>(enrollment, message: "Enrolled successfully"));
         }
 
         [HttpDelete("{id}")]
