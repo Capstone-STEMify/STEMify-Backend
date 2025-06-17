@@ -1,4 +1,4 @@
-using Identity.Application.Common.Interfaces;
+﻿using Identity.Application.Common.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using OpenIddict.Abstractions;
@@ -147,115 +147,92 @@ public class OpenIddictConfigurationService : IOpenIddictConfigurationService
         }
     }
 
-    private List<OpenIddictClientConfiguration> GetClientConfigurations()
+    private IEnumerable<OpenIddictClientConfiguration> GetClientConfigurations()
     {
-        var forceRecreate = ShouldForceRecreateClients();
-
-        return new List<OpenIddictClientConfiguration>
+        var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+        var forceRecreate = false;
+        if (environment == "Development")
         {
-            new()
+            forceRecreate = ShouldForceRecreateClients();
+        }
+        
+
+        return new[]
+        {
+        // 1) Swagger UI: chỉ dùng để test, public client, PKCE cần thiết
+        new OpenIddictClientConfiguration
+        {
+            ClientId       = "swagger-ui",
+            DisplayName    = "Swagger UI",
+            ClientType     = ClientTypes.Public,
+            ConsentType    = ConsentTypes.Implicit,
+            ForceRecreate  = forceRecreate,
+            RedirectUris   = { "http://localhost:3000/swagger/oauth2-redirect.html" },
+            Permissions =
             {
-                ClientId = "swagger-ui",
-                DisplayName = "Swagger UI",
-                ConsentType = ConsentTypes.Implicit,
-                ClientType = ClientTypes.Public,
-                ForceRecreate = forceRecreate,
-                RedirectUris =
-                {
-                    "https://localhost:7131/swagger/oauth2-redirect.html",
-                    "http://localhost:7131/swagger/oauth2-redirect.html"
-                },
-                Permissions =
-                {
-                    Permissions.Endpoints.Authorization,
-                    Permissions.Endpoints.Token,
-                    Permissions.GrantTypes.AuthorizationCode,
-                    Permissions.ResponseTypes.Code,
-                    Permissions.Scopes.Email,
-                    Permissions.Scopes.Profile,
-                    Permissions.Scopes.Roles,
-                    Permissions.Prefixes.Scope + "api"
-                },
-                Requirements = { Requirements.Features.ProofKeyForCodeExchange }
+                // Cho phép các endpoint cơ bản
+                Permissions.Endpoints.Authorization,
+                Permissions.Endpoints.Token,
+                // Grant type PKCE
+                Permissions.GrantTypes.AuthorizationCode,
+                Permissions.ResponseTypes.Code,
+                // Các scope được dùng trong API
+                Permissions.Scopes.Email,
+                Permissions.Scopes.Profile,
+                Permissions.Prefixes.Scope + "api"
             },
-            new()
+            Requirements = { Requirements.Features.ProofKeyForCodeExchange }
+        },
+
+        // 2) Frontend App (Next.js) chạy ở localhost:3000
+        new OpenIddictClientConfiguration
+        {
+            ClientId      = "my-nextjs-client",
+            DisplayName   = "My Next.js App",
+            ClientType    = ClientTypes.Public,
+            ConsentType   = ConsentTypes.Implicit,    // user consent mỗi lần hoặc config lại
+            ForceRecreate = forceRecreate,
+            RedirectUris  =
             {
-                ClientId = "stemify-api-client",
-                DisplayName = "STEMify API Client",
-                ClientSecret = GetApiClientSecret(),
-                ConsentType = ConsentTypes.Implicit,
-                ClientType = ClientTypes.Confidential,
-                Permissions =
-                {
-                    Permissions.Endpoints.Token,
-                    Permissions.GrantTypes.ClientCredentials,
-                    Permissions.Prefixes.Scope + "api"
-                }
+               "https://localhost:3000/signin-oidc"
             },
-            new()
+            PostLogoutRedirectUris =
             {
-                ClientId = "stemify-nextjs-client",
-                DisplayName = "STEMify Next.js Client",
-                ConsentType = ConsentTypes.Implicit,
-                ClientType = ClientTypes.Public,
-                ForceRecreate = forceRecreate,
-                RedirectUris =
-                {
-                    "http://localhost:3000/auth/callback",
-                    "https://localhost:3000/auth/callback",
-                    "https://stemify.com/auth/callback",
-                    "https://app.stemify.com/auth/callback"
-                },
-                PostLogoutRedirectUris =
-                {
-                    "http://localhost:3000/",
-                    "https://localhost:3000/",
-                    "https://stemify.com/",
-                    "https://app.stemify.com/"
-                },
-                Permissions =
-                {
-                    Permissions.Endpoints.Authorization,
-                    Permissions.Endpoints.Token,
-                    Permissions.GrantTypes.AuthorizationCode,
-                    Permissions.GrantTypes.RefreshToken,
-                    Permissions.ResponseTypes.Code,
-                    Permissions.Scopes.Email,
-                    Permissions.Scopes.Profile,
-                    Permissions.Scopes.Roles,
-                    Permissions.Prefixes.Scope + "api"
-                },
-                Requirements = { Requirements.Features.ProofKeyForCodeExchange }
+                "https://localhost:3000/logout-oidc"
             },
-            new()
+            Permissions =
             {
-                ClientId = "postman-testing",
-                DisplayName = "Postman Testing Client",
-                ConsentType = ConsentTypes.Implicit,
-                ClientType = ClientTypes.Public,
-                ForceRecreate = forceRecreate,
-                RedirectUris =
-                {
-                    "https://oauth.pstmn.io/v1/callback",
-                    "http://localhost:8080/callback",
-                    "http://localhost:3000/callback",
-                    "https://localhost:3000/callback"
-                },
-                Permissions =
-                {
-                    Permissions.Endpoints.Authorization,
-                    Permissions.Endpoints.Token,
-                    Permissions.GrantTypes.AuthorizationCode,
-                    Permissions.GrantTypes.RefreshToken,
-                    Permissions.ResponseTypes.Code,
-                    Permissions.Scopes.Email,
-                    Permissions.Scopes.Profile,
-                    Permissions.Scopes.Roles,
-                    Permissions.Prefixes.Scope + "api"
-                },
-                Requirements = { Requirements.Features.ProofKeyForCodeExchange }
+                
+                Permissions.Endpoints.Authorization,
+                Permissions.Endpoints.Token,
+                // PKCE flow
+                Permissions.GrantTypes.AuthorizationCode,
+                Permissions.GrantTypes.RefreshToken,
+                Permissions.ResponseTypes.Code,
+                // Scope
+                Permissions.Scopes.Email,
+                Permissions.Scopes.Profile,
+                Permissions.Prefixes.Scope + "api"
+            },
+            Requirements = { Requirements.Features.ProofKeyForCodeExchange }
+        },
+
+        // 3) API Client (server-to-server)
+        new OpenIddictClientConfiguration
+        {
+            ClientId     = "my-api-client",
+            DisplayName  = "My API Client",
+            ClientSecret = GetApiClientSecret(),      
+            ClientType   = ClientTypes.Confidential,
+            ConsentType  = ConsentTypes.Implicit,
+            Permissions =
+            {
+                Permissions.Endpoints.Token,
+                Permissions.GrantTypes.ClientCredentials,
+                Permissions.Prefixes.Scope + "api"
             }
-        };
+        }
+    };
     }
 
     #endregion

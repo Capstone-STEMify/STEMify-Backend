@@ -5,7 +5,6 @@ using Identity.Infrastructure;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Identity;
 using Identity.Web.Middlewares;
-using Identity.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
@@ -32,7 +31,6 @@ public class Program
         // Web layer services
         builder.Services.AddHybridCache();
         builder.Services.TryAddSingleton<RevokeAccessTokenMiddleware>();
-        builder.Services.AddScoped<IOpenIddictApplicationService, OpenIddictApplicationService>();
         builder.Services.AddHttpContextAccessor();
 
 
