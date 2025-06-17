@@ -117,7 +117,11 @@ public class ApplicationDbContextSeed
 				UserName = adminEmail,
 				Email = adminEmail,
 				EmailConfirmed = true,
-				PhoneNumber = "0123456789"
+				PhoneNumber = "0123456789",
+				CreatedAt = DateTime.UtcNow,
+				UpdatedAt = DateTime.UtcNow,
+				LastLoginAt = DateTime.UtcNow,
+				EmailConfirmedAt = DateTime.UtcNow
 			};
 
 			var result = await _userManager.CreateAsync(adminUser, "Admin123!");
@@ -143,7 +147,11 @@ public class ApplicationDbContextSeed
 				UserName = teacherEmail,
 				Email = teacherEmail,
 				EmailConfirmed = true,
-				PhoneNumber = "0987654321"
+				PhoneNumber = "0987654321",
+				CreatedAt = DateTime.UtcNow,
+				UpdatedAt = DateTime.UtcNow,
+				LastLoginAt = DateTime.UtcNow,
+				EmailConfirmedAt = DateTime.UtcNow
 			};
 
 			var result = await _userManager.CreateAsync(teacherUser, "Teacher123!");
@@ -164,7 +172,11 @@ public class ApplicationDbContextSeed
 				UserName = studentEmail,
 				Email = studentEmail,
 				EmailConfirmed = true,
-				PhoneNumber = "0123987654"
+				PhoneNumber = "0123987654",
+				CreatedAt = DateTime.UtcNow,
+				UpdatedAt = DateTime.UtcNow,
+				LastLoginAt = DateTime.UtcNow,
+				EmailConfirmedAt = DateTime.UtcNow
 			};
 
 			var result = await _userManager.CreateAsync(studentUser, "Student123!");
