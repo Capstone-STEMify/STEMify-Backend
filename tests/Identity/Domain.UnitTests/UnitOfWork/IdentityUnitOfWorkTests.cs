@@ -68,7 +68,8 @@ public class IdentityUnitOfWorkTests
         var mockTeacherRepository = new Mock<ITeacherProfileRepository>();
 
         // Setup mock behavior
-        mockUserRepository.Setup(x => x.GetByIdAsync(It.IsAny<Guid>()))
+        var testGuid = Guid.NewGuid();
+        mockUserRepository.Setup(x => x.FindByIdAsync(testGuid, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Identity.Domain.Entities.User?)null);
 
         var unitOfWork = new IdentityUnitOfWork(
@@ -83,7 +84,7 @@ public class IdentityUnitOfWorkTests
         // Assert
         Assert.That(userRepository, Is.Not.Null);
         // Can verify mock interactions
-        mockUserRepository.Verify(x => x.GetByIdAsync(It.IsAny<Guid>()), Times.Never);
+        mockUserRepository.Verify(x => x.FindByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     /// <summary>

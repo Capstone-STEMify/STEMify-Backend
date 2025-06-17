@@ -3,9 +3,9 @@ using Identity.Application.Common.Interfaces;
 using Identity.Application.Extensions;
 using Identity.Infrastructure;
 using Identity.Infrastructure.Data;
+using Identity.Infrastructure.Extensions;
 using Identity.Infrastructure.Identity;
 using Identity.Web.Middlewares;
-using Identity.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
@@ -20,7 +20,7 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         // Configure Serilog as early as possible
-        //builder.AddCustomSerilog();
+        builder.AddCustomSerilog();
 
         // Add service defaults
         builder.AddServiceDefaults();
@@ -32,7 +32,6 @@ public class Program
         // Web layer services
         builder.Services.AddHybridCache();
         builder.Services.TryAddSingleton<RevokeAccessTokenMiddleware>();
-        builder.Services.AddScoped<IOpenIddictApplicationService, OpenIddictApplicationService>();
         builder.Services.AddHttpContextAccessor();
 
 
@@ -128,7 +127,7 @@ public class Program
                 // Wait a bit for PostgreSQL to be fully ready
                 await Task.Delay(3000);
 
-                // Try to ensure database exists and apply migrations with retries
+                // Use production-safe migration approach with retry logic
                 int retryCount = 0;
                 bool success = false;
                 while (retryCount < 15 && !success)
@@ -138,14 +137,8 @@ public class Program
                         retryCount++;
                         logger.LogInformation("Database initialization attempt {RetryCount}/15...", retryCount);
 
-                        // First, ensure database exists (critical for Aspire)
-                        logger.LogInformation("🔧 Ensuring database exists...");
-                        await context.Database.EnsureCreatedAsync();
-                        logger.LogInformation("✅ Database creation/verification completed!");
-
-                        // Apply migrations (this will handle schema updates)
-                        logger.LogInformation("🔄 Applying migrations...");
-                        await context.Database.MigrateAsync();
+                        // Use the production-safe migration method
+                        await context.SafelyApplyMigrationsAsync(logger);
                         logger.LogInformation("✅ Database migrations applied successfully!");
                         success = true;
                     }
@@ -153,10 +146,14 @@ public class Program
                     {
                         logger.LogWarning(ex, "Database initialization attempt {RetryCount} failed: {Message}", retryCount, ex.Message);
 
-                        // Special handling for database not exist error
-                        if (ex.Message.Contains("does not exist"))
+                        // Check if this is a known constraint issue and provide specific guidance
+                        if (ex.Message.Contains("FK_StudentProfiles_Users_Id") || ex.Message.Contains("FK_TeacherProfiles_Users_Id"))
                         {
-                            logger.LogWarning("Database does not exist, will try EnsureCreated on next attempt");
+                            logger.LogWarning("🔧 Constraint conflict detected. This will be handled automatically on retry.");
+                        }
+                        else if (ex.Message.Contains("does not exist"))
+                        {
+                            logger.LogWarning("Database does not exist, will be created on next attempt");
                         }
 
                         if (retryCount < 15)

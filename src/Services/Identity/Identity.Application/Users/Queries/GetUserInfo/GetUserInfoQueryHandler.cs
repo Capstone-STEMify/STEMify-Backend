@@ -35,15 +35,15 @@ public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInf
         // Always include profile info for this query
         if (user.TeacherProfile != null)
         {
-            userInfo.Name = user.TeacherProfile.FullName.Value;
-            userInfo.GivenName = user.TeacherProfile.FullName.Value.Split(' ').FirstOrDefault();
-            userInfo.FamilyName = user.TeacherProfile.FullName.Value.Split(' ').LastOrDefault();
+            userInfo.Name = user.TeacherProfile.FullName;
+            userInfo.GivenName = user.TeacherProfile.FirstName;
+            userInfo.FamilyName = user.TeacherProfile.LastName;
         }
         else if (user.StudentProfile != null)
         {
-            userInfo.Name = user.StudentProfile.FullName.Value;
-            userInfo.GivenName = user.StudentProfile.FullName.Value.Split(' ').FirstOrDefault();
-            userInfo.FamilyName = user.StudentProfile.FullName.Value.Split(' ').LastOrDefault();
+            userInfo.Name = user.StudentProfile.FullName;
+            userInfo.GivenName = user.StudentProfile.FirstName;
+            userInfo.FamilyName = user.StudentProfile.LastName;
         }
         else
         {

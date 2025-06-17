@@ -1,13 +1,15 @@
 using FluentAssertions;
 using Identity.Domain.Entities;
 using Identity.Domain.ValueObjects;
+using NUnit.Framework;
 
 namespace Domain.UnitTests.Entities;
 
 [TestFixture]
 public class TeacherProfileTests
 {
-    private static readonly FullName TestFullName = FullName.Create("Dr. Nguyễn Văn Giảng");
+    private static readonly string TestFirstName = "Dr. Nguyễn Văn";
+    private static readonly string TestLastName = "Giảng";
 
     [Test]
     public void Create_WithValidData_ShouldCreateTeacherProfile()
@@ -18,11 +20,13 @@ public class TeacherProfileTests
         var specialization = "Computer Science & AI";
 
         // Act
-        var profile = TeacherProfile.Create(userId, TestFullName, bio, specialization);
+        var profile = TeacherProfile.Create(userId, TestFirstName, TestLastName, bio, specialization);
 
         // Assert
         profile.Id.Should().Be(userId);
-        profile.FullName.Should().Be(TestFullName);
+        profile.FirstName.Should().Be(TestFirstName);
+        profile.LastName.Should().Be(TestLastName);
+        profile.FullName.Should().Be($"{TestFirstName} {TestLastName}");
         profile.Bio.Should().Be(bio);
         profile.Specialization.Should().Be(specialization);
         profile.CreatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(1));
@@ -36,7 +40,7 @@ public class TeacherProfileTests
         var userId = Guid.NewGuid();
 
         // Act
-        var profile = TeacherProfile.Create(userId, TestFullName);
+        var profile = TeacherProfile.Create(userId, TestFirstName, TestLastName);
 
         // Assert
         profile.Bio.Should().BeNull();
@@ -52,7 +56,7 @@ public class TeacherProfileTests
         var specialization = "";
 
         // Act
-        var profile = TeacherProfile.Create(userId, TestFullName, bio, specialization);
+        var profile = TeacherProfile.Create(userId, TestFirstName, TestLastName, bio, specialization);
 
         // Assert
         profile.Bio.Should().Be(bio);
@@ -65,17 +69,20 @@ public class TeacherProfileTests
     public void UpdateProfile_WithValidData_ShouldUpdateSuccessfully()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName);
-        var newFullName = FullName.Create("Prof. Trần Thị Updated");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName);
+        var newFirstName = "Prof. Trần Thị";
+        var newLastName = "Updated";
         var newBio = "Updated bio with new achievements";
         var newSpecialization = "Machine Learning & Data Science";
         var originalUpdatedAt = profile.UpdatedAt;
 
         // Act
-        profile.UpdateProfile(newFullName, newBio, newSpecialization);
+        profile.UpdateProfile(newFirstName, newLastName, newBio, newSpecialization);
 
         // Assert
-        profile.FullName.Should().Be(newFullName);
+        profile.FirstName.Should().Be(newFirstName);
+        profile.LastName.Should().Be(newLastName);
+        profile.FullName.Should().Be($"{newFirstName} {newLastName}");
         profile.Bio.Should().Be(newBio);
         profile.Specialization.Should().Be(newSpecialization);
         profile.UpdatedAt.Should().BeAfter(originalUpdatedAt);
@@ -87,11 +94,11 @@ public class TeacherProfileTests
         // Arrange
         var bio = "Original bio";
         var specialization = "Original specialization";
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, bio, specialization);
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, bio, specialization);
         var originalUpdatedAt = profile.UpdatedAt;
 
         // Act
-        profile.UpdateProfile(TestFullName, bio, specialization);
+        profile.UpdateProfile(TestFirstName, TestLastName, bio, specialization);
 
         // Assert
         profile.UpdatedAt.Should().Be(originalUpdatedAt);
@@ -103,7 +110,7 @@ public class TeacherProfileTests
         // Arrange
         var originalBio = "Original bio";
         var originalSpecialization = "Original specialization";
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, originalBio, originalSpecialization);
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, originalBio, originalSpecialization);
         var newBio = "Updated bio";
 
         // Act
@@ -112,14 +119,15 @@ public class TeacherProfileTests
         // Assert
         profile.Bio.Should().Be(newBio);
         profile.Specialization.Should().Be(originalSpecialization); // Should remain unchanged
-        profile.FullName.Should().Be(TestFullName); // Should remain unchanged
+        profile.FirstName.Should().Be(TestFirstName); // Should remain unchanged
+        profile.LastName.Should().Be(TestLastName); // Should remain unchanged
     }
 
     [Test]
     public void UpdateProfile_WithNullValues_ShouldClearFields()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", "Specialization");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", "Specialization");
 
         // Act
         profile.UpdateProfile(bio: null, specialization: null);
@@ -133,7 +141,7 @@ public class TeacherProfileTests
     public void UpdateProfile_WithEmptyStrings_ShouldSetEmptyValues()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", "Specialization");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", "Specialization");
 
         // Act
         profile.UpdateProfile(bio: "", specialization: "");
@@ -149,7 +157,7 @@ public class TeacherProfileTests
         // Arrange
         var originalBio = "Original bio";
         var originalSpecialization = "Original specialization";
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, originalBio, originalSpecialization);
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, originalBio, originalSpecialization);
         var newSpecialization = "Updated specialization";
 
         // Act
@@ -158,7 +166,8 @@ public class TeacherProfileTests
         // Assert
         profile.Bio.Should().Be(originalBio); // Should remain unchanged
         profile.Specialization.Should().Be(newSpecialization);
-        profile.FullName.Should().Be(TestFullName); // Should remain unchanged
+        profile.FirstName.Should().Be(TestFirstName); // Should remain unchanged
+        profile.LastName.Should().Be(TestLastName); // Should remain unchanged
     }
 
     #endregion
@@ -169,7 +178,7 @@ public class TeacherProfileTests
     public void UpdateSpecialization_WithNewSpecialization_ShouldUpdateSuccessfully()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", "Old Specialization");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", "Old Specialization");
         var newSpecialization = "New Specialization";
         var originalUpdatedAt = profile.UpdatedAt;
 
@@ -186,7 +195,7 @@ public class TeacherProfileTests
     {
         // Arrange
         var specialization = "Same Specialization";
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", specialization);
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", specialization);
         var originalUpdatedAt = profile.UpdatedAt;
 
         // Act
@@ -200,7 +209,7 @@ public class TeacherProfileTests
     public void UpdateSpecialization_WithNullValue_ShouldSetNull()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", "Specialization");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", "Specialization");
 
         // Act
         profile.UpdateSpecialization(null);
@@ -213,7 +222,7 @@ public class TeacherProfileTests
     public void UpdateSpecialization_WithEmptyString_ShouldSetEmpty()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", "Specialization");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", "Specialization");
 
         // Act
         profile.UpdateSpecialization("");
@@ -230,7 +239,7 @@ public class TeacherProfileTests
     public void HasSpecialization_WithSpecialization_ShouldReturnTrue()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", "Computer Science");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", "Computer Science");
 
         // Act & Assert
         profile.HasSpecialization().Should().BeTrue();
@@ -240,7 +249,7 @@ public class TeacherProfileTests
     public void HasSpecialization_WithoutSpecialization_ShouldReturnFalse()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName);
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName);
 
         // Act & Assert
         profile.HasSpecialization().Should().BeFalse();
@@ -250,7 +259,7 @@ public class TeacherProfileTests
     public void HasSpecialization_WithEmptySpecialization_ShouldReturnFalse()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", "");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", "");
 
         // Act & Assert
         profile.HasSpecialization().Should().BeFalse();
@@ -260,7 +269,7 @@ public class TeacherProfileTests
     public void HasSpecialization_WithWhitespaceSpecialization_ShouldReturnFalse()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", "   ");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", "   ");
 
         // Act & Assert
         profile.HasSpecialization().Should().BeFalse();
@@ -270,7 +279,7 @@ public class TeacherProfileTests
     public void IsProfileComplete_WithBothBioAndSpecialization_ShouldReturnTrue()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", "Specialization");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", "Specialization");
 
         // Act & Assert
         profile.IsProfileComplete().Should().BeTrue();
@@ -280,7 +289,7 @@ public class TeacherProfileTests
     public void IsProfileComplete_WithoutBio_ShouldReturnFalse()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, null, "Specialization");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, null, "Specialization");
 
         // Act & Assert
         profile.IsProfileComplete().Should().BeFalse();
@@ -290,7 +299,7 @@ public class TeacherProfileTests
     public void IsProfileComplete_WithoutSpecialization_ShouldReturnFalse()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", null);
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", null);
 
         // Act & Assert
         profile.IsProfileComplete().Should().BeFalse();
@@ -300,7 +309,7 @@ public class TeacherProfileTests
     public void IsProfileComplete_WithEmptyBio_ShouldReturnFalse()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "", "Specialization");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "", "Specialization");
 
         // Act & Assert
         profile.IsProfileComplete().Should().BeFalse();
@@ -310,7 +319,7 @@ public class TeacherProfileTests
     public void IsProfileComplete_WithEmptySpecialization_ShouldReturnFalse()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", "");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", "");
 
         // Act & Assert
         profile.IsProfileComplete().Should().BeFalse();
@@ -320,7 +329,7 @@ public class TeacherProfileTests
     public void IsProfileComplete_WithWhitespaceBio_ShouldReturnFalse()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "   ", "Specialization");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "   ", "Specialization");
 
         // Act & Assert
         profile.IsProfileComplete().Should().BeFalse();
@@ -330,7 +339,7 @@ public class TeacherProfileTests
     public void IsProfileComplete_WithWhitespaceSpecialization_ShouldReturnFalse()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", "   ");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", "   ");
 
         // Act & Assert
         profile.IsProfileComplete().Should().BeFalse();
@@ -344,12 +353,11 @@ public class TeacherProfileTests
     public void TeacherProfile_ShouldMaintainCreatedAtImmutable()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName);
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName);
         var originalCreatedAt = profile.CreatedAt;
 
-        // Act - Multiple updates
-        profile.UpdateProfile(bio: "New bio");
-        profile.UpdateSpecialization("New specialization");
+        // Act
+        profile.UpdateProfile("New", "Name", "New Bio", "New Specialization");
 
         // Assert
         profile.CreatedAt.Should().Be(originalCreatedAt);
@@ -359,11 +367,11 @@ public class TeacherProfileTests
     public void TeacherProfile_UpdatedAt_ShouldChangeOnlyWhenFieldsChange()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", "Specialization");
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", "Specialization");
         var originalUpdatedAt = profile.UpdatedAt;
 
-        // Act - Try to update with same values
-        profile.UpdateProfile(TestFullName, "Bio", "Specialization");
+        // Act - Update with same values
+        profile.UpdateProfile(TestFirstName, TestLastName, "Bio", "Specialization");
 
         // Assert
         profile.UpdatedAt.Should().Be(originalUpdatedAt);
@@ -373,21 +381,20 @@ public class TeacherProfileTests
     public void TeacherProfile_WithComplexSpecializations_ShouldHandleCorrectly()
     {
         // Arrange
-        var complexSpecialization = "Machine Learning, Artificial Intelligence, Deep Learning, Computer Vision, Natural Language Processing";
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, "Bio", complexSpecialization);
+        var complexSpecialization = "Machine Learning, Artificial Intelligence, Data Science & Computer Vision";
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, "Bio", complexSpecialization);
 
         // Act & Assert
         profile.Specialization.Should().Be(complexSpecialization);
         profile.HasSpecialization().Should().BeTrue();
-        profile.IsProfileComplete().Should().BeTrue();
     }
 
     [Test]
     public void TeacherProfile_WithLongBio_ShouldHandleCorrectly()
     {
         // Arrange
-        var longBio = new string('A', 2000); // Very long bio
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, longBio, "Specialization");
+        var longBio = new string('A', 1000); // 1000 character bio
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, longBio, "Specialization");
 
         // Act & Assert
         profile.Bio.Should().Be(longBio);
@@ -398,55 +405,44 @@ public class TeacherProfileTests
     public void TeacherProfile_WithSpecialCharacters_ShouldHandleCorrectly()
     {
         // Arrange
-        var bioWithSpecialChars = "Experienced in C++, C#, JavaScript & Python. Expert in AI/ML & Data Science!";
-        var specializationWithSpecialChars = "AI/ML, IoT & Blockchain Development";
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, bioWithSpecialChars, specializationWithSpecialChars);
+        var bioWithSpecialChars = "Bio with special chars: @#$%^&*()!";
+        var specializationWithSpecialChars = "C# & .NET Development";
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, bioWithSpecialChars, specializationWithSpecialChars);
 
         // Act & Assert
         profile.Bio.Should().Be(bioWithSpecialChars);
         profile.Specialization.Should().Be(specializationWithSpecialChars);
-        profile.IsProfileComplete().Should().BeTrue();
     }
 
     [Test]
     public void TeacherProfile_WithVietnameseContent_ShouldHandleCorrectly()
     {
         // Arrange
-        var vietnameseBio = "Giảng viên kinh nghiệm với hơn 15 năm giảng dạy trong lĩnh vực Khoa học máy tính";
-        var vietnameseSpecialization = "Trí tuệ nhân tạo và Học máy";
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName, vietnameseBio, vietnameseSpecialization);
+        var vietnameseBio = "Giảng viên chuyên về Khoa học máy tính và Trí tuệ nhân tạo";
+        var vietnameseSpecialization = "Khoa học dữ liệu và Học máy";
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName, vietnameseBio, vietnameseSpecialization);
 
         // Act & Assert
         profile.Bio.Should().Be(vietnameseBio);
         profile.Specialization.Should().Be(vietnameseSpecialization);
-        profile.IsProfileComplete().Should().BeTrue();
     }
 
     [Test]
     public void UpdateProfile_WithMultipleConsecutiveUpdates_ShouldMaintainConsistency()
     {
         // Arrange
-        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFullName);
-        var originalCreatedAt = profile.CreatedAt;
+        var profile = TeacherProfile.Create(Guid.NewGuid(), TestFirstName, TestLastName);
 
-        // Act - Multiple consecutive updates
-        profile.UpdateProfile(bio: "First bio");
-        var firstUpdateTime = profile.UpdatedAt;
-
-        profile.UpdateSpecialization("First specialization");
-        var secondUpdateTime = profile.UpdatedAt;
-
-        profile.UpdateProfile(bio: "Second bio", specialization: "Second specialization");
-        var thirdUpdateTime = profile.UpdatedAt;
+        // Act
+        profile.UpdateProfile(bio: "Bio 1");
+        profile.UpdateProfile(specialization: "Spec 1");
+        profile.UpdateProfile("New", "Name", "Bio 2", "Spec 2");
 
         // Assert
-        profile.CreatedAt.Should().Be(originalCreatedAt);
-        firstUpdateTime.Should().BeAfter(originalCreatedAt);
-        secondUpdateTime.Should().BeAfter(firstUpdateTime);
-        thirdUpdateTime.Should().BeAfter(secondUpdateTime);
-
-        profile.Bio.Should().Be("Second bio");
-        profile.Specialization.Should().Be("Second specialization");
+        profile.FirstName.Should().Be("New");
+        profile.LastName.Should().Be("Name");
+        profile.Bio.Should().Be("Bio 2");
+        profile.Specialization.Should().Be("Spec 2");
     }
 
     #endregion

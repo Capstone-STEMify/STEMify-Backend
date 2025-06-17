@@ -13,9 +13,6 @@ namespace Identity.Infrastructure.Data
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
-        //// Domain Entities  
-        //public DbSet<ApplicationUser> ApplicationUsers { get; set; }
-
         public DbSet<TeacherProfile> TeacherProfiles { get; set; }
         public DbSet<StudentProfile> StudentProfiles { get; set; }
 

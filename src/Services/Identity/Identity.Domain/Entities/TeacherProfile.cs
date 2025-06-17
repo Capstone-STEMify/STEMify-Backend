@@ -1,5 +1,4 @@
 ﻿using Contracts.Domains;
-using Identity.Domain.ValueObjects;
 
 namespace Identity.Domain.Entities;
 
@@ -7,40 +6,53 @@ public class TeacherProfile : EntityBase<Guid>
 {
     private TeacherProfile() { } // For EF Core
 
-    private TeacherProfile(Guid id, FullName fullName, string? bio, string? specialization)
+    private TeacherProfile(Guid id, string firstName, string lastName, string? bio, string? specialization)
     {
         Id = id;
-        FullName = fullName;
+        FirstName = firstName;
+        LastName = lastName;
         Bio = bio;
         Specialization = specialization;
         CreatedAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
     }
 
-    public FullName FullName { get; private set; } = null!;
+    public string FirstName { get; private set; } = null!;
+    public string LastName { get; private set; } = null!;
     public string? Bio { get; private set; }
     public string? Specialization { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
     // Factory method
-    public static TeacherProfile Create(Guid userId, FullName fullName, string? bio = null, string? specialization = null)
+    public static TeacherProfile Create(Guid userId, string firstName, string lastName, string? bio = null, string? specialization = null)
     {
-        var profile = new TeacherProfile(userId, fullName, bio, specialization);
+        if (string.IsNullOrWhiteSpace(firstName))
+            throw new ArgumentException("First name cannot be null or empty", nameof(firstName));
+        if (string.IsNullOrWhiteSpace(lastName))
+            throw new ArgumentException("Last name cannot be null or empty", nameof(lastName));
+
+        var profile = new TeacherProfile(userId, firstName, lastName, bio, specialization);
 
         // Domain events will be handled by the User aggregate root
         return profile;
     }
 
     // Business methods
-    public void UpdateProfile(FullName? fullName = null, string? bio = null, string? specialization = null)
+    public void UpdateProfile(string? firstName = null, string? lastName = null, string? bio = null, string? specialization = null)
     {
         var updatedFields = new List<string>();
 
-        if (fullName != null && fullName != FullName)
+        if (!string.IsNullOrEmpty(firstName) && firstName != FirstName)
         {
-            FullName = fullName;
-            updatedFields.Add(nameof(FullName));
+            FirstName = firstName;
+            updatedFields.Add(nameof(FirstName));
+        }
+
+        if (!string.IsNullOrEmpty(lastName) && lastName != LastName)
+        {
+            LastName = lastName;
+            updatedFields.Add(nameof(LastName));
         }
 
         if (bio != Bio)
@@ -71,6 +83,9 @@ public class TeacherProfile : EntityBase<Guid>
             // Domain events will be handled by the User aggregate root
         }
     }
+
+    // Computed properties
+    public string FullName => $"{FirstName} {LastName}";
 
     public bool HasSpecialization() => !string.IsNullOrWhiteSpace(Specialization);
 

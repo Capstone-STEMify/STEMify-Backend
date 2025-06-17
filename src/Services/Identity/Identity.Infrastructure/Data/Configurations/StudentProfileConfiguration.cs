@@ -36,14 +36,20 @@ public class StudentProfileConfiguration : BaseGuidEntityConfiguration<StudentPr
 	/// </summary>
 	private static void ConfigureStringProperties(EntityTypeBuilder<StudentProfile> builder)
 	{
-		builder.Property(sp => sp.FullName)
-			.HasConversion(
-				fullName => fullName.Value,
-				value => Domain.ValueObjects.FullName.Create(value))
-			.HasColumnName("FullName")
-			.HasMaxLength(100)
+		builder.Property(sp => sp.FirstName)
+			.HasColumnName("FirstName")
+			.HasMaxLength(50)
 			.IsRequired()
-			.HasComment("Student full name (Value Object)");
+			.HasComment("Student first name");
+
+		builder.Property(sp => sp.LastName)
+			.HasColumnName("LastName")
+			.HasMaxLength(50)
+			.IsRequired()
+			.HasComment("Student last name");
+
+		// Ignore computed property
+		builder.Ignore(sp => sp.FullName);
 
 		builder.Property(sp => sp.Bio)
 			.HasMaxLength(500)

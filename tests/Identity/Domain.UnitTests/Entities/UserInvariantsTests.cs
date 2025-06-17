@@ -11,7 +11,8 @@ public class UserInvariantsTests
 {
     private static readonly Email TestEmail = Email.Create("test@example.com");
     private static readonly UserName TestUserName = UserName.Create("testuser");
-    private static readonly FullName TestFullName = FullName.Create("Test User");
+    private static readonly string TestFirstName = "Test";
+    private static readonly string TestLastName = "User";
 
     #region Identity Invariants
 
@@ -213,7 +214,7 @@ public class UserInvariantsTests
         var student = User.CreateStudent(Guid.NewGuid(), TestEmail, TestUserName);
 
         // Act
-        teacher.CreateTeacherProfile(TestFullName, "Bio", "Specialization");
+        teacher.CreateTeacherProfile(TestFirstName, TestLastName, "Bio", "Specialization");
 
         // Assert
         teacher.TeacherProfile.Should().NotBeNull();
@@ -229,7 +230,7 @@ public class UserInvariantsTests
         var dateOfBirth = DateTime.Today.AddYears(-20);
 
         // Act
-        student.CreateStudentProfile(TestFullName, dateOfBirth, "Bio", "Major");
+        student.CreateStudentProfile(TestFirstName, TestLastName, dateOfBirth, "Bio", "Major");
 
         // Assert
         student.StudentProfile.Should().NotBeNull();
@@ -245,10 +246,10 @@ public class UserInvariantsTests
 
         // Act & Assert
         Assert.Throws<InvalidOperationException>(() =>
-            student.CreateTeacherProfile(TestFullName, "Bio", "Specialization"));
+            student.CreateTeacherProfile(TestFirstName, TestLastName, "Bio", "Specialization"));
 
         Assert.Throws<InvalidOperationException>(() =>
-            admin.CreateTeacherProfile(TestFullName, "Bio", "Specialization"));
+            admin.CreateTeacherProfile(TestFirstName, TestLastName, "Bio", "Specialization"));
     }
 
     [Test]
@@ -261,10 +262,10 @@ public class UserInvariantsTests
 
         // Act & Assert
         Assert.Throws<InvalidOperationException>(() =>
-            teacher.CreateStudentProfile(TestFullName, dateOfBirth, "Bio", "Major"));
+            teacher.CreateStudentProfile(TestFirstName, TestLastName, dateOfBirth, "Bio", "Major"));
 
         Assert.Throws<InvalidOperationException>(() =>
-            admin.CreateStudentProfile(TestFullName, dateOfBirth, "Bio", "Major"));
+            admin.CreateStudentProfile(TestFirstName, TestLastName, dateOfBirth, "Bio", "Major"));
     }
 
     #endregion
@@ -423,8 +424,8 @@ public class UserInvariantsTests
         var student = User.CreateStudent(Guid.NewGuid(), TestEmail, TestUserName);
 
         // Act
-        teacher.CreateTeacherProfile(TestFullName, "Bio", "Specialization");
-        student.CreateStudentProfile(TestFullName, DateTime.Today.AddYears(-20), "Bio", "Major");
+        teacher.CreateTeacherProfile(TestFirstName, TestLastName, "Bio", "Specialization");
+        student.CreateStudentProfile(TestFirstName, TestLastName, DateTime.Today.AddYears(-20), "Bio", "Major");
 
         // Assert
         teacher.TeacherProfile.Should().NotBeNull();

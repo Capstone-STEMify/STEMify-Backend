@@ -271,10 +271,10 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
         private IQueryable<TEntity> ApplySpecification(
             ISpecification<TEntity> specification,
             bool evaluateCriteriaOnly = false
-        ) => _specificationEvaluator.GetQuery(dbContext.Set<TEntity>().AsQueryable(), specification, evaluateCriteriaOnly);
+        ) => _specificationEvaluator.GetQuery(DbContext.Set<TEntity>().AsQueryable(), specification, evaluateCriteriaOnly);
 
         private IQueryable<TResult> ApplySpecification<TResult>(ISpecification<TEntity, TResult> specification) =>
-            _specificationEvaluator.GetQuery(dbContext.Set<TEntity>().AsQueryable(), specification);
+            _specificationEvaluator.GetQuery(DbContext.Set<TEntity>().AsQueryable(), specification);
     }
 
 }
