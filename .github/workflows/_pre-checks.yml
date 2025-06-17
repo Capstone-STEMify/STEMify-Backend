@@ -72,9 +72,9 @@ jobs:
         id: format
         run: |
           echo "🧹 Checking format in folder: ${{ inputs.project-path }}"
-          dotnet csharpier ${{ inputs.project-path }} --check
+          csharpier ${{ inputs.project-path }} --check
           echo "🧹 Checking format in folder: ${{ inputs.tests-path }}"
-          dotnet csharpier ${{ inputs.tests-path }} --check
+          csharpier ${{ inputs.tests-path }} --check
 
       - name: Run Style Task
         if: success()
