@@ -25,5 +25,6 @@ namespace Resource.Domain.Entities
         public virtual ICollection<CourseCategory> CourseCategories { get; set; }
         public virtual ICollection<CourseStandard> CourseStandards { get; set; }
         public virtual ICollection<CourseAgeRange> CourseAgeRanges { get; set; }
+        public virtual ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
     }
 }

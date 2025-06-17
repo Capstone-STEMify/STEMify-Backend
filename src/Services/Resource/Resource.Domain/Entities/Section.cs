@@ -1,0 +1,24 @@
+﻿using Contracts.Domains;
+using Resource.Domain.Enums;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Resource.Domain.Entities
+{
+    public class Section : EntityBase<int>
+    {
+        [Required]
+        public string Description { get; set; }
+        public int Duration { get; set; }
+        [Required]
+        public int OrderIndex { get; set; }
+        public SectionStatus Status { get; set; } = SectionStatus.Draft;
+        [ForeignKey("Lesson")]
+        public int LessonId { get; set; }
+
+        // Navigation properties
+        public virtual Lesson Lesson { get; set; }
+        public virtual ICollection<Quiz> Quizzes { get; set; } = new List<Quiz>();
+        public virtual ICollection<Content> Contents { get; set; } = new List<Content>();
+    }
+}
