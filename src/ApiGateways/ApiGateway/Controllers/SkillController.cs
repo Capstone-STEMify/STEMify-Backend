@@ -1,7 +1,9 @@
 ﻿using Business.BusinessServices.SkillBusiness;
+using Business.Models.Skill;
+using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Shared.Protos.Resource;
+using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
@@ -9,12 +11,10 @@ namespace ApiGateway.Controllers
     [ApiController]
     public class SkillController : ControllerBase
     {
-        private readonly ILogger<SkillController> _logger;
         private readonly ISkillBusiness _skillBusiness;
 
-        public SkillController(ILogger<SkillController> logger, ISkillBusiness skillBusiness)
+        public SkillController(ISkillBusiness skillBusiness)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _skillBusiness = skillBusiness ?? throw new ArgumentNullException(nameof(skillBusiness));
         }
 
@@ -22,108 +22,60 @@ namespace ApiGateway.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetSkillById(int id)
         {
-            try
+            var skill = await _skillBusiness.GetSkillByIdAsync(id);
+            if (skill == null)
             {
-                var skill = await _skillBusiness.GetSkillByIdAsync(id);
-                if (skill == null)
-                {
-                    return NotFound($"Skill with ID {id} not found.");
-                }
-                return Ok(skill);
+                return NotFound($"Skill with ID {id} not found.");
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving skill with ID {Id}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the skill.");
-            }
+            return Ok(new ApiSuccessResult<SkillResponse>(skill));
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateSkill([FromBody] CreateSkillRequest request)
+        public async Task<IActionResult> CreateSkill([FromBody] SkillCreateRequest request)
         {
             if (request == null)
             {
-                return BadRequest("Request body cannot be null.");
+                return BadRequest(new ApiErrorResult("Request body cannot be null."));
             }
-            try
-            {
-                var skill = await _skillBusiness.CreateSkillAsync(request);
-                return CreatedAtAction(nameof(GetSkillById), new { id = skill.Id }, skill);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error creating skill");
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while creating the skill.");
-            }
+            var skill = await _skillBusiness.CreateSkillAsync(request);
+
+            return CreatedAtAction(nameof(GetSkillById), new { id = skill.Id },
+                new ApiSuccessResult<SkillResponse>(skill, message: "Successfully create skill"));
+
         }
 
-        [HttpPut]
-        public async Task<IActionResult> UpdateSkill([FromBody] UpdateSkillRequest request)
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> UpdateSkill(int id, [FromBody] SkillUpdateRequest request)
         {
             if (request == null)
             {
-                return BadRequest("Skill ID and request body cannot be null or empty.");
+                return BadRequest(new ApiErrorResult("Skill ID and request body cannot be null or empty."));
             }
-            try
+
+            var updatedSkill = await _skillBusiness.UpdateSkillAsync(id, request);
+            if (updatedSkill == null)
             {
-                var updatedSkill = await _skillBusiness.UpdateSkillAsync(request);
-                if (updatedSkill == null)
-                {
-                    return NotFound($"Skill with ID {request.Id} not found.");
-                }
-                return Ok(updatedSkill);
+                return NotFound($"Skill with ID {id} not found.");
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error updating skill with ID {Id}", request.Id);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while updating the skill.");
-            }
+
+            return Ok(new ApiSuccessResult<SkillResponse>(updatedSkill, message: "Successfully update skill"));
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteSkill(int id)
         {
-            try
-            {
-                await _skillBusiness.DeleteSkillAsync(id);
+            await _skillBusiness.DeleteSkillAsync(id);
 
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error deleting skill with ID {Id}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while deleting the skill.");
-            }
+            return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete skill"));
+
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllSkills()
+        public async Task<IActionResult> GetPagedSkillList([FromQuery] SkillParams request)
         {
-            try
-            {
-                var skills = await _skillBusiness.GetAllSkillsAsync();
-                return Ok(skills);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving all skills");
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the skills.");
-            }
-        }
+            var skills = await _skillBusiness.GetPagedSkillListAsync(request);
 
-        [HttpGet("paged-skill-list")]
-        public async Task<IActionResult> GetPagedSkillList([FromQuery] QuerySkillsRequest request)
-        {
-            try
-            {
-                var skills = await _skillBusiness.GetPagedSkillListAsync(request);
-                return Ok(skills);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error searching for skills with request {@Request}", request);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while searching for skills.");
-            }
+            return Ok(new ApiSuccessResult<PageList<SkillResponse>>(skills));
         }
     }
 }

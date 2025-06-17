@@ -1,7 +1,9 @@
 ﻿using Business.BusinessServices.CategoryBusiness;
+using Business.Models.Category;
+using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Shared.Protos.Resource;
+using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
@@ -9,121 +11,71 @@ namespace ApiGateway.Controllers
     [ApiController]
     public class CategoryController : ControllerBase
     {
-        private readonly ILogger<CategoryController> _logger;
-        private readonly ICategoryBusiness _categoryBusiness;
+        private readonly ICategoryBusiness _courseBusiness;
 
-        public CategoryController(ILogger<CategoryController> logger, ICategoryBusiness categoryBusiness)
+        public CategoryController(ICategoryBusiness courseBusiness)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _categoryBusiness = categoryBusiness ?? throw new ArgumentNullException(nameof(categoryBusiness));
+            _courseBusiness = courseBusiness ?? throw new ArgumentNullException(nameof(courseBusiness));
         }
 
         [EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetCategoryById(int id)
         {
-            try
+            var course = await _courseBusiness.GetCategoryByIdAsync(id);
+            if (course == null)
             {
-                var category = await _categoryBusiness.GetCategoryByIdAsync(id);
-                if (category == null)
-                {
-                    return NotFound($"Category with ID {id} not found.");
-                }
-                return Ok(category);
+                return NotFound($"Category with ID {id} not found.");
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving category with ID {Id}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the category.");
-            }
+            return Ok(new ApiSuccessResult<CategoryResponse>(course));
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateCategory([FromBody] CreateCategoryRequest request)
+        public async Task<IActionResult> CreateCategory([FromBody] CategoryCreateRequest request)
         {
             if (request == null)
             {
-                return BadRequest("Request body cannot be null.");
+                return BadRequest(new ApiErrorResult("Request body cannot be null."));
             }
-            try
-            {
-                var category = await _categoryBusiness.CreateCategoryAsync(request);
-                return CreatedAtAction(nameof(GetCategoryById), new { id = category.Id }, category);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error creating category");
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while creating the category.");
-            }
+            var course = await _courseBusiness.CreateCategoryAsync(request);
+
+            return CreatedAtAction(nameof(GetCategoryById), new { id = course.Id },
+                new ApiSuccessResult<CategoryResponse>(course, message: "Successfully create course"));
+
         }
 
-        [HttpPut]
-        public async Task<IActionResult> UpdateCategory([FromBody] UpdateCategoryRequest request)
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> UpdateCategory(int id, [FromBody] CategoryUpdateRequest request)
         {
             if (request == null)
             {
-                return BadRequest("Category ID and request body cannot be null or empty.");
+                return BadRequest(new ApiErrorResult("Category ID and request body cannot be null or empty."));
             }
-            try
+
+            var updatedCategory = await _courseBusiness.UpdateCategoryAsync(id, request);
+            if (updatedCategory == null)
             {
-                var updatedCategory = await _categoryBusiness.UpdateCategoryAsync(request);
-                if (updatedCategory == null)
-                {
-                    return NotFound($"Category with ID {request.Id} not found.");
-                }
-                return Ok(updatedCategory);
+                return NotFound($"Category with ID {id} not found.");
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error updating category with ID {Id}", request.Id);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while updating the category.");
-            }
+
+            return Ok(new ApiSuccessResult<CategoryResponse>(updatedCategory, message: "Successfully update course"));
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCategory(int id)
         {
-            try
-            {
-                await _categoryBusiness.DeleteCategoryAsync(id);
+            await _courseBusiness.DeleteCategoryAsync(id);
 
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error deleting category with ID {Id}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while deleting the category.");
-            }
+            return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete course"));
+
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllCategories()
+        public async Task<IActionResult> GetPagedCategoryList([FromQuery] CategoryParams request)
         {
-            try
-            {
-                var categories = await _categoryBusiness.GetAllCategoriesAsync();
-                return Ok(categories);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving all categories");
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the categories.");
-            }
-        }
+            var categories = await _courseBusiness.GetPagedCategoryListAsync(request);
 
-        [HttpGet("paged-category-list")]
-        public async Task<IActionResult> GetPagedCategoryList([FromQuery] QueryCategoriesRequest request)
-        {
-            try
-            {
-                var categorys = await _categoryBusiness.GetPagedCategoryListAsync(request);
-                return Ok(categorys);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error searching for categorys with request {@Request}", request);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while searching for categorys.");
-            }
+            return Ok(new ApiSuccessResult<PageList<CategoryResponse>>(categories));
         }
     }
 }

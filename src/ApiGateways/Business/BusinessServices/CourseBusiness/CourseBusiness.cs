@@ -1,7 +1,9 @@
-﻿using CacheRedis.Cache;
+﻿using Business.Extensions.Mapping;
+using Business.Models.Course;
+using CacheRedis.Cache;
+using Infrastructure.Abstractions.Paging;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.CourseGrpcProxy;
-using Shared.Protos.Resource;
 
 namespace Business.BusinessServices.CourseBusiness
 {
@@ -39,8 +41,9 @@ namespace Business.BusinessServices.CourseBusiness
             {
                 _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for course {CourseId}.", id);
             }
+            var courseGrpcResponse = await _courseServiceProxy.GetCourseByIdAsync(id);
+            course = courseGrpcResponse.ToCourseResponse();
 
-            course = await _courseServiceProxy.GetCourseByIdAsync(id);
             if (course == null)
             {
                 _logger.LogWarning("Course {CourseId} not found.", id);
@@ -60,13 +63,22 @@ namespace Business.BusinessServices.CourseBusiness
             return course;
         }
 
-        public async Task<CourseList> GetAllCoursesAsync()
+        public async Task<List<CourseResponse>> GetAllCoursesAsync()
         {
             try
             {
                 var result = await _courseServiceProxy.GetAllCoursesAsync();
                 _logger.LogInformation("Fetched {Count} courses from gRPC.", result.Courses.Count);
-                return result;
+
+                if (result.Courses.Count == 0)
+                {
+                    _logger.LogInformation("No courses found.");
+                    return new List<CourseResponse>();
+                }
+
+                var courses = result.Courses.Select(c => c.ToCourseResponse()).ToList();
+
+                return courses;
             }
             catch (Exception ex)
             {
@@ -75,13 +87,19 @@ namespace Business.BusinessServices.CourseBusiness
             }
         }
 
-        public async Task<CourseResponse> CreateCourseAsync(CreateCourseRequest request)
+        public async Task<CourseResponse> CreateCourseAsync(CourseCreateRequest request)
         {
             try
             {
-                var result = await _courseServiceProxy.CreateCourseAsync(request);
+                _logger.LogInformation("Creating course with title: {Title}", request.Title);
+                var courseCreateRequest = request.ToCreateCourseRequest();
+
+                var result = await _courseServiceProxy.CreateCourseAsync(courseCreateRequest);
                 _logger.LogInformation("Created course {CourseId}.", result.Id);
-                return result;
+
+                var response = result.ToCourseResponse();
+
+                return response;
             }
             catch (Exception ex)
             {
@@ -90,9 +108,12 @@ namespace Business.BusinessServices.CourseBusiness
             }
         }
 
-        public async Task<CourseResponse> UpdateCourseAsync(UpdateCourseRequest request)
+        public async Task<CourseResponse> UpdateCourseAsync(int id, CourseUpdateRequest request)
         {
-            var updatedCourse = await _courseServiceProxy.UpdateCourseAsync(request);
+            var courseUpdateRequest = request.ToUpdateCourseRequest();
+            courseUpdateRequest.Id = id;
+
+            var updatedCourse = await _courseServiceProxy.UpdateCourseAsync(courseUpdateRequest);
             _logger.LogInformation("Updated course {CourseId} via gRPC.", updatedCourse.Id);
 
             try
@@ -106,7 +127,9 @@ namespace Business.BusinessServices.CourseBusiness
                 _logger.LogWarning(ex, "Failed to update cache for course {CourseId}.", updatedCourse.Id);
             }
 
-            return updatedCourse;
+            var response = updatedCourse.ToCourseResponse();
+
+            return response;
         }
 
 
@@ -127,13 +150,15 @@ namespace Business.BusinessServices.CourseBusiness
             }
         }
 
-        public async Task<PagedCourseList> GetPagedCourseList(QueryCoursesRequest request)
+        public async Task<PageList<CourseResponse>> GetPagedCourseListAsync(CourseParams request)
         {
             try
             {
-                var result = await _courseServiceProxy.GetPagedCourseList(request);
+                var pagedRequest = request.ToGetCoursesRequest();
+                var result = await _courseServiceProxy.GetPagedCourseList(pagedRequest);
                 _logger.LogInformation("Fetched paged course list with {Count} courses.", result.TotalCount);
-                return result;
+
+                return result.ToPagedCourseResponse();
             }
             catch (Exception ex)
             {

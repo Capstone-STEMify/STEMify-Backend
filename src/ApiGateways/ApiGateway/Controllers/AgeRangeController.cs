@@ -1,7 +1,9 @@
 ﻿using Business.BusinessServices.AgeRangeBusiness;
+using Business.Models.AgeRange;
+using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Shared.Protos.Resource;
+using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
@@ -9,12 +11,10 @@ namespace ApiGateway.Controllers
     [ApiController]
     public class AgeRangeController : ControllerBase
     {
-        private readonly ILogger<AgeRangeController> _logger;
         private readonly IAgeRangeBusiness _ageRangeBusiness;
 
-        public AgeRangeController(ILogger<AgeRangeController> logger, IAgeRangeBusiness ageRangeBusiness)
+        public AgeRangeController(IAgeRangeBusiness ageRangeBusiness)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _ageRangeBusiness = ageRangeBusiness ?? throw new ArgumentNullException(nameof(ageRangeBusiness));
         }
 
@@ -22,108 +22,60 @@ namespace ApiGateway.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetAgeRangeById(int id)
         {
-            try
+            var ageRange = await _ageRangeBusiness.GetAgeRangeByIdAsync(id);
+            if (ageRange == null)
             {
-                var ageRange = await _ageRangeBusiness.GetAgeRangeByIdAsync(id);
-                if (ageRange == null)
-                {
-                    return NotFound($"AgeRange with ID {id} not found.");
-                }
-                return Ok(ageRange);
+                return NotFound($"AgeRange with ID {id} not found.");
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving ageRange with ID {Id}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the ageRange.");
-            }
+            return Ok(new ApiSuccessResult<AgeRangeResponse>(ageRange));
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateAgeRange([FromBody] CreateAgeRangeRequest request)
+        public async Task<IActionResult> CreateAgeRange([FromBody] AgeRangeCreateRequest request)
         {
             if (request == null)
             {
-                return BadRequest("Request body cannot be null.");
+                return BadRequest(new ApiErrorResult("Request body cannot be null."));
             }
-            try
-            {
-                var ageRange = await _ageRangeBusiness.CreateAgeRangeAsync(request);
-                return CreatedAtAction(nameof(GetAgeRangeById), new { id = ageRange.Id }, ageRange);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error creating ageRange");
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while creating the ageRange.");
-            }
+            var ageRange = await _ageRangeBusiness.CreateAgeRangeAsync(request);
+
+            return CreatedAtAction(nameof(GetAgeRangeById), new { id = ageRange.Id },
+                new ApiSuccessResult<AgeRangeResponse>(ageRange, message: "Successfully create ageRange"));
+
         }
 
-        [HttpPut]
-        public async Task<IActionResult> UpdateAgeRange([FromBody] UpdateAgeRangeRequest request)
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> UpdateAgeRange(int id, [FromBody] AgeRangeUpdateRequest request)
         {
             if (request == null)
             {
-                return BadRequest("AgeRange ID and request body cannot be null or empty.");
+                return BadRequest(new ApiErrorResult("AgeRange ID and request body cannot be null or empty."));
             }
-            try
+
+            var updatedAgeRange = await _ageRangeBusiness.UpdateAgeRangeAsync(id, request);
+            if (updatedAgeRange == null)
             {
-                var updatedAgeRange = await _ageRangeBusiness.UpdateAgeRangeAsync(request);
-                if (updatedAgeRange == null)
-                {
-                    return NotFound($"AgeRange with ID {request.Id} not found.");
-                }
-                return Ok(updatedAgeRange);
+                return NotFound($"AgeRange with ID {id} not found.");
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error updating ageRange with ID {Id}", request.Id);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while updating the ageRange.");
-            }
+
+            return Ok(new ApiSuccessResult<AgeRangeResponse>(updatedAgeRange, message: "Successfully update ageRange"));
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteAgeRange(int id)
         {
-            try
-            {
-                await _ageRangeBusiness.DeleteAgeRangeAsync(id);
+            await _ageRangeBusiness.DeleteAgeRangeAsync(id);
 
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error deleting ageRange with ID {Id}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while deleting the ageRange.");
-            }
+            return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete ageRange"));
+
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllAgeRanges()
+        public async Task<IActionResult> GetPagedAgeRangeList([FromQuery] AgeRangeParams request)
         {
-            try
-            {
-                var ageRanges = await _ageRangeBusiness.GetAllAgeRangesAsync();
-                return Ok(ageRanges);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving all ageRanges");
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the ageRanges.");
-            }
-        }
+            var ageRanges = await _ageRangeBusiness.GetPagedAgeRangeListAsync(request);
 
-        [HttpGet("paged-age-range-list")]
-        public async Task<IActionResult> GetPagedAgeRangeListAsync([FromQuery] QueryAgeRangesRequest query)
-        {
-            try
-            {
-                var ageRanges = await _ageRangeBusiness.GetPagedAgeRangeListAsync(query);
-                return Ok(ageRanges);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error searching ageRanges with query {Query}", query);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while searching for ageRanges.");
-            }
+            return Ok(new ApiSuccessResult<PageList<AgeRangeResponse>>(ageRanges));
         }
     }
 }

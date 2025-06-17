@@ -1,7 +1,9 @@
-﻿using CacheRedis.Cache;
+﻿using Business.Extensions.Mapping;
+using Business.Models.AgeRange;
+using CacheRedis.Cache;
+using Infrastructure.Abstractions.Paging;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.AgeRangeGrpcProxy;
-using Shared.Protos.Resource;
 
 namespace Business.BusinessServices.AgeRangeBusiness
 {
@@ -39,8 +41,9 @@ namespace Business.BusinessServices.AgeRangeBusiness
             {
                 _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for ageRange {AgeRangeId}.", id);
             }
+            var ageRangeGrpcResponse = await _ageRangeServiceProxy.GetAgeRangeByIdAsync(id);
+            ageRange = ageRangeGrpcResponse.ToAgeRangeResponse();
 
-            ageRange = await _ageRangeServiceProxy.GetAgeRangeByIdAsync(id);
             if (ageRange == null)
             {
                 _logger.LogWarning("AgeRange {AgeRangeId} not found.", id);
@@ -60,13 +63,22 @@ namespace Business.BusinessServices.AgeRangeBusiness
             return ageRange;
         }
 
-        public async Task<AgeRangeList> GetAllAgeRangesAsync()
+        public async Task<List<AgeRangeResponse>> GetAllAgeRangesAsync()
         {
             try
             {
                 var result = await _ageRangeServiceProxy.GetAllAgeRangesAsync();
                 _logger.LogInformation("Fetched {Count} ageRanges from gRPC.", result.AgeRanges.Count);
-                return result;
+
+                if (result.AgeRanges.Count == 0)
+                {
+                    _logger.LogInformation("No ageRanges found.");
+                    return new List<AgeRangeResponse>();
+                }
+
+                var ageRanges = result.AgeRanges.Select(c => c.ToAgeRangeResponse()).ToList();
+
+                return ageRanges;
             }
             catch (Exception ex)
             {
@@ -75,13 +87,19 @@ namespace Business.BusinessServices.AgeRangeBusiness
             }
         }
 
-        public async Task<AgeRangeResponse> CreateAgeRangeAsync(CreateAgeRangeRequest request)
+        public async Task<AgeRangeResponse> CreateAgeRangeAsync(AgeRangeCreateRequest request)
         {
             try
             {
-                var result = await _ageRangeServiceProxy.CreateAgeRangeAsync(request);
+                _logger.LogInformation("Creating ageRange with label: {AgeRangeLabel}", request.AgeRangeLabel);
+                var ageRangeCreateRequest = request.ToCreateAgeRangeRequest();
+
+                var result = await _ageRangeServiceProxy.CreateAgeRangeAsync(ageRangeCreateRequest);
                 _logger.LogInformation("Created ageRange {AgeRangeId}.", result.Id);
-                return result;
+
+                var response = result.ToAgeRangeResponse();
+
+                return response;
             }
             catch (Exception ex)
             {
@@ -90,9 +108,12 @@ namespace Business.BusinessServices.AgeRangeBusiness
             }
         }
 
-        public async Task<AgeRangeResponse> UpdateAgeRangeAsync(UpdateAgeRangeRequest request)
+        public async Task<AgeRangeResponse> UpdateAgeRangeAsync(int id, AgeRangeUpdateRequest request)
         {
-            var updatedAgeRange = await _ageRangeServiceProxy.UpdateAgeRangeAsync(request);
+            var ageRangeUpdateRequest = request.ToUpdateAgeRangeRequest();
+            ageRangeUpdateRequest.Id = id;
+
+            var updatedAgeRange = await _ageRangeServiceProxy.UpdateAgeRangeAsync(ageRangeUpdateRequest);
             _logger.LogInformation("Updated ageRange {AgeRangeId} via gRPC.", updatedAgeRange.Id);
 
             try
@@ -106,7 +127,9 @@ namespace Business.BusinessServices.AgeRangeBusiness
                 _logger.LogWarning(ex, "Failed to update cache for ageRange {AgeRangeId}.", updatedAgeRange.Id);
             }
 
-            return updatedAgeRange;
+            var response = updatedAgeRange.ToAgeRangeResponse();
+
+            return response;
         }
 
 
@@ -127,17 +150,19 @@ namespace Business.BusinessServices.AgeRangeBusiness
             }
         }
 
-        public async Task<PagedAgeRangeList> GetPagedAgeRangeListAsync(QueryAgeRangesRequest request)
+        public async Task<PageList<AgeRangeResponse>> GetPagedAgeRangeListAsync(AgeRangeParams request)
         {
             try
             {
-                var result = await _ageRangeServiceProxy.GetPagedAgeRangeList(request);
-                _logger.LogInformation("Fetched {Count} ageRanges from gRPC with pagination.", result.AgeRanges.Count);
-                return result;
+                var pagedRequest = request.ToGetAgeRangesRequest();
+                var result = await _ageRangeServiceProxy.GetPagedAgeRangeList(pagedRequest);
+                _logger.LogInformation("Fetched paged ageRange list with {Count} ageRanges.", result.TotalCount);
+
+                return result.ToPagedAgeRangeResponse();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error in GetPagedAgeRangeListAsync");
+                _logger.LogError(ex, "Error in GetPagedAgeRangeList");
                 throw;
             }
         }

@@ -98,12 +98,12 @@ message CourseResponse {
     int32 downloadCount = 9;
     bool isPublic = 10;
     string createdByUserId = 11;
-    string createdDate = 12;
-    string lastModifiedDate = 13;
-    repeated string categoryIds = 14;
-    repeated string ageRangeIds = 15;
-    repeated string skillIds = 16;
-    repeated string standardIds = 17;
+    google.protobuf.Timestamp createdDate = 12;
+    google.protobuf.Timestamp lastModifiedDate = 13;
+    repeated int32 categoryIds = 14;
+    repeated int32 ageRangeIds = 15;
+    repeated int32 skillIds = 16;
+    repeated int32 standardIds = 17;
 }
 
 message PagedCourseList {

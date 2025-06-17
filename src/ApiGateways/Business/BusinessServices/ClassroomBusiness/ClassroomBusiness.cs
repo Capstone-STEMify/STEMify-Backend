@@ -18,7 +18,7 @@ namespace Business.BusinessServices.ClassroomBusiness
             _cache = cache;
             _classroomServiceProxy = classroomServiceProxy;
             _logger = logger;
-        }       
+        }
 
         public async Task<ClassroomResponse> GetClassroomByIdAsync(int classroomId)
         {
@@ -46,7 +46,7 @@ namespace Business.BusinessServices.ClassroomBusiness
             var request = classroomParams.ToGetClassroomsRequest();
             var result = await _classroomServiceProxy.GetPagedClassroomsAsync(request);
             _logger.LogInformation("Fetched paged course list with {Count} courses.", result.TotalCount);
-            
+
             return result.ToPagedClassroomResponse();
         }
         public async Task<ClassroomResponse> CreateClassroomAsync(ClassroomCreateRequest classroomCreate)

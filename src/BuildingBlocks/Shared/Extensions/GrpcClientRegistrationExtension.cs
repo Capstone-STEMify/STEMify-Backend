@@ -8,6 +8,7 @@ namespace Shared.Extensions
     {
         /// <summary>
         /// Registers a gRPC client with a default retry policy and base address.
+        /// The default retry policy will NOT retry on NotFound (404) errors.
         /// </summary>
         /// <typeparam name="T">The gRPC client type.</typeparam>
         /// <param name="services">The DI service collection.</param>
@@ -29,11 +30,32 @@ namespace Shared.Extensions
                 // Apply retry and method config policy
                 c.ServiceConfig = new ServiceConfig
                 {
-                    MethodConfigs = { methodConfig ?? GrpcRetryPolicy.GetDefaultMethodConfig() }
+                    MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() }
                 };
             });
 
             return services;
+        }
+
+        /// <summary>
+        /// Default retry policy: retries only on transient errors (Unavailable, DeadlineExceeded).
+        /// Does NOT retry on NotFound or other business errors.
+        /// </summary>
+        private static MethodConfig GetDefaultNoNotFoundRetryPolicy()
+        {
+            return new MethodConfig
+            {
+                Names = { MethodName.Default },
+                RetryPolicy = new RetryPolicy
+                {
+                    MaxAttempts = 3,
+                    InitialBackoff = TimeSpan.FromSeconds(0.5),
+                    MaxBackoff = TimeSpan.FromSeconds(5),
+                    BackoffMultiplier = 2,
+                    // Only retry on transient errors
+                    RetryableStatusCodes = { StatusCode.Unavailable, StatusCode.DeadlineExceeded }
+                }
+            };
         }
     }
 }

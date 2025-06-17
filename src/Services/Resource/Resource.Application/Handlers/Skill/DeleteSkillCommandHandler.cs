@@ -17,11 +17,11 @@ namespace Resource.Application.Handlers.Skill
         {
             try
             {
-                var skill = await _unitOfWork.Courses.FindByIdAsync(request.Id, cancellationToken);
+                var skill = await _unitOfWork.Skills.FindByIdAsync(request.Id, cancellationToken);
                 if (skill == null)
                     throw new KeyNotFoundException($"Skill with ID {request.Id} not found.");
 
-                await _unitOfWork.Courses.DeleteAsync(skill, cancellationToken);
+                await _unitOfWork.Skills.DeleteAsync(skill, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)

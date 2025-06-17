@@ -78,13 +78,15 @@ namespace Resource.Application.Handlers.Course
                         DownloadCount = course.DownloadCount,
                         IsPublic = course.IsPublic,
                         CreatedByUserId = course.CreatedByUserId,
-                        CreatedDate = course.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz"),
-                        LastModifiedDate = course.LastModifiedDate?.ToString("yyyy-MM-dd HH:mm:ss.fffffzzz"),
+                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
+                        LastModifiedDate = course.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)
+                            : null,
                     };
-                    courseResponse.CategoryIds.AddRange(course.CourseCategories?.Select(x => x.CategoryId.ToString()) ?? Enumerable.Empty<string>());
-                    courseResponse.AgeRangeIds.AddRange(course.CourseAgeRanges?.Select(x => x.AgeRangeId.ToString()) ?? Enumerable.Empty<string>());
-                    courseResponse.SkillIds.AddRange(course.CourseSkills?.Select(x => x.SkillId.ToString()) ?? Enumerable.Empty<string>());
-                    courseResponse.StandardIds.AddRange(course.CourseStandards?.Select(x => x.StandardId.ToString()) ?? Enumerable.Empty<string>());
+                    courseResponse.CategoryIds.AddRange(course.CourseCategories?.Select(x => x.CategoryId) ?? Enumerable.Empty<int>());
+                    courseResponse.AgeRangeIds.AddRange(course.CourseAgeRanges?.Select(x => x.AgeRangeId) ?? Enumerable.Empty<int>());
+                    courseResponse.SkillIds.AddRange(course.CourseSkills?.Select(x => x.SkillId) ?? Enumerable.Empty<int>());
+                    courseResponse.StandardIds.AddRange(course.CourseStandards?.Select(x => x.StandardId) ?? Enumerable.Empty<int>());
 
                     response.Courses.Add(courseResponse);
                 }

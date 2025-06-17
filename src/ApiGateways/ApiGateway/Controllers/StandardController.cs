@@ -1,7 +1,9 @@
 ﻿using Business.BusinessServices.StandardBusiness;
+using Business.Models.Standard;
+using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Shared.Protos.Resource;
+using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
@@ -9,12 +11,10 @@ namespace ApiGateway.Controllers
     [ApiController]
     public class StandardController : ControllerBase
     {
-        private readonly ILogger<StandardController> _logger;
         private readonly IStandardBusiness _standardBusiness;
 
-        public StandardController(ILogger<StandardController> logger, IStandardBusiness standardBusiness)
+        public StandardController(IStandardBusiness standardBusiness)
         {
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _standardBusiness = standardBusiness ?? throw new ArgumentNullException(nameof(standardBusiness));
         }
 
@@ -22,108 +22,60 @@ namespace ApiGateway.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetStandardById(int id)
         {
-            try
+            var standard = await _standardBusiness.GetStandardByIdAsync(id);
+            if (standard == null)
             {
-                var standard = await _standardBusiness.GetStandardByIdAsync(id);
-                if (standard == null)
-                {
-                    return NotFound($"Standard with ID {id} not found.");
-                }
-                return Ok(standard);
+                return NotFound($"Standard with ID {id} not found.");
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving standard with ID {Id}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the standard.");
-            }
+            return Ok(new ApiSuccessResult<StandardResponse>(standard));
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateStandard([FromBody] CreateStandardRequest request)
+        public async Task<IActionResult> CreateStandard([FromBody] StandardCreateRequest request)
         {
             if (request == null)
             {
-                return BadRequest("Request body cannot be null.");
+                return BadRequest(new ApiErrorResult("Request body cannot be null."));
             }
-            try
-            {
-                var standard = await _standardBusiness.CreateStandardAsync(request);
-                return CreatedAtAction(nameof(GetStandardById), new { id = standard.Id }, standard);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error creating standard");
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while creating the standard.");
-            }
+            var standard = await _standardBusiness.CreateStandardAsync(request);
+
+            return CreatedAtAction(nameof(GetStandardById), new { id = standard.Id },
+                new ApiSuccessResult<StandardResponse>(standard, message: "Successfully create standard"));
+
         }
 
-        [HttpPut]
-        public async Task<IActionResult> UpdateStandard([FromBody] UpdateStandardRequest request)
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> UpdateStandard(int id, [FromBody] StandardUpdateRequest request)
         {
             if (request == null)
             {
-                return BadRequest("Standard ID and request body cannot be null or empty.");
+                return BadRequest(new ApiErrorResult("Standard ID and request body cannot be null or empty."));
             }
-            try
+
+            var updatedStandard = await _standardBusiness.UpdateStandardAsync(id, request);
+            if (updatedStandard == null)
             {
-                var updatedStandard = await _standardBusiness.UpdateStandardAsync(request);
-                if (updatedStandard == null)
-                {
-                    return NotFound($"Standard with ID {request.Id} not found.");
-                }
-                return Ok(updatedStandard);
+                return NotFound($"Standard with ID {id} not found.");
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error updating standard with ID {Id}", request.Id);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while updating the standard.");
-            }
+
+            return Ok(new ApiSuccessResult<StandardResponse>(updatedStandard, message: "Successfully update standard"));
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteStandard(int id)
         {
-            try
-            {
-                await _standardBusiness.DeleteStandardAsync(id);
+            await _standardBusiness.DeleteStandardAsync(id);
 
-                return NoContent();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error deleting standard with ID {Id}", id);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while deleting the standard.");
-            }
+            return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete standard"));
+
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllStandards()
+        public async Task<IActionResult> GetPagedStandardList([FromQuery] StandardParams request)
         {
-            try
-            {
-                var standards = await _standardBusiness.GetAllStandardsAsync();
-                return Ok(standards);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error retrieving all standards");
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while retrieving the standards.");
-            }
-        }
+            var standards = await _standardBusiness.GetPagedStandardListAsync(request);
 
-        [HttpGet("paged-standard-list")]
-        public async Task<IActionResult> GetPagedStandardList([FromQuery] QueryStandardsRequest request)
-        {
-            try
-            {
-                var standards = await _standardBusiness.GetPagedStandardListAsync(request);
-                return Ok(standards);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error searching for standards with request {@Request}", request);
-                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while searching for standards.");
-            }
+            return Ok(new ApiSuccessResult<PageList<StandardResponse>>(standards));
         }
     }
 }

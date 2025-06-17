@@ -9,90 +9,54 @@ namespace ProxyService.Proxy.CategoryGrpcProxy
         private readonly CategoryService.CategoryServiceClient _categoryClient;
 
         public CategoryServiceProxy(
-            CategoryService.CategoryServiceClient CategoryClient)
+            CategoryService.CategoryServiceClient categoryClient)
             : base(typeof(CategoryServiceProxy))
         {
-            _categoryClient = CategoryClient ?? throw new ArgumentNullException(nameof(CategoryClient));
+            _categoryClient = categoryClient ?? throw new ArgumentNullException(nameof(categoryClient));
         }
 
-        public async Task<CategoryResponse> GetCategoryByIdAsync(int CategoryId)
+        public async Task<CategoryResponse> GetCategoryByIdAsync(int categoryId)
         {
-            try
-            {
-                var request = new GetCategoryRequest { Id = CategoryId };
-                var response = await _categoryClient.GetCategoryAsync(request);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error fetching Category with ID {CategoryId}: {ex.Message}", ex);
-            }
+            var request = new GetCategoryRequest { Id = categoryId };
+            var response = await _categoryClient.GetCategoryAsync(request);
+
+            return response;
         }
 
         public async Task<CategoryResponse> CreateCategoryAsync(CreateCategoryRequest request)
         {
-            try
-            {
-                var response = await _categoryClient.CreateCategoryAsync(request);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error creating Category: {ex.Message}", ex);
-            }
+            var response = await _categoryClient.CreateCategoryAsync(request);
+
+            return response;
         }
 
         public async Task<CategoryResponse> UpdateCategoryAsync(UpdateCategoryRequest request)
         {
-            try
-            {
-                var response = await _categoryClient.UpdateCategoryAsync(request);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error updating Category: {ex.Message}", ex);
-            }
+            var response = await _categoryClient.UpdateCategoryAsync(request);
+
+            return response;
         }
 
-        public async Task DeleteCategoryAsync(int CategoryId)
+        public async Task DeleteCategoryAsync(int categoryId)
         {
-            try
-            {
-                var request = new DeleteCategoryRequest { Id = CategoryId };
-                await _categoryClient.DeleteCategoryAsync(request);
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error deleting Category with ID {CategoryId}: {ex.Message}", ex);
-            }
+            var request = new DeleteCategoryRequest { Id = categoryId };
+
+            await _categoryClient.DeleteCategoryAsync(request);
         }
 
         public async Task<CategoryList> GetAllCategoriesAsync()
         {
-            try
-            {
-                var request = new Empty();
-                var response = await _categoryClient.ListCategoriesAsync(request);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error fetching all Categories: {ex.Message}", ex);
-            }
+            var request = new Empty();
+            var response = await _categoryClient.ListCategoriesAsync(request);
+
+            return response;
         }
 
         public async Task<PagedCategoryList> GetPagedCategoryList(QueryCategoriesRequest request)
         {
-            try
-            {
-                var response = await _categoryClient.QueryCategoriesAsync(request);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error fetching paged Categories: {ex.Message}", ex);
-            }
+            var response = await _categoryClient.QueryCategoriesAsync(request);
+
+            return response;
         }
     }
 }

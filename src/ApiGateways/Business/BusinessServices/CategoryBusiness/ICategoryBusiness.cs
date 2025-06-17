@@ -1,14 +1,15 @@
-﻿using Shared.Protos.Resource;
+﻿using Business.Models.Category;
+using Infrastructure.Abstractions.Paging;
 
 namespace Business.BusinessServices.CategoryBusiness
 {
     public interface ICategoryBusiness
     {
         Task<CategoryResponse> GetCategoryByIdAsync(int categoryId);
-        Task<CategoryList> GetAllCategoriesAsync();
-        Task<CategoryResponse> CreateCategoryAsync(CreateCategoryRequest request);
-        Task<CategoryResponse> UpdateCategoryAsync(UpdateCategoryRequest request);
+        Task<List<CategoryResponse>> GetAllCategoriesAsync();
+        Task<CategoryResponse> CreateCategoryAsync(CategoryCreateRequest request);
+        Task<CategoryResponse> UpdateCategoryAsync(int id, CategoryUpdateRequest request);
         Task DeleteCategoryAsync(int id);
-        Task<PagedCategoryList> GetPagedCategoryListAsync(QueryCategoriesRequest request);
+        Task<PageList<CategoryResponse>> GetPagedCategoryListAsync(CategoryParams request);
     }
 }
