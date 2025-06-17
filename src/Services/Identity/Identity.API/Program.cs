@@ -1,15 +1,14 @@
 using Identity.Application.Extensions;
 using Identity.Infrastructure;
-using Common.Logging;
+using Common.Logging.Extensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Serilog
-builder.Host.UseSerilog(Serilogger.Configure);
+builder.AddCustomSerilog();
 
 // Add services to the container
 builder.Services.AddControllers();
@@ -52,10 +51,10 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 // Add Application layer
-builder.Services.AddApplication();
+builder.Services.AddApplicationServices();
 
 // Add Infrastructure layer
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddInfrastructureServices(builder.Configuration);
 
 // Add JWT Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

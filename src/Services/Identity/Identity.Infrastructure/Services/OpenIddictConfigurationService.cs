@@ -155,7 +155,7 @@ public class OpenIddictConfigurationService : IOpenIddictConfigurationService
         {
             forceRecreate = ShouldForceRecreateClients();
         }
-        
+
 
         return new[]
         {
@@ -167,7 +167,10 @@ public class OpenIddictConfigurationService : IOpenIddictConfigurationService
             ClientType     = ClientTypes.Public,
             ConsentType    = ConsentTypes.Implicit,
             ForceRecreate  = forceRecreate,
-            RedirectUris   = { "http://localhost:3000/swagger/oauth2-redirect.html" },
+            RedirectUris   = {
+                "http://localhost:3000/swagger/oauth2-redirect.html",
+                "https://localhost:7002/swagger/oauth2-redirect.html"
+            },
             Permissions =
             {
                 // Cho phép các endpoint cơ bản
@@ -202,7 +205,7 @@ public class OpenIddictConfigurationService : IOpenIddictConfigurationService
             },
             Permissions =
             {
-                
+
                 Permissions.Endpoints.Authorization,
                 Permissions.Endpoints.Token,
                 // PKCE flow
@@ -222,7 +225,7 @@ public class OpenIddictConfigurationService : IOpenIddictConfigurationService
         {
             ClientId     = "my-api-client",
             DisplayName  = "My API Client",
-            ClientSecret = GetApiClientSecret(),      
+            ClientSecret = GetApiClientSecret(),
             ClientType   = ClientTypes.Confidential,
             ConsentType  = ConsentTypes.Implicit,
             Permissions =
