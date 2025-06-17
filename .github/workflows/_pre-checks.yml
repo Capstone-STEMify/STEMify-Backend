@@ -72,9 +72,13 @@ jobs:
         id: format
         run: |
           echo "🧹 Checking format in folder: ${{ inputs.project-path }}"
-          csharpier ${{ inputs.project-path }} --check
+          # ensure global tools are restored
+          dotnet tool restore
+          # use the 'check' sub-command rather than a --check flag
+          dotnet csharpier check ${{ inputs.project-path }}
+          
           echo "🧹 Checking format in folder: ${{ inputs.tests-path }}"
-          csharpier ${{ inputs.tests-path }} --check
+          dotnet csharpier check ${{ inputs.tests-path }}
 
       - name: Run Style Task
         if: success()
