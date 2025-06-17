@@ -1,0 +1,14 @@
+[
+  {
+    "Id": "1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+    "Name": "Ms Rosie",
+    "Email": "teacher1@gmail.com",
+    "ImageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRu1tMAJxoG3V7nxBkl7RbS7YAy9h4UWvRBxyZVH1JFxqylhvJ7eLkdC8RmQLYnTHrkeYU&usqp=CAU"
+  },
+  {
+    "Id": "7f8e9d0c-1b2a-3c4d-5e6f-7890abcdef12",
+    "Name": "Mr Leo",
+    "Email": "teacher2@gmail.com",
+    "ImageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmtj40PvvTQ1g64pgKZ2oKEk-tqT9rA4CXSA&s"
+  }
+]

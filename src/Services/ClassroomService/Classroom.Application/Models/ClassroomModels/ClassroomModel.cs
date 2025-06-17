@@ -1,4 +1,6 @@
-﻿namespace Classroom.Application.Models.ClassroomModels
+﻿using Classroom.Application.Models.EnrollmentModels;
+
+namespace Classroom.Application.Models.ClassroomModels
 {
     public class ClassroomModel
     {
@@ -14,8 +16,8 @@
         public string ClassCode { get; set; } = string.Empty;
         public string? CoverImageUrl { get; set; }
         public string Status { get; set; } = string.Empty;
-        public int NumberOfStudents { get; set; }
+        public int NumberOfStudents => Students.Count();
         public IEnumerable<int> ResourceIds { get; set; } = [];
-
-    }
+        public IEnumerable<StudentModel> Students { get; set; } = [];
+    }   
 }

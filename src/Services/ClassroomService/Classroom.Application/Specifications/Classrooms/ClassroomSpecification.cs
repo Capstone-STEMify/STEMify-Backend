@@ -3,47 +3,52 @@ using Classroom.Domain.Enums;
 
 namespace Classroom.Application.Specifications.Classrooms
 {
-    public class ClassroomFilterSpecification : Specification<Domain.Entities.Classroom>
+    public class ClassroomSpecification : Specification<Domain.Entities.Classroom>
     {
-        //    public ClassroomFilterSpecification(IPageRequest pageRequest, string? search = null, ClassroomStatus? status = null, Guid? teacherId = default)
-        //    {
-        //        // Apply filter
-        //        if (!string.IsNullOrEmpty(search))
-        //            Query.Where(c => c.Name.Contains(search));
+        public ClassroomSpecification(ClassroomParams classroomParams)
+        {
+            // Apply filter
+            if (!string.IsNullOrEmpty(classroomParams.Search))
+                Query.Where(c => c.Name.Contains(classroomParams.Search));
 
-        //        if (status.HasValue)
-        //            Query.Where(c => c.Status == status);
+            if (classroomParams.Status.HasValue)
+                Query.Where(c => c.Status == classroomParams.Status);
+            else
+                Query.Where(c => c.Status == ClassroomStatus.Active);
 
-        //        //if (teacherId.HasValue)
-        //        //    Query.Where(c => c.TeacherId == teacherId);
+            if (classroomParams.TeacherId.HasValue)
+                Query.Where(c => c.TeacherId == classroomParams.TeacherId);
 
-        //        // Apply sorting
-        //        if (!string.IsNullOrEmpty(pageRequest.SortOrder))
-        //        {
-        //            switch (pageRequest.SortOrder.ToLower())
-        //            {
-        //                case "nameasc":
-        //                    Query.OrderBy(c => c.Name);
-        //                    break;
-        //                case "namedesc":
-        //                    Query.OrderByDescending(c => c.Name);
-        //                    break;
-        //                case "createddateasc":
-        //                    Query.OrderBy(c => c.CreatedAt);
-        //                    break;
-        //                case "createddatedesc":
-        //                    Query.OrderByDescending(c => c.CreatedAt);
-        //                    break;
-        //                default:
-        //                    Query.OrderByDescending(c => c.CreatedAt);
-        //                    break;
-        //            }
-        //        }
+            // Apply sorting
+            if (!string.IsNullOrEmpty(classroomParams.SortOrder))
+            {
+                switch (classroomParams.SortOrder.ToLower())
+                {
+                    case "nameasc":
+                        Query.OrderBy(c => c.Name);
+                        break;
+                    case "namedesc":
+                        Query.OrderByDescending(c => c.Name);
+                        break;
+                    case "createddateasc":
+                        Query.OrderBy(c => c.CreatedAt);
+                        break;
+                    case "createddatedesc":
+                        Query.OrderByDescending(c => c.CreatedAt);
+                        break;
+                    default:
+                        Query.OrderByDescending(c => c.CreatedAt);
+                        break;
+                }
+            }
 
-        //        // Apply pagination
-        //        Query.Skip((pageRequest.PageNumber - 1) * pageRequest.PageSize)
-        //         .Take(pageRequest.PageSize);
-        //    }
+            // include related entities
+            Query.Include(c => c.Enrollments).ThenInclude(e => e.Student);
+
+            // Apply pagination
+            Query.Skip((classroomParams.PageNumber - 1) * classroomParams.PageSize)
+             .Take(classroomParams.PageSize);
+        }
     }
 
     public class ClassroomByIdSpecification : Specification<Domain.Entities.Classroom>
@@ -51,7 +56,7 @@ namespace Classroom.Application.Specifications.Classrooms
         public ClassroomByIdSpecification(int id)
         {
             Query.Where(c => c.Id == id && c.Status != ClassroomStatus.Deleted)
-                .Include(c => c.Enrollments)
+                .Include(c => c.Enrollments).ThenInclude(e => e.Student)
                 .Include(c => c.Annoucements)
                 .Include(c => c.Resources);
         }

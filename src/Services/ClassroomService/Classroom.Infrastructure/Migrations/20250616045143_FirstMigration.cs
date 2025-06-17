@@ -7,11 +7,39 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Classroom.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class UpdateClassroomTbl : Migration
+    public partial class FirstMigration : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "Students",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    StudentName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false, comment: "Name of the student"),
+                    StudentEmail = table.Column<string>(type: "text", nullable: false),
+                    StudentImageUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true, comment: "URL of the student's image")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Students", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Teachers",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false, comment: "Name of the teacher"),
+                    Email = table.Column<string>(type: "text", nullable: false),
+                    ImageUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true, comment: "URL of the teacher's image")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Teachers", x => x.Id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "Classrooms",
                 columns: table => new
@@ -33,6 +61,12 @@ namespace Classroom.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Classrooms", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Classrooms_Teacher",
+                        column: x => x.TeacherId,
+                        principalTable: "Teachers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -97,6 +131,12 @@ namespace Classroom.Infrastructure.Migrations
                         name: "FK_Enrollments_Classroom",
                         column: x => x.ClassroomId,
                         principalTable: "Classrooms",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Enrollments_Student",
+                        column: x => x.StudentId,
+                        principalTable: "Students",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -189,6 +229,12 @@ namespace Classroom.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "Classrooms");
+
+            migrationBuilder.DropTable(
+                name: "Students");
+
+            migrationBuilder.DropTable(
+                name: "Teachers");
         }
     }
 }

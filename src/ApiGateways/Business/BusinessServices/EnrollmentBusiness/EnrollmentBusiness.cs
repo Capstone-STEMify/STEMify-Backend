@@ -1,4 +1,7 @@
-﻿using CacheRedis.Cache;
+﻿using Business.Extensions.Mapping;
+using Business.Models.Enrollment;
+using CacheRedis.Cache;
+using Infrastructure.Abstractions.Paging;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.EnrollmentGrpcProxy;
 using Shared.Protos.Enrollment;
@@ -16,12 +19,13 @@ namespace Business.BusinessServices.EnrollmentBusiness
             _enrollmentServiceProxy = enrollmentServiceProxy;
             _logger = logger;
         }
-        public async Task<GrpcEnrollmentResponse> CreateEnrollmentAsync(CreateEnrollmentRequest request)
+        public async Task<EnrollmentResponse> CreateEnrollmentAsync(EnrollmentCreateRequest enrollmentCreate)
         {
+            var request = enrollmentCreate.TocreateEnrollmentRequest();
             var result = await _enrollmentServiceProxy.CreateEnrollmentAsync(request);
             _logger.LogInformation("Created enrollment {EnrollmentId}.", result.Enrollment.Id);
 
-            return result;
+            return result.Enrollment.ToEnrollmentResponse();
         }
 
         public async Task<bool> DeleteEnrollmentAsync(int id)
@@ -41,12 +45,13 @@ namespace Business.BusinessServices.EnrollmentBusiness
             return result.Success;
         }
 
-        public async Task<GrpcPagedEnrollmentsResponse> GetPagedEnrollmentList(GetEnrollmentsRequest request)
+        public async Task<PageList<EnrollmentResponse>> GetPagedEnrollmentList(EnrollmentParams enrollmentParams)
         {
+            var request = enrollmentParams.ToGetEnrollmentsRequest();   
             var result = await _enrollmentServiceProxy.GetPagedEnrollmentsAsync(request);
             _logger.LogInformation("Fetched paged enrollment list with {Count} enrollments.", result.TotalCount);
 
-            return result;
+            return result.ToPagedEnrollmentResponse();
         }
     }
 }
