@@ -1,0 +1,79 @@
+﻿FROM mcr.microsoft.com/dotnet/sdk:8.0 as build
+WORKDIR /app
+EXPOSE 80
+
+# Copy all .csproj files and restore dependencies in separate layers. 
+# Use the same COPY command across all Dockerfiles in the project to maximize Docker cache efficiency.
+COPY STEMify-Backend.sln STEMify-Backend.sln
+
+# Classroom Service
+COPY src/Services/ClassroomService/Classroom.API/Classroom.API.csproj src/Services/ClassroomService/Classroom.API/Classroom.API.csproj
+COPY src/Services/ClassroomService/Classroom.Application/Classroom.Application.csproj src/Services/ClassroomService/Classroom.Application/Classroom.Application.csproj
+COPY src/Services/ClassroomService/Classroom.Domain/Classroom.Domain.csproj src/Services/ClassroomService/Classroom.Domain/Classroom.Domain.csproj
+COPY src/Services/ClassroomService/Classroom.Infrastructure/Classroom.Infrastructure.csproj src/Services/ClassroomService/Classroom.Infrastructure/Classroom.Infrastructure.csproj
+
+# Identity Service
+COPY src/Services/Identity/Identity.Web/Identity.Web.csproj src/Services/Identity/Identity.Web/Identity.Web.csproj
+COPY src/Services/Identity/Identity.Application/Identity.Application.csproj src/Services/Identity/Identity.Application/Identity.Application.csproj
+COPY src/Services/Identity/Identity.Domain/Identity.Domain.csproj src/Services/Identity/Identity.Domain/Identity.Domain.csproj
+COPY src/Services/Identity/Identity.Infrastructure/Identity.Infrastructure.csproj src/Services/Identity/Identity.Infrastructure/Identity.Infrastructure.csproj
+
+# Resource Service
+COPY src/Services/Resource/Resource.API/Resource.API.csproj src/Services/Resource/Resource.API/Resource.API.csproj
+COPY src/Services/Resource/Resource.Application/Resource.Application.csproj src/Services/Resource/Resource.Application/Resource.Application.csproj
+COPY src/Services/Resource/Resource.Domain/Resource.Domain.csproj src/Services/Resource/Resource.Domain/Resource.Domain.csproj
+COPY src/Services/Resource/Resource.Infrastructure/Resource.Infrastructure.csproj src/Services/Resource/Resource.Infrastructure/Resource.Infrastructure.csproj
+
+# Gateway Service
+COPY src/ApiGateways/ApiGateway/ApiGateway.csproj src/ApiGateways/ApiGateway/ApiGateway.csproj
+COPY src/ApiGateways/Business/Business.csproj src/ApiGateways/Business/Business.csproj
+COPY src/ApiGateways/CacheRedis/CacheRedis.csproj src/ApiGateways/CacheRedis/CacheRedis.csproj
+COPY src/ApiGateways/Helper/Helper.csproj src/ApiGateways/Helper/Helper.csproj
+COPY src/ApiGateways/ProxyService/ProxyService.csproj src/ApiGateways/ProxyService/ProxyService.csproj
+
+# Building Blocks
+COPY src/BuildingBlocks/Caching/Caching.csproj src/BuildingBlocks/Caching/Caching.csproj
+COPY src/BuildingBlocks/Contracts/Contracts.csproj src/BuildingBlocks/Contracts/Contracts.csproj
+COPY src/BuildingBlocks/Common.Logging/Common.Logging.csproj src/BuildingBlocks/Common.Logging/Common.Logging.csproj
+COPY src/BuildingBlocks/EventBus.Messages/EventBus.Messages.csproj src/BuildingBlocks/EventBus.Messages/EventBus.Messages.csproj
+COPY src/BuildingBlocks/Infrastructure/Infrastructure.csproj src/BuildingBlocks/Infrastructure/Infrastructure.csproj
+COPY src/BuildingBlocks/Shared/Shared.csproj src/BuildingBlocks/Shared/Shared.csproj
+
+# Aspire
+COPY src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj
+COPY src/Services/STEMify-Backend/STEMify-Backend.ServiceDefaults/STEMify-Backend.ServiceDefaults.csproj src/Services/STEMify-Backend/STEMify-Backend.ServiceDefaults/STEMify-Backend.ServiceDefaults.csproj
+
+# Hangfire
+COPY src/Services/Hangfire.API/Hangfire.API.csproj src/Services/Hangfire.API/Hangfire.API.csproj
+
+# Test
+COPY tests/Identity/Domain.UnitTests/Domain.UnitTests.csproj tests/Identity/Domain.UnitTests/Domain.UnitTests.csproj
+
+# Saga 
+COPY src/Saga.Orchestrator/Saga.Orchestrator/Saga.Orchestrator.csproj src/Saga.Orchestrator/Saga.Orchestrator/Saga.Orchestrator.csproj
+
+# Restore package deps
+RUN dotnet restore STEMify-Backend.sln
+
+# Copy the app folders over
+COPY src/Services/Resource/Resource.API src/Services/Resource/Resource.API
+COPY src/Services/Resource/Resource.Application src/Services/Resource/Resource.Application
+COPY src/Services/Resource/Resource.Domain src/Services/Resource/Resource.Domain
+COPY src/Services/Resource/Resource.Infrastructure src/Services/Resource/Resource.Infrastructure
+
+COPY src/BuildingBlocks/Caching src/BuildingBlocks/Caching
+COPY src/BuildingBlocks/Contracts src/BuildingBlocks/Contracts
+COPY src/BuildingBlocks/Common.Logging src/BuildingBlocks/Common.Logging
+COPY src/BuildingBlocks/EventBus.Messages src/BuildingBlocks/EventBus.Messages
+COPY src/BuildingBlocks/Infrastructure src/BuildingBlocks/Infrastructure
+COPY src/BuildingBlocks/Shared src/BuildingBlocks/Shared
+COPY src/Services/STEMify-Backend/STEMify-Backend.ServiceDefaults src/Services/STEMify-Backend/STEMify-Backend.ServiceDefaults
+
+WORKDIR /app/src/Services/Resource/Resource.API
+RUN dotnet publish -c Release -o /app/src/Services/Resource/out
+
+# Build runtime image
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
+WORKDIR /app
+COPY --from=build /app/src/Services/Resource/out .
+ENTRYPOINT [ "dotnet", "Resource.API.dll" ]
