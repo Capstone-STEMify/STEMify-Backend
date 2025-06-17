@@ -63,8 +63,9 @@ jobs:
         run: |
           echo "📦 Installing CSharpier"
           dotnet tool install --global csharpier --version 1.0.2
-          echo "Adding CSharpier global tools directory to PATH"
+          echo "Adding CSharpier to PATH"
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+
 
       - name: Run Format Task
         if: success()
@@ -72,13 +73,11 @@ jobs:
         id: format
         run: |
           echo "🧹 Checking format in folder: ${{ inputs.project-path }}"
-          # ensure global tools are restored
-          dotnet tool restore
-          # use the 'check' sub-command rather than a --check flag
-          dotnet csharpier check ${{ inputs.project-path }}
-          
+          # directly call the global tool—no restore needed
+          csharpier ${{ inputs.project-path }} --check
+
           echo "🧹 Checking format in folder: ${{ inputs.tests-path }}"
-          dotnet csharpier check ${{ inputs.tests-path }}
+          csharpier ${{ inputs.tests-path }} --check
 
       - name: Run Style Task
         if: success()
