@@ -58,6 +58,12 @@ jobs:
         shell: bash
         run: dotnet tool restore
 
+      - name: Install CSharpier Tool
+        shell: bash
+        run: |
+          echo "📦 Installing CSharpier"
+          dotnet tool install --global csharpier
+
       - name: Run Format Task
         if: success()
         shell: bash
