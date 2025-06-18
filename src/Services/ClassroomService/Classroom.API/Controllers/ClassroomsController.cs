@@ -15,13 +15,16 @@ namespace Classroom.API.Controllers
     public class ClassroomsController : ControllerBase
     {
         private readonly IMediator _mediator;
+
         public ClassroomsController(IMediator mediator)
         {
             _mediator = mediator;
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiSuccessResult<PageList<ClassroomModel>>>> GetClassroomList([FromQuery] ClassroomParams classroomParams)
+        public async Task<
+            ActionResult<ApiSuccessResult<PageList<ClassroomModel>>>
+        > GetClassroomList([FromQuery] ClassroomParams classroomParams)
         {
             var query = new GetClassroomListQuery(classroomParams);
             var result = await _mediator.Send(query);
@@ -37,10 +40,16 @@ namespace Classroom.API.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<ApiSuccessResult<ClassroomModel>>> CreateClassroom([FromForm] CreateClassroomCommand command)
+        public async Task<ActionResult<ApiSuccessResult<ClassroomModel>>> CreateClassroom(
+            [FromForm] CreateClassroomCommand command
+        )
         {
             var result = await _mediator.Send(command);
-            return CreatedAtAction(nameof(GetClassroomById), new { id = result.Id }, new ApiSuccessResult<ClassroomModel>(result));
+            return CreatedAtAction(
+                nameof(GetClassroomById),
+                new { id = result.Id },
+                new ApiSuccessResult<ClassroomModel>(result)
+            );
         }
     }
 }

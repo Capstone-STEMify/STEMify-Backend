@@ -1,20 +1,22 @@
 ﻿using Business.BusinessServices.AgeRangeBusiness;
 using Business.BusinessServices.CategoryBusiness;
 using Business.BusinessServices.ClassroomBusiness;
+using Business.BusinessServices.ClassroomBusiness;
 using Business.BusinessServices.CourseBusiness;
+using Business.BusinessServices.EnrollmentBusiness;
 using Business.BusinessServices.SkillBusiness;
 using Business.BusinessServices.StandardBusiness;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Business.BusinessServices.ClassroomBusiness;
-using Business.BusinessServices.EnrollmentBusiness;
 
 namespace Business.Extensions
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddBusinessServices(this IServiceCollection services,
-            IConfiguration configuration)
+        public static IServiceCollection AddBusinessServices(
+            this IServiceCollection services,
+            IConfiguration configuration
+        )
         {
             services.AddScoped<ICourseBusiness, CourseBusiness>();
             services.AddScoped<ICategoryBusiness, CategoryBusiness>();

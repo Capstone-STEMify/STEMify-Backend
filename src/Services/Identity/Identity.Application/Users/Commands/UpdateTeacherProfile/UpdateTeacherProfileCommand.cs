@@ -7,8 +7,8 @@ namespace Identity.Application.Users.Commands.UpdateTeacherProfile;
 /// </summary>
 public class UpdateTeacherProfileCommand : IRequest
 {
-	public string? FirstName { get; init; }
-	public string? LastName { get; init; }
-	public string? Bio { get; init; }
-	public string? Specialization { get; init; }
+    public string? FirstName { get; init; }
+    public string? LastName { get; init; }
+    public string? Bio { get; init; }
+    public string? Specialization { get; init; }
 }

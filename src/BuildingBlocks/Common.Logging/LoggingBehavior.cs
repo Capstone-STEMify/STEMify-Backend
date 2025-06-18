@@ -1,14 +1,15 @@
-﻿using MediatR;
-using Microsoft.Extensions.Logging;
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using MediatR;
+using Microsoft.Extensions.Logging;
 
 namespace Common.Logging
 {
-    public class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavior<TRequest, TResponse>> logger)
-    : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : IRequest<TResponse>
-    where TResponse : class
+    public class LoggingBehavior<TRequest, TResponse>(
+        ILogger<LoggingBehavior<TRequest, TResponse>> logger
+    ) : IPipelineBehavior<TRequest, TResponse>
+        where TRequest : IRequest<TResponse>
+        where TResponse : class
     {
         public async Task<TResponse> Handle(
             TRequest request,
@@ -52,14 +53,19 @@ namespace Common.Logging
                 );
             }
 
-            logger.LogInformation("[{Prefix}] Handled '{RequestData}'", prefix, typeof(TRequest).Name);
+            logger.LogInformation(
+                "[{Prefix}] Handled '{RequestData}'",
+                prefix,
+                typeof(TRequest).Name
+            );
 
             return response;
         }
     }
 
-    public class StreamLoggingBehavior<TRequest, TResponse>(ILogger<StreamLoggingBehavior<TRequest, TResponse>> logger)
-        : IStreamPipelineBehavior<TRequest, TResponse>
+    public class StreamLoggingBehavior<TRequest, TResponse>(
+        ILogger<StreamLoggingBehavior<TRequest, TResponse>> logger
+    ) : IStreamPipelineBehavior<TRequest, TResponse>
         where TRequest : IStreamRequest<TResponse>
         where TResponse : class
     {
@@ -96,7 +102,11 @@ namespace Common.Logging
                     );
                 }
 
-                logger.LogInformation("[{Prefix}] Handled '{RequestData}'", prefix, typeof(TRequest).Name);
+                logger.LogInformation(
+                    "[{Prefix}] Handled '{RequestData}'",
+                    prefix,
+                    typeof(TRequest).Name
+                );
 
                 yield return response;
 

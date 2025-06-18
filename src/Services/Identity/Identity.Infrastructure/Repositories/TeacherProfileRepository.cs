@@ -7,11 +7,12 @@ using Sieve.Services;
 
 namespace Identity.Infrastructure.Repositories;
 
-public class TeacherProfileRepository : EfRepositoryBase<ApplicationDbContext, TeacherProfile, Guid>, ITeacherProfileRepository
+public class TeacherProfileRepository
+    : EfRepositoryBase<ApplicationDbContext, TeacherProfile, Guid>,
+        ITeacherProfileRepository
 {
-    public TeacherProfileRepository(ApplicationDbContext context, ISieveProcessor sieveProcessor) : base(context, sieveProcessor)
-    {
-    }
+    public TeacherProfileRepository(ApplicationDbContext context, ISieveProcessor sieveProcessor)
+        : base(context, sieveProcessor) { }
 
     public async Task<TeacherProfile?> GetByUserIdAsync(Guid userId)
     {
@@ -33,7 +34,9 @@ public class TeacherProfileRepository : EfRepositoryBase<ApplicationDbContext, T
 
     public async Task<IEnumerable<TeacherProfile>> GetIncompleteProfilesAsync()
     {
-        return await FindAsync(tp => string.IsNullOrWhiteSpace(tp.Specialization) || string.IsNullOrWhiteSpace(tp.Bio));
+        return await FindAsync(tp =>
+            string.IsNullOrWhiteSpace(tp.Specialization) || string.IsNullOrWhiteSpace(tp.Bio)
+        );
     }
 
     public async Task<int> CountBySpecializationAsync(string specialization)

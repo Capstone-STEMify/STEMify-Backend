@@ -3,7 +3,5 @@ using Contracts.Abstractions.Persistence;
 
 namespace Classroom.Application.Common.Interfaces.Repositories
 {
-    public interface IStudentRepository : IRepositoryBaseAsync<Student, Guid>
-    {
-    }
+    public interface IStudentRepository : IRepositoryBaseAsync<Student, Guid> { }
 }

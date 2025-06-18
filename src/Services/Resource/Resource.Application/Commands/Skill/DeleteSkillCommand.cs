@@ -7,12 +7,12 @@ namespace Resource.Application.Commands.Skill
     {
         public int Id { get; set; }
     }
+
     public class DeleteSkillCommandValidator : AbstractValidator<DeleteSkillCommand>
     {
         public DeleteSkillCommandValidator()
         {
-            RuleFor(x => x.Id)
-                .GreaterThan(0).WithMessage("Id must be greater than 0.");
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage("Id must be greater than 0.");
         }
     }
 }

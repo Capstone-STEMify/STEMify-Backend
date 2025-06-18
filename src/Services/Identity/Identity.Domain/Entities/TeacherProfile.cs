@@ -6,7 +6,13 @@ public class TeacherProfile : EntityBase<Guid>
 {
     private TeacherProfile() { } // For EF Core
 
-    private TeacherProfile(Guid id, string firstName, string lastName, string? bio, string? specialization)
+    private TeacherProfile(
+        Guid id,
+        string firstName,
+        string lastName,
+        string? bio,
+        string? specialization
+    )
     {
         Id = id;
         FirstName = firstName;
@@ -25,7 +31,13 @@ public class TeacherProfile : EntityBase<Guid>
     public DateTime UpdatedAt { get; private set; }
 
     // Factory method
-    public static TeacherProfile Create(Guid userId, string firstName, string lastName, string? bio = null, string? specialization = null)
+    public static TeacherProfile Create(
+        Guid userId,
+        string firstName,
+        string lastName,
+        string? bio = null,
+        string? specialization = null
+    )
     {
         if (string.IsNullOrWhiteSpace(firstName))
             throw new ArgumentException("First name cannot be null or empty", nameof(firstName));
@@ -39,7 +51,12 @@ public class TeacherProfile : EntityBase<Guid>
     }
 
     // Business methods
-    public void UpdateProfile(string? firstName = null, string? lastName = null, string? bio = null, string? specialization = null)
+    public void UpdateProfile(
+        string? firstName = null,
+        string? lastName = null,
+        string? bio = null,
+        string? specialization = null
+    )
     {
         var updatedFields = new List<string>();
 

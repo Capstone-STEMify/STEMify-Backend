@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 
 namespace Shared.Extensions
-
 {
     /// <summary>
     /// Static helper class for <see cref="IConfiguration"/>.
@@ -52,5 +51,4 @@ namespace Shared.Extensions
             return BindOptions(configuration, typeof(TOptions).Name, configurator);
         }
     }
-
 }

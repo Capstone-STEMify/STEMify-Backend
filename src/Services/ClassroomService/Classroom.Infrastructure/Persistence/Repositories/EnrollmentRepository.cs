@@ -5,10 +5,11 @@ using Sieve.Services;
 
 namespace Classroom.Infrastructure.Persistence.Repositories
 {
-    public class EnrollmentRepository : EfRepositoryBase<ClassroomDbContext, Enrollment, int>, IEnrollmentRepository
+    public class EnrollmentRepository
+        : EfRepositoryBase<ClassroomDbContext, Enrollment, int>,
+            IEnrollmentRepository
     {
-        public EnrollmentRepository(ClassroomDbContext context, ISieveProcessor sieveProcessor) : base(context, sieveProcessor)
-        {
-        }
+        public EnrollmentRepository(ClassroomDbContext context, ISieveProcessor sieveProcessor)
+            : base(context, sieveProcessor) { }
     }
 }

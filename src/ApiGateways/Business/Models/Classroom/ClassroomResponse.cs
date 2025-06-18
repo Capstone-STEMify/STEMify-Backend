@@ -17,8 +17,8 @@
         public int NumberOfStudents { get; set; }
         public IEnumerable<int> ResourceIds { get; set; } = [];
         public IEnumerable<Student> Students { get; set; } = [];
-
     }
+
     public class Student
     {
         public string Id { get; set; } = string.Empty;

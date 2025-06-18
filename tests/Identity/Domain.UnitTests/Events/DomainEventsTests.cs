@@ -114,7 +114,12 @@ public class DomainEventsTests
         var updatedAt = DateTime.UtcNow;
 
         // Act
-        var domainEvent = new UserProfileUpdatedEvent(userId, profileType, updatedFields, updatedAt);
+        var domainEvent = new UserProfileUpdatedEvent(
+            userId,
+            profileType,
+            updatedFields,
+            updatedAt
+        );
 
         // Assert
         domainEvent.UserId.Should().Be(userId);
@@ -133,7 +138,12 @@ public class DomainEventsTests
         var updatedAt = DateTime.UtcNow;
 
         // Act
-        var domainEvent = new UserProfileUpdatedEvent(userId, profileType, updatedFields, updatedAt);
+        var domainEvent = new UserProfileUpdatedEvent(
+            userId,
+            profileType,
+            updatedFields,
+            updatedAt
+        );
 
         // Assert
         domainEvent.UserId.Should().Be(userId);
@@ -174,8 +184,20 @@ public class DomainEventsTests
     {
         // Arrange
         var createdAt = DateTime.UtcNow;
-        var event1 = new UserCreatedEvent(Guid.NewGuid(), "test1@example.com", "testuser1", "Teacher", createdAt);
-        var event2 = new UserCreatedEvent(Guid.NewGuid(), "test2@example.com", "testuser2", "Student", createdAt);
+        var event1 = new UserCreatedEvent(
+            Guid.NewGuid(),
+            "test1@example.com",
+            "testuser1",
+            "Teacher",
+            createdAt
+        );
+        var event2 = new UserCreatedEvent(
+            Guid.NewGuid(),
+            "test2@example.com",
+            "testuser2",
+            "Student",
+            createdAt
+        );
 
         // Act & Assert
         event1.Should().NotBe(event2);
@@ -185,7 +207,13 @@ public class DomainEventsTests
     public void UserCreatedEvent_ShouldImplementINotification()
     {
         // Arrange & Act
-        var domainEvent = new UserCreatedEvent(Guid.NewGuid(), "test@example.com", "testuser", "Teacher", DateTime.UtcNow);
+        var domainEvent = new UserCreatedEvent(
+            Guid.NewGuid(),
+            "test@example.com",
+            "testuser",
+            "Teacher",
+            DateTime.UtcNow
+        );
 
         // Assert
         domainEvent.Should().BeAssignableTo<MediatR.INotification>();
@@ -195,7 +223,11 @@ public class DomainEventsTests
     public void UserActivatedEvent_ShouldImplementINotification()
     {
         // Arrange & Act
-        var domainEvent = new UserActivatedEvent(Guid.NewGuid(), "test@example.com", DateTime.UtcNow);
+        var domainEvent = new UserActivatedEvent(
+            Guid.NewGuid(),
+            "test@example.com",
+            DateTime.UtcNow
+        );
 
         // Assert
         domainEvent.Should().BeAssignableTo<MediatR.INotification>();
@@ -205,7 +237,11 @@ public class DomainEventsTests
     public void UserLoggedInEvent_ShouldImplementINotification()
     {
         // Arrange & Act
-        var domainEvent = new UserLoggedInEvent(Guid.NewGuid(), "test@example.com", DateTime.UtcNow);
+        var domainEvent = new UserLoggedInEvent(
+            Guid.NewGuid(),
+            "test@example.com",
+            DateTime.UtcNow
+        );
 
         // Assert
         domainEvent.Should().BeAssignableTo<MediatR.INotification>();
@@ -215,7 +251,12 @@ public class DomainEventsTests
     public void UserProfileUpdatedEvent_ShouldImplementINotification()
     {
         // Arrange & Act
-        var domainEvent = new UserProfileUpdatedEvent(Guid.NewGuid(), "TeacherProfile", "Updated", DateTime.UtcNow);
+        var domainEvent = new UserProfileUpdatedEvent(
+            Guid.NewGuid(),
+            "TeacherProfile",
+            "Updated",
+            DateTime.UtcNow
+        );
 
         // Assert
         domainEvent.Should().BeAssignableTo<MediatR.INotification>();

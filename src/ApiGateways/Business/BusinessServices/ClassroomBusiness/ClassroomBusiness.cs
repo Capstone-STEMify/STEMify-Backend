@@ -13,7 +13,12 @@ namespace Business.BusinessServices.ClassroomBusiness
         private readonly ICacheRedis _cache;
         private readonly IClassroomServiceProxy _classroomServiceProxy;
         private readonly ILogger<ClassroomBusiness> _logger;
-        public ClassroomBusiness(ICacheRedis cache, IClassroomServiceProxy classroomServiceProxy, ILogger<ClassroomBusiness> logger)
+
+        public ClassroomBusiness(
+            ICacheRedis cache,
+            IClassroomServiceProxy classroomServiceProxy,
+            ILogger<ClassroomBusiness> logger
+        )
         {
             _cache = cache;
             _classroomServiceProxy = classroomServiceProxy;
@@ -41,15 +46,23 @@ namespace Business.BusinessServices.ClassroomBusiness
             return classroom;
         }
 
-        public async Task<PageList<ClassroomResponse>> GetPagedClassroomsAsync(ClassroomParams classroomParams)
+        public async Task<PageList<ClassroomResponse>> GetPagedClassroomsAsync(
+            ClassroomParams classroomParams
+        )
         {
             var request = classroomParams.ToGetClassroomsRequest();
             var result = await _classroomServiceProxy.GetPagedClassroomsAsync(request);
-            _logger.LogInformation("Fetched paged course list with {Count} courses.", result.TotalCount);
+            _logger.LogInformation(
+                "Fetched paged course list with {Count} courses.",
+                result.TotalCount
+            );
 
             return result.ToPagedClassroomResponse();
         }
-        public async Task<ClassroomResponse> CreateClassroomAsync(ClassroomCreateRequest classroomCreate)
+
+        public async Task<ClassroomResponse> CreateClassroomAsync(
+            ClassroomCreateRequest classroomCreate
+        )
         {
             var request = classroomCreate.TocreateClassroomRequest();
             var result = await _classroomServiceProxy.CreateClassroomAsync(request);
@@ -65,7 +78,10 @@ namespace Business.BusinessServices.ClassroomBusiness
             return result.Success;
         }
 
-        public async Task<ClassroomResponse> UpdateClassroomAsync(int id, ClassroomUpdateRequest classroomUpdate)
+        public async Task<ClassroomResponse> UpdateClassroomAsync(
+            int id,
+            ClassroomUpdateRequest classroomUpdate
+        )
         {
             var request = classroomUpdate.ToUpdateClassroomRequest();
             request.Id = id;

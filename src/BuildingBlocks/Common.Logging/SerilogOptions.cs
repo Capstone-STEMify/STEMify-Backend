@@ -12,5 +12,4 @@
             "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} {Level} - {Message:lj}{NewLine}{Exception}";
         public string? LogPath { get; set; }
     }
-
 }

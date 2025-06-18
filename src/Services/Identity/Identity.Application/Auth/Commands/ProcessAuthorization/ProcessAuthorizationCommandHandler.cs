@@ -1,12 +1,13 @@
-﻿using MediatR;
-using Identity.Application.Common.Interfaces;
+﻿using Identity.Application.Common.Interfaces;
+using MediatR;
 
 namespace Identity.Application.Auth.Commands.ProcessAuthorization;
 
 /// <summary>
 /// Handler for ProcessAuthorizationCommand
 /// </summary>
-public class ProcessAuthorizationCommandHandler : IRequestHandler<ProcessAuthorizationCommand, AuthorizationResult>
+public class ProcessAuthorizationCommandHandler
+    : IRequestHandler<ProcessAuthorizationCommand, AuthorizationResult>
 {
     private readonly IAuthorizationProcessingService _authorizationService;
 
@@ -15,7 +16,10 @@ public class ProcessAuthorizationCommandHandler : IRequestHandler<ProcessAuthori
         _authorizationService = authorizationService;
     }
 
-    public async Task<AuthorizationResult> Handle(ProcessAuthorizationCommand request, CancellationToken cancellationToken)
+    public async Task<AuthorizationResult> Handle(
+        ProcessAuthorizationCommand request,
+        CancellationToken cancellationToken
+    )
     {
         return await _authorizationService.ProcessAuthorizationAsync(request);
     }

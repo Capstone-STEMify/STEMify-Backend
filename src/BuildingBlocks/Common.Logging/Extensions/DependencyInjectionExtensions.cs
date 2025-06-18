@@ -26,7 +26,9 @@ namespace Common.Logging.Extensions
             configurator?.Invoke(serilogOptions);
 
             // add option to the dependency injection
-            builder.Services.AddConfigurationOptions<SerilogOptions>(configurator: opt => configurator?.Invoke(opt));
+            builder.Services.AddConfigurationOptions<SerilogOptions>(configurator: opt =>
+                configurator?.Invoke(opt)
+            );
 
             // https://github.com/serilog/serilog-extensions-hosting
             // https://github.com/serilog/serilog-aspnetcore#two-stage-initialization
@@ -50,7 +52,9 @@ namespace Common.Logging.Extensions
                     loggerConfiguration
                         .Enrich.WithProperty("Application", builder.Environment.ApplicationName)
                         .Enrich.FromLogContext()
-                        .Enrich.WithExceptionDetails(new DestructuringOptionsBuilder().WithDefaultDestructurers());
+                        .Enrich.WithExceptionDetails(
+                            new DestructuringOptionsBuilder().WithDefaultDestructurers()
+                        );
 
                     if (serilogOptions.UseConsole)
                     {
@@ -78,7 +82,10 @@ namespace Common.Logging.Extensions
 
                                 opts.ConfigureChannel = channelOpts =>
                                 {
-                                    channelOpts.BufferOptions = new BufferOptions { ExportMaxConcurrency = 10 };
+                                    channelOpts.BufferOptions = new BufferOptions
+                                    {
+                                        ExportMaxConcurrency = 10,
+                                    };
                                 };
                             }
                         );
@@ -91,7 +98,11 @@ namespace Common.Logging.Extensions
                             serilogOptions.GrafanaLokiUrl,
                             new[]
                             {
-                            new LokiLabel { Key = "service", Value = "vertical-slice-template" },
+                                new LokiLabel
+                                {
+                                    Key = "service",
+                                    Value = "vertical-slice-template",
+                                },
                             },
                             ["app"]
                         );
@@ -127,5 +138,4 @@ namespace Common.Logging.Extensions
             return builder;
         }
     }
-
 }

@@ -7,11 +7,16 @@ namespace Business.Extensions.Mapping
     public static class CourseMappingExtension
     {
         // Mapping from GRPC Response to Domain Model
-        public static Models.Course.CourseResponse ToCourseResponse(this Shared.Protos.Resource.CourseResponse grpcCourseModel)
+        public static Models.Course.CourseResponse ToCourseResponse(
+            this Shared.Protos.Resource.CourseResponse grpcCourseModel
+        )
         {
             if (grpcCourseModel == null)
             {
-                throw new ArgumentNullException(nameof(grpcCourseModel), "GRPC Course model cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcCourseModel),
+                    "GRPC Course model cannot be null"
+                );
             }
             return new Models.Course.CourseResponse
             {
@@ -31,27 +36,42 @@ namespace Business.Extensions.Mapping
                 AgeRangeIds = grpcCourseModel.AgeRangeIds,
                 CategoryIds = grpcCourseModel.CategoryIds,
                 SkillIds = grpcCourseModel.SkillIds,
-                StandardIds = grpcCourseModel.StandardIds
+                StandardIds = grpcCourseModel.StandardIds,
             };
         }
-        public static PageList<Models.Course.CourseResponse> ToPagedCourseResponse(this PagedCourseList grpcPagedCoursesResponse)
+
+        public static PageList<Models.Course.CourseResponse> ToPagedCourseResponse(
+            this PagedCourseList grpcPagedCoursesResponse
+        )
         {
             if (grpcPagedCoursesResponse == null)
             {
-                throw new ArgumentNullException(nameof(grpcPagedCoursesResponse), "GRPC Paged Courses response cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcPagedCoursesResponse),
+                    "GRPC Paged Courses response cannot be null"
+                );
             }
             var items = grpcPagedCoursesResponse.Courses.Select(c => c.ToCourseResponse()).ToList();
-            return new PageList<Models.Course.CourseResponse>(items, grpcPagedCoursesResponse.PageNumber, grpcPagedCoursesResponse.PageSize, grpcPagedCoursesResponse.TotalCount);
+            return new PageList<Models.Course.CourseResponse>(
+                items,
+                grpcPagedCoursesResponse.PageNumber,
+                grpcPagedCoursesResponse.PageSize,
+                grpcPagedCoursesResponse.TotalCount
+            );
         }
-
 
         // Mapping from Request Model to GRPC request
 
-        public static CreateCourseRequest ToCreateCourseRequest(this CourseCreateRequest courseCreate)
+        public static CreateCourseRequest ToCreateCourseRequest(
+            this CourseCreateRequest courseCreate
+        )
         {
             if (courseCreate == null)
             {
-                throw new ArgumentNullException(nameof(courseCreate), "Course create request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(courseCreate),
+                    "Course create request cannot be null"
+                );
             }
             return new CreateCourseRequest
             {
@@ -67,7 +87,10 @@ namespace Business.Extensions.Mapping
         {
             if (courseParams == null)
             {
-                throw new ArgumentNullException(nameof(courseParams), "Course parameters cannot be null");
+                throw new ArgumentNullException(
+                    nameof(courseParams),
+                    "Course parameters cannot be null"
+                );
             }
             return new QueryCoursesRequest
             {
@@ -77,15 +100,20 @@ namespace Business.Extensions.Mapping
                 OrderBy = courseParams.OrderBy?.ToLower() ?? string.Empty,
                 IsPublic = courseParams.IsPublic,
                 CreatedByUserId = courseParams.CreatedByUserId ?? string.Empty,
-                Status = courseParams.Status?.ToString() ?? string.Empty
+                Status = courseParams.Status?.ToString() ?? string.Empty,
             };
         }
 
-        public static UpdateCourseRequest ToUpdateCourseRequest(this CourseUpdateRequest courseUpdate)
+        public static UpdateCourseRequest ToUpdateCourseRequest(
+            this CourseUpdateRequest courseUpdate
+        )
         {
             if (courseUpdate == null)
             {
-                throw new ArgumentNullException(nameof(courseUpdate), "Course update request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(courseUpdate),
+                    "Course update request cannot be null"
+                );
             }
             return new UpdateCourseRequest
             {

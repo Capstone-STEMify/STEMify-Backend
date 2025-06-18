@@ -13,17 +13,21 @@ namespace Infrastructure.Abstractions.Services.Data
 
         public string Serialize<T>(T obj)
         {
-            return JsonConvert.SerializeObject(obj, new JsonSerializerSettings
-            {
-                ContractResolver = new CamelCasePropertyNamesContractResolver(),
-                NullValueHandling = NullValueHandling.Ignore,
-                Converters = new List<JsonConverter>
-                { new Newtonsoft.Json.Converters.StringEnumConverter
+            return JsonConvert.SerializeObject(
+                obj,
+                new JsonSerializerSettings
+                {
+                    ContractResolver = new CamelCasePropertyNamesContractResolver(),
+                    NullValueHandling = NullValueHandling.Ignore,
+                    Converters = new List<JsonConverter>
                     {
-                        NamingStrategy = new CamelCaseNamingStrategy()
-                    }
+                        new Newtonsoft.Json.Converters.StringEnumConverter
+                        {
+                            NamingStrategy = new CamelCaseNamingStrategy(),
+                        },
+                    },
                 }
-            });
+            );
         }
 
         public string Serialize<T>(T obj, Type type)

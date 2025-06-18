@@ -46,8 +46,9 @@ namespace Classroom.Application.Specifications.Classrooms
             Query.Include(c => c.Enrollments).ThenInclude(e => e.Student);
 
             // Apply pagination
-            Query.Skip((classroomParams.PageNumber - 1) * classroomParams.PageSize)
-             .Take(classroomParams.PageSize);
+            Query
+                .Skip((classroomParams.PageNumber - 1) * classroomParams.PageSize)
+                .Take(classroomParams.PageSize);
         }
     }
 
@@ -55,8 +56,10 @@ namespace Classroom.Application.Specifications.Classrooms
     {
         public ClassroomByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id && c.Status != ClassroomStatus.Deleted)
-                .Include(c => c.Enrollments).ThenInclude(e => e.Student)
+            Query
+                .Where(c => c.Id == id && c.Status != ClassroomStatus.Deleted)
+                .Include(c => c.Enrollments)
+                .ThenInclude(e => e.Student)
                 .Include(c => c.Annoucements)
                 .Include(c => c.Resources);
         }

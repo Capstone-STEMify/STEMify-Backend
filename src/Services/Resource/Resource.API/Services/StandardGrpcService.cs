@@ -16,12 +16,61 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<StandardResponse> CreateStandard(CreateStandardRequest request, ServerCallContext context)
+        public override async Task<StandardResponse> CreateStandard(
+            CreateStandardRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
-                var command = new CreateStandardCommand
+                var command = new CreateStandardCommand { StandardName = request.StandardName };
+
+                var result = await _mediator.Send(command);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"CreateStandard failed: {ex.Message}")
+                );
+            }
+        }
+
+        public override async Task<StandardResponse> GetStandard(
+            GetStandardRequest request,
+            ServerCallContext context
+        )
+        {
+            try
+            {
+                var query = new GetStandardByIdQuery(request.Id);
+                var result = await _mediator.Send(query);
+
+                if (result == null)
+                    throw new RpcException(
+                        new Status(StatusCode.NotFound, $"Standard with ID {request.Id} not found.")
+                    );
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"GetStandard failed: {ex.Message}")
+                );
+            }
+        }
+
+        public override async Task<StandardResponse> UpdateStandard(
+            UpdateStandardRequest request,
+            ServerCallContext context
+        )
+        {
+            try
+            {
+                var command = new UpdateStandardCommand
                 {
+                    Id = request.Id,
                     StandardName = request.StandardName,
                 };
 
@@ -30,48 +79,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"CreateStandard failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateStandard failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<StandardResponse> GetStandard(GetStandardRequest request, ServerCallContext context)
-        {
-            try
-            {
-                var query = new GetStandardByIdQuery(request.Id);
-                var result = await _mediator.Send(query);
-
-                if (result == null)
-                    throw new RpcException(new Status(StatusCode.NotFound, $"Standard with ID {request.Id} not found."));
-
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(new Status(StatusCode.Internal, $"GetStandard failed: {ex.Message}"));
-            }
-        }
-
-        public override async Task<StandardResponse> UpdateStandard(UpdateStandardRequest request, ServerCallContext context)
-        {
-            try
-            {
-                var command = new UpdateStandardCommand
-                {
-                    Id = request.Id,
-                    StandardName = request.StandardName
-                };
-
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(new Status(StatusCode.Internal, $"UpdateStandard failed: {ex.Message}"));
-            }
-        }
-
-        public override async Task<Empty> DeleteStandard(DeleteStandardRequest request, ServerCallContext context)
+        public override async Task<Empty> DeleteStandard(
+            DeleteStandardRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -82,11 +99,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"DeleteStandard failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"DeleteStandard failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<StandardList> ListStandards(Empty request, ServerCallContext context)
+        public override async Task<StandardList> ListStandards(
+            Empty request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -95,11 +117,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"ListStandards failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"ListStandards failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<PagedStandardList> QueryStandards(QueryStandardsRequest request, ServerCallContext context)
+        public override async Task<PagedStandardList> QueryStandards(
+            QueryStandardsRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -116,7 +143,9 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"QueryStandards failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"QueryStandards failed: {ex.Message}")
+                );
             }
         }
     }

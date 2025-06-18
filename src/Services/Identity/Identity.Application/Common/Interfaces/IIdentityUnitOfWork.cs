@@ -9,4 +9,3 @@ public interface IIdentityUnitOfWork : IEfUnitOfWork
     IStudentProfileRepository StudentProfiles { get; }
     ITeacherProfileRepository TeacherProfiles { get; }
 }
-

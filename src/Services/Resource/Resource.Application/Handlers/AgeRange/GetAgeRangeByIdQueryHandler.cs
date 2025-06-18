@@ -6,7 +6,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.AgeRange
 {
-    public class GetAgeRangeByIdQueryHandler : IRequestHandler<GetAgeRangeByIdQuery, AgeRangeResponse>
+    public class GetAgeRangeByIdQueryHandler
+        : IRequestHandler<GetAgeRangeByIdQuery, AgeRangeResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -15,12 +16,18 @@ namespace Resource.Application.Handlers.AgeRange
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<AgeRangeResponse> Handle(GetAgeRangeByIdQuery request, CancellationToken cancellationToken)
+        public async Task<AgeRangeResponse> Handle(
+            GetAgeRangeByIdQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
                 var spec = new AgeRangeByIdSpecification(request.Id);
-                var ageRange = await _unitOfWork.AgeRanges.FirstOrDefaultAsync(spec, cancellationToken);
+                var ageRange = await _unitOfWork.AgeRanges.FirstOrDefaultAsync(
+                    spec,
+                    cancellationToken
+                );
                 if (ageRange == null)
                     throw new KeyNotFoundException($"AgeRange with ID {request.Id} not found.");
 
@@ -29,15 +36,21 @@ namespace Resource.Application.Handlers.AgeRange
                     Id = ageRange.Id,
                     AgeRangeLabel = ageRange.AgeRangeLabel,
                     MaxAge = ageRange.MaxAge,
-                    MinAge = ageRange.MinAge
+                    MinAge = ageRange.MinAge,
                 };
-                response.CourseIds.AddRange(ageRange.CourseAgeRanges?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                response.CourseIds.AddRange(
+                    ageRange.CourseAgeRanges?.Select(x => x.CourseId.ToString())
+                        ?? Enumerable.Empty<string>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the AgeRange: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the AgeRange: {ex.Message}",
+                    ex
+                );
             }
         }
     }

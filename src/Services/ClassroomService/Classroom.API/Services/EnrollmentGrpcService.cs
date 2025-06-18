@@ -10,12 +10,16 @@ namespace Classroom.API.Services
     public class EnrollmentGrpcService : GrpcEnrollment.GrpcEnrollmentBase
     {
         private readonly IMediator _mediator;
+
         public EnrollmentGrpcService(IMediator mediator)
         {
             _mediator = mediator;
         }
 
-        public override async Task<GrpcPagedEnrollmentsResponse> GetPagedEnrollments(GetEnrollmentsRequest request, ServerCallContext context)
+        public override async Task<GrpcPagedEnrollmentsResponse> GetPagedEnrollments(
+            GetEnrollmentsRequest request,
+            ServerCallContext context
+        )
         {
             // Map request gRPC → domain params
             var queryParams = request.ToEnrollmentParams();
@@ -28,14 +32,17 @@ namespace Classroom.API.Services
                 PageNumber = result.PageNumber,
                 PageSize = result.PageSize,
                 TotalCount = result.TotalCount,
-                TotalPages = result.TotalPages
+                TotalPages = result.TotalPages,
             };
             response.Enrollments.AddRange(result.Items.Select(e => e.ToGrpcEnrollmentModel()));
 
             return response;
         }
 
-        public override async Task<GrpcEnrollmentResponse> CreateEnrollment(CreateEnrollmentRequest request, ServerCallContext context)
+        public override async Task<GrpcEnrollmentResponse> CreateEnrollment(
+            CreateEnrollmentRequest request,
+            ServerCallContext context
+        )
         {
             // Map request gRPC → domain model
             var command = request.ToCreatEnrollmentCommand();
@@ -43,21 +50,21 @@ namespace Classroom.API.Services
             // Map result domain → gRPC
             var response = new GrpcEnrollmentResponse
             {
-                Enrollment = result.ToGrpcEnrollmentModel()
+                Enrollment = result.ToGrpcEnrollmentModel(),
             };
             return response;
         }
 
-        public override async Task<DeleteEnrollmentResponse> DeleteEnrollment(DeleteEnrollmentRequest request, ServerCallContext context)
+        public override async Task<DeleteEnrollmentResponse> DeleteEnrollment(
+            DeleteEnrollmentRequest request,
+            ServerCallContext context
+        )
         {
             // Map request gRPC → domain model
             var command = new DeleteEnrollmentCommand(request.Id);
             var result = await _mediator.Send(command);
 
-            var response = new DeleteEnrollmentResponse
-            {
-                Success = result
-            };
+            var response = new DeleteEnrollmentResponse { Success = result };
             return response;
         }
     }

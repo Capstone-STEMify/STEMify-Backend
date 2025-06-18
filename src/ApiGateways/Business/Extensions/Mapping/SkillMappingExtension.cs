@@ -7,11 +7,16 @@ namespace Business.Extensions.Mapping
     public static class SkillMappingExtension
     {
         // Mapping from GRPC Response to Domain Model
-        public static Models.Skill.SkillResponse ToSkillResponse(this Shared.Protos.Resource.SkillResponse grpcSkillModel)
+        public static Models.Skill.SkillResponse ToSkillResponse(
+            this Shared.Protos.Resource.SkillResponse grpcSkillModel
+        )
         {
             if (grpcSkillModel == null)
             {
-                throw new ArgumentNullException(nameof(grpcSkillModel), "GRPC Skill model cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcSkillModel),
+                    "GRPC Skill model cannot be null"
+                );
             }
             return new Models.Skill.SkillResponse
             {
@@ -21,16 +26,26 @@ namespace Business.Extensions.Mapping
                 Description = grpcSkillModel.Description,
             };
         }
-        public static PageList<Models.Skill.SkillResponse> ToPagedSkillResponse(this PagedSkillList grpcPagedSkillsResponse)
+
+        public static PageList<Models.Skill.SkillResponse> ToPagedSkillResponse(
+            this PagedSkillList grpcPagedSkillsResponse
+        )
         {
             if (grpcPagedSkillsResponse == null)
             {
-                throw new ArgumentNullException(nameof(grpcPagedSkillsResponse), "GRPC Paged Skills response cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcPagedSkillsResponse),
+                    "GRPC Paged Skills response cannot be null"
+                );
             }
             var items = grpcPagedSkillsResponse.Skills.Select(c => c.ToSkillResponse()).ToList();
-            return new PageList<Models.Skill.SkillResponse>(items, grpcPagedSkillsResponse.PageNumber, grpcPagedSkillsResponse.PageSize, grpcPagedSkillsResponse.TotalCount);
+            return new PageList<Models.Skill.SkillResponse>(
+                items,
+                grpcPagedSkillsResponse.PageNumber,
+                grpcPagedSkillsResponse.PageSize,
+                grpcPagedSkillsResponse.TotalCount
+            );
         }
-
 
         // Mapping from Request Model to GRPC request
 
@@ -38,7 +53,10 @@ namespace Business.Extensions.Mapping
         {
             if (skillCreate == null)
             {
-                throw new ArgumentNullException(nameof(skillCreate), "Skill create request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(skillCreate),
+                    "Skill create request cannot be null"
+                );
             }
             return new CreateSkillRequest
             {
@@ -52,7 +70,10 @@ namespace Business.Extensions.Mapping
         {
             if (skillParams == null)
             {
-                throw new ArgumentNullException(nameof(skillParams), "Skill parameters cannot be null");
+                throw new ArgumentNullException(
+                    nameof(skillParams),
+                    "Skill parameters cannot be null"
+                );
             }
             return new QuerySkillsRequest
             {
@@ -67,7 +88,10 @@ namespace Business.Extensions.Mapping
         {
             if (skillUpdate == null)
             {
-                throw new ArgumentNullException(nameof(skillUpdate), "Skill update request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(skillUpdate),
+                    "Skill update request cannot be null"
+                );
             }
             return new UpdateSkillRequest
             {

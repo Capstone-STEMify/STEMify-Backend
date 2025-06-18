@@ -38,13 +38,9 @@ public class User : AggregateRoot<Guid>
     {
         var user = new User(id, email, userName, UserRole.Teacher);
 
-        user.AddDomainEvent(new UserCreatedEvent(
-            id,
-            email,
-            userName,
-            UserRole.Teacher.ToString(),
-            DateTime.UtcNow
-        ));
+        user.AddDomainEvent(
+            new UserCreatedEvent(id, email, userName, UserRole.Teacher.ToString(), DateTime.UtcNow)
+        );
 
         return user;
     }
@@ -53,13 +49,9 @@ public class User : AggregateRoot<Guid>
     {
         var user = new User(id, email, userName, UserRole.Student);
 
-        user.AddDomainEvent(new UserCreatedEvent(
-            id,
-            email,
-            userName,
-            UserRole.Student.ToString(),
-            DateTime.UtcNow
-        ));
+        user.AddDomainEvent(
+            new UserCreatedEvent(id, email, userName, UserRole.Student.ToString(), DateTime.UtcNow)
+        );
 
         return user;
     }
@@ -68,13 +60,9 @@ public class User : AggregateRoot<Guid>
     {
         var user = new User(id, email, userName, UserRole.Staff);
 
-        user.AddDomainEvent(new UserCreatedEvent(
-            id,
-            email,
-            userName,
-            UserRole.Staff.ToString(),
-            DateTime.UtcNow
-        ));
+        user.AddDomainEvent(
+            new UserCreatedEvent(id, email, userName, UserRole.Staff.ToString(), DateTime.UtcNow)
+        );
 
         return user;
     }
@@ -83,13 +71,9 @@ public class User : AggregateRoot<Guid>
     {
         var user = new User(id, email, userName, UserRole.Admin);
 
-        user.AddDomainEvent(new UserCreatedEvent(
-            id,
-            email,
-            userName,
-            UserRole.Admin.ToString(),
-            DateTime.UtcNow
-        ));
+        user.AddDomainEvent(
+            new UserCreatedEvent(id, email, userName, UserRole.Admin.ToString(), DateTime.UtcNow)
+        );
 
         return user;
     }
@@ -106,12 +90,7 @@ public class User : AggregateRoot<Guid>
         Status = UserStatus.Active;
         UpdatedAt = DateTime.UtcNow;
 
-        AddDomainEvent(new UserActivatedEvent(
-            Id,
-            Email,
-            DateTime.UtcNow,
-            activatedBy
-        ));
+        AddDomainEvent(new UserActivatedEvent(Id, Email, DateTime.UtcNow, activatedBy));
     }
 
     public void Login(string? ipAddress = null, string? userAgent = null)
@@ -122,16 +101,15 @@ public class User : AggregateRoot<Guid>
         LastLoginAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
 
-        AddDomainEvent(new UserLoggedInEvent(
-            Id,
-            Email,
-            DateTime.UtcNow,
-            ipAddress,
-            userAgent
-        ));
+        AddDomainEvent(new UserLoggedInEvent(Id, Email, DateTime.UtcNow, ipAddress, userAgent));
     }
 
-    public void CreateTeacherProfile(string firstName, string lastName, string? bio = null, string? specialization = null)
+    public void CreateTeacherProfile(
+        string firstName,
+        string lastName,
+        string? bio = null,
+        string? specialization = null
+    )
     {
         if (Role != UserRole.Teacher)
             throw new InvalidOperationException("Only teachers can create teacher profiles");
@@ -142,15 +120,18 @@ public class User : AggregateRoot<Guid>
         TeacherProfile = TeacherProfile.Create(Id, firstName, lastName, bio, specialization);
         UpdatedAt = DateTime.UtcNow;
 
-        AddDomainEvent(new UserProfileUpdatedEvent(
-            Id,
-            nameof(TeacherProfile),
-            "Created",
-            UpdatedAt
-        ));
+        AddDomainEvent(
+            new UserProfileUpdatedEvent(Id, nameof(TeacherProfile), "Created", UpdatedAt)
+        );
     }
 
-    public void CreateStudentProfile(string firstName, string lastName, DateTime dateOfBirth, string? bio = null, string? major = null)
+    public void CreateStudentProfile(
+        string firstName,
+        string lastName,
+        DateTime dateOfBirth,
+        string? bio = null,
+        string? major = null
+    )
     {
         if (Role != UserRole.Student)
             throw new InvalidOperationException("Only students can create student profiles.");
@@ -161,16 +142,15 @@ public class User : AggregateRoot<Guid>
         StudentProfile = StudentProfile.Create(Id, firstName, lastName, dateOfBirth, bio, major);
         UpdatedAt = DateTime.UtcNow;
 
-        AddDomainEvent(new UserProfileUpdatedEvent(
-            Id,
-            nameof(StudentProfile),
-            "Created",
-            UpdatedAt
-        ));
+        AddDomainEvent(
+            new UserProfileUpdatedEvent(Id, nameof(StudentProfile), "Created", UpdatedAt)
+        );
     }
 
     // Business logic methods
     public bool IsActive() => Status == UserStatus.Active;
+
     public bool IsEmailConfirmed() => EmailConfirmedAt.HasValue;
+
     public bool CanLogin() => Status == UserStatus.Active && IsEmailConfirmed();
 }

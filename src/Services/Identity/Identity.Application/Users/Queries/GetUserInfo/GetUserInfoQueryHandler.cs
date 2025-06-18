@@ -17,7 +17,10 @@ public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInf
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<UserInfoDto> Handle(GetUserInfoQuery request, CancellationToken cancellationToken)
+    public async Task<UserInfoDto> Handle(
+        GetUserInfoQuery request,
+        CancellationToken cancellationToken
+    )
     {
         // Use Specification with include
         var spec = new UserWithProfileSpecification(request.UserId);
@@ -29,7 +32,7 @@ public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInf
         {
             Sub = user.Id.ToString(),
             Email = user.Email.Value,
-            EmailVerified = user.IsEmailConfirmed()
+            EmailVerified = user.IsEmailConfirmed(),
         };
 
         // Always include profile info for this query

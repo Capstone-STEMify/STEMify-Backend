@@ -58,12 +58,26 @@ jobs:
         shell: bash
         run: dotnet tool restore
 
+      - name: Install CSharpier Tool
+        shell: bash
+        run: |
+          echo "📦 Installing CSharpier"
+          dotnet tool install --global csharpier --version 1.0.2
+          echo "Adding CSharpier to PATH"
+          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+
+
       - name: Run Format Task
         if: success()
         shell: bash
         id: format
         run: |
-          echo "🧹 Checking format in folder: ${{ inputs.project-path }}" dotnet tool run csharpier ${{ inputs.project-path }} --check echo "🧹 Checking format in folder: ${{ inputs.tests-path }}" dotnet tool run csharpier ${{ inputs.tests-path }} --check
+          echo "🧹 Checking format in folder: ${{ inputs.project-path }}"
+          # use the `check` subcommand, not a --check flag:
+          csharpier check ${{ inputs.project-path }}
+
+          echo "🧹 Checking format in folder: ${{ inputs.tests-path }}"
+          csharpier check ${{ inputs.tests-path }}
 
       - name: Run Style Task
         if: success()
@@ -88,5 +102,4 @@ jobs:
         if: success()
         shell: bash
         run: |
-          echo "📂 Running build in folder: ${{ inputs.project-path }}"
-          dotnet build ${{ inputs.project-path }} --verbosity diagnostic
+          echo "📂 Running build for all csproj in: ${{ inputs.project-path }}" find ${{ inputs.project-path }} -name "*.csproj" -exec dotnet build {} --verbosity diagnostic \;

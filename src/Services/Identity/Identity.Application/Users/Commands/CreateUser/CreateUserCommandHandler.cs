@@ -15,7 +15,10 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
     private readonly IIdentityUnitOfWork _unitOfWork;
     private readonly IIdentityService _identityService;
 
-    public CreateUserCommandHandler(IIdentityUnitOfWork unitOfWork, IIdentityService identityService)
+    public CreateUserCommandHandler(
+        IIdentityUnitOfWork unitOfWork,
+        IIdentityService identityService
+    )
     {
         _unitOfWork = unitOfWork;
         _identityService = identityService;
@@ -29,17 +32,26 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
 
         // Check uniqueness using Specification Pattern
         var emailSpec = new UserByEmailSpecification(email);
-        var existingUserByEmail = await _unitOfWork.Users.FirstOrDefaultAsync(emailSpec, cancellationToken);
+        var existingUserByEmail = await _unitOfWork.Users.FirstOrDefaultAsync(
+            emailSpec,
+            cancellationToken
+        );
         if (existingUserByEmail != null)
             throw new InvalidOperationException("Email already exists");
 
         var userNameSpec = new UserByUserNameSpecification(userName);
-        var existingUserByUserName = await _unitOfWork.Users.FirstOrDefaultAsync(userNameSpec, cancellationToken);
+        var existingUserByUserName = await _unitOfWork.Users.FirstOrDefaultAsync(
+            userNameSpec,
+            cancellationToken
+        );
         if (existingUserByUserName != null)
             throw new InvalidOperationException("Username already exists");
 
         // Create ASP.NET Identity user with password
-        var (result, identityUserId) = await _identityService.CreateUserAsync(request.Email, request.Password);
+        var (result, identityUserId) = await _identityService.CreateUserAsync(
+            request.Email,
+            request.Password
+        );
         if (!result)
             throw new InvalidOperationException("Failed to create ASP.NET Identity user");
 
@@ -50,7 +62,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
             UserRole.Student => User.CreateStudent(Guid.Parse(identityUserId), email, userName),
             UserRole.Admin => User.CreateAdmin(Guid.Parse(identityUserId), email, userName),
             UserRole.Staff => User.CreateStaff(Guid.Parse(identityUserId), email, userName),
-            _ => throw new ArgumentException($"Invalid role: {request.Role}")
+            _ => throw new ArgumentException($"Invalid role: {request.Role}"),
         };
 
         // Save to database

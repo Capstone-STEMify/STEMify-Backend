@@ -20,10 +20,7 @@ public class UserInfoResponseDto
     /// <returns></returns>
     public Dictionary<string, object> ToDictionary()
     {
-        var claims = new Dictionary<string, object>
-        {
-            ["sub"] = Sub
-        };
+        var claims = new Dictionary<string, object> { ["sub"] = Sub };
 
         if (!string.IsNullOrEmpty(Email))
             claims["email"] = Email;

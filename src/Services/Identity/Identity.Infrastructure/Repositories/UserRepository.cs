@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Ardalis.Specification;
 using Contracts.Abstractions.Paging;
 using Contracts.Common.Interfaces.Paging;
@@ -12,7 +13,6 @@ using Identity.Infrastructure.Identity;
 using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System.Linq.Expressions;
 
 namespace Identity.Infrastructure.Repositories;
 
@@ -30,16 +30,16 @@ public class UserRepository : IUserRepository
 
     public async Task<User?> GetByEmailAsync(Email email)
     {
-        var applicationUser = await _context.Users
-            .FirstOrDefaultAsync(u => u.Email == email.Value);
+        var applicationUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == email.Value);
 
         return applicationUser?.ToDomainUser();
     }
 
     public async Task<User?> GetByUserNameAsync(UserName userName)
     {
-        var applicationUser = await _context.Users
-            .FirstOrDefaultAsync(u => u.UserName == userName.Value);
+        var applicationUser = await _context.Users.FirstOrDefaultAsync(u =>
+            u.UserName == userName.Value
+        );
 
         return applicationUser?.ToDomainUser();
     }
@@ -48,7 +48,9 @@ public class UserRepository : IUserRepository
     {
         if (excludeUserId.HasValue)
         {
-            return !await _context.Users.AnyAsync(u => u.Email == email.Value && u.Id != excludeUserId.Value);
+            return !await _context.Users.AnyAsync(u =>
+                u.Email == email.Value && u.Id != excludeUserId.Value
+            );
         }
 
         return !await _context.Users.AnyAsync(u => u.Email == email.Value);
@@ -58,7 +60,9 @@ public class UserRepository : IUserRepository
     {
         if (excludeUserId.HasValue)
         {
-            return !await _context.Users.AnyAsync(u => u.UserName == userName.Value && u.Id != excludeUserId.Value);
+            return !await _context.Users.AnyAsync(u =>
+                u.UserName == userName.Value && u.Id != excludeUserId.Value
+            );
         }
 
         return !await _context.Users.AnyAsync(u => u.UserName == userName.Value);
@@ -66,8 +70,8 @@ public class UserRepository : IUserRepository
 
     public async Task<IEnumerable<User>> GetActiveUsersAsync()
     {
-        var applicationUsers = await _context.Users
-            .Where(u => u.Status == UserStatus.Active)
+        var applicationUsers = await _context
+            .Users.Where(u => u.Status == UserStatus.Active)
             .ToListAsync();
 
         return applicationUsers.Select(u => u.ToDomainUser());
@@ -75,17 +79,15 @@ public class UserRepository : IUserRepository
 
     public async Task<IEnumerable<User>> GetUsersByRoleAsync(UserRole role)
     {
-        var applicationUsers = await _context.Users
-            .Where(u => u.Role == role)
-            .ToListAsync();
+        var applicationUsers = await _context.Users.Where(u => u.Role == role).ToListAsync();
 
         return applicationUsers.Select(u => u.ToDomainUser());
     }
 
     public async Task<User?> GetWithProfileAsync(Guid userId)
     {
-        var applicationUser = await _context.Users
-            .Where(u => u.Id == userId)
+        var applicationUser = await _context
+            .Users.Where(u => u.Id == userId)
             .Include(u => u.StudentProfile)
             .Include(u => u.TeacherProfile)
             .FirstOrDefaultAsync();
@@ -96,40 +98,64 @@ public class UserRepository : IUserRepository
     // IRepositoryBaseAsync implementation
     public async Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var applicationUser = await _context.Users.FindAsync(new object[] { id }, cancellationToken);
+        var applicationUser = await _context.Users.FindAsync(
+            new object[] { id },
+            cancellationToken
+        );
         return applicationUser?.ToDomainUser();
     }
 
-    public async Task<User?> FindOneAsync(Expression<Func<User, bool>> expression, CancellationToken cancellationToken = default)
+    public async Task<User?> FindOneAsync(
+        Expression<Func<User, bool>> expression,
+        CancellationToken cancellationToken = default
+    )
     {
         // For TPT approach, we'll handle specific common patterns
-        throw new NotImplementedException("Use specific methods like GetByEmailAsync or GetByUserNameAsync instead");
+        throw new NotImplementedException(
+            "Use specific methods like GetByEmailAsync or GetByUserNameAsync instead"
+        );
     }
 
-    public async Task<IReadOnlyList<User>> FindAsync(Expression<Func<User, bool>> expression, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<User>> FindAsync(
+        Expression<Func<User, bool>> expression,
+        CancellationToken cancellationToken = default
+    )
     {
         throw new NotImplementedException("Use specific methods like GetUsersByRoleAsync instead");
     }
 
-    public async Task<IReadOnlyList<User>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<User>> GetAllAsync(
+        CancellationToken cancellationToken = default
+    )
     {
         var applicationUsers = await _context.Users.ToListAsync(cancellationToken);
         return applicationUsers.Select(u => u.ToDomainUser()).ToList();
     }
 
-    public async Task<IReadOnlyList<User>> GetAllAsync(ISpecification<User> specification, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<User>> GetAllAsync(
+        ISpecification<User> specification,
+        CancellationToken cancellationToken = default
+    )
     {
         var query = BuildQueryFromSpecification(specification);
         var applicationUsers = await query.ToListAsync(cancellationToken);
         return applicationUsers.Select(u => u.ToDomainUser()).ToList();
     }
 
-    public async Task<IReadOnlyList<TResult>> GetAllAsync<TResult>(ISpecification<User, TResult> specification, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<TResult>> GetAllAsync<TResult>(
+        ISpecification<User, TResult> specification,
+        CancellationToken cancellationToken = default
+    )
     {
-        throw new NotImplementedException("Projection specifications not implemented for this TPT approach");
+        throw new NotImplementedException(
+            "Projection specifications not implemented for this TPT approach"
+        );
     }
 
-    public async Task<int> CountAsync(ISpecification<User> specification, CancellationToken cancellationToken = default)
+    public async Task<int> CountAsync(
+        ISpecification<User> specification,
+        CancellationToken cancellationToken = default
+    )
     {
         var query = BuildQueryFromSpecification(specification);
         return await query.CountAsync(cancellationToken);
@@ -140,54 +166,99 @@ public class UserRepository : IUserRepository
         return await _context.Users.CountAsync(cancellationToken);
     }
 
-    public async Task<bool> AnyAsync(ISpecification<User> specification, CancellationToken cancellationToken = default)
+    public async Task<bool> AnyAsync(
+        ISpecification<User> specification,
+        CancellationToken cancellationToken = default
+    )
     {
         var query = BuildQueryFromSpecification(specification);
         return await query.AnyAsync(cancellationToken);
     }
 
-    public async Task<bool> AnyAsync(Expression<Func<User, bool>> expression, CancellationToken cancellationToken = default)
+    public async Task<bool> AnyAsync(
+        Expression<Func<User, bool>> expression,
+        CancellationToken cancellationToken = default
+    )
     {
-        throw new NotImplementedException("Expression-based queries not implemented for this TPT approach");
+        throw new NotImplementedException(
+            "Expression-based queries not implemented for this TPT approach"
+        );
     }
 
-    public async Task<User?> FirstOrDefaultAsync(ISpecification<User> specification, CancellationToken cancellationToken = default)
+    public async Task<User?> FirstOrDefaultAsync(
+        ISpecification<User> specification,
+        CancellationToken cancellationToken = default
+    )
     {
         var query = BuildQueryFromSpecification(specification);
         var applicationUser = await query.FirstOrDefaultAsync(cancellationToken);
         return applicationUser?.ToDomainUser();
     }
 
-    public async Task<TResult?> FirstOrDefaultAsync<TResult>(ISpecification<User, TResult> specification, CancellationToken cancellationToken = default)
+    public async Task<TResult?> FirstOrDefaultAsync<TResult>(
+        ISpecification<User, TResult> specification,
+        CancellationToken cancellationToken = default
+    )
     {
-        throw new NotImplementedException("Projection specifications not implemented for this TPT approach");
+        throw new NotImplementedException(
+            "Projection specifications not implemented for this TPT approach"
+        );
     }
 
-    public async Task<User?> SingleOrDefaultAsync(ISingleResultSpecification<User> specification, CancellationToken cancellationToken = default)
+    public async Task<User?> SingleOrDefaultAsync(
+        ISingleResultSpecification<User> specification,
+        CancellationToken cancellationToken = default
+    )
     {
         var query = BuildQueryFromSpecification(specification);
         var applicationUser = await query.SingleOrDefaultAsync(cancellationToken);
         return applicationUser?.ToDomainUser();
     }
 
-    public async Task<TResult?> SingleOrDefaultAsync<TResult>(ISingleResultSpecification<User, TResult> specification, CancellationToken cancellationToken = default)
+    public async Task<TResult?> SingleOrDefaultAsync<TResult>(
+        ISingleResultSpecification<User, TResult> specification,
+        CancellationToken cancellationToken = default
+    )
     {
-        throw new NotImplementedException("Projection specifications not implemented for this TPT approach");
+        throw new NotImplementedException(
+            "Projection specifications not implemented for this TPT approach"
+        );
     }
 
-    public IQueryable<TResult> ProjectBy<TResult, TSortKey>(Func<IQueryable<User>, IQueryable<TResult>> selector, Expression<Func<User, TSortKey>>? orderBy = null, Expression<Func<User, bool>>? predicate = null) where TResult : class
+    public IQueryable<TResult> ProjectBy<TResult, TSortKey>(
+        Func<IQueryable<User>, IQueryable<TResult>> selector,
+        Expression<Func<User, TSortKey>>? orderBy = null,
+        Expression<Func<User, bool>>? predicate = null
+    )
+        where TResult : class
     {
         throw new NotImplementedException("ProjectBy not implemented for this TPT approach");
     }
 
-    public async Task<IPageList<User>> GetByPageFilter<TSortKey>(IPageRequest pageRequest, Expression<Func<User, TSortKey>>? orderBy = null, Expression<Func<User, bool>>? predicate = null, CancellationToken cancellationToken = default)
+    public async Task<IPageList<User>> GetByPageFilter<TSortKey>(
+        IPageRequest pageRequest,
+        Expression<Func<User, TSortKey>>? orderBy = null,
+        Expression<Func<User, bool>>? predicate = null,
+        CancellationToken cancellationToken = default
+    )
     {
-        throw new NotImplementedException("Use specific pagination methods in query handlers for better performance with TPT");
+        throw new NotImplementedException(
+            "Use specific pagination methods in query handlers for better performance with TPT"
+        );
     }
 
-    public async Task<IPageList<TResult>> GetByPageFilter<TSortKey, TResult>(IPageRequest pageRequest, Func<IQueryable<User>, IQueryable<TResult>> selector, Expression<Func<User, TSortKey>>? orderBy = null, Expression<Func<User, bool>>? predicate = null, CancellationToken cancellationToken = default) where TResult : class
+    public async Task<IPageList<TResult>> GetByPageFilter<TSortKey, TResult>(
+        IPageRequest pageRequest,
+        Func<IQueryable<User>, IQueryable<TResult>> selector,
+        Expression<Func<User, TSortKey>>? orderBy = null,
+        Expression<Func<User, bool>>? predicate = null,
+        CancellationToken cancellationToken = default
+    )
+        where TResult : class
     {
-        throw new NotImplementedException("Use specific pagination methods in query handlers for better performance with TPT");
+        throw new NotImplementedException(
+            "Use specific pagination methods in query handlers for better performance with TPT"
+        );
     }
 
     public async Task<User> AddAsync(User entity, CancellationToken cancellationToken = default)
@@ -218,7 +289,10 @@ public class UserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
-    public Task DeleteRangeAsync(IReadOnlyList<User> entities, CancellationToken cancellationToken = default)
+    public Task DeleteRangeAsync(
+        IReadOnlyList<User> entities,
+        CancellationToken cancellationToken = default
+    )
     {
         var ids = entities.Select(e => e.Id).ToList();
         var applicationUsers = _context.Users.Where(u => ids.Contains(u.Id));
@@ -226,9 +300,14 @@ public class UserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
-    public Task DeleteAsync(Expression<Func<User, bool>> predicate, CancellationToken cancellationToken = default)
+    public Task DeleteAsync(
+        Expression<Func<User, bool>> predicate,
+        CancellationToken cancellationToken = default
+    )
     {
-        throw new NotImplementedException("Expression-based delete not supported for this TPT approach. Use specific delete methods.");
+        throw new NotImplementedException(
+            "Expression-based delete not supported for this TPT approach. Use specific delete methods."
+        );
     }
 
     public Task DeleteByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -264,28 +343,50 @@ public class UserRepository : IUserRepository
     /// Build query from specification by manually handling each specification type
     /// This is more maintainable than complex expression translation
     /// </summary>
-    private IQueryable<ApplicationUser> BuildQueryFromSpecification(ISpecification<User> specification)
+    private IQueryable<ApplicationUser> BuildQueryFromSpecification(
+        ISpecification<User> specification
+    )
     {
         return specification switch
         {
-            StudentsWithProfilesSpecification studentsSpec => BuildStudentsWithProfilesQuery(studentsSpec),
-            TeachersWithProfilesSpecification teachersSpec => BuildTeachersWithProfilesQuery(teachersSpec),
-            SearchStudentsSpecification searchStudentsSpec => BuildSearchStudentsQuery(searchStudentsSpec),
-            SearchTeachersSpecification searchTeachersSpec => BuildSearchTeachersQuery(searchTeachersSpec),
-            StudentsByAgeRangeSpecification ageRangeSpec => BuildStudentsByAgeRangeQuery(ageRangeSpec),
-            UserWithProfileSpecification userWithProfileSpec => BuildUserWithProfileQuery(userWithProfileSpec),
+            StudentsWithProfilesSpecification studentsSpec => BuildStudentsWithProfilesQuery(
+                studentsSpec
+            ),
+            TeachersWithProfilesSpecification teachersSpec => BuildTeachersWithProfilesQuery(
+                teachersSpec
+            ),
+            SearchStudentsSpecification searchStudentsSpec => BuildSearchStudentsQuery(
+                searchStudentsSpec
+            ),
+            SearchTeachersSpecification searchTeachersSpec => BuildSearchTeachersQuery(
+                searchTeachersSpec
+            ),
+            StudentsByAgeRangeSpecification ageRangeSpec => BuildStudentsByAgeRangeQuery(
+                ageRangeSpec
+            ),
+            UserWithProfileSpecification userWithProfileSpec => BuildUserWithProfileQuery(
+                userWithProfileSpec
+            ),
             UserByIdSpecification userByIdSpec => BuildUserByIdQuery(userByIdSpec),
-            UserByIdWithStudentProfileSpecification userByIdWithStudentSpec => BuildUserByIdWithStudentProfileQuery(userByIdWithStudentSpec),
-            UserByIdWithTeacherProfileSpecification userByIdWithTeacherSpec => BuildUserByIdWithTeacherProfileQuery(userByIdWithTeacherSpec),
-            UniqueUserNameSpecification uniqueUserNameSpec => BuildUniqueUserNameQuery(uniqueUserNameSpec),
-            _ => throw new NotSupportedException($"Specification type {specification.GetType().Name} is not supported")
+            UserByIdWithStudentProfileSpecification userByIdWithStudentSpec =>
+                BuildUserByIdWithStudentProfileQuery(userByIdWithStudentSpec),
+            UserByIdWithTeacherProfileSpecification userByIdWithTeacherSpec =>
+                BuildUserByIdWithTeacherProfileQuery(userByIdWithTeacherSpec),
+            UniqueUserNameSpecification uniqueUserNameSpec => BuildUniqueUserNameQuery(
+                uniqueUserNameSpec
+            ),
+            _ => throw new NotSupportedException(
+                $"Specification type {specification.GetType().Name} is not supported"
+            ),
         };
     }
 
-    private IQueryable<ApplicationUser> BuildStudentsWithProfilesQuery(StudentsWithProfilesSpecification spec)
+    private IQueryable<ApplicationUser> BuildStudentsWithProfilesQuery(
+        StudentsWithProfilesSpecification spec
+    )
     {
-        var query = _context.Users
-            .Where(u => u.Role == UserRole.Student && u.StudentProfile != null)
+        var query = _context
+            .Users.Where(u => u.Role == UserRole.Student && u.StudentProfile != null)
             .Include(u => u.StudentProfile)
             .OrderBy(u => u.CreatedAt);
 
@@ -296,10 +397,12 @@ public class UserRepository : IUserRepository
         return query;
     }
 
-    private IQueryable<ApplicationUser> BuildTeachersWithProfilesQuery(TeachersWithProfilesSpecification spec)
+    private IQueryable<ApplicationUser> BuildTeachersWithProfilesQuery(
+        TeachersWithProfilesSpecification spec
+    )
     {
-        var query = _context.Users
-            .Where(u => u.Role == UserRole.Teacher && u.TeacherProfile != null)
+        var query = _context
+            .Users.Where(u => u.Role == UserRole.Teacher && u.TeacherProfile != null)
             .Include(u => u.TeacherProfile)
             .OrderBy(u => u.CreatedAt);
 
@@ -308,8 +411,8 @@ public class UserRepository : IUserRepository
 
     private IQueryable<ApplicationUser> BuildSearchStudentsQuery(SearchStudentsSpecification spec)
     {
-        var query = _context.Users
-            .Where(u => u.Role == UserRole.Student && u.StudentProfile != null)
+        var query = _context
+            .Users.Where(u => u.Role == UserRole.Student && u.StudentProfile != null)
             .Include(u => u.StudentProfile)
             .OrderBy(u => u.CreatedAt);
 
@@ -318,18 +421,20 @@ public class UserRepository : IUserRepository
 
     private IQueryable<ApplicationUser> BuildSearchTeachersQuery(SearchTeachersSpecification spec)
     {
-        var query = _context.Users
-            .Where(u => u.Role == UserRole.Teacher && u.TeacherProfile != null)
+        var query = _context
+            .Users.Where(u => u.Role == UserRole.Teacher && u.TeacherProfile != null)
             .Include(u => u.TeacherProfile)
             .OrderBy(u => u.CreatedAt);
 
         return query;
     }
 
-    private IQueryable<ApplicationUser> BuildStudentsByAgeRangeQuery(StudentsByAgeRangeSpecification spec)
+    private IQueryable<ApplicationUser> BuildStudentsByAgeRangeQuery(
+        StudentsByAgeRangeSpecification spec
+    )
     {
-        var query = _context.Users
-            .Where(u => u.Role == UserRole.Student && u.StudentProfile != null)
+        var query = _context
+            .Users.Where(u => u.Role == UserRole.Student && u.StudentProfile != null)
             .Include(u => u.StudentProfile)
             .OrderBy(u => u.StudentProfile.DateOfBirth);
 
@@ -339,9 +444,7 @@ public class UserRepository : IUserRepository
     private IQueryable<ApplicationUser> BuildUserWithProfileQuery(UserWithProfileSpecification spec)
     {
         // Get userId from specification (need reflection or make specification expose the value)
-        var query = _context.Users
-            .Include(u => u.TeacherProfile)
-            .Include(u => u.StudentProfile);
+        var query = _context.Users.Include(u => u.TeacherProfile).Include(u => u.StudentProfile);
 
         return query;
     }
@@ -352,18 +455,20 @@ public class UserRepository : IUserRepository
         return query;
     }
 
-    private IQueryable<ApplicationUser> BuildUserByIdWithStudentProfileQuery(UserByIdWithStudentProfileSpecification spec)
+    private IQueryable<ApplicationUser> BuildUserByIdWithStudentProfileQuery(
+        UserByIdWithStudentProfileSpecification spec
+    )
     {
-        var query = _context.Users
-            .Include(u => u.StudentProfile);
+        var query = _context.Users.Include(u => u.StudentProfile);
 
         return query;
     }
 
-    private IQueryable<ApplicationUser> BuildUserByIdWithTeacherProfileQuery(UserByIdWithTeacherProfileSpecification spec)
+    private IQueryable<ApplicationUser> BuildUserByIdWithTeacherProfileQuery(
+        UserByIdWithTeacherProfileSpecification spec
+    )
     {
-        var query = _context.Users
-            .Include(u => u.TeacherProfile);
+        var query = _context.Users.Include(u => u.TeacherProfile);
 
         return query;
     }

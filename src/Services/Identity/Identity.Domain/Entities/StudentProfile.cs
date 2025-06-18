@@ -6,7 +6,14 @@ public class StudentProfile : EntityBase<Guid>
 {
     private StudentProfile() { } // For EF Core
 
-    private StudentProfile(Guid id, string firstName, string lastName, DateTime dateOfBirth, string? bio, string? major)
+    private StudentProfile(
+        Guid id,
+        string firstName,
+        string lastName,
+        DateTime dateOfBirth,
+        string? bio,
+        string? major
+    )
     {
         Id = id;
         FirstName = firstName;
@@ -27,7 +34,14 @@ public class StudentProfile : EntityBase<Guid>
     public DateTime UpdatedAt { get; private set; }
 
     // Factory method
-    public static StudentProfile Create(Guid userId, string firstName, string lastName, DateTime dateOfBirth, string? bio = null, string? major = null)
+    public static StudentProfile Create(
+        Guid userId,
+        string firstName,
+        string lastName,
+        DateTime dateOfBirth,
+        string? bio = null,
+        string? major = null
+    )
     {
         if (string.IsNullOrWhiteSpace(firstName))
             throw new ArgumentException("First name cannot be null or empty", nameof(firstName));
@@ -36,10 +50,16 @@ public class StudentProfile : EntityBase<Guid>
 
         // Business rule: Student must be at least 16 years old
         if (CalculateAge(dateOfBirth) < 16)
-            throw new ArgumentException("Student must be at least 16 years old", nameof(dateOfBirth));
+            throw new ArgumentException(
+                "Student must be at least 16 years old",
+                nameof(dateOfBirth)
+            );
 
         if (dateOfBirth > DateTime.Today)
-            throw new ArgumentException("Date of birth cannot be in the future", nameof(dateOfBirth));
+            throw new ArgumentException(
+                "Date of birth cannot be in the future",
+                nameof(dateOfBirth)
+            );
 
         var profile = new StudentProfile(userId, firstName, lastName, dateOfBirth, bio, major);
 
@@ -48,7 +68,13 @@ public class StudentProfile : EntityBase<Guid>
     }
 
     // Business methods
-    public void UpdateProfile(string? firstName = null, string? lastName = null, DateTime? dateOfBirth = null, string? bio = null, string? major = null)
+    public void UpdateProfile(
+        string? firstName = null,
+        string? lastName = null,
+        DateTime? dateOfBirth = null,
+        string? bio = null,
+        string? major = null
+    )
     {
         var updatedFields = new List<string>();
 
@@ -67,10 +93,16 @@ public class StudentProfile : EntityBase<Guid>
         if (dateOfBirth.HasValue && dateOfBirth != DateOfBirth)
         {
             if (CalculateAge(dateOfBirth.Value) < 16)
-                throw new ArgumentException("Student must be at least 16 years old", nameof(dateOfBirth));
+                throw new ArgumentException(
+                    "Student must be at least 16 years old",
+                    nameof(dateOfBirth)
+                );
 
             if (dateOfBirth > DateTime.Today)
-                throw new ArgumentException("Date of birth cannot be in the future", nameof(dateOfBirth));
+                throw new ArgumentException(
+                    "Date of birth cannot be in the future",
+                    nameof(dateOfBirth)
+                );
 
             DateOfBirth = dateOfBirth.Value;
             updatedFields.Add(nameof(DateOfBirth));

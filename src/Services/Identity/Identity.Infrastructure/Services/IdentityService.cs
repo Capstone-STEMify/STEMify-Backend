@@ -1,8 +1,8 @@
+using System.Security.Claims;
 using Identity.Application.Common.Interfaces;
 using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
-using System.Security.Claims;
 
 namespace Identity.Infrastructure.Services;
 
@@ -17,7 +17,8 @@ public class IdentityService : IIdentityService
         UserManager<ApplicationUser> userManager,
         IUserClaimsPrincipalFactory<ApplicationUser> userClaimsPrincipalFactory,
         IAuthorizationService authorizationService,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager
+    )
     {
         _userManager = userManager;
         _userClaimsPrincipalFactory = userClaimsPrincipalFactory;
@@ -40,20 +41,20 @@ public class IdentityService : IIdentityService
     public async Task<bool> AuthorizeAsync(string userId, string policyName)
     {
         var user = await _userManager.FindByIdAsync(userId);
-        if (user == null) return false;
+        if (user == null)
+            return false;
 
         var principal = await _userClaimsPrincipalFactory.CreateAsync(user);
         var result = await _authorizationService.AuthorizeAsync(principal, policyName);
         return result.Succeeded;
     }
 
-    public async Task<(bool Result, string UserId)> CreateUserAsync(string userName, string password)
+    public async Task<(bool Result, string UserId)> CreateUserAsync(
+        string userName,
+        string password
+    )
     {
-        var user = new ApplicationUser
-        {
-            UserName = userName,
-            Email = userName
-        };
+        var user = new ApplicationUser { UserName = userName, Email = userName };
 
         var result = await _userManager.CreateAsync(user, password);
         return (result.Succeeded, user.Id.ToString());
@@ -62,7 +63,8 @@ public class IdentityService : IIdentityService
     public async Task<bool> DeleteUserAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId);
-        if (user == null) return false;
+        if (user == null)
+            return false;
 
         var result = await _userManager.DeleteAsync(user);
         return result.Succeeded;
@@ -71,7 +73,8 @@ public class IdentityService : IIdentityService
     public async Task<ClaimsPrincipal> CreateUserPrincipalAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId);
-        if (user == null) throw new InvalidOperationException($"User with ID '{userId}' not found.");
+        if (user == null)
+            throw new InvalidOperationException($"User with ID '{userId}' not found.");
 
         return await _signInManager.CreateUserPrincipalAsync(user);
     }
@@ -79,9 +82,14 @@ public class IdentityService : IIdentityService
     public async Task<bool> ValidateCredentialsAsync(string username, string password)
     {
         var user = await _userManager.FindByEmailAsync(username);
-        if (user == null) return false;
+        if (user == null)
+            return false;
 
-        var result = await _signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: false);
+        var result = await _signInManager.CheckPasswordSignInAsync(
+            user,
+            password,
+            lockoutOnFailure: false
+        );
         return result.Succeeded;
     }
 

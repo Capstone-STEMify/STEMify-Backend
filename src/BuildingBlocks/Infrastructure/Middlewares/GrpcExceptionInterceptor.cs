@@ -1,10 +1,10 @@
-﻿using Grpc.Core;
+﻿using System.Text.Json;
+using Grpc.Core;
 using Grpc.Core.Interceptors;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Shared.Exceptions;
 using Shared.SeedWork;
-using System.Text.Json;
 
 namespace Infrastructure.Middlewares
 {
@@ -14,17 +14,24 @@ namespace Infrastructure.Middlewares
         private readonly IHostEnvironment _env;
         private readonly JsonSerializerOptions _jsonOptions;
 
-        public GrpcExceptionInterceptor(ILogger<GrpcExceptionInterceptor> logger, IHostEnvironment env)
+        public GrpcExceptionInterceptor(
+            ILogger<GrpcExceptionInterceptor> logger,
+            IHostEnvironment env
+        )
         {
             _logger = logger;
             _env = env;
-            _jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+            _jsonOptions = new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            };
         }
 
         public override async Task<TResponse> UnaryServerHandler<TRequest, TResponse>(
             TRequest request,
             ServerCallContext context,
-            UnaryServerMethod<TRequest, TResponse> continuation)
+            UnaryServerMethod<TRequest, TResponse> continuation
+        )
         {
             try
             {

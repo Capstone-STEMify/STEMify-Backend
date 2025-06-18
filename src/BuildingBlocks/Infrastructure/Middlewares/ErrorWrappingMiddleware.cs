@@ -12,8 +12,11 @@ namespace Infrastructure.Middlewares
         private readonly RequestDelegate _next;
         private readonly ILogger<ErrorWrappingMiddleware> _logger;
 
-        public ErrorWrappingMiddleware(IHostEnvironment env,
-            RequestDelegate next, ILogger<ErrorWrappingMiddleware> logger)
+        public ErrorWrappingMiddleware(
+            IHostEnvironment env,
+            RequestDelegate next,
+            ILogger<ErrorWrappingMiddleware> logger
+        )
         {
             _env = env;
             _next = next;
@@ -35,7 +38,7 @@ namespace Infrastructure.Middlewares
             {
                 await HandleExceptionAsync(context, ex, StatusCodes.Status400BadRequest);
             }
-            catch (FormatException ex) 
+            catch (FormatException ex)
             {
                 await HandleExceptionAsync(context, ex, StatusCodes.Status400BadRequest);
             }
@@ -46,9 +49,9 @@ namespace Infrastructure.Middlewares
             catch (FluentValidation.ValidationException ex)
             {
                 _logger.LogWarning(ex, "Validation failed: {Errors}", ex.Errors);
-                var errorMessages = ex.Errors
-                                    .Select(e => $"{e.PropertyName}: {e.ErrorMessage}")
-                                    .ToList();
+                var errorMessages = ex
+                    .Errors.Select(e => $"{e.PropertyName}: {e.ErrorMessage}")
+                    .ToList();
 
                 var result = new ApiErrorResult(errorMessages, StatusCodes.Status400BadRequest);
                 await WriteToResponse(context, StatusCodes.Status400BadRequest, result);
@@ -58,7 +61,6 @@ namespace Infrastructure.Middlewares
                 await HandleExceptionAsync(context, ex, StatusCodes.Status500InternalServerError);
             }
         }
-
 
         // Format the error response
         private async Task HandleExceptionAsync(HttpContext context, Exception ex, int statusCode)
@@ -71,7 +73,11 @@ namespace Infrastructure.Middlewares
             await WriteToResponse(context, statusCode, errorResult);
         }
 
-        private async Task WriteToResponse(HttpContext context, int statusCode, ApiErrorResult errorResult)
+        private async Task WriteToResponse(
+            HttpContext context,
+            int statusCode,
+            ApiErrorResult errorResult
+        )
         {
             context.Response.StatusCode = statusCode;
             context.Response.ContentType = "application/json";

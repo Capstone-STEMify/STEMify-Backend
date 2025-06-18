@@ -8,11 +8,11 @@ namespace ProxyService.Proxy.AgeRangeGrpcProxy
     {
         private readonly AgeRangeService.AgeRangeServiceClient _ageRangeClient;
 
-        public AgeRangeServiceProxy(
-            AgeRangeService.AgeRangeServiceClient ageRangeClient)
+        public AgeRangeServiceProxy(AgeRangeService.AgeRangeServiceClient ageRangeClient)
             : base(typeof(AgeRangeServiceProxy))
         {
-            _ageRangeClient = ageRangeClient ?? throw new ArgumentNullException(nameof(ageRangeClient));
+            _ageRangeClient =
+                ageRangeClient ?? throw new ArgumentNullException(nameof(ageRangeClient));
         }
 
         public async Task<AgeRangeResponse> GetAgeRangeByIdAsync(int ageRangeId)
@@ -35,7 +35,6 @@ namespace ProxyService.Proxy.AgeRangeGrpcProxy
             var response = await _ageRangeClient.UpdateAgeRangeAsync(request);
 
             return response;
-
         }
 
         public async Task DeleteAgeRangeAsync(int ageRangeId)

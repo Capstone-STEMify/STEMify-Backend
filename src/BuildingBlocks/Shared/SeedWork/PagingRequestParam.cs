@@ -23,7 +23,9 @@
         public virtual int PageSize
         {
             get => _pageSize;
-            set => _pageSize = value > MaxPageSize ? MaxPageSize : (value < 1 ? DefaultPageSize : value);
+            set =>
+                _pageSize =
+                    value > MaxPageSize ? MaxPageSize : (value < 1 ? DefaultPageSize : value);
         }
 
         public string? OrderBy { get; set; }

@@ -1,7 +1,7 @@
-﻿using Microsoft.Extensions.Options;
+﻿using System.Reflection;
+using Microsoft.Extensions.Options;
 using Sieve.Models;
 using Sieve.Services;
-using System.Reflection;
 
 namespace Infrastructure.Abstractions.Paging
 {
@@ -10,10 +10,16 @@ namespace Infrastructure.Abstractions.Paging
         public ApplicationSieveProcessor(IOptions<SieveOptions> options)
             : base(options) { }
 
-        public ApplicationSieveProcessor(IOptions<SieveOptions> options, ISieveCustomSortMethods customSortMethods)
+        public ApplicationSieveProcessor(
+            IOptions<SieveOptions> options,
+            ISieveCustomSortMethods customSortMethods
+        )
             : base(options, customSortMethods) { }
 
-        public ApplicationSieveProcessor(IOptions<SieveOptions> options, ISieveCustomFilterMethods customFilterMethods)
+        public ApplicationSieveProcessor(
+            IOptions<SieveOptions> options,
+            ISieveCustomFilterMethods customFilterMethods
+        )
             : base(options, customFilterMethods) { }
 
         public ApplicationSieveProcessor(

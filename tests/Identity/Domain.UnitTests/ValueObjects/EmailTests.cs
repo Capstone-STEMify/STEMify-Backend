@@ -202,7 +202,8 @@ public class EmailTests
         var email = Email.Create(emailValue);
 
         // Act & Assert - Record should support with expressions
-        var newEmail = email with { };
+        var newEmail = email with
+        { };
         newEmail.Should().Be(email);
         newEmail.Value.Should().Be(email.Value);
     }

@@ -5,9 +5,10 @@ using Sieve.Services;
 
 namespace Resource.Infrastructure.Persistence.Repositories;
 
-public class StandardRepository : EfRepositoryBase<ResourceDbContext, Standard, int>, IStandardRepository
+public class StandardRepository
+    : EfRepositoryBase<ResourceDbContext, Standard, int>,
+        IStandardRepository
 {
-    public StandardRepository(ResourceDbContext context, ISieveProcessor sieveProcessor) : base(context, sieveProcessor)
-    {
-    }
+    public StandardRepository(ResourceDbContext context, ISieveProcessor sieveProcessor)
+        : base(context, sieveProcessor) { }
 }

@@ -1,6 +1,4 @@
-﻿
-
-namespace Classroom.Domain.Enums
+﻿namespace Classroom.Domain.Enums
 {
     public enum EnrollmentStatus
     {

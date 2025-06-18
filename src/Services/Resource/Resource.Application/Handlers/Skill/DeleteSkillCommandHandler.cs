@@ -26,7 +26,10 @@ namespace Resource.Application.Handlers.Skill
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while deleting the Skill: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while deleting the Skill: {ex.Message}",
+                    ex
+                );
             }
         }
     }

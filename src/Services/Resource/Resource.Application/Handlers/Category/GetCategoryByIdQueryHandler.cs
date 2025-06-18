@@ -6,7 +6,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Category
 {
-    public class GetCategoryByIdQueryHandler : IRequestHandler<GetCategoryByIdQuery, CategoryResponse>
+    public class GetCategoryByIdQueryHandler
+        : IRequestHandler<GetCategoryByIdQuery, CategoryResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -15,12 +16,18 @@ namespace Resource.Application.Handlers.Category
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<CategoryResponse> Handle(GetCategoryByIdQuery request, CancellationToken cancellationToken)
+        public async Task<CategoryResponse> Handle(
+            GetCategoryByIdQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
                 var spec = new CategoryByIdSpecification(request.Id);
-                var category = await _unitOfWork.Categories.FirstOrDefaultAsync(spec, cancellationToken);
+                var category = await _unitOfWork.Categories.FirstOrDefaultAsync(
+                    spec,
+                    cancellationToken
+                );
 
                 if (category == null)
                     throw new KeyNotFoundException($"Category with ID {request.Id} not found.");
@@ -31,13 +38,19 @@ namespace Resource.Application.Handlers.Category
                     CategoryName = category.CategoryName,
                     Slug = category.Slug,
                 };
-                response.CourseIds.AddRange(category.CourseCategories?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                response.CourseIds.AddRange(
+                    category.CourseCategories?.Select(x => x.CourseId.ToString())
+                        ?? Enumerable.Empty<string>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the Category: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the Category: {ex.Message}",
+                    ex
+                );
             }
         }
     }

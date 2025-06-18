@@ -17,7 +17,10 @@ namespace Resource.Application.Handlers.Standard
         {
             try
             {
-                var standard = await _unitOfWork.Standards.FindByIdAsync(request.Id, cancellationToken);
+                var standard = await _unitOfWork.Standards.FindByIdAsync(
+                    request.Id,
+                    cancellationToken
+                );
                 if (standard == null)
                     throw new KeyNotFoundException($"Standard with ID {request.Id} not found.");
 
@@ -26,7 +29,10 @@ namespace Resource.Application.Handlers.Standard
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while deleting the Standard: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while deleting the Standard: {ex.Message}",
+                    ex
+                );
             }
         }
     }

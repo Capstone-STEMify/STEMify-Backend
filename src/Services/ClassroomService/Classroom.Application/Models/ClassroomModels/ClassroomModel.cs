@@ -19,5 +19,5 @@ namespace Classroom.Application.Models.ClassroomModels
         public int NumberOfStudents => Students.Count();
         public IEnumerable<int> ResourceIds { get; set; } = [];
         public IEnumerable<StudentModel> Students { get; set; } = [];
-    }   
+    }
 }

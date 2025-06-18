@@ -4,6 +4,5 @@
     {
         DateTimeOffset CreatedDate { get; set; }
         DateTimeOffset? LastModifiedDate { get; set; }
-
     }
 }

@@ -1,20 +1,16 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Reflection;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Resource.Domain.Entities;
-using System.Reflection;
 
 namespace Resource.Infrastructure.Persistence;
 
 public partial class ResourceDbContext : DbContext
 {
-    public ResourceDbContext()
-    {
-    }
+    public ResourceDbContext() { }
 
     public ResourceDbContext(DbContextOptions<ResourceDbContext> options)
-        : base(options)
-    {
-    }
+        : base(options) { }
 
     public virtual DbSet<AgeRange> AgeRanges { get; set; }
 
@@ -53,74 +49,70 @@ public partial class ResourceDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
 
-            entity.Property(e => e.Id)
-                .ValueGeneratedOnAdd();
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
 
-            entity.Property(e => e.CreatedDate)
+            entity
+                .Property(e => e.CreatedDate)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
 
-            entity.Property(e => e.LastModifiedDate)
+            entity
+                .Property(e => e.LastModifiedDate)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
 
-            entity.Property(e => e.NumberOfSection)
-                .HasDefaultValue(0);
+            entity.Property(e => e.NumberOfSection).HasDefaultValue(0);
 
-            entity.Property(e => e.Duration)
-                .HasDefaultValue(0);
+            entity.Property(e => e.Duration).HasDefaultValue(0);
 
-            entity.Property(e => e.Status)
-                    .HasDefaultValue(Resource.Domain.Enums.CourseStatus.Draft)
-                    .HasConversion<string>();
+            entity
+                .Property(e => e.Status)
+                .HasDefaultValue(Resource.Domain.Enums.CourseStatus.Draft)
+                .HasConversion<string>();
 
-            entity.Property(e => e.DownloadCount)
-                .HasDefaultValue(0);
+            entity.Property(e => e.DownloadCount).HasDefaultValue(0);
 
-            entity.Property(e => e.IsPublic)
-                .HasDefaultValue(false);
+            entity.Property(e => e.IsPublic).HasDefaultValue(false);
         });
 
         modelBuilder.Entity<AgeRange>(entity =>
         {
             entity.HasKey(e => e.Id);
 
-            entity.Property(e => e.Id)
-                .ValueGeneratedOnAdd();
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
         });
 
         modelBuilder.Entity<Category>(entity =>
         {
             entity.HasKey(e => e.Id);
 
-            entity.Property(e => e.Id)
-                .ValueGeneratedOnAdd();
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
         });
 
         modelBuilder.Entity<Skill>(entity =>
         {
             entity.HasKey(e => e.Id);
 
-            entity.Property(e => e.Id)
-                .ValueGeneratedOnAdd();
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
         });
 
         modelBuilder.Entity<Standard>(entity =>
         {
             entity.HasKey(e => e.Id);
 
-            entity.Property(e => e.Id)
-                .ValueGeneratedOnAdd();
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
         });
 
         modelBuilder.Entity<CourseAgeRange>(entity =>
         {
             entity.HasKey(e => new { e.CourseId, e.AgeRangeId });
 
-            entity.HasOne(e => e.Course)
+            entity
+                .HasOne(e => e.Course)
                 .WithMany(c => c.CourseAgeRanges)
                 .HasForeignKey(e => e.CourseId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            entity.HasOne(e => e.AgeRange)
+            entity
+                .HasOne(e => e.AgeRange)
                 .WithMany(a => a.CourseAgeRanges)
                 .HasForeignKey(e => e.AgeRangeId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -130,12 +122,14 @@ public partial class ResourceDbContext : DbContext
         {
             entity.HasKey(e => new { e.CourseId, e.CategoryId });
 
-            entity.HasOne(e => e.Course)
+            entity
+                .HasOne(e => e.Course)
                 .WithMany(c => c.CourseCategories)
                 .HasForeignKey(e => e.CourseId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            entity.HasOne(e => e.Category)
+            entity
+                .HasOne(e => e.Category)
                 .WithMany(a => a.CourseCategories)
                 .HasForeignKey(e => e.CategoryId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -145,12 +139,14 @@ public partial class ResourceDbContext : DbContext
         {
             entity.HasKey(e => new { e.CourseId, e.SkillId });
 
-            entity.HasOne(e => e.Course)
+            entity
+                .HasOne(e => e.Course)
                 .WithMany(c => c.CourseSkills)
                 .HasForeignKey(e => e.CourseId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            entity.HasOne(e => e.Skill)
+            entity
+                .HasOne(e => e.Skill)
                 .WithMany(a => a.CourseSkills)
                 .HasForeignKey(e => e.SkillId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -160,12 +156,14 @@ public partial class ResourceDbContext : DbContext
         {
             entity.HasKey(e => new { e.CourseId, e.StandardId });
 
-            entity.HasOne(e => e.Course)
+            entity
+                .HasOne(e => e.Course)
                 .WithMany(c => c.CourseStandards)
                 .HasForeignKey(e => e.CourseId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            entity.HasOne(e => e.Standard)
+            entity
+                .HasOne(e => e.Standard)
                 .WithMany(a => a.CourseStandards)
                 .HasForeignKey(e => e.StandardId)
                 .OnDelete(DeleteBehavior.Cascade);

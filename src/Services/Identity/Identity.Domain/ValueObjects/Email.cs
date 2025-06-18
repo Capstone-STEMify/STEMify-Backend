@@ -6,7 +6,8 @@ public record Email
 {
     private static readonly Regex EmailRegex = new(
         @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        RegexOptions.Compiled | RegexOptions.IgnoreCase
+    );
 
     public string Value { get; }
 
@@ -26,7 +27,10 @@ public record Email
             throw new ArgumentException("Invalid email format", nameof(email));
 
         if (email.Length > 254)
-            throw new ArgumentException("Email is too long (maximum 254 characters)", nameof(email));
+            throw new ArgumentException(
+                "Email is too long (maximum 254 characters)",
+                nameof(email)
+            );
 
         return new Email(email);
     }

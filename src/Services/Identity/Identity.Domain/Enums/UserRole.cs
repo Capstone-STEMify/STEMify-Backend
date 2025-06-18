@@ -17,5 +17,5 @@ public enum UserRole
     Staff = 3,
 
     [Description("Admin")]
-    Admin = 4
+    Admin = 4,
 }

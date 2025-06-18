@@ -26,7 +26,10 @@ namespace Resource.Application.Handlers.Course
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while deleting the course: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while deleting the course: {ex.Message}",
+                    ex
+                );
             }
         }
     }

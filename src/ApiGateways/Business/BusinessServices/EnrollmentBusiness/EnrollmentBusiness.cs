@@ -13,13 +13,21 @@ namespace Business.BusinessServices.EnrollmentBusiness
         private readonly ICacheRedis _cache;
         private readonly IEnrollmentServiceProxy _enrollmentServiceProxy;
         private readonly ILogger<EnrollmentBusiness> _logger;
-        public EnrollmentBusiness(ICacheRedis cache, IEnrollmentServiceProxy enrollmentServiceProxy, ILogger<EnrollmentBusiness> logger)
+
+        public EnrollmentBusiness(
+            ICacheRedis cache,
+            IEnrollmentServiceProxy enrollmentServiceProxy,
+            ILogger<EnrollmentBusiness> logger
+        )
         {
             _cache = cache;
             _enrollmentServiceProxy = enrollmentServiceProxy;
             _logger = logger;
         }
-        public async Task<EnrollmentResponse> CreateEnrollmentAsync(EnrollmentCreateRequest enrollmentCreate)
+
+        public async Task<EnrollmentResponse> CreateEnrollmentAsync(
+            EnrollmentCreateRequest enrollmentCreate
+        )
         {
             var request = enrollmentCreate.TocreateEnrollmentRequest();
             var result = await _enrollmentServiceProxy.CreateEnrollmentAsync(request);
@@ -45,11 +53,16 @@ namespace Business.BusinessServices.EnrollmentBusiness
             return result.Success;
         }
 
-        public async Task<PageList<EnrollmentResponse>> GetPagedEnrollmentList(EnrollmentParams enrollmentParams)
+        public async Task<PageList<EnrollmentResponse>> GetPagedEnrollmentList(
+            EnrollmentParams enrollmentParams
+        )
         {
-            var request = enrollmentParams.ToGetEnrollmentsRequest();   
+            var request = enrollmentParams.ToGetEnrollmentsRequest();
             var result = await _enrollmentServiceProxy.GetPagedEnrollmentsAsync(request);
-            _logger.LogInformation("Fetched paged enrollment list with {Count} enrollments.", result.TotalCount);
+            _logger.LogInformation(
+                "Fetched paged enrollment list with {Count} enrollments.",
+                result.TotalCount
+            );
 
             return result.ToPagedEnrollmentResponse();
         }

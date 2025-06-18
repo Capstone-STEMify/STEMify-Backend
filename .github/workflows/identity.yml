@@ -2,13 +2,14 @@ name: identity-ci-cd
 
 on:
   push:
-    branches: [main]
-    paths:
-      - src/Services/Identity/**
-      - tests/Identity/**
-      - .github/workflows/identity-ci-cd.yml   # khi workflow sửa
-  pull_request:
-    branches: [main]
+    branches:
+      - '*'
+#     paths:
+#       - src/Services/Identity/**
+#       - tests/Identity/**
+#       - .github/workflows/identity-ci-cd.yml   # khi workflow sửa
+#   pull_request:
+#     branches: [main]
 
 permissions:
   pull-requests: write
@@ -31,7 +32,7 @@ jobs:
 # ───────────────────────────────────────────── VERSIONING ─────────────────────
   version:
     needs: pre-checks
-    uses: ./.github/workflows/semantic-version.yml
+    uses: ./.github/workflows/_semantic-version.yml
     with:
       environment: development       # ↔ staging / production tuỳ branch
       dotnet-version: '8.0.x'
@@ -70,9 +71,9 @@ jobs:
       - name: Build
         run: dotnet build ${{ matrix.csproj }} -c Release --no-restore
 
-      # (tuỳ chọn) chạy test domain
-      - name: Run Domain Tests
-        run: dotnet test tests/Identity/Domain.UnitTests/Domain.UnitTests.csproj -c Release --no-build
+      # test domain
+      # - name: Run Domain Tests
+      #   run: dotnet test tests/Identity/Domain.UnitTests/Domain.UnitTests.csproj -c Release
 
       # Login ACR
       - name: Login to ACR

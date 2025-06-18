@@ -21,7 +21,8 @@ public class OpenIddictConfigurationService : IOpenIddictConfigurationService
         IOpenIddictApplicationManager applicationManager,
         IOpenIddictScopeManager scopeManager,
         IConfiguration configuration,
-        ILogger<OpenIddictConfigurationService> logger)
+        ILogger<OpenIddictConfigurationService> logger
+    )
     {
         _applicationManager = applicationManager;
         _scopeManager = scopeManager;
@@ -37,13 +38,15 @@ public class OpenIddictConfigurationService : IOpenIddictConfigurationService
 
             if (await _scopeManager.FindByNameAsync("api") == null)
             {
-                await _scopeManager.CreateAsync(new OpenIddictScopeDescriptor
-                {
-                    Name = "api",
-                    DisplayName = "API Access",
-                    Description = "Access to the API",
-                    Resources = { "stemify-api" }
-                });
+                await _scopeManager.CreateAsync(
+                    new OpenIddictScopeDescriptor
+                    {
+                        Name = "api",
+                        DisplayName = "API Access",
+                        Description = "Access to the API",
+                        Resources = { "stemify-api" },
+                    }
+                );
                 _logger.LogInformation("Created 'api' scope");
             }
 
@@ -110,7 +113,7 @@ public class OpenIddictConfigurationService : IOpenIddictConfigurationService
                 ClientId = config.ClientId,
                 DisplayName = config.DisplayName,
                 ConsentType = config.ConsentType,
-                ClientType = config.ClientType
+                ClientType = config.ClientType,
             };
 
             if (!string.IsNullOrEmpty(config.ClientSecret))
@@ -156,86 +159,77 @@ public class OpenIddictConfigurationService : IOpenIddictConfigurationService
             forceRecreate = ShouldForceRecreateClients();
         }
 
-
         return new[]
         {
-        // 1) Swagger UI: chỉ dùng để test, public client, PKCE cần thiết
-        new OpenIddictClientConfiguration
-        {
-            ClientId       = "swagger-ui",
-            DisplayName    = "Swagger UI",
-            ClientType     = ClientTypes.Public,
-            ConsentType    = ConsentTypes.Implicit,
-            ForceRecreate  = forceRecreate,
-            RedirectUris   = {
-                "http://localhost:3000/swagger/oauth2-redirect.html",
-                "https://localhost:7002/swagger/oauth2-redirect.html"
-            },
-            Permissions =
+            // 1) Swagger UI: chỉ dùng để test, public client, PKCE cần thiết
+            new OpenIddictClientConfiguration
             {
-                // Cho phép các endpoint cơ bản
-                Permissions.Endpoints.Authorization,
-                Permissions.Endpoints.Token,
-                // Grant type PKCE
-                Permissions.GrantTypes.AuthorizationCode,
-                Permissions.ResponseTypes.Code,
-                // Các scope được dùng trong API
-                Permissions.Scopes.Email,
-                Permissions.Scopes.Profile,
-                Permissions.Prefixes.Scope + "api"
+                ClientId = "swagger-ui",
+                DisplayName = "Swagger UI",
+                ClientType = ClientTypes.Public,
+                ConsentType = ConsentTypes.Implicit,
+                ForceRecreate = forceRecreate,
+                RedirectUris =
+                {
+                    "http://localhost:3000/swagger/oauth2-redirect.html",
+                    "https://localhost:7002/swagger/oauth2-redirect.html",
+                },
+                Permissions =
+                {
+                    // Cho phép các endpoint cơ bản
+                    Permissions.Endpoints.Authorization,
+                    Permissions.Endpoints.Token,
+                    // Grant type PKCE
+                    Permissions.GrantTypes.AuthorizationCode,
+                    Permissions.ResponseTypes.Code,
+                    // Các scope được dùng trong API
+                    Permissions.Scopes.Email,
+                    Permissions.Scopes.Profile,
+                    Permissions.Prefixes.Scope + "api",
+                },
+                Requirements = { Requirements.Features.ProofKeyForCodeExchange },
             },
-            Requirements = { Requirements.Features.ProofKeyForCodeExchange }
-        },
-
-        // 2) Frontend App (Next.js) chạy ở localhost:3000
-        new OpenIddictClientConfiguration
-        {
-            ClientId      = "my-nextjs-client",
-            DisplayName   = "My Next.js App",
-            ClientType    = ClientTypes.Public,
-            ConsentType   = ConsentTypes.Implicit,    // user consent mỗi lần hoặc config lại
-            ForceRecreate = forceRecreate,
-            RedirectUris  =
+            // 2) Frontend App (Next.js) chạy ở localhost:3000
+            new OpenIddictClientConfiguration
             {
-               "https://localhost:3000/api/auth/callback/oidc"
+                ClientId = "my-nextjs-client",
+                DisplayName = "My Next.js App",
+                ClientType = ClientTypes.Public,
+                ConsentType = ConsentTypes.Implicit, // user consent mỗi lần hoặc config lại
+                ForceRecreate = forceRecreate,
+                RedirectUris = { "https://localhost:3000/api/auth/callback/oidc" },
+                PostLogoutRedirectUris = { "https://localhost:3000/api/auth/logout-oidc" },
+                Permissions =
+                {
+                    Permissions.Endpoints.Authorization,
+                    Permissions.Endpoints.Token,
+                    // PKCE flow
+                    Permissions.GrantTypes.AuthorizationCode,
+                    Permissions.GrantTypes.RefreshToken,
+                    Permissions.ResponseTypes.Code,
+                    // Scope
+                    Permissions.Scopes.Email,
+                    Permissions.Scopes.Profile,
+                    Permissions.Prefixes.Scope + "api",
+                },
+                Requirements = { Requirements.Features.ProofKeyForCodeExchange },
             },
-            PostLogoutRedirectUris =
+            // 3) API Client (server-to-server)
+            new OpenIddictClientConfiguration
             {
-                "https://localhost:3000/api/auth/logout-oidc"
+                ClientId = "my-api-client",
+                DisplayName = "My API Client",
+                ClientSecret = GetApiClientSecret(),
+                ClientType = ClientTypes.Confidential,
+                ConsentType = ConsentTypes.Implicit,
+                Permissions =
+                {
+                    Permissions.Endpoints.Token,
+                    Permissions.GrantTypes.ClientCredentials,
+                    Permissions.Prefixes.Scope + "api",
+                },
             },
-            Permissions =
-            {
-
-                Permissions.Endpoints.Authorization,
-                Permissions.Endpoints.Token,
-                // PKCE flow
-                Permissions.GrantTypes.AuthorizationCode,
-                Permissions.GrantTypes.RefreshToken,
-                Permissions.ResponseTypes.Code,
-                // Scope
-                Permissions.Scopes.Email,
-                Permissions.Scopes.Profile,
-                Permissions.Prefixes.Scope + "api"
-            },
-            Requirements = { Requirements.Features.ProofKeyForCodeExchange }
-        },
-
-        // 3) API Client (server-to-server)
-        new OpenIddictClientConfiguration
-        {
-            ClientId     = "my-api-client",
-            DisplayName  = "My API Client",
-            ClientSecret = GetApiClientSecret(),
-            ClientType   = ClientTypes.Confidential,
-            ConsentType  = ConsentTypes.Implicit,
-            Permissions =
-            {
-                Permissions.Endpoints.Token,
-                Permissions.GrantTypes.ClientCredentials,
-                Permissions.Prefixes.Scope + "api"
-            }
-        }
-    };
+        };
     }
 
     #endregion

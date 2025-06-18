@@ -8,11 +8,14 @@ namespace Identity.Application.Common.Interfaces;
 /// </summary>
 public interface ITokenExchangeService
 {
-	/// <summary>
-	/// Exchange authorization code, refresh token, or other grant types for access tokens
-	/// </summary>
-	/// <param name="request">Token exchange request parameters</param>
-	/// <param name="cancellationToken">Cancellation token</param>
-	/// <returns>Token exchange result containing access tokens or error information</returns>
-	Task<TokenExchangeResult> ExchangeTokenAsync(ProcessTokenExchangeCommand request, CancellationToken cancellationToken);
+    /// <summary>
+    /// Exchange authorization code, refresh token, or other grant types for access tokens
+    /// </summary>
+    /// <param name="request">Token exchange request parameters</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>Token exchange result containing access tokens or error information</returns>
+    Task<TokenExchangeResult> ExchangeTokenAsync(
+        ProcessTokenExchangeCommand request,
+        CancellationToken cancellationToken
+    );
 }

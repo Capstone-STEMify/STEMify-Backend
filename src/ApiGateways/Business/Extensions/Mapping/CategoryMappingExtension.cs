@@ -7,11 +7,16 @@ namespace Business.Extensions.Mapping
     public static class CategoryMappingExtension
     {
         // Mapping from GRPC Response to Domain Model
-        public static Models.Category.CategoryResponse ToCategoryResponse(this Shared.Protos.Resource.CategoryResponse grpcCategoryModel)
+        public static Models.Category.CategoryResponse ToCategoryResponse(
+            this Shared.Protos.Resource.CategoryResponse grpcCategoryModel
+        )
         {
             if (grpcCategoryModel == null)
             {
-                throw new ArgumentNullException(nameof(grpcCategoryModel), "GRPC Category model cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcCategoryModel),
+                    "GRPC Category model cannot be null"
+                );
             }
             return new Models.Category.CategoryResponse
             {
@@ -20,24 +25,41 @@ namespace Business.Extensions.Mapping
                 Slug = grpcCategoryModel.Slug,
             };
         }
-        public static PageList<Models.Category.CategoryResponse> ToPagedCategoryResponse(this PagedCategoryList grpcPagedCategoriesResponse)
+
+        public static PageList<Models.Category.CategoryResponse> ToPagedCategoryResponse(
+            this PagedCategoryList grpcPagedCategoriesResponse
+        )
         {
             if (grpcPagedCategoriesResponse == null)
             {
-                throw new ArgumentNullException(nameof(grpcPagedCategoriesResponse), "GRPC Paged Categories response cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcPagedCategoriesResponse),
+                    "GRPC Paged Categories response cannot be null"
+                );
             }
-            var items = grpcPagedCategoriesResponse.Categories.Select(c => c.ToCategoryResponse()).ToList();
-            return new PageList<Models.Category.CategoryResponse>(items, grpcPagedCategoriesResponse.PageNumber, grpcPagedCategoriesResponse.PageSize, grpcPagedCategoriesResponse.TotalCount);
+            var items = grpcPagedCategoriesResponse
+                .Categories.Select(c => c.ToCategoryResponse())
+                .ToList();
+            return new PageList<Models.Category.CategoryResponse>(
+                items,
+                grpcPagedCategoriesResponse.PageNumber,
+                grpcPagedCategoriesResponse.PageSize,
+                grpcPagedCategoriesResponse.TotalCount
+            );
         }
-
 
         // Mapping from Request Model to GRPC request
 
-        public static CreateCategoryRequest ToCreateCategoryRequest(this CategoryCreateRequest categoryCreate)
+        public static CreateCategoryRequest ToCreateCategoryRequest(
+            this CategoryCreateRequest categoryCreate
+        )
         {
             if (categoryCreate == null)
             {
-                throw new ArgumentNullException(nameof(categoryCreate), "Category create request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(categoryCreate),
+                    "Category create request cannot be null"
+                );
             }
             return new CreateCategoryRequest
             {
@@ -46,11 +68,16 @@ namespace Business.Extensions.Mapping
             };
         }
 
-        public static QueryCategoriesRequest ToGetCategoriesRequest(this CategoryParams categoryParams)
+        public static QueryCategoriesRequest ToGetCategoriesRequest(
+            this CategoryParams categoryParams
+        )
         {
             if (categoryParams == null)
             {
-                throw new ArgumentNullException(nameof(categoryParams), "Category parameters cannot be null");
+                throw new ArgumentNullException(
+                    nameof(categoryParams),
+                    "Category parameters cannot be null"
+                );
             }
             return new QueryCategoriesRequest
             {
@@ -61,11 +88,16 @@ namespace Business.Extensions.Mapping
             };
         }
 
-        public static UpdateCategoryRequest ToUpdateCategoryRequest(this CategoryUpdateRequest categoryUpdate)
+        public static UpdateCategoryRequest ToUpdateCategoryRequest(
+            this CategoryUpdateRequest categoryUpdate
+        )
         {
             if (categoryUpdate == null)
             {
-                throw new ArgumentNullException(nameof(categoryUpdate), "Category update request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(categoryUpdate),
+                    "Category update request cannot be null"
+                );
             }
             return new UpdateCategoryRequest
             {

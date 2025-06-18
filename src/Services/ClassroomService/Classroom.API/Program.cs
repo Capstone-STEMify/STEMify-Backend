@@ -14,8 +14,8 @@ builder.AddServiceDefaults();
 
 builder.Services.AddControllers();
 
-builder.Services
-    .AddApiServices(builder.Configuration)
+builder
+    .Services.AddApiServices(builder.Configuration)
     .AddApplicationServices(builder.Configuration)
     .AddInfrastructureServices(builder.Configuration);
 

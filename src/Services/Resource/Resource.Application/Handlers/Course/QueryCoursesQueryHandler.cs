@@ -1,10 +1,10 @@
-﻿using Infrastructure.Common.Paging;
+﻿using System.Linq.Expressions;
+using Infrastructure.Common.Paging;
 using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Course;
 using Resource.Application.Specifications.Courses;
 using Shared.Protos.Resource;
-using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Course
 {
@@ -17,7 +17,10 @@ namespace Resource.Application.Handlers.Course
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<PagedCourseList> Handle(QueryCoursesQuery request, CancellationToken cancellationToken)
+        public async Task<PagedCourseList> Handle(
+            QueryCoursesQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -29,24 +32,32 @@ namespace Resource.Application.Handlers.Course
                     OrderBy = request.OrderBy,
                     CreatedByUserId = request.CreatedByUserId,
                     Status = request.Status,
-                    IsPublic = request.IsPublic
+                    IsPublic = request.IsPublic,
                 };
 
                 var pageRequest = filter.ToPageRequest();
 
                 Expression<Func<Domain.Entities.Course, bool>> predicate = c =>
-                    (string.IsNullOrEmpty(filter.Search) || c.Title.ToLower().Contains(filter.Search) || c.Description.ToLower().Contains(filter.Search)) &&
-                    (!filter.Status.HasValue || c.Status == filter.Status.Value) &&
-                    (string.IsNullOrEmpty(filter.CreatedByUserId) || c.CreatedByUserId == filter.CreatedByUserId) &&
-                    (!filter.IsPublic.HasValue || c.IsPublic == filter.IsPublic.Value);
+                    (
+                        string.IsNullOrEmpty(filter.Search)
+                        || c.Title.ToLower().Contains(filter.Search)
+                        || c.Description.ToLower().Contains(filter.Search)
+                    )
+                    && (!filter.Status.HasValue || c.Status == filter.Status.Value)
+                    && (
+                        string.IsNullOrEmpty(filter.CreatedByUserId)
+                        || c.CreatedByUserId == filter.CreatedByUserId
+                    )
+                    && (!filter.IsPublic.HasValue || c.IsPublic == filter.IsPublic.Value);
 
-                Expression<Func<Domain.Entities.Course, object>>? sortExpression = request.OrderBy?.ToLower() switch
-                {
-                    "title" => c => c.Title,
-                    "createddate" => c => c.CreatedDate,
-                    "lastmodifieddate" => c => c.LastModifiedDate ?? DateTime.MinValue,
-                    _ => c => c.CreatedDate
-                };
+                Expression<Func<Domain.Entities.Course, object>>? sortExpression =
+                    request.OrderBy?.ToLower() switch
+                    {
+                        "title" => c => c.Title,
+                        "createddate" => c => c.CreatedDate,
+                        "lastmodifieddate" => c => c.LastModifiedDate ?? DateTime.MinValue,
+                        _ => c => c.CreatedDate,
+                    };
 
                 var paged = await _unitOfWork.Courses.GetByPageFilter(
                     pageRequest,
@@ -60,7 +71,7 @@ namespace Resource.Application.Handlers.Course
                     TotalCount = paged.TotalCount,
                     PageNumber = paged.PageNumber,
                     PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages
+                    TotalPages = paged.TotalPages,
                 };
 
                 foreach (var course in paged.Items)
@@ -78,15 +89,29 @@ namespace Resource.Application.Handlers.Course
                         DownloadCount = course.DownloadCount,
                         IsPublic = course.IsPublic,
                         CreatedByUserId = course.CreatedByUserId,
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
-                        LastModifiedDate = course.LastModifiedDate != null
-                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)
-                            : null,
+                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                            course.CreatedDate
+                        ),
+                        LastModifiedDate =
+                            course.LastModifiedDate != null
+                                ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                    course.LastModifiedDate.Value
+                                )
+                                : null,
                     };
-                    courseResponse.CategoryIds.AddRange(course.CourseCategories?.Select(x => x.CategoryId) ?? Enumerable.Empty<int>());
-                    courseResponse.AgeRangeIds.AddRange(course.CourseAgeRanges?.Select(x => x.AgeRangeId) ?? Enumerable.Empty<int>());
-                    courseResponse.SkillIds.AddRange(course.CourseSkills?.Select(x => x.SkillId) ?? Enumerable.Empty<int>());
-                    courseResponse.StandardIds.AddRange(course.CourseStandards?.Select(x => x.StandardId) ?? Enumerable.Empty<int>());
+                    courseResponse.CategoryIds.AddRange(
+                        course.CourseCategories?.Select(x => x.CategoryId)
+                            ?? Enumerable.Empty<int>()
+                    );
+                    courseResponse.AgeRangeIds.AddRange(
+                        course.CourseAgeRanges?.Select(x => x.AgeRangeId) ?? Enumerable.Empty<int>()
+                    );
+                    courseResponse.SkillIds.AddRange(
+                        course.CourseSkills?.Select(x => x.SkillId) ?? Enumerable.Empty<int>()
+                    );
+                    courseResponse.StandardIds.AddRange(
+                        course.CourseStandards?.Select(x => x.StandardId) ?? Enumerable.Empty<int>()
+                    );
 
                     response.Courses.Add(courseResponse);
                 }
@@ -95,7 +120,10 @@ namespace Resource.Application.Handlers.Course
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the course list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the course list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

@@ -1,6 +1,6 @@
-﻿using Contracts.Abstractions.Persistence.EfCore;
+﻿using System.Data;
+using Contracts.Abstractions.Persistence.EfCore;
 using Microsoft.EntityFrameworkCore;
-using System.Data;
 
 namespace Contracts.Abstractions.Persistence
 {
@@ -9,7 +9,10 @@ namespace Contracts.Abstractions.Persistence
         DbSet<TEntity> Set<TEntity>()
             where TEntity : class;
 
-        Task BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken cancellationToken = default);
+        Task BeginTransactionAsync(
+            IsolationLevel isolationLevel,
+            CancellationToken cancellationToken = default
+        );
         Task CommitTransactionAsync(CancellationToken cancellationToken = default);
         Task RollbackTransactionAsync(CancellationToken cancellationToken = default);
         Task<bool> SaveEntitiesAsync(CancellationToken cancellationToken = default);
