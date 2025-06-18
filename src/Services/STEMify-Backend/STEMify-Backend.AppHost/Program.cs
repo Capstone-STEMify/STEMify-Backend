@@ -12,6 +12,9 @@ var identityDb = postgres.AddDatabase("stemifyidentity");
 // Create STEMify ClassroomService database
 var classroomDb = postgres.AddDatabase("stemifyclassroom");
 
+// Create STEMify ResourceService database
+var resourceDb = postgres.AddDatabase("stemifyresource");
+
 // Add Identity Service with database reference
 var identityService = builder.AddProject<Projects.Identity_Web>("identity")
     .WithReference(identityDb)  // This injects the connection string automatically
