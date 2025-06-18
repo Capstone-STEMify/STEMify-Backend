@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+package resource;
+
+service ContentService {
+    rpc CreateContent (CreateContentRequest) returns (ContentResponse);
+    rpc GetContent (GetContentRequest) returns (ContentResponse);
+    rpc UpdateContent (UpdateContentRequest) returns (ContentResponse);
+    rpc DeleteContent (DeleteContentRequest) returns (google.protobuf.Empty);
+    rpc ListContents (google.protobuf.Empty) returns (ContentList);
+    rpc QueryContents (QueryContentsRequest) returns (PagedContentList);
+}
+
+enum ContentStatus {
+    DRAFT = 0;
+    PUBLISHED = 1;
+    ARCHIVED = 2;
+    DELETED = 3;
+}
+
+enum ContentType {
+    TEXT = 0;
+    VIDEO = 1;
+    DOCUMENT = 2;
+}
+
+message Content {
+    int32 id = 1;
+    ContentType contentType = 2;
+    string contentName = 3;
+    string fileName = 4;
+    string fileUrl = 5;
+    ContentStatus status = 6;
+    int32 sectionId = 7;
+    google.protobuf.Timestamp uploadDate = 8;
+}
+
+message CreateContentRequest {
+    ContentType contentType = 1;
+    string contentName = 2;
+    string fileName = 3;
+    string fileUrl = 4;
+    ContentStatus status = 5;
+    int32 sectionId = 6;
+}
+
+message UpdateContentRequest {
+    int32 id = 1;
+    ContentType contentType = 2;
+    string contentName = 3;
+    string fileName = 4;
+    string fileUrl = 5;
+    ContentStatus status = 6;
+}
+
+message GetContentRequest {
+    int32 id = 1;
+}
+
+message DeleteContentRequest {
+    int32 id = 1;
+}
+
+message QueryContentsRequest {
+    string search = 1;
+    int32 pageNumber = 2;
+    int32 pageSize = 3;
+    string orderBy = 4;
+    int32 sectionId = 5;
+    string status = 6;
+    string contentType = 7;
+}
+
+message ContentList {
+    repeated ContentResponse contents = 1;
+}
+
+message ContentResponse {
+    int32 id = 1;
+    ContentType contentType = 2;
+    string contentName = 3;
+    string fileName = 4;
+    string fileUrl = 5;
+    ContentStatus status = 6;
+    int32 sectionId = 7;
+    google.protobuf.Timestamp uploadDate = 8;
+}
+
+message PagedContentList {
+    repeated ContentResponse contents = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}

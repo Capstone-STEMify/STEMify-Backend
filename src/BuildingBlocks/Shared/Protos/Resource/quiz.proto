@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+package resource;
+
+service QuizService {
+    rpc CreateQuiz (CreateQuizRequest) returns (QuizResponse);
+    rpc GetQuiz (GetQuizRequest) returns (QuizResponse);
+    rpc UpdateQuiz (UpdateQuizRequest) returns (QuizResponse);
+    rpc DeleteQuiz (DeleteQuizRequest) returns (google.protobuf.Empty);
+    rpc ListQuizzes (google.protobuf.Empty) returns (QuizList);
+    rpc QueryQuizzes (QueryQuizzesRequest) returns (PagedQuizList);
+}
+
+enum QuizStatus {
+    DRAFT = 0;
+    PUBLISHED = 1;
+    ARCHIVED = 2;
+    DELETED = 3;
+}
+
+message Quiz {
+    int32 id = 1;
+    string title = 2;
+    double totalMarks = 3;
+    double passingMarks = 4;
+    int32 duration = 5;
+    string createdByUserId = 6;
+    QuizStatus status = 7;
+    int32 sectionId = 8;
+    google.protobuf.Timestamp createdDate = 9;
+    google.protobuf.Timestamp lastModifiedDate = 10;
+}
+
+message CreateQuizRequest {
+    string title = 1;
+    double totalMarks = 2;
+    double passingMarks = 3;
+    int32 duration = 4;
+    string createdByUserId = 5;
+    QuizStatus status = 6;
+    int32 sectionId = 7;
+}
+
+message UpdateQuizRequest {
+    int32 id = 1;
+    string title = 2;
+    double totalMarks = 3;
+    double passingMarks = 4;
+    int32 duration = 5;
+    QuizStatus status = 6;
+}
+
+message GetQuizRequest {
+    int32 id = 1;
+}
+
+message DeleteQuizRequest {
+    int32 id = 1;
+}
+
+message QueryQuizzesRequest {
+    string search = 1;
+    int32 pageNumber = 2;
+    int32 pageSize = 3;
+    string orderBy = 4;
+    int32 sectionId = 5;
+    string status = 6;
+    string createdByUserId = 7;
+}
+
+message QuizList {
+    repeated QuizResponse quizzes = 1;
+}
+
+message QuizResponse {
+    int32 id = 1;
+    string title = 2;
+    double totalMarks = 3;
+    double passingMarks = 4;
+    int32 duration = 5;
+    string createdByUserId = 6;
+    QuizStatus status = 7;
+    int32 sectionId = 8;
+    google.protobuf.Timestamp createdDate = 9;
+    google.protobuf.Timestamp lastModifiedDate = 10;
+    repeated int32 questionIds = 11;
+}
+
+message PagedQuizList {
+    repeated QuizResponse quizzes = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}

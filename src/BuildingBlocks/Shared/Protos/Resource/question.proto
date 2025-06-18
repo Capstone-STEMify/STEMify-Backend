@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/empty.proto";
+
+package resource;
+
+service QuestionService {
+    rpc CreateQuestion (CreateQuestionRequest) returns (QuestionResponse);
+    rpc GetQuestion (GetQuestionRequest) returns (QuestionResponse);
+    rpc UpdateQuestion (UpdateQuestionRequest) returns (QuestionResponse);
+    rpc DeleteQuestion (DeleteQuestionRequest) returns (google.protobuf.Empty);
+    rpc ListQuestions (google.protobuf.Empty) returns (QuestionList);
+    rpc QueryQuestions (QueryQuestionsRequest) returns (PagedQuestionList);
+}
+
+message Question {
+    int32 id = 1;
+    string questionType = 2;
+    string content = 3;
+    int32 orderIndex = 4;
+    int32 quizId = 5;
+}
+
+message CreateQuestionRequest {
+    string questionType = 1;
+    string content = 2;
+    int32 orderIndex = 3;
+    int32 quizId = 4;
+}
+
+message UpdateQuestionRequest {
+    int32 id = 1;
+    string questionType = 2;
+    string content = 3;
+    int32 orderIndex = 4;
+}
+
+message GetQuestionRequest {
+    int32 id = 1;
+}
+
+message DeleteQuestionRequest {
+    int32 id = 1;
+}
+
+message QueryQuestionsRequest {
+    string search = 1;
+    int32 pageNumber = 2;
+    int32 pageSize = 3;
+    string orderBy = 4;
+    int32 quizId = 5;
+}
+
+message QuestionList {
+    repeated QuestionResponse questions = 1;
+}
+
+message QuestionResponse {
+    int32 id = 1;
+    string questionType = 2;
+    string content = 3;
+    int32 orderIndex = 4;
+    int32 quizId = 5;
+    repeated int32 answerIds = 6;
+}
+
+message PagedQuestionList {
+    repeated QuestionResponse questions = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}

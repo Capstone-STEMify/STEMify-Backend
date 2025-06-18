@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+package resource;
+
+service LessonService {
+    rpc CreateLesson (CreateLessonRequest) returns (LessonResponse);
+    rpc GetLesson (GetLessonRequest) returns (LessonResponse);
+    rpc UpdateLesson (UpdateLessonRequest) returns (LessonResponse);
+    rpc DeleteLesson (DeleteLessonRequest) returns (google.protobuf.Empty);
+    rpc ListLessons (google.protobuf.Empty) returns (LessonList);
+    rpc QueryLessons (QueryLessonsRequest) returns (PagedLessonList);
+}
+
+enum LessonStatus {
+    DRAFT = 0;
+    PUBLISHED = 1;
+    ARCHIVED = 2;
+    DELETED = 3;
+    IN_REVIEW = 5;
+    REJECTED = 6;
+}
+
+message Lesson {
+    int32 id = 1;
+    string title = 2;
+    string imageUrl = 3;
+    string description = 4;
+    int32 duration = 5;
+    LessonStatus status = 6;
+    string createdByUserId = 7;
+    int32 courseId = 8;
+    google.protobuf.Timestamp createdDate = 9;
+    google.protobuf.Timestamp lastModifiedDate = 10;
+}
+
+message CreateLessonRequest {
+    string title = 1;
+    string imageUrl = 2;
+    string description = 3;
+    int32 duration = 4;
+    LessonStatus status = 5;
+    string createdByUserId = 6;
+    int32 courseId = 7;
+}
+
+message UpdateLessonRequest {
+    int32 id = 1;
+    string title = 2;
+    string imageUrl = 3;
+    string description = 4;
+    int32 duration = 5;
+    LessonStatus status = 6;
+}
+
+message GetLessonRequest {
+    int32 id = 1;
+}
+
+message DeleteLessonRequest {
+    int32 id = 1;
+}
+
+message QueryLessonsRequest {
+    string search = 1;
+    int32 pageNumber = 2;
+    int32 pageSize = 3;
+    string orderBy = 4;
+    string createdByUserId = 5;
+    int32 courseId = 6;
+    string status = 7;
+}
+
+message LessonList {
+    repeated LessonResponse lessons = 1;
+}
+
+message LessonResponse {
+    int32 id = 1;
+    string title = 2;
+    string imageUrl = 3;
+    string description = 4;
+    int32 duration = 5;
+    LessonStatus status = 6;
+    string createdByUserId = 7;
+    int32 courseId = 8;
+    google.protobuf.Timestamp createdDate = 9;
+    google.protobuf.Timestamp lastModifiedDate = 10;
+    repeated int32 sectionIds = 11;
+}
+
+message PagedLessonList {
+    repeated LessonResponse lessons = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}

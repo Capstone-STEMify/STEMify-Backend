@@ -7,8 +7,7 @@ namespace Resource.Domain.Entities
 {
     public class Content : EntityBase<int>
     {
-        [Required]
-        public string ContentType { get; set; }
+        public ContentType ContentType { get; set; } = ContentType.Text;
         [Required]
         public string ContentName { get; set; }
         public string FileName { get; set; }

@@ -9,8 +9,8 @@ namespace Resource.Domain.Entities
     {
         [Required]
         public string Title { get; set; }
-        public int TotalMarks { get; set; } = 100;
-        public int PassingMarks { get; set; } = 80;
+        public double TotalMarks { get; set; } = 100;
+        public double PassingMarks { get; set; } = 80;
         public int Duration { get; set; }
         [Required]
         public Guid CreatedByUserId { get; set; }
