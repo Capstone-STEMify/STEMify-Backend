@@ -22,7 +22,7 @@ var identityService = builder
 
 // Add Identity API Service with database reference
 var identityApiService = builder
-    .AddProject<Projects.Identity_API>("identityAPI")
+    .AddProject<Projects.Identity_API>("identity-api")
     .WithReference(identityDb)
     .WithReference(identityService)
     .WithExternalHttpEndpoints()
