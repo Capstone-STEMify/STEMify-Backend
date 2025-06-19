@@ -13,7 +13,11 @@
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="9.0.0" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\ApiGateways\ApiGateway\ApiGateway.csproj" />
+    <ProjectReference Include="..\..\..\Saga.Orchestrator\Saga.Orchestrator\Saga.Orchestrator.csproj" />
+    <ProjectReference Include="..\..\ClassroomService\Classroom.API\Classroom.API.csproj" />
     <ProjectReference Include="..\..\Identity\Identity.API\Identity.API.csproj" />
     <ProjectReference Include="..\..\Identity\Identity.Web\Identity.Web.csproj" />
+    <ProjectReference Include="..\..\Resource\Resource.API\Resource.API.csproj" />
   </ItemGroup>
 </Project>

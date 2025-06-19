@@ -30,15 +30,15 @@ public partial class ResourceDbContext : DbContext
 
     public virtual DbSet<Standard> Standards { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        var builder = new ConfigurationBuilder()
-            .SetBasePath(Directory.GetCurrentDirectory())
-            .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+    //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    //{
+    //    var builder = new ConfigurationBuilder()
+    //        .SetBasePath(Directory.GetCurrentDirectory())
+    //        .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
 
-        IConfigurationRoot configurationRoot = builder.Build();
-        optionsBuilder.UseNpgsql(configurationRoot.GetConnectionString("DefaultConnection"));
-    }
+    //    IConfigurationRoot configurationRoot = builder.Build();
+    //    optionsBuilder.UseNpgsql(configurationRoot.GetConnectionString("DefaultConnection"));
+    //}
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

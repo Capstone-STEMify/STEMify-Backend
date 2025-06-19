@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Identity.Web;
 
@@ -63,7 +65,11 @@ public class Program
 
         // Add health checks for startup probes with custom database check
         builder.Services.AddHealthChecks()
-            .AddDbContextCheck<ApplicationDbContext>("database");
+            .AddDbContextCheck<ApplicationDbContext>("database")
+            .AddCheck<DatabaseInitializationHealthCheck>("database-initialization");
+
+        // Add a singleton service to track database initialization status
+        builder.Services.AddSingleton<DatabaseInitializationService>();
 
         // Add controllers with views (MVC pattern for OAuth2 flow)
         builder.Services.AddControllersWithViews();
@@ -93,28 +99,40 @@ public class Program
 
         app.MapControllers();
 
-        // Add health check endpoints for startup probes
+        // Add enhanced health check endpoints that wait for database initialization
+        var dbInitService = app.Services.GetRequiredService<DatabaseInitializationService>();
+
         app.MapHealthChecks("/health");
-        app.MapHealthChecks("/health/ready");
+        app.MapHealthChecks("/health/ready", new HealthCheckOptions
+        {
+            Predicate = check => check.Name == "database-initialization" || check.Name == "database"
+        });
         app.MapHealthChecks("/health/live");
 
-        // ⚡ CRITICAL FIX: Initialize database in background after app starts
-        // This prevents startup probe failures
         _ = Task.Run(async () =>
         {
+            var logger = app.Services.GetRequiredService<ILogger<Program>>();
+            var dbInitService = app.Services.GetRequiredService<DatabaseInitializationService>();
+
             try
             {
-                // Wait for app to be fully initialized
-                await Task.Delay(2000);
+                logger.LogInformation("🎯 Starting background database initialization...");
+
+                // Wait for app to be partially initialized but not too long
+                await Task.Delay(1000); // Reduced from 2000ms
+
                 await EnsureDatabaseInitialized(app);
+
+                // Mark database as initialized for health checks
+                dbInitService.MarkAsInitialized();
+                logger.LogInformation("✅ Database initialization completed and marked as ready");
             }
             catch (Exception ex)
             {
-                var logger = app.Services.GetRequiredService<ILogger<Program>>();
                 logger.LogError(ex, "🔥 CRITICAL: Background database initialization failed");
+                dbInitService.MarkAsFailed(ex);
             }
         });
-
         app.Run();
     }
 
@@ -126,7 +144,7 @@ public class Program
 
         try
         {
-            logger.LogInformation("=== 🚀 STARTING BACKGROUND DATABASE INITIALIZATION ===");
+            logger.LogInformation("=== 🚀 STARTING DATABASE INITIALIZATION ===");
             logger.LogInformation("🌍 Environment: {Environment}", app.Environment.EnvironmentName);
 
             // Check for FORCE_DB_RECREATE environment variable (for migration conflicts)
@@ -158,19 +176,19 @@ public class Program
                 }
             }
 
-            // Wait for PostgreSQL to be fully ready
-            await Task.Delay(5000);
+            logger.LogInformation("⏳ Waiting for PostgreSQL to be fully ready...");
+            await Task.Delay(10000);
 
-            // 🔧 IMPROVED: More robust database creation approach
+
             int retryCount = 0;
             bool success = false;
-            while (retryCount < 10 && !success)
+            while (retryCount < 15 && !success)
             {
                 try
                 {
                     retryCount++;
                     logger.LogInformation(
-                        "🔄 Database initialization attempt {RetryCount}/10...",
+                        "🔄 Database initialization attempt {RetryCount}/15...",
                         retryCount
                     );
 
@@ -219,10 +237,10 @@ public class Program
                         ex.Message
                     );
 
-                    if (retryCount < 10)
+                    if (retryCount < 15)
                     {
-                        logger.LogInformation("⏳ Retrying in 5 seconds...");
-                        await Task.Delay(5000);
+                        logger.LogInformation("⏳ Retrying in 8 seconds..."); // Increased from 5 to 8 seconds
+                        await Task.Delay(8000);
                     }
                 }
             }
@@ -230,7 +248,7 @@ public class Program
             if (!success)
             {
                 logger.LogError(
-                    "🔥 CRITICAL: Cannot initialize database after 10 attempts. Application will continue but database features will not work."
+                    "🔥 CRITICAL: Cannot initialize database after 15 attempts. Application will continue but database features will not work."
                 );
                 return;
             }
@@ -239,8 +257,8 @@ public class Program
             // Only proceed with seeding if migrations were successful
             logger.LogInformation("=== 🌱 STARTING DATABASE SEEDING ===");
 
-            // Wait a bit for database to be fully ready
-            await Task.Delay(2000);
+
+            await Task.Delay(5000);
 
             // Verify that required tables exist before seeding
             try
@@ -254,15 +272,21 @@ public class Program
 
                 var seeder = scope.ServiceProvider.GetRequiredService<ApplicationDbContextSeed>();
 
-                // Add retry logic for seeding to handle timing issues
+
                 int seedRetryCount = 0;
                 bool seedSuccess = false;
-                while (seedRetryCount < 3 && !seedSuccess)
+                while (seedRetryCount < 5 && !seedSuccess)
                 {
                     try
                     {
                         seedRetryCount++;
-                        logger.LogInformation("🌱 Database seeding attempt {RetryCount}/3...", seedRetryCount);
+                        logger.LogInformation("🌱 Database seeding attempt {RetryCount}/5...", seedRetryCount);
+
+                        // Wait a bit before each seeding attempt
+                        if (seedRetryCount > 1)
+                        {
+                            await Task.Delay(2000);
+                        }
 
                         // Seed the database with data
                         await seeder.SeedAsync();
@@ -273,14 +297,14 @@ public class Program
                     {
                         logger.LogWarning(ex, "⚠️ Database seeding attempt {RetryCount} failed: {Message}", seedRetryCount, ex.Message);
 
-                        if (seedRetryCount < 3)
+                        if (seedRetryCount < 5)
                         {
-                            logger.LogInformation("⏳ Retrying seeding in 3 seconds...");
-                            await Task.Delay(3000);
+                            logger.LogInformation("⏳ Retrying seeding in 5 seconds...");
+                            await Task.Delay(5000);
                         }
                         else
                         {
-                            logger.LogError(ex, "🔥 Database seeding failed after 3 attempts. Application will continue but default data may not be available.");
+                            logger.LogError(ex, "🔥 Database seeding failed after 5 attempts. Application will continue but default data may not be available.");
                         }
                     }
                 }
@@ -340,5 +364,57 @@ public class Program
             logger.LogError(ex, "❌ Failed to verify required tables: {Message}", ex.Message);
             return false;
         }
+    }
+}
+
+/// <summary>
+/// Custom health check that waits for database initialization to complete
+/// </summary>
+public class DatabaseInitializationHealthCheck : IHealthCheck
+{
+    private readonly DatabaseInitializationService _dbInitService;
+
+    public DatabaseInitializationHealthCheck(DatabaseInitializationService dbInitService)
+    {
+        _dbInitService = dbInitService;
+    }
+
+    public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+    {
+        if (_dbInitService.IsInitialized)
+        {
+            return Task.FromResult(HealthCheckResult.Healthy("Database initialization completed successfully"));
+        }
+
+        if (_dbInitService.InitializationException != null)
+        {
+            return Task.FromResult(HealthCheckResult.Unhealthy("Database initialization failed", _dbInitService.InitializationException));
+        }
+
+        return Task.FromResult(HealthCheckResult.Degraded("Database initialization in progress"));
+    }
+}
+
+/// <summary>
+/// Service to track database initialization status for health checks
+/// </summary>
+public class DatabaseInitializationService
+{
+    private volatile bool _isInitialized = false;
+    private Exception? _initializationException = null;
+
+    public bool IsInitialized => _isInitialized;
+    public Exception? InitializationException => _initializationException;
+
+    public void MarkAsInitialized()
+    {
+        _isInitialized = true;
+        _initializationException = null;
+    }
+
+    public void MarkAsFailed(Exception exception)
+    {
+        _isInitialized = false;
+        _initializationException = exception;
     }
 }

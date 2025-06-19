@@ -19,11 +19,10 @@ namespace Resource.Infrastructure.Extensions
             IConfiguration config
         )
         {
-            // Registers the database context with the DI container
-            services.AddDbContext<ResourceDbContext>(opt =>
-            {
-                opt.UseNpgsql(config.GetConnectionString("stemifyresource"));
-            });
+            // services.AddDbContext<ResourceDbContext>(opt =>
+            // {
+            //     opt.UseNpgsql(config.GetConnectionString("stemifyresource"));
+            // });
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
             services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
