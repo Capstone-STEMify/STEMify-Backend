@@ -3,6 +3,7 @@ syntax = "proto3";
 option csharp_namespace = "Shared.Protos.Resource";
 
 import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
 
 package resource;
 
@@ -15,16 +16,21 @@ service QuestionService {
     rpc QueryQuestions (QueryQuestionsRequest) returns (PagedQuestionList);
 }
 
+enum QuestionType {
+    MULTIPLE_CHOICE = 0;
+    TRUE_FALSE = 1;
+}
+
 message Question {
     int32 id = 1;
-    string questionType = 2;
+    QuestionType questionType = 2;
     string content = 3;
     int32 orderIndex = 4;
     int32 quizId = 5;
 }
 
 message CreateQuestionRequest {
-    string questionType = 1;
+    QuestionType questionType = 1;
     string content = 2;
     int32 orderIndex = 3;
     int32 quizId = 4;
@@ -32,7 +38,7 @@ message CreateQuestionRequest {
 
 message UpdateQuestionRequest {
     int32 id = 1;
-    string questionType = 2;
+    QuestionType questionType = 2;
     string content = 3;
     int32 orderIndex = 4;
 }
@@ -50,7 +56,7 @@ message QueryQuestionsRequest {
     int32 pageNumber = 2;
     int32 pageSize = 3;
     string orderBy = 4;
-    int32 quizId = 5;
+    google.protobuf.Int32Value quizId = 5;
 }
 
 message QuestionList {
@@ -59,7 +65,7 @@ message QuestionList {
 
 message QuestionResponse {
     int32 id = 1;
-    string questionType = 2;
+    QuestionType questionType = 2;
     string content = 3;
     int32 orderIndex = 4;
     int32 quizId = 5;

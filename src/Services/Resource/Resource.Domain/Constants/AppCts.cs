@@ -22,6 +22,12 @@ namespace Resource.Domain.Constants
             public static string CourseCategoryPath = Path.Combine(JsonPath, "courseCategoryData.json");
             public static string CourseSkillPath = Path.Combine(JsonPath, "courseSkillData.json");
             public static string CourseStandardPath = Path.Combine(JsonPath, "courseStandardData.json");
+            public static string LessonPath = Path.Combine(JsonPath, "lessonData.json");
+            public static string SectionPath = Path.Combine(JsonPath, "sectionData.json");
+            public static string ContentPath = Path.Combine(JsonPath, "contentData.json");
+            public static string QuizPath = Path.Combine(JsonPath, "quizData.json");
+            public static string QuestionPath = Path.Combine(JsonPath, "questionData.json");
+            public static string AnswerPath = Path.Combine(JsonPath, "answerData.json");
         }
     }
 }

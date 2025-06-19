@@ -3,6 +3,7 @@ syntax = "proto3";
 option csharp_namespace = "Shared.Protos.Resource";
 
 import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
 
 package resource;
 
@@ -47,7 +48,7 @@ message QueryAnswersRequest {
     int32 pageNumber = 2;
     int32 pageSize = 3;
     string orderBy = 4;
-    int32 questionId = 5;
+    google.protobuf.Int32Value questionId = 5;
 }
 
 message AnswerList {

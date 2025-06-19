@@ -16,6 +16,7 @@ namespace Resource.Application.Commands.Course
         public bool IsPublic { get; set; }
         public string CreatedByUserId { get; set; }
     }
+
     public class CreateCourseCommandValidator : AbstractValidator<CreateCourseCommand>
     {
         public CreateCourseCommandValidator()

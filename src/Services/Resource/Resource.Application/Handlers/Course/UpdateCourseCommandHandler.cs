@@ -1,7 +1,6 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Common.Interfaces;
-using Shared.Helper;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
@@ -46,7 +45,7 @@ namespace Resource.Application.Handlers.Course
                     Duration = course.Duration,
                     Status = (CourseStatus)course.Status,
                     IsPublic = course.IsPublic,
-                    CreatedByUserId = course.CreatedByUserId,
+                    CreatedByUserId = course.CreatedByUserId.ToString(),
                     CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
                     LastModifiedDate = course.LastModifiedDate != null
                         ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)

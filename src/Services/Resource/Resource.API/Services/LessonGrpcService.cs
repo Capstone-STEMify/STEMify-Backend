@@ -1,0 +1,148 @@
+﻿using Google.Protobuf.WellKnownTypes;
+using Grpc.Core;
+using MediatR;
+using Resource.Application.Commands.Lesson;
+using Resource.Application.Queries.Lesson;
+using Shared.Protos.Resource;
+
+namespace Resource.API.Services
+{
+    public class LessonGrpcService : LessonService.LessonServiceBase
+    {
+        private readonly IMediator _mediator;
+
+        public LessonGrpcService(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
+
+        public override async Task<LessonResponse> CreateLesson(CreateLessonRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var command = new CreateLessonCommand
+                {
+                    Title = request.Title,
+                    ImageUrl = request.ImageUrl,
+                    Description = request.Description,
+                    Duration = request.Duration,
+                    Status = request.Status,
+                    OrderIndex = request.OrderIndex,
+                    CreatedByUserId = request.CreatedByUserId,
+                    CourseId = request.CourseId
+                };
+
+                var result = await _mediator.Send(command);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, $"CreateLesson failed: {ex.Message}"));
+            }
+        }
+
+        public override async Task<LessonResponse> GetLesson(GetLessonRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var query = new GetLessonByIdQuery(request.Id);
+                var result = await _mediator.Send(query);
+
+                if (result == null)
+                    throw new RpcException(new Status(StatusCode.NotFound, $"Lesson with ID {request.Id} not found."));
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, $"GetLesson failed: {ex.Message}"));
+            }
+        }
+
+        public override async Task<LessonResponse> UpdateLesson(UpdateLessonRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var command = new UpdateLessonCommand
+                {
+                    Id = request.Id,
+                    Title = request.Title,
+                    ImageUrl = request.ImageUrl,
+                    Description = request.Description,
+                    Duration = request.Duration,
+                    Status = request.Status,
+                    OrderIndex = request.OrderIndex,
+                };
+
+                var result = await _mediator.Send(command);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, $"UpdateLesson failed: {ex.Message}"));
+            }
+        }
+
+        public override async Task<Empty> DeleteLesson(DeleteLessonRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var command = new DeleteLessonCommand { Id = request.Id };
+                await _mediator.Send(command);
+
+                return new Empty();
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, $"DeleteLesson failed: {ex.Message}"));
+            }
+        }
+
+        public override async Task<LessonList> ListLessons(Empty request, ServerCallContext context)
+        {
+            try
+            {
+                var result = await _mediator.Send(new GetLessonListQuery());
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, $"ListLessons failed: {ex.Message}"));
+            }
+        }
+
+        public override async Task<PagedLessonList> QueryLessons(QueryLessonsRequest request, ServerCallContext context)
+        {
+            try
+            {
+                Domain.Enums.LessonStatus? status = null;
+                if (!string.IsNullOrWhiteSpace(request.Status))
+                {
+                    if (System.Enum.TryParse<Domain.Enums.LessonStatus>(request.Status, true, out var parsedStatus))
+                    {
+                        status = parsedStatus;
+                    }
+                }
+
+                var query = new QueryLessonsQuery
+                {
+                    Search = request.Search,
+                    PageNumber = request.PageNumber,
+                    PageSize = request.PageSize,
+                    OrderBy = request.OrderBy,
+                    CreatedByUserId = request.CreatedByUserId,
+                    Status = status,
+                    CourseId = request.CourseId,
+                };
+                var result = await _mediator.Send(query);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, $"QueryLessons failed: {ex.Message}"));
+            }
+        }
+
+    }
+}

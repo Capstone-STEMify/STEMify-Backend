@@ -13,7 +13,7 @@ namespace Resource.Domain.Entities
         public double PassingMarks { get; set; } = 80;
         public int Duration { get; set; }
         [Required]
-        public Guid CreatedByUserId { get; set; }
+        public string CreatedByUserId { get; set; }
         public QuizStatus Status { get; set; } = QuizStatus.Draft;
         [ForeignKey("Section")]
         public int SectionId { get; set; }

@@ -18,6 +18,7 @@ namespace Resource.Domain.Entities
         public CourseStatus Status { get; set; } = CourseStatus.Draft;
         public int DownloadCount { get; set; } = 0;
         public bool IsPublic { get; set; } = false;
+        [Required]
         public string CreatedByUserId { get; set; }
 
         // Navigation properties

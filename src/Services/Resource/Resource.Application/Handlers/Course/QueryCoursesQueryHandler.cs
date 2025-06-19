@@ -77,7 +77,7 @@ namespace Resource.Application.Handlers.Course
                         Status = (CourseStatus)course.Status,
                         DownloadCount = course.DownloadCount,
                         IsPublic = course.IsPublic,
-                        CreatedByUserId = course.CreatedByUserId,
+                        CreatedByUserId = course.CreatedByUserId.ToString(),
                         CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
                         LastModifiedDate = course.LastModifiedDate != null
                             ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)

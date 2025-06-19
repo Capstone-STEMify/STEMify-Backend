@@ -1,4 +1,5 @@
 ﻿using Contracts.Domains;
+using Resource.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -6,8 +7,7 @@ namespace Resource.Domain.Entities
 {
     public class Question : EntityBase<int>
     {
-        [Required]
-        public string QuestionType { get; set; }
+        public QuestionType QuestionType { get; set; } = QuestionType.MultipleChoice;
         [Required]
         public string Content { get; set; }
         [Required]

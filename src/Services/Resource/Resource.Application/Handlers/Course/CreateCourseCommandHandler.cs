@@ -18,7 +18,6 @@ namespace Resource.Application.Handlers.Course
         {
             try
             {
-
                 var course = new Domain.Entities.Course
                 {
                     Title = request.Title,
@@ -46,7 +45,7 @@ namespace Resource.Application.Handlers.Course
                     Duration = course.Duration,
                     Status = (CourseStatus)course.Status,
                     IsPublic = course.IsPublic,
-                    CreatedByUserId = course.CreatedByUserId,
+                    CreatedByUserId = course.CreatedByUserId.ToString(),
                     CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
                     LastModifiedDate = course.LastModifiedDate != null
                         ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)

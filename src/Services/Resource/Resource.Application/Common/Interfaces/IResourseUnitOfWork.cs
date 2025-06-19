@@ -10,5 +10,11 @@ namespace Resource.Application.Common.Interfaces
         ICourseRepository Courses { get; }
         ISkillRepository Skills { get; }
         IStandardRepository Standards { get; }
+        IAnswerRepository Answers { get; }
+        ILessonRepository Lessons { get; }
+        ISectionRepository Sections { get; }
+        IContentRepository Contents { get; }
+        IQuizRepository Quizzes { get; }
+        IQuestionRepository Questions { get; }
     }
 }

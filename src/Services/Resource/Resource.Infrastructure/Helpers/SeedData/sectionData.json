@@ -1,0 +1,72 @@
+[
+  {
+    "Description": "Brainstorm vehicle ideas together.",
+    "Duration": 10,
+    "OrderIndex": 1,
+    "Status": "Published",
+    "LessonId": 1
+  },
+  {
+    "Description": "Build your prototype vehicle.",
+    "Duration": 40,
+    "OrderIndex": 2,
+    "Status": "Draft",
+    "LessonId": 1
+  },
+  {
+    "Description": "Present your vehicle and get feedback.",
+    "Duration": 10,
+    "OrderIndex": 3,
+    "Status": "Published",
+    "LessonId": 1
+  },
+  {
+    "Description": "Brainstorm creature features.",
+    "Duration": 10,
+    "OrderIndex": 1,
+    "Status": "Draft",
+    "LessonId": 2
+  },
+  {
+    "Description": "Build a moving mechanism.",
+    "Duration": 30,
+    "OrderIndex": 2,
+    "Status": "Archived",
+    "LessonId": 2
+  },
+  {
+    "Description": "Test and share your moving creature.",
+    "Duration": 10,
+    "OrderIndex": 3,
+    "Status": "Archived",
+    "LessonId": 2
+  },
+  {
+    "Description": "Introduction to micro:bit interface.",
+    "Duration": 20,
+    "OrderIndex": 1,
+    "Status": "Archived",
+    "LessonId": 3
+  },
+  {
+    "Description": "Write your first micro:bit program.",
+    "Duration": 40,
+    "OrderIndex": 2,
+    "Status": "Draft",
+    "LessonId": 3
+  },
+  {
+    "Description": "Plan your city layout.",
+    "Duration": 15,
+    "OrderIndex": 1,
+    "Status": "Deleted",
+    "LessonId": 5
+  },
+  {
+    "Description": "Build and decorate the city model.",
+    "Duration": 60,
+    "OrderIndex": 2,
+    "Status": "Draft",
+    "LessonId": 5
+  }
+]
