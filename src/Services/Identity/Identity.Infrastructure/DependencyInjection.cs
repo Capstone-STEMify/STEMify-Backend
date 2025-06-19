@@ -26,6 +26,7 @@ public static class DependencyInjection
         var connectionString = GetConnectionString(configuration);
         Console.WriteLine($"Using connection string: {connectionString}");
         // Database Context Configuration
+        
         services.AddDbContext<ApplicationDbContext>(options =>
         {
             options.UseNpgsql(

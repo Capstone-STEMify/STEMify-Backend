@@ -7,6 +7,9 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configure Serilog as early as possible
+builder.AddCustomSerilog();
+
 // Add service defaults (includes Aspire integration)
 builder.AddServiceDefaults();
 

@@ -1,27 +1,31 @@
+using Microsoft.Extensions.DependencyInjection;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
-// Create PostgreSQL container for STEMify Identity database
+// PostgreSQL configuration for Azure deployment
+
+
 var postgres = builder
     .AddPostgres("stemify-postgres")
-    .WithDataVolume() // Persist data between container restarts
-    .WithPgAdmin(); // Optional: Add pgAdmin for database management
+    .WithEnvironment("POSTGRES_DB", "stemifyidentity")
+    .WithPgAdmin()
+    .WithExternalHttpEndpoints(); // Temporarily enable for database access
 
 // Create STEMify Identity database
-// Note: Use lowercase for PostgreSQL database name to avoid issues
 var identityDb = postgres.AddDatabase("stemifyidentity");
 
 // Create STEMify ClassroomService database
-var classroomDb = postgres.AddDatabase("stemifyclassroom");
+// var classroomDb = postgres.AddDatabase("stemifyclassroom");
 
-// Create STEMify ResourceService database
-var resourceDb = postgres.AddDatabase("stemifyresource");
+// // Create STEMify ResourceService database
+// var resourceDb = postgres.AddDatabase("stemifyresource");
 
 // Add Identity Service with database reference
 var identityService = builder
     .AddProject<Projects.Identity_Web>("identity")
-    .WithReference(identityDb) // This injects the connection string automatically
     .WithExternalHttpEndpoints()
-    .WaitFor(identityDb);
+    .WithReference(identityDb) // This injects the connection string automatically
+    .WaitFor(postgres); // Wait for PostgreSQL to be ready
 
 // Add Identity API Service with database reference
 var identityApiService = builder
@@ -32,46 +36,37 @@ var identityApiService = builder
     .WaitFor(identityDb)
     .WaitFor(identityService);
 
-// Add Saga Orchestrator with Identity reference
-var sagaOrchestrator = builder
-    .AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
-    .WithReference(identityService)
-    .WaitFor(identityService);
+// // Add Saga Orchestrator with Identity reference
+// var sagaOrchestrator = builder
+//     .AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
+//     .WithReference(identityService)
+//     .WaitFor(identityService);
 
-// Future services can reference both identity and database
-//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice")
-//    .WithReference(identityService)
-//    .WithReference(identityDb)  // If API needs direct DB access
-//    .WaitFor(identityService);
+// // Add Classroom service with database reference
+// var classroomService = builder
+//     .AddProject<Projects.Classroom_API>("classroom-api")
+//     .WithReference(classroomDb)
+//     .WithExternalHttpEndpoints()
+//     .WaitFor(classroomDb);
 
-//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
-//    .WithExternalHttpEndpoints()
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
+// // Add Resource API service with database reference
+// var resourceApiService = builder
+//     .AddProject<Projects.Resource_API>("resource-api")
+//     .WithReference(resourceDb)
+//     .WithExternalHttpEndpoints()
+//     .WaitFor(resourceDb);
 
-// Add Classroom service with database reference
-var classroomService = builder
-    .AddProject<Projects.Classroom_API>("classroom-api")
-    .WithReference(classroomDb)
-    .WithExternalHttpEndpoints()
-    .WaitFor(classroomDb);
-
-builder.AddProject<Projects.Resource_API>("resource-api");
-
-//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
-
-//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
-//    .WithExternalHttpEndpoints()
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
-
-builder.AddProject<Projects.ApiGateway>("apigateway");
-
-//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
-
-//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
-//    .WithExternalHttpEndpoints()
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
+// // Add API Gateway
+// var apiGateway = builder
+//     .AddProject<Projects.ApiGateway>("apigateway")
+//     .WithReference(identityService)
+//     .WithReference(identityApiService)
+//     .WithReference(classroomService)
+//     .WithReference(resourceApiService)
+//     .WithExternalHttpEndpoints()
+//     .WaitFor(identityService)
+//     .WaitFor(identityApiService)
+//     .WaitFor(classroomService)
+//     .WaitFor(resourceApiService);
 
 builder.Build().Run();

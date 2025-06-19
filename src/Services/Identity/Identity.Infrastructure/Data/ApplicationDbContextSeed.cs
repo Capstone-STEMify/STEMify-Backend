@@ -75,7 +75,33 @@ public class ApplicationDbContextSeed
 
         foreach (var roleName in roles)
         {
-            if (!await _roleManager.RoleExistsAsync(roleName))
+            // Add retry logic for role existence check
+            bool roleExists = false;
+            int retryCount = 0;
+            while (retryCount < 5)
+            {
+                try
+                {
+                    roleExists = await _roleManager.RoleExistsAsync(roleName);
+                    break; // Success, exit retry loop
+                }
+                catch (Exception ex)
+                {
+                    retryCount++;
+                    _logger.LogWarning("Role existence check attempt {RetryCount}/5 failed for {RoleName}: {Message}", retryCount, roleName, ex.Message);
+                    if (retryCount < 5)
+                    {
+                        await Task.Delay(1000); // Wait 1 second before retry
+                    }
+                    else
+                    {
+                        _logger.LogError("Failed to check role existence for {RoleName} after 5 attempts", roleName);
+                        throw; // Re-throw after max retries
+                    }
+                }
+            }
+
+            if (!roleExists)
             {
                 var role = new ApplicationRole
                 {
@@ -98,6 +124,10 @@ public class ApplicationDbContextSeed
                     );
                 }
             }
+            else
+            {
+                _logger.LogInformation("Role {RoleName} already exists, skipping", roleName);
+            }
         }
     }
 
@@ -107,7 +137,34 @@ public class ApplicationDbContextSeed
 
         // Create Administrator
         var adminEmail = "admin@stemify.edu.vn";
-        if (await _userManager.FindByEmailAsync(adminEmail) == null)
+
+        // Add retry logic for user existence check
+        ApplicationUser existingAdmin = null;
+        int retryCount = 0;
+        while (retryCount < 5)
+        {
+            try
+            {
+                existingAdmin = await _userManager.FindByEmailAsync(adminEmail);
+                break; // Success, exit retry loop
+            }
+            catch (Exception ex)
+            {
+                retryCount++;
+                _logger.LogWarning("User existence check attempt {RetryCount}/5 failed for {Email}: {Message}", retryCount, adminEmail, ex.Message);
+                if (retryCount < 5)
+                {
+                    await Task.Delay(1000); // Wait 1 second before retry
+                }
+                else
+                {
+                    _logger.LogError("Failed to check user existence for {Email} after 5 attempts", adminEmail);
+                    throw; // Re-throw after max retries
+                }
+            }
+        }
+
+        if (existingAdmin == null)
         {
             var adminUser = new ApplicationUser
             {
@@ -139,7 +196,34 @@ public class ApplicationDbContextSeed
 
         // Create Test Teacher
         var teacherEmail = "teacher@stemify.edu.vn";
-        if (await _userManager.FindByEmailAsync(teacherEmail) == null)
+
+        // Add retry logic for teacher user existence check
+        ApplicationUser existingTeacher = null;
+        retryCount = 0;
+        while (retryCount < 5)
+        {
+            try
+            {
+                existingTeacher = await _userManager.FindByEmailAsync(teacherEmail);
+                break; // Success, exit retry loop
+            }
+            catch (Exception ex)
+            {
+                retryCount++;
+                _logger.LogWarning("User existence check attempt {RetryCount}/5 failed for {Email}: {Message}", retryCount, teacherEmail, ex.Message);
+                if (retryCount < 5)
+                {
+                    await Task.Delay(1000); // Wait 1 second before retry
+                }
+                else
+                {
+                    _logger.LogError("Failed to check user existence for {Email} after 5 attempts", teacherEmail);
+                    throw; // Re-throw after max retries
+                }
+            }
+        }
+
+        if (existingTeacher == null)
         {
             var teacherUser = new ApplicationUser
             {
@@ -164,7 +248,34 @@ public class ApplicationDbContextSeed
 
         // Create Test Student
         var studentEmail = "student@stemify.edu.vn";
-        if (await _userManager.FindByEmailAsync(studentEmail) == null)
+
+        // Add retry logic for student user existence check
+        ApplicationUser existingStudent = null;
+        retryCount = 0;
+        while (retryCount < 5)
+        {
+            try
+            {
+                existingStudent = await _userManager.FindByEmailAsync(studentEmail);
+                break; // Success, exit retry loop
+            }
+            catch (Exception ex)
+            {
+                retryCount++;
+                _logger.LogWarning("User existence check attempt {RetryCount}/5 failed for {Email}: {Message}", retryCount, studentEmail, ex.Message);
+                if (retryCount < 5)
+                {
+                    await Task.Delay(1000); // Wait 1 second before retry
+                }
+                else
+                {
+                    _logger.LogError("Failed to check user existence for {Email} after 5 attempts", studentEmail);
+                    throw; // Re-throw after max retries
+                }
+            }
+        }
+
+        if (existingStudent == null)
         {
             var studentUser = new ApplicationUser
             {

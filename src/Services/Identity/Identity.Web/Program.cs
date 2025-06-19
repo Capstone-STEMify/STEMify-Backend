@@ -25,13 +25,45 @@ public class Program
         // Add service defaults
         builder.AddServiceDefaults();
 
-        // Add application services (includes MediatR configuration)
+        // Add Aspire PostgreSQL DbContext
+        builder.AddNpgsqlDbContext<ApplicationDbContext>("stemifyidentity",
+            configureSettings: settings =>
+            {
+                settings.CommandTimeout = 30;
+            },
+            configureDbContextOptions: options =>
+            {
+                // Configure migrations assembly for the DbContext
+                options.UseNpgsql(npgsqlOptions =>
+                {
+                    npgsqlOptions.MigrationsAssembly("Identity.Infrastructure");
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorCodesToAdd: null
+                    );
+                });
+
+                options.UseOpenIddict<Guid>();
+
+                if (builder.Environment.IsDevelopment())
+                {
+                    options.EnableSensitiveDataLogging();
+                    options.EnableDetailedErrors();
+                }
+            });
+
+        // Add application services (includes MediatR configuration) but without database configuration
         builder.Services.AddApplicationServices().AddInfrastructureServices(builder.Configuration);
 
         // Web layer services
         builder.Services.AddHybridCache();
         builder.Services.TryAddSingleton<RevokeAccessTokenMiddleware>();
         builder.Services.AddHttpContextAccessor();
+
+        // Add health checks for startup probes with custom database check
+        builder.Services.AddHealthChecks()
+            .AddDbContextCheck<ApplicationDbContext>("database");
 
         // Add controllers with views (MVC pattern for OAuth2 flow)
         builder.Services.AddControllersWithViews();
@@ -40,9 +72,6 @@ public class Program
 
         // Map default endpoints
         app.MapDefaultEndpoints();
-
-        // Jason Taylor approach - Middleware pipeline
-        await EnsureDatabaseInitialized(app);
 
         // Configure the HTTP request pipeline
         if (!app.Environment.IsDevelopment())
@@ -64,22 +93,27 @@ public class Program
 
         app.MapControllers();
 
-        // Create a scope and call the service manually - Following Classroom service pattern
-        using var scope = app.Services.CreateScope();
-        var services = scope.ServiceProvider;
-        var context = services.GetRequiredService<ApplicationDbContext>();
-        var seeder = services.GetRequiredService<ApplicationDbContextSeed>();
-        var logger = services.GetRequiredService<ILogger<Program>>();
+        // Add health check endpoints for startup probes
+        app.MapHealthChecks("/health");
+        app.MapHealthChecks("/health/ready");
+        app.MapHealthChecks("/health/live");
 
-        try
+        // ⚡ CRITICAL FIX: Initialize database in background after app starts
+        // This prevents startup probe failures
+        _ = Task.Run(async () =>
         {
-            // Seed the database with data
-            await seeder.SeedAsync();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "An error occurred during seeding");
-        }
+            try
+            {
+                // Wait for app to be fully initialized
+                await Task.Delay(2000);
+                await EnsureDatabaseInitialized(app);
+            }
+            catch (Exception ex)
+            {
+                var logger = app.Services.GetRequiredService<ILogger<Program>>();
+                logger.LogError(ex, "🔥 CRITICAL: Background database initialization failed");
+            }
+        });
 
         app.Run();
     }
@@ -92,122 +126,219 @@ public class Program
 
         try
         {
-            // Force apply migrations in development - essential for Aspire environment
-            if (app.Environment.IsDevelopment())
+            logger.LogInformation("=== 🚀 STARTING BACKGROUND DATABASE INITIALIZATION ===");
+            logger.LogInformation("🌍 Environment: {Environment}", app.Environment.EnvironmentName);
+
+            // Check for FORCE_DB_RECREATE environment variable (for migration conflicts)
+            var forceRecreate = Environment.GetEnvironmentVariable("FORCE_DB_RECREATE");
+            logger.LogInformation(
+                "🔍 FORCE_DB_RECREATE environment variable: '{ForceRecreate}'",
+                forceRecreate ?? "NULL"
+            );
+
+            if (forceRecreate?.ToLower() == "true")
             {
-                logger.LogInformation("=== INITIALIZING DATABASE ===");
-
-                // Check for FORCE_DB_RECREATE environment variable (for migration conflicts)
-                var forceRecreate = Environment.GetEnvironmentVariable("FORCE_DB_RECREATE");
-                logger.LogInformation(
-                    "🔍 FORCE_DB_RECREATE environment variable: '{ForceRecreate}'",
-                    forceRecreate ?? "NULL"
-                );
-
-                if (forceRecreate?.ToLower() == "true")
+                logger.LogWarning("🔄 FORCE_DB_RECREATE=true detected. Recreating database...");
+                try
                 {
-                    logger.LogWarning("🔄 FORCE_DB_RECREATE=true detected. Recreating database...");
+                    logger.LogInformation("🗑️ Attempting to delete database...");
+                    await context.Database.EnsureDeletedAsync();
+                    logger.LogInformation("✅ Database deleted successfully.");
+
+                    // Wait a bit for deletion to complete
+                    await Task.Delay(2000);
+                }
+                catch (Exception deleteEx)
+                {
+                    logger.LogError(
+                        deleteEx,
+                        "❌ Failed to delete database: {Message}",
+                        deleteEx.Message
+                    );
+                }
+            }
+
+            // Wait for PostgreSQL to be fully ready
+            await Task.Delay(5000);
+
+            // 🔧 IMPROVED: More robust database creation approach
+            int retryCount = 0;
+            bool success = false;
+            while (retryCount < 10 && !success)
+            {
+                try
+                {
+                    retryCount++;
+                    logger.LogInformation(
+                        "🔄 Database initialization attempt {RetryCount}/10...",
+                        retryCount
+                    );
+
+                    // First check if we can connect to PostgreSQL server at all
+                    logger.LogInformation("🔌 Testing PostgreSQL server connection...");
+
                     try
                     {
-                        logger.LogInformation("🗑️ Attempting to delete database...");
-                        await context.Database.EnsureDeletedAsync();
-                        logger.LogInformation("✅ Database deleted successfully.");
-
-                        // Wait a bit for deletion to complete
-                        await Task.Delay(2000);
+                        await context.Database.OpenConnectionAsync();
+                        await context.Database.CloseConnectionAsync();
+                        logger.LogInformation("✅ PostgreSQL server is accessible");
                     }
-                    catch (Exception deleteEx)
+                    catch (Exception connEx)
                     {
-                        logger.LogError(
-                            deleteEx,
-                            "❌ Failed to delete database: {Message}",
-                            deleteEx.Message
-                        );
+                        logger.LogWarning("❌ Cannot connect to PostgreSQL server: {Message}", connEx.Message);
+                        throw;
+                    }
+
+                    // Now try creating database and applying migrations
+                    logger.LogInformation("🏗️ Creating database and applying migrations...");
+                    await context.Database.EnsureCreatedAsync();
+                    logger.LogInformation("✅ Database structure created");
+
+                    // Apply any pending migrations
+                    var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
+                    if (pendingMigrations.Any())
+                    {
+                        logger.LogInformation("📋 Applying {Count} pending migrations...", pendingMigrations.Count());
+                        await context.Database.MigrateAsync();
+                        logger.LogInformation("✅ Migrations applied successfully");
+                    }
+                    else
+                    {
+                        logger.LogInformation("✅ No pending migrations");
+                    }
+
+                    success = true;
+                    logger.LogInformation("🎉 Database initialization completed successfully!");
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(
+                        ex,
+                        "⚠️ Database initialization attempt {RetryCount} failed: {Message}",
+                        retryCount,
+                        ex.Message
+                    );
+
+                    if (retryCount < 10)
+                    {
+                        logger.LogInformation("⏳ Retrying in 5 seconds...");
+                        await Task.Delay(5000);
                     }
                 }
+            }
 
-                // Wait a bit for PostgreSQL to be fully ready
-                await Task.Delay(3000);
+            if (!success)
+            {
+                logger.LogError(
+                    "🔥 CRITICAL: Cannot initialize database after 10 attempts. Application will continue but database features will not work."
+                );
+                return;
+            }
 
-                // Use production-safe migration approach with retry logic
-                int retryCount = 0;
-                bool success = false;
-                while (retryCount < 15 && !success)
+            // === DATABASE SEEDING ===
+            // Only proceed with seeding if migrations were successful
+            logger.LogInformation("=== 🌱 STARTING DATABASE SEEDING ===");
+
+            // Wait a bit for database to be fully ready
+            await Task.Delay(2000);
+
+            // Verify that required tables exist before seeding
+            try
+            {
+                var tablesExist = await VerifyRequiredTablesExist(context, logger);
+                if (!tablesExist)
+                {
+                    logger.LogError("❌ Required tables don't exist. Skipping seeding.");
+                    return;
+                }
+
+                var seeder = scope.ServiceProvider.GetRequiredService<ApplicationDbContextSeed>();
+
+                // Add retry logic for seeding to handle timing issues
+                int seedRetryCount = 0;
+                bool seedSuccess = false;
+                while (seedRetryCount < 3 && !seedSuccess)
                 {
                     try
                     {
-                        retryCount++;
-                        logger.LogInformation(
-                            "Database initialization attempt {RetryCount}/15...",
-                            retryCount
-                        );
+                        seedRetryCount++;
+                        logger.LogInformation("🌱 Database seeding attempt {RetryCount}/3...", seedRetryCount);
 
-                        // Use the production-safe migration method
-                        await context.SafelyApplyMigrationsAsync(logger);
-                        logger.LogInformation("✅ Database migrations applied successfully!");
-                        success = true;
+                        // Seed the database with data
+                        await seeder.SeedAsync();
+                        logger.LogInformation("🎉 Database seeded successfully!");
+                        seedSuccess = true;
                     }
                     catch (Exception ex)
                     {
-                        logger.LogWarning(
-                            ex,
-                            "Database initialization attempt {RetryCount} failed: {Message}",
-                            retryCount,
-                            ex.Message
-                        );
+                        logger.LogWarning(ex, "⚠️ Database seeding attempt {RetryCount} failed: {Message}", seedRetryCount, ex.Message);
 
-                        // Check if this is a known constraint issue and provide specific guidance
-                        if (
-                            ex.Message.Contains("FK_StudentProfiles_Users_Id")
-                            || ex.Message.Contains("FK_TeacherProfiles_Users_Id")
-                        )
+                        if (seedRetryCount < 3)
                         {
-                            logger.LogWarning(
-                                "🔧 Constraint conflict detected. This will be handled automatically on retry."
-                            );
-                        }
-                        else if (ex.Message.Contains("does not exist"))
-                        {
-                            logger.LogWarning(
-                                "Database does not exist, will be created on next attempt"
-                            );
-                        }
-
-                        if (retryCount < 15)
-                        {
-                            logger.LogInformation("Retrying in 3 seconds...");
+                            logger.LogInformation("⏳ Retrying seeding in 3 seconds...");
                             await Task.Delay(3000);
+                        }
+                        else
+                        {
+                            logger.LogError(ex, "🔥 Database seeding failed after 3 attempts. Application will continue but default data may not be available.");
                         }
                     }
                 }
 
-                if (!success)
-                {
-                    logger.LogError(
-                        "❌ Cannot initialize database after 15 attempts. Application will continue but may not work properly."
-                    );
-                }
+                logger.LogInformation("🏁 Database initialization process completed");
+            }
+            catch (Exception seedEx)
+            {
+                logger.LogError(seedEx, "❌ Error during seeding process: {Message}", seedEx.Message);
             }
         }
         catch (Exception ex)
         {
             logger.LogError(
                 ex,
-                "An error occurred while migrating the database: {ErrorMessage}",
+                "🔥 CRITICAL ERROR in database initialization: {ErrorMessage}",
                 ex.Message
             );
+        }
+    }
 
-            // In development, don't throw to allow app to start without database
-            if (app.Environment.IsDevelopment())
+    private static async Task<bool> VerifyRequiredTablesExist(ApplicationDbContext context, ILogger logger)
+    {
+        try
+        {
+            logger.LogInformation("🔍 Verifying required tables exist...");
+
+            // Try to query AspNetRoles table (this will fail if table doesn't exist)
+            try
             {
-                logger.LogWarning(
-                    "Continuing app startup without database migrations due to error."
-                );
+                var roleCount = await context.Database.ExecuteSqlRawAsync("SELECT COUNT(*) FROM \"AspNetRoles\" LIMIT 1");
+                logger.LogInformation("✅ AspNetRoles table exists");
             }
-            else
+            catch (Exception ex)
             {
-                throw;
+                logger.LogWarning("❌ AspNetRoles table verification failed: {Message}", ex.Message);
+                return false;
             }
+
+            // Try to query AspNetUsers table
+            try
+            {
+                var userCount = await context.Database.ExecuteSqlRawAsync("SELECT COUNT(*) FROM \"AspNetUsers\" LIMIT 1");
+                logger.LogInformation("✅ AspNetUsers table exists");
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning("❌ AspNetUsers table verification failed: {Message}", ex.Message);
+                return false;
+            }
+
+            logger.LogInformation("✅ All required tables exist - ready for seeding");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "❌ Failed to verify required tables: {Message}", ex.Message);
+            return false;
         }
     }
 }
