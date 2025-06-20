@@ -3,17 +3,22 @@ using Microsoft.Extensions.DependencyInjection;
 var builder = DistributedApplication.CreateBuilder(args);
 
 // PostgreSQL configuration for Azure deployment
-
-
-var postgres = builder
-    .AddPostgres("stemify-postgres")
+var postgres = builder.AddPostgres("stemify-postgres")
     .WithEnvironment("POSTGRES_DB", "stemifyidentity");
+
+if (builder.Environment.EnvironmentName.Equals("Production", StringComparison.OrdinalIgnoreCase))
+{
+    postgres.WithEnvironment("POSTGRES_PASSWORD", "STEMify_Azure_DB_2024!");
+    //    .WithEnvironment("POSTGRES_HOST_AUTH_METHOD", "md5")
+    //    .WithEnvironment("POSTGRES_INITDB_ARGS", "--auth-host=md5 --auth-local=md5");
+}
+
 
 // Create STEMify Identity database
 var identityDb = postgres.AddDatabase("stemifyidentity");
 
 // Create STEMify ClassroomService database
- var classroomDb = postgres.AddDatabase("stemifyclassroom");
+var classroomDb = postgres.AddDatabase("stemifyclassroom");
 
 var resourceDb = postgres.AddDatabase("stemifyresource");
 
