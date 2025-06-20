@@ -11,6 +11,6 @@ namespace Resource.Domain.Entities
         public int MinAge { get; set; }
         public int MaxAge { get; set; }
 
-        public virtual ICollection<CourseAgeRange> CourseAgeRanges { get; set; }
+        public virtual ICollection<Course> Courses { get; set; }
     }
 }

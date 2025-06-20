@@ -13,12 +13,13 @@
         public int DownloadCount { get; set; }
         public bool IsPublic { get; set; }
         public string CreatedByUserId { get; set; }
+        public int AgeRangeId { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? LastModifiedDate { get; set; }
+        public string AgeRangeLabel { get; set; }
 
-        public IEnumerable<int> AgeRangeIds { get; set; } = [];
-        public IEnumerable<int> CategoryIds { get; set; } = [];
-        public IEnumerable<int> SkillIds { get; set; } = [];
-        public IEnumerable<int> StandardIds { get; set; } = [];
+        public List<string> CategoryNames { get; set; } = new List<string>();
+        public List<string> SkillNames { get; set; } = new List<string>();
+        public List<string> StandardNames { get; set; } = new List<string>();
     }
 }

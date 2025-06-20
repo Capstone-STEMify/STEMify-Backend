@@ -170,6 +170,7 @@ namespace Resource.API.Services
                     CreatedByUserId = request.CreatedByUserId,
                     Status = status,
                     IsPublic = request.IsPublic,
+                    AgeRangeId = request.AgeRangeId
                 };
                 var result = await _mediator.Send(query);
                 return result;

@@ -34,8 +34,8 @@ namespace Resource.Application.Handlers.Standard
                         StandardName = standard.StandardName,
                     };
                     response.CourseIds.AddRange(
-                        standard.CourseStandards?.Select(x => x.CourseId.ToString())
-                            ?? Enumerable.Empty<string>()
+                        standard.CourseStandards?.Select(x => x.CourseId)
+                            ?? Enumerable.Empty<int>()
                     );
                     standardList.Standards.Add(response);
                 }

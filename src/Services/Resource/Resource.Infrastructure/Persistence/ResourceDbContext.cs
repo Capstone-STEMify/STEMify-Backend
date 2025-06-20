@@ -18,8 +18,6 @@ public partial class ResourceDbContext : DbContext
 
     public virtual DbSet<Course> Courses { get; set; }
 
-    public virtual DbSet<CourseAgeRange> CourseAgeRanges { get; set; }
-
     public virtual DbSet<CourseCategory> CourseCategories { get; set; }
 
     public virtual DbSet<CourseSkill> CourseSkills { get; set; }
@@ -49,7 +47,7 @@ public partial class ResourceDbContext : DbContext
     //        .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
 
     //    IConfigurationRoot configurationRoot = builder.Build();
-    //    optionsBuilder.UseNpgsql(configurationRoot.GetConnectionString("DefaultConnection"));
+    //    optionsBuilder.UseNpgsql(configurationRoot.GetConnectionString("stemifyresource"));
     //}
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -111,23 +109,6 @@ public partial class ResourceDbContext : DbContext
             entity.HasKey(e => e.Id);
 
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
-        });
-
-        modelBuilder.Entity<CourseAgeRange>(entity =>
-        {
-            entity.HasKey(e => new { e.CourseId, e.AgeRangeId });
-
-            entity
-                .HasOne(e => e.Course)
-                .WithMany(c => c.CourseAgeRanges)
-                .HasForeignKey(e => e.CourseId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity
-                .HasOne(e => e.AgeRange)
-                .WithMany(a => a.CourseAgeRanges)
-                .HasForeignKey(e => e.AgeRangeId)
-                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<CourseCategory>(entity =>

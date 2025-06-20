@@ -1,10 +1,12 @@
-﻿using System.Linq.Expressions;
-using Infrastructure.Common.Paging;
+﻿using Infrastructure.Common.Paging;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Course;
 using Resource.Application.Specifications.Courses;
 using Shared.Protos.Resource;
+using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Course
 {
@@ -33,6 +35,7 @@ namespace Resource.Application.Handlers.Course
                     CreatedByUserId = request.CreatedByUserId,
                     Status = request.Status,
                     IsPublic = request.IsPublic,
+                    AgeRangeId = request.AgeRangeId
                 };
 
                 var pageRequest = filter.ToPageRequest();
@@ -48,6 +51,7 @@ namespace Resource.Application.Handlers.Course
                         string.IsNullOrEmpty(filter.CreatedByUserId)
                         || c.CreatedByUserId == filter.CreatedByUserId
                     )
+                    && (!filter.AgeRangeId.HasValue || c.AgeRangeId == filter.AgeRangeId.Value)
                     && (!filter.IsPublic.HasValue || c.IsPublic == filter.IsPublic.Value);
 
                 Expression<Func<Domain.Entities.Course, object>>? sortExpression =
@@ -59,59 +63,50 @@ namespace Resource.Application.Handlers.Course
                         _ => c => c.CreatedDate,
                     };
 
+                // Use the projectionFunc to both include and project
                 var paged = await _unitOfWork.Courses.GetByPageFilter(
                     pageRequest,
+                    query => query
+                        .Include(c => c.AgeRange)
+                        .Include(c => c.CourseSkills).ThenInclude(cs => cs.Skill)
+                        .Include(c => c.CourseCategories).ThenInclude(cc => cc.Category)
+                        .Include(c => c.CourseStandards).ThenInclude(cs => cs.Standard)
+                        .Select(course => new Models.Course.CourseResponse
+                        {
+                            Id = course.Id,
+                            Title = course.Title,
+                            ImageUrl = course.ImageUrl,
+                            Slug = course.Slug,
+                            Description = course.Description,
+                            NumberOfSection = course.NumberOfSection,
+                            Duration = course.Duration,
+                            Status = course.Status,
+                            DownloadCount = course.DownloadCount,
+                            IsPublic = course.IsPublic,
+                            CreatedByUserId = course.CreatedByUserId,
+                            AgeRangeId = course.AgeRangeId,
+                            CreatedDate = course.CreatedDate,
+                            LastModifiedDate = course.LastModifiedDate,
+                            AgeRangeLabel = course.AgeRange != null ? course.AgeRange.AgeRangeLabel : string.Empty,
+                            CategoryNames = course.CourseCategories
+                                .Where(cc => cc.Category != null)
+                                .Select(cc => cc.Category.CategoryName)
+                                .ToList(),
+                            SkillNames = course.CourseSkills
+                                .Where(cs => cs.Skill != null)
+                                .Select(cs => cs.Skill.SkillName)
+                                .ToList(),
+                            StandardNames = course.CourseStandards
+                                .Where(cs => cs.Standard != null)
+                                .Select(cs => cs.Standard.StandardName)
+                                .ToList(),
+                        }),
                     sortExpression: sortExpression,
                     predicate: predicate,
                     cancellationToken: cancellationToken
                 );
 
-                var response = new PagedCourseList
-                {
-                    TotalCount = paged.TotalCount,
-                    PageNumber = paged.PageNumber,
-                    PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages,
-                };
-
-                foreach (var course in paged.Items)
-                {
-                    var courseResponse = new CourseResponse
-                    {
-                        Id = course.Id,
-                        Title = course.Title,
-                        ImageUrl = course.ImageUrl,
-                        Slug = course.Slug,
-                        Description = course.Description,
-                        NumberOfSection = course.NumberOfSection,
-                        Duration = course.Duration,
-                        Status = (CourseStatus)course.Status,
-                        DownloadCount = course.DownloadCount,
-                        IsPublic = course.IsPublic,
-                        CreatedByUserId = course.CreatedByUserId.ToString(),
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
-                        LastModifiedDate = course.LastModifiedDate != null
-                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)
-                            : null,
-                    };
-                    courseResponse.CategoryIds.AddRange(
-                        course.CourseCategories?.Select(x => x.CategoryId)
-                            ?? Enumerable.Empty<int>()
-                    );
-                    courseResponse.AgeRangeIds.AddRange(
-                        course.CourseAgeRanges?.Select(x => x.AgeRangeId) ?? Enumerable.Empty<int>()
-                    );
-                    courseResponse.SkillIds.AddRange(
-                        course.CourseSkills?.Select(x => x.SkillId) ?? Enumerable.Empty<int>()
-                    );
-                    courseResponse.StandardIds.AddRange(
-                        course.CourseStandards?.Select(x => x.StandardId) ?? Enumerable.Empty<int>()
-                    );
-
-                    response.Courses.Add(courseResponse);
-                }
-
-                return response;
+                return paged.ToGrpcPagedCourseList(x => x.ToGrpcCourseResponse());
             }
             catch (Exception ex)
             {

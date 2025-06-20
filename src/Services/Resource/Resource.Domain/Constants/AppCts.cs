@@ -19,10 +19,6 @@ namespace Resource.Domain.Constants
             public static string AgeRangePath = Path.Combine(JsonPath, "ageRangeData.json");
             public static string SkillPath = Path.Combine(JsonPath, "skillData.json");
             public static string StandardPath = Path.Combine(JsonPath, "standardData.json");
-            public static string CourseAgeRangePath = Path.Combine(
-                JsonPath,
-                "courseAgeRangeData.json"
-            );
             public static string CourseCategoryPath = Path.Combine(
                 JsonPath,
                 "courseCategoryData.json"

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using Contracts.Domains;
 using Resource.Domain.Enums;
 
@@ -21,12 +22,14 @@ namespace Resource.Domain.Entities
         public bool IsPublic { get; set; } = false;
         [Required]
         public string CreatedByUserId { get; set; }
+        [ForeignKey("AgeRange")]
+        public int AgeRangeId { get; set; }
 
         // Navigation properties
+        public virtual AgeRange AgeRange { get; set; }
         public virtual ICollection<CourseSkill> CourseSkills { get; set; }
         public virtual ICollection<CourseCategory> CourseCategories { get; set; }
         public virtual ICollection<CourseStandard> CourseStandards { get; set; }
-        public virtual ICollection<CourseAgeRange> CourseAgeRanges { get; set; }
         public virtual ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
     }
 }
