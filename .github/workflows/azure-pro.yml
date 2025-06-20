@@ -64,10 +64,15 @@ jobs:
       run: |
         echo "Provisioning with PostgreSQL password parameter..."
         echo "Password length: ${#POSTGRES_PASSWORD}"
+        # Create environment if it doesn't exist
+        if [ ! -d ".azure/$AZURE_ENV_NAME" ]; then
+          azd env new "$AZURE_ENV_NAME" --location "$AZURE_LOCATION" --subscription "$AZURE_SUBSCRIPTION_ID"
+        fi
+        # Set the postgres password parameter
+        azd env set postgres-password "$POSTGRES_PASSWORD"
+        # Now provision
         azd provision --no-prompt --debug
       working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
-      env:
-        postgres-password: ${{ secrets.POSTGRES_PASSWORD }}
 
     - name: 🚀 Deploy Application
       run: azd deploy --no-prompt 
