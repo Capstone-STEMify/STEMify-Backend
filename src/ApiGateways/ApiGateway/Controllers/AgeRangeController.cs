@@ -7,7 +7,7 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    [Route("api/ageRanges")]
+    [Route("api/ageranges")]
     [ApiController]
     public class AgeRangeController : ControllerBase
     {

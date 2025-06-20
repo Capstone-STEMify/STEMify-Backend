@@ -13,6 +13,12 @@ using Grpc.Net.Client.Configuration;
 using Shared.Extensions;
 using ProxyService.Proxy.EnrollmentGrpcProxy;
 using Shared.Protos.Enrollment;
+using ProxyService.Proxy.LessonGrpcProxy;
+using ProxyService.Proxy.SectionGrpcProxy;
+using ProxyService.Proxy.ContentGrpcProxy;
+using ProxyService.Proxy.QuizGrpcProxy;
+using ProxyService.Proxy.QuestionGrpcProxy;
+using ProxyService.Proxy.AnswerGrpcProxy;
 
 namespace ProxyService.Extensions
 {
@@ -27,6 +33,12 @@ namespace ProxyService.Extensions
             services.AddConfiguredGrpcClient<CategoryService.CategoryServiceClient>(config["GrpcResourceUrl"]);
             services.AddConfiguredGrpcClient<SkillService.SkillServiceClient>(config["GrpcResourceUrl"]);
             services.AddConfiguredGrpcClient<StandardService.StandardServiceClient>(config["GrpcResourceUrl"]);
+            services.AddConfiguredGrpcClient<LessonService.LessonServiceClient>(config["GrpcResourceUrl"]);
+            services.AddConfiguredGrpcClient<SectionService.SectionServiceClient>(config["GrpcResourceUrl"]);
+            services.AddConfiguredGrpcClient<ContentService.ContentServiceClient>(config["GrpcResourceUrl"]);
+            services.AddConfiguredGrpcClient<QuizService.QuizServiceClient>(config["GrpcResourceUrl"]);
+            services.AddConfiguredGrpcClient<QuestionService.QuestionServiceClient>(config["GrpcResourceUrl"]);
+            services.AddConfiguredGrpcClient<AnswerService.AnswerServiceClient>(config["GrpcResourceUrl"]);
             services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(config["GrpcClassroomUrl"]);
             services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(config["GrpcClassroomUrl"]);
 
@@ -35,6 +47,12 @@ namespace ProxyService.Extensions
             services.AddScoped<ICategoryServiceProxy, CategoryServiceProxy>();
             services.AddScoped<ISkillServiceProxy, SkillServiceProxy>();
             services.AddScoped<IStandardServiceProxy, StandardServiceProxy>();
+            services.AddScoped<ILessonServiceProxy, LessonServiceProxy>();
+            services.AddScoped<ISectionServiceProxy, SectionServiceProxy>();
+            services.AddScoped<IContentServiceProxy, ContentServiceProxy>();
+            services.AddScoped<IQuizServiceProxy, QuizServiceProxy>();
+            services.AddScoped<IQuestionServiceProxy, QuestionServiceProxy>();
+            services.AddScoped<IAnswerServiceProxy, AnswerServiceProxy>();
             services.AddScoped<IClassroomServiceProxy, ClassroomServiceProxy>();
             services.AddScoped<IEnrollmentServiceProxy, EnrollmentServiceProxy>();
 
