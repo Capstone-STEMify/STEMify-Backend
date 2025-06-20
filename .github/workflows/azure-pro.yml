@@ -59,9 +59,18 @@ jobs:
           --tenant-id "$TENANT_ID"
 
     - name: 🚀 Initialize and Configure azd Environment
-      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
       run: |
         echo "🔧 Initializing azd environment..."
+        echo "📂 Current directory: $(pwd)"
+        echo "📋 Listing files:"
+        ls -la
+        
+        # Check if azure.yaml exists
+        if [ ! -f "azure.yaml" ]; then
+          echo "❌ azure.yaml not found in current directory"
+          find . -name "azure.yaml" -type f
+          exit 1
+        fi
         
         # Initialize azd environment (this creates the necessary .azure folder and configs)
         azd env new "$AZURE_ENV_NAME" --location "$AZURE_LOCATION" --subscription "$AZURE_SUBSCRIPTION_ID" --no-prompt || echo "Environment might already exist"
@@ -75,19 +84,16 @@ jobs:
         echo "✅ azd environment initialized and configured"
 
     - name: 🏗️ Provision Infrastructure
-      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
       run: |
         echo "🚀 Starting infrastructure provisioning..."
         azd provision --no-prompt --debug
 
     - name: 🚀 Deploy Application
-      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
       run: |
         echo "📦 Deploying application..."
         azd deploy --no-prompt
 
     - name: 📊 Get Deployment Info
-      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
       run: |
         echo "🎉 Deployment completed successfully!"
         azd show --output table || true
