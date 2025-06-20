@@ -138,6 +138,11 @@ public class DatabaseInitializationHostedService : BackgroundService
 	{
 		_logger.LogInformation("🔌 Testing PostgreSQL server connection...");
 
+		// DEBUG: Log connection string for debugging
+		var connectionString = context.Database.GetConnectionString();
+		_logger.LogInformation("[DEBUG] Identity Service - Connection String: {ConnectionString}", connectionString);
+		Console.WriteLine($"[DEBUG] Identity Service - Connection String: {connectionString}");
+
 		await context.Database.OpenConnectionAsync(cancellationToken);
 		await context.Database.CloseConnectionAsync();
 

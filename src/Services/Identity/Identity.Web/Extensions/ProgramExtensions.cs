@@ -50,6 +50,10 @@ public static class ProgramExtensions
 	/// </summary>
 	private static void ConfigureDatabase(this WebApplicationBuilder builder)
 	{
+		// DEBUG: Log connection string for debugging
+		var connectionString = builder.Configuration.GetConnectionString("stemifyidentity");
+		Console.WriteLine($"[DEBUG] Identity Web - Aspire Connection String: {connectionString}");
+
 		builder.AddNpgsqlDbContext<ApplicationDbContext>("stemifyidentity",
 			configureSettings: settings =>
 			{
