@@ -8,8 +8,10 @@ namespace Classroom.API.Extensions
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddApiServices(this IServiceCollection services,
-            IConfiguration config)
+        public static IServiceCollection AddApiServices(
+            this IServiceCollection services,
+            IConfiguration config
+        )
         {
             services.AddDataProtection();
 
@@ -17,7 +19,8 @@ namespace Classroom.API.Extensions
             services.AddRouting(opt => opt.LowercaseUrls = true);
 
             // Add authentication scheme with identity service
-            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            services
+                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
                 {
                     options.Authority = config["IdentityServiceUrl"];
@@ -29,7 +32,6 @@ namespace Classroom.API.Extensions
                     options.TokenValidationParameters.NameClaimType = JwtClaimTypes.Email;
                     options.TokenValidationParameters.NameClaimType = JwtClaimTypes.Role;
                 });
-
 
             // Add Grpc
             services.AddGrpc(options =>
@@ -46,24 +48,33 @@ namespace Classroom.API.Extensions
                 // Set endpoint for the exchange
                 x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("classroom", false));
 
-                x.UsingRabbitMq((context, cfg) =>
-                {
-                    cfg.Host(config["RabbitMq:Host"], "/", h =>
+                x.UsingRabbitMq(
+                    (context, cfg) =>
                     {
-                        h.Username(config.GetValue("RabbitMQ:Username", "guest"));
-                        h.Password(config.GetValue("RabbitMQ:Password", "guest"));
-                    });
+                        cfg.Host(
+                            config["RabbitMq:Host"],
+                            "/",
+                            h =>
+                            {
+                                h.Username(config.GetValue("RabbitMQ:Username", "guest"));
+                                h.Password(config.GetValue("RabbitMQ:Password", "guest"));
+                            }
+                        );
 
-                    cfg.ReceiveEndpoint("classroom-student-created", e =>
-                    {
-                        // Retry consume company created failed
-                        e.UseMessageRetry(r => r.Interval(5, 5));
+                        cfg.ReceiveEndpoint(
+                            "classroom-student-created",
+                            e =>
+                            {
+                                // Retry consume company created failed
+                                e.UseMessageRetry(r => r.Interval(5, 5));
 
-                        e.ConfigureConsumer<StudentCreatedConsumer>(context);
-                    });
+                                e.ConfigureConsumer<StudentCreatedConsumer>(context);
+                            }
+                        );
 
-                    cfg.ConfigureEndpoints(context);
-                });
+                        cfg.ConfigureEndpoints(context);
+                    }
+                );
             });
 
             return services;

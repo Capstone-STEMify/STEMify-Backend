@@ -28,8 +28,8 @@ public class UserDomainService : IUserDomainService
         // Staff can promote Guest to Student/Teacher
         if (requestedByRole == UserRole.Staff)
         {
-            return currentRole == UserRole.Guest &&
-                   (newRole == UserRole.Student || newRole == UserRole.Teacher);
+            return currentRole == UserRole.Guest
+                && (newRole == UserRole.Student || newRole == UserRole.Teacher);
         }
 
         // Users cannot change their own role (except Guest can self-register as Student)
@@ -49,7 +49,7 @@ public class UserDomainService : IUserDomainService
             UserRole.Teacher => IsTeacherResource(resourceName),
             UserRole.Student => IsStudentResource(resourceName),
             UserRole.Guest => IsGuestResource(resourceName),
-            _ => false
+            _ => false,
         };
     }
 
@@ -69,7 +69,7 @@ public class UserDomainService : IUserDomainService
             UserStatus.Locked => true, // Locked users can be unlocked
             UserStatus.Active => false, // Already active
             UserStatus.Deleted => false, // Deleted users cannot be reactivated
-            _ => false
+            _ => false,
         };
     }
 
@@ -115,7 +115,7 @@ public class UserDomainService : IUserDomainService
             "UserManagement",
             "ProfileManagement",
             "Reports",
-            "SystemSettings"
+            "SystemSettings",
         };
 
         return staffResources.Contains(resourceName);
@@ -128,7 +128,7 @@ public class UserDomainService : IUserDomainService
             "ClassroomManagement",
             "StudentGrades",
             "TeacherProfile",
-            "CourseContent"
+            "CourseContent",
         };
 
         return teacherResources.Contains(resourceName);
@@ -141,7 +141,7 @@ public class UserDomainService : IUserDomainService
             "StudentProfile",
             "EnrollCourses",
             "ViewGrades",
-            "Assignments"
+            "Assignments",
         };
 
         return studentResources.Contains(resourceName);
@@ -149,13 +149,8 @@ public class UserDomainService : IUserDomainService
 
     private static bool IsGuestResource(string resourceName)
     {
-        var guestResources = new[]
-        {
-            "PublicCourses",
-            "Registration"
-        };
+        var guestResources = new[] { "PublicCourses", "Registration" };
 
         return guestResources.Contains(resourceName);
     }
 }
-

@@ -15,7 +15,8 @@ namespace ApiGateway.Controllers
 
         public SkillController(ISkillBusiness skillBusiness)
         {
-            _skillBusiness = skillBusiness ?? throw new ArgumentNullException(nameof(skillBusiness));
+            _skillBusiness =
+                skillBusiness ?? throw new ArgumentNullException(nameof(skillBusiness));
         }
 
         [EnableRateLimiting("Fixed")]
@@ -39,9 +40,11 @@ namespace ApiGateway.Controllers
             }
             var skill = await _skillBusiness.CreateSkillAsync(request);
 
-            return CreatedAtAction(nameof(GetSkillById), new { id = skill.Id },
-                new ApiSuccessResult<SkillResponse>(skill, message: "Successfully create skill"));
-
+            return CreatedAtAction(
+                nameof(GetSkillById),
+                new { id = skill.Id },
+                new ApiSuccessResult<SkillResponse>(skill, message: "Successfully create skill")
+            );
         }
 
         [HttpPatch("{id}")]
@@ -49,7 +52,9 @@ namespace ApiGateway.Controllers
         {
             if (request == null)
             {
-                return BadRequest(new ApiErrorResult("Skill ID and request body cannot be null or empty."));
+                return BadRequest(
+                    new ApiErrorResult("Skill ID and request body cannot be null or empty.")
+                );
             }
 
             var updatedSkill = await _skillBusiness.UpdateSkillAsync(id, request);
@@ -58,7 +63,12 @@ namespace ApiGateway.Controllers
                 return NotFound($"Skill with ID {id} not found.");
             }
 
-            return Ok(new ApiSuccessResult<SkillResponse>(updatedSkill, message: "Successfully update skill"));
+            return Ok(
+                new ApiSuccessResult<SkillResponse>(
+                    updatedSkill,
+                    message: "Successfully update skill"
+                )
+            );
         }
 
         [HttpDelete("{id}")]
@@ -67,7 +77,6 @@ namespace ApiGateway.Controllers
             await _skillBusiness.DeleteSkillAsync(id);
 
             return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete skill"));
-
         }
 
         [HttpGet]

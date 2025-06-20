@@ -4,5 +4,4 @@
     {
         IReadOnlyList<IDomainEvent> DequeueUncommittedDomainEvents();
     }
-
 }

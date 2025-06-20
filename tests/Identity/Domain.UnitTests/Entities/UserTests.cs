@@ -253,7 +253,8 @@ public class UserTests
 
         // Act & Assert
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            user.CreateTeacherProfile(TestFirstName, TestLastName));
+            user.CreateTeacherProfile(TestFirstName, TestLastName)
+        );
         exception.Message.Should().Contain("Only teachers can create teacher profile");
     }
 
@@ -266,7 +267,8 @@ public class UserTests
 
         // Act & Assert
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            user.CreateTeacherProfile(TestFirstName, TestLastName));
+            user.CreateTeacherProfile(TestFirstName, TestLastName)
+        );
         exception.Message.Should().Contain("Teacher profile already exists");
     }
 
@@ -301,7 +303,8 @@ public class UserTests
 
         // Act & Assert
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            user.CreateStudentProfile(TestFirstName, TestLastName, dateOfBirth));
+            user.CreateStudentProfile(TestFirstName, TestLastName, dateOfBirth)
+        );
         exception.Message.Should().Contain("Only students can create student profile");
     }
 

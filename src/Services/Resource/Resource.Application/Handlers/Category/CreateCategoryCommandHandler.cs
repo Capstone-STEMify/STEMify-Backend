@@ -5,7 +5,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Category
 {
-    public class CreateCategoryCommandHandler : IRequestHandler<CreateCategoryCommand, CategoryResponse>
+    public class CreateCategoryCommandHandler
+        : IRequestHandler<CreateCategoryCommand, CategoryResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -14,7 +15,10 @@ namespace Resource.Application.Handlers.Category
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<CategoryResponse> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
+        public async Task<CategoryResponse> Handle(
+            CreateCategoryCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -31,12 +35,15 @@ namespace Resource.Application.Handlers.Category
                 {
                     Id = category.Id,
                     CategoryName = category.CategoryName,
-                    Slug = category.Slug
+                    Slug = category.Slug,
                 };
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while creating the Category: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while creating the Category: {ex.Message}",
+                    ex
+                );
             }
         }
     }

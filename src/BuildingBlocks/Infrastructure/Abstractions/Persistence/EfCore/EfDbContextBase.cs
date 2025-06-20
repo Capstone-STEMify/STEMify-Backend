@@ -1,12 +1,12 @@
-﻿using Contracts.Abstractions.Event;
+﻿using System.Collections.Immutable;
+using System.Data;
+using System.Linq.Expressions;
+using Contracts.Abstractions.Event;
 using Contracts.Abstractions.Persistence;
 using Contracts.Common.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage;
-using System.Collections.Immutable;
-using System.Data;
-using System.Linq.Expressions;
 
 namespace Infrastructure.Abstractions.Persistence.EfCore
 {
@@ -31,7 +31,9 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
 
         private static void AddingVersioning(ModelBuilder builder)
         {
-            var types = builder.Model.GetEntityTypes().Where(x => x.ClrType.IsAssignableTo(typeof(IHaveAggregateVersion)));
+            var types = builder
+                .Model.GetEntityTypes()
+                .Where(x => x.ClrType.IsAssignableTo(typeof(IHaveAggregateVersion)));
             foreach (var entityType in types)
             {
                 builder
@@ -44,7 +46,9 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
         // Ref: https://www.meziantou.net/entity-framework-core-soft-delete-using-query-filters.htm
         private static void AddingSofDeletes(ModelBuilder builder)
         {
-            var types = builder.Model.GetEntityTypes().Where(x => x.ClrType.IsAssignableTo(typeof(IHaveSoftDelete)));
+            var types = builder
+                .Model.GetEntityTypes()
+                .Where(x => x.ClrType.IsAssignableTo(typeof(IHaveSoftDelete)));
             foreach (var entityType in types)
             {
                 // 1. Add the IsDeleted property
@@ -54,8 +58,14 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
                 var parameter = Expression.Parameter(entityType.ClrType);
 
                 // EF.Property<bool>(TEntity, "IsDeleted")
-                var propertyMethodInfo = typeof(EF).GetMethod("Property")?.MakeGenericMethod(typeof(bool));
-                var isDeletedProperty = Expression.Call(propertyMethodInfo, parameter, Expression.Constant("IsDeleted"));
+                var propertyMethodInfo = typeof(EF)
+                    .GetMethod("Property")
+                    ?.MakeGenericMethod(typeof(bool));
+                var isDeletedProperty = Expression.Call(
+                    propertyMethodInfo,
+                    parameter,
+                    Expression.Constant("IsDeleted")
+                );
 
                 // EF.Property<bool>(TEntity, "IsDeleted") == false
                 BinaryExpression compareExpression = Expression.MakeBinary(
@@ -137,12 +147,17 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             return domainEvents.ToImmutableList();
         }
 
-        public Task ExecuteTransactionalAsync(Func<Task> action, CancellationToken cancellationToken = default)
+        public Task ExecuteTransactionalAsync(
+            Func<Task> action,
+            CancellationToken cancellationToken = default
+        )
         {
             var strategy = Database.CreateExecutionStrategy();
             return strategy.ExecuteAsync(async () =>
             {
-                await using var transaction = await Database.BeginTransactionAsync(cancellationToken);
+                await using var transaction = await Database.BeginTransactionAsync(
+                    cancellationToken
+                );
                 try
                 {
                     await action();
@@ -157,12 +172,17 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             });
         }
 
-        public Task<T> ExecuteTransactionalAsync<T>(Func<Task<T>> action, CancellationToken cancellationToken = default)
+        public Task<T> ExecuteTransactionalAsync<T>(
+            Func<Task<T>> action,
+            CancellationToken cancellationToken = default
+        )
         {
             var strategy = Database.CreateExecutionStrategy();
             return strategy.ExecuteAsync(async () =>
             {
-                await using var transaction = await Database.BeginTransactionAsync(cancellationToken);
+                await using var transaction = await Database.BeginTransactionAsync(
+                    cancellationToken
+                );
                 try
                 {
                     var result = await action();

@@ -17,7 +17,10 @@ namespace Resource.Application.Handlers.AgeRange
         {
             try
             {
-                var ageRange = await _unitOfWork.AgeRanges.FindByIdAsync(request.Id, cancellationToken);
+                var ageRange = await _unitOfWork.AgeRanges.FindByIdAsync(
+                    request.Id,
+                    cancellationToken
+                );
                 if (ageRange == null)
                     throw new KeyNotFoundException($"AgeRange with ID {request.Id} not found.");
 
@@ -26,7 +29,10 @@ namespace Resource.Application.Handlers.AgeRange
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while deleting the AgeRange: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while deleting the AgeRange: {ex.Message}",
+                    ex
+                );
             }
         }
     }

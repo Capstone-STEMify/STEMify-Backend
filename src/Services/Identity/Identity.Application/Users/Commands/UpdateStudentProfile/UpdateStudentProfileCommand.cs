@@ -7,9 +7,9 @@ namespace Identity.Application.Users.Commands.UpdateStudentProfile;
 /// </summary>
 public class UpdateStudentProfileCommand : IRequest
 {
-	public string? FirstName { get; init; }
-	public string? LastName { get; init; }
-	public DateTime? DateOfBirth { get; init; }
-	public string? Bio { get; init; }
-	public string? Major { get; init; }
+    public string? FirstName { get; init; }
+    public string? LastName { get; init; }
+    public DateTime? DateOfBirth { get; init; }
+    public string? Bio { get; init; }
+    public string? Major { get; init; }
 }

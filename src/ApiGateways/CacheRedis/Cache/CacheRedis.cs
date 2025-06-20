@@ -6,15 +6,18 @@ namespace CacheRedis.Cache
     public class CacheRedis : ICacheRedis
     {
         private readonly IDistributedCache _distributedCache;
+
         public CacheRedis(IDistributedCache distributedCache)
         {
             _distributedCache = distributedCache;
         }
+
         public async Task<string> GetAsync(string cacheKey)
         {
             var json = await _distributedCache.GetStringAsync(cacheKey);
             return string.IsNullOrEmpty(json) ? null : json;
         }
+
         public async Task<T> GetAsync<T>(string cacheKey)
         {
             var json = await _distributedCache.GetStringAsync(cacheKey);
@@ -31,6 +34,7 @@ namespace CacheRedis.Cache
             }
             return default(T);
         }
+
         public async Task SetAsync(string cacheKey, object response, TimeSpan timeLive)
         {
             if (response == null)
@@ -38,10 +42,11 @@ namespace CacheRedis.Cache
                 return;
             }
             var json = response.ToJson();
-            await _distributedCache.SetStringAsync(cacheKey, json, new DistributedCacheEntryOptions
-            {
-                AbsoluteExpirationRelativeToNow = timeLive
-            });
+            await _distributedCache.SetStringAsync(
+                cacheKey,
+                json,
+                new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = timeLive }
+            );
         }
 
         public async Task IncreaseIntAsync(string cacheKey, TimeSpan timeLive)
@@ -55,15 +60,18 @@ namespace CacheRedis.Cache
             var totalCount = int.Parse(json);
             await SetAsync(cacheKey, totalCount + 1, timeLive);
         }
+
         public async Task ClearAsync(string cacheKey)
         {
             await _distributedCache.RemoveAsync(cacheKey);
         }
+
         public string Get(string cacheKey)
         {
             var json = _distributedCache.GetString(cacheKey);
             return string.IsNullOrEmpty(json) ? null : json;
         }
+
         public T Get<T>(string cacheKey)
         {
             var json = _distributedCache.GetString(cacheKey);
@@ -80,6 +88,7 @@ namespace CacheRedis.Cache
             }
             return default(T);
         }
+
         public void Set(string cacheKey, object response, TimeSpan timeLive)
         {
             if (response == null)
@@ -87,15 +96,16 @@ namespace CacheRedis.Cache
                 return;
             }
             var json = response.ToJson();
-            _distributedCache.SetString(cacheKey, json, new DistributedCacheEntryOptions
-            {
-                AbsoluteExpirationRelativeToNow = timeLive
-            });
+            _distributedCache.SetString(
+                cacheKey,
+                json,
+                new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = timeLive }
+            );
         }
+
         public void Clear(string cacheKey)
         {
             _distributedCache.Remove(cacheKey);
         }
     }
 }
-

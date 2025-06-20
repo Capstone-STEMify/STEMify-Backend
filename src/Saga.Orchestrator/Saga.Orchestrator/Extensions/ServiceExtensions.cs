@@ -2,7 +2,10 @@
 {
     public static class ServiceExtensions
     {
-        public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection AddInfrastructure(
+            this IServiceCollection services,
+            IConfiguration configuration
+        )
         {
             services.AddControllers();
             services.AddEndpointsApiExplorer();
@@ -12,13 +15,17 @@
             return services;
         }
 
-        private static IServiceCollection AddInFrastructureServices(this IServiceCollection services)
+        private static IServiceCollection AddInFrastructureServices(
+            this IServiceCollection services
+        )
         {
-
             return services;
         }
 
-        private static IServiceCollection RedisConfig(this IServiceCollection services, IConfiguration configuration)
+        private static IServiceCollection RedisConfig(
+            this IServiceCollection services,
+            IConfiguration configuration
+        )
         {
             var redisConnectionString = configuration.GetConnectionString("Redis");
             if (string.IsNullOrEmpty(redisConnectionString))

@@ -1,8 +1,8 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Reflection;
+using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
-using System.Reflection;
-using System.Runtime.CompilerServices;
 
 namespace Shared.Extensions
 {
@@ -90,12 +90,13 @@ namespace Shared.Extensions
                 var propertyValue = requiredProperty.GetValue(arg);
                 if (propertyValue is null)
                 {
-                    throw new System.Exception($"Required property '{requiredProperty.Name}' was null");
+                    throw new System.Exception(
+                        $"Required property '{requiredProperty.Name}' was null"
+                    );
                 }
             }
 
             return true;
         }
     }
-
 }

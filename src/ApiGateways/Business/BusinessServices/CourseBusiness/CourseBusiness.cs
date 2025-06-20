@@ -16,7 +16,8 @@ namespace Business.BusinessServices.CourseBusiness
         public CourseBusiness(
             ICacheRedis cache,
             ICourseServiceProxy courseServiceProxy,
-            ILogger<CourseBusiness> logger)
+            ILogger<CourseBusiness> logger
+        )
         {
             _cache = cache;
             _courseServiceProxy = courseServiceProxy;
@@ -39,7 +40,11 @@ namespace Business.BusinessServices.CourseBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for course {CourseId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Redis unavailable or failed on GetAsync for course {CourseId}.",
+                    id
+                );
             }
             var courseGrpcResponse = await _courseServiceProxy.GetCourseByIdAsync(id);
             course = courseGrpcResponse.ToCourseResponse();
@@ -57,7 +62,11 @@ namespace Business.BusinessServices.CourseBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to cache course {CourseId}. Continuing without caching.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to cache course {CourseId}. Continuing without caching.",
+                    id
+                );
             }
 
             return course;
@@ -124,14 +133,17 @@ namespace Business.BusinessServices.CourseBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update cache for course {CourseId}.", updatedCourse.Id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to update cache for course {CourseId}.",
+                    updatedCourse.Id
+                );
             }
 
             var response = updatedCourse.ToCourseResponse();
 
             return response;
         }
-
 
         public async Task DeleteCourseAsync(int id)
         {
@@ -156,7 +168,10 @@ namespace Business.BusinessServices.CourseBusiness
             {
                 var pagedRequest = request.ToGetCoursesRequest();
                 var result = await _courseServiceProxy.GetPagedCourseList(pagedRequest);
-                _logger.LogInformation("Fetched paged course list with {Count} courses.", result.TotalCount);
+                _logger.LogInformation(
+                    "Fetched paged course list with {Count} courses.",
+                    result.TotalCount
+                );
 
                 return result.ToPagedCourseResponse();
             }

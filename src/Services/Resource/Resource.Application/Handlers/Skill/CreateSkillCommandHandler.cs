@@ -14,7 +14,10 @@ namespace Resource.Application.Handlers.Skill
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<SkillResponse> Handle(CreateSkillCommand request, CancellationToken cancellationToken)
+        public async Task<SkillResponse> Handle(
+            CreateSkillCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -33,12 +36,15 @@ namespace Resource.Application.Handlers.Skill
                     Id = skill.Id,
                     SkillName = skill.SkillName,
                     IconUrl = skill.IconUrl,
-                    Description = skill.Description
+                    Description = skill.Description,
                 };
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while creating the Skill: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while creating the Skill: {ex.Message}",
+                    ex
+                );
             }
         }
     }

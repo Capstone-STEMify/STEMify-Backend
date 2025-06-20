@@ -15,7 +15,10 @@ namespace Resource.Application.Handlers.Skill
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<SkillResponse> Handle(GetSkillByIdQuery request, CancellationToken cancellationToken)
+        public async Task<SkillResponse> Handle(
+            GetSkillByIdQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -31,13 +34,19 @@ namespace Resource.Application.Handlers.Skill
                     Description = skill.Description,
                     IconUrl = skill.IconUrl,
                 };
-                response.CourseIds.AddRange(skill.CourseSkills?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                response.CourseIds.AddRange(
+                    skill.CourseSkills?.Select(x => x.CourseId.ToString())
+                        ?? Enumerable.Empty<string>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the Skill: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the Skill: {ex.Message}",
+                    ex
+                );
             }
         }
     }

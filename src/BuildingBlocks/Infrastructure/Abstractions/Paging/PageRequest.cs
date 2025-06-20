@@ -21,7 +21,9 @@ namespace Infrastructure.Common.Paging
         public int PageSize
         {
             get => _pageSize;
-            init => _pageSize = value > MaxPageSize ? MaxPageSize : (value < 1 ? DefaultPageSize : value);
+            init =>
+                _pageSize =
+                    value > MaxPageSize ? MaxPageSize : (value < 1 ? DefaultPageSize : value);
         }
 
         public string? Filters { get; init; }
@@ -34,7 +36,12 @@ namespace Infrastructure.Common.Paging
             init => SortOrder = value;
         }
 
-        public void Deconstruct(out int pageNumber, out int pageSize, out string? filters, out string? sortOrder)
+        public void Deconstruct(
+            out int pageNumber,
+            out int pageSize,
+            out string? filters,
+            out string? sortOrder
+        )
         {
             pageNumber = PageNumber;
             pageSize = PageSize;
@@ -43,26 +50,33 @@ namespace Infrastructure.Common.Paging
         }
 
         // Static factory methods for easier creation
-        public static PageRequest Create(int pageNumber = DefaultPageNumber, int pageSize = DefaultPageSize,
-            string? filters = null, string? sortOrder = null)
+        public static PageRequest Create(
+            int pageNumber = DefaultPageNumber,
+            int pageSize = DefaultPageSize,
+            string? filters = null,
+            string? sortOrder = null
+        )
         {
             return new PageRequest
             {
                 PageNumber = pageNumber,
                 PageSize = pageSize,
                 Filters = filters,
-                SortOrder = sortOrder
+                SortOrder = sortOrder,
             };
         }
 
-        public static PageRequest CreateWithOrderBy(int pageNumber = DefaultPageNumber, int pageSize = DefaultPageSize,
-            string? orderBy = null)
+        public static PageRequest CreateWithOrderBy(
+            int pageNumber = DefaultPageNumber,
+            int pageSize = DefaultPageSize,
+            string? orderBy = null
+        )
         {
             return new PageRequest
             {
                 PageNumber = pageNumber,
                 PageSize = pageSize,
-                OrderBy = orderBy
+                OrderBy = orderBy,
             };
         }
 
@@ -74,7 +88,7 @@ namespace Infrastructure.Common.Paging
                 PageNumber = pagingParams.PageNumber,
                 PageSize = pagingParams.PageSize,
                 Filters = pagingParams.Filters,
-                SortOrder = pagingParams.SortOrder
+                SortOrder = pagingParams.SortOrder,
             };
         }
     }
@@ -87,7 +101,8 @@ namespace Infrastructure.Common.Paging
             return PageRequest.FromPagingParams(pagingParams);
         }
 
-        public static IPageRequest ToPageRequest<T>(this T pagingParams) where T : PagingRequestParam
+        public static IPageRequest ToPageRequest<T>(this T pagingParams)
+            where T : PagingRequestParam
         {
             return PageRequest.FromPagingParams(pagingParams);
         }

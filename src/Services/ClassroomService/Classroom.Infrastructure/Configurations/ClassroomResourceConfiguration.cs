@@ -33,11 +33,10 @@ public class ClassroomResourceConfiguration : BaseIntEntityConfiguration<Classro
     /// </summary>
     private static void ConfigureForeignKeys(EntityTypeBuilder<ClassroomResource> builder)
     {
-        builder.Property(cr => cr.ClassroomId)
-            .IsRequired()
-            .HasComment("Foreign key to classroom");
+        builder.Property(cr => cr.ClassroomId).IsRequired().HasComment("Foreign key to classroom");
 
-        builder.Property(cr => cr.ResourceId)
+        builder
+            .Property(cr => cr.ResourceId)
             .IsRequired()
             .HasComment("Foreign key to resource (Resource service)");
 
@@ -51,7 +50,8 @@ public class ClassroomResourceConfiguration : BaseIntEntityConfiguration<Classro
     private static void ConfigureConstraints(EntityTypeBuilder<ClassroomResource> builder)
     {
         // Ensure a resource can only be assigned once per classroom
-        builder.HasIndex(cr => new { cr.ClassroomId, cr.ResourceId })
+        builder
+            .HasIndex(cr => new { cr.ClassroomId, cr.ResourceId })
             .IsUnique()
             .HasDatabaseName("IX_ClassroomResources_ClassroomResource_Unique");
     }
@@ -62,11 +62,11 @@ public class ClassroomResourceConfiguration : BaseIntEntityConfiguration<Classro
     private static void ConfigureIndexes(EntityTypeBuilder<ClassroomResource> builder)
     {
         // Index for finding resources by classroom
-        builder.HasIndex(cr => cr.ClassroomId)
+        builder
+            .HasIndex(cr => cr.ClassroomId)
             .HasDatabaseName("IX_ClassroomResources_ClassroomId");
 
         // Index for finding classrooms by resource
-        builder.HasIndex(cr => cr.ResourceId)
-            .HasDatabaseName("IX_ClassroomResources_ResourceId");
+        builder.HasIndex(cr => cr.ResourceId).HasDatabaseName("IX_ClassroomResources_ResourceId");
     }
 }

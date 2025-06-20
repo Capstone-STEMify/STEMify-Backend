@@ -7,10 +7,10 @@ namespace Resource.Application.Specifications.AgeRanges
     {
         public AgeRangeByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id)
-                .Include(c => c.CourseAgeRanges);
+            Query.Where(c => c.Id == id).Include(c => c.CourseAgeRanges);
         }
     }
+
     public class AgeRangeWithIncludesSpecification : Specification<AgeRange>
     {
         public AgeRangeWithIncludesSpecification()

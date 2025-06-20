@@ -3,6 +3,4 @@ using Resource.Domain.Entities;
 
 namespace Resource.Application.Common.Interfaces.Repositories;
 
-public interface ISkillRepository : IRepositoryBaseAsync<Skill, int>
-{
-}
+public interface ISkillRepository : IRepositoryBaseAsync<Skill, int> { }

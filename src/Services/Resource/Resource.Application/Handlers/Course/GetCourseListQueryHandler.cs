@@ -15,7 +15,10 @@ namespace Resource.Application.Handlers.Course
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<CourseList> Handle(GetCourseListQuery request, CancellationToken cancellationToken)
+        public async Task<CourseList> Handle(
+            GetCourseListQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -42,10 +45,19 @@ namespace Resource.Application.Handlers.Course
                             ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)
                             : null,
                     };
-                    response.SkillIds.AddRange(course.CourseSkills?.Select(x => x.SkillId) ?? Enumerable.Empty<int>());
-                    response.CategoryIds.AddRange(course.CourseCategories?.Select(x => x.CategoryId) ?? Enumerable.Empty<int>());
-                    response.StandardIds.AddRange(course.CourseStandards?.Select(x => x.StandardId) ?? Enumerable.Empty<int>());
-                    response.AgeRangeIds.AddRange(course.CourseAgeRanges?.Select(x => x.AgeRangeId) ?? Enumerable.Empty<int>());
+                    response.SkillIds.AddRange(
+                        course.CourseSkills?.Select(x => x.SkillId) ?? Enumerable.Empty<int>()
+                    );
+                    response.CategoryIds.AddRange(
+                        course.CourseCategories?.Select(x => x.CategoryId)
+                            ?? Enumerable.Empty<int>()
+                    );
+                    response.StandardIds.AddRange(
+                        course.CourseStandards?.Select(x => x.StandardId) ?? Enumerable.Empty<int>()
+                    );
+                    response.AgeRangeIds.AddRange(
+                        course.CourseAgeRanges?.Select(x => x.AgeRangeId) ?? Enumerable.Empty<int>()
+                    );
                     list.Courses.Add(response);
                 }
 
@@ -53,7 +65,10 @@ namespace Resource.Application.Handlers.Course
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the course list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the course list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

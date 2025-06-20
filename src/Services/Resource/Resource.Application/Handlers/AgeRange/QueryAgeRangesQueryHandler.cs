@@ -1,14 +1,15 @@
-﻿using Infrastructure.Common.Paging;
+﻿using System.Linq.Expressions;
+using Infrastructure.Common.Paging;
 using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.AgeRange;
 using Resource.Application.Specifications.AgeRanges;
 using Shared.Protos.Resource;
-using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.AgeRange
 {
-    public class QueryAgeRangesQueryHandler : IRequestHandler<QueryAgeRangesQuery, PagedAgeRangeList>
+    public class QueryAgeRangesQueryHandler
+        : IRequestHandler<QueryAgeRangesQuery, PagedAgeRangeList>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -17,7 +18,10 @@ namespace Resource.Application.Handlers.AgeRange
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<PagedAgeRangeList> Handle(QueryAgeRangesQuery request, CancellationToken cancellationToken)
+        public async Task<PagedAgeRangeList> Handle(
+            QueryAgeRangesQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -33,15 +37,18 @@ namespace Resource.Application.Handlers.AgeRange
                 var pageRequest = filter.ToPageRequest();
 
                 Expression<Func<Domain.Entities.AgeRange, bool>> predicate = c =>
-                    (string.IsNullOrEmpty(filter.Search) || c.AgeRangeLabel.ToLower().Contains(filter.Search)) &&
-                    (!filter.Age.HasValue || (c.MinAge <= filter.Age && c.MaxAge >= filter.Age))
-                    ;
+                    (
+                        string.IsNullOrEmpty(filter.Search)
+                        || c.AgeRangeLabel.ToLower().Contains(filter.Search)
+                    )
+                    && (!filter.Age.HasValue || (c.MinAge <= filter.Age && c.MaxAge >= filter.Age));
 
-                Expression<Func<Domain.Entities.AgeRange, object>>? sortExpression = request.OrderBy?.ToLower() switch
-                {
-                    "age" => c => c.MinAge,
-                    _ => c => c.MinAge
-                };
+                Expression<Func<Domain.Entities.AgeRange, object>>? sortExpression =
+                    request.OrderBy?.ToLower() switch
+                    {
+                        "age" => c => c.MinAge,
+                        _ => c => c.MinAge,
+                    };
 
                 var paged = await _unitOfWork.AgeRanges.GetByPageFilter(
                     pageRequest,
@@ -55,7 +62,7 @@ namespace Resource.Application.Handlers.AgeRange
                     TotalCount = paged.TotalCount,
                     PageNumber = paged.PageNumber,
                     PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages
+                    TotalPages = paged.TotalPages,
                 };
 
                 foreach (var AgeRange in paged.Items)
@@ -65,7 +72,7 @@ namespace Resource.Application.Handlers.AgeRange
                         Id = AgeRange.Id,
                         AgeRangeLabel = AgeRange.AgeRangeLabel,
                         MinAge = AgeRange.MinAge,
-                        MaxAge = AgeRange.MaxAge
+                        MaxAge = AgeRange.MaxAge,
                     };
 
                     response.AgeRanges.Add(AgeRangeResponse);
@@ -75,7 +82,10 @@ namespace Resource.Application.Handlers.AgeRange
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the AgeRange list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the AgeRange list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

@@ -7,13 +7,17 @@ using Microsoft.AspNetCore.Http;
 
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 {
-    public class CreateClassroomCommandHandler(IClassroomUnitOfWork unitOfWork) : IRequestHandler<CreateClassroomCommand, ClassroomModel>
+    public class CreateClassroomCommandHandler(IClassroomUnitOfWork unitOfWork)
+        : IRequestHandler<CreateClassroomCommand, ClassroomModel>
     {
         private readonly IClassroomUnitOfWork _unitOfWork = unitOfWork;
-        public async Task<ClassroomModel> Handle(CreateClassroomCommand request, CancellationToken cancellationToken)
+
+        public async Task<ClassroomModel> Handle(
+            CreateClassroomCommand request,
+            CancellationToken cancellationToken
+        )
         {
             // TODO: Validate and fetch external resources if needed
-
 
             // Convert the CreateClassroomModel to a Classroom entity
             var classroomEntity = request.ToClassroomEntity();
@@ -42,10 +46,11 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             // save all changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             // Get classroom and return after successful creation
-            classroomEntity = await _unitOfWork.Classrooms.FirstOrDefaultAsync(new ClassroomByIdSpecification(classroomEntity.Id));
+            classroomEntity = await _unitOfWork.Classrooms.FirstOrDefaultAsync(
+                new ClassroomByIdSpecification(classroomEntity.Id)
+            );
             return classroomEntity.ToClassroomModel();
         }
-
 
         /// <summary>
         /// Uploads a file and returns the URL or path of the uploaded file.
@@ -67,14 +72,16 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
         /// </summary>
         private string GenerateClassCode(string className)
         {
-            var initials = string.Join("", className
-                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                .Select(word => char.ToUpper(word[0])));
+            var initials = string.Join(
+                "",
+                className
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(word => char.ToUpper(word[0]))
+            );
 
             var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
 
             return $"{initials}-{timestamp}";
         }
-
     }
 }

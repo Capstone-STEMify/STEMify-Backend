@@ -2,7 +2,11 @@
 
 namespace Contracts.Abstractions.Persistence.EfCore
 {
-    public interface IEfUnitOfWork : IUnitOfWork, ITransactionAble, ITxDbContextExecution, IRetryDbContextExecution;
+    public interface IEfUnitOfWork
+        : IUnitOfWork,
+            ITransactionAble,
+            ITxDbContextExecution,
+            IRetryDbContextExecution;
 
     /// <summary>
     ///     Defines the interface(s) for generic unit of work.

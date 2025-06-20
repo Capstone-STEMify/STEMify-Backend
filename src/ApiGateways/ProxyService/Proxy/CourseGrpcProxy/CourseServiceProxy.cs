@@ -8,8 +8,7 @@ namespace ProxyService.Proxy.CourseGrpcProxy
     {
         private readonly CourseService.CourseServiceClient _courseClient;
 
-        public CourseServiceProxy(
-            CourseService.CourseServiceClient courseClient)
+        public CourseServiceProxy(CourseService.CourseServiceClient courseClient)
             : base(typeof(CourseServiceProxy))
         {
             _courseClient = courseClient ?? throw new ArgumentNullException(nameof(courseClient));

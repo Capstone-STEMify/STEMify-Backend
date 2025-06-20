@@ -7,13 +7,15 @@ namespace Resource.Application.Specifications.Courses
     {
         public CourseByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id)
+            Query
+                .Where(c => c.Id == id)
                 .Include(c => c.CourseAgeRanges)
                 .Include(c => c.CourseSkills)
                 .Include(c => c.CourseCategories)
                 .Include(c => c.CourseStandards);
         }
     }
+
     public class CourseWithIncludesSpecification : Specification<Course>
     {
         public CourseWithIncludesSpecification()

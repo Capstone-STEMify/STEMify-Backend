@@ -5,7 +5,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Standard
 {
-    public class CreateStandardCommandHandler : IRequestHandler<CreateStandardCommand, StandardResponse>
+    public class CreateStandardCommandHandler
+        : IRequestHandler<CreateStandardCommand, StandardResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -14,14 +15,14 @@ namespace Resource.Application.Handlers.Standard
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<StandardResponse> Handle(CreateStandardCommand request, CancellationToken cancellationToken)
+        public async Task<StandardResponse> Handle(
+            CreateStandardCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
-                var standard = new Domain.Entities.Standard
-                {
-                    StandardName = request.StandardName,
-                };
+                var standard = new Domain.Entities.Standard { StandardName = request.StandardName };
 
                 await _unitOfWork.Standards.AddAsync(standard, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -34,7 +35,10 @@ namespace Resource.Application.Handlers.Standard
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while creating the Standard: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while creating the Standard: {ex.Message}",
+                    ex
+                );
             }
         }
     }

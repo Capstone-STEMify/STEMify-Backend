@@ -1,6 +1,6 @@
-﻿using Contracts.Domains;
+﻿using System.ComponentModel.DataAnnotations;
+using Contracts.Domains;
 using Resource.Domain.Enums;
-using System.ComponentModel.DataAnnotations;
 
 namespace Resource.Domain.Entities
 {
@@ -11,6 +11,7 @@ namespace Resource.Domain.Entities
         public string Title { get; set; }
         public string ImageUrl { get; set; }
         public string Slug { get; set; }
+
         [Required]
         public string Description { get; set; }
         public int NumberOfSection { get; set; } = 0;

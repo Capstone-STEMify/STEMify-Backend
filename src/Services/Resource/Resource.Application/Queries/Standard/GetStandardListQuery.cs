@@ -3,7 +3,5 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Queries.Standard
 {
-    public class GetStandardListQuery : IRequest<StandardList>
-    {
-    }
+    public class GetStandardListQuery : IRequest<StandardList> { }
 }

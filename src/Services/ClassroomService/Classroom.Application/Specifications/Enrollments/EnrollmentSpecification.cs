@@ -44,7 +44,8 @@ namespace Classroom.Application.Specifications.Enrollments
                         Query.OrderByDescending(c => c.EnrolledAt);
                         break;
                 }
-            } else
+            }
+            else
             {
                 Query.OrderByDescending(c => c.EnrolledAt);
             }
@@ -53,8 +54,9 @@ namespace Classroom.Application.Specifications.Enrollments
             Query.Include(c => c.Classroom);
 
             // Apply pagination
-            Query.Skip((enrollmentParams.PageNumber - 1) * enrollmentParams.PageSize)
-             .Take(enrollmentParams.PageSize);
+            Query
+                .Skip((enrollmentParams.PageNumber - 1) * enrollmentParams.PageSize)
+                .Take(enrollmentParams.PageSize);
         }
     }
 

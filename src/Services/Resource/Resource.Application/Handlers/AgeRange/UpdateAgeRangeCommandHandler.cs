@@ -5,7 +5,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.AgeRange
 {
-    public class UpdateAgeRangeCommandHandler : IRequestHandler<UpdateAgeRangeCommand, AgeRangeResponse>
+    public class UpdateAgeRangeCommandHandler
+        : IRequestHandler<UpdateAgeRangeCommand, AgeRangeResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -14,12 +15,19 @@ namespace Resource.Application.Handlers.AgeRange
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<AgeRangeResponse> Handle(UpdateAgeRangeCommand request, CancellationToken cancellationToken)
+        public async Task<AgeRangeResponse> Handle(
+            UpdateAgeRangeCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
-                var ageRange = await _unitOfWork.AgeRanges.FindByIdAsync(request.Id, cancellationToken);
-                if (ageRange == null) return null;
+                var ageRange = await _unitOfWork.AgeRanges.FindByIdAsync(
+                    request.Id,
+                    cancellationToken
+                );
+                if (ageRange == null)
+                    return null;
 
                 ageRange.AgeRangeLabel = request.AgeRangeLabel;
                 ageRange.MaxAge = request.MaxAge;
@@ -33,15 +41,21 @@ namespace Resource.Application.Handlers.AgeRange
                     Id = ageRange.Id,
                     AgeRangeLabel = ageRange.AgeRangeLabel,
                     MaxAge = ageRange.MaxAge,
-                    MinAge = ageRange.MinAge
+                    MinAge = ageRange.MinAge,
                 };
-                response.CourseIds.AddRange(ageRange.CourseAgeRanges?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                response.CourseIds.AddRange(
+                    ageRange.CourseAgeRanges?.Select(x => x.CourseId.ToString())
+                        ?? Enumerable.Empty<string>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while updating the AgeRange: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while updating the AgeRange: {ex.Message}",
+                    ex
+                );
             }
         }
     }

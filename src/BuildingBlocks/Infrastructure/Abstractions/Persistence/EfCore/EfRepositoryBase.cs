@@ -1,4 +1,5 @@
-﻿using Ardalis.Specification;
+﻿using System.Linq.Expressions;
+using Ardalis.Specification;
 using Ardalis.Specification.EntityFrameworkCore;
 using Contracts.Abstractions.Paging;
 using Contracts.Abstractions.Persistence;
@@ -8,18 +9,21 @@ using Infrastructure.Abstractions.Paging;
 using Microsoft.EntityFrameworkCore;
 using Shared.Exceptions;
 using Sieve.Services;
-using System.Linq.Expressions;
 
 namespace Infrastructure.Abstractions.Persistence.EfCore
 {
-    public abstract class EfRepositoryBase<TDbContext, TEntity, TKey>(TDbContext dbContext, ISieveProcessor sieveProcessor)
-     : IRepositoryBaseAsync<TEntity, TKey>
-     where TEntity : EntityBase<TKey>
-     where TDbContext : DbContext
+    public abstract class EfRepositoryBase<TDbContext, TEntity, TKey>(
+        TDbContext dbContext,
+        ISieveProcessor sieveProcessor
+    ) : IRepositoryBaseAsync<TEntity, TKey>
+        where TEntity : EntityBase<TKey>
+        where TDbContext : DbContext
     {
-        private readonly SpecificationEvaluator _specificationEvaluator = SpecificationEvaluator.Default;
+        private readonly SpecificationEvaluator _specificationEvaluator =
+            SpecificationEvaluator.Default;
         protected DbSet<TEntity> DbSet { get; } = dbContext.Set<TEntity>();
         protected TDbContext DbContext { get; } = dbContext;
+
         public Task<TEntity?> FindByIdAsync(TKey id, CancellationToken cancellationToken = default)
         {
             return DbSet.SingleOrDefaultAsync(e => e.Id.Equals(id), cancellationToken);
@@ -59,7 +63,9 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             return await DbSet.AnyAsync(predicate, cancellationToken: cancellationToken);
         }
 
-        public async Task<IReadOnlyList<TEntity>> GetAllAsync(CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<TEntity>> GetAllAsync(
+            CancellationToken cancellationToken = default
+        )
         {
             return await DbSet.ToListAsync(cancellationToken);
         }
@@ -69,7 +75,8 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             CancellationToken cancellationToken = default
         )
         {
-            var queryResult = await ApplySpecification(specification).ToListAsync(cancellationToken);
+            var queryResult = await ApplySpecification(specification)
+                .ToListAsync(cancellationToken);
 
             return specification.PostProcessingAction is null
                 ? queryResult
@@ -81,7 +88,8 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             CancellationToken cancellationToken = default
         )
         {
-            var queryResult = await ApplySpecification(specification).ToListAsync(cancellationToken);
+            var queryResult = await ApplySpecification(specification)
+                .ToListAsync(cancellationToken);
 
             return specification.PostProcessingAction is null
                 ? queryResult
@@ -173,11 +181,17 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             }
 
             var totalCount = await query.CountAsync(cancellationToken);
-            var items = await query.Skip((pageRequest.PageNumber - 1) * pageRequest.PageSize)
-                                 .Take(pageRequest.PageSize)
-                                 .ToListAsync(cancellationToken);
+            var items = await query
+                .Skip((pageRequest.PageNumber - 1) * pageRequest.PageSize)
+                .Take(pageRequest.PageSize)
+                .ToListAsync(cancellationToken);
 
-            return new PageList<TEntity>(items, pageRequest.PageNumber, pageRequest.PageSize, totalCount);
+            return new PageList<TEntity>(
+                items,
+                pageRequest.PageNumber,
+                pageRequest.PageSize,
+                totalCount
+            );
         }
 
         public async Task<IPageList<TResult>> GetByPageFilter<TSortKey, TResult>(
@@ -202,14 +216,23 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
 
             var projectedQuery = projectionFunc(query);
             var totalCount = await projectedQuery.CountAsync(cancellationToken);
-            var items = await projectedQuery.Skip((pageRequest.PageNumber - 1) * pageRequest.PageSize)
-                                           .Take(pageRequest.PageSize)
-                                           .ToListAsync(cancellationToken);
+            var items = await projectedQuery
+                .Skip((pageRequest.PageNumber - 1) * pageRequest.PageSize)
+                .Take(pageRequest.PageSize)
+                .ToListAsync(cancellationToken);
 
-            return new PageList<TResult>(items, pageRequest.PageNumber, pageRequest.PageSize, totalCount);
+            return new PageList<TResult>(
+                items,
+                pageRequest.PageNumber,
+                pageRequest.PageSize,
+                totalCount
+            );
         }
 
-        public async Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default)
+        public async Task<TEntity> AddAsync(
+            TEntity entity,
+            CancellationToken cancellationToken = default
+        )
         {
             ArgumentNullException.ThrowIfNull(entity);
 
@@ -218,7 +241,10 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             return entity;
         }
 
-        public Task<TEntity> UpdateAsync(TEntity entity, CancellationToken cancellationToken = default)
+        public Task<TEntity> UpdateAsync(
+            TEntity entity,
+            CancellationToken cancellationToken = default
+        )
         {
             ArgumentNullException.ThrowIfNull(entity);
 
@@ -228,7 +254,10 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             return Task.FromResult(entry.Entity);
         }
 
-        public async Task DeleteRangeAsync(IReadOnlyList<TEntity> entities, CancellationToken cancellationToken = default)
+        public async Task DeleteRangeAsync(
+            IReadOnlyList<TEntity> entities,
+            CancellationToken cancellationToken = default
+        )
         {
             ArgumentNullException.ThrowIfNull(entities);
 
@@ -238,7 +267,10 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             }
         }
 
-        public Task DeleteAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+        public Task DeleteAsync(
+            Expression<Func<TEntity, bool>> predicate,
+            CancellationToken cancellationToken = default
+        )
         {
             var items = DbSet.Where(predicate).ToList();
 
@@ -271,10 +303,16 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
         private IQueryable<TEntity> ApplySpecification(
             ISpecification<TEntity> specification,
             bool evaluateCriteriaOnly = false
-        ) => _specificationEvaluator.GetQuery(DbContext.Set<TEntity>().AsQueryable(), specification, evaluateCriteriaOnly);
+        ) =>
+            _specificationEvaluator.GetQuery(
+                DbContext.Set<TEntity>().AsQueryable(),
+                specification,
+                evaluateCriteriaOnly
+            );
 
-        private IQueryable<TResult> ApplySpecification<TResult>(ISpecification<TEntity, TResult> specification) =>
+        private IQueryable<TResult> ApplySpecification<TResult>(
+            ISpecification<TEntity, TResult> specification
+        ) =>
             _specificationEvaluator.GetQuery(DbContext.Set<TEntity>().AsQueryable(), specification);
     }
-
 }

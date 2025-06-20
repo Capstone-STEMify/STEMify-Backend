@@ -1,5 +1,5 @@
-using MediatR;
 using Identity.Application.Common.Interfaces;
+using MediatR;
 
 namespace Identity.Application.Auth.Commands.ProcessTokenExchange;
 
@@ -7,7 +7,8 @@ namespace Identity.Application.Auth.Commands.ProcessTokenExchange;
 /// Handler for ProcessTokenExchangeCommand - Clean Application Layer
 /// Delegates to Infrastructure service for OAuth2 implementation
 /// </summary>
-public class ProcessTokenExchangeCommandHandler : IRequestHandler<ProcessTokenExchangeCommand, TokenExchangeResult>
+public class ProcessTokenExchangeCommandHandler
+    : IRequestHandler<ProcessTokenExchangeCommand, TokenExchangeResult>
 {
     private readonly ITokenExchangeService _tokenExchangeService;
 
@@ -16,7 +17,10 @@ public class ProcessTokenExchangeCommandHandler : IRequestHandler<ProcessTokenEx
         _tokenExchangeService = tokenExchangeService;
     }
 
-    public async Task<TokenExchangeResult> Handle(ProcessTokenExchangeCommand request, CancellationToken cancellationToken)
+    public async Task<TokenExchangeResult> Handle(
+        ProcessTokenExchangeCommand request,
+        CancellationToken cancellationToken
+    )
     {
         // Application layer only coordinates business logic
         // All OAuth2/OpenIddict implementation details are in Infrastructure layer

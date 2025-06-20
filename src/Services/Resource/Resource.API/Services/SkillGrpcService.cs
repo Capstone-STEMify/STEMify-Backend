@@ -16,7 +16,10 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<SkillResponse> CreateSkill(CreateSkillRequest request, ServerCallContext context)
+        public override async Task<SkillResponse> CreateSkill(
+            CreateSkillRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -32,11 +35,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"CreateSkill failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"CreateSkill failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<SkillResponse> GetSkill(GetSkillRequest request, ServerCallContext context)
+        public override async Task<SkillResponse> GetSkill(
+            GetSkillRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -44,17 +52,24 @@ namespace Resource.API.Services
                 var result = await _mediator.Send(query);
 
                 if (result == null)
-                    throw new RpcException(new Status(StatusCode.NotFound, $"Skill with ID {request.Id} not found."));
+                    throw new RpcException(
+                        new Status(StatusCode.NotFound, $"Skill with ID {request.Id} not found.")
+                    );
 
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"GetSkill failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"GetSkill failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<SkillResponse> UpdateSkill(UpdateSkillRequest request, ServerCallContext context)
+        public override async Task<SkillResponse> UpdateSkill(
+            UpdateSkillRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -71,11 +86,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"UpdateSkill failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateSkill failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<Empty> DeleteSkill(DeleteSkillRequest request, ServerCallContext context)
+        public override async Task<Empty> DeleteSkill(
+            DeleteSkillRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -86,7 +106,9 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"DeleteSkill failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"DeleteSkill failed: {ex.Message}")
+                );
             }
         }
 
@@ -99,11 +121,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"ListSkills failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"ListSkills failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<PagedSkillList> QuerySkills(QuerySkillsRequest request, ServerCallContext context)
+        public override async Task<PagedSkillList> QuerySkills(
+            QuerySkillsRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -120,7 +147,9 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"QuerySkills failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"QuerySkills failed: {ex.Message}")
+                );
             }
         }
     }

@@ -1,15 +1,16 @@
-﻿using Ardalis.Specification;
+﻿using System.Linq.Expressions;
+using Ardalis.Specification;
 using Contracts.Abstractions.Paging;
 using Contracts.Common.Interfaces.Paging;
 using Contracts.Domains;
-using System.Linq.Expressions;
 
 namespace Contracts.Abstractions.Persistence
 {
     /// <summary>
     /// Interface for read-only repository operations
     /// </summary>
-    public interface IRepositoryQueryBase<TEntity, TId> where TEntity : EntityBase<TId>
+    public interface IRepositoryQueryBase<TEntity, TId>
+        where TEntity : EntityBase<TId>
     {
         Task<TEntity?> FindByIdAsync(TId id, CancellationToken cancellationToken = default);
 
@@ -55,12 +56,21 @@ namespace Contracts.Abstractions.Persistence
             CancellationToken cancellationToken = default
         );
 
-        Task<int> CountAsync(ISpecification<TEntity> specification, CancellationToken cancellationToken = default);
+        Task<int> CountAsync(
+            ISpecification<TEntity> specification,
+            CancellationToken cancellationToken = default
+        );
 
         Task<int> CountAsync(CancellationToken cancellationToken = default);
 
-        Task<bool> AnyAsync(ISpecification<TEntity> specification, CancellationToken cancellationToken = default);
-        Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
+        Task<bool> AnyAsync(
+            ISpecification<TEntity> specification,
+            CancellationToken cancellationToken = default
+        );
+        Task<bool> AnyAsync(
+            Expression<Func<TEntity, bool>> predicate,
+            CancellationToken cancellationToken = default
+        );
 
         IQueryable<TResult> ProjectBy<TResult, TSortKey>(
             Func<IQueryable<TEntity>, IQueryable<TResult>> projectionFunc,
@@ -90,17 +100,23 @@ namespace Contracts.Abstractions.Persistence
     {
         Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default);
         Task<TEntity> UpdateAsync(TEntity entity, CancellationToken cancellationToken = default);
-        Task DeleteRangeAsync(IReadOnlyList<TEntity> entities, CancellationToken cancellationToken = default);
-        Task DeleteAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
+        Task DeleteRangeAsync(
+            IReadOnlyList<TEntity> entities,
+            CancellationToken cancellationToken = default
+        );
+        Task DeleteAsync(
+            Expression<Func<TEntity, bool>> predicate,
+            CancellationToken cancellationToken = default
+        );
         Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default);
         Task DeleteByIdAsync(TId id, CancellationToken cancellationToken = default);
     }
 
     public interface IRepositoryBaseAsync<TEntity, TId>
-    : IRepositoryQueryBase<TEntity, TId>,
-        IRepositoryWriteBase<TEntity, TId>,
-        IDisposable
-    where TEntity : EntityBase<TId>;
+        : IRepositoryQueryBase<TEntity, TId>,
+            IRepositoryWriteBase<TEntity, TId>,
+            IDisposable
+        where TEntity : EntityBase<TId>;
 
     // public interface IRepositoryBaseAsync<T, K> : IRepositoryQueryBase<T, K> where T : EntityBase<K>
     // {

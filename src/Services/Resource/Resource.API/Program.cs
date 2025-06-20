@@ -14,6 +14,28 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
         builder.AddServiceDefaults();
 
+        builder.AddNpgsqlDbContext<ResourceDbContext>("stemifyresource",
+           configureSettings: settings =>
+           {
+               settings.CommandTimeout = 30;
+           },
+           configureDbContextOptions: options =>
+           {
+               options.UseNpgsql(npgsqlOptions =>
+               {
+                   npgsqlOptions.EnableRetryOnFailure(
+                      maxRetryCount: 5,
+                      maxRetryDelay: TimeSpan.FromSeconds(10),
+                      errorCodesToAdd: null
+                   );
+               });
+               if (builder.Environment.IsDevelopment())
+               {
+                   options.EnableSensitiveDataLogging();
+                   options.EnableDetailedErrors();
+               }
+           });
+
         builder.Services.AddApplicationServices(builder.Configuration);
         builder.Services.AddInfrastructureServices(builder.Configuration);
         builder.Services.AddApiServices(builder.Configuration);
@@ -35,8 +57,11 @@ public class Program
         app.MapGrpcService<SectionGrpcService>();
         app.MapGrpcService<QuizGrpcService>();
 
-        app.MapGet("/", () =>
-            "Communication with gRPC endpoints must be made through a gRPC client. To learn how to create a client, visit: https://go.microsoft.com/fwlink/?linkid=2086909");
+        app.MapGet(
+            "/",
+            () =>
+                "Communication with gRPC endpoints must be made through a gRPC client. To learn how to create a client, visit: https://go.microsoft.com/fwlink/?linkid=2086909"
+        );
 
         using (var scope = app.Services.CreateScope())
         {

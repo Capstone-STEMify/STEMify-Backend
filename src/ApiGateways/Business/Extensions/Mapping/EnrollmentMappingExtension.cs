@@ -8,11 +8,16 @@ namespace Business.Extensions.Mapping
     public static class EnrollmentMappingExtension
     {
         // Mapping from GRPC Response to Domain Model
-        public static EnrollmentResponse ToEnrollmentResponse(this GrpcEnrollmentModel grpcEnrollmentModel)
+        public static EnrollmentResponse ToEnrollmentResponse(
+            this GrpcEnrollmentModel grpcEnrollmentModel
+        )
         {
             if (grpcEnrollmentModel == null)
             {
-                throw new ArgumentNullException(nameof(grpcEnrollmentModel), "GRPC Enrollment model cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcEnrollmentModel),
+                    "GRPC Enrollment model cannot be null"
+                );
             }
             return new EnrollmentResponse
             {
@@ -22,39 +27,61 @@ namespace Business.Extensions.Mapping
                 ClassroomName = grpcEnrollmentModel.ClassroomName,
                 CoverImageUrl = grpcEnrollmentModel.CoverImageUrl,
                 EnrolledAt = grpcEnrollmentModel.EnrolledAt.ToDateTime(),
-                Status = grpcEnrollmentModel.Status
+                Status = grpcEnrollmentModel.Status,
             };
         }
 
-        public static PageList<EnrollmentResponse> ToPagedEnrollmentResponse(this GrpcPagedEnrollmentsResponse grpcPagedEnrollmentsResponse)
+        public static PageList<EnrollmentResponse> ToPagedEnrollmentResponse(
+            this GrpcPagedEnrollmentsResponse grpcPagedEnrollmentsResponse
+        )
         {
             if (grpcPagedEnrollmentsResponse == null)
             {
-                throw new ArgumentNullException(nameof(grpcPagedEnrollmentsResponse), "GRPC Paged Enrollment response cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcPagedEnrollmentsResponse),
+                    "GRPC Paged Enrollment response cannot be null"
+                );
             }
-            var items = grpcPagedEnrollmentsResponse.Enrollments.Select(c => c.ToEnrollmentResponse()).ToList();
-            return new PageList<EnrollmentResponse>(items, grpcPagedEnrollmentsResponse.PageNumber, grpcPagedEnrollmentsResponse.PageSize, grpcPagedEnrollmentsResponse.TotalCount);
+            var items = grpcPagedEnrollmentsResponse
+                .Enrollments.Select(c => c.ToEnrollmentResponse())
+                .ToList();
+            return new PageList<EnrollmentResponse>(
+                items,
+                grpcPagedEnrollmentsResponse.PageNumber,
+                grpcPagedEnrollmentsResponse.PageSize,
+                grpcPagedEnrollmentsResponse.TotalCount
+            );
         }
 
         // Mapping from Request Model to GRPC request
-        public static CreateEnrollmentRequest TocreateEnrollmentRequest(this EnrollmentCreateRequest enrollmentCreate)
+        public static CreateEnrollmentRequest TocreateEnrollmentRequest(
+            this EnrollmentCreateRequest enrollmentCreate
+        )
         {
             if (enrollmentCreate == null)
             {
-                throw new ArgumentNullException(nameof(enrollmentCreate), "Enrollment create request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(enrollmentCreate),
+                    "Enrollment create request cannot be null"
+                );
             }
             return new CreateEnrollmentRequest
             {
-                StudentId = enrollmentCreate.StudentId ,
-                ClassroomId = enrollmentCreate.ClassroomId
+                StudentId = enrollmentCreate.StudentId,
+                ClassroomId = enrollmentCreate.ClassroomId,
             };
         }
 
-        public static GetEnrollmentsRequest ToGetEnrollmentsRequest(this EnrollmentParams enrollmentParams)
+        public static GetEnrollmentsRequest ToGetEnrollmentsRequest(
+            this EnrollmentParams enrollmentParams
+        )
         {
             if (enrollmentParams == null)
             {
-                throw new ArgumentNullException(nameof(enrollmentParams), "Enrollment parameters cannot be null");
+                throw new ArgumentNullException(
+                    nameof(enrollmentParams),
+                    "Enrollment parameters cannot be null"
+                );
             }
             return new GetEnrollmentsRequest
             {
@@ -63,7 +90,9 @@ namespace Business.Extensions.Mapping
                 Search = enrollmentParams.Search ?? string.Empty,
                 OrderBy = enrollmentParams.OrderBy ?? string.Empty,
                 StudentId = enrollmentParams.StudentId,
-                Status = enrollmentParams.Status.HasValue ? (EnrollmentStatus)enrollmentParams.Status.Value : EnrollmentStatus.Unknown
+                Status = enrollmentParams.Status.HasValue
+                    ? (EnrollmentStatus)enrollmentParams.Status.Value
+                    : EnrollmentStatus.Unknown,
             };
         }
     }

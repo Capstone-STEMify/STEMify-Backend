@@ -15,13 +15,17 @@ namespace Resource.Application.Handlers.Skill
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<SkillResponse> Handle(UpdateSkillCommand request, CancellationToken cancellationToken)
+        public async Task<SkillResponse> Handle(
+            UpdateSkillCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
                 var spec = new SkillByIdSpecification(request.Id);
                 var skill = await _unitOfWork.Skills.FirstOrDefaultAsync(spec, cancellationToken);
-                if (skill == null) return null;
+                if (skill == null)
+                    return null;
 
                 skill.SkillName = request.SkillName;
                 skill.Description = request.Description;
@@ -38,13 +42,19 @@ namespace Resource.Application.Handlers.Skill
                     IconUrl = skill.IconUrl,
                 };
 
-                response.CourseIds.AddRange(skill.CourseSkills?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                response.CourseIds.AddRange(
+                    skill.CourseSkills?.Select(x => x.CourseId.ToString())
+                        ?? Enumerable.Empty<string>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while updating the Skill: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while updating the Skill: {ex.Message}",
+                    ex
+                );
             }
         }
     }

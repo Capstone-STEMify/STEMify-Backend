@@ -14,8 +14,30 @@ builder.AddServiceDefaults();
 
 builder.Services.AddControllers();
 
-builder.Services
-    .AddApiServices(builder.Configuration)
+builder.AddNpgsqlDbContext<ClassroomDbContext>("stemifyclassroom",
+           configureSettings: settings =>
+           {
+               settings.CommandTimeout = 30;
+           },
+           configureDbContextOptions: options =>
+           {
+               options.UseNpgsql(npgsqlOptions =>
+               {
+                   npgsqlOptions.EnableRetryOnFailure(
+                      maxRetryCount: 5,
+                      maxRetryDelay: TimeSpan.FromSeconds(10),
+                      errorCodesToAdd: null
+                   );
+               });
+               if (builder.Environment.IsDevelopment())
+               {
+                   options.EnableSensitiveDataLogging();
+                   options.EnableDetailedErrors();
+               }
+           });
+
+builder
+    .Services.AddApiServices(builder.Configuration)
     .AddApplicationServices(builder.Configuration)
     .AddInfrastructureServices(builder.Configuration);
 

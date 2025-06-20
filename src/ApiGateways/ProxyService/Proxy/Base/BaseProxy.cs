@@ -2,8 +2,6 @@
 {
     public abstract class BaseProxy
     {
-        public BaseProxy(Type inheritBusiness)
-        {
-        }
+        public BaseProxy(Type inheritBusiness) { }
     }
 }

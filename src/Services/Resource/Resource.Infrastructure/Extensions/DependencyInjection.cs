@@ -14,13 +14,15 @@ namespace Resource.Infrastructure.Extensions
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration config)
+        public static IServiceCollection AddInfrastructureServices(
+            this IServiceCollection services,
+            IConfiguration config
+        )
         {
-            // Registers the database context with the DI container
-            services.AddDbContext<ResourceDbContext>(opt =>
-            {
-                opt.UseNpgsql(config.GetConnectionString("DefaultConnection"));
-            });
+            // services.AddDbContext<ResourceDbContext>(opt =>
+            // {
+            //     opt.UseNpgsql(config.GetConnectionString("stemifyresource"));
+            // });
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
             services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();

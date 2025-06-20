@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace Infrastructure.Abstractions.Services.Email
 {
@@ -7,6 +7,7 @@ namespace Infrastructure.Abstractions.Services.Email
     {
         [EmailAddress]
         public string From { get; set; }
+
         [EmailAddress]
         public string ToAddress { get; set; }
         public IEnumerable<string> ToAddresses { get; set; } = new List<string>();

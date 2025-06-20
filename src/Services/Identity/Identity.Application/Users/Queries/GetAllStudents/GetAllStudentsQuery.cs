@@ -8,9 +8,9 @@ namespace Identity.Application.Users.Queries.GetAllStudents;
 /// </summary>
 public class GetAllStudentsQuery : PagingRequestParam, IRequest<GetAllStudentsResponse>
 {
-	public bool? IsProfileComplete { get; init; }
-	public bool? HasMajor { get; init; }
-	public bool? IsAdult { get; init; }
+    public bool? IsProfileComplete { get; init; }
+    public bool? HasMajor { get; init; }
+    public bool? IsAdult { get; init; }
 }
 
 /// <summary>
@@ -18,8 +18,8 @@ public class GetAllStudentsQuery : PagingRequestParam, IRequest<GetAllStudentsRe
 /// </summary>
 public class SearchStudentsQuery : PagingRequestParam, IRequest<GetAllStudentsResponse>
 {
-	public string? Major { get; init; }
-	public string? SearchTerm { get; init; }
+    public string? Major { get; init; }
+    public string? SearchTerm { get; init; }
 }
 
 /// <summary>
@@ -27,6 +27,6 @@ public class SearchStudentsQuery : PagingRequestParam, IRequest<GetAllStudentsRe
 /// </summary>
 public class GetStudentsByAgeRangeQuery : PagingRequestParam, IRequest<GetAllStudentsResponse>
 {
-	public int? MinAge { get; init; }
-	public int? MaxAge { get; init; }
+    public int? MinAge { get; init; }
+    public int? MaxAge { get; init; }
 }

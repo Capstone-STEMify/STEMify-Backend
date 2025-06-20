@@ -6,7 +6,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Standard
 {
-    public class UpdateStandardCommandHandler : IRequestHandler<UpdateStandardCommand, StandardResponse>
+    public class UpdateStandardCommandHandler
+        : IRequestHandler<UpdateStandardCommand, StandardResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -15,13 +16,20 @@ namespace Resource.Application.Handlers.Standard
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<StandardResponse> Handle(UpdateStandardCommand request, CancellationToken cancellationToken)
+        public async Task<StandardResponse> Handle(
+            UpdateStandardCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
                 var spec = new StandardByIdSpecification(request.Id);
-                var standard = await _unitOfWork.Standards.FirstOrDefaultAsync(spec, cancellationToken);
-                if (standard == null) return null;
+                var standard = await _unitOfWork.Standards.FirstOrDefaultAsync(
+                    spec,
+                    cancellationToken
+                );
+                if (standard == null)
+                    return null;
 
                 standard.StandardName = request.StandardName;
 
@@ -33,13 +41,19 @@ namespace Resource.Application.Handlers.Standard
                     Id = standard.Id,
                     StandardName = standard.StandardName,
                 };
-                response.CourseIds.AddRange(standard.CourseStandards?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                response.CourseIds.AddRange(
+                    standard.CourseStandards?.Select(x => x.CourseId.ToString())
+                        ?? Enumerable.Empty<string>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while updating the Standard: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while updating the Standard: {ex.Message}",
+                    ex
+                );
             }
         }
     }

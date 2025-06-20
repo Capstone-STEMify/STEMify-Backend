@@ -15,7 +15,10 @@ namespace Resource.Application.Handlers.Category
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<CategoryList> Handle(GetCategoryListQuery request, CancellationToken cancellationToken)
+        public async Task<CategoryList> Handle(
+            GetCategoryListQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -29,9 +32,12 @@ namespace Resource.Application.Handlers.Category
                     {
                         Id = category.Id,
                         CategoryName = category.CategoryName,
-                        Slug = category.Slug
+                        Slug = category.Slug,
                     };
-                    response.CourseIds.AddRange(category.CourseCategories?.Select(x => x.CourseId.ToString()) ?? Enumerable.Empty<string>());
+                    response.CourseIds.AddRange(
+                        category.CourseCategories?.Select(x => x.CourseId.ToString())
+                            ?? Enumerable.Empty<string>()
+                    );
                     categoryList.Categories.Add(response);
                 }
 
@@ -39,7 +45,10 @@ namespace Resource.Application.Handlers.Category
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the Category list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the Category list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

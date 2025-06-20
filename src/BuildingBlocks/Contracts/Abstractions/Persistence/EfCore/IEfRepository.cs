@@ -1,13 +1,15 @@
-﻿using Contracts.Domains;
+﻿using System.Linq.Expressions;
+using Contracts.Domains;
 using Microsoft.EntityFrameworkCore.Query;
-using System.Linq.Expressions;
 
 namespace Contracts.Abstractions.Persistence.EfCore
 {
     public interface IEfRepository<TEntity, TId> : IRepositoryBaseAsync<TEntity, TId>
-    where TEntity : EntityBase<TId>
+        where TEntity : EntityBase<TId>
     {
-        IEnumerable<TEntity> GetInclude(Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object>>? includes = null);
+        IEnumerable<TEntity> GetInclude(
+            Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object>>? includes = null
+        );
 
         IEnumerable<TEntity> GetInclude(
             Expression<Func<TEntity, bool>> predicate,
@@ -25,5 +27,4 @@ namespace Contracts.Abstractions.Persistence.EfCore
             bool withTracking = true
         );
     }
-
 }

@@ -5,9 +5,10 @@ using Sieve.Services;
 
 namespace Resource.Infrastructure.Persistence.Repositories;
 
-public class AgeRangeRepository : EfRepositoryBase<ResourceDbContext, AgeRange, int>, IAgeRangeRepository
+public class AgeRangeRepository
+    : EfRepositoryBase<ResourceDbContext, AgeRange, int>,
+        IAgeRangeRepository
 {
-    public AgeRangeRepository(ResourceDbContext context, ISieveProcessor sieveProcessor) : base(context, sieveProcessor)
-    {
-    }
+    public AgeRangeRepository(ResourceDbContext context, ISieveProcessor sieveProcessor)
+        : base(context, sieveProcessor) { }
 }

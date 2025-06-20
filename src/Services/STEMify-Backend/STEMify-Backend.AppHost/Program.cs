@@ -1,69 +1,69 @@
+using Microsoft.Extensions.DependencyInjection;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
-// Create PostgreSQL container for STEMify Identity database
-var postgres = builder.AddPostgres("stemify-postgres")
-    .WithDataVolume()  // Persist data between container restarts
-    .WithPgAdmin();    // Optional: Add pgAdmin for database management
+// PostgreSQL configuration for Azure deployment
+
+
+var postgres = builder
+    .AddPostgres("stemify-postgres")
+    .WithEnvironment("POSTGRES_DB", "stemifyidentity");
 
 // Create STEMify Identity database
-// Note: Use lowercase for PostgreSQL database name to avoid issues
 var identityDb = postgres.AddDatabase("stemifyidentity");
 
 // Create STEMify ClassroomService database
-var classroomDb = postgres.AddDatabase("stemifyclassroom");
+ var classroomDb = postgres.AddDatabase("stemifyclassroom");
+
+var resourceDb = postgres.AddDatabase("stemifyresource");
 
 // Add Identity Service with database reference
-var identityService = builder.AddProject<Projects.Identity_Web>("identity")
-    .WithReference(identityDb)  // This injects the connection string automatically
+var identityService = builder
+    .AddProject<Projects.Identity_Web>("identity")
     .WithExternalHttpEndpoints()
-   .WaitFor(identityDb);
+    .WithReference(identityDb)
+    .WaitFor(identityDb);
 
 // Add Identity API Service with database reference
-var identityApiService = builder.AddProject<Projects.Identity_API>("identityAPI")
+var identityApiService = builder.AddProject<Projects.Identity_API>("identity-api")
+    .WithExternalHttpEndpoints()
     .WithReference(identityDb)
     .WithReference(identityService)
-    .WithExternalHttpEndpoints()
     .WaitFor(identityDb)
     .WaitFor(identityService);
 
 // Add Saga Orchestrator with Identity reference
-var sagaOrchestrator = builder.AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
+builder
+    .AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
     .WithReference(identityService)
     .WaitFor(identityService);
 
-// Future services can reference both identity and database
-//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice")
-//    .WithReference(identityService)
-//    .WithReference(identityDb)  // If API needs direct DB access
-//    .WaitFor(identityService);
 
-//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
-//    .WithExternalHttpEndpoints()
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
+var classroomService = builder
+     .AddProject<Projects.Classroom_API>("classroom-api")
+     .WithExternalHttpEndpoints()
+     .WithReference(classroomDb)
+     .WaitFor(classroomDb);
 
-// Add Classroom service with database reference
-var classroomService = builder.AddProject<Projects.Classroom_API>("classroom-api")
-    .WithReference(classroomDb)
+
+var resourceApiService = builder
+    .AddProject<Projects.Resource_API>("resource-api")
     .WithExternalHttpEndpoints()
-    .WaitFor(classroomDb);
+    .WithReference(resourceDb)
+    .WaitFor(resourceDb);
 
-builder.AddProject<Projects.Resource_API>("resource-api");
+// Add API Gateway
+var apiGateway = builder
+   .AddProject<Projects.ApiGateway>("apigateway")
+   .WithExternalHttpEndpoints()
+   .WithReference(identityService)
+   //    .WithReference(identityApiService)
+   .WithReference(classroomService)
+   .WithReference(resourceApiService)
 
-//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
-
-//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
-//    .WithExternalHttpEndpoints()
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
-
-builder.AddProject<Projects.ApiGateway>("apigateway");
-
-//var apiService = builder.AddProject<Projects.STEMify_Backend_ApiService>("apiservice");
-
-//builder.AddProject<Projects.STEMify_Backend_Web>("webfrontend")
-//    .WithExternalHttpEndpoints()
-//    .WithReference(apiService)
-//    .WaitFor(apiService);
+   .WaitFor(identityService)
+   .WaitFor(identityApiService)
+   .WaitFor(resourceApiService)
+   .WaitFor(classroomService);
 
 builder.Build().Run();

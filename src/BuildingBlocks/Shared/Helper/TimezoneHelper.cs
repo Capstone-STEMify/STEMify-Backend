@@ -1,5 +1,5 @@
-﻿using Google.Protobuf.WellKnownTypes;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
+using Google.Protobuf.WellKnownTypes;
 
 namespace Shared.Helper
 {
@@ -30,7 +30,10 @@ namespace Shared.Helper
         // DateOnly → Timestamp (UTC)
         public static Timestamp ToTimestamp(this DateOnly date)
         {
-            var utcDateTime = DateTime.SpecifyKind(date.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
+            var utcDateTime = DateTime.SpecifyKind(
+                date.ToDateTime(TimeOnly.MinValue),
+                DateTimeKind.Utc
+            );
             return Timestamp.FromDateTime(utcDateTime);
         }
 
@@ -59,7 +62,7 @@ namespace Shared.Helper
         // Timestamp → DateTime (UTC)
         public static DateTime ToDateTimeUtc(this Timestamp timestamp)
         {
-            return timestamp.ToDateTime(); 
+            return timestamp.ToDateTime();
         }
     }
 }

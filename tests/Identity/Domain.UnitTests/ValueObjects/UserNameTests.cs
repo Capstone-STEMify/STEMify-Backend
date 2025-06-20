@@ -96,7 +96,9 @@ public class UserNameTests
     {
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() => UserName.Create(invalidUserName));
-        exception.Message.Should().Contain("Username can only contain letters, numbers, dots, underscores and hyphens");
+        exception
+            .Message.Should()
+            .Contain("Username can only contain letters, numbers, dots, underscores and hyphens");
     }
 
     [TestCase(".username")]
@@ -115,7 +117,9 @@ public class UserNameTests
         var userNameWithDoubleDots = "user..name";
 
         // Act & Assert
-        var exception = Assert.Throws<ArgumentException>(() => UserName.Create(userNameWithDoubleDots));
+        var exception = Assert.Throws<ArgumentException>(() =>
+            UserName.Create(userNameWithDoubleDots)
+        );
         exception.Message.Should().Contain("Username cannot contain two consecutive dots");
     }
 
@@ -220,7 +224,8 @@ public class UserNameTests
         var userName = UserName.Create(userNameValue);
 
         // Act & Assert - Record should support with expressions
-        var newUserName = userName with { };
+        var newUserName = userName with
+        { };
         newUserName.Should().Be(userName);
         newUserName.Value.Should().Be(userName.Value);
     }
@@ -255,7 +260,9 @@ public class UserNameTests
     [TestCase("a..b")]
     [TestCase("a...b")]
     [TestCase("user..test")]
-    public void Create_WithMultipleConsecutiveDots_ShouldThrowArgumentException(string invalidUserName)
+    public void Create_WithMultipleConsecutiveDots_ShouldThrowArgumentException(
+        string invalidUserName
+    )
     {
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() => UserName.Create(invalidUserName));
@@ -271,6 +278,8 @@ public class UserNameTests
     {
         // Act & Assert
         var exception = Assert.Throws<ArgumentException>(() => UserName.Create(invalidUserName));
-        exception.Message.Should().Contain("Username can only contain letters, numbers, dots, underscores and hyphens");
+        exception
+            .Message.Should()
+            .Contain("Username can only contain letters, numbers, dots, underscores and hyphens");
     }
 }

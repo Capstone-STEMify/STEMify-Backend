@@ -9,6 +9,9 @@ using Business.BusinessServices.LessonBusiness;
 using Business.BusinessServices.QuestionBusiness;
 using Business.BusinessServices.QuizBusiness;
 using Business.BusinessServices.SectionBusiness;
+using Business.BusinessServices.ClassroomBusiness;
+using Business.BusinessServices.CourseBusiness;
+using Business.BusinessServices.EnrollmentBusiness;
 using Business.BusinessServices.SkillBusiness;
 using Business.BusinessServices.StandardBusiness;
 using Microsoft.Extensions.Configuration;
@@ -18,8 +21,10 @@ namespace Business.Extensions
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddBusinessServices(this IServiceCollection services,
-            IConfiguration configuration)
+        public static IServiceCollection AddBusinessServices(
+            this IServiceCollection services,
+            IConfiguration configuration
+        )
         {
             services.AddScoped<ICourseBusiness, CourseBusiness>();
             services.AddScoped<ICategoryBusiness, CategoryBusiness>();

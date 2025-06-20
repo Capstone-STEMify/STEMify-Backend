@@ -8,8 +8,7 @@ namespace ProxyService.Proxy.SkillGrpcProxy
     {
         private readonly SkillService.SkillServiceClient _skillClient;
 
-        public SkillServiceProxy(
-            SkillService.SkillServiceClient skillClient)
+        public SkillServiceProxy(SkillService.SkillServiceClient skillClient)
             : base(typeof(SkillServiceProxy))
         {
             _skillClient = skillClient ?? throw new ArgumentNullException(nameof(skillClient));

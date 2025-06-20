@@ -6,17 +6,11 @@ namespace Identity.Application.Common.Exceptions;
 public class ForbiddenAccessException : Exception
 {
     public ForbiddenAccessException()
-        : base("Access to this resource is forbidden.")
-    {
-    }
+        : base("Access to this resource is forbidden.") { }
 
     public ForbiddenAccessException(string message)
-        : base(message)
-    {
-    }
+        : base(message) { }
 
     public ForbiddenAccessException(string message, Exception innerException)
-        : base(message, innerException)
-    {
-    }
+        : base(message, innerException) { }
 }

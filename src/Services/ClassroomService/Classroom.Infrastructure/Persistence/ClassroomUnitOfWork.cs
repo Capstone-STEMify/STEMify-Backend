@@ -20,10 +20,12 @@ namespace Classroom.Infrastructure.Persistence
         /// Classroom repository - injected via DI
         /// </summary>
         public IClassroomRepository Classrooms { get; }
+
         /// <summary>
         /// Enrollment repository - injected via DI
         /// </summary>
         public IEnrollmentRepository Enrollments { get; }
+
         /// <summary>
         /// Student repository - injected via DI
         /// </summary>
@@ -40,22 +42,35 @@ namespace Classroom.Infrastructure.Persistence
             IAnnoucementRepository annoucementRepository,
             IClassroomRepository classroomRepository,
             IEnrollmentRepository enrollmentRepository,
-            IStudentRepository studentRepository)
+            IStudentRepository studentRepository
+        )
         {
             _context = context;
-            Annoucements = annoucementRepository ?? throw new ArgumentNullException(nameof(annoucementRepository));
-            Classrooms = classroomRepository ?? throw new ArgumentNullException(nameof(classroomRepository));
-            Enrollments = enrollmentRepository ?? throw new ArgumentNullException(nameof(enrollmentRepository));
-            Enrollments = enrollmentRepository ?? throw new ArgumentNullException(nameof(enrollmentRepository));
-            Students = studentRepository ?? throw new ArgumentNullException(nameof(studentRepository));
+            Annoucements =
+                annoucementRepository
+                ?? throw new ArgumentNullException(nameof(annoucementRepository));
+            Classrooms =
+                classroomRepository ?? throw new ArgumentNullException(nameof(classroomRepository));
+            Enrollments =
+                enrollmentRepository
+                ?? throw new ArgumentNullException(nameof(enrollmentRepository));
+            Enrollments =
+                enrollmentRepository
+                ?? throw new ArgumentNullException(nameof(enrollmentRepository));
+            Students =
+                studentRepository ?? throw new ArgumentNullException(nameof(studentRepository));
         }
 
-        public DbSet<TEntity> Set<TEntity>() where TEntity : class
+        public DbSet<TEntity> Set<TEntity>()
+            where TEntity : class
         {
             return _context.Set<TEntity>();
         }
 
-        public Task BeginTransactionAsync(System.Data.IsolationLevel isolationLevel, CancellationToken cancellationToken = default)
+        public Task BeginTransactionAsync(
+            System.Data.IsolationLevel isolationLevel,
+            CancellationToken cancellationToken = default
+        )
         {
             return _context.Database.BeginTransactionAsync(isolationLevel, cancellationToken);
         }
@@ -98,9 +113,14 @@ namespace Classroom.Infrastructure.Persistence
             return operation();
         }
 
-        public async Task ExecuteTransactionalAsync(Func<Task> action, CancellationToken cancellationToken = default)
+        public async Task ExecuteTransactionalAsync(
+            Func<Task> action,
+            CancellationToken cancellationToken = default
+        )
         {
-            using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            using var transaction = await _context.Database.BeginTransactionAsync(
+                cancellationToken
+            );
             try
             {
                 await action();
@@ -113,9 +133,14 @@ namespace Classroom.Infrastructure.Persistence
             }
         }
 
-        public async Task<T> ExecuteTransactionalAsync<T>(Func<Task<T>> action, CancellationToken cancellationToken = default)
+        public async Task<T> ExecuteTransactionalAsync<T>(
+            Func<Task<T>> action,
+            CancellationToken cancellationToken = default
+        )
         {
-            using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            using var transaction = await _context.Database.BeginTransactionAsync(
+                cancellationToken
+            );
             try
             {
                 var result = await action();

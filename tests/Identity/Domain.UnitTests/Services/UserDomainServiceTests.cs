@@ -76,7 +76,11 @@ public class UserDomainServiceTests
     [TestCase(UserRole.Student, "StudentProfile", true)]
     [TestCase(UserRole.Guest, "PublicCourses", true)]
     [TestCase(UserRole.Staff, "UserManagement", true)]
-    public void CanAccessResource_ShouldReturnExpectedResult(UserRole userRole, string resourceName, bool expected)
+    public void CanAccessResource_ShouldReturnExpectedResult(
+        UserRole userRole,
+        string resourceName,
+        bool expected
+    )
     {
         // Arrange
         var service = new UserDomainService();
@@ -110,7 +114,11 @@ public class UserDomainServiceTests
     [TestCase(UserStatus.Deleted, UserRole.Teacher, false)]
     [TestCase(UserStatus.Locked, UserRole.Teacher, true)]
     [TestCase(UserStatus.Disabled, UserRole.Guest, false)]
-    public void CanActivateUser_ShouldReturnExpectedResult(UserStatus currentStatus, UserRole role, bool expected)
+    public void CanActivateUser_ShouldReturnExpectedResult(
+        UserStatus currentStatus,
+        UserRole role,
+        bool expected
+    )
     {
         // Arrange
         var service = new UserDomainService();

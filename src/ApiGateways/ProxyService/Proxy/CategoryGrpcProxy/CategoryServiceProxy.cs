@@ -8,11 +8,11 @@ namespace ProxyService.Proxy.CategoryGrpcProxy
     {
         private readonly CategoryService.CategoryServiceClient _categoryClient;
 
-        public CategoryServiceProxy(
-            CategoryService.CategoryServiceClient categoryClient)
+        public CategoryServiceProxy(CategoryService.CategoryServiceClient categoryClient)
             : base(typeof(CategoryServiceProxy))
         {
-            _categoryClient = categoryClient ?? throw new ArgumentNullException(nameof(categoryClient));
+            _categoryClient =
+                categoryClient ?? throw new ArgumentNullException(nameof(categoryClient));
         }
 
         public async Task<CategoryResponse> GetCategoryByIdAsync(int categoryId)

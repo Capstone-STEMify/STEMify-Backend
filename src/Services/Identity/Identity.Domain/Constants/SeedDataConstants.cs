@@ -33,12 +33,8 @@ public static class SeedDataConstants
             IsSystem: true
         );
 
-        public static IEnumerable<UserSeedData> All => new[]
-        {
-            Administrator,
-            DefaultTeacher,
-            DefaultStudent
-        };
+        public static IEnumerable<UserSeedData> All =>
+            new[] { Administrator, DefaultTeacher, DefaultStudent };
     }
 
     /// <summary>
@@ -52,7 +48,7 @@ public static class SeedDataConstants
             "profile",
             "email",
             "roles",
-            "stemify-api"
+            "stemify-api",
         };
 
         public static readonly ApplicationSeedData[] DefaultApplications =
@@ -70,7 +66,7 @@ public static class SeedDataConstants
                 Type: "public",
                 RedirectUris: new[] { "stemify://auth/callback" },
                 PostLogoutRedirectUris: new[] { "stemify://logout" }
-            )
+            ),
         };
     }
 }
@@ -83,23 +79,18 @@ public static class SeedDataConstants
 /// <param name="Password">Default password</param>
 /// <param name="Role">User role</param>
 /// <param name="IsSystem">Whether this is a system-generated user</param>
-public record UserSeedData(
-    string Email,
-    string Password,
-    string Role,
-    bool IsSystem = false
-)
+public record UserSeedData(string Email, string Password, string Role, bool IsSystem = false)
 {
     /// <summary>
     /// Validate seed data according to domain rules
     /// </summary>
     public bool IsValid()
     {
-        return !string.IsNullOrEmpty(Email) &&
-               Email.Contains('@') &&
-               !string.IsNullOrEmpty(Password) &&
-               Password.Length >= 8 &&
-               !string.IsNullOrEmpty(Role);
+        return !string.IsNullOrEmpty(Email)
+            && Email.Contains('@')
+            && !string.IsNullOrEmpty(Password)
+            && Password.Length >= 8
+            && !string.IsNullOrEmpty(Role);
     }
 
     /// <summary>

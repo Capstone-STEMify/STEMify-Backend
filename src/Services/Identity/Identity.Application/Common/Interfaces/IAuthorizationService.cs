@@ -4,5 +4,5 @@ namespace Identity.Application.Common.Interfaces;
 
 public interface IAuthorizationProcessingService
 {
-	Task<AuthorizationResult> ProcessAuthorizationAsync(ProcessAuthorizationCommand command);
+    Task<AuthorizationResult> ProcessAuthorizationAsync(ProcessAuthorizationCommand command);
 }

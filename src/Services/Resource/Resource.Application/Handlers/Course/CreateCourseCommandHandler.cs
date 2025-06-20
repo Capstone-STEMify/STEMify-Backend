@@ -14,7 +14,10 @@ namespace Resource.Application.Handlers.Course
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<CourseResponse> Handle(CreateCourseCommand request, CancellationToken cancellationToken)
+        public async Task<CourseResponse> Handle(
+            CreateCourseCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -52,16 +55,27 @@ namespace Resource.Application.Handlers.Course
                         : null,
                 };
 
-                response.SkillIds.AddRange(course.CourseSkills?.Select(x => x.SkillId) ?? Enumerable.Empty<int>());
-                response.CategoryIds.AddRange(course.CourseCategories?.Select(x => x.CategoryId) ?? Enumerable.Empty<int>());
-                response.StandardIds.AddRange(course.CourseStandards?.Select(x => x.StandardId) ?? Enumerable.Empty<int>());
-                response.AgeRangeIds.AddRange(course.CourseAgeRanges?.Select(x => x.AgeRangeId) ?? Enumerable.Empty<int>());
+                response.SkillIds.AddRange(
+                    course.CourseSkills?.Select(x => x.SkillId) ?? Enumerable.Empty<int>()
+                );
+                response.CategoryIds.AddRange(
+                    course.CourseCategories?.Select(x => x.CategoryId) ?? Enumerable.Empty<int>()
+                );
+                response.StandardIds.AddRange(
+                    course.CourseStandards?.Select(x => x.StandardId) ?? Enumerable.Empty<int>()
+                );
+                response.AgeRangeIds.AddRange(
+                    course.CourseAgeRanges?.Select(x => x.AgeRangeId) ?? Enumerable.Empty<int>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while creating the course: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while creating the course: {ex.Message}",
+                    ex
+                );
             }
         }
     }

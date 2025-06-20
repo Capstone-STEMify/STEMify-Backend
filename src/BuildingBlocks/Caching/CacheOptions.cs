@@ -20,5 +20,4 @@ namespace Caching
         public int Port { get; set; }
         public bool AllowAdmin { get; set; }
     }
-
 }

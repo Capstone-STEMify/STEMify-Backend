@@ -7,10 +7,10 @@ namespace Resource.Application.Specifications.Standards
     {
         public StandardByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id)
-                .Include(c => c.CourseStandards);
+            Query.Where(c => c.Id == id).Include(c => c.CourseStandards);
         }
     }
+
     public class StandardWithIncludesSpecification : Specification<Standard>
     {
         public StandardWithIncludesSpecification()

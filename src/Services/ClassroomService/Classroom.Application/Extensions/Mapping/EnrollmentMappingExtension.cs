@@ -12,7 +12,8 @@ namespace Classroom.Application.Extensions.Mapping
         // Mapping extension to convert CreateEnrollmentCommand to Enrollment entity
         public static Enrollment ToEnrollmentEntity(this CreateEnrollmentCommand command)
         {
-            if (command == null) throw new ArgumentNullException(nameof(command));
+            if (command == null)
+                throw new ArgumentNullException(nameof(command));
             return new Enrollment
             {
                 StudentId = command.StudentId,
@@ -23,7 +24,8 @@ namespace Classroom.Application.Extensions.Mapping
         // Mapping extension to convert Enrollment entity to EnrollmentModel
         public static EnrollmentModel ToEnrollmentModel(this Enrollment enrollment)
         {
-            if (enrollment == null) throw new ArgumentNullException(nameof(enrollment));
+            if (enrollment == null)
+                throw new ArgumentNullException(nameof(enrollment));
             return new EnrollmentModel
             {
                 Id = enrollment.Id,
@@ -32,7 +34,7 @@ namespace Classroom.Application.Extensions.Mapping
                 EnrolledAt = enrollment.EnrolledAt,
                 Status = enrollment.Status.ToString(),
                 ClassroomName = enrollment.Classroom.Name,
-                CoverImageUrl = enrollment.Classroom.CoverImageUrl
+                CoverImageUrl = enrollment.Classroom.CoverImageUrl,
             };
         }
 
@@ -45,31 +47,39 @@ namespace Classroom.Application.Extensions.Mapping
                 PageSize = request.PageSize,
                 Search = request.Search,
                 OrderBy = request.OrderBy,
-                StudentId = string.IsNullOrWhiteSpace(request.StudentId)
-                                ? null : Guid.TryParse(request.StudentId, out var guid)
-                                ? guid : throw new FormatException("StudentId is not a valid GUID"),
+                StudentId =
+                    string.IsNullOrWhiteSpace(request.StudentId) ? null
+                    : Guid.TryParse(request.StudentId, out var guid) ? guid
+                    : throw new FormatException("StudentId is not a valid GUID"),
 
-                Status = System.Enum.IsDefined(typeof(Domain.Enums.EnrollmentStatus), (int)request.Status)
-                        ? (Domain.Enums.EnrollmentStatus?)request.Status
-                        : null
+                Status = System.Enum.IsDefined(
+                    typeof(Domain.Enums.EnrollmentStatus),
+                    (int)request.Status
+                )
+                    ? (Domain.Enums.EnrollmentStatus?)request.Status
+                    : null,
             };
         }
 
         // mapping extension to convert CreateEnrollmentRequest to CreateEnrollmentCommand
-        public static CreateEnrollmentCommand ToCreatEnrollmentCommand(this CreateEnrollmentRequest request)
+        public static CreateEnrollmentCommand ToCreatEnrollmentCommand(
+            this CreateEnrollmentRequest request
+        )
         {
-            if (request == null) throw new ArgumentNullException(nameof(request));
+            if (request == null)
+                throw new ArgumentNullException(nameof(request));
             return new CreateEnrollmentCommand
             {
                 StudentId = Guid.Parse(request.StudentId),
-                ClassroomId = request.ClassroomId
+                ClassroomId = request.ClassroomId,
             };
         }
 
         // Mapping extension to convert EnrollmentModel to Grpc model
         public static GrpcEnrollmentModel ToGrpcEnrollmentModel(this EnrollmentModel model)
         {
-            if (model == null) throw new ArgumentNullException(nameof(model));
+            if (model == null)
+                throw new ArgumentNullException(nameof(model));
             return new GrpcEnrollmentModel
             {
                 Id = model.Id,
@@ -78,9 +88,8 @@ namespace Classroom.Application.Extensions.Mapping
                 EnrolledAt = model.EnrolledAt.ToUtcTimestamp(),
                 Status = model.Status,
                 ClassroomName = model.ClassroomName,
-                CoverImageUrl = model.CoverImageUrl
+                CoverImageUrl = model.CoverImageUrl,
             };
-
         }
     }
 }

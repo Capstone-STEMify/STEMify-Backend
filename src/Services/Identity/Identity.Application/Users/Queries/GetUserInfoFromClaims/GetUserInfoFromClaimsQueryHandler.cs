@@ -8,7 +8,8 @@ namespace Identity.Application.Users.Queries.GetUserInfoFromClaims;
 /// <summary>
 /// Handler for GetUserInfoFromClaimsQuery using Identity UnitOfWork + Specification Pattern
 /// </summary>
-public class GetUserInfoFromClaimsQueryHandler : IRequestHandler<GetUserInfoFromClaimsQuery, UserInfoResponseDto>
+public class GetUserInfoFromClaimsQueryHandler
+    : IRequestHandler<GetUserInfoFromClaimsQuery, UserInfoResponseDto>
 {
     private readonly IIdentityUnitOfWork _unitOfWork;
 
@@ -17,7 +18,10 @@ public class GetUserInfoFromClaimsQueryHandler : IRequestHandler<GetUserInfoFrom
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<UserInfoResponseDto> Handle(GetUserInfoFromClaimsQuery request, CancellationToken cancellationToken)
+    public async Task<UserInfoResponseDto> Handle(
+        GetUserInfoFromClaimsQuery request,
+        CancellationToken cancellationToken
+    )
     {
         if (string.IsNullOrEmpty(request.SubjectId))
             throw new InvalidOperationException("Subject claim not found in access token");
@@ -31,10 +35,7 @@ public class GetUserInfoFromClaimsQueryHandler : IRequestHandler<GetUserInfoFrom
         if (user == null)
             throw new InvalidOperationException("User not found");
 
-        var response = new UserInfoResponseDto
-        {
-            Sub = user.Id.ToString()
-        };
+        var response = new UserInfoResponseDto { Sub = user.Id.ToString() };
 
         // Include claims based on scopes
         if (request.Scopes.Contains("email"))

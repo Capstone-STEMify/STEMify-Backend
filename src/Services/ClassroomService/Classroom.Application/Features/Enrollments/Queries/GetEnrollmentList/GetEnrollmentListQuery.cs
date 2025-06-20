@@ -8,9 +8,11 @@ namespace Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList
     public class GetEnrollmentListQuery : IRequest<PageList<EnrollmentModel>>
     {
         public EnrollmentParams EnrollmentParams { get; set; }
+
         public GetEnrollmentListQuery(EnrollmentParams enrollmentParams)
         {
-            EnrollmentParams = enrollmentParams ?? throw new ArgumentNullException(nameof(enrollmentParams));
+            EnrollmentParams =
+                enrollmentParams ?? throw new ArgumentNullException(nameof(enrollmentParams));
         }
     }
 }

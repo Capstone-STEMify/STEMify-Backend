@@ -17,7 +17,10 @@ namespace Resource.Application.Handlers.Category
         {
             try
             {
-                var category = await _unitOfWork.Categories.FindByIdAsync(request.Id, cancellationToken);
+                var category = await _unitOfWork.Categories.FindByIdAsync(
+                    request.Id,
+                    cancellationToken
+                );
                 if (category == null)
                     throw new KeyNotFoundException($"Category with ID {request.Id} not found.");
 
@@ -26,7 +29,10 @@ namespace Resource.Application.Handlers.Category
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while deleting the Category: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while deleting the Category: {ex.Message}",
+                    ex
+                );
             }
         }
     }

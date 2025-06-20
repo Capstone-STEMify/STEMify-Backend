@@ -67,7 +67,8 @@ public abstract class BaseEntityConfiguration<T, K> : IEntityTypeConfiguration<T
         var createdAtProperty = typeof(T).GetProperty("CreatedAt");
         if (createdAtProperty != null)
         {
-            builder.Property("CreatedAt")
+            builder
+                .Property("CreatedAt")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .ValueGeneratedOnAdd();
         }
@@ -76,7 +77,8 @@ public abstract class BaseEntityConfiguration<T, K> : IEntityTypeConfiguration<T
         var updatedAtProperty = typeof(T).GetProperty("UpdatedAt");
         if (updatedAtProperty != null)
         {
-            builder.Property("UpdatedAt")
+            builder
+                .Property("UpdatedAt")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .ValueGeneratedOnAddOrUpdate();
         }
