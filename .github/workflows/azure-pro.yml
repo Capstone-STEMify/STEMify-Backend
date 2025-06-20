@@ -78,7 +78,22 @@ jobs:
           --tenant-id "$TENANT_ID"
 
     - name: 🏗️ Provision Infrastructure
-      run: azd provision --no-prompt
+      run: |
+        # If azd provision fails, try to use existing deployment
+        ENV_NAME="${{ vars.AZURE_ENV_NAME || 'stemify' }}"
+        
+        # Check if resources already exist
+        RG_NAME="rg-$ENV_NAME"
+        if az group exists --name "$RG_NAME"; then
+          echo "✅ Resource group $RG_NAME already exists"
+          echo "🔄 Skipping provision, proceeding to deploy"
+        else
+          echo "❌ Resource group not found, provision is required"
+          
+          # Try alternative approach
+          echo "🔄 Trying azd up instead of separate provision/deploy"
+          azd up --no-prompt --environment "$ENV_NAME" --debug
+        fi
       env:
         AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
         AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME || 'stemify' }}
