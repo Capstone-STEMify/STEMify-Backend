@@ -74,7 +74,7 @@ namespace Classroom.Infrastructure.Migrations
                     b.HasIndex("ClassroomId", "CreatedAt")
                         .HasDatabaseName("IX_Announcements_ClassroomCreatedAt");
 
-                    b.ToTable("Announcements", (string)null);
+                    b.ToTable("Announcement", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Classroom", b =>
@@ -157,7 +157,7 @@ namespace Classroom.Infrastructure.Migrations
                     b.HasIndex("StartDate", "EndDate")
                         .HasDatabaseName("IX_Classrooms_DateRange");
 
-                    b.ToTable("Classrooms", (string)null);
+                    b.ToTable("Classroom", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.ClassroomResource", b =>
@@ -172,23 +172,72 @@ namespace Classroom.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasComment("Foreign key to classroom");
 
-                    b.Property<int>("ResourceId")
+                    b.Property<int>("CourseId")
                         .HasColumnType("integer")
-                        .HasComment("Foreign key to resource (Resource service)");
+                        .HasComment("Foreign key to course");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ClassroomId")
                         .HasDatabaseName("IX_ClassroomResources_ClassroomId");
 
-                    b.HasIndex("ResourceId")
+                    b.HasIndex("CourseId")
                         .HasDatabaseName("IX_ClassroomResources_ResourceId");
 
-                    b.HasIndex("ClassroomId", "ResourceId")
+                    b.HasIndex("ClassroomId", "CourseId")
                         .IsUnique()
                         .HasDatabaseName("IX_ClassroomResources_ClassroomResource_Unique");
 
-                    b.ToTable("ClassroomResources", (string)null);
+                    b.ToTable("ClassroomResource", (string)null);
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.Course", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AgeRangeLabel")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasComment("Age range");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)")
+                        .HasComment("Course Description");
+
+                    b.Property<int>("Duration")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasComment("Optional file attachment URL");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)")
+                        .HasComment("Course slug");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)")
+                        .HasComment("Course title");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Course", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Enrollment", b =>
@@ -230,7 +279,7 @@ namespace Classroom.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_Enrollments_ClassroomStudent_Unique");
 
-                    b.ToTable("Enrollments", (string)null);
+                    b.ToTable("Enrollment", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Student", b =>
@@ -255,7 +304,7 @@ namespace Classroom.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Students", (string)null);
+                    b.ToTable("Student", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Teacher", b =>
@@ -280,7 +329,7 @@ namespace Classroom.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Teachers", (string)null);
+                    b.ToTable("Teacher", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Annoucement", b =>
@@ -316,7 +365,16 @@ namespace Classroom.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_ClassroomResources_Classroom");
 
+                    b.HasOne("Classroom.Domain.Entities.Course", "Course")
+                        .WithMany("ClassroomResources")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_ClassroomResources_Course");
+
                     b.Navigation("Classroom");
+
+                    b.Navigation("Course");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Enrollment", b =>
@@ -347,6 +405,11 @@ namespace Classroom.Infrastructure.Migrations
                     b.Navigation("Enrollments");
 
                     b.Navigation("Resources");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.Course", b =>
+                {
+                    b.Navigation("ClassroomResources");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Student", b =>

@@ -16,7 +16,7 @@ public class ClassroomResourceConfiguration : BaseIntEntityConfiguration<Classro
         base.Configure(builder);
 
         // Table mapping
-        builder.ToTable("ClassroomResources");
+        builder.ToTable("ClassroomResource");
 
         // Configure foreign key properties
         ConfigureForeignKeys(builder);
@@ -36,12 +36,8 @@ public class ClassroomResourceConfiguration : BaseIntEntityConfiguration<Classro
         builder.Property(cr => cr.ClassroomId).IsRequired().HasComment("Foreign key to classroom");
 
         builder
-            .Property(cr => cr.ResourceId)
-            .IsRequired()
-            .HasComment("Foreign key to resource (Resource service)");
-
-        // Note: ResourceId references Resource service, so no direct FK constraint
-        // This follows microservices architecture principles
+            .Property(cr => cr.CourseId)
+            .IsRequired().HasComment("Foreign key to course"); 
     }
 
     /// <summary>
@@ -51,7 +47,7 @@ public class ClassroomResourceConfiguration : BaseIntEntityConfiguration<Classro
     {
         // Ensure a resource can only be assigned once per classroom
         builder
-            .HasIndex(cr => new { cr.ClassroomId, cr.ResourceId })
+            .HasIndex(cr => new { cr.ClassroomId, cr.CourseId })
             .IsUnique()
             .HasDatabaseName("IX_ClassroomResources_ClassroomResource_Unique");
     }
@@ -67,6 +63,6 @@ public class ClassroomResourceConfiguration : BaseIntEntityConfiguration<Classro
             .HasDatabaseName("IX_ClassroomResources_ClassroomId");
 
         // Index for finding classrooms by resource
-        builder.HasIndex(cr => cr.ResourceId).HasDatabaseName("IX_ClassroomResources_ResourceId");
+        builder.HasIndex(cr => cr.CourseId).HasDatabaseName("IX_ClassroomResources_ResourceId");
     }
 }

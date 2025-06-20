@@ -16,7 +16,7 @@ public class ClassroomConfiguration : BaseIntEntityConfiguration<Domain.Entities
         base.Configure(builder);
 
         // Table mapping
-        builder.ToTable("Classrooms");
+        builder.ToTable("Classroom");
 
         // Configure string properties with appropriate constraints
         ConfigureStringProperties(builder);

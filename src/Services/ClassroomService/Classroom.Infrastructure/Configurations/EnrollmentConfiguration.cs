@@ -17,7 +17,7 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
         base.Configure(builder);
 
         // Table mapping
-        builder.ToTable("Enrollments");
+        builder.ToTable("Enrollment");
 
         // Configure foreign key properties
         ConfigureForeignKeys(builder);

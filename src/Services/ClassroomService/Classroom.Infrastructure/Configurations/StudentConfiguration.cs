@@ -12,7 +12,7 @@ namespace Classroom.Infrastructure.Configurations
             base.Configure(builder);
 
             // Table mapping
-            builder.ToTable("Students");
+            builder.ToTable("Student");
 
             builder.Property(s => s.Id).ValueGeneratedNever();
 
