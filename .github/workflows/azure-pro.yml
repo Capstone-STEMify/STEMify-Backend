@@ -29,6 +29,7 @@ jobs:
       AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
       AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify' }}
       AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
 
     steps:
     - name: 📥 Checkout Code
@@ -58,6 +59,10 @@ jobs:
           --client-secret "$CLIENT_SECRET" \
           --tenant-id "$TENANT_ID"
 
+    - name: ⚙️ Set db-password env variables into azd environment
+      run: |
+        azd env set db-password "$POSTGRES_PASSWORD"
+      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
 
     - name: 🏗️ Provision Infrastructure
       run: azd provision --no-prompt --debug

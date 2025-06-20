@@ -2,14 +2,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var dbPassword = builder.AddParameter("STEMify_Azure_DB_2024!", true);
 // PostgreSQL configuration for Azure deployment
-var postgres = builder.AddPostgres("stemify-postgres",password: dbPassword);
-
-if (!builder.Environment.EnvironmentName.Equals("Production", StringComparison.OrdinalIgnoreCase))
-{
-    //postgres.WithEnvironment("POSTGRES_DB", "stemifyidentity");
-}
+var postgres = builder.AddPostgres("stemify-postgres");
 
 // Create STEMify Identity database
 var identityDb = postgres.AddDatabase("stemifyidentity");
