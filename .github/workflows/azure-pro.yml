@@ -59,13 +59,15 @@ jobs:
           --client-secret "$CLIENT_SECRET" \
           --tenant-id "$TENANT_ID"
 
-    - name: ⚙️ Set db-password env variables into azd environment
-      run: |
-        azd env set db-password "$POSTGRES_PASSWORD"
-      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
+    
 
     - name: 🏗️ Provision Infrastructure
       run: azd provision --no-prompt --debug
+      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
+    
+    - name: 🏁 Setup Azure Environment
+      run: |
+        azd env set db-password "$POSTGRES_PASSWORD"
       working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
 
     - name: 🚀 Deploy Application
