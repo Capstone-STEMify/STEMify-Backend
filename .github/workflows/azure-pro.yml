@@ -29,8 +29,8 @@ jobs:
       AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
       AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify' }}
       AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
-      # PostgreSQL password for direct container configuration
-      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      # PostgreSQL password for container configuration
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD || 'SecurePassword123!' }}
 
     steps:
     - name: 📥 Checkout Code
@@ -85,8 +85,8 @@ jobs:
     - name: 🏗️ Provision Infrastructure
       run: |
         echo "🚀 Starting infrastructure provisioning..."
-        echo "🔒 Using PostgreSQL password from environment"
-        azd provision --no-prompt --debug
+        echo "🔒 Using PostgreSQL password from environment variable"
+        azd provision --no-prompt
 
     - name: 🚀 Deploy Application
       run: |

@@ -22,7 +22,7 @@ properties:
         identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
     secrets:
       - name: connectionstrings--stemifyclassroom
-        value: Host=stemify-postgres;Port=5432;Username=postgres;Password={{ securedParameter "stemify_postgres_password" }};Database=stemifyclassroom
+        value: Host=stemify-postgres;Port=5432;Username=postgres;Password={{ .Env.POSTGRES_PASSWORD }};Database=stemifyclassroom
   template:
     containers:
       - image: {{ .Image }}
