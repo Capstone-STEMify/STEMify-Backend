@@ -29,7 +29,6 @@ jobs:
       AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
       AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify' }}
       AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
-      postgres-password: ${{ secrets.POSTGRES_PASSWORD }}
 
     steps:
     - name: 📥 Checkout Code
@@ -64,10 +63,8 @@ jobs:
       run: |
         echo "Provisioning with PostgreSQL password parameter..."
         echo "postgres-password parameter is set"
-        azd provision --no-prompt --debug
+        azd provision --no-prompt --debug --set postgres-password="${{ secrets.POSTGRES_PASSWORD }}"
       working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
-      env:
-        postgres-password: ${{ secrets.POSTGRES_PASSWORD }}
 
     - name: 🚀 Deploy Application
       run: azd deploy --no-prompt 
