@@ -24,6 +24,13 @@ jobs:
     name: 🌐 Deploy to Azure
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment || 'production' }}
+    env:
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+      AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME || 'stemify' }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION || 'koreacentral' }}
 
     steps:
     - name: 📥 Checkout Code
@@ -35,78 +42,46 @@ jobs:
         dotnet-version: '8.0.x'
 
     - name: 📦 Install Azure Developer CLI
-      run: |
-        # Install jq first
-        sudo apt-get update && sudo apt-get install -y jq
-        
-        # Install azd with multiple fallbacks
-        if curl -fsSL https://aka.ms/install-azd.sh | bash; then
-          echo "✅ azd installed via official script"
-        else
-          # Fallback to direct download
-          AZD_VERSION="1.9.5"
-          curl -fsSL --retry 3 \
-            "https://github.com/Azure/azure-dev/releases/download/azure-dev-cli_${AZD_VERSION}/azd-linux-amd64.tar.gz" \
-            -o /tmp/azd.tar.gz
-          tar -xzf /tmp/azd.tar.gz -C /tmp
-          sudo mv /tmp/azd /usr/local/bin/azd
-          sudo chmod +x /usr/local/bin/azd
-          echo "✅ azd installed via direct download"
-        fi
-        
-        # Verify installation
-        azd version
+      uses: Azure/setup-azd@v0.1.0
 
     - name: 🛠️ Install .NET Aspire Workload
       run: dotnet workload install aspire
 
-    - name: 🔐 Azure Login
-      uses: azure/login@v1
-      with:
-        creds: ${{ secrets.AZURE_CREDENTIALS }}
-
-    - name: 🔐 azd Authentication
+    - name: 🔐 Log in with Azure (Federated Credentials)
+      if: ${{ env.AZURE_CLIENT_ID != '' }}
       run: |
-        # Parse credentials for azd
+        azd auth login \
+          --client-id "$AZURE_CLIENT_ID" \
+          --federated-credential-provider "github" \
+          --tenant-id "$AZURE_TENANT_ID"
+
+    - name: 🔐 Log in with Azure (Client Credentials)
+      if: ${{ env.AZURE_CREDENTIALS != '' }}
+      run: |
         CLIENT_ID=$(echo '${{ secrets.AZURE_CREDENTIALS }}' | jq -r .clientId)
         CLIENT_SECRET=$(echo '${{ secrets.AZURE_CREDENTIALS }}' | jq -r .clientSecret)
         TENANT_ID=$(echo '${{ secrets.AZURE_CREDENTIALS }}' | jq -r .tenantId)
         
+        echo "::add-mask::$CLIENT_SECRET"
         azd auth login \
           --client-id "$CLIENT_ID" \
           --client-secret "$CLIENT_SECRET" \
           --tenant-id "$TENANT_ID"
 
     - name: 🏗️ Provision Infrastructure
-      run: |
-        # If azd provision fails, try to use existing deployment
-        ENV_NAME="${{ secrets.AZURE_ENV_NAME || 'stemify' }}"
-        
-        # Check if resources already exist
-        RG_NAME="rg-$ENV_NAME"
-        if az group exists --name "$RG_NAME"; then
-          echo "✅ Resource group $RG_NAME already exists"
-          echo "🔄 Skipping provision, proceeding to deploy"
-        else
-          echo "❌ Resource group not found, provision is required"
-          
-          # Try alternative approach
-          echo "🔄 Trying azd up instead of separate provision/deploy"
-          azd up --no-prompt --environment "$ENV_NAME" --debug
-        fi
-      env:
-        AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-        AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify' }}
-        AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
+      run: azd provision --no-prompt --debug
+      working-directory: src/STEMify-Backend/STEMify-Backend.AppHost
+
+    - name: 🔄 Refresh azd Environment
+      run: azd env refresh --no-prompt --debug
+      working-directory: src/STEMify-Backend/STEMify-Backend.AppHost
 
     - name: 🚀 Deploy Application
-      run: azd deploy --no-prompt
-      env:
-        AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-        AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify' }}
-        AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
+      run: azd deploy --no-prompt --debug
+      working-directory: src/STEMify-Backend/STEMify-Backend.AppHost
 
     - name: 📊 Get Deployment Info
       run: |
         echo "🎉 Deployment completed successfully!"
         azd show --output table || true
+      working-directory: src/STEMify-Backend/STEMify-Backend.AppHost
