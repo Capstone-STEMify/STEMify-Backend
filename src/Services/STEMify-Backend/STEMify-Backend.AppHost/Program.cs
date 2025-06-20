@@ -2,9 +2,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-// PostgreSQL configuration for Azure deployment
-var postgresPassword = builder.AddParameter("postgres-password", secret: true);
-var postgres = builder.AddPostgres("stemify-postgres", password: postgresPassword);
+// PostgreSQL configuration for Azure deployment - avoid parameter-based password to prevent survey.Password crash
+var postgres = builder.AddPostgres("stemify-postgres");
 
 // Create STEMify Identity database
 var identityDb = postgres.AddDatabase("stemifyidentity");

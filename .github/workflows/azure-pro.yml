@@ -29,8 +29,8 @@ jobs:
       AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
       AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify' }}
       AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
-      # Set the postgres password as environment variable for azd
-      postgres-password: ${{ secrets.POSTGRES_PASSWORD }}
+      # PostgreSQL password for direct container configuration
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
 
     steps:
     - name: 📥 Checkout Code
@@ -74,7 +74,7 @@ jobs:
           exit 1
         fi
         
-        # Initialize azd environment (this creates the necessary .azure folder and configs)
+        # Initialize azd environment with error handling
         azd env new "$AZURE_ENV_NAME" --location "$AZURE_LOCATION" --subscription "$AZURE_SUBSCRIPTION_ID" --no-prompt || echo "Environment might already exist, continuing..."
         
         # Select the environment to use
@@ -85,7 +85,7 @@ jobs:
     - name: 🏗️ Provision Infrastructure
       run: |
         echo "🚀 Starting infrastructure provisioning..."
-        echo "🔒 Using postgres-password from environment variable"
+        echo "🔒 Using PostgreSQL password from environment"
         azd provision --no-prompt --debug
 
     - name: 🚀 Deploy Application
