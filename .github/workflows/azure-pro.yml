@@ -58,29 +58,36 @@ jobs:
           --client-secret "$CLIENT_SECRET" \
           --tenant-id "$TENANT_ID"
 
-    
-    - name: 🏗️ Provision Infrastructure
+    - name: 🚀 Initialize and Configure azd Environment
+      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
       run: |
-        echo "Provisioning with PostgreSQL password parameter..."
-        echo "Setting up azd environment..."
+        echo "🔧 Initializing azd environment..."
         
-        # Create environment if it doesn't exist
-        if [ ! -d ".azure/$AZURE_ENV_NAME" ]; then
-          azd env new "$AZURE_ENV_NAME" --location "$AZURE_LOCATION" --subscription "$AZURE_SUBSCRIPTION_ID" --no-prompt
-        fi
+        # Initialize azd environment (this creates the necessary .azure folder and configs)
+        azd env new "$AZURE_ENV_NAME" --location "$AZURE_LOCATION" --subscription "$AZURE_SUBSCRIPTION_ID" --no-prompt || echo "Environment might already exist"
         
-        # Set the postgres password parameter
+        # Set azd environment to use
+        azd env select "$AZURE_ENV_NAME"
+        
+        # Configure environment variables
         azd env set postgres-password "${{ secrets.POSTGRES_PASSWORD }}"
         
-        # Now provision
-        echo "Starting provision..."
-        azd provision --no-prompt --debug
+        echo "✅ azd environment initialized and configured"
+
+    - name: 🏗️ Provision Infrastructure
       working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
+      run: |
+        echo "🚀 Starting infrastructure provisioning..."
+        azd provision --no-prompt --debug
 
     - name: 🚀 Deploy Application
-      run: azd deploy --no-prompt 
+      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
+      run: |
+        echo "📦 Deploying application..."
+        azd deploy --no-prompt
 
     - name: 📊 Get Deployment Info
+      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
       run: |
         echo "🎉 Deployment completed successfully!"
         azd show --output table || true
