@@ -165,7 +165,7 @@ public static class DependencyInjection
         {
             var connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? configuration.GetConnectionString("stemifyidentity")
-                ?? throw new InvalidOperationException("No database connection string found. Please configure 'DefaultConnection' or 'stemifyidentity' connection string.");
+                ?? throw new InvalidOperationException("No database connection string found. Please configure 'DefaultConnection' or 'stemifyidentity' connectionstring.");
 
             // DEBUG: Log connection string for debugging
             Console.WriteLine($"[DEBUG] Identity Service - Connection String: {connectionString}");
