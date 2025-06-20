@@ -103,6 +103,8 @@ jobs:
       run: azd deploy --no-prompt
       env:
         AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify' }}
+        AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
 
     - name: 📊 Get Deployment Info
       run: |
