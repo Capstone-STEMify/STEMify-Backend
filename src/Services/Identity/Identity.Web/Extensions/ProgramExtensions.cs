@@ -1,0 +1,146 @@
+using Common.Logging.Extensions;
+using Identity.Application.Extensions;
+using Identity.Infrastructure;
+using Identity.Infrastructure.Data;
+using Identity.Infrastructure.Extensions;
+using Identity.Web.Middlewares;
+using Identity.Web.Services;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace Identity.Web.Extensions;
+
+/// <summary>
+/// Extension methods for WebApplicationBuilder to configure services
+/// </summary>
+public static class ProgramExtensions
+{
+	/// <summary>
+	/// Configure all application services
+	/// </summary>
+	public static WebApplicationBuilder ConfigureServices(this WebApplicationBuilder builder)
+	{
+		// Configure Serilog as early as possible
+		builder.AddCustomSerilog();
+
+		// Add service defaults
+		builder.AddServiceDefaults();
+
+		// Configure database
+		builder.ConfigureDatabase();
+
+		// Configure application services
+		builder.Services.AddApplicationServices()
+			.AddInfrastructureServices(builder.Configuration);
+
+		// Configure web services
+		builder.ConfigureWebServices();
+
+		// Configure health checks
+		builder.ConfigureHealthChecks();
+
+		return builder;
+	}
+
+	/// <summary>
+	/// Configure database context
+	/// </summary>
+	private static void ConfigureDatabase(this WebApplicationBuilder builder)
+	{
+		builder.AddNpgsqlDbContext<ApplicationDbContext>("stemifyidentity",
+			configureSettings: settings =>
+			{
+				settings.CommandTimeout = 30;
+			},
+			configureDbContextOptions: options =>
+			{
+				options.UseNpgsql(npgsqlOptions =>
+				{
+					npgsqlOptions.MigrationsAssembly("Identity.Infrastructure");
+					npgsqlOptions.EnableRetryOnFailure(
+						maxRetryCount: 5,
+						maxRetryDelay: TimeSpan.FromSeconds(10),
+						errorCodesToAdd: null
+					);
+				});
+
+				options.UseOpenIddict<Guid>();
+
+				if (builder.Environment.IsDevelopment())
+				{
+					options.EnableSensitiveDataLogging();
+					options.EnableDetailedErrors();
+				}
+			});
+	}
+
+	/// <summary>
+	/// Configure web-specific services
+	/// </summary>
+	private static void ConfigureWebServices(this WebApplicationBuilder builder)
+	{
+		builder.Services.AddHybridCache();
+		builder.Services.TryAddSingleton<RevokeAccessTokenMiddleware>();
+		builder.Services.AddHttpContextAccessor();
+		builder.Services.AddControllersWithViews();
+
+		// Register database initialization services first
+		builder.Services.AddSingleton<DatabaseInitializationService>();
+		builder.Services.AddSingleton<DatabaseInitializationHealthCheck>();
+		builder.Services.AddHostedService<DatabaseInitializationHostedService>();
+	}
+
+	/// <summary>
+	/// Configure health checks
+	/// </summary>
+	private static void ConfigureHealthChecks(this WebApplicationBuilder builder)
+	{
+		builder.Services.AddHealthChecks()
+			.AddDbContextCheck<ApplicationDbContext>("database")
+			.AddCheck<DatabaseInitializationHealthCheck>("database-initialization");
+	}
+
+	/// <summary>
+	/// Configure middleware pipeline
+	/// </summary>
+	public static WebApplication ConfigurePipeline(this WebApplication app)
+	{
+		// Map default endpoints
+		app.MapDefaultEndpoints();
+
+		// Configure environment-specific pipeline
+		if (!app.Environment.IsDevelopment())
+		{
+			app.UseExceptionHandler("/Error");
+			app.UseHsts();
+		}
+
+		// Configure middleware
+		app.UseMiddleware<RevokeAccessTokenMiddleware>();
+		app.UseRevokeAccessTokenMiddleware();
+		app.UseHttpsRedirection();
+		app.UseStaticFiles();
+		app.UseRouting();
+		app.UseAuthentication();
+		app.UseAuthorization();
+
+		// Configure routing
+		app.MapControllerRoute(
+			name: "default",
+			pattern: "{controller=Home}/{action=Index}/{id?}");
+		app.MapControllers();
+
+		// Configure health check endpoints
+		app.MapHealthChecks("/health");
+		app.MapHealthChecks("/health/ready", new HealthCheckOptions
+		{
+			Predicate = check => check.Name == "database-initialization" || check.Name == "database"
+		});
+		app.MapHealthChecks("/health/live");
+
+		return app;
+	}
+}

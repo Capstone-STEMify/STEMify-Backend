@@ -23,9 +23,6 @@ jobs:
   deploy:
     name: 🌐 Deploy to Azure
     runs-on: ubuntu-latest
-    container: 
-      image: mcr.microsoft.com/azure-dev-cli-apps:latest
-      options: --user root
     environment: ${{ github.event.inputs.environment || 'production' }}
 
     steps:
@@ -37,25 +34,48 @@ jobs:
       with:
         dotnet-version: '8.0.x'
 
-    - name: ✅ Verify azd installation
-      run: azd version
+    - name: 📦 Install Azure Developer CLI
+      run: |
+        # Install jq first
+        sudo apt-get update && sudo apt-get install -y jq
+        
+        # Install azd with multiple fallbacks
+        if curl -fsSL https://aka.ms/install-azd.sh | bash; then
+          echo "✅ azd installed via official script"
+        else
+          # Fallback to direct download
+          AZD_VERSION="1.9.5"
+          curl -fsSL --retry 3 \
+            "https://github.com/Azure/azure-dev/releases/download/azure-dev-cli_${AZD_VERSION}/azd-linux-amd64.tar.gz" \
+            -o /tmp/azd.tar.gz
+          tar -xzf /tmp/azd.tar.gz -C /tmp
+          sudo mv /tmp/azd /usr/local/bin/azd
+          sudo chmod +x /usr/local/bin/azd
+          echo "✅ azd installed via direct download"
+        fi
+        
+        # Verify installation
+        azd version
 
     - name: 🛠️ Install .NET Aspire Workload
       run: dotnet workload install aspire
 
     - name: 🔐 Azure Login
+      uses: azure/login@v1
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+    - name: 🔐 azd Authentication
       run: |
-        echo "$AZURE_CREDENTIALS" | az login --service-principal \
-          --username $(echo "$AZURE_CREDENTIALS" | jq -r .clientId) \
-          --password $(echo "$AZURE_CREDENTIALS" | jq -r .clientSecret) \
-          --tenant $(echo "$AZURE_CREDENTIALS" | jq -r .tenantId)
+        # Parse credentials for azd
+        CLIENT_ID=$(echo '${{ secrets.AZURE_CREDENTIALS }}' | jq -r .clientId)
+        CLIENT_SECRET=$(echo '${{ secrets.AZURE_CREDENTIALS }}' | jq -r .clientSecret)
+        TENANT_ID=$(echo '${{ secrets.AZURE_CREDENTIALS }}' | jq -r .tenantId)
         
         azd auth login \
-          --client-id $(echo "$AZURE_CREDENTIALS" | jq -r .clientId) \
-          --client-secret $(echo "$AZURE_CREDENTIALS" | jq -r .clientSecret) \
-          --tenant-id $(echo "$AZURE_CREDENTIALS" | jq -r .tenantId)
-      env:
-        AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+          --client-id "$CLIENT_ID" \
+          --client-secret "$CLIENT_SECRET" \
+          --tenant-id "$TENANT_ID"
 
     - name: 🏗️ Provision Infrastructure
       run: azd provision --no-prompt
