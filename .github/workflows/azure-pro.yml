@@ -80,7 +80,7 @@ jobs:
     - name: 🏗️ Provision Infrastructure
       run: |
         # If azd provision fails, try to use existing deployment
-        ENV_NAME="${{ vars.AZURE_ENV_NAME || 'stemify' }}"
+        ENV_NAME="${{ secrets.AZURE_ENV_NAME || 'stemify' }}"
         
         # Check if resources already exist
         RG_NAME="rg-$ENV_NAME"
@@ -95,14 +95,14 @@ jobs:
           azd up --no-prompt --environment "$ENV_NAME" --debug
         fi
       env:
-        AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-        AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME || 'stemify' }}
-        AZURE_LOCATION: ${{ vars.AZURE_LOCATION || 'koreacentral' }}
+        AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify' }}
+        AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
 
     - name: 🚀 Deploy Application
       run: azd deploy --no-prompt
       env:
-        AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
     - name: 📊 Get Deployment Info
       run: |
