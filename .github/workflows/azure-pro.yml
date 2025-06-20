@@ -65,14 +65,11 @@ jobs:
 
     - name: 🔄 Refresh azd Environment
       run: azd env refresh --no-prompt --debug
-      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
 
     - name: 🚀 Deploy Application
       run: azd deploy --no-prompt --debug
-      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
 
     - name: 📊 Get Deployment Info
       run: |
         echo "🎉 Deployment completed successfully!"
         azd show --output table || true
-      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
