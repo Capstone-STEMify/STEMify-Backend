@@ -38,6 +38,36 @@ namespace Resource.Infrastructure.Data
         public IStandardRepository Standards { get; }
 
         /// <summary>
+        /// Lesson repository - injected via DI
+        /// </summary>
+        public ILessonRepository Lessons { get; }
+
+        /// <summary>
+        /// Section repository - injected via DI
+        /// </summary>
+        public ISectionRepository Sections { get; }
+
+        /// <summary>
+        /// Content repository - injected via DI
+        /// </summary>
+        public IContentRepository Contents { get; }
+
+        /// <summary>
+        /// Quiz repository - injected via DI
+        /// </summary>
+        public IQuizRepository Quizzes { get; }
+
+        /// <summary>
+        /// Question repository - injected via DI
+        /// </summary>
+        public IQuestionRepository Questions { get; }
+
+        /// <summary>
+        /// Answer repository - injected via DI
+        /// </summary>
+        public IAnswerRepository Answers { get; }
+
+        /// <summary>
         /// Constructor with dependency injection for all repositories
         /// </summary>
         /// <param name="context">Database context</param>
@@ -46,14 +76,25 @@ namespace Resource.Infrastructure.Data
         /// <param name="courseRepository">Course repository</param>
         /// <param name="skillRepository">Skill repository</param>
         /// <param name="standardRepository">Standard repository</param>
+        /// <param name="lessonRepository">lesson repository</param>
+        /// <param name="sectionRepository">Section repository</param>
+        /// <param name="contentRepository">Content repository</param>
+        /// <param name="quizRepository">Quiz repository</param>
+        /// <param name="questionRepository">Question repository</param>
+        /// <param name="answerRepository">Answer repository</param>
         public ResourceUnitOfWork(
             ResourceDbContext context,
             ICategoryRepository categoryRepository,
             IAgeRangeRepository ageRangeRepository,
             ICourseRepository courseRepository,
             ISkillRepository skillRepository,
-            IStandardRepository standardRepository
-        )
+            IStandardRepository standardRepository,
+            ILessonRepository lessonRepository,
+            ISectionRepository sectionRepository,
+            IContentRepository contentRepository,
+            IQuizRepository quizRepository,
+            IQuestionRepository questionRepository,
+            IAnswerRepository answerRepository)
         {
             _context = context;
             Categories = categoryRepository;
@@ -61,6 +102,12 @@ namespace Resource.Infrastructure.Data
             Courses = courseRepository;
             Skills = skillRepository;
             Standards = standardRepository;
+            Lessons = lessonRepository;
+            Sections = sectionRepository;
+            Contents = contentRepository;
+            Quizzes = quizRepository;
+            Questions = questionRepository;
+            Answers = answerRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()

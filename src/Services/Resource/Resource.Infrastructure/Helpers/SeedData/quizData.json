@@ -1,0 +1,92 @@
+[
+  {
+    "Title": "Vehicle Types Quiz",
+    "TotalMarks": 100,
+    "PassingMarks": 80,
+    "Duration": 5,
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Status": "Draft",
+    "SectionId": 1
+  },
+  {
+    "Title": "Creature Movement Quiz",
+    "TotalMarks": 100,
+    "PassingMarks": 80,
+    "Duration": 5,
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Status": "Draft",
+    "SectionId": 5
+  },
+  {
+    "Title": "micro:bit Basics Quiz",
+    "TotalMarks": 100,
+    "PassingMarks": 70,
+    "Duration": 5,
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Status": "Draft",
+    "SectionId": 7
+  },
+  {
+    "Title": "City Planning Quiz",
+    "TotalMarks": 100,
+    "PassingMarks": 75,
+    "Duration": 5,
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Status": "Draft",
+    "SectionId": 9
+  },
+  {
+    "Title": "Biome Types Quiz",
+    "TotalMarks": 100,
+    "PassingMarks": 80,
+    "Duration": 5,
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Status": "Draft",
+    "SectionId": 7
+  },
+  {
+    "Title": "Plant Needs Quiz",
+    "TotalMarks": 100,
+    "PassingMarks": 80,
+    "Duration": 5,
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Status": "Published",
+    "SectionId": 10
+  },
+  {
+    "Title": "Animal Behaviors Quiz",
+    "TotalMarks": 100,
+    "PassingMarks": 80,
+    "Duration": 5,
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Status": "Archived",
+    "SectionId": 8
+  },
+  {
+    "Title": "Desert Survival Quiz",
+    "TotalMarks": 100,
+    "PassingMarks": 80,
+    "Duration": 5,
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Status": "Archived",
+    "SectionId": 8
+  },
+  {
+    "Title": "Traffic Simulation Quiz",
+    "TotalMarks": 100,
+    "PassingMarks": 75,
+    "Duration": 5,
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Status": "Archived",
+    "SectionId": 10
+  },
+  {
+    "Title": "Presentation Skills Quiz",
+    "TotalMarks": 100,
+    "PassingMarks": 85,
+    "Duration": 5,
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Status": "Deleted",
+    "SectionId": 3
+  }
+]

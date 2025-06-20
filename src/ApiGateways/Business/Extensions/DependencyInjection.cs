@@ -1,6 +1,14 @@
 ﻿using Business.BusinessServices.AgeRangeBusiness;
+using Business.BusinessServices.AnswerBusiness;
 using Business.BusinessServices.CategoryBusiness;
 using Business.BusinessServices.ClassroomBusiness;
+using Business.BusinessServices.ContentBusiness;
+using Business.BusinessServices.CourseBusiness;
+using Business.BusinessServices.EnrollmentBusiness;
+using Business.BusinessServices.LessonBusiness;
+using Business.BusinessServices.QuestionBusiness;
+using Business.BusinessServices.QuizBusiness;
+using Business.BusinessServices.SectionBusiness;
 using Business.BusinessServices.ClassroomBusiness;
 using Business.BusinessServices.CourseBusiness;
 using Business.BusinessServices.EnrollmentBusiness;
@@ -23,6 +31,12 @@ namespace Business.Extensions
             services.AddScoped<IAgeRangeBusiness, AgeRangeBusiness>();
             services.AddScoped<ISkillBusiness, SkillBusiness>();
             services.AddScoped<IStandardBusiness, StandardBusiness>();
+            services.AddScoped<ILessonBusiness, LessonBusiness>();
+            services.AddScoped<ISectionBusiness, SectionBusiness>();
+            services.AddScoped<IContentBusiness, ContentBusiness>();
+            services.AddScoped<IQuizBusiness, QuizBusiness>();
+            services.AddScoped<IQuestionBusiness, QuestionBusiness>();
+            services.AddScoped<IAnswerBusiness, AnswerBusiness>();
             services.AddScoped<IClassroomBusiness, ClassroomBusiness>();
             services.AddScoped<IEnrollmentBusiness, EnrollmentBusiness>();
 

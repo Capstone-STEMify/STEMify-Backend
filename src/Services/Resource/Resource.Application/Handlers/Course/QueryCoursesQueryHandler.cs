@@ -88,16 +88,11 @@ namespace Resource.Application.Handlers.Course
                         Status = (CourseStatus)course.Status,
                         DownloadCount = course.DownloadCount,
                         IsPublic = course.IsPublic,
-                        CreatedByUserId = course.CreatedByUserId,
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                            course.CreatedDate
-                        ),
-                        LastModifiedDate =
-                            course.LastModifiedDate != null
-                                ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                    course.LastModifiedDate.Value
-                                )
-                                : null,
+                        CreatedByUserId = course.CreatedByUserId.ToString(),
+                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
+                        LastModifiedDate = course.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)
+                            : null,
                     };
                     courseResponse.CategoryIds.AddRange(
                         course.CourseCategories?.Select(x => x.CategoryId)

@@ -50,6 +50,12 @@ public class Program
         app.MapGrpcService<CategoryGrpcService>();
         app.MapGrpcService<SkillGrpcService>();
         app.MapGrpcService<StandardGrpcService>();
+        app.MapGrpcService<LessonGrpcService>();
+        app.MapGrpcService<ContentGrpcService>();
+        app.MapGrpcService<AnswerGrpcService>();
+        app.MapGrpcService<QuestionGrpcService>();
+        app.MapGrpcService<SectionGrpcService>();
+        app.MapGrpcService<QuizGrpcService>();
 
         app.MapGet(
             "/",

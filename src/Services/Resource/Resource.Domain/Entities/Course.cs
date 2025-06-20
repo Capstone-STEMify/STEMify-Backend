@@ -19,6 +19,7 @@ namespace Resource.Domain.Entities
         public CourseStatus Status { get; set; } = CourseStatus.Draft;
         public int DownloadCount { get; set; } = 0;
         public bool IsPublic { get; set; } = false;
+        [Required]
         public string CreatedByUserId { get; set; }
 
         // Navigation properties
@@ -26,5 +27,6 @@ namespace Resource.Domain.Entities
         public virtual ICollection<CourseCategory> CourseCategories { get; set; }
         public virtual ICollection<CourseStandard> CourseStandards { get; set; }
         public virtual ICollection<CourseAgeRange> CourseAgeRanges { get; set; }
+        public virtual ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
     }
 }

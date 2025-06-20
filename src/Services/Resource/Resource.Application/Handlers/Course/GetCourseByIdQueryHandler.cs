@@ -40,16 +40,11 @@ namespace Resource.Application.Handlers.Course
                     Duration = course.Duration,
                     Status = (CourseStatus)course.Status,
                     IsPublic = course.IsPublic,
-                    CreatedByUserId = course.CreatedByUserId,
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                        course.CreatedDate
-                    ),
-                    LastModifiedDate =
-                        course.LastModifiedDate != null
-                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                course.LastModifiedDate.Value
-                            )
-                            : null,
+                    CreatedByUserId = course.CreatedByUserId.ToString(),
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
+                    LastModifiedDate = course.LastModifiedDate != null
+                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)
+                        : null,
                 };
                 response.SkillIds.AddRange(
                     course.CourseSkills?.Select(cs => cs.SkillId) ?? Enumerable.Empty<int>()

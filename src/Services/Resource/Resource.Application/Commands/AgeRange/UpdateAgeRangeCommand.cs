@@ -31,6 +31,10 @@ namespace Resource.Application.Commands.AgeRange
             RuleFor(x => x.MaxAge)
                 .GreaterThanOrEqualTo(x => x.MinAge)
                 .WithMessage("Max age must be greater than or equal to Min age.");
+
+            RuleFor(x => x)
+                .Must(x => x.MinAge < x.MaxAge)
+                .WithMessage("Min age must be less than Max age.");
         }
     }
 }
