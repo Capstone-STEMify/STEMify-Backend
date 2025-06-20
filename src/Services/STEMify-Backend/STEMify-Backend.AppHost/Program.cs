@@ -3,7 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 var builder = DistributedApplication.CreateBuilder(args);
 
 // PostgreSQL configuration for Azure deployment
-var postgres = builder.AddPostgres("stemify-postgres");
+var postgresPassword = builder.AddParameter("postgres-password", secret: true);
+var postgres = builder.AddPostgres("stemify-postgres", password: postgresPassword);
 
 // Create STEMify Identity database
 var identityDb = postgres.AddDatabase("stemifyidentity");
@@ -56,7 +57,6 @@ var apiGateway = builder
    //    .WithReference(identityApiService)
    .WithReference(classroomService)
    .WithReference(resourceApiService)
-
    .WaitFor(identityService)
    .WaitFor(identityApiService)
    .WaitFor(resourceApiService)

@@ -67,7 +67,7 @@ jobs:
         azd provision --no-prompt --debug
       working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
       env:
-        POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        postgres-password: ${{ secrets.POSTGRES_PASSWORD }}
 
     - name: 🚀 Deploy Application
       run: azd deploy --no-prompt 
