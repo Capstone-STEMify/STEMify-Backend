@@ -67,7 +67,7 @@ jobs:
     
     - name: 🏁 Setup Azure Environment
       run: |
-        azd env set db-password "$POSTGRES_PASSWORD"
+        azd env set POSTGRES_PASSWORD "$POSTGRES_PASSWORD"
       working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
 
     - name: 🚀 Deploy Application
