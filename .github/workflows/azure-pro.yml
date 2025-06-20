@@ -34,8 +34,8 @@ jobs:
       with:
         dotnet-version: '8.0.x'
 
-    - name: 📦 Install Azure Developer CLI
-      uses: Azure/setup-azd@v1.0.0
+    - name: ✅ Verify azd installation
+      run: azd version
 
     - name: 🛠️ Install .NET Aspire Workload
       run: dotnet workload install aspire
