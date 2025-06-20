@@ -20,12 +20,12 @@ namespace Resource.Infrastructure.Persistence
         {
             var rootPath = AppCts.AbsoluteProjectPath;
 
-            await new JsonDataSeeder<Course, ResourceDbContext>(_fileReader, _dbContext)
-                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CoursePath)
-                .SeedAsync();
-
             await new JsonDataSeeder<AgeRange, ResourceDbContext>(_fileReader, _dbContext)
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.AgeRangePath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<Course, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CoursePath)
                 .SeedAsync();
 
             await new JsonDataSeeder<Category, ResourceDbContext>(_fileReader, _dbContext)
@@ -38,10 +38,6 @@ namespace Resource.Infrastructure.Persistence
 
             await new JsonDataSeeder<Standard, ResourceDbContext>(_fileReader, _dbContext)
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.StandardPath)
-                .SeedAsync();
-
-            await new JsonDataSeeder<CourseAgeRange, ResourceDbContext>(_fileReader, _dbContext)
-                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CourseAgeRangePath)
                 .SeedAsync();
 
             await new JsonDataSeeder<CourseCategory, ResourceDbContext>(_fileReader, _dbContext)

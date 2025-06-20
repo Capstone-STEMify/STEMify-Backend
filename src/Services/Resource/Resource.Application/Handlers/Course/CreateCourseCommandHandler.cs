@@ -32,6 +32,7 @@ namespace Resource.Application.Handlers.Course
                     Status = (Domain.Enums.CourseStatus)(int)request.Status,
                     IsPublic = request.IsPublic,
                     CreatedByUserId = request.CreatedByUserId,
+                    AgeRangeId = request.AgeRangeId,
                 };
 
                 await _unitOfWork.Courses.AddAsync(course, cancellationToken);
@@ -53,20 +54,8 @@ namespace Resource.Application.Handlers.Course
                     LastModifiedDate = course.LastModifiedDate != null
                         ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)
                         : null,
+                    AgeRangeId = course.AgeRangeId,
                 };
-
-                response.SkillIds.AddRange(
-                    course.CourseSkills?.Select(x => x.SkillId) ?? Enumerable.Empty<int>()
-                );
-                response.CategoryIds.AddRange(
-                    course.CourseCategories?.Select(x => x.CategoryId) ?? Enumerable.Empty<int>()
-                );
-                response.StandardIds.AddRange(
-                    course.CourseStandards?.Select(x => x.StandardId) ?? Enumerable.Empty<int>()
-                );
-                response.AgeRangeIds.AddRange(
-                    course.CourseAgeRanges?.Select(x => x.AgeRangeId) ?? Enumerable.Empty<int>()
-                );
 
                 return response;
             }

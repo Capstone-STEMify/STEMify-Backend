@@ -38,8 +38,9 @@ message Course {
     int32 downloadCount = 9;
     bool isPublic = 10;
     string createdByUserId = 11;
-    google.protobuf.Timestamp createdDate = 12;
-    google.protobuf.Timestamp lastModifiedDate = 13;
+    int32 ageRangeId = 12;
+    google.protobuf.Timestamp createdDate = 13;
+    google.protobuf.Timestamp lastModifiedDate = 14;
 }
 
 message CreateCourseRequest {
@@ -52,6 +53,7 @@ message CreateCourseRequest {
     CourseStatus status = 7;
     bool isPublic = 8;
     string createdByUserId = 9;
+    int32 ageRangeId = 10;
 }
 
 message UpdateCourseRequest {
@@ -64,6 +66,7 @@ message UpdateCourseRequest {
     int32 duration = 7;
     CourseStatus status = 8;
     bool isPublic = 9;
+    int32 ageRangeId = 10;
 }
 
 message GetCourseRequest {
@@ -82,6 +85,7 @@ message QueryCoursesRequest {
     string createdByUserId = 5;
     string status = 6;
     google.protobuf.BoolValue isPublic = 7;
+    google.protobuf.Int32Value ageRangeId = 8;
 }
 
 message CourseList {
@@ -100,12 +104,13 @@ message CourseResponse {
     int32 downloadCount = 9;
     bool isPublic = 10;
     string createdByUserId = 11;
-    google.protobuf.Timestamp createdDate = 12;
-    google.protobuf.Timestamp lastModifiedDate = 13;
-    repeated int32 categoryIds = 14;
-    repeated int32 ageRangeIds = 15;
-    repeated int32 skillIds = 16;
-    repeated int32 standardIds = 17;
+    int32 ageRangeId = 12;
+    google.protobuf.Timestamp createdDate = 13;
+    google.protobuf.Timestamp lastModifiedDate = 14;
+    string ageRangeLabel = 15;
+    repeated string categoryNames = 16;
+    repeated string skillNames = 17;
+    repeated string standardNames = 18;
 }
 
 message PagedCourseList {

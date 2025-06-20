@@ -52,7 +52,7 @@ message PagedStandardList {
 message StandardResponse {
     int32 id = 1;
     string standardName = 2;
-    repeated string courseIds = 3;
+    repeated int32 courseIds = 3;
 }
 
 message QueryStandardsRequest {

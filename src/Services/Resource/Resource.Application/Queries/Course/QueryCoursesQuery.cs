@@ -12,5 +12,6 @@ namespace Resource.Application.Queries.Course
         public string? CreatedByUserId { get; set; }
         public Resource.Domain.Enums.CourseStatus? Status { get; set; }
         public bool? IsPublic { get; set; }
+        public int? AgeRangeId { get; set; }
     }
 }
