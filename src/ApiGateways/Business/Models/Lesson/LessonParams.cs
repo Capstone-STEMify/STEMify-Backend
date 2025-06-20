@@ -1,0 +1,19 @@
+﻿using Shared.Enums;
+using Shared.SeedWork;
+
+namespace Business.Models.Lesson
+{
+    public class LessonParams : PagingRequestParam
+    {
+        private string? _search;
+
+        public string? Search
+        {
+            get => _search;
+            set => _search = value?.ToLower().Trim();
+        }
+        public LessonStatus? Status { get; set; }
+        public string? CreatedByUserId { get; set; }
+        public int? CourseId { get; set; }
+    }
+}

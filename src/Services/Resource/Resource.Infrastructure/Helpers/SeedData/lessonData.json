@@ -1,0 +1,92 @@
+[
+  {
+    "Title": "Invent a Fantastic Vehicle",
+    "ImageUrl": "",
+    "Description": "Design and build your own creative vehicle using simple materials.",
+    "Duration": 60,
+    "Status": "Draft",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 1
+  },
+  {
+    "Title": "Create a Moving Creature",
+    "ImageUrl": "",
+    "Description": "Bring your animal invention to life with moving parts.",
+    "Duration": 50,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 1
+  },
+  {
+    "Title": "Intro to micro:bit",
+    "ImageUrl": "",
+    "Description": "Learn the basics of micro:bit coding.",
+    "Duration": 60,
+    "Status": "Archived",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 2
+  },
+  {
+    "Title": "micro:bit Interactive Game",
+    "ImageUrl": "",
+    "Description": "Code your own simple interactive game.",
+    "Duration": 90,
+    "Status": "Deleted",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 2
+  },
+  {
+    "Title": "Building a City Model",
+    "ImageUrl": "",
+    "Description": "Create a city from scratch, planning roads and parks.",
+    "Duration": 75,
+    "Status": "InReview",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 3
+  },
+  {
+    "Title": "City Traffic Simulation",
+    "ImageUrl": "",
+    "Description": "Simulate traffic patterns in your model city.",
+    "Duration": 65,
+    "Status": "Rejected",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 3
+  },
+  {
+    "Title": "Rainforest Biome Build",
+    "ImageUrl": "",
+    "Description": "Construct a rainforest biome and learn about its inhabitants.",
+    "Duration": 55,
+    "Status": "Draft",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 4
+  },
+  {
+    "Title": "Desert Biome Exploration",
+    "ImageUrl": "",
+    "Description": "Create a desert biome model and discuss survival.",
+    "Duration": 45,
+    "Status": "Draft",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 4
+  },
+  {
+    "Title": "Animal Behaviors",
+    "ImageUrl": "",
+    "Description": "Observe and model different animal behaviors.",
+    "Duration": 60,
+    "Status": "Draft",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 5
+  },
+  {
+    "Title": "Plant Growth Experiment",
+    "ImageUrl": "",
+    "Description": "Explore what plants need to grow.",
+    "Duration": 50,
+    "Status": "Draft",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 5
+  }
+]

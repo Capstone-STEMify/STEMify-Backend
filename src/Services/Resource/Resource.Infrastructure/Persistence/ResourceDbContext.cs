@@ -30,6 +30,18 @@ public partial class ResourceDbContext : DbContext
 
     public virtual DbSet<Standard> Standards { get; set; }
 
+    public virtual DbSet<Lesson> Lessons { get; set; }
+
+    public virtual DbSet<Section> Sections { get; set; }
+
+    public virtual DbSet<Content> Contents { get; set; }
+
+    public virtual DbSet<Quiz> Quizzes { get; set; }
+
+    public virtual DbSet<Question> Questions { get; set; }
+
+    public virtual DbSet<Answer> Answers { get; set; }
+
     //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     //{
     //    var builder = new ConfigurationBuilder()
@@ -167,6 +179,88 @@ public partial class ResourceDbContext : DbContext
                 .WithMany(a => a.CourseStandards)
                 .HasForeignKey(e => e.StandardId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Lesson>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id)
+                .ValueGeneratedOnAdd();
+
+            entity.Property(e => e.CreatedDate)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
+
+            entity.Property(e => e.LastModifiedDate)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
+        });
+
+        modelBuilder.Entity<Section>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id)
+                .ValueGeneratedOnAdd();
+
+            entity.Property(e => e.Status)
+                .HasDefaultValue(Resource.Domain.Enums.SectionStatus.Draft)
+                .HasConversion<string>();
+        });
+
+        modelBuilder.Entity<Content>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id)
+                .ValueGeneratedOnAdd();
+
+            entity.Property(e => e.Status)
+                .HasDefaultValue(Resource.Domain.Enums.ContentStatus.Draft)
+                .HasConversion<string>();
+        });
+
+        modelBuilder.Entity<Quiz>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id)
+                .ValueGeneratedOnAdd();
+
+            entity.Property(e => e.CreatedDate)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
+
+            entity.Property(e => e.LastModifiedDate)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
+
+            entity.Property(e => e.Status)
+                .HasDefaultValue(Resource.Domain.Enums.QuizStatus.Draft)
+                .HasConversion<string>();
+
+            entity.Property(e => e.TotalMarks)
+                .HasDefaultValue(100);
+
+            entity.Property(e => e.PassingMarks)
+                .HasDefaultValue(80);
+        });
+
+        modelBuilder.Entity<Question>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id)
+                .ValueGeneratedOnAdd();
+
+            entity.Property(e => e.QuestionType)
+                .HasDefaultValue(Resource.Domain.Enums.QuestionType.MultipleChoice)
+                .HasConversion<string>();
+        });
+
+        modelBuilder.Entity<Answer>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id)
+                .ValueGeneratedOnAdd();
         });
     }
 }

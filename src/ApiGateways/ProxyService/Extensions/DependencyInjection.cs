@@ -12,6 +12,12 @@ using ProxyService.Proxy.StandardGrpcProxy;
 using Shared.Extensions;
 using Shared.Protos.Classroom;
 using Shared.Protos.Enrollment;
+using ProxyService.Proxy.LessonGrpcProxy;
+using ProxyService.Proxy.SectionGrpcProxy;
+using ProxyService.Proxy.ContentGrpcProxy;
+using ProxyService.Proxy.QuizGrpcProxy;
+using ProxyService.Proxy.QuestionGrpcProxy;
+using ProxyService.Proxy.AnswerGrpcProxy;
 using Shared.Protos.Resource;
 
 namespace ProxyService.Extensions
@@ -24,6 +30,7 @@ namespace ProxyService.Extensions
         )
         {
             // Add Grpc client factory
+
             services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(
                 config["GrpcResourceUrl"]
             );
@@ -39,18 +46,42 @@ namespace ProxyService.Extensions
             services.AddConfiguredGrpcClient<StandardService.StandardServiceClient>(
                 config["GrpcResourceUrl"]
             );
+            services.AddConfiguredGrpcClient<LessonService.LessonServiceClient>(
+                config["GrpcResourceUrl"]
+            );
+            services.AddConfiguredGrpcClient<SectionService.SectionServiceClient>(
+                config["GrpcResourceUrl"]
+            );
+            services.AddConfiguredGrpcClient<ContentService.ContentServiceClient>(
+                config["GrpcResourceUrl"]
+            );
+            services.AddConfiguredGrpcClient<QuizService.QuizServiceClient>(
+                config["GrpcResourceUrl"]
+            );
+            services.AddConfiguredGrpcClient<QuestionService.QuestionServiceClient>(
+                config["GrpcResourceUrl"]
+            );
+            services.AddConfiguredGrpcClient<AnswerService.AnswerServiceClient>(
+                config["GrpcResourceUrl"]
+            );
             services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(
                 config["GrpcClassroomUrl"]
             );
             services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(
                 config["GrpcClassroomUrl"]
             );
-
+ 
             services.AddScoped<ICourseServiceProxy, CourseServiceProxy>();
             services.AddScoped<IAgeRangeServiceProxy, AgeRangeServiceProxy>();
             services.AddScoped<ICategoryServiceProxy, CategoryServiceProxy>();
             services.AddScoped<ISkillServiceProxy, SkillServiceProxy>();
             services.AddScoped<IStandardServiceProxy, StandardServiceProxy>();
+            services.AddScoped<ILessonServiceProxy, LessonServiceProxy>();
+            services.AddScoped<ISectionServiceProxy, SectionServiceProxy>();
+            services.AddScoped<IContentServiceProxy, ContentServiceProxy>();
+            services.AddScoped<IQuizServiceProxy, QuizServiceProxy>();
+            services.AddScoped<IQuestionServiceProxy, QuestionServiceProxy>();
+            services.AddScoped<IAnswerServiceProxy, AnswerServiceProxy>();
             services.AddScoped<IClassroomServiceProxy, ClassroomServiceProxy>();
             services.AddScoped<IEnrollmentServiceProxy, EnrollmentServiceProxy>();
 

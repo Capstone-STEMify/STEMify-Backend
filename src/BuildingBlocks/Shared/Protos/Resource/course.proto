@@ -22,6 +22,8 @@ enum CourseStatus {
     PUBLISHED = 1;
     ARCHIVED = 2;
     DELETED = 3;
+    IN_REVIEW = 5;
+    REJECTED = 6;
 }
 
 message Course {

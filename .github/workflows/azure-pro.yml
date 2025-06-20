@@ -1,0 +1,75 @@
+name: 🚀 Deploy STEMify to Azure
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Deployment environment"
+        required: true
+        default: "production"
+        type: choice
+        options:
+          - production
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: 🌐 Deploy to Azure
+    runs-on: ubuntu-latest
+    container: 
+      image: mcr.microsoft.com/azure-dev-cli-apps:latest
+      options: --user root
+    environment: ${{ github.event.inputs.environment || 'production' }}
+
+    steps:
+    - name: 📥 Checkout Code
+      uses: actions/checkout@v4
+
+    - name: 🔧 Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: ✅ Verify azd installation
+      run: azd version
+
+    - name: 🛠️ Install .NET Aspire Workload
+      run: dotnet workload install aspire
+
+    - name: 🔐 Azure Login
+      run: |
+        echo "$AZURE_CREDENTIALS" | az login --service-principal \
+          --username $(echo "$AZURE_CREDENTIALS" | jq -r .clientId) \
+          --password $(echo "$AZURE_CREDENTIALS" | jq -r .clientSecret) \
+          --tenant $(echo "$AZURE_CREDENTIALS" | jq -r .tenantId)
+        
+        azd auth login \
+          --client-id $(echo "$AZURE_CREDENTIALS" | jq -r .clientId) \
+          --client-secret $(echo "$AZURE_CREDENTIALS" | jq -r .clientSecret) \
+          --tenant-id $(echo "$AZURE_CREDENTIALS" | jq -r .tenantId)
+      env:
+        AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+
+    - name: 🏗️ Provision Infrastructure
+      run: azd provision --no-prompt
+      env:
+        AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME || 'stemify' }}
+        AZURE_LOCATION: ${{ vars.AZURE_LOCATION || 'koreacentral' }}
+
+    - name: 🚀 Deploy Application
+      run: azd deploy --no-prompt
+      env:
+        AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+    - name: 📊 Get Deployment Info
+      run: |
+        echo "🎉 Deployment completed successfully!"
+        azd show --output table || true

@@ -34,6 +34,12 @@ namespace Resource.Infrastructure.Extensions
             services.AddScoped<IAgeRangeRepository, AgeRangeRepository>();
             services.AddScoped<ISkillRepository, SkillRepository>();
             services.AddScoped<IStandardRepository, StandardRepository>();
+            services.AddScoped<IAnswerRepository, AnswerRepository>();
+            services.AddScoped<ILessonRepository, LessonRepository>();
+            services.AddScoped<ISectionRepository, SectionRepository>();
+            services.AddScoped<IContentRepository, ContentRepository>();
+            services.AddScoped<IQuizRepository, QuizRepository>();
+            services.AddScoped<IQuestionRepository, QuestionRepository>();
 
             return services;
         }
