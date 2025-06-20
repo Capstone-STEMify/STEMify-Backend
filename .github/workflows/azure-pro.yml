@@ -60,15 +60,14 @@ jobs:
           --tenant-id "$TENANT_ID"
 
     
-
     - name: 🏗️ Provision Infrastructure
-      run: azd provision --no-prompt --debug
-      working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
-    
-    - name: 🏁 Setup Azure Environment
       run: |
-        azd env set POSTGRES_PASSWORD "$POSTGRES_PASSWORD"
+        echo "Provisioning with PostgreSQL password parameter..."
+        echo "Password length: ${#POSTGRES_PASSWORD}"
+        azd provision --no-prompt --debug
       working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
+      env:
+        POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
 
     - name: 🚀 Deploy Application
       run: azd deploy --no-prompt 
