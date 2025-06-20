@@ -9,8 +9,8 @@
     <UserSecretsId>e0de6214-e76f-4fdb-8ddf-7bb5d75b3bd9</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.AppHost" Version="9.0.0" />
-    <PackageReference Include="Azure.Identity" Version="1.14.0" />
+     <PackageReference Include="Aspire.Hosting.AppHost" Version="9.0.0" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="9.0.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\ApiGateways\ApiGateway\ApiGateway.csproj" />
