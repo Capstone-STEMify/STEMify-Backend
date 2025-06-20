@@ -62,8 +62,19 @@ jobs:
     - name: 🏗️ Provision Infrastructure
       run: |
         echo "Provisioning with PostgreSQL password parameter..."
-        echo "postgres-password parameter is set"
-        azd provision --no-prompt --debug --set postgres-password="${{ secrets.POSTGRES_PASSWORD }}"
+        echo "Setting up azd environment..."
+        
+        # Create environment if it doesn't exist
+        if [ ! -d ".azure/$AZURE_ENV_NAME" ]; then
+          azd env new "$AZURE_ENV_NAME" --location "$AZURE_LOCATION" --subscription "$AZURE_SUBSCRIPTION_ID" --no-prompt
+        fi
+        
+        # Set the postgres password parameter
+        azd env set postgres-password "${{ secrets.POSTGRES_PASSWORD }}"
+        
+        # Now provision
+        echo "Starting provision..."
+        azd provision --no-prompt --debug
       working-directory: src/Services/STEMify-Backend/STEMify-Backend.AppHost
 
     - name: 🚀 Deploy Application
