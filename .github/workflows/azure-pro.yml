@@ -23,6 +23,9 @@ jobs:
   deploy:
     name: 🌐 Deploy to Azure
     runs-on: ubuntu-latest
+    container: 
+      image: mcr.microsoft.com/azure-dev-cli-apps:latest
+      options: --user root
     environment: ${{ github.event.inputs.environment || 'production' }}
 
     steps:
@@ -47,7 +50,6 @@ jobs:
           --password $(echo "$AZURE_CREDENTIALS" | jq -r .clientSecret) \
           --tenant $(echo "$AZURE_CREDENTIALS" | jq -r .tenantId)
         
-        # Login azd using the same credentials
         azd auth login \
           --client-id $(echo "$AZURE_CREDENTIALS" | jq -r .clientId) \
           --client-secret $(echo "$AZURE_CREDENTIALS" | jq -r .clientSecret) \
@@ -56,16 +58,14 @@ jobs:
         AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
 
     - name: 🏗️ Provision Infrastructure
-      run: |
-        azd provision --no-prompt
+      run: azd provision --no-prompt
       env:
         AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
         AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME || 'stemify' }}
         AZURE_LOCATION: ${{ vars.AZURE_LOCATION || 'koreacentral' }}
 
     - name: 🚀 Deploy Application
-      run: |
-        azd deploy --no-prompt
+      run: azd deploy --no-prompt
       env:
         AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
