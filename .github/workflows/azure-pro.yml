@@ -101,19 +101,40 @@ jobs:
         azd env set PGADMIN_PASSWORD "${PGADMIN_PASSWORD:-admin}" || true
         azd provision --no-prompt
 
-    - name: 🚀 Deploy Application
+    - name: 🔄 Force PostgreSQL Password Sync
       run: |
-        echo "📦 Deploying application..."
+        echo "🔐 Ensuring PostgreSQL password consistency..."
         echo "🔍 Debug: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
         echo "🔍 Debug: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
+        
         # Explicitly export the environment variables for azd
         export POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-admin}"
         export PGADMIN_PASSWORD="${PGADMIN_PASSWORD:-admin}"
+        
         echo "🔍 After export: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
         echo "🔍 After export: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
-        # Also try setting via azd env
+        echo "🔍 POSTGRES_PASSWORD value: ${POSTGRES_PASSWORD:0:5}***"
+        
+        # Set azd environment variables
         azd env set POSTGRES_PASSWORD "${POSTGRES_PASSWORD:-admin}" || true
         azd env set PGADMIN_PASSWORD "${PGADMIN_PASSWORD:-admin}" || true
+        
+        # Check if password is not default 'admin' - if so, force PostgreSQL redeploy
+        if [ "$POSTGRES_PASSWORD" != "admin" ]; then
+          echo "🔄 Non-default password detected. Force redeploying PostgreSQL to ensure password sync..."
+          azd deploy stemify-postgres --no-prompt
+          
+          # Wait for PostgreSQL to be ready
+          echo "⏳ Waiting for PostgreSQL to initialize..."
+          sleep 60
+        else
+          echo "✅ Using default password, no force redeploy needed"
+        fi
+
+    - name: 🚀 Deploy Application
+      run: |
+        echo "📦 Deploying remaining services..."
+        # Deploy all services with synced passwords
         azd deploy --no-prompt
 
     - name: 📊 Get Deployment Info
