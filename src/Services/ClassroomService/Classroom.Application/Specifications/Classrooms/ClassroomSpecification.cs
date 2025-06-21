@@ -19,9 +19,6 @@ namespace Classroom.Application.Specifications.Classrooms
             if (classroomParams.TeacherId.HasValue)
                 Query.Where(c => c.TeacherId == classroomParams.TeacherId);
 
-            if (classroomParams.CourseId.HasValue)
-                Query.Where(c => c.Resources.Any(e => e.ResourceId == classroomParams.CourseId));
-
             // Apply sorting
             if (!string.IsNullOrEmpty(classroomParams.SortOrder))
             {
@@ -47,7 +44,6 @@ namespace Classroom.Application.Specifications.Classrooms
 
             // include related entities
             Query.Include(c => c.Enrollments).ThenInclude(e => e.Student);
-            Query.Include(c => c.Resources);
 
             // Apply pagination
             Query
