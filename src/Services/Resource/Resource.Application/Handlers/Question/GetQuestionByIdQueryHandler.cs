@@ -2,6 +2,7 @@
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Question;
 using Resource.Application.Specifications.Questions;
+using Resource.Application.Extensions.Mapping;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Question
@@ -33,7 +34,8 @@ namespace Resource.Application.Handlers.Question
                     Content = question.Content,
                     QuizId = question.QuizId,
                 };
-                response.AnswerIds.AddRange(question.Answers?.Select(x => x.Id) ?? Enumerable.Empty<int>());
+
+                response.Answers.AddRange(question.Answers?.Select(x => x.ToGrpcAnswerDTO()) ?? Enumerable.Empty<AnswerDTO>());
 
                 return response;
             }

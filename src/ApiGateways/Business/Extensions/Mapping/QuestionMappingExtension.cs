@@ -20,7 +20,7 @@ namespace Business.Extensions.Mapping
                 QuestionType = grpcQuestionModel.QuestionType.ToString(),
                 Content = grpcQuestionModel.Content,
                 QuizId = grpcQuestionModel.QuizId,
-                AnswerIds = grpcQuestionModel.AnswerIds
+                Answers = grpcQuestionModel.Answers.Select(a => a.ToAnswerResponse()).ToList()
             };
         }
         public static PageList<Models.Question.QuestionResponse> ToPagedQuestionResponse(this PagedQuestionList grpcPagedQuestionsResponse)

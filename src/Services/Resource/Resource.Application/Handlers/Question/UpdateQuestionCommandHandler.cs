@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Question;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Extensions.Mapping;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Question
@@ -36,7 +37,8 @@ namespace Resource.Application.Handlers.Question
                     QuizId = question.QuizId,
                     OrderIndex = question.OrderIndex,
                 };
-                response.AnswerIds.AddRange(question.Answers?.Select(x => x.Id) ?? Enumerable.Empty<int>());
+
+                response.Answers.AddRange(question.Answers?.Select(x => x.ToGrpcAnswerDTO()) ?? Enumerable.Empty<AnswerDTO>());
 
                 return response;
             }

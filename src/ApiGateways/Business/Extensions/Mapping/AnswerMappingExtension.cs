@@ -21,6 +21,22 @@ namespace Business.Extensions.Mapping
                 QuestionId = grpcAnswerModel.QuestionId,
             };
         }
+
+        public static Models.Answer.AnswerResponse ToAnswerResponse(this Shared.Protos.Resource.AnswerDTO grpcAnswerModel)
+        {
+            if (grpcAnswerModel == null)
+            {
+                throw new ArgumentNullException(nameof(grpcAnswerModel), "GRPC Answer model cannot be null");
+            }
+            return new Models.Answer.AnswerResponse
+            {
+                Id = grpcAnswerModel.Id,
+                Content = grpcAnswerModel.Content,
+                IsCorrect = grpcAnswerModel.IsCorrect,
+                QuestionId = grpcAnswerModel.QuestionId,
+            };
+        }
+
         public static PageList<Models.Answer.AnswerResponse> ToPagedAnswerResponse(this PagedAnswerList grpcPagedAnswersResponse)
         {
             if (grpcPagedAnswersResponse == null)

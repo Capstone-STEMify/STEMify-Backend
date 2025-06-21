@@ -1,6 +1,8 @@
 ﻿using Infrastructure.Common.Paging;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Section;
 using Resource.Application.Specifications.Sections;
 using Shared.Protos.Resource;
@@ -46,37 +48,26 @@ namespace Resource.Application.Handlers.Section
 
                 var paged = await _unitOfWork.Sections.GetByPageFilter(
                     pageRequest,
+                    query => query
+                        .Include(c => c.Contents)
+                        .Include(c => c.Quizzes)
+                        .Select(section => new Models.Section.SectionResponse
+                        {
+                            Id = section.Id,
+                            Description = section.Description,
+                            Duration = section.Duration,
+                            Status = section.Status,
+                            LessonId = section.LessonId,
+                            OrderIndex = section.OrderIndex,
+                            ContentIds = section.Contents != null ? section.Contents.Select(s => s.Id).ToList() : new List<int>(),
+                            QuizIds = section.Quizzes != null ? section.Quizzes.Select(s => s.Id).ToList() : new List<int>()
+                        }),
                     sortExpression: sortExpression,
                     predicate: predicate,
                     cancellationToken: cancellationToken
                 );
 
-                var response = new PagedSectionList
-                {
-                    TotalCount = paged.TotalCount,
-                    PageNumber = paged.PageNumber,
-                    PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages
-                };
-
-                foreach (var section in paged.Items)
-                {
-                    var sectionResponse = new SectionResponse
-                    {
-                        Id = section.Id,
-                        Description = section.Description,
-                        Duration = section.Duration,
-                        Status = (SectionStatus)section.Status,
-                        OrderIndex = section.OrderIndex,
-                        LessonId = section.LessonId,
-                    };
-                    sectionResponse.QuizIds.AddRange(section.Quizzes?.Select(x => x.Id) ?? Enumerable.Empty<int>());
-                    sectionResponse.ContentIds.AddRange(section.Contents?.Select(x => x.Id) ?? Enumerable.Empty<int>());
-
-                    response.Sections.Add(sectionResponse);
-                }
-
-                return response;
+                return paged.ToGrpcPagedSectionList(model => model.ToGrpcSectionResponse());
             }
             catch (Exception ex)
             {
