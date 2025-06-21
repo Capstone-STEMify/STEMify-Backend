@@ -15,7 +15,7 @@
         public string? CoverImageUrl { get; set; }
         public string Status { get; set; } = string.Empty;
         public int NumberOfStudents { get; set; }
-        public IEnumerable<int> ResourceIds { get; set; } = [];
+        public IEnumerable<Course> Courses { get; set; } = [];
         public IEnumerable<Student> Students { get; set; } = [];
     }
 
@@ -25,5 +25,15 @@
         public string StudentName { get; set; } = string.Empty;
         public string StudentEmail { get; set; } = string.Empty;
         public string? StudentImageUrl { get; set; }
+    }
+
+    public class Course
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string? ImageUrl { get; set; }
+        public string AgeRangeLabel { get; set; } = string.Empty;
+        public int Duration { get; set; } 
     }
 }

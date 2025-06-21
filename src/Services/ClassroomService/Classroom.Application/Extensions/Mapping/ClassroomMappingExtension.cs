@@ -33,7 +33,15 @@ namespace Classroom.Application.Extensions.Mapping
                 EndDate = classroom.EndDate,
                 Grade = classroom.Grade,
                 StartDate = classroom.StartDate,
-                ResourceIds = classroom.Resources?.Select(r => r.Id).ToList() ?? [],
+                Courses = classroom.Resources?.Select(r => new CourseModel
+                {
+                    Id = r.Course.Id,
+                    Title = r.Course.Title,
+                    Description = r.Course.Description,
+                    ImageUrl = r.Course.ImageUrl,
+                    AgeRangeLabel = r.Course.AgeRangeLabel,
+                    Duration = r.Course.Duration,
+                }).ToList() ?? [],
                 Status = classroom.Status.ToString(),
                 Students =
                     classroom
@@ -125,7 +133,18 @@ namespace Classroom.Application.Extensions.Mapping
                 CoverImageUrl = classroomModel.CoverImageUrl,
                 Status = classroomModel.Status,
                 NumberOfStudents = classroomModel.NumberOfStudents,
-                ResourceIds = { classroomModel.ResourceIds },
+                Courses = 
+                {
+                    classroomModel.Courses.Select(c => new GrpcCourseModel
+                    {
+                        Id = c.Id,
+                        Title = c.Title,
+                        Description = c.Description,
+                        ImageUrl = c.ImageUrl,
+                        AgeRangeLabel = c.AgeRangeLabel,
+                        Duration = c.Duration,
+                    }),
+                },
                 Students =
                 {
                     classroomModel.Students.Select(s => new GrpcStudentModel

@@ -61,7 +61,7 @@ namespace Classroom.Application.Specifications.Classrooms
                 .Include(c => c.Enrollments)
                 .ThenInclude(e => e.Student)
                 .Include(c => c.Annoucements)
-                .Include(c => c.Resources);
+                .Include(c => c.Resources).ThenInclude(r => r.Course);
         }
     }
 }
