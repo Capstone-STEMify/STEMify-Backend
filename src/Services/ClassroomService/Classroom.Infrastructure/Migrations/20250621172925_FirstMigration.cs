@@ -16,8 +16,7 @@ namespace Classroom.Infrastructure.Migrations
                 name: "Course",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Id = table.Column<int>(type: "integer", nullable: false),
                     Title = table.Column<string>(type: "varchar(255)", maxLength: 255, nullable: false, comment: "Course title"),
                     ImageUrl = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true, comment: "Optional file attachment URL"),
                     Slug = table.Column<string>(type: "varchar(255)", maxLength: 255, nullable: false, comment: "Course slug"),
@@ -32,31 +31,19 @@ namespace Classroom.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Student",
+                name: "User",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    StudentName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false, comment: "Name of the student"),
-                    StudentEmail = table.Column<string>(type: "text", nullable: false),
-                    StudentImageUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true, comment: "URL of the student's image")
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Email = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    ImageUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    Role = table.Column<int>(type: "integer", nullable: false),
+                    UserRole = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Student", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Teacher",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false, comment: "Name of the teacher"),
-                    Email = table.Column<string>(type: "text", nullable: false),
-                    ImageUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true, comment: "URL of the teacher's image")
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Teacher", x => x.Id);
+                    table.PrimaryKey("PK_User", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -83,7 +70,7 @@ namespace Classroom.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_Classrooms_Teacher",
                         column: x => x.TeacherId,
-                        principalTable: "Teacher",
+                        principalTable: "User",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -161,7 +148,7 @@ namespace Classroom.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_Enrollments_Student",
                         column: x => x.StudentId,
-                        principalTable: "Student",
+                        principalTable: "User",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -238,6 +225,12 @@ namespace Classroom.Infrastructure.Migrations
                 name: "IX_Enrollments_StudentId",
                 table: "Enrollment",
                 column: "StudentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_User_Email",
+                table: "User",
+                column: "Email",
+                unique: true);
         }
 
         /// <inheritdoc />
@@ -259,10 +252,7 @@ namespace Classroom.Infrastructure.Migrations
                 name: "Classroom");
 
             migrationBuilder.DropTable(
-                name: "Student");
-
-            migrationBuilder.DropTable(
-                name: "Teacher");
+                name: "User");
         }
     }
 }

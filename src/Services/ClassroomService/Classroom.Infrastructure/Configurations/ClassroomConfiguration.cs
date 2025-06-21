@@ -165,6 +165,14 @@ public class ClassroomConfiguration : BaseIntEntityConfiguration<Domain.Entities
             .HasForeignKey(a => a.ClassroomId)
             .OnDelete(DeleteBehavior.Cascade) // When classroom deleted, delete announcements
             .HasConstraintName("FK_Announcements_Classroom");
+
+        // Many-to-one: Classrooms -> Teacher
+        builder
+            .HasOne(c => c.Teacher)
+            .WithMany(e => e.Classrooms)
+            .HasForeignKey(e => e.TeacherId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_Classrooms_Teacher");
     }
 
     /// <summary>

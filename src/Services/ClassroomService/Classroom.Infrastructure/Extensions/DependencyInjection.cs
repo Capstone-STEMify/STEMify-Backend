@@ -20,10 +20,6 @@ namespace Classroom.Infrastructure.Extensions
             IConfiguration config
         )
         {
-            {
-                opt.UseNpgsql(connectionString);
-            });
-
             // Registers app services
             services.AddScoped<ClassroomDbContextSeed>();
 

@@ -30,6 +30,9 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
 
         // Configure indexes for performance
         ConfigureIndexes(builder);
+
+        // Configure relationships
+        ConfigureRelationships(builder);
     }
 
     /// <summary>
@@ -88,5 +91,18 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
 
         // Index for filtering by status
         builder.HasIndex(e => e.Status).HasDatabaseName("IX_Enrollments_Status");
+    }
+
+    /// <summary>
+    /// Configure relationships
+    /// </summary>
+    private static void ConfigureRelationships(EntityTypeBuilder<Enrollment> builder)
+    {
+        // Many-to-one: Enrollments -> Student
+        builder.HasOne(e => e.Student)
+            .WithMany(s => s.Enrollments)
+            .HasForeignKey(cs => cs.StudentId)
+            .OnDelete(DeleteBehavior.Cascade)
+            .HasConstraintName("FK_Enrollments_Student"); ;
     }
 }

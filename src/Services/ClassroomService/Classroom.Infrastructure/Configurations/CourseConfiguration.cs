@@ -15,6 +15,9 @@ namespace Classroom.Infrastructure.Configurations
             // Table mapping
             builder.ToTable("Course");
 
+            // Configure ID property
+            builder.Property(s => s.Id).ValueGeneratedNever();
+
             // Configure string properties
             ConfigureStringProperties(builder);
 
