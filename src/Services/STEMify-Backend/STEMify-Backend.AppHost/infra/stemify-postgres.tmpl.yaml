@@ -41,12 +41,12 @@ properties:
           # Add debugging info
           - name: POSTGRES_DB
             value: postgres
-        # Enhanced health probes for PostgreSQL database readiness
+        # Enhanced health probes for PostgreSQL database readiness (within Azure limits)
         probes:
           - type: Startup
             tcpSocket:
               port: 5432
-            initialDelaySeconds: 10
+            initialDelaySeconds: 15
             periodSeconds: 5
             timeoutSeconds: 3
             failureThreshold: 60

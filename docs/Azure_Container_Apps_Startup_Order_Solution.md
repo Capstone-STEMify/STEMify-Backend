@@ -20,6 +20,10 @@ password authentication failed for user "postgres"
    - Database connections attempted before PostgreSQL is fully initialized
    - No readiness validation between service layers
 
+3. **Azure Container Apps Limitations:**
+   - `initialDelaySeconds` must be in range [0, 60] seconds
+   - Cannot use longer initial delays, must use increased `failureThreshold` instead
+
 ## 🔧 Complete Solution Implementation
 
 ### 1. Enhanced Health Probes Configuration
@@ -31,9 +35,9 @@ probes:
   - type: Startup
     tcpSocket:
       port: 5432
-    initialDelaySeconds: 10
+    initialDelaySeconds: 15  # Within Azure limits (max 60s)
     periodSeconds: 5
-    failureThreshold: 60  # 5 minutes max startup time
+    failureThreshold: 60     # 5 minutes max startup time
   - type: Readiness
     tcpSocket:
       port: 5432
@@ -56,16 +60,16 @@ probes:
     httpGet:
       path: "/health/ready"  # Custom endpoint that checks DB connectivity
       port: 8080
-    initialDelaySeconds: 30
+    initialDelaySeconds: 60  # Maximum allowed by Azure
     periodSeconds: 10
-    failureThreshold: 60  # 10 minutes max for database initialization
+    failureThreshold: 90     # 15 minutes max for database initialization
   - type: Readiness
     httpGet:
       path: "/health/ready"
       port: 8080
-    initialDelaySeconds: 15
+    initialDelaySeconds: 30
     periodSeconds: 5
-    failureThreshold: 12
+    failureThreshold: 24     # 2 minutes readiness window
 ```
 
 #### Application Services (Standard Health Checks)
@@ -76,9 +80,9 @@ probes:
     httpGet:
       path: "/health"
       port: 8080
-    initialDelaySeconds: 30
+    initialDelaySeconds: 60  # Maximum allowed by Azure
     periodSeconds: 10
-    failureThreshold: 60
+    failureThreshold: 90     # 15 minutes max startup time
 ```
 
 ### 2. Ordered Deployment Pipeline
@@ -142,41 +146,48 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 
 ## 📋 Health Probe Strategy
 
-### Probe Types & Timing
+### Probe Types & Timing (Azure Compliant)
 
-| Service Type | Startup Delay | Readiness Delay | Failure Threshold | Rationale |
-|--------------|---------------|-----------------|-------------------|-----------|
-| PostgreSQL | 10s | 5s | 60 attempts | Database needs time to accept connections |
-| Identity | 30s | 15s | 60 attempts | Must wait for DB + run migrations + seed data |
-| Identity API | 45s | 20s | 60 attempts | Depends on Identity service readiness |
-| App Services | 30s | 15s | 60 attempts | Standard startup time for API services |
-| API Gateway | Default | Default | Default | Lightweight proxy, starts quickly |
+| Service Type | Startup Delay | Readiness Delay | Failure Threshold | Total Timeout | Rationale |
+|--------------|---------------|-----------------|-------------------|---------------|-----------|
+| PostgreSQL | 15s | 5s | 60 attempts | 5 minutes | Database needs time to accept connections |
+| Identity | 60s | 30s | 90 attempts | 15 minutes | Must wait for DB + run migrations + seed data |
+| Identity API | 60s | 30s | 90 attempts | 15 minutes | Depends on Identity service readiness |
+| App Services | 60s | 30s | 90 attempts | 15 minutes | Standard startup time for API services |
+| API Gateway | Default | Default | Default | Default | Lightweight proxy, starts quickly |
 
-### Failure Threshold Calculations
+### Failure Threshold Calculations (Azure Limits Compliant)
 
 ```
-PostgreSQL: 60 failures × 5s = 5 minutes max startup
-Identity:   60 failures × 10s = 10 minutes max (includes DB migration)
-Others:     60 failures × 10s = 10 minutes max
+PostgreSQL: 15s + (60 failures × 5s) = 5 minutes max startup
+Identity:   60s + (90 failures × 10s) = 15 minutes max (includes DB migration)
+Apps:       60s + (90 failures × 10s) = 15 minutes max
 ```
+
+### Azure Container Apps Constraints
+
+- ✅ `initialDelaySeconds`: Must be [0, 60] seconds
+- ✅ `periodSeconds`: Typically [1, 300] seconds  
+- ✅ `timeoutSeconds`: Must be reasonable for network calls
+- ✅ `failureThreshold`: Use this to extend total timeout instead of `initialDelaySeconds`
 
 ## 🔄 Deployment Flow Diagram
 
 ```
 1. 🗄️  PostgreSQL
-   ├── Startup Probe (TCP:5432)
-   ├── Readiness Probe (TCP:5432)
+   ├── Startup Probe (TCP:5432, 15s + 5min)
+   ├── Readiness Probe (TCP:5432, 5s + 30s)
    └── ✅ Ready for connections
 
 2. 🔧 Identity Services
-   ├── Wait for DB readiness
-   ├── Database initialization
-   ├── Startup Probe (/health/ready)
+   ├── Wait for DB readiness (CI/CD pipeline)
+   ├── Database initialization (background service)
+   ├── Startup Probe (/health/ready, 60s + 15min)
    └── ✅ Ready for requests
 
 3. 📊 Application Services (Parallel)
-   ├── Classroom API (/health)
-   ├── Resource API (/health)
+   ├── Classroom API (/health, 60s + 15min)
+   ├── Resource API (/health, 60s + 15min)
    └── ✅ Both ready
 
 4. 🌐 Supporting Services (Parallel)
@@ -205,9 +216,9 @@ Others:     60 failures × 10s = 10 minutes max
 - Graceful handling of temporary failures
 - Comprehensive monitoring and alerting readiness
 
-### 4. **Scalability**
-- Parallel deployment where possible
-- Efficient resource utilization
+### 4. **Azure Compliance**
+- All probe configurations within Azure Container Apps limits
+- Efficient use of failure thresholds for extended timeouts
 - Future-proof for additional services
 
 ## 🔍 Troubleshooting Guide
@@ -225,8 +236,9 @@ az containerapp logs show --name stemify-postgres --resource-group <rg>
 
 #### 2. Startup Probes Timeout
 ```yaml
-# Increase failure threshold for slow environments
-failureThreshold: 120  # Double the time allowance
+# Increase failure threshold for slow environments (within Azure limits)
+initialDelaySeconds: 60  # Maximum allowed
+failureThreshold: 120    # Extend total timeout
 ```
 
 #### 3. Health Endpoint Not Found
@@ -236,6 +248,12 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Name == "database-initialization"
 });
+```
+
+#### 4. Azure Limits Violation
+```
+Error: ContainerAppProbeInitialDelaySecondsOutOfRange
+Solution: Use initialDelaySeconds ≤ 60, increase failureThreshold instead
 ```
 
 ### Monitoring Commands
@@ -256,7 +274,8 @@ az monitor metrics list --resource <container-app-id> --metric "Health probe fai
 - [Azure Container Apps Health Probes](https://docs.microsoft.com/en-us/azure/container-apps/health-probes)
 - [Container Apps Troubleshooting](https://docs.microsoft.com/en-us/azure/container-apps/troubleshoot-container-start-failures)
 - [Aspire Deployment Order Discussion](https://github.com/dotnet/aspire/issues/921)
+- [Azure Container Apps Probe Limits](https://docs.microsoft.com/en-us/azure/container-apps/health-probes#restrictions)
 
 ---
 
-✅ **Result**: Reliable, ordered service startup in Azure Container Apps production environment. 
+✅ **Result**: Reliable, ordered service startup in Azure Container Apps production environment with full Azure compliance. 
