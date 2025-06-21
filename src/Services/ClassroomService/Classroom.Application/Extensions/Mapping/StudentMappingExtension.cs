@@ -19,9 +19,9 @@ namespace Classroom.Application.Extensions.Mapping
             return new Student
             {
                 Id = command.Id,
-                StudentName = command.StudentName,
-                StudentEmail = command.StudentEmail,
-                StudentImageUrl = command.StudentImageUrl,
+                Name = command.StudentName,
+                Email = command.StudentEmail,
+                ImageUrl = command.StudentImageUrl,
             };
         }
 

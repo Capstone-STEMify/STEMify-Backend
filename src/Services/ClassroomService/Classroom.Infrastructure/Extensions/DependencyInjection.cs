@@ -1,12 +1,14 @@
 ﻿using Classroom.Application.Common.Interfaces;
+using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Common.Interfaces.Repositories;
 using Classroom.Infrastructure.Persistence;
 using Classroom.Infrastructure.Persistence.Repositories;
+using Classroom.Infrastructure.Services.Grpc;
 using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.File;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Protos.Resource;
 using Sieve.Services;
 
 namespace Classroom.Infrastructure.Extensions
@@ -31,6 +33,14 @@ namespace Classroom.Infrastructure.Extensions
             services.AddScoped<IClassroomRepository, ClassroomRepository>();
             services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
             services.AddScoped<IStudentRepository, StudentRepository>();
+
+            // Add Grpc client factory
+            services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(
+                config["GrpcResourceUrl"]
+            );
+
+            services.AddScoped<IGrpcCourseClient, GrpcCourseClient>();
+
             return services;
         }
     }

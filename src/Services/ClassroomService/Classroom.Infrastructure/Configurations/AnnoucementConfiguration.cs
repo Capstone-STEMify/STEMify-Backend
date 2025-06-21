@@ -16,7 +16,7 @@ public class AnnoucementConfiguration : BaseIntEntityConfiguration<Annoucement>
         base.Configure(builder);
 
         // Table mapping
-        builder.ToTable("Announcements");
+        builder.ToTable("Announcement");
 
         // Configure string properties
         ConfigureStringProperties(builder);

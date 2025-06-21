@@ -38,7 +38,17 @@ namespace Business.Extensions.Mapping
                 CoverImageUrl = grpcClassroomModel.CoverImageUrl,
                 Status = grpcClassroomModel.Status,
                 NumberOfStudents = grpcClassroomModel.NumberOfStudents,
-                ResourceIds = grpcClassroomModel.ResourceIds,
+
+                Courses = grpcClassroomModel.Courses.Select(c => new Course
+                {
+                    Id = c.Id,
+                    Title = c.Title,
+                    Description = c.Description,
+                    ImageUrl = c.ImageUrl,
+                    AgeRangeLabel = c.AgeRangeLabel,
+                    Duration = c.Duration,
+                }).ToList(),
+
                 Students = grpcClassroomModel
                     .Students.Select(s => new Student
                     {

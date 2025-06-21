@@ -58,10 +58,9 @@ namespace Classroom.Application.Specifications.Classrooms
         {
             Query
                 .Where(c => c.Id == id && c.Status != ClassroomStatus.Deleted)
-                .Include(c => c.Enrollments)
-                .ThenInclude(e => e.Student)
+                .Include(c => c.Enrollments).ThenInclude(e => e.Student)
                 .Include(c => c.Annoucements)
-                .Include(c => c.Resources);
+                .Include(c => c.Resources).ThenInclude(r => r.Course);
         }
     }
 }

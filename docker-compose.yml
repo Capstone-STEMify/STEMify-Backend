@@ -1,21 +1,25 @@
 services:
   postgres:
-    image: postgres
+    image: postgres:17
+    container_name: stemify-postgres
     environment:
-      - POSTGRES_PASSWORD=postgrespw
+      - POSTGRES_PASSWORD:postgrespw
     ports:
-      - 5432:5432
+      - "5432:5432"
     volumes:
-      - /var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
   mongodb:
-    image: mongo
+    image: mongo:6.0
+    container_name: stemify-mongo
     environment:
       - MONGO_INITDB_ROOT_USERNAME=root
       - MONGO_INITDB_ROOT_PASSWORD=mongopw
     ports:
-      - 27017:27017
+      - "27017:27017"
     volumes:
-      - /data/db
+      - mongodb_data:/data/db
+    restart: unless-stopped
   rabbitmq:
     image: rabbitmq:3-management-alpine
     ports:
@@ -52,7 +56,7 @@ services:
       - Kestrel__Endpoints__WebApi__Url=http://+:80
       - Kestrel__Endpoints__Grpc__Protocols=Http2
       - Kestrel__Endpoints__Grpc__Url=http://+:7777
-      - ConnectionStrings__DefaultConnection=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_classroom
+      - ConnectionStrings__stemifyclassroom=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_classroom
     ports:
       - 5002:80
       - 7777:7777
@@ -73,7 +77,7 @@ services:
       - Kestrel__Endpoints__WebApi__Url=http://+:80
       - Kestrel__Endpoints__Grpc__Protocols=Http2
       - Kestrel__Endpoints__Grpc__Url=http://+:7777
-      - ConnectionStrings__DefaultConnection=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_resource
+      - ConnectionStrings__stemifyresource=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_resource
     ports:
       - 5003:80
       - 7778:7777

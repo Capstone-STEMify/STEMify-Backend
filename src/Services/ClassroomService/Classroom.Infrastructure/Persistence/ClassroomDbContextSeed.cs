@@ -1,6 +1,8 @@
 ﻿using Classroom.Domain.Constants;
 using Contracts.Abstractions.Services;
 using Infrastructure.Common;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Classroom.Infrastructure.Persistence
 {
@@ -37,18 +39,12 @@ namespace Classroom.Infrastructure.Persistence
             )
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.ClassroomPath)
                 .SeedAsync();
-            await new JsonDataSeeder<Domain.Entities.ClassroomResource, ClassroomDbContext>(
-                _fileReader,
-                _dbContext
-            )
-                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.ClassroomResourcePath)
-                .SeedAsync();
             await new JsonDataSeeder<Domain.Entities.Annoucement, ClassroomDbContext>(
                 _fileReader,
                 _dbContext
             )
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.AnnouncementPath)
-                .SeedAsync();
+                .SeedAsync(); 
         }
     }
 }
