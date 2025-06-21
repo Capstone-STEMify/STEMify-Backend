@@ -8,7 +8,8 @@
     "IsPublic": true,
     "DownloadCount": 0,
     "Status": "Published",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c"
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "AgeRangeId": 1
   },
   {
     "Title": "micro:bit Coding Cards",
@@ -19,7 +20,8 @@
     "IsPublic": true,
     "DownloadCount": 0,
     "Status": "Published",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c"
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "AgeRangeId": 2
   },
   {
     "Title": "City Building",
@@ -30,7 +32,8 @@
     "IsPublic": true,
     "DownloadCount": 0,
     "Status": "Published",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c"
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "AgeRangeId": 2
   },
   {
     "Title": "Biome Builders",
@@ -41,7 +44,8 @@
     "IsPublic": true,
     "DownloadCount": 0,
     "Status": "Published",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c"
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "AgeRangeId": 2
   },
   {
     "Title": "Plant and Animal Behaviors",
@@ -52,7 +56,8 @@
     "IsPublic": true,
     "DownloadCount": 0,
     "Status": "Published",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c"
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "AgeRangeId": 2
   },
   {
     "Title": "Phenomenal Forces",
@@ -63,7 +68,8 @@
     "IsPublic": true,
     "DownloadCount": 0,
     "Status": "Published",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c"
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "AgeRangeId": 2
   },
   {
     "Title": "Inventor's Imagination",
@@ -74,7 +80,8 @@
     "IsPublic": true,
     "DownloadCount": 0,
     "Status": "Published",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c"
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "AgeRangeId": 1
   },
   {
     "Title": "Supreme Simple Machines",
@@ -85,6 +92,7 @@
     "IsPublic": true,
     "DownloadCount": 0,
     "Status": "Published",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c"
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "AgeRangeId": 2
   }
 ]

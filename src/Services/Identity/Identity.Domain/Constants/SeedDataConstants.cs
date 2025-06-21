@@ -7,8 +7,21 @@ namespace Identity.Domain.Constants;
 public static class SeedDataConstants
 {
     /// <summary>
+    /// Default system roles that must exist
+    /// These are business requirements defined in the domain
+    /// </summary>
+    public static class DefaultRoles
+    {
+        public const string Student = "Student";
+        public const string Teacher = "Teacher";
+        public const string Staff = "Staff";
+        public const string Admin = "Admin";
+
+        public static IEnumerable<string> All =>
+            new[] { Student, Teacher, Staff, Admin };
+    }
+    /// <summary>
     /// Default users that should exist in the system
-    /// These are business requirements, not infrastructure concerns
     /// </summary>
     public static class DefaultUsers
     {

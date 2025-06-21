@@ -31,12 +31,13 @@ namespace Business.Extensions.Mapping
                 DownloadCount = grpcCourseModel.DownloadCount,
                 IsPublic = grpcCourseModel.IsPublic,
                 CreatedByUserId = grpcCourseModel.CreatedByUserId,
+                AgeRangeId = grpcCourseModel.AgeRangeId,
                 CreatedDate = grpcCourseModel.CreatedDate.ToDateTimeOffset(),
                 LastModifiedDate = grpcCourseModel.LastModifiedDate.ToDateTimeOffset(),
-                AgeRangeIds = grpcCourseModel.AgeRangeIds,
-                CategoryIds = grpcCourseModel.CategoryIds,
-                SkillIds = grpcCourseModel.SkillIds,
-                StandardIds = grpcCourseModel.StandardIds,
+                AgeRangeLabel = grpcCourseModel.AgeRangeLabel,
+                CategoryNames = grpcCourseModel.CategoryNames.ToList(),
+                SkillNames = grpcCourseModel.SkillNames.ToList(),
+                StandardNames = grpcCourseModel.StandardNames.ToList(),
             };
         }
 
@@ -80,6 +81,7 @@ namespace Business.Extensions.Mapping
                 Slug = courseCreate.Slug,
                 Description = courseCreate.Description,
                 CreatedByUserId = courseCreate.CreatedByUserId,
+                AgeRangeId = courseCreate.AgeRangeId,
             };
         }
 
@@ -101,6 +103,7 @@ namespace Business.Extensions.Mapping
                 IsPublic = courseParams.IsPublic,
                 CreatedByUserId = courseParams.CreatedByUserId ?? string.Empty,
                 Status = courseParams.Status?.ToString() ?? string.Empty,
+                AgeRangeId = courseParams.AgeRangeId,
             };
         }
 
@@ -121,6 +124,7 @@ namespace Business.Extensions.Mapping
                 ImageUrl = courseUpdate.ImageUrl,
                 Slug = courseUpdate.Slug,
                 Description = courseUpdate.Description,
+                AgeRangeId = courseUpdate.AgeRangeId,       
             };
         }
     }

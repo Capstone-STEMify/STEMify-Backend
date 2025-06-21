@@ -7,7 +7,7 @@ namespace Resource.Application.Specifications.AgeRanges
     {
         public AgeRangeByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id).Include(c => c.CourseAgeRanges);
+            Query.Where(c => c.Id == id).Include(c => c.Courses);
         }
     }
 
@@ -15,7 +15,7 @@ namespace Resource.Application.Specifications.AgeRanges
     {
         public AgeRangeWithIncludesSpecification()
         {
-            Query.Include(x => x.CourseAgeRanges);
+            Query.Include(x => x.Courses);
         }
     }
 }

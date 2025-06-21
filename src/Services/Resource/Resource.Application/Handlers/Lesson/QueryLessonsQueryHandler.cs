@@ -1,6 +1,8 @@
 ﻿using Infrastructure.Common.Paging;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Lesson;
 using Resource.Application.Specifications.Lessons;
 using Shared.Protos.Resource;
@@ -48,43 +50,29 @@ namespace Resource.Application.Handlers.Lesson
 
                 var paged = await _unitOfWork.Lessons.GetByPageFilter(
                     pageRequest,
+                    query => query
+                        .Include(c => c.Sections)
+                        .Select(lesson => new Models.Lesson.LessonResponse
+                        {
+                            Id = lesson.Id,
+                            Title = lesson.Title,
+                            ImageUrl = lesson.ImageUrl,
+                            Description = lesson.Description,
+                            Duration = lesson.Duration,
+                            OrderIndex = lesson.OrderIndex,
+                            Status = lesson.Status,
+                            CreatedByUserId = lesson.CreatedByUserId,
+                            CourseId = lesson.CourseId,
+                            CreatedDate = lesson.CreatedDate,
+                            LastModifiedDate = lesson.LastModifiedDate,
+                            SectionIds = lesson.Sections != null ? lesson.Sections.Select(s => s.Id).ToList() : new List<int>()
+                        }),
                     sortExpression: sortExpression,
                     predicate: predicate,
                     cancellationToken: cancellationToken
                 );
 
-                var response = new PagedLessonList
-                {
-                    TotalCount = paged.TotalCount,
-                    PageNumber = paged.PageNumber,
-                    PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages
-                };
-
-                foreach (var lesson in paged.Items)
-                {
-                    var lessonResponse = new LessonResponse
-                    {
-                        Id = lesson.Id,
-                        Description = lesson.Description,
-                        Duration = lesson.Duration,
-                        Status = (LessonStatus)lesson.Status,
-                        OrderIndex = lesson.OrderIndex,
-                        Title = lesson.Title,
-                        ImageUrl = lesson.ImageUrl,
-                        CreatedByUserId = lesson.CreatedByUserId.ToString(),
-                        CourseId = lesson.CourseId,
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(lesson.CreatedDate),
-                        LastModifiedDate = lesson.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(lesson.LastModifiedDate.Value)
-                        : null,
-                    };
-                    lessonResponse.SectionIds.AddRange(lesson.Sections?.Select(x => x.Id) ?? Enumerable.Empty<int>());
-
-                    response.Lessons.Add(lessonResponse);
-                }
-
-                return response;
+                return paged.ToGrpcPagedLessonList(x => x.ToGrpcLessonResponse());
             }
             catch (Exception ex)
             {

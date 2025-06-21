@@ -20,12 +20,9 @@ namespace Classroom.Infrastructure.Extensions
             IConfiguration config
         )
         {
-            // Registers the database context with the DI container
-            //var connectionString = config.GetConnectionString("stemifyclassroom");
-            //services.AddDbContext<ClassroomDbContext>(opt =>
-            //{
-            //    opt.UseNpgsql(connectionString);
-            //});
+            {
+                opt.UseNpgsql(connectionString);
+            });
 
             // Registers app services
             services.AddScoped<ClassroomDbContextSeed>();

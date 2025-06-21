@@ -23,10 +23,14 @@ jobs:
   deploy:
     name: 🌐 Deploy to Azure
     runs-on: ubuntu-latest
-    container: 
-      image: mcr.microsoft.com/azure-dev-cli-apps:latest
-      options: --user root
     environment: ${{ github.event.inputs.environment || 'production' }}
+    env:
+      #AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+      AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify' }}
+      AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
 
     steps:
     - name: 📥 Checkout Code
@@ -37,39 +41,47 @@ jobs:
       with:
         dotnet-version: '8.0.x'
 
-    - name: ✅ Verify azd installation
-      run: azd version
+    - name: 📦 Install Azure Developer CLI
+      uses: Azure/setup-azd@v2.1.0
 
     - name: 🛠️ Install .NET Aspire Workload
       run: dotnet workload install aspire
 
-    - name: 🔐 Azure Login
+    # - name: 🔐 Log in with Azure (Federated Credentials)
+    #   if: ${{ env.AZURE_CLIENT_ID != '' }}
+    #   run: |
+    #     azd auth login \
+    #       --client-id "$AZURE_CLIENT_ID" \
+    #       --federated-credential-provider "github" \
+    #       --tenant-id "$AZURE_TENANT_ID"
+
+    - name: 🔐 Log in with Azure (Client Credentials)
+      if: ${{ env.AZURE_CREDENTIALS != '' }}
       run: |
-        echo "$AZURE_CREDENTIALS" | az login --service-principal \
-          --username $(echo "$AZURE_CREDENTIALS" | jq -r .clientId) \
-          --password $(echo "$AZURE_CREDENTIALS" | jq -r .clientSecret) \
-          --tenant $(echo "$AZURE_CREDENTIALS" | jq -r .tenantId)
+        CLIENT_ID=$(echo '${{ secrets.AZURE_CREDENTIALS }}' | jq -r .clientId)
+        CLIENT_SECRET=$(echo '${{ secrets.AZURE_CREDENTIALS }}' | jq -r .clientSecret)
+        TENANT_ID=$(echo '${{ secrets.AZURE_CREDENTIALS }}' | jq -r .tenantId)
         
+        echo "::add-mask::$CLIENT_SECRET"
         azd auth login \
-          --client-id $(echo "$AZURE_CREDENTIALS" | jq -r .clientId) \
-          --client-secret $(echo "$AZURE_CREDENTIALS" | jq -r .clientSecret) \
-          --tenant-id $(echo "$AZURE_CREDENTIALS" | jq -r .tenantId)
-      env:
-        AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+          --client-id "$CLIENT_ID" \
+          --client-secret "$CLIENT_SECRET" \
+          --tenant-id "$TENANT_ID"
 
     - name: 🏗️ Provision Infrastructure
-      run: azd provision --no-prompt
-      env:
-        AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-        AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME || 'stemify' }}
-        AZURE_LOCATION: ${{ vars.AZURE_LOCATION || 'koreacentral' }}
+      run: azd provision --no-prompt --debug
+      working-directory: src/STEMify-Backend/STEMify-Backend.AppHost
+
+    - name: 🔄 Refresh azd Environment
+      run: azd env refresh --no-prompt --debug
+      working-directory: src/STEMify-Backend/STEMify-Backend.AppHost
 
     - name: 🚀 Deploy Application
-      run: azd deploy --no-prompt
-      env:
-        AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      run: azd deploy --no-prompt --debug
+      working-directory: src/STEMify-Backend/STEMify-Backend.AppHost
 
     - name: 📊 Get Deployment Info
       run: |
         echo "🎉 Deployment completed successfully!"
         azd show --output table || true
+      working-directory: src/STEMify-Backend/STEMify-Backend.AppHost

@@ -60,7 +60,7 @@ message SkillResponse {
     string skillName = 2;
     string iconUrl = 3;
     string description = 4;
-    repeated string courseIds = 5;
+    repeated int32 courseIds = 5;
 }
 
 message QuerySkillsRequest {

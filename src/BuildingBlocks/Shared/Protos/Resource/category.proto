@@ -55,7 +55,7 @@ message CategoryResponse {
     int32 id = 1;
     string categoryName = 2;
     string slug = 3;
-    repeated string courseIds = 4;
+    repeated int32 courseIds = 4;
 }
 
 message PagedCategoryList {

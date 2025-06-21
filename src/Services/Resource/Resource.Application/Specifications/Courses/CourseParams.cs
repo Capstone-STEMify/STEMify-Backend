@@ -15,5 +15,6 @@ namespace Resource.Application.Specifications.Courses
         public CourseStatus? Status { get; set; }
         public string? CreatedByUserId { get; set; }
         public bool? IsPublic { get; set; }
+        public int? AgeRangeId { get; set; }
     }
 }

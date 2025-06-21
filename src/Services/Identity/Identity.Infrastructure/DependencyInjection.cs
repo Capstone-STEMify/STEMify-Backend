@@ -1,6 +1,9 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Application.Extensions;
+using Identity.Application.Services;
 using Identity.Infrastructure.Data;
+using Identity.Infrastructure.Data.Seeders;
 using Identity.Infrastructure.Identity;
 using Identity.Infrastructure.Repositories;
 using Identity.Infrastructure.Services;
@@ -23,10 +26,22 @@ public static class DependencyInjection
         IConfiguration configuration
     )
     {
+        // Ensure DbContext is registered before Infrastructure services
+        // This is critical for IdentityUnitOfWork dependency injection
+        EnsureDbContextRegistered(services, configuration);
 
+        // Register Application layer services 
+        services.AddApplicationServices();
 
-        // Register the seeder for database initialization
-        services.AddScoped<ApplicationDbContextSeed>();
+        // New clean architecture seeding implementation
+        services.AddScoped<IRoleSeeder, RoleSeeder>();
+        services.AddScoped<IUserSeeder, UserSeeder>();
+        services.AddScoped<IOAuthSeeder, OAuthSeeder>();
+
+        // Register all seeding strategies
+        services.AddScoped<ISeedingStrategy>(provider => provider.GetRequiredService<IRoleSeeder>());
+        services.AddScoped<ISeedingStrategy>(provider => provider.GetRequiredService<IUserSeeder>());
+        services.AddScoped<ISeedingStrategy>(provider => provider.GetRequiredService<IOAuthSeeder>());
 
         // Sieve for filtering, sorting, and pagination
         services.AddScoped<ISieveProcessor, SieveProcessor>();
@@ -133,5 +148,45 @@ public static class DependencyInjection
         services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
 
         return services;
+    }
+
+    /// <summary>
+    /// Ensure ApplicationDbContext is registered in DI container
+    /// This method handles both standalone and Aspire scenarios
+    /// </summary>
+    private static void EnsureDbContextRegistered(IServiceCollection services, IConfiguration configuration)
+    {
+        // Check if DbContext is already registered (from Aspire or manual configuration)
+        var dbContextDescriptor = services.FirstOrDefault(x => x.ServiceType == typeof(ApplicationDbContext));
+        var dbContextOptionsDescriptor = services.FirstOrDefault(x => x.ServiceType == typeof(DbContextOptions<ApplicationDbContext>));
+
+        // If DbContext is not registered, register it manually (for standalone mode)
+        if (dbContextDescriptor == null && dbContextOptionsDescriptor == null)
+        {
+            var connectionString = configuration.GetConnectionString("DefaultConnection")
+                ?? configuration.GetConnectionString("stemifyidentity")
+                ?? throw new InvalidOperationException("No database connection string found. Please configure 'DefaultConnection' or 'stemifyidentity' connection string.");
+
+            services.AddDbContext<ApplicationDbContext>(options =>
+            {
+                options.UseNpgsql(connectionString, npgsqlOptions =>
+                {
+                    npgsqlOptions.MigrationsAssembly("Identity.Infrastructure");
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorCodesToAdd: null
+                    );
+                });
+
+                options.UseOpenIddict<Guid>();
+
+                if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
+                {
+                    options.EnableSensitiveDataLogging();
+                    options.EnableDetailedErrors();
+                }
+            });
+        }
     }
 }

@@ -143,6 +143,9 @@ namespace Resource.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("AgeRangeId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("CreatedByUserId")
                         .IsRequired()
                         .HasColumnType("text");
@@ -202,22 +205,9 @@ namespace Resource.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Courses");
-                });
-
-            modelBuilder.Entity("Resource.Domain.Entities.CourseAgeRange", b =>
-                {
-                    b.Property<int>("CourseId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("AgeRangeId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("CourseId", "AgeRangeId");
-
                     b.HasIndex("AgeRangeId");
 
-                    b.ToTable("CourseAgeRanges");
+                    b.ToTable("Courses");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.CourseCategory", b =>
@@ -504,23 +494,15 @@ namespace Resource.Infrastructure.Migrations
                     b.Navigation("Section");
                 });
 
-            modelBuilder.Entity("Resource.Domain.Entities.CourseAgeRange", b =>
+            modelBuilder.Entity("Resource.Domain.Entities.Course", b =>
                 {
                     b.HasOne("Resource.Domain.Entities.AgeRange", "AgeRange")
-                        .WithMany("CourseAgeRanges")
+                        .WithMany("Courses")
                         .HasForeignKey("AgeRangeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Resource.Domain.Entities.Course", "Course")
-                        .WithMany("CourseAgeRanges")
-                        .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("AgeRange");
-
-                    b.Navigation("Course");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.CourseCategory", b =>
@@ -626,7 +608,7 @@ namespace Resource.Infrastructure.Migrations
 
             modelBuilder.Entity("Resource.Domain.Entities.AgeRange", b =>
                 {
-                    b.Navigation("CourseAgeRanges");
+                    b.Navigation("Courses");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.Category", b =>
@@ -636,8 +618,6 @@ namespace Resource.Infrastructure.Migrations
 
             modelBuilder.Entity("Resource.Domain.Entities.Course", b =>
                 {
-                    b.Navigation("CourseAgeRanges");
-
                     b.Navigation("CourseCategories");
 
                     b.Navigation("CourseSkills");
