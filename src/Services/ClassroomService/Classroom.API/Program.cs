@@ -41,14 +41,6 @@ builder
     .AddApplicationServices(builder.Configuration)
     .AddInfrastructureServices(builder.Configuration);
 
-// Add database initialization services
-builder.Services.AddSingleton<DatabaseInitializationService>();
-builder.Services.AddHostedService<DatabaseInitializationHostedService>();
-
-// Add health checks with database initialization check
-builder.Services.AddHealthChecks()
-    .AddCheck<DatabaseInitializationHealthCheck>("database_init");
-
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -76,15 +68,60 @@ app.MapGrpcService<EnrollmentGrpcService>();
 
 app.MapControllers();
 
-// Map health check endpoints
-app.MapHealthChecks("/health");
-app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+// Safe database initialization with retry logic (similar to Identity service approach)
+_ = Task.Run(async () =>
 {
-    Predicate = check => check.Name == "database_init"
-});
+    using var scope = app.Services.CreateScope();
+    var services = scope.ServiceProvider;
+    var classroomDbContext = services.GetRequiredService<ClassroomDbContext>();
+    var classroomDbSeed = scope.ServiceProvider.GetRequiredService<ClassroomDbContextSeed>();
+    var logger = services.GetRequiredService<ILogger<Program>>();
 
-// Remove the old synchronous database initialization - now handled by background service
-var logger = app.Services.GetRequiredService<ILogger<Program>>();
-logger.LogInformation("🎯 Classroom API starting - database initialization will run in background");
+    const int maxRetries = 10;
+    const int retryDelayMs = 5000;
+
+    for (int retryCount = 1; retryCount <= maxRetries; retryCount++)
+    {
+        try
+        {
+            logger.LogInformation("🔄 Classroom API - Database initialization attempt {RetryCount}/{MaxRetries}...", retryCount, maxRetries);
+
+            // Wait a bit for PostgreSQL to be ready
+            if (retryCount == 1)
+            {
+                await Task.Delay(10000); // Initial wait
+            }
+
+            // Test connection first
+            await classroomDbContext.Database.OpenConnectionAsync();
+            await classroomDbContext.Database.CloseConnectionAsync();
+
+            // Migrate changes to the database
+            await classroomDbContext.Database.MigrateAsync();
+            logger.LogInformation("✅ Classroom API - Database migrations completed");
+
+            // Seed the database with data
+            await classroomDbSeed.SeedAsync();
+            logger.LogInformation("✅ Classroom API - Database seeding completed");
+
+            logger.LogInformation("🎉 Classroom API - Database initialization successful!");
+            return;
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "⚠️ Classroom API - Database initialization attempt {RetryCount} failed: {Message}", retryCount, ex.Message);
+
+            if (retryCount < maxRetries)
+            {
+                logger.LogInformation("⏳ Classroom API - Retrying in {Delay} seconds...", retryDelayMs / 1000);
+                await Task.Delay(retryDelayMs);
+            }
+            else
+            {
+                logger.LogError(ex, "🔥 Classroom API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.", maxRetries);
+            }
+        }
+    }
+});
 
 app.Run();
