@@ -31,6 +31,8 @@ jobs:
       AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
       # PostgreSQL password for container configuration
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD || 'admin' }}
+      # pgAdmin password for database administration
+      PGADMIN_PASSWORD: ${{ secrets.PGADMIN_PASSWORD || 'admin' }}
 
     steps:
     - name: 📥 Checkout Code
@@ -88,22 +90,30 @@ jobs:
         echo "🔒 Using PostgreSQL password from environment variable"
         echo "🔍 Debug: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
         echo "🔍 Debug: POSTGRES_PASSWORD value: ${POSTGRES_PASSWORD:0:5}***"
-        # Explicitly export the environment variable for azd
+        echo "🔍 Debug: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
+        # Explicitly export the environment variables for azd
         export POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-admin}"
+        export PGADMIN_PASSWORD="${PGADMIN_PASSWORD:-admin}"
         echo "🔍 After export: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
+        echo "🔍 After export: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
         # Also try setting via azd env
         azd env set POSTGRES_PASSWORD "${POSTGRES_PASSWORD:-admin}" || true
+        azd env set PGADMIN_PASSWORD "${PGADMIN_PASSWORD:-admin}" || true
         azd provision --no-prompt
 
     - name: 🚀 Deploy Application
       run: |
         echo "📦 Deploying application..."
         echo "🔍 Debug: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
-        # Explicitly export the environment variable for azd
+        echo "🔍 Debug: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
+        # Explicitly export the environment variables for azd
         export POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-admin}"
+        export PGADMIN_PASSWORD="${PGADMIN_PASSWORD:-admin}"
         echo "🔍 After export: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
+        echo "🔍 After export: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
         # Also try setting via azd env
         azd env set POSTGRES_PASSWORD "${POSTGRES_PASSWORD:-admin}" || true
+        azd env set PGADMIN_PASSWORD "${PGADMIN_PASSWORD:-admin}" || true
         azd deploy --no-prompt
 
     - name: 📊 Get Deployment Info
