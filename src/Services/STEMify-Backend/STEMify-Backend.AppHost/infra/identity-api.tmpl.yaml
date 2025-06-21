@@ -46,7 +46,7 @@ properties:
             value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ConnectionStrings__stemifyidentity
             secretRef: connectionstrings--stemifyidentity
-        # Add health probes to ensure proper startup order (within Azure limits)
+        # Add health probes to ensure proper startup order
         probes:
           - type: Startup
             httpGet:
