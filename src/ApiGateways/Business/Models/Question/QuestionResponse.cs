@@ -1,4 +1,6 @@
-﻿namespace Business.Models.Question
+﻿using Business.Models.Answer;
+
+namespace Business.Models.Question
 {
     public class QuestionResponse
     {
@@ -8,6 +10,6 @@
         public int OrderIndex { get; set; }
         public int QuizId { get; set; }
 
-        public IEnumerable<int> AnswerIds { get; set; } = [];
+        public IEnumerable<AnswerResponse> Answers { get; set; } = [];
     }
 }

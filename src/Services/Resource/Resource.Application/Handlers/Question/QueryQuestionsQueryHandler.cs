@@ -1,6 +1,8 @@
 ﻿using Infrastructure.Common.Paging;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Question;
 using Resource.Application.Specifications.Questions;
 using Shared.Protos.Resource;
@@ -44,35 +46,29 @@ namespace Resource.Application.Handlers.Question
 
                 var paged = await _unitOfWork.Questions.GetByPageFilter(
                     pageRequest,
+                    query => query
+                        .Include(c => c.Answers)
+                        .Select(question => new Models.Question.QuestionResponse
+                        {
+                            Id = question.Id,
+                            QuestionType = question.QuestionType,
+                            OrderIndex = question.OrderIndex,
+                            Content = question.Content,
+                            QuizId = question.QuizId,
+                            Answers = question.Answers.Select(a => new Models.Answer.AnswerResponse
+                            {
+                                Id = a.Id,
+                                Content = a.Content,
+                                IsCorrect = a.IsCorrect,
+                                QuestionId = a.QuestionId
+                            }).ToList()
+                        }),
                     sortExpression: sortExpression,
                     predicate: predicate,
                     cancellationToken: cancellationToken
                 );
 
-                var response = new PagedQuestionList
-                {
-                    TotalCount = paged.TotalCount,
-                    PageNumber = paged.PageNumber,
-                    PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages
-                };
-
-                foreach (var question in paged.Items)
-                {
-                    var questionResponse = new QuestionResponse
-                    {
-                        Id = question.Id,
-                        QuestionType = (Shared.Protos.Resource.QuestionType)question.QuestionType,
-                        OrderIndex = question.OrderIndex,
-                        Content = question.Content,
-                        QuizId = question.QuizId,
-                    };
-                    questionResponse.AnswerIds.AddRange(question.Answers?.Select(x => x.Id) ?? Enumerable.Empty<int>());
-
-                    response.Questions.Add(questionResponse);
-                }
-
-                return response;
+                return paged.ToGrpcPagedQuestionList(x => x.ToGrpcQuestionResponse());
             }
             catch (Exception ex)
             {

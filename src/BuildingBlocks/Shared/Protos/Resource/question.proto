@@ -69,7 +69,7 @@ message QuestionResponse {
     string content = 3;
     int32 orderIndex = 4;
     int32 quizId = 5;
-    repeated int32 answerIds = 6;
+    repeated AnswerDTO answers = 6;
 }
 
 message PagedQuestionList {
@@ -78,4 +78,11 @@ message PagedQuestionList {
     int32 pageNumber = 3;
     int32 pageSize = 4;
     int32 totalPages = 5;
+}
+
+message AnswerDTO {
+    int32 id = 1;
+    string content = 2;
+    bool isCorrect = 3;
+    int32 questionId = 4;
 }
