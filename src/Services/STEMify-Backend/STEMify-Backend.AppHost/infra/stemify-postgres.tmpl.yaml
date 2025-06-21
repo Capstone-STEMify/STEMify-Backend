@@ -41,17 +41,35 @@ properties:
           # Add debugging info
           - name: POSTGRES_DB
             value: postgres
-        # Add readiness probe for PostgreSQL
+        # Enhanced health probes for PostgreSQL database readiness
         probes:
-          - type: readiness
+          - type: Startup
             tcpSocket:
               port: 5432
-            initialDelaySeconds: 15
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+            successThreshold: 1
+          - type: Readiness
+            tcpSocket:
+              port: 5432
+            initialDelaySeconds: 5
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 10
+            successThreshold: 1
+          - type: Liveness
+            tcpSocket:
+              port: 5432
+            initialDelaySeconds: 30
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 3
+            successThreshold: 1
     scale:
       minReplicas: 1
+      maxReplicas: 1
 tags:
   azd-service-name: stemify-postgres
   aspire-resource-name: stemify-postgres

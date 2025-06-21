@@ -42,6 +42,32 @@ properties:
             value: in_memory
           - name: ConnectionStrings__stemifyidentity
             secretRef: connectionstrings--stemifyidentity
+        # Add health probes to ensure proper startup order
+        probes:
+          - type: Startup
+            httpGet:
+              path: "/health/ready"
+              port: {{ targetPortOrDefault 8080 }}
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          - type: Readiness
+            httpGet:
+              path: "/health/ready"
+              port: {{ targetPortOrDefault 8080 }}
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 12
+          - type: Liveness
+            httpGet:
+              path: "/health"
+              port: {{ targetPortOrDefault 8080 }}
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
     scale:
       minReplicas: 1
 tags:

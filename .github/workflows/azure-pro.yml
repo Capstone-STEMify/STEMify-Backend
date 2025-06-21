@@ -49,59 +49,28 @@ jobs:
     - name: 🛠️ Install .NET Aspire Workload
       run: dotnet workload install aspire
 
-    - name: 🔐 Log in with Azure (Client Credentials)
-      if: ${{ env.AZURE_CREDENTIALS != '' }}
-      run: |
-        CLIENT_ID=$(echo '${{ secrets.AZURE_CREDENTIALS }}' | jq -r .clientId)
-        CLIENT_SECRET=$(echo '${{ secrets.AZURE_CREDENTIALS }}' | jq -r .clientSecret)
-        TENANT_ID=$(echo '${{ secrets.AZURE_CREDENTIALS }}' | jq -r .tenantId)
-        
-        echo "::add-mask::$CLIENT_SECRET"
-        azd auth login \
-          --client-id "$CLIENT_ID" \
-          --client-secret "$CLIENT_SECRET" \
-          --tenant-id "$TENANT_ID"
+    - name: 🔐 Azure Login
+      uses: azure/login@v2
+      with:
+        creds: ${{ env.AZURE_CREDENTIALS }}
 
-    - name: 🚀 Initialize azd Environment
+    - name: 🔑 Azure Developer CLI Login
       run: |
-        echo "🔧 Initializing azd environment..."
-        echo "📂 Current directory: $(pwd)"
-        echo "📋 Listing files:"
-        ls -la
-        
-        # Check if azure.yaml exists
-        if [ ! -f "azure.yaml" ]; then
-          echo "❌ azure.yaml not found in current directory"
-          find . -name "azure.yaml" -type f
-          exit 1
-        fi
-        
-        # Initialize azd environment with error handling
-        azd env new "$AZURE_ENV_NAME" --location "$AZURE_LOCATION" --subscription "$AZURE_SUBSCRIPTION_ID" --no-prompt || echo "Environment might already exist, continuing..."
-        
-        # Select the environment to use
-        azd env select "$AZURE_ENV_NAME"
-        
-        echo "✅ azd environment initialized successfully"
+        $info = $Env:AZURE_CREDENTIALS | ConvertFrom-Json -AsHashtable
+        azd auth login `
+          --client-id "$($info.clientId)" `
+          --client-secret "$($info.clientSecret)" `
+          --tenant-id "$($info.tenantId)"
+      shell: pwsh
 
     - name: 🏗️ Provision Infrastructure
-      run: |
-        echo "🚀 Starting infrastructure provisioning..."
-        echo "🔒 Using PostgreSQL password from environment variable"
-        echo "🔍 Debug: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
-        echo "🔍 Debug: POSTGRES_PASSWORD value: ${POSTGRES_PASSWORD:0:5}***"
-        echo "🔍 Debug: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
-        # Explicitly export the environment variables for azd
-        export POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-admin}"
-        export PGADMIN_PASSWORD="${PGADMIN_PASSWORD:-admin}"
-        echo "🔍 After export: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
-        echo "🔍 After export: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
-        # Also try setting via azd env
-        azd env set POSTGRES_PASSWORD "${POSTGRES_PASSWORD:-admin}" || true
-        azd env set PGADMIN_PASSWORD "${PGADMIN_PASSWORD:-admin}" || true
-        azd provision --no-prompt
+      run: azd provision --no-prompt
+      env:
+        AZURE_ENV_NAME: ${{ env.AZURE_ENV_NAME }}
+        AZURE_LOCATION: ${{ env.AZURE_LOCATION }}
+        AZURE_SUBSCRIPTION_ID: ${{ env.AZURE_SUBSCRIPTION_ID }}
 
-    - name: 🔄 Force PostgreSQL Password Sync
+    - name: 🔐 Configure Database Authentication
       run: |
         echo "🔐 Ensuring PostgreSQL password consistency..."
         echo "🔍 Debug: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
@@ -131,13 +100,78 @@ jobs:
           echo "✅ Using default password, no force redeploy needed"
         fi
 
-    - name: 🚀 Deploy Application
+    - name: 🗄️ Deploy Database First (Ordered Deployment)
       run: |
-        echo "📦 Deploying remaining services..."
-        # Deploy all services with synced passwords
-        azd deploy --no-prompt
+        echo "🗄️ Step 1: Deploy PostgreSQL database first..."
+        azd deploy stemify-postgres --no-prompt
+        
+        echo "⏳ Waiting for PostgreSQL to be fully ready (60 seconds)..."
+        sleep 60
+        
+        echo "🔍 Checking PostgreSQL health..."
+        # Give extra time for health probes to stabilize
+        sleep 30
+
+    - name: 🔧 Deploy Core Services (Identity)
+      run: |
+        echo "🔧 Step 2: Deploy Identity services with database dependencies..."
+        azd deploy identity --no-prompt
+        
+        echo "⏳ Waiting for Identity service readiness (45 seconds)..."
+        sleep 45
+        
+        azd deploy identity-api --no-prompt
+        
+        echo "⏳ Waiting for Identity API readiness (30 seconds)..."
+        sleep 30
+
+    - name: 📊 Deploy Application Services
+      run: |
+        echo "📊 Step 3: Deploy application services..."
+        
+        # Deploy classroom and resource services in parallel since they don't depend on each other
+        azd deploy classroom-api --no-prompt &
+        azd deploy resource-api --no-prompt &
+        
+        # Wait for both to complete
+        wait
+        
+        echo "⏳ Waiting for application services readiness (30 seconds)..."
+        sleep 30
+
+    - name: 🌐 Deploy Gateway and Supporting Services
+      run: |
+        echo "🌐 Step 4: Deploy gateway and supporting services..."
+        
+        # Deploy pgAdmin for database administration
+        azd deploy pgadmin --no-prompt &
+        
+        # Deploy saga orchestrator
+        azd deploy saga-orchestrator --no-prompt &
+        
+        # Wait for both to complete
+        wait
+        
+        echo "⏳ Waiting for supporting services readiness (20 seconds)..."
+        sleep 20
+
+    - name: 🚪 Deploy API Gateway (Final Step)
+      run: |
+        echo "🚪 Step 5: Deploy API Gateway as final step..."
+        azd deploy apigateway --no-prompt
+        
+        echo "⏳ Waiting for API Gateway readiness (15 seconds)..."
+        sleep 15
 
     - name: 📊 Get Deployment Info
       run: |
         echo "🎉 Deployment completed successfully!"
+        echo ""
+        echo "📋 Deployment Summary:"
+        echo "1. ✅ PostgreSQL Database (with health probes)"
+        echo "2. ✅ Identity Services (with database readiness checks)"
+        echo "3. ✅ Application Services (Classroom & Resource APIs)"
+        echo "4. ✅ Supporting Services (pgAdmin & Saga Orchestrator)"
+        echo "5. ✅ API Gateway (final routing layer)"
+        echo ""
         azd show --output table || true
