@@ -116,6 +116,7 @@ namespace Business.Extensions.Mapping
                 Search = classroomParams.Search ?? string.Empty,
                 OrderBy = classroomParams.OrderBy ?? string.Empty,
                 TeacherId = classroomParams.TeacherId ?? string.Empty,
+                CourseId = classroomParams.CourseId,
                 Status = classroomParams.Status.HasValue
                     ? (ClassroomStatus)classroomParams.Status.Value
                     : ClassroomStatus.Unknown,

@@ -51,6 +51,7 @@ message GetClassroomsRequest {
 	string orderBy = 4;
 	string teacherId = 5;
 	ClassroomStatus status = 6;
+	google.protobuf.Int32Value courseId = 7 ;
 }
 
 message GrpcClassroomResponse {

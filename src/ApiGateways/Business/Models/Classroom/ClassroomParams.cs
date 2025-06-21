@@ -13,6 +13,7 @@ namespace Business.Models.Classroom
         }
         public string? TeacherId { get; set; }
         public ClassroomStatus? Status { get; set; }
+        public int? CourseId { get; set; }
     }
 
     public enum ClassroomStatus
