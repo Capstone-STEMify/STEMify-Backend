@@ -38,6 +38,18 @@ properties:
             value: postgres
           - name: POSTGRES_PASSWORD
             secretRef: postgres-password
+          # Add debugging info
+          - name: POSTGRES_DB
+            value: postgres
+        # Add readiness probe for PostgreSQL
+        probes:
+          - type: readiness
+            tcpSocket:
+              port: 5432
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
     scale:
       minReplicas: 1
 tags:

@@ -13,11 +13,12 @@ var classroomDb = postgres.AddDatabase("stemifyclassroom");
 
 var resourceDb = postgres.AddDatabase("stemifyresource");
 
-// Add Identity Service with database reference
+// Add Identity Service with database reference and explicit postgres dependency
 var identityService = builder
     .AddProject<Projects.Identity_Web>("identity")
     .WithExternalHttpEndpoints()
     .WithReference(identityDb)
+    .WaitFor(postgres)  // Wait for PostgreSQL container first
     .WaitFor(identityDb);
 
 // Add Identity API Service with database reference
@@ -25,6 +26,7 @@ var identityApiService = builder.AddProject<Projects.Identity_API>("identity-api
     .WithExternalHttpEndpoints()
     .WithReference(identityDb)
     .WithReference(identityService)
+    .WaitFor(postgres)
     .WaitFor(identityDb)
     .WaitFor(identityService);
 
@@ -39,6 +41,7 @@ var classroomService = builder
      .AddProject<Projects.Classroom_API>("classroom-api")
      .WithExternalHttpEndpoints()
      .WithReference(classroomDb)
+     .WaitFor(postgres)
      .WaitFor(classroomDb);
 
 
@@ -46,6 +49,7 @@ var resourceApiService = builder
     .AddProject<Projects.Resource_API>("resource-api")
     .WithExternalHttpEndpoints()
     .WithReference(resourceDb)
+    .WaitFor(postgres)
     .WaitFor(resourceDb);
 
 // Add API Gateway

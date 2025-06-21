@@ -1,6 +1,7 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Identity.Web.Services;
 
@@ -136,17 +137,54 @@ public class DatabaseInitializationHostedService : BackgroundService
 
 	private async Task TestDatabaseConnection(ApplicationDbContext context, CancellationToken cancellationToken)
 	{
-		_logger.LogInformation("🔌 Testing PostgreSQL server connection...");
+		_logger.LogInformation("🔌 Testing PostgreSQL server and database...");
 
 		// DEBUG: Log connection string for debugging
 		var connectionString = context.Database.GetConnectionString();
 		_logger.LogInformation("[DEBUG] Identity Service - Connection String: {ConnectionString}", connectionString);
 		Console.WriteLine($"[DEBUG] Identity Service - Connection String: {connectionString}");
 
+		// Parse connection string to get database name and create server connection
+		var connectionBuilder = new Npgsql.NpgsqlConnectionStringBuilder(connectionString);
+		var databaseName = connectionBuilder.Database;
+		var serverConnectionString = connectionBuilder.ConnectionString.Replace($"Database={databaseName}", "Database=postgres");
+
+		_logger.LogInformation("🏗️ Checking if database '{DatabaseName}' exists...", databaseName);
+
+		// Connect to postgres database to check if target database exists
+		using (var serverConnection = new Npgsql.NpgsqlConnection(serverConnectionString))
+		{
+			await serverConnection.OpenAsync(cancellationToken);
+			_logger.LogInformation("✅ Connected to PostgreSQL server");
+
+			// Check if database exists
+			using (var cmd = new Npgsql.NpgsqlCommand($"SELECT 1 FROM pg_database WHERE datname = '{databaseName}'", serverConnection))
+			{
+				var exists = await cmd.ExecuteScalarAsync(cancellationToken);
+
+				if (exists == null)
+				{
+					_logger.LogInformation("🔨 Database '{DatabaseName}' does not exist. Creating it...", databaseName);
+
+					// Create database
+					using (var createCmd = new Npgsql.NpgsqlCommand($"CREATE DATABASE \"{databaseName}\"", serverConnection))
+					{
+						await createCmd.ExecuteNonQueryAsync(cancellationToken);
+						_logger.LogInformation("✅ Database '{DatabaseName}' created successfully", databaseName);
+					}
+				}
+				else
+				{
+					_logger.LogInformation("✅ Database '{DatabaseName}' already exists", databaseName);
+				}
+			}
+		}
+
+		// Now test connection to the actual database
 		await context.Database.OpenConnectionAsync(cancellationToken);
 		await context.Database.CloseConnectionAsync();
 
-		_logger.LogInformation("✅ PostgreSQL server is accessible");
+		_logger.LogInformation("✅ PostgreSQL server and database are accessible");
 	}
 
 	private async Task CreateDatabaseAndApplyMigrations(ApplicationDbContext context, CancellationToken cancellationToken)
