@@ -298,9 +298,6 @@ namespace Classroom.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<int>("Role")
-                        .HasColumnType("integer");
-
                     b.Property<int>("UserRole")
                         .HasColumnType("integer");
 

@@ -38,7 +38,6 @@ namespace Classroom.Infrastructure.Migrations
                     Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     Email = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     ImageUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
-                    Role = table.Column<int>(type: "integer", nullable: false),
                     UserRole = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>

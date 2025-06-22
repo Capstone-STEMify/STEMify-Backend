@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Classroom.Infrastructure.Migrations
 {
     [DbContext(typeof(ClassroomDbContext))]
-    [Migration("20250621172925_FirstMigration")]
+    [Migration("20250622042556_FirstMigration")]
     partial class FirstMigration
     {
         /// <inheritdoc />
@@ -300,9 +300,6 @@ namespace Classroom.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
-
-                    b.Property<int>("Role")
-                        .HasColumnType("integer");
 
                     b.Property<int>("UserRole")
                         .HasColumnType("integer");
