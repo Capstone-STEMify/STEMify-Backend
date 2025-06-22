@@ -43,7 +43,8 @@ namespace Classroom.Application.Specifications.Classrooms
             }
 
             // include related entities
-            Query.Include(c => c.Enrollments).ThenInclude(e => e.Student);
+            Query.Include(c => c.Enrollments.Where(e => e.Status == EnrollmentStatus.Active))
+                .ThenInclude(e => e.Student);
 
             // Apply pagination
             Query

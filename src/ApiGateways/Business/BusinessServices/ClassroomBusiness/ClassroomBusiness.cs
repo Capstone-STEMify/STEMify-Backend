@@ -30,18 +30,18 @@ namespace Business.BusinessServices.ClassroomBusiness
             var cacheKey = $"{CacheKeys.Key_Classroom_By_Id}{classroomId}";
             ClassroomResponse classroom = null;
 
-            classroom = await _cache.GetAsync<ClassroomResponse>(cacheKey);
-            if (classroom != null)
-            {
-                _logger.LogInformation("Returned classroom {ClassroomId} from cache.", classroomId);
-                return classroom;
-            }
+            //classroom = await _cache.GetAsync<ClassroomResponse>(cacheKey);
+            //if (classroom != null)
+            //{
+            //    _logger.LogInformation("Returned classroom {ClassroomId} from cache.", classroomId);
+            //    return classroom;
+            //}
 
             var response = await _classroomServiceProxy.GetClassroomByIdAsync(classroomId);
             classroom = response.Classroom.ToClassroomResponse();
 
-            await _cache.SetAsync(cacheKey, classroom, TimeSpan.FromDays(1));
-            _logger.LogInformation("Cached classroom {ClassroomId}.", classroomId);
+            //await _cache.SetAsync(cacheKey, classroom, TimeSpan.FromDays(1));
+            //_logger.LogInformation("Cached classroom {ClassroomId}.", classroomId);
 
             return classroom;
         }
