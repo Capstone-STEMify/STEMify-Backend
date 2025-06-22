@@ -34,6 +34,7 @@ message GetClassroomResourcesRequest {
 	int32 pageSize = 2;
 	google.protobuf.Int32Value classroomId = 3;
 	google.protobuf.StringValue orderBy = 4;
+	google.protobuf.StringValue search = 5;
 }
 
 message GrpcClassroomResourceResponse {

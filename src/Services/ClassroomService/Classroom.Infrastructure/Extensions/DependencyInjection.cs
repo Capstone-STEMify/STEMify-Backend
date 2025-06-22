@@ -34,6 +34,7 @@ namespace Classroom.Infrastructure.Extensions
             services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
             services.AddScoped<IStudentRepository, StudentRepository>();
             services.AddScoped<ICourseRepository, CourseRepository>();
+            services.AddScoped<IClassroomResourceRepository, ClassroomResourceRepository>();
 
             // Add Grpc client factory
             services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(

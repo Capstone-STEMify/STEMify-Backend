@@ -9,13 +9,11 @@ using Business.BusinessServices.LessonBusiness;
 using Business.BusinessServices.QuestionBusiness;
 using Business.BusinessServices.QuizBusiness;
 using Business.BusinessServices.SectionBusiness;
-using Business.BusinessServices.ClassroomBusiness;
-using Business.BusinessServices.CourseBusiness;
-using Business.BusinessServices.EnrollmentBusiness;
 using Business.BusinessServices.SkillBusiness;
 using Business.BusinessServices.StandardBusiness;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Business.BusinessServices.ClassroomResourceBusiness;
 
 namespace Business.Extensions
 {
@@ -39,6 +37,7 @@ namespace Business.Extensions
             services.AddScoped<IAnswerBusiness, AnswerBusiness>();
             services.AddScoped<IClassroomBusiness, ClassroomBusiness>();
             services.AddScoped<IEnrollmentBusiness, EnrollmentBusiness>();
+            services.AddScoped<IClassroomResourceBusiness, ClassroomResourceBusiness>();
 
             return services;
         }

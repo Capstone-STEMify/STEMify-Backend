@@ -40,6 +40,16 @@ namespace Classroom.Application.Features.ClassroomResources.Commands.CreateClass
                 CourseId = course.Id,
             };
 
+            // Check if the classroom resource already exists
+            var exists = await _unitOfWork.ClassroomResources.AnyAsync(
+                                x => x.ClassroomId == classroomResource.ClassroomId && x.CourseId == classroomResource.CourseId,
+                                cancellationToken);
+
+            if (exists)
+            {
+                throw new InvalidOperationException($"Course {course.Id} has already been assigned to classroom {request.ClassroomId}.");
+            }
+
             // Add classroom resource
             await _unitOfWork.ClassroomResources.AddAsync(classroomResource, cancellationToken);
 
@@ -53,7 +63,7 @@ namespace Classroom.Application.Features.ClassroomResources.Commands.CreateClass
 
             // Return the created resource as a model after successful creation
             var createdClassroomResource = await _unitOfWork.ClassroomResources
-                .FirstOrDefaultAsync(new ClassroomResourceWithIncludesSpecification(), cancellationToken);
+                .FirstOrDefaultAsync(new ClassroomResourceByIdSpecification(classroomResource.Id), cancellationToken);
             if (createdClassroomResource == null)
             {
                 throw new InvalidOperationException("Failed to retrieve the created classroom resource.");

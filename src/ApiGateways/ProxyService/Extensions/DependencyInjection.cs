@@ -19,6 +19,7 @@ using ProxyService.Proxy.QuizGrpcProxy;
 using ProxyService.Proxy.QuestionGrpcProxy;
 using ProxyService.Proxy.AnswerGrpcProxy;
 using Shared.Protos.Resource;
+using ProxyService.Proxy.ClassroomResourceProxy;
 
 namespace ProxyService.Extensions
 {
@@ -61,6 +62,7 @@ namespace ProxyService.Extensions
             services.AddConfiguredGrpcClient<QuestionService.QuestionServiceClient>(
                 config["GrpcResourceUrl"]
             );
+
             services.AddConfiguredGrpcClient<AnswerService.AnswerServiceClient>(
                 config["GrpcResourceUrl"]
             );
@@ -70,7 +72,10 @@ namespace ProxyService.Extensions
             services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(
                 config["GrpcClassroomUrl"]
             );
- 
+            services.AddConfiguredGrpcClient<GrpcClassroomResource.GrpcClassroomResourceClient>(
+                config["GrpcClassroomUrl"]
+            );
+
             services.AddScoped<ICourseServiceProxy, CourseServiceProxy>();
             services.AddScoped<IAgeRangeServiceProxy, AgeRangeServiceProxy>();
             services.AddScoped<ICategoryServiceProxy, CategoryServiceProxy>();
@@ -83,6 +88,7 @@ namespace ProxyService.Extensions
             services.AddScoped<IQuestionServiceProxy, QuestionServiceProxy>();
             services.AddScoped<IAnswerServiceProxy, AnswerServiceProxy>();
             services.AddScoped<IClassroomServiceProxy, ClassroomServiceProxy>();
+            services.AddScoped<IClassroomResourceServiceProxy, ClassroomResourceServiceProxy>();
             services.AddScoped<IEnrollmentServiceProxy, EnrollmentServiceProxy>();
 
             return services;

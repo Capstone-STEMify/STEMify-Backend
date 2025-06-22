@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Features.Resources.Commands.CreateResource;
 using Classroom.Application.Models.ClassroomModels;
+using Classroom.Application.Specifications.ClassroomResources;
 using Classroom.Domain.Entities;
 using Shared.Protos.Classroom;
 
@@ -31,6 +32,19 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 ClassroomId = request.ClassroomId,
                 CourseId = request.CourseId,
+            };
+        }
+
+        // Map request gRPC → domain params
+        public static ClassroomResourceParams ToClassroomResourceParams(this GetClassroomResourcesRequest request)
+        {
+            return new ClassroomResourceParams
+            {
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize,
+                Search = request.Search,
+                OrderBy = request.OrderBy,
+                ClassroomId = request.ClassroomId
             };
         }
 

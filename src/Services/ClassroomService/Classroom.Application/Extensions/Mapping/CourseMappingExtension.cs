@@ -19,7 +19,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Status = (Shared.Enums.CourseStatus) response.Status,
                 Slug = response.Slug,
                 Duration = response.Duration,
-                //AgeRangeLabel = response.AgeRangeLabel,
+                AgeRangeLabel = response.AgeRangeLabel,
             };
         }
     }
