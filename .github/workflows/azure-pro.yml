@@ -23,7 +23,7 @@ jobs:
   deploy:
     name: 🌐 Deploy to Azure
     runs-on: ubuntu-latest
-    environment: ${{ 'production' }}
+    environment: ${{ github.event.inputs.environment || 'production' }}
     env:
       AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
@@ -70,38 +70,38 @@ jobs:
         AZURE_LOCATION: ${{ env.AZURE_LOCATION }}
         AZURE_SUBSCRIPTION_ID: ${{ env.AZURE_SUBSCRIPTION_ID }}
 
-    # - name: 🔐 Configure Database Authentication
-    #   run: |
-    #     echo "🔐 Ensuring PostgreSQL password consistency..."
-    #     echo "🔍 Debug: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
-    #     echo "🔍 Debug: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
+    - name: 🔐 Configure Database Authentication
+      run: |
+        echo "🔐 Ensuring PostgreSQL password consistency..."
+        echo "🔍 Debug: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
+        echo "🔍 Debug: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
         
-    #     # Explicitly export the environment variables for azd
-    #     export POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-admin}"
-    #     export PGADMIN_PASSWORD="${PGADMIN_PASSWORD:-admin}"
+        # Explicitly export the environment variables for azd
+        export POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-admin}"
+        export PGADMIN_PASSWORD="${PGADMIN_PASSWORD:-admin}"
         
-    #     echo "🔍 After export: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
-    #     echo "🔍 After export: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
-    #     echo "🔍 POSTGRES_PASSWORD value: ${POSTGRES_PASSWORD:0:5}***"
+        echo "🔍 After export: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
+        echo "🔍 After export: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
+        echo "🔍 POSTGRES_PASSWORD value: ${POSTGRES_PASSWORD:0:5}***"
         
-    #     # Set azd environment variables
-    #     azd env set POSTGRES_PASSWORD "${POSTGRES_PASSWORD:-admin}" || true
-    #     azd env set PGADMIN_PASSWORD "${PGADMIN_PASSWORD:-admin}" || true
+        # Set azd environment variables
+        azd env set POSTGRES_PASSWORD "${POSTGRES_PASSWORD:-admin}" || true
+        azd env set PGADMIN_PASSWORD "${PGADMIN_PASSWORD:-admin}" || true
         
-    #     # Check if password is not default 'admin' - if so, force ALL services redeploy
-    #     if [ "$POSTGRES_PASSWORD" != "admin" ]; then
-    #       echo "🔄 Non-default password detected. Force redeploying ALL services to ensure password sync..."
-    #       echo "This ensures all services get the updated password from environment variables"
+        # Check if password is not default 'admin' - if so, force ALL services redeploy
+        if [ "$POSTGRES_PASSWORD" != "admin" ]; then
+          echo "🔄 Non-default password detected. Force redeploying ALL services to ensure password sync..."
+          echo "This ensures all services get the updated password from environment variables"
           
-    #       # Force redeploy PostgreSQL first
-    #       azd deploy stemify-postgres --no-prompt
+          # Force redeploy PostgreSQL first
+          azd deploy stemify-postgres --no-prompt
           
-    #       # Wait for PostgreSQL to be ready with new password
-    #       echo "⏳ Waiting for PostgreSQL to initialize with new password..."
-    #       sleep 90
-    #     else
-    #       echo "✅ Using default password, no force redeploy needed"
-    #     fi
+          # Wait for PostgreSQL to be ready with new password
+          echo "⏳ Waiting for PostgreSQL to initialize with new password..."
+          sleep 90
+        else
+          echo "✅ Using default password, no force redeploy needed"
+        fi
 
     # - name: 🗄️ Deploy Database First (Ordered Deployment)
     #   run: |
@@ -168,12 +168,12 @@ jobs:
         echo "🔧 Setting API Gateway environment variables..."
         
         # Set client app URL
-        azd env set CLIENT_APP_URL "${{ env.CLIENT_APP_URL }}" || echo "Using default client app URL"
+        azd env set CLIENT_APP_URL "${{ secrets.CLIENT_APP_URL }}" || echo "Using default client app URL"
         # Set Redis configuration if provided
-        if [ -n "${{ env.REDIS_HOST }}" ]; then 
-         azd env set REDIS_HOST "${{ env.REDIS_HOST }}"
-         azd env set REDIS_PORT "${{ env.REDIS_PORT }}"
-         azd env set REDIS_PASSWORD "${{ env.REDIS_PASSWORD }}"
+        if [ -n "${{ secrets.REDIS_HOST }}" ]; then 
+         azd env set REDIS_HOST "${{ secrets.REDIS_HOST }}"
+         azd env set REDIS_PORT "${{ secrets.REDIS_PORT }}"
+         azd env set REDIS_PASSWORD "${{ secrets.REDIS_PASSWORD }}"
         fi
         
         echo "✅ API Gateway environment configured"
