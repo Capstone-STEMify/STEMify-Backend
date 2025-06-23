@@ -48,6 +48,7 @@ namespace ProxyService.Extensions
             // ✅ Classroom service gRPC clients
             services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(grpcClassroomUrl);
+            services.AddConfiguredGrpcClient<GrpcClassroomResource.GrpcClassroomResourceClient>(grpcClassroomUrl);
 
             // Register proxy services
             services.AddScoped<ICourseServiceProxy, CourseServiceProxy>();

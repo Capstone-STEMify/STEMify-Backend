@@ -1,8 +1,11 @@
 ﻿using Classroom.Application.Extensions.Mapping;
+using Classroom.Application.Features.ClassroomResources.Commands.DeleteClassroomResource;
 using Classroom.Application.Features.ClassroomResources.Queries.GetClassroomResourceList;
+using Classroom.Application.Features.Enrollments.Commands.DeleteEnrollment;
 using Grpc.Core;
 using MediatR;
 using Shared.Protos.Classroom;
+using Shared.Protos.Enrollment;
 
 namespace Classroom.API.Services
 {
@@ -47,6 +50,18 @@ namespace Classroom.API.Services
             };
             response.ClassroomResources.AddRange(result.Items.Select(e => e.ToGrpcClassroomResourceModel()));
 
+            return response;
+        }
+        public override async Task<DeleteClassroomResourceResponse> DeleteClassroomResource(
+            DeleteClassroomResourceRequest request,
+            ServerCallContext context
+        )
+        {
+            // Map request gRPC → domain model
+            var command = new DeleteClassroomResourceCommand(request.Id);
+            var result = await _mediator.Send(command);
+
+            var response = new DeleteClassroomResourceResponse { Success = result };
             return response;
         }
     }
