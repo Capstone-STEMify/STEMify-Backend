@@ -1,4 +1,5 @@
 using MassTransit;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.EntityFrameworkCore;
 using Resource.API.Extensions;
 using Resource.API.Services;
@@ -14,6 +15,32 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.AddServiceDefaults();
+
+        // Configure Kestrel for dual protocol support (HTTP/1.1 and HTTP/2)
+        builder.WebHost.ConfigureKestrel(options =>
+        {
+            var port = builder.Configuration.GetValue("PORT", 8080);
+
+            // Configure endpoint to support both HTTP/1.1 and HTTP/2
+            options.ListenAnyIP(port, listenOptions =>
+            {
+                listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+
+                // Enable HTTP/2 without TLS for Azure Container Apps
+                // This is required for gRPC in Azure Container Apps environment
+                listenOptions.UseConnectionLogging();
+            });
+
+            // Additional configuration for production environment
+            if (!builder.Environment.IsDevelopment())
+            {
+                // Configure limits for production
+                options.Limits.MaxConcurrentConnections = 1000;
+                options.Limits.MaxConcurrentUpgradedConnections = 100;
+                options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
+                options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+            }
+        });
 
         builder.AddNpgsqlDbContext<ResourceDbContext>("stemifyresource",
            configureSettings: settings =>
@@ -40,6 +67,14 @@ public class Program
         builder.Services.AddApplicationServices(builder.Configuration);
         builder.Services.AddInfrastructureServices(builder.Configuration);
         builder.Services.AddApiServices(builder.Configuration);
+
+        // Configure gRPC services with proper options
+        builder.Services.AddGrpc(options =>
+        {
+            options.EnableDetailedErrors = builder.Environment.IsDevelopment();
+            options.MaxReceiveMessageSize = 4 * 1024 * 1024; // 4MB
+            options.MaxSendMessageSize = 4 * 1024 * 1024; // 4MB
+        });
 
         builder.Services.AddMassTransit(x =>
         {
@@ -81,6 +116,7 @@ public class Program
         app.MapDefaultEndpoints();
 
         // Configure the HTTP request pipeline.
+        // Add gRPC services - these will automatically handle HTTP/2 requests
         app.MapGrpcService<CourseGrpcService>();
         app.MapGrpcService<AgeRangeGrpcService>();
         app.MapGrpcService<CategoryGrpcService>();
@@ -93,11 +129,16 @@ public class Program
         app.MapGrpcService<SectionGrpcService>();
         app.MapGrpcService<QuizGrpcService>();
 
+        // Add HTTP endpoint for HTTP/1.1 requests
         app.MapGet(
             "/",
             () =>
-                "Communication with gRPC endpoints must be made through a gRPC client. To learn how to create a client, visit: https://go.microsoft.com/fwlink/?linkid=2086909"
+                "Resource Service is running. HTTP/1.1 endpoints available at /health, /alive. gRPC endpoints require gRPC client."
         );
+
+        // Add health check endpoints for both protocols
+        app.MapGet("/health", () => "Healthy");
+        app.MapGet("/ready", () => "Ready");
 
         // Safe database initialization with retry logic (similar to Identity service approach)
         _ = Task.Run(async () =>

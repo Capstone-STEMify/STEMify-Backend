@@ -70,38 +70,38 @@ jobs:
         AZURE_LOCATION: ${{ env.AZURE_LOCATION }}
         AZURE_SUBSCRIPTION_ID: ${{ env.AZURE_SUBSCRIPTION_ID }}
 
-    - name: 🔐 Configure Database Authentication
-      run: |
-        echo "🔐 Ensuring PostgreSQL password consistency..."
-        echo "🔍 Debug: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
-        echo "🔍 Debug: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
+    # - name: 🔐 Configure Database Authentication
+    #   run: |
+    #     echo "🔐 Ensuring PostgreSQL password consistency..."
+    #     echo "🔍 Debug: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
+    #     echo "🔍 Debug: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
         
-        # Explicitly export the environment variables for azd
-        export POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-admin}"
-        export PGADMIN_PASSWORD="${PGADMIN_PASSWORD:-admin}"
+    #     # Explicitly export the environment variables for azd
+    #     export POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-admin}"
+    #     export PGADMIN_PASSWORD="${PGADMIN_PASSWORD:-admin}"
         
-        echo "🔍 After export: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
-        echo "🔍 After export: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
-        echo "🔍 POSTGRES_PASSWORD value: ${POSTGRES_PASSWORD:0:5}***"
+    #     echo "🔍 After export: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
+    #     echo "🔍 After export: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
+    #     echo "🔍 POSTGRES_PASSWORD value: ${POSTGRES_PASSWORD:0:5}***"
         
-        # Set azd environment variables
-        azd env set POSTGRES_PASSWORD "${POSTGRES_PASSWORD:-admin}" || true
-        azd env set PGADMIN_PASSWORD "${PGADMIN_PASSWORD:-admin}" || true
+    #     # Set azd environment variables
+    #     azd env set POSTGRES_PASSWORD "${POSTGRES_PASSWORD:-admin}" || true
+    #     azd env set PGADMIN_PASSWORD "${PGADMIN_PASSWORD:-admin}" || true
         
-        # Check if password is not default 'admin' - if so, force ALL services redeploy
-        if [ "$POSTGRES_PASSWORD" != "admin" ]; then
-          echo "🔄 Non-default password detected. Force redeploying ALL services to ensure password sync..."
-          echo "This ensures all services get the updated password from environment variables"
+    #     # Check if password is not default 'admin' - if so, force ALL services redeploy
+    #     if [ "$POSTGRES_PASSWORD" != "admin" ]; then
+    #       echo "🔄 Non-default password detected. Force redeploying ALL services to ensure password sync..."
+    #       echo "This ensures all services get the updated password from environment variables"
           
-          # Force redeploy PostgreSQL first
-          azd deploy stemify-postgres --no-prompt
+    #       # Force redeploy PostgreSQL first
+    #       azd deploy stemify-postgres --no-prompt
           
-          # Wait for PostgreSQL to be ready with new password
-          echo "⏳ Waiting for PostgreSQL to initialize with new password..."
-          sleep 90
-        else
-          echo "✅ Using default password, no force redeploy needed"
-        fi
+    #       # Wait for PostgreSQL to be ready with new password
+    #       echo "⏳ Waiting for PostgreSQL to initialize with new password..."
+    #       sleep 90
+    #     else
+    #       echo "✅ Using default password, no force redeploy needed"
+    #     fi
 
     # - name: 🗄️ Deploy Database First (Ordered Deployment)
     #   run: |
@@ -128,24 +128,24 @@ jobs:
     #     echo "⏳ Waiting for Identity API readiness (30 seconds)..."
     #     sleep 30
 
-    # - name: 📊 Deploy Application Services (Force Redeploy)
-    #   run: |
-    #     echo "📊 Step 3: Deploy application services with updated passwords..."
+    - name: 📊 Deploy Application Services (Force Redeploy)
+      run: |
+        echo "📊 Step 3: Deploy application services with updated passwords..."
         
-    #     # Check if we need to force redeploy due to password change
-    #     if [ "$POSTGRES_PASSWORD" != "admin" ]; then
-    #       echo "🔄 Force redeploying application services to ensure password sync..."
-    #     fi
+        # Check if we need to force redeploy due to password change
+        if [ "$POSTGRES_PASSWORD" != "admin" ]; then
+          echo "🔄 Force redeploying application services to ensure password sync..."
+        fi
         
-    #     # Deploy classroom and resource services in parallel since they don't depend on each other
-    #     azd deploy classroom-api --no-prompt &
-    #     azd deploy resource-api --no-prompt &
+        # Deploy classroom and resource services in parallel since they don't depend on each other
+        azd deploy classroom-api --no-prompt &
+        azd deploy resource-api --no-prompt &
         
-    #     # Wait for both to complete
-    #     wait
+        # Wait for both to complete
+        wait
         
-    #     echo "⏳ Waiting for application services readiness (30 seconds)..."
-    #     sleep 30
+        echo "⏳ Waiting for application services readiness (30 seconds)..."
+        sleep 30
 
     - name: 🌐 Deploy Gateway and Supporting Services
       run: |

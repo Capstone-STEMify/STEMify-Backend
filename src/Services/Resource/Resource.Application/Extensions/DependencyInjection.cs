@@ -18,8 +18,6 @@ namespace Resource.Application.Extensions
 
             services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
-            services.AddGrpc();
-
             return services;
         }
     }
