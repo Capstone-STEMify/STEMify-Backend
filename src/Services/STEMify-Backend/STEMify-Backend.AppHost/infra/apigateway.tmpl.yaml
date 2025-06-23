@@ -49,6 +49,21 @@ properties:
             value: http://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: services__resource-api__https__0
             value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          - name: GrpcClassroomUrl
+            value: http://classroom-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          - name: GrpcResourceUrl
+            value: http://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          - name: IdentityServiceUrl
+            value: http://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          - name: ClientApp
+            value: {{ .Env.CLIENT_APP_URL | default "https://localhost:3000" }}
+          - name: RedisConfig__Host
+            value: {{ .Env.REDIS_HOST | default "localhost" }}
+          - name: RedisConfig__Port
+            value: {{ .Env.REDIS_PORT | default "6379" }}
+          - name: RedisConfig__Password
+            value: {{ .Env.REDIS_PASSWORD | default "" }}
+          
     scale:
       minReplicas: 1
 tags:

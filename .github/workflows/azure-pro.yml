@@ -162,7 +162,22 @@ jobs:
         
         echo "⏳ Waiting for supporting services readiness (20 seconds)..."
         sleep 20
-
+    
+    - name: 🔧 Configure API Gateway Environment
+      run: |
+        echo "🔧 Setting API Gateway environment variables..."
+        
+        # Set client app URL
+        azd env set CLIENT_APP_URL "${{ env.CLIENT_APP_URL }}" || echo "Using default client app URL"
+        # Set Redis configuration if provided
+        if [ -n "${{ env.REDIS_HOST }}" ]; then 
+         azd env set REDIS_HOST "${{ env.REDIS_HOST }}"
+         azd env set REDIS_PORT "${{ env.REDIS_PORT }}"
+         azd env set REDIS_PASSWORD "${{ env.REDIS_PASSWORD }}"
+        fi
+        
+        echo "✅ API Gateway environment configured"
+        
     - name: 🚪 Deploy API Gateway (Final Step)
       run: |
         echo "🚪 Step 5: Deploy API Gateway as final step..."

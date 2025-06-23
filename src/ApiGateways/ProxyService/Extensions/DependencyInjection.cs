@@ -29,48 +29,26 @@ namespace ProxyService.Extensions
             IConfiguration config
         )
         {
-            // Add Grpc client factory
+            var grpcResourceUrl = GetGrpcUrl(config, "GrpcResourceUrl", "resource-api");
+            var grpcClassroomUrl = GetGrpcUrl(config, "GrpcClassroomUrl", "classroom-api");
 
-            services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(
-                config["GrpcResourceUrl"]
-            );
-            services.AddConfiguredGrpcClient<AgeRangeService.AgeRangeServiceClient>(
-                config["GrpcResourceUrl"]
-            );
-            services.AddConfiguredGrpcClient<CategoryService.CategoryServiceClient>(
-                config["GrpcResourceUrl"]
-            );
-            services.AddConfiguredGrpcClient<SkillService.SkillServiceClient>(
-                config["GrpcResourceUrl"]
-            );
-            services.AddConfiguredGrpcClient<StandardService.StandardServiceClient>(
-                config["GrpcResourceUrl"]
-            );
-            services.AddConfiguredGrpcClient<LessonService.LessonServiceClient>(
-                config["GrpcResourceUrl"]
-            );
-            services.AddConfiguredGrpcClient<SectionService.SectionServiceClient>(
-                config["GrpcResourceUrl"]
-            );
-            services.AddConfiguredGrpcClient<ContentService.ContentServiceClient>(
-                config["GrpcResourceUrl"]
-            );
-            services.AddConfiguredGrpcClient<QuizService.QuizServiceClient>(
-                config["GrpcResourceUrl"]
-            );
-            services.AddConfiguredGrpcClient<QuestionService.QuestionServiceClient>(
-                config["GrpcResourceUrl"]
-            );
-            services.AddConfiguredGrpcClient<AnswerService.AnswerServiceClient>(
-                config["GrpcResourceUrl"]
-            );
-            services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(
-                config["GrpcClassroomUrl"]
-            );
-            services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(
-                config["GrpcClassroomUrl"]
-            );
- 
+            services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<AgeRangeService.AgeRangeServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<CategoryService.CategoryServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<SkillService.SkillServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<StandardService.StandardServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<LessonService.LessonServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<SectionService.SectionServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<ContentService.ContentServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<QuizService.QuizServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<QuestionService.QuestionServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<AnswerService.AnswerServiceClient>(grpcResourceUrl);
+
+            // ✅ Classroom service gRPC clients
+            services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(grpcClassroomUrl);
+            services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(grpcClassroomUrl);
+
+            // Register proxy services
             services.AddScoped<ICourseServiceProxy, CourseServiceProxy>();
             services.AddScoped<IAgeRangeServiceProxy, AgeRangeServiceProxy>();
             services.AddScoped<ICategoryServiceProxy, CategoryServiceProxy>();
@@ -86,6 +64,42 @@ namespace ProxyService.Extensions
             services.AddScoped<IEnrollmentServiceProxy, EnrollmentServiceProxy>();
 
             return services;
+        }
+
+        /// <summary>
+        /// ✅ Get gRPC URL with validation and fallback logic
+        /// </summary>
+        private static string GetGrpcUrl(IConfiguration config, string configKey, string serviceName)
+        {
+            // Try to get from configuration first
+            var configUrl = config[configKey];
+
+            if (!string.IsNullOrEmpty(configUrl))
+            {
+                return configUrl;
+            }
+
+            // ✅ Fallback 1: Try to construct from Azure Container Apps domain
+            var containerAppsDomain = Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN");
+            if (!string.IsNullOrEmpty(containerAppsDomain))
+            {
+                var azureUrl = $"http://{serviceName}.{containerAppsDomain}";
+                Console.WriteLine($"⚠️ [{configKey}] not found in config. Using Azure fallback: {azureUrl}");
+                return azureUrl;
+            }
+
+            // ✅ Fallback 2: Development/localhost URLs
+            var fallbackUrl = configKey switch
+            {
+                "GrpcResourceUrl" => "http://localhost:7003",
+                "GrpcClassroomUrl" => "http://localhost:7002",
+                _ => "http://localhost:8080"
+            };
+
+            Console.WriteLine($"❌ [{configKey}] not found. Using development fallback: {fallbackUrl}");
+            Console.WriteLine($"🔍 Available config keys: {string.Join(", ", config.AsEnumerable().Select(c => c.Key))}");
+
+            return fallbackUrl;
         }
     }
 }
