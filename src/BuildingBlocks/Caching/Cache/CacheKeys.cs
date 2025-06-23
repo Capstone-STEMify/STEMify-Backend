@@ -1,0 +1,19 @@
+﻿namespace Caching.Cache
+{
+    public static class CacheKeys
+    {
+        public static string Key_Course_By_Id => "key_course_by_id";
+        public static string Key_Standard_By_Id => "key_standard_by_id";
+        public static string Key_Category_By_Id => "key_category_by_id";
+        public static string Key_Skill_By_Id => "key_skill_by_id";
+        public static string Key_Age_Range_By_Id => "key_age_range_by_id";
+        public static string Key_Lesson_By_Id => "key_lesson_by_id";
+        public static string Key_Section_By_Id => "key_section_by_id";
+        public static string Key_Content_By_Id => "key_content_by_id";
+        public static string Key_Quiz_By_Id => "key_quiz_by_id";
+        public static string Key_Question_By_Id => "key_question_by_id";
+        public static string Key_Answer_By_Id => "key_answer_by_id";
+        public static string Key_Classroom_By_Id => "key_classroom_by_id";
+        public static string Key_Enrollment_By_Id => "key_enrollment_by_id";
+    }
+}
