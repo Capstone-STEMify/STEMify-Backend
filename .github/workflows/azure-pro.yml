@@ -103,49 +103,49 @@ jobs:
           echo "✅ Using default password, no force redeploy needed"
         fi
 
-    - name: 🗄️ Deploy Database First (Ordered Deployment)
-      run: |
-        echo "🗄️ Step 1: Deploy PostgreSQL database first..."
-        azd deploy stemify-postgres --no-prompt
+    # - name: 🗄️ Deploy Database First (Ordered Deployment)
+    #   run: |
+    #     echo "🗄️ Step 1: Deploy PostgreSQL database first..."
+    #     azd deploy stemify-postgres --no-prompt
         
-        echo "⏳ Waiting for PostgreSQL to be fully ready (60 seconds)..."
-        sleep 60
+    #     echo "⏳ Waiting for PostgreSQL to be fully ready (60 seconds)..."
+    #     sleep 60
         
-        echo "🔍 Checking PostgreSQL health..."
-        # Give extra time for health probes to stabilize
-        sleep 30
+    #     echo "🔍 Checking PostgreSQL health..."
+    #     # Give extra time for health probes to stabilize
+    #     sleep 30
 
-    - name: 🔧 Deploy Core Services (Identity)
-      run: |
-        echo "🔧 Step 2: Deploy Identity services with database dependencies..."
-        azd deploy identity --no-prompt
+    # - name: 🔧 Deploy Core Services (Identity)
+    #   run: |
+    #     echo "🔧 Step 2: Deploy Identity services with database dependencies..."
+    #     azd deploy identity --no-prompt
         
-        echo "⏳ Waiting for Identity service readiness (45 seconds)..."
-        sleep 45
+    #     echo "⏳ Waiting for Identity service readiness (45 seconds)..."
+    #     sleep 45
         
-        azd deploy identity-api --no-prompt
+    #     azd deploy identity-api --no-prompt
         
-        echo "⏳ Waiting for Identity API readiness (30 seconds)..."
-        sleep 30
+    #     echo "⏳ Waiting for Identity API readiness (30 seconds)..."
+    #     sleep 30
 
-    - name: 📊 Deploy Application Services (Force Redeploy)
-      run: |
-        echo "📊 Step 3: Deploy application services with updated passwords..."
+    # - name: 📊 Deploy Application Services (Force Redeploy)
+    #   run: |
+    #     echo "📊 Step 3: Deploy application services with updated passwords..."
         
-        # Check if we need to force redeploy due to password change
-        if [ "$POSTGRES_PASSWORD" != "admin" ]; then
-          echo "🔄 Force redeploying application services to ensure password sync..."
-        fi
+    #     # Check if we need to force redeploy due to password change
+    #     if [ "$POSTGRES_PASSWORD" != "admin" ]; then
+    #       echo "🔄 Force redeploying application services to ensure password sync..."
+    #     fi
         
-        # Deploy classroom and resource services in parallel since they don't depend on each other
-        azd deploy classroom-api --no-prompt &
-        azd deploy resource-api --no-prompt &
+    #     # Deploy classroom and resource services in parallel since they don't depend on each other
+    #     azd deploy classroom-api --no-prompt &
+    #     azd deploy resource-api --no-prompt &
         
-        # Wait for both to complete
-        wait
+    #     # Wait for both to complete
+    #     wait
         
-        echo "⏳ Waiting for application services readiness (30 seconds)..."
-        sleep 30
+    #     echo "⏳ Waiting for application services readiness (30 seconds)..."
+    #     sleep 30
 
     - name: 🌐 Deploy Gateway and Supporting Services
       run: |
