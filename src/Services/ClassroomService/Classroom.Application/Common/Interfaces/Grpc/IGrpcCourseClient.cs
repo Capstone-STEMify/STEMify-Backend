@@ -1,10 +1,10 @@
 ﻿
-using Classroom.Domain.Entities;
+using Classroom.Application.Models.ClassroomModels;
 
 namespace Classroom.Application.Common.Interfaces.Grpc
 {
     public interface IGrpcCourseClient
     {
-        Task<Course> GetCourseByIdAsync(int courseId);
+        Task<CourseModel> GetCourseByIdAsync(int courseId);
     }
 }
