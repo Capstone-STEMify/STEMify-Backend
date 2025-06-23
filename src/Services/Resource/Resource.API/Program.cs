@@ -63,23 +63,61 @@ public class Program
                 "Communication with gRPC endpoints must be made through a gRPC client. To learn how to create a client, visit: https://go.microsoft.com/fwlink/?linkid=2086909"
         );
 
-        using (var scope = app.Services.CreateScope())
+        // Safe database initialization with retry logic (similar to Identity service approach)
+        _ = Task.Run(async () =>
         {
+            using var scope = app.Services.CreateScope();
             var services = scope.ServiceProvider;
             var resourceDbContext = services.GetRequiredService<ResourceDbContext>();
             var resourceDbSeed = scope.ServiceProvider.GetRequiredService<ResourceDbContextSeed>();
             var logger = services.GetRequiredService<ILogger<Program>>();
 
-            try
+            const int maxRetries = 10;
+            const int retryDelayMs = 5000;
+
+            for (int retryCount = 1; retryCount <= maxRetries; retryCount++)
             {
-                await resourceDbContext.Database.MigrateAsync();
-                await resourceDbSeed.SeedAsync();
+                try
+                {
+                    logger.LogInformation("🔄 Resource API - Database initialization attempt {RetryCount}/{MaxRetries}...", retryCount, maxRetries);
+
+                    // Wait a bit for PostgreSQL to be ready
+                    if (retryCount == 1)
+                    {
+                        await Task.Delay(10000); // Initial wait
+                    }
+
+                    // Test connection first
+                    await resourceDbContext.Database.OpenConnectionAsync();
+                    await resourceDbContext.Database.CloseConnectionAsync();
+
+                    // Migrate changes to the database
+                    await resourceDbContext.Database.MigrateAsync();
+                    logger.LogInformation("✅ Resource API - Database migrations completed");
+
+                    // Seed the database with data
+                    await resourceDbSeed.SeedAsync();
+                    logger.LogInformation("✅ Resource API - Database seeding completed");
+
+                    logger.LogInformation("🎉 Resource API - Database initialization successful!");
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning(ex, "⚠️ Resource API - Database initialization attempt {RetryCount} failed: {Message}", retryCount, ex.Message);
+
+                    if (retryCount < maxRetries)
+                    {
+                        logger.LogInformation("⏳ Resource API - Retrying in {Delay} seconds...", retryDelayMs / 1000);
+                        await Task.Delay(retryDelayMs);
+                    }
+                    else
+                    {
+                        logger.LogError(ex, "🔥 Resource API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.", maxRetries);
+                    }
+                }
             }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "A message occurred during migration");
-            }
-        }
+        });
 
         await app.RunAsync();
     }
