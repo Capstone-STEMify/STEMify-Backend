@@ -1,5 +1,4 @@
 ﻿using Contracts.Abstractions.Paging;
-using Resource.Application.Models.Course;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Extensions.Mapping
@@ -41,7 +40,7 @@ namespace Resource.Application.Extensions.Mapping
         // Map a page of Domain CourseResponse to gRPC PagedCourseList
         public static PagedCourseList ToGrpcPagedCourseList<T>(
             this IPageList<T> paged,
-            Func<T, Shared.Protos.Resource.CourseResponse> mapper) 
+            Func<T, Shared.Protos.Resource.CourseResponse> mapper)
             where T : class
         {
             var response = new PagedCourseList
