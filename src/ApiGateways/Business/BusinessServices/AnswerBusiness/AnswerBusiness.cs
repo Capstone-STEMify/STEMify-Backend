@@ -1,6 +1,6 @@
 ﻿using Business.Extensions.Mapping;
 using Business.Models.Answer;
-using CacheRedis.Cache;
+using Caching.Cache;
 using Infrastructure.Abstractions.Paging;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.AnswerGrpcProxy;

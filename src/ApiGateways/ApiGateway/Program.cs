@@ -3,7 +3,6 @@ using System.Threading.RateLimiting;
 using ApiGateway.Extensions;
 using ApiGateway.Middleware;
 using Business.Extensions;
-using CacheRedis.Extensions;
 using Microsoft.AspNetCore.RateLimiting;
 using ProxyService.Extensions;
 
@@ -29,7 +28,6 @@ public class Program
         builder.Services.AddSwaggerGen();
 
         builder.Services.AddApiServices(builder.Configuration);
-        builder.Services.AddRedisCaching(builder.Configuration);
         builder.Services.AddGrpcClients(builder.Configuration);
         builder.Services.AddBusinessServices(builder.Configuration);
 

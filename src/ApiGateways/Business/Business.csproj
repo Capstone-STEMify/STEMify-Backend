@@ -5,7 +5,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\CacheRedis\CacheRedis.csproj" />
     <ProjectReference Include="..\ProxyService\ProxyService.csproj" />
   </ItemGroup>
 </Project>
