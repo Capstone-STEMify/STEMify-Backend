@@ -69,24 +69,60 @@ app.MapGrpcService<ClassroomResourceGrpcService>();
 
 app.MapControllers();
 
-// Create a scope and call the service manually
-using var scope = app.Services.CreateScope();
-var services = scope.ServiceProvider;
-var classroomDbContext = services.GetRequiredService<ClassroomDbContext>();
-var classroomDbSeed = scope.ServiceProvider.GetRequiredService<ClassroomDbContextSeed>();
-var logger = services.GetRequiredService<ILogger<Program>>();
-
-try
+// Safe database initialization with retry logic (similar to Identity service approach)
+_ = Task.Run(async () =>
 {
-    // Migrate changes to the database
-    await classroomDbContext.Database.MigrateAsync();
+    using var scope = app.Services.CreateScope();
+    var services = scope.ServiceProvider;
+    var classroomDbContext = services.GetRequiredService<ClassroomDbContext>();
+    var classroomDbSeed = scope.ServiceProvider.GetRequiredService<ClassroomDbContextSeed>();
+    var logger = services.GetRequiredService<ILogger<Program>>();
 
-    // Seed the database with data
-    await classroomDbSeed.SeedAsync();
-}
-catch (Exception ex)
-{
-    logger.LogError(ex, "A message occured during migration");
-}
+    const int maxRetries = 10;
+    const int retryDelayMs = 5000;
+
+    for (int retryCount = 1; retryCount <= maxRetries; retryCount++)
+    {
+        try
+        {
+            logger.LogInformation("🔄 Classroom API - Database initialization attempt {RetryCount}/{MaxRetries}...", retryCount, maxRetries);
+
+            // Wait a bit for PostgreSQL to be ready
+            if (retryCount == 1)
+            {
+                await Task.Delay(10000); // Initial wait
+            }
+
+            // Test connection first
+            await classroomDbContext.Database.OpenConnectionAsync();
+            await classroomDbContext.Database.CloseConnectionAsync();
+
+            // Migrate changes to the database
+            await classroomDbContext.Database.MigrateAsync();
+            logger.LogInformation("✅ Classroom API - Database migrations completed");
+
+            // Seed the database with data
+            await classroomDbSeed.SeedAsync();
+            logger.LogInformation("✅ Classroom API - Database seeding completed");
+
+            logger.LogInformation("🎉 Classroom API - Database initialization successful!");
+            return;
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "⚠️ Classroom API - Database initialization attempt {RetryCount} failed: {Message}", retryCount, ex.Message);
+
+            if (retryCount < maxRetries)
+            {
+                logger.LogInformation("⏳ Classroom API - Retrying in {Delay} seconds...", retryDelayMs / 1000);
+                await Task.Delay(retryDelayMs);
+            }
+            else
+            {
+                logger.LogError(ex, "🔥 Classroom API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.", maxRetries);
+            }
+        }
+    }
+});
 
 app.Run();

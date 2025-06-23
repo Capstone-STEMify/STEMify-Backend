@@ -1,6 +1,5 @@
 ﻿using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.File;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Resource.Application.Common.Interfaces;

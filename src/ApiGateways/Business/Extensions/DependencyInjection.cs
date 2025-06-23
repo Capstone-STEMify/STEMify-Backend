@@ -13,6 +13,7 @@ using Business.BusinessServices.SkillBusiness;
 using Business.BusinessServices.StandardBusiness;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Caching.Cache;
 using Business.BusinessServices.ClassroomResourceBusiness;
 
 namespace Business.Extensions
@@ -38,6 +39,23 @@ namespace Business.Extensions
             services.AddScoped<IClassroomBusiness, ClassroomBusiness>();
             services.AddScoped<IEnrollmentBusiness, EnrollmentBusiness>();
             services.AddScoped<IClassroomResourceBusiness, ClassroomResourceBusiness>();
+
+            var redisHost = configuration["RedisConfig:Host"];
+            var redisPort = configuration["RedisConfig:Port"];
+            var redisPassword = configuration["RedisConfig:Password"];
+            var redisSsl = configuration["RedisConfig:Ssl"];
+
+            var connectionString =
+                $"{redisHost}:{redisPort},password={redisPassword},ssl={redisSsl},abortConnect=false";
+
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = connectionString;
+            });
+
+            services.AddScoped<ICacheRedis, CacheRedis>();
+
+            return services;
 
             return services;
         }
