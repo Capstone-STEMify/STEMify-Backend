@@ -77,4 +77,6 @@ var apiGateway = builder
    .WaitFor(resourceApiService)
    .WaitFor(classroomService);
 
+builder.AddProject<Projects.Notification_API>("notification-api");
+
 builder.Build().Run();
