@@ -1,8 +1,8 @@
 ﻿using MediatR;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Question;
 using Resource.Application.Specifications.Questions;
-using Resource.Application.Extensions.Mapping;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Question

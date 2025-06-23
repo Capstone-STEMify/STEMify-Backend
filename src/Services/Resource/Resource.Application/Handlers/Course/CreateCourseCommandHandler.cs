@@ -1,4 +1,6 @@
-﻿using MediatR;
+﻿using EventBus.Messages.Resource;
+using MassTransit;
+using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Common.Interfaces;
 using Shared.Protos.Resource;
@@ -8,6 +10,7 @@ namespace Resource.Application.Handlers.Course
     public class CreateCourseCommandHandler : IRequestHandler<CreateCourseCommand, CourseResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly IPublishEndpoint _publishEndpoint;
 
         public CreateCourseCommandHandler(IResourceUnitOfWork unitOfWork)
         {
@@ -21,6 +24,12 @@ namespace Resource.Application.Handlers.Course
         {
             try
             {
+                //var isTeacher = await _authenServiceClient.IsUserInRoleAsync(request.CreatedByUserId, "Teacher");
+                //if (!isTeacher)
+                //{
+                //    throw new UnauthorizedAccessException("User is not a teacher or does not exist.");
+                //}
+
                 var course = new Domain.Entities.Course
                 {
                     Title = request.Title,
@@ -37,6 +46,13 @@ namespace Resource.Application.Handlers.Course
 
                 await _unitOfWork.Courses.AddAsync(course, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                await _publishEndpoint.Publish(new CourseCreatedEvent
+                {
+                    CourseId = course.Id,
+                    Title = course.Title,
+                    CreatedByUserId = course.CreatedByUserId,
+                }, cancellationToken);
 
                 var response = new CourseResponse
                 {

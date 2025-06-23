@@ -1,7 +1,6 @@
-﻿using System.Reflection;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.EntityFrameworkCore;
 using Resource.Domain.Entities;
+using System.Reflection;
 
 namespace Resource.Infrastructure.Persistence;
 
