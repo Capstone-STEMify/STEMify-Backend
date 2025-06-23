@@ -4,16 +4,19 @@ using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Queries.Course;
 using Shared.Protos.Resource;
+using Microsoft.Extensions.Logging;
 
 namespace Resource.API.Services
 {
     public class CourseGrpcService : CourseService.CourseServiceBase
     {
         private readonly IMediator _mediator;
+        private readonly ILogger<CourseGrpcService> _logger;
 
-        public CourseGrpcService(IMediator mediator)
+        public CourseGrpcService(IMediator mediator, ILogger<CourseGrpcService> logger)
         {
             _mediator = mediator;
+            _logger = logger;
         }
 
         public override async Task<CourseResponse> CreateCourse(
@@ -41,6 +44,7 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "CreateCourse failed");
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"CreateCourse failed: {ex.Message}")
                 );
@@ -66,6 +70,7 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "GetCourse failed for ID {CourseId}", request.Id);
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"GetCourse failed: {ex.Message}")
                 );
@@ -97,6 +102,7 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "UpdateCourse failed for ID {CourseId}", request.Id);
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"UpdateCourse failed: {ex.Message}")
                 );
@@ -117,6 +123,7 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "DeleteCourse failed for ID {CourseId}", request.Id);
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"DeleteCourse failed: {ex.Message}")
                 );
@@ -133,6 +140,7 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "ListCourses failed");
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"ListCourses failed: {ex.Message}")
                 );
@@ -146,6 +154,9 @@ namespace Resource.API.Services
         {
             try
             {
+                _logger.LogInformation("🔍 QueryCourses called with Search='{Search}', PageNumber={PageNumber}, PageSize={PageSize}",
+                    request.Search, request.PageNumber, request.PageSize);
+
                 Domain.Enums.CourseStatus? status = null;
                 if (!string.IsNullOrWhiteSpace(request.Status))
                 {
@@ -172,11 +183,18 @@ namespace Resource.API.Services
                     IsPublic = request.IsPublic,
                     AgeRangeId = request.AgeRangeId
                 };
+
+                _logger.LogInformation("📤 Sending query to mediator...");
                 var result = await _mediator.Send(query);
+
+                _logger.LogInformation("✅ QueryCourses completed successfully. TotalCount={TotalCount}, PageNumber={PageNumber}",
+                    result.TotalCount, result.PageNumber);
+
                 return result;
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "❌ QueryCourses failed");
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"QueryCourses failed: {ex.Message}")
                 );

@@ -129,16 +129,40 @@ public class Program
         app.MapGrpcService<SectionGrpcService>();
         app.MapGrpcService<QuizGrpcService>();
 
-        // Add HTTP endpoint for HTTP/1.1 requests
-        app.MapGet(
-            "/",
-            () =>
-                "Resource Service is running. HTTP/1.1 endpoints available at /health, /alive. gRPC endpoints require gRPC client."
-        );
+        // Add HTTP endpoints for HTTP/1.1 requests on specific routes to avoid conflicts
+        app.MapGet("/api/info", () => new
+        {
+            Service = "Resource API",
+            Status = "Running",
+            Protocols = new[] { "HTTP/1.1", "HTTP/2 (gRPC)" },
+            Endpoints = new
+            {
+                Health = "/health",
+                Ready = "/ready",
+                Info = "/api/info"
+            },
+            GrpcServices = new[]
+            {
+                "resource.CourseService",
+                "resource.AgeRangeService",
+                "resource.CategoryService",
+                "resource.SkillService",
+                "resource.StandardService",
+                "resource.LessonService",
+                "resource.ContentService",
+                "resource.AnswerService",
+                "resource.QuestionService",
+                "resource.SectionService",
+                "resource.QuizService"
+            }
+        }).WithDisplayName("Service Information");
 
         // Add health check endpoints for both protocols
-        app.MapGet("/health", () => "Healthy");
-        app.MapGet("/ready", () => "Ready");
+        app.MapGet("/health", () => new { Status = "Healthy", Timestamp = DateTimeOffset.UtcNow })
+           .WithDisplayName("Health Check");
+
+        app.MapGet("/ready", () => new { Status = "Ready", Timestamp = DateTimeOffset.UtcNow })
+           .WithDisplayName("Readiness Check");
 
         // Safe database initialization with retry logic (similar to Identity service approach)
         _ = Task.Run(async () =>
