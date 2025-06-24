@@ -79,8 +79,6 @@ public class Program
 
         builder.Services.AddMassTransit(x =>
         {
-            x.AddConsumersFromNamespaceContaining<Consumers.CourseCreatedConsumer>();
-
             x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("course", false));
 
             x.UsingRabbitMq(
@@ -96,17 +94,6 @@ public class Program
                     //         h.Password(builder.Configuration.GetValue("RabbitMQ:Password", "guest"));
                     //     }
                     // );
-
-                    cfg.ReceiveEndpoint(
-                        "resource-course-created",
-                        e =>
-                        {
-                            // Retry consume company created failed
-                            e.UseMessageRetry(r => r.Interval(5, 5));
-
-                            e.ConfigureConsumer<Consumers.CourseCreatedConsumer>(context);
-                        }
-                    );
 
                     cfg.ConfigureEndpoints(context);
                 }
