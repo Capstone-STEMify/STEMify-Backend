@@ -8,8 +8,6 @@ namespace Classroom.Application.Common.Interfaces
         IAnnoucementRepository Annoucements { get; }
         IClassroomRepository Classrooms { get; }
         IEnrollmentRepository Enrollments { get; }
-        IStudentRepository Students { get; }
-        ICourseRepository Courses { get; }
         IClassroomResourceRepository ClassroomResources { get; }
     }
 }

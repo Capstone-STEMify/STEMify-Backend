@@ -14,15 +14,6 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 Id = classroomResource.Id,
                 ClassroomId = classroomResource.ClassroomId,
-                Course = new CourseModel
-                {
-                    Id = classroomResource.Course.Id,
-                    Title = classroomResource.Course.Title,
-                    Description = classroomResource.Course.Description,
-                    ImageUrl = classroomResource.Course.ImageUrl,
-                    AgeRangeLabel = classroomResource.Course.AgeRangeLabel,
-                    Duration = classroomResource.Course.Duration,
-                }
             };
         }
 

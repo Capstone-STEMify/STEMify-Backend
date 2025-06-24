@@ -35,8 +35,6 @@ namespace Classroom.Infrastructure.Extensions
             services.AddScoped<IAnnoucementRepository, AnnoucementRepository>();
             services.AddScoped<IClassroomRepository, ClassroomRepository>();
             services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
-            services.AddScoped<IStudentRepository, StudentRepository>();
-            services.AddScoped<ICourseRepository, CourseRepository>();
             services.AddScoped<IClassroomResourceRepository, ClassroomResourceRepository>();
 
             // Add cache service

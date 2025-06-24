@@ -34,23 +34,6 @@ namespace Classroom.Application.Extensions.Mapping
                 Grade = classroom.Grade,
                 StartDate = classroom.StartDate,
                 Status = classroom.Status.ToString(),
-                Courses = classroom.Resources?.Select(r => new CourseModel
-                {
-                    Id = r.Course.Id,
-                    Title = r.Course.Title,
-                    Description = r.Course.Description,
-                    ImageUrl = r.Course.ImageUrl,
-                    AgeRangeLabel = r.Course.AgeRangeLabel,
-                    Duration = r.Course.Duration,
-                }).ToList() ?? [],
-                Students = classroom .Enrollments?.Select(e => new StudentModel
-                {
-                    Id = e.Student.Id,
-                    StudentName = e.Student.Name,
-                    StudentEmail = e.Student.Email,
-                    StudentImageUrl = e.Student.ImageUrl,
-                })
-                .ToList() ?? [],
             };
         }
 
