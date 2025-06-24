@@ -19,6 +19,8 @@ using ProxyService.Proxy.QuizGrpcProxy;
 using ProxyService.Proxy.QuestionGrpcProxy;
 using ProxyService.Proxy.AnswerGrpcProxy;
 using Shared.Protos.Resource;
+using Shared.Protos.Notification;
+using ProxyService.Proxy.NotificationGrpcProxy;
 
 namespace ProxyService.Extensions
 {
@@ -31,6 +33,7 @@ namespace ProxyService.Extensions
         {
             var grpcResourceUrl = GetGrpcUrl(config, "GrpcResourceUrl", "resource-api");
             var grpcClassroomUrl = GetGrpcUrl(config, "GrpcClassroomUrl", "classroom-api");
+            var grpcNotificationUrl = GetGrpcUrl(config, "GrpcNotificationUrl", "notification-api");
 
             services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<AgeRangeService.AgeRangeServiceClient>(grpcResourceUrl);
@@ -48,6 +51,9 @@ namespace ProxyService.Extensions
             services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(grpcClassroomUrl);
 
+            // ✅ Notification service gRPC clients
+            services.AddConfiguredGrpcClient<NotificationService.NotificationServiceClient>(grpcNotificationUrl);
+
             // Register proxy services
             services.AddScoped<ICourseServiceProxy, CourseServiceProxy>();
             services.AddScoped<IAgeRangeServiceProxy, AgeRangeServiceProxy>();
@@ -62,6 +68,7 @@ namespace ProxyService.Extensions
             services.AddScoped<IAnswerServiceProxy, AnswerServiceProxy>();
             services.AddScoped<IClassroomServiceProxy, ClassroomServiceProxy>();
             services.AddScoped<IEnrollmentServiceProxy, EnrollmentServiceProxy>();
+            services.AddScoped<INotificationServiceProxy, NotificationServiceProxy>();
 
             return services;
         }
@@ -93,6 +100,7 @@ namespace ProxyService.Extensions
             {
                 "GrpcResourceUrl" => "http://localhost:7003",
                 "GrpcClassroomUrl" => "http://localhost:7002",
+                "GrpcNotificationUrl" => "http://localhost:7004",
                 _ => "http://localhost:8080"
             };
 
