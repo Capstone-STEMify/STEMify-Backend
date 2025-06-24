@@ -68,9 +68,7 @@ public static class Extensions
                     //.AddGrpcClientInstrumentation()
                     .AddHttpClientInstrumentation();
             });
-
         builder.AddOpenTelemetryExporters();
-
         return builder;
     }
 
@@ -92,6 +90,12 @@ public static class Extensions
         //    builder.Services.AddOpenTelemetry()
         //       .UseAzureMonitor();
         //}
+        // // Add Azure Application Insights
+        // if (!string.IsNullOrEmpty(builder.Configuration["ApplicationInsights:ConnectionString"]))
+        // {
+        //     builder.Services.AddApplicationInsightsTelemetry();
+        // }
+
 
         return builder;
     }
