@@ -98,8 +98,8 @@ _ = Task.Run(async () =>
             await EnsureDatabaseExists(classroomDbContext, logger);
 
             // Test connection first
-            //await classroomDbContext.Database.OpenConnectionAsync();
-            //await classroomDbContext.Database.CloseConnectionAsync();
+            await classroomDbContext.Database.OpenConnectionAsync();
+            await classroomDbContext.Database.CloseConnectionAsync();
 
             // Migrate changes to the database
             await classroomDbContext.Database.MigrateAsync();

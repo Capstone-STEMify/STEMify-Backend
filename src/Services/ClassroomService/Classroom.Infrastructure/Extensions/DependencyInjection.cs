@@ -12,6 +12,7 @@ using Infrastructure.Abstractions.Services.File;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Protos.Resource;
+using Shared.Protos.User;
 using Sieve.Services;
 
 namespace Classroom.Infrastructure.Extensions
@@ -60,6 +61,7 @@ namespace Classroom.Infrastructure.Extensions
 
             // Add Grpc client factory
             services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
 
             services.AddScoped<IGrpcCourseClient, GrpcCourseClient>();
             services.AddScoped<IGrpcUserClient, GrpcUserClient>();

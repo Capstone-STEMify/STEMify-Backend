@@ -1,18 +1,18 @@
 ﻿using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Models.EnrollmentModels;
-using Classroom.Domain.Enums;
 using Microsoft.Extensions.Logging;
-using Shared.Protos.Resource;
+using Shared.Exceptions;
+using Shared.Protos.User;
 
 namespace Classroom.Infrastructure.Services.Grpc
 {
     public class GrpcUserClient : IGrpcUserClient
     {
         private readonly ILogger<GrpcUserClient> _logger;
-        private readonly CourseService.CourseServiceClient _client;
+        private readonly GrpcUser.GrpcUserClient _client;
 
         public GrpcUserClient(ILogger<GrpcUserClient> logger,
-            CourseService.CourseServiceClient client)
+            GrpcUser.GrpcUserClient client)
         {
             _logger = logger;
             _client = client;
@@ -21,27 +21,25 @@ namespace Classroom.Infrastructure.Services.Grpc
         {
             _logger.LogInformation("Calling GRPC Service to get user by id: {id}", id);
 
-            //var request = new GetCourseRequest { Id = courseId };
-            //var response = await _client.GetCourseAsync(request);
+            var request = new GetUserRequest { Id = id.ToString() };
+            var response = await _client.GetUserByIdAsync(request);
 
-            //if (response == null)
-            //{
-            //    _logger.LogWarning("No user found for id: {id}", courseId);
-            //    throw new NotFoundException("No user found");
-            //}
-
-            _logger.LogInformation("Returning fake user data for testing, user id: {id}", id);
-
-            // Fake user data
-            var fakeUser = new UserModel
+            if (response == null)
             {
-                Id = id,
-                Name = "Test User",
-                Email = "test.user@example.com",
-                Role = UserRole.Student,
+                _logger.LogWarning("No user found for id: {id}", id);
+                throw new NotFoundException("No user found");
+            }
+
+            var userModel = new UserModel
+            {
+                UserId = response.User.UserId,
+                Name = response.User.Name,
+                Email = response.User.Email,
+                ImageUrl = response.User.ImageUrl,
             };
 
-            return await Task.FromResult(fakeUser);
+            return userModel;
         }
+
     }
 }

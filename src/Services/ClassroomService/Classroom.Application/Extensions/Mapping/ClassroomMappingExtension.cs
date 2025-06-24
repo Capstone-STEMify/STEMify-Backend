@@ -111,7 +111,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Status = classroomModel.Status,
                 Teacher = new GrpcUserModel
                 {
-                    Id = classroomModel.Teacher.Id.ToString(),
+                    Id = classroomModel.Teacher.UserId,
                     Name = classroomModel.Teacher.Name,
                     ImageUrl = classroomModel.Teacher.ImageUrl,
                     Email = classroomModel.Teacher.Email,
@@ -121,7 +121,7 @@ namespace Classroom.Application.Extensions.Mapping
                 {
                     classroomModel.Students.Select(s => new GrpcUserModel
                     {
-                        Id = s.Id.ToString(),
+                        Id = s.UserId,
                         Name = s.Name,
                         ImageUrl = s.ImageUrl,
                         Email = s.Email,
