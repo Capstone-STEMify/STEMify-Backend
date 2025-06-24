@@ -43,31 +43,31 @@ properties:
           - name: ConnectionStrings__stemifyclassroom
             secretRef: connectionstrings--stemifyclassroom
         # Add health probes to ensure proper startup order (within Azure limits)
-        probes:
-          - type: Startup
-            httpGet:
-              path: "/health"
-              port: {{ targetPortOrDefault 8080 }}
-            initialDelaySeconds: 60
-            periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 90
-          - type: Readiness
-            httpGet:
-              path: "/health"
-              port: {{ targetPortOrDefault 8080 }}
-            initialDelaySeconds: 30
-            periodSeconds: 5
-            timeoutSeconds: 5
-            failureThreshold: 24
-          - type: Liveness
-            httpGet:
-              path: "/health"
-              port: {{ targetPortOrDefault 8080 }}
-            initialDelaySeconds: 60
-            periodSeconds: 30
-            timeoutSeconds: 5
-            failureThreshold: 3
+        # probes:
+        #   - type: Startup
+        #     httpGet:
+        #       path: "/health"
+        #       port: {{ targetPortOrDefault 8080 }}
+        #     initialDelaySeconds: 60
+        #     periodSeconds: 10
+        #     timeoutSeconds: 5
+        #     failureThreshold: 90
+        #   - type: Readiness
+        #     httpGet:
+        #       path: "/health"
+        #       port: {{ targetPortOrDefault 8080 }}
+        #     initialDelaySeconds: 30
+        #     periodSeconds: 5
+        #     timeoutSeconds: 5
+        #     failureThreshold: 24
+        #   - type: Liveness
+        #     httpGet:
+        #       path: "/health"
+        #       port: {{ targetPortOrDefault 8080 }}
+        #     initialDelaySeconds: 60
+        #     periodSeconds: 30
+        #     timeoutSeconds: 5
+        #     failureThreshold: 3
     scale:
       minReplicas: 1
 tags:
