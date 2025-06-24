@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -13,17 +14,19 @@ var classroomDb = postgres.AddDatabase("stemifyclassroom");
 
 var resourceDb = postgres.AddDatabase("stemifyresource");
 
-// Add pgAdmin for database administration (Production)
-var pgAdmin = builder
-    .AddContainer("pgadmin", "dpage/pgadmin4")
-    .WithHttpEndpoint(targetPort: 5050, name: "http")
-    .WithExternalHttpEndpoints()
-    .WithEnvironment("PGADMIN_DEFAULT_EMAIL", "admin@stemify.com")
-    .WithEnvironment("PGADMIN_DEFAULT_PASSWORD", Environment.GetEnvironmentVariable("PGADMIN_PASSWORD") ?? "admin")
-    .WithEnvironment("PGADMIN_CONFIG_SERVER_MODE", "False")
-    .WithEnvironment("PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED", "False")
-    .WithEnvironment("PGADMIN_LISTEN_PORT", "5050")
-    .WaitFor(postgres);
+// Conditional pgAdmin configuration based on environment
+var pgAdmin = builder.Environment.IsProduction()
+    ? builder
+        .AddContainer("pgadmin", "dpage/pgadmin4")
+        .WithHttpEndpoint(targetPort: 5050, name: "http")
+        .WithExternalHttpEndpoints()
+        .WithEnvironment("PGADMIN_DEFAULT_EMAIL", "admin@stemify.com")
+        .WithEnvironment("PGADMIN_DEFAULT_PASSWORD", Environment.GetEnvironmentVariable("PGADMIN_PASSWORD") ?? "admin")
+        .WithEnvironment("PGADMIN_CONFIG_SERVER_MODE", "False")
+        .WithEnvironment("PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED", "False")
+        .WithEnvironment("PGADMIN_LISTEN_PORT", "5050")
+        .WaitFor(postgres)
+    : postgres.WithPgAdmin(); // Development/Staging: Use simple extension method
 
 // Add Identity Service with database reference and explicit postgres dependency
 var identityService = builder
