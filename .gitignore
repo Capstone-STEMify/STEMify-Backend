@@ -410,3 +410,4 @@ FodyWeavers.xsd
 .azure
 src/Services/STEMify-Backend/STEMify-Backend.AppHost/appsettings.json
 src/Services/STEMify-Backend/STEMify-Backend.AppHost/appsettings.json
+docs/*

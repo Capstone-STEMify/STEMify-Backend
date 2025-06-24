@@ -139,10 +139,7 @@ public class DatabaseInitializationHostedService : BackgroundService
 	{
 		_logger.LogInformation("🔌 Testing PostgreSQL server and database...");
 
-		// DEBUG: Log connection string for debugging
 		var connectionString = context.Database.GetConnectionString();
-		_logger.LogInformation("[DEBUG] Identity Service - Connection String: {ConnectionString}", connectionString);
-		Console.WriteLine($"[DEBUG] Identity Service - Connection String: {connectionString}");
 
 		// Parse connection string to get database name and create server connection
 		var connectionBuilder = new Npgsql.NpgsqlConnectionStringBuilder(connectionString);
