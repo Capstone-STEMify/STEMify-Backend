@@ -10,43 +10,43 @@ namespace Identity.Application.Users.Commands.ChangePassword;
 /// </summary>
 public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordCommand, bool>
 {
-	private readonly IIdentityUnitOfWork _unitOfWork;
-	private readonly IIdentityService _identityService;
+    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IIdentityService _identityService;
 
-	public ChangePasswordCommandHandler(
-		IIdentityUnitOfWork unitOfWork,
-		IIdentityService identityService)
-	{
-		_unitOfWork = unitOfWork;
-		_identityService = identityService;
-	}
+    public ChangePasswordCommandHandler(
+        IIdentityUnitOfWork unitOfWork,
+        IIdentityService identityService)
+    {
+        _unitOfWork = unitOfWork;
+        _identityService = identityService;
+    }
 
-	public async Task<bool> Handle(ChangePasswordCommand request, CancellationToken cancellationToken)
-	{
-		// Find user by ID
-		var userSpec = new UserByIdSpecification(request.UserId);
-		var user = await _unitOfWork.Users.FirstOrDefaultAsync(userSpec, cancellationToken);
+    public async Task<bool> Handle(ChangePasswordCommand request, CancellationToken cancellationToken)
+    {
+        // Find user by ID
+        var userSpec = new UserByIdSpecification(request.UserId);
+        var user = await _unitOfWork.Users.FirstOrDefaultAsync(userSpec, cancellationToken);
 
-		if (user == null)
-			throw new UserNotFoundException(request.UserId);
+        if (user == null)
+            throw new UserNotFoundException(request.UserId);
 
-		// Validate current password using IdentityService
-		var isCurrentPasswordValid = await _identityService.ValidateCredentialsAsync(
-			user.Email.Value,
-			request.CurrentPassword);
+        // Validate current password using IdentityService
+        var isCurrentPasswordValid = await _identityService.ValidateCredentialsAsync(
+            user.Email.Value,
+            request.CurrentPassword);
 
-		if (!isCurrentPasswordValid)
-			throw new InvalidPasswordException();
+        if (!isCurrentPasswordValid)
+            throw new InvalidPasswordException();
 
-		// TODO: Since we don't have direct password update in IdentityService, 
-		// this would require integration with ASP.NET Identity UserManager
-		// For now, we'll return a placeholder
+        // TODO: Since we don't have direct password update in IdentityService, 
+        // this would require integration with ASP.NET Identity UserManager
+        // For now, we'll return a placeholder
 
-		// In a real implementation, you would:
-		// 1. Get UserManager<ApplicationUser> from IdentityService
-		// 2. Find the ApplicationUser by ID
-		// 3. Use UserManager.ChangePasswordAsync
+        // In a real implementation, you would:
+        // 1. Get UserManager<ApplicationUser> from IdentityService
+        // 2. Find the ApplicationUser by ID
+        // 3. Use UserManager.ChangePasswordAsync
 
-		throw new NotImplementedException("Password change requires UserManager integration");
-	}
+        throw new NotImplementedException("Password change requires UserManager integration");
+    }
 }

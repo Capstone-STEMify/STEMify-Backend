@@ -7,8 +7,8 @@ namespace Identity.Application.Users.Commands.UpdateUser;
 /// </summary>
 public class UpdateUserCommand : IRequest<bool>
 {
-	public Guid UserId { get; init; }
-	public string? Email { get; init; }
-	public string? UserName { get; init; }
-	public string? FullName { get; init; }
+    public Guid UserId { get; init; }
+    public string? Email { get; init; }
+    public string? UserName { get; init; }
+    public string? FullName { get; init; }
 }

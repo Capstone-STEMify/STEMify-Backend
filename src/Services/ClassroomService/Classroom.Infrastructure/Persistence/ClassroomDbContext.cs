@@ -1,6 +1,6 @@
-﻿using System.Reflection;
-using Classroom.Domain.Entities;
+﻿using Classroom.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection;
 
 namespace Classroom.Infrastructure.Persistence
 {

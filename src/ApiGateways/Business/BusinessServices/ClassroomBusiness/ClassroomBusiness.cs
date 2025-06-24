@@ -4,7 +4,6 @@ using Caching.Cache;
 using Infrastructure.Abstractions.Paging;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.ClassroomProxy;
-using Shared.Protos.Classroom;
 
 namespace Business.BusinessServices.ClassroomBusiness
 {

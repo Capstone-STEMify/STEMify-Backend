@@ -1,6 +1,6 @@
-﻿using System.Linq.Expressions;
-using Contracts.Domains;
+﻿using Contracts.Domains;
 using Microsoft.EntityFrameworkCore.Query;
+using System.Linq.Expressions;
 
 namespace Contracts.Abstractions.Persistence.EfCore
 {

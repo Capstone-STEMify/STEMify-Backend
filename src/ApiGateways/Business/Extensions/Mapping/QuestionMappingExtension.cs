@@ -44,7 +44,7 @@ namespace Business.Extensions.Mapping
             }
             return new CreateQuestionRequest
             {
-                QuestionType = (Shared.Protos.Resource.QuestionType) questionCreate.QuestionType,
+                QuestionType = (Shared.Protos.Resource.QuestionType)questionCreate.QuestionType,
                 OrderIndex = questionCreate.OrderIndex,
             };
         }
@@ -73,7 +73,7 @@ namespace Business.Extensions.Mapping
             }
             return new UpdateQuestionRequest
             {
-                QuestionType = (Shared.Protos.Resource.QuestionType) questionUpdate.QuestionType,
+                QuestionType = (Shared.Protos.Resource.QuestionType)questionUpdate.QuestionType,
                 Content = questionUpdate.Content,
                 OrderIndex = questionUpdate.OrderIndex,
             };

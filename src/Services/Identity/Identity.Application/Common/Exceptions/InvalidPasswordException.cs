@@ -5,8 +5,8 @@ namespace Identity.Application.Common.Exceptions;
 /// </summary>
 public class InvalidPasswordException : ValidationException
 {
-	public InvalidPasswordException(string message = "Current password is incorrect")
-		: base(new[] { new FluentValidation.Results.ValidationFailure("password", message) })
-	{
-	}
+    public InvalidPasswordException(string message = "Current password is incorrect")
+        : base(new[] { new FluentValidation.Results.ValidationFailure("password", message) })
+    {
+    }
 }

@@ -1,8 +1,6 @@
 ﻿using Classroom.Domain.Constants;
 using Contracts.Abstractions.Services;
 using Infrastructure.Common;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Classroom.Infrastructure.Persistence
 {
@@ -32,7 +30,7 @@ namespace Classroom.Infrastructure.Persistence
                 _dbContext
             )
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.AnnouncementPath)
-                .SeedAsync(); 
+                .SeedAsync();
         }
     }
 }

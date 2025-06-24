@@ -25,7 +25,7 @@ namespace Classroom.Infrastructure.Services.Grpc
             var request = new GetCourseRequest { Id = courseId };
             var response = await _client.GetCourseAsync(request);
 
-            if(response == null)
+            if (response == null)
             {
                 _logger.LogWarning("No course found for id: {id}", courseId);
                 throw new NotFoundException("No course found");

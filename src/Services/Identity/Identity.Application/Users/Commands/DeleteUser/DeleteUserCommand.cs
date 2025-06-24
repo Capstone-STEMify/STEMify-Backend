@@ -7,10 +7,10 @@ namespace Identity.Application.Users.Commands.DeleteUser;
 /// </summary>
 public class DeleteUserCommand : IRequest<bool>
 {
-	public Guid UserId { get; init; }
+    public Guid UserId { get; init; }
 
-	public DeleteUserCommand(Guid userId)
-	{
-		UserId = userId;
-	}
+    public DeleteUserCommand(Guid userId)
+    {
+        UserId = userId;
+    }
 }

@@ -4,7 +4,6 @@ using Caching.Cache;
 using Infrastructure.Abstractions.Paging;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.EnrollmentGrpcProxy;
-using Shared.Protos.Enrollment;
 
 namespace Business.BusinessServices.EnrollmentBusiness
 {

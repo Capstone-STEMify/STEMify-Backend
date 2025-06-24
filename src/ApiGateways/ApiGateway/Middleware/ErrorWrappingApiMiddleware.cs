@@ -1,7 +1,6 @@
-﻿using System.Text.Json;
-using Grpc.Core;
-using ServiceStack.Messaging;
+﻿using Grpc.Core;
 using Shared.SeedWork;
+using System.Text.Json;
 
 namespace ApiGateway.Middleware
 {

@@ -1,7 +1,7 @@
-using System.Text;
 using Common.Logging.Extensions;
 using FluentValidation;
 using Identity.API.Middleware;
+using Identity.API.Services;
 using Identity.Application.Extensions;
 using Identity.Infrastructure;
 using Infrastructure.Middlewares;

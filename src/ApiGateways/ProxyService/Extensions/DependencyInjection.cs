@@ -1,27 +1,26 @@
-﻿using Grpc.Net.Client.Configuration;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ProxyService.Proxy.AgeRangeGrpcProxy;
+using ProxyService.Proxy.AnswerGrpcProxy;
 using ProxyService.Proxy.CategoryGrpcProxy;
 using ProxyService.Proxy.ClassroomGrpcProxy;
 using ProxyService.Proxy.ClassroomProxy;
+using ProxyService.Proxy.ClassroomResourceProxy;
+using ProxyService.Proxy.ContentGrpcProxy;
 using ProxyService.Proxy.CourseGrpcProxy;
 using ProxyService.Proxy.EnrollmentGrpcProxy;
+using ProxyService.Proxy.LessonGrpcProxy;
+using ProxyService.Proxy.NotificationGrpcProxy;
+using ProxyService.Proxy.QuestionGrpcProxy;
+using ProxyService.Proxy.QuizGrpcProxy;
+using ProxyService.Proxy.SectionGrpcProxy;
 using ProxyService.Proxy.SkillGrpcProxy;
 using ProxyService.Proxy.StandardGrpcProxy;
 using Shared.Extensions;
 using Shared.Protos.Classroom;
 using Shared.Protos.Enrollment;
-using ProxyService.Proxy.LessonGrpcProxy;
-using ProxyService.Proxy.SectionGrpcProxy;
-using ProxyService.Proxy.ContentGrpcProxy;
-using ProxyService.Proxy.QuizGrpcProxy;
-using ProxyService.Proxy.QuestionGrpcProxy;
-using ProxyService.Proxy.AnswerGrpcProxy;
-using Shared.Protos.Resource;
 using Shared.Protos.Notification;
-using ProxyService.Proxy.NotificationGrpcProxy;
-using ProxyService.Proxy.ClassroomResourceProxy;
+using Shared.Protos.Resource;
 
 namespace ProxyService.Extensions
 {

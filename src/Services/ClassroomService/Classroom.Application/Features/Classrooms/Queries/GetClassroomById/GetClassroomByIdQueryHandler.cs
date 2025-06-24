@@ -3,7 +3,6 @@ using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Specifications.Classrooms;
-using Classroom.Domain.Entities;
 using MediatR;
 using Shared.Exceptions;
 

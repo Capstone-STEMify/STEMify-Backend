@@ -7,7 +7,7 @@ namespace Identity.Application.Users.Commands.ChangePassword;
 /// </summary>
 public class ChangePasswordCommand : IRequest<bool>
 {
-	public Guid UserId { get; init; }
-	public string CurrentPassword { get; init; } = string.Empty;
-	public string NewPassword { get; init; } = string.Empty;
+    public Guid UserId { get; init; }
+    public string CurrentPassword { get; init; } = string.Empty;
+    public string NewPassword { get; init; } = string.Empty;
 }

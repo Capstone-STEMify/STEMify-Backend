@@ -83,7 +83,7 @@ namespace Business.Extensions.Mapping
             return new UpdateQuizRequest
             {
                 Title = quizUpdate.Title,
-                TotalMarks= quizUpdate.TotalMarks,
+                TotalMarks = quizUpdate.TotalMarks,
                 PassingMarks = quizUpdate.PassingMarks,
                 Duration = quizUpdate.Duration,
                 Status = (Shared.Protos.Resource.QuizStatus)quizUpdate.Status,

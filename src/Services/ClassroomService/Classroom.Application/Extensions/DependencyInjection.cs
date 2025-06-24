@@ -1,10 +1,9 @@
-﻿using System.Reflection;
-using Classroom.Application.Common.Behaviors;
+﻿using Classroom.Application.Common.Behaviors;
 using FluentValidation;
-using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
 
 namespace Classroom.Application.Extensions
 {

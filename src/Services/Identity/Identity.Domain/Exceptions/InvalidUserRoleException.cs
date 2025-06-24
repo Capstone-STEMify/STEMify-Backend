@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Identity.Domain.Enums;
+﻿using Identity.Domain.Enums;
 using Shared.Exceptions;
 
 namespace Identity.Domain.Exceptions
@@ -14,6 +9,7 @@ namespace Identity.Domain.Exceptions
             : base(
                 $"User with role {currentRole} cannot perform action: {action}",
                 "INVALID_USER_ROLE"
-            ) { }
+            )
+        { }
     }
 }

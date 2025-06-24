@@ -1,4 +1,3 @@
-using System.Reflection;
 using Common.Logging;
 using FluentValidation;
 using Identity.Application.Common.Behaviours;
@@ -7,6 +6,7 @@ using Identity.Application.Services;
 using Identity.Domain.Services;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
 
 namespace Identity.Application.Extensions;
 
@@ -16,30 +16,30 @@ namespace Identity.Application.Extensions;
 /// </summary>
 public static class ServiceCollectionExtensions
 {
-	public static IServiceCollection AddApplicationServices(this IServiceCollection services)
-	{
-		// Register MediatR
-		services.AddMediatR(cfg =>
-		{
-			cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
-		});
+    public static IServiceCollection AddApplicationServices(this IServiceCollection services)
+    {
+        // Register MediatR
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
+        });
 
-		// Register MediatR Behaviors (Order matters!)
-		// Use Common.Logging LoggingBehavior instead of local implementation
-		services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
-		services.AddTransient(typeof(IStreamPipelineBehavior<,>), typeof(StreamLoggingBehavior<,>));
-		services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
-		services.AddTransient(typeof(IPipelineBehavior<,>), typeof(PerformanceBehaviour<,>));
+        // Register MediatR Behaviors (Order matters!)
+        // Use Common.Logging LoggingBehavior instead of local implementation
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
+        services.AddTransient(typeof(IStreamPipelineBehavior<,>), typeof(StreamLoggingBehavior<,>));
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(PerformanceBehaviour<,>));
 
-		// Register FluentValidation
-		services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+        // Register FluentValidation
+        services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
-		// Register Domain Services
-		services.AddScoped<IUserDomainService, UserDomainService>();
+        // Register Domain Services
+        services.AddScoped<IUserDomainService, UserDomainService>();
 
-		// Register application services
-		services.AddScoped<IDataSeeder, DataSeederService>();
+        // Register application services
+        services.AddScoped<IDataSeeder, DataSeederService>();
 
-		return services;
-	}
+        return services;
+    }
 }

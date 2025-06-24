@@ -1,12 +1,11 @@
 using MassTransit;
-using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Resource.API.Extensions;
 using Resource.API.Services;
 using Resource.Application.Extensions;
 using Resource.Infrastructure.Extensions;
 using Resource.Infrastructure.Persistence;
-using Npgsql;
 
 namespace Resource.API;
 
