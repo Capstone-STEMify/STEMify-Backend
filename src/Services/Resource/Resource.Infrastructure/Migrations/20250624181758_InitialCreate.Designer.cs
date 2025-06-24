@@ -12,7 +12,7 @@ using Resource.Infrastructure.Persistence;
 namespace Resource.Infrastructure.Migrations
 {
     [DbContext(typeof(ResourceDbContext))]
-    [Migration("20250620154201_InitialCreate")]
+    [Migration("20250624181758_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
