@@ -18,12 +18,12 @@ namespace Classroom.API.Consumers
 
         public async Task Consume(ConsumeContext<StudentCreatedEvent> context)
         {
-            _logger.LogInformation(
-                "StudentCreatedConsumer: Consuming StudentCreatedEvent for student with ID {StudentId}",
-                context.Message.Id
-            );
-            var student = context.Message.ToCreateStudentCommand();
-            await _mediator.Send(student, context.CancellationToken);
+            //_logger.LogInformation(
+            //    "StudentCreatedConsumer: Consuming StudentCreatedEvent for student with ID {StudentId}",
+            //    context.Message.Id
+            //);
+            //var student = context.Message.ToCreateStudentCommand();
+            //await _mediator.Send(student, context.CancellationToken);
         }
     }
 }

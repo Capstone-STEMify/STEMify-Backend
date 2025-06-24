@@ -1,7 +1,10 @@
 using System.Text;
 using Common.Logging.Extensions;
+using Elastic.CommonSchema;
+using Identity.API.Services;
 using Identity.Application.Extensions;
 using Identity.Infrastructure;
+using Infrastructure.Middlewares;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
@@ -101,6 +104,11 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddGrpc(options =>
+{
+    options.Interceptors.Add<GrpcExceptionInterceptor>();
+});
+
 var app = builder.Build();
 
 // Map default endpoints (Aspire)
@@ -116,6 +124,8 @@ if (app.Environment.IsDevelopment())
         c.RoutePrefix = string.Empty; // Swagger at root
     });
 }
+
+app.MapGrpcService<UserGrpcService>();
 
 app.UseHttpsRedirection();
 

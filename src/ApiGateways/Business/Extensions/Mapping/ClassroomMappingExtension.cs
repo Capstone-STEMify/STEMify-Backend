@@ -31,31 +31,24 @@ namespace Business.Extensions.Mapping
                 UpdatedAt = grpcClassroomModel.UpdatedAt.ToDateTime(),
                 StartDate = grpcClassroomModel.StartDate.ToDateOnly(),
                 EndDate = grpcClassroomModel.EndDate.ToDateOnly(),
-                TeacherId = Guid.TryParse(grpcClassroomModel.TeacherId, out var guid)
-                    ? guid
-                    : throw new FormatException("TeacherId is not a valid GUID"),
                 ClassCode = grpcClassroomModel.ClassCode,
                 CoverImageUrl = grpcClassroomModel.CoverImageUrl,
                 Status = grpcClassroomModel.Status,
-                NumberOfStudents = grpcClassroomModel.NumberOfStudents,
-
-                Courses = grpcClassroomModel.Courses.Select(c => new Course
+                Teacher = new UserModel
                 {
-                    Id = c.Id,
-                    Title = c.Title,
-                    Description = c.Description,
-                    ImageUrl = c.ImageUrl,
-                    AgeRangeLabel = c.AgeRangeLabel,
-                    Duration = c.Duration,
-                }).ToList(),
-
+                    Id = grpcClassroomModel.Teacher.Id,
+                    Name = grpcClassroomModel.Teacher.Name,
+                    Email = grpcClassroomModel.Teacher.Email,
+                    ImageUrl = grpcClassroomModel.Teacher.ImageUrl,
+                },
+                NumberOfStudents = grpcClassroomModel.NumberOfStudents,
                 Students = grpcClassroomModel
-                    .Students.Select(s => new Student
+                    .Students.Select(s => new UserModel
                     {
                         Id = s.Id,
-                        StudentName = s.StudentName,
-                        StudentEmail = s.StudentEmail,
-                        StudentImageUrl = s.StudentImageUrl,
+                        Name = s.Name,
+                        Email = s.Email,
+                        ImageUrl = s.ImageUrl,
                     })
                     .ToList(),
             };

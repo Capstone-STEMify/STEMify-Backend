@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
+using Classroom.Application.Models.ClassroomModels;
 using Microsoft.Extensions.Logging;
 using Shared.Exceptions;
 using Shared.Protos.Resource;
@@ -17,7 +18,7 @@ namespace Classroom.Infrastructure.Services.Grpc
             _logger = logger;
             _client = client;
         }
-        public async Task<Domain.Entities.Course> GetCourseByIdAsync(int courseId)
+        public async Task<CourseModel> GetCourseByIdAsync(int courseId)
         {
             _logger.LogInformation("Calling GRPC Service to get course by id: {id}", courseId);
 
@@ -30,7 +31,7 @@ namespace Classroom.Infrastructure.Services.Grpc
                 throw new NotFoundException("No course found");
             }
 
-            var course = response.ToCourseEntity();
+            var course = response.ToCourseModel();
             return course;
         }
     }

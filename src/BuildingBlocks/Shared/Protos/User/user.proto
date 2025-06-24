@@ -1,0 +1,27 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.User";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+
+package user;
+
+service GrpcUser{
+	rpc GetUserById (GetUserRequest) returns (GrpcUserResponse);
+}
+
+message GrpcUserResponse {
+	GrpcUserModel user = 1;
+}
+
+message GrpcUserModel {
+	string userId = 1;
+	string email = 2;
+	string name = 3;
+	google.protobuf.StringValue imageUrl = 4;
+}
+
+message GetUserRequest {
+	string id = 1;
+}

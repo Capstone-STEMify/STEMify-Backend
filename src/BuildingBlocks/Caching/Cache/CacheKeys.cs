@@ -15,5 +15,6 @@
         public static string Key_Answer_By_Id => "key_answer_by_id";
         public static string Key_Classroom_By_Id => "key_classroom_by_id";
         public static string Key_Enrollment_By_Id => "key_enrollment_by_id";
+        public static string Key_User_By_Id => "key_user_by_id";
     }
 }

@@ -1,23 +1,30 @@
 ﻿using Classroom.Application.Common.Interfaces;
+using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
-using Classroom.Application.Specifications.Classrooms;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 {
-    public class CreateClassroomCommandHandler(IClassroomUnitOfWork unitOfWork)
-        : IRequestHandler<CreateClassroomCommand, ClassroomModel>
+    public class CreateClassroomCommandHandler : IRequestHandler<CreateClassroomCommand, ClassroomModel>
     {
-        private readonly IClassroomUnitOfWork _unitOfWork = unitOfWork;
+        private readonly IClassroomUnitOfWork _unitOfWork;
+        private readonly IUserCacheService _userCache;
+        public CreateClassroomCommandHandler(IClassroomUnitOfWork unitOfWork, IUserCacheService userCache)
+        {
+            _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
+            _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
+        }
 
         public async Task<ClassroomModel> Handle(
             CreateClassroomCommand request,
             CancellationToken cancellationToken
         )
         {
-            // TODO: Validate and fetch external resources if needed
+            // Validate and fetch external resources if needed
+            // get teacher from cache, if not found in cache, it will call gRPC to identity service
+            var teacher = await _userCache.GetByIdAsync(request.TeacherId, cancellationToken);
 
             // Convert the CreateClassroomModel to a Classroom entity
             var classroomEntity = request.ToClassroomEntity();
@@ -45,11 +52,11 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 
             // save all changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            // Get classroom and return after successful creation
-            classroomEntity = await _unitOfWork.Classrooms.FirstOrDefaultAsync(
-                new ClassroomByIdSpecification(classroomEntity.Id)
-            );
-            return classroomEntity.ToClassroomModel();
+            // Map the Classroom entity to ClassroomModel
+            var classroomModel = classroomEntity.ToClassroomModel();
+            classroomModel.Teacher = teacher;
+
+            return classroomModel;
         }
 
         /// <summary>
