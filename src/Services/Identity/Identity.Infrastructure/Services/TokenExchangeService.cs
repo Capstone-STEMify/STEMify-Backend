@@ -1,13 +1,10 @@
-using System.Security.Claims;
 using Identity.Application.Auth.Commands.ProcessTokenExchange;
 using Identity.Application.Common.Interfaces;
 using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Abstractions;
-using OpenIddict.Server.AspNetCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Identity.Infrastructure.Services;

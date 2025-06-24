@@ -1,11 +1,9 @@
 ﻿using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Features.ClassroomResources.Commands.DeleteClassroomResource;
 using Classroom.Application.Features.ClassroomResources.Queries.GetClassroomResourceList;
-using Classroom.Application.Features.Enrollments.Commands.DeleteEnrollment;
 using Grpc.Core;
 using MediatR;
 using Shared.Protos.Classroom;
-using Shared.Protos.Enrollment;
 
 namespace Classroom.API.Services
 {

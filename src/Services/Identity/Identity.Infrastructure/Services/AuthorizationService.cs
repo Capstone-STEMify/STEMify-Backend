@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Identity.Application.Auth.Commands.ProcessAuthorization;
 using Identity.Application.Common.Interfaces;
 using Identity.Infrastructure.Identity;
@@ -6,11 +5,10 @@ using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Primitives;
 using OpenIddict.Abstractions;
-using OpenIddict.Server.AspNetCore;
+using System.Security.Claims;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Identity.Infrastructure.Services;

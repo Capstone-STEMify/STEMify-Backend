@@ -1,10 +1,9 @@
-﻿using System.Text.Json;
-using Grpc.Core;
+﻿using Grpc.Core;
 using Grpc.Core.Interceptors;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Shared.Exceptions;
-using Shared.SeedWork;
+using System.Text.Json;
 
 namespace Infrastructure.Middlewares
 {

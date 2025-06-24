@@ -1,7 +1,6 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Extensions;
-using Identity.Application.Services;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Data.Seeders;
 using Identity.Infrastructure.Identity;

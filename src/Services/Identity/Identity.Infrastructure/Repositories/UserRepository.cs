@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Ardalis.Specification;
 using Contracts.Abstractions.Paging;
 using Contracts.Common.Interfaces.Paging;
@@ -10,9 +9,9 @@ using Identity.Domain.ValueObjects;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Extensions;
 using Identity.Infrastructure.Identity;
-using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace Identity.Infrastructure.Repositories;
 

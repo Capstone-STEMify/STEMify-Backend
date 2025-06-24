@@ -1,8 +1,8 @@
-using System.Collections.Immutable;
-using System.Security.Claims;
 using Identity.Application.Common.Interfaces;
 using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Abstractions;
+using System.Collections.Immutable;
+using System.Security.Claims;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Identity.Infrastructure.Services;
