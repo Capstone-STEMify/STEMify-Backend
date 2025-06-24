@@ -1,19 +1,21 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
+using System.Diagnostics;
 
 namespace Microsoft.Extensions.Hosting;
 
-// Adds common .NET Aspire services: service discovery, resilience, health checks, and OpenTelemetry.
-// This project should be referenced by each service project in your solution.
-// To learn more about using this project, see https://aka.ms/dotnet/aspire/service-defaults
+
 public static class Extensions
 {
+    private const string HealthEndpointPath = "/health";
+    private const string AlivenessEndpointPath = "/alive";
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
@@ -44,6 +46,8 @@ public static class Extensions
     public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
+        Activity.DefaultIdFormat = ActivityIdFormat.W3C;
+
         builder.Logging.AddOpenTelemetry(logging =>
         {
             logging.IncludeFormattedMessage = true;
@@ -54,23 +58,88 @@ public static class Extensions
             .Services.AddOpenTelemetry()
             .WithMetrics(metrics =>
             {
-                metrics
-                    .AddAspNetCoreInstrumentation()
-                    .AddHttpClientInstrumentation()
-                    .AddRuntimeInstrumentation();
+                // Built-in metrics
+                metrics.AddAspNetCoreInstrumentation()
+                       .AddHttpClientInstrumentation()
+                       .AddRuntimeInstrumentation();
+
+                // Custom meters - add your application-specific meters here
+                // metrics.AddMeter("STEMifyBackend.Identity")
+                //        .AddMeter("STEMifyBackend.Classroom")
+                //        .AddMeter("STEMifyBackend.Resource");
+
+                // Enhanced HTTP metrics configuration
+                metrics.AddView(
+                    "http.server.request.duration",
+                    new ExplicitBucketHistogramConfiguration
+                    {
+                        Boundaries = [0, 0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10]
+                    });
             })
             .WithTracing(tracing =>
             {
-                tracing
-                    .AddSource(builder.Environment.ApplicationName)
-                    .AddAspNetCoreInstrumentation()
-                    // Uncomment the following line to enable gRPC instrumentation (requires the OpenTelemetry.Instrumentation.GrpcNetClient package)
-                    //.AddGrpcClientInstrumentation()
-                    .AddHttpClientInstrumentation();
+                // Built-in instrumentation
+                tracing.AddSource(builder.Environment.ApplicationName);
+
+                // Enhanced ASP.NET Core instrumentation
+                tracing.AddAspNetCoreInstrumentation(options =>
+                {
+                    options.RecordException = true;
+                    options.Filter = context =>
+                        !context.Request.Path.StartsWithSegments(HealthEndpointPath) &&
+                        !context.Request.Path.StartsWithSegments(AlivenessEndpointPath);
+
+                    // Enrich spans with additional data
+                    options.EnrichWithHttpRequest = (activity, request) =>
+                    {
+                        activity.SetTag("http.request.header.user-agent", request.Headers.UserAgent.ToString());
+                        activity.SetTag("http.request.header.correlation-id",
+                            request.Headers["X-Correlation-ID"].FirstOrDefault());
+                        activity.SetTag("http.request.client_ip",
+                            request.HttpContext.Connection.RemoteIpAddress?.ToString());
+                    };
+                    options.EnrichWithHttpResponse = (activity, response) =>
+                    {
+                        activity.SetTag("http.response.header.content-type",
+                            response.Headers.ContentType.ToString());
+                    };
+                });
+
+                // Enhanced HTTP client instrumentation
+                tracing.AddHttpClientInstrumentation(options =>
+                {
+                    options.RecordException = true;
+                    options.EnrichWithHttpRequestMessage = (activity, request) =>
+                    {
+                        if (request.Headers.TryGetValues("X-Correlation-ID", out var correlationIds))
+                        {
+                            activity.SetTag("http.client.request.header.correlation-id",
+                                correlationIds.FirstOrDefault());
+                        }
+                    };
+                });
+
+
+                tracing.AddGrpcClientInstrumentation();
+                // Message bus instrumentation
+                tracing.AddSource("MassTransit");
+
+                // Custom activity sources
+                // tracing.AddSource("STEMifyBackend.Identity")
+                //        .AddSource("STEMifyBackend.Classroom")
+                //        .AddSource("STEMifyBackend.Resource");
+
+                // Development vs Production sampling
+                if (builder.Environment.IsDevelopment())
+                {
+                    tracing.SetSampler(new AlwaysOnSampler());
+                }
+                else
+                {
+                    tracing.SetSampler(new TraceIdRatioBasedSampler(0.1)); // 10% sampling in production
+                }
             });
-
         builder.AddOpenTelemetryExporters();
-
         return builder;
     }
 
@@ -85,13 +154,37 @@ public static class Extensions
         {
             builder.Services.AddOpenTelemetry().UseOtlpExporter();
         }
+        // External observability stack integration
+        var externalStackEnabled = builder.Configuration.GetValue<bool>("Observability:ExternalStackEnabled");
+        if (externalStackEnabled)
+        {
+            builder.Services.AddOpenTelemetry()
+                .WithTracing(tracing =>
+                {
+                    // Jaeger
+                    var jaegerEndpoint = builder.Configuration["Observability:Exporters:Jaeger:Endpoint"];
+                    if (!string.IsNullOrEmpty(jaegerEndpoint))
+                    {
+                        tracing.AddOtlpExporter(opt => opt.Endpoint = new Uri(jaegerEndpoint));
+                    }
+                })
+                .WithMetrics(metrics =>
+                {
+                    // Prometheus
+                    var prometheusEnabled = builder.Configuration.GetValue<bool>("Observability:Exporters:Prometheus:Enabled");
+                    if (prometheusEnabled)
+                    {
+                        metrics.AddPrometheusExporter();
+                    }
+                });
+        }
 
-        // Uncomment the following lines to enable the Azure Monitor exporter (requires the Azure.Monitor.OpenTelemetry.AspNetCore package)
-        //if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
-        //{
-        //    builder.Services.AddOpenTelemetry()
-        //       .UseAzureMonitor();
-        //}
+        // // Add Azure Application Insights
+        // if (!string.IsNullOrEmpty(builder.Configuration["ApplicationInsights:ConnectionString"]))
+        // {
+        //     builder.Services.AddApplicationInsightsTelemetry();
+        // }
+
 
         return builder;
     }
@@ -109,18 +202,18 @@ public static class Extensions
 
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
-        // Adding health checks endpoints to applications in non-development environments has security implications.
-        // See https://aka.ms/dotnet/aspire/healthchecks for details before enabling these endpoints in non-development environments.
-        if (app.Environment.IsDevelopment())
+        // Health checks
+        app.MapHealthChecks("/health");
+        app.MapHealthChecks("/alive", new HealthCheckOptions
         {
-            // All health checks must pass for app to be considered ready to accept traffic after starting
-            app.MapHealthChecks("/health");
+            Predicate = r => r.Tags.Contains("live")
+        });
 
-            // Only health checks tagged with the "live" tag must pass for app to be considered alive
-            app.MapHealthChecks(
-                "/alive",
-                new HealthCheckOptions { Predicate = r => r.Tags.Contains("live") }
-            );
+        // Prometheus metrics endpoint (when using external stack)
+        var externalStackEnabled = app.Configuration.GetValue<bool>("Observability:ExternalStackEnabled");
+        if (externalStackEnabled)
+        {
+            app.MapPrometheusScrapingEndpoint();
         }
 
         return app;

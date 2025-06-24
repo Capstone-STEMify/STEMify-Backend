@@ -11,7 +11,7 @@ namespace Identity.Web.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-//[Authorize]
+[Authorize]
 public class StudentController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -29,16 +29,8 @@ public class StudentController : ControllerBase
     [HttpPost("profile")]
     public async Task<IActionResult> CreateProfile([FromBody] CreateStudentProfileCommand command)
     {
-        try
-        {
-            var result = await _mediator.Send(command);
-            return Ok(ApiResult<Guid>.Succeeded(result));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error creating student profile");
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        var result = await _mediator.Send(command);
+        return Ok(ApiResult<Guid>.Succeeded(result));
     }
 
     /// <summary>
@@ -47,16 +39,8 @@ public class StudentController : ControllerBase
     [HttpPut("profile")]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateStudentProfileCommand command)
     {
-        try
-        {
-            await _mediator.Send(command);
-            return Ok(ApiResult<string>.Succeeded("Profile updated successfully"));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error updating student profile");
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        await _mediator.Send(command);
+        return Ok(ApiResult<string>.Succeeded("Profile updated successfully"));
     }
 
     /// <summary>
@@ -65,17 +49,9 @@ public class StudentController : ControllerBase
     [HttpGet("profile/{userId:guid}")]
     public async Task<IActionResult> GetProfile(Guid userId)
     {
-        try
-        {
-            var query = new GetStudentProfileQuery { UserId = userId };
-            var result = await _mediator.Send(query);
-            return Ok(ApiResult<GetStudentProfileResponse>.Succeeded(result));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error getting student profile for user {UserId}", userId);
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        var query = new GetStudentProfileQuery { UserId = userId };
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<GetStudentProfileResponse>.Succeeded(result));
     }
 
     /// <summary>
@@ -84,72 +60,43 @@ public class StudentController : ControllerBase
     [HttpGet("profile/me")]
     public async Task<IActionResult> GetMyProfile()
     {
-        try
-        {
-            var query = new GetMyStudentProfileQuery();
-            var result = await _mediator.Send(query);
-            return Ok(ApiResult<GetStudentProfileResponse>.Succeeded(result));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error getting current user's student profile");
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        var query = new GetMyStudentProfileQuery();
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<GetStudentProfileResponse>.Succeeded(result));
     }
 
     /// <summary>
     /// Get all students with pagination
     /// </summary>
     [HttpGet]
+    [Authorize(Roles = "Admin,Teacher")]
     public async Task<IActionResult> GetAllStudents([FromQuery] GetAllStudentsQuery query)
     {
-        try
-        {
-            var result = await _mediator.Send(query);
-            return Ok(ApiResult<GetAllStudentsResponse>.Succeeded(result));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error getting all students");
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<GetAllStudentsResponse>.Succeeded(result));
     }
 
     /// <summary>
     /// Search students by major
     /// </summary>
     [HttpGet("search")]
+    [Authorize(Roles = "Admin,Teacher")]
     public async Task<IActionResult> SearchStudents([FromQuery] SearchStudentsQuery query)
     {
-        try
-        {
-            var result = await _mediator.Send(query);
-            return Ok(ApiResult<GetAllStudentsResponse>.Succeeded(result));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error searching students");
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<GetAllStudentsResponse>.Succeeded(result));
     }
 
     /// <summary>
     /// Get students by age range
     /// </summary>
     [HttpGet("age-range")]
+    [Authorize(Roles = "Admin,Teacher")]
     public async Task<IActionResult> GetStudentsByAgeRange(
         [FromQuery] GetStudentsByAgeRangeQuery query
     )
     {
-        try
-        {
-            var result = await _mediator.Send(query);
-            return Ok(ApiResult<GetAllStudentsResponse>.Succeeded(result));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error getting students by age range");
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<GetAllStudentsResponse>.Succeeded(result));
     }
 }

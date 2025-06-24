@@ -2,8 +2,7 @@ name: identity-ci-cd
 
 on:
   push:
-    branches:
-      - '*'
+    branches: [ main ]
 #     paths:
 #       - src/Services/Identity/**
 #       - tests/Identity/**

@@ -42,6 +42,8 @@ properties:
             value: in_memory
           - name: ConnectionStrings__stemifyresource
             secretRef: connectionstrings--stemifyresource
+          - name: RabbitMq__Url
+            value: {{ .Env.RABBITMQ_URL }}
         # Add health probes to ensure proper startup order (within Azure limits)
         # probes:
         #   - type: Startup

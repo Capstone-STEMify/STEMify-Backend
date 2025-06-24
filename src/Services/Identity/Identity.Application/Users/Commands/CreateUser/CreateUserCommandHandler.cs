@@ -1,3 +1,4 @@
+using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Specifications;
 using Identity.Domain.Entities;
@@ -37,7 +38,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
             cancellationToken
         );
         if (existingUserByEmail != null)
-            throw new InvalidOperationException("Email already exists");
+            throw new DuplicateUserException("email", request.Email);
 
         var userNameSpec = new UserByUserNameSpecification(userName);
         var existingUserByUserName = await _unitOfWork.Users.FirstOrDefaultAsync(
@@ -45,7 +46,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
             cancellationToken
         );
         if (existingUserByUserName != null)
-            throw new InvalidOperationException("Username already exists");
+            throw new DuplicateUserException("userName", request.UserName);
 
         // Create ASP.NET Identity user with password
         var (result, identityUserId) = await _identityService.CreateUserAsync(

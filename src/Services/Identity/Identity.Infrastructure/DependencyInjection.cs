@@ -54,11 +54,6 @@ public static class DependencyInjection
         // services.AddScoped<IEfUnitOfWork<ApplicationDbContext>, EfUnitOfWork<ApplicationDbContext>>();
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
 
-        // Repositories
-        services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
-        services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();
-
         // Identity Framework Configuration
         services
             .AddIdentity<ApplicationUser, ApplicationRole>(options =>
@@ -166,9 +161,6 @@ public static class DependencyInjection
             var connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? configuration.GetConnectionString("stemifyidentity")
                 ?? throw new InvalidOperationException("No database connection string found. Please configure 'DefaultConnection' or 'stemifyidentity' connectionstring.");
-
-            // DEBUG: Log connection string for debugging
-            Console.WriteLine($"[DEBUG] Identity Service - Connection String: {connectionString}");
 
             services.AddDbContext<ApplicationDbContext>(options =>
             {

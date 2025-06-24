@@ -1,7 +1,7 @@
 using System.Text;
 using Common.Logging.Extensions;
-using Elastic.CommonSchema;
-using Identity.API.Services;
+using FluentValidation;
+using Identity.API.Middleware;
 using Identity.Application.Extensions;
 using Identity.Infrastructure;
 using Infrastructure.Middlewares;
@@ -18,6 +18,9 @@ builder.AddServiceDefaults();
 
 // Add services to the container
 builder.Services.AddControllers();
+
+// Add FluentValidation
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
 // Add OpenAPI/Swagger
 builder.Services.AddEndpointsApiExplorer();
@@ -128,6 +131,9 @@ if (app.Environment.IsDevelopment())
 app.MapGrpcService<UserGrpcService>();
 
 app.UseHttpsRedirection();
+
+// Add global exception handling middleware
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseCors();
 
