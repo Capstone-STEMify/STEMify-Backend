@@ -1,4 +1,5 @@
 using Common.Logging.Extensions;
+using Common.Logging.Enrichers;
 using Identity.Application.Extensions;
 using Identity.Infrastructure;
 using Identity.Infrastructure.Data;
@@ -10,6 +11,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Serilog;
 
 namespace Identity.Web.Extensions;
 
@@ -121,6 +123,13 @@ public static class ProgramExtensions
 			app.UseExceptionHandler("/Error");
 			app.UseHsts();
 		}
+
+		// Configure Serilog request logging with custom level filter
+		app.UseSerilogRequestLogging(options =>
+		{
+			options.GetLevel = LogEnricher.GetLogLevel;
+			options.EnrichDiagnosticContext = LogEnricher.EnrichFromRequest;
+		});
 
 		// Configure middleware
 		app.UseMiddleware<RevokeAccessTokenMiddleware>();

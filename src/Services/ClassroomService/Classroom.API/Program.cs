@@ -5,6 +5,7 @@ using Classroom.Infrastructure.Extensions;
 using Classroom.Infrastructure.Persistence;
 using Infrastructure.Middlewares;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -65,6 +66,7 @@ app.UseAuthorization();
 
 app.MapGrpcService<ClassroomGrpcService>();
 app.MapGrpcService<EnrollmentGrpcService>();
+app.MapGrpcService<ClassroomResourceGrpcService>();
 
 app.MapControllers();
 
@@ -91,6 +93,9 @@ _ = Task.Run(async () =>
             {
                 await Task.Delay(10000); // Initial wait
             }
+
+            // Test connection and create database if not exists
+            await EnsureDatabaseExists(classroomDbContext, logger);
 
             // Test connection first
             await classroomDbContext.Database.OpenConnectionAsync();
@@ -123,5 +128,58 @@ _ = Task.Run(async () =>
         }
     }
 });
+
+static async Task EnsureDatabaseExists(ClassroomDbContext context, ILogger logger)
+{
+    try
+    {
+        logger.LogInformation("🔌 Testing PostgreSQL server and Classroom database...");
+
+        // Get connection string and parse it
+        var connectionString = context.Database.GetConnectionString();
+        logger.LogInformation("[DEBUG] Classroom API - Connection String: {ConnectionString}", connectionString);
+
+        // Parse connection string to get database name
+        var connectionBuilder = new NpgsqlConnectionStringBuilder(connectionString);
+        var databaseName = connectionBuilder.Database;
+        var serverConnectionString = connectionBuilder.ConnectionString.Replace($"Database={databaseName}", "Database=postgres");
+
+        logger.LogInformation("🏗️ Checking if database '{DatabaseName}' exists...", databaseName);
+
+        // Connect to postgres database to check if target database exists
+        using (var serverConnection = new NpgsqlConnection(serverConnectionString))
+        {
+            await serverConnection.OpenAsync();
+            logger.LogInformation("✅ Connected to PostgreSQL server");
+
+            // Check if database exists
+            using (var cmd = new NpgsqlCommand($"SELECT 1 FROM pg_database WHERE datname = '{databaseName}'", serverConnection))
+            {
+                var exists = await cmd.ExecuteScalarAsync();
+
+                if (exists == null)
+                {
+                    logger.LogInformation("🔨 Database '{DatabaseName}' does not exist. Creating it...", databaseName);
+
+                    // Create database
+                    using (var createCmd = new NpgsqlCommand($"CREATE DATABASE \"{databaseName}\"", serverConnection))
+                    {
+                        await createCmd.ExecuteNonQueryAsync();
+                        logger.LogInformation("✅ Database '{DatabaseName}' created successfully", databaseName);
+                    }
+                }
+                else
+                {
+                    logger.LogInformation("✅ Database '{DatabaseName}' already exists", databaseName);
+                }
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "❌ Failed to ensure database exists: {Message}", ex.Message);
+        throw;
+    }
+}
 
 app.Run();

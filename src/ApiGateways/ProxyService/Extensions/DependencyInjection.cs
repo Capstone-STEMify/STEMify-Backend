@@ -21,6 +21,7 @@ using ProxyService.Proxy.AnswerGrpcProxy;
 using Shared.Protos.Resource;
 using Shared.Protos.Notification;
 using ProxyService.Proxy.NotificationGrpcProxy;
+using ProxyService.Proxy.ClassroomResourceProxy;
 
 namespace ProxyService.Extensions
 {
@@ -50,6 +51,7 @@ namespace ProxyService.Extensions
             // ✅ Classroom service gRPC clients
             services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(grpcClassroomUrl);
+            services.AddConfiguredGrpcClient<GrpcClassroomResource.GrpcClassroomResourceClient>(grpcClassroomUrl);
 
             // ✅ Notification service gRPC clients
             services.AddConfiguredGrpcClient<NotificationService.NotificationServiceClient>(grpcNotificationUrl);
@@ -67,6 +69,7 @@ namespace ProxyService.Extensions
             services.AddScoped<IQuestionServiceProxy, QuestionServiceProxy>();
             services.AddScoped<IAnswerServiceProxy, AnswerServiceProxy>();
             services.AddScoped<IClassroomServiceProxy, ClassroomServiceProxy>();
+            services.AddScoped<IClassroomResourceServiceProxy, ClassroomResourceServiceProxy>();
             services.AddScoped<IEnrollmentServiceProxy, EnrollmentServiceProxy>();
             services.AddScoped<INotificationServiceProxy, NotificationServiceProxy>();
 
@@ -98,9 +101,9 @@ namespace ProxyService.Extensions
             // ✅ Fallback 2: Development/localhost URLs
             var fallbackUrl = configKey switch
             {
-                "GrpcResourceUrl" => "http://localhost:7003",
-                "GrpcClassroomUrl" => "http://localhost:7002",
                 "GrpcNotificationUrl" => "http://localhost:7004",
+                "GrpcResourceUrl" => "https://localhost:7003",
+                "GrpcClassroomUrl" => "https://localhost:7001",
                 _ => "http://localhost:8080"
             };
 

@@ -1,10 +1,12 @@
 using MassTransit;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.EntityFrameworkCore;
 using Resource.API.Extensions;
 using Resource.API.Services;
 using Resource.Application.Extensions;
 using Resource.Infrastructure.Extensions;
 using Resource.Infrastructure.Persistence;
+using Npgsql;
 
 namespace Resource.API;
 
@@ -14,6 +16,32 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.AddServiceDefaults();
+
+        // Configure Kestrel for dual protocol support (HTTP/1.1 and HTTP/2)
+        builder.WebHost.ConfigureKestrel(options =>
+        {
+            var port = builder.Configuration.GetValue("PORT", 8080);
+
+            // Configure endpoint to support both HTTP/1.1 and HTTP/2
+            options.ListenAnyIP(port, listenOptions =>
+            {
+                listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+
+                // Enable HTTP/2 without TLS for Azure Container Apps
+                // This is required for gRPC in Azure Container Apps environment
+                listenOptions.UseConnectionLogging();
+            });
+
+            // Additional configuration for production environment
+            if (!builder.Environment.IsDevelopment())
+            {
+                // Configure limits for production
+                options.Limits.MaxConcurrentConnections = 1000;
+                options.Limits.MaxConcurrentUpgradedConnections = 100;
+                options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
+                options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+            }
+        });
 
         builder.AddNpgsqlDbContext<ResourceDbContext>("stemifyresource",
            configureSettings: settings =>
@@ -41,6 +69,14 @@ public class Program
         builder.Services.AddInfrastructureServices(builder.Configuration);
         builder.Services.AddApiServices(builder.Configuration);
 
+        // Configure gRPC services with proper options
+        builder.Services.AddGrpc(options =>
+        {
+            options.EnableDetailedErrors = builder.Environment.IsDevelopment();
+            options.MaxReceiveMessageSize = 4 * 1024 * 1024; // 4MB
+            options.MaxSendMessageSize = 4 * 1024 * 1024; // 4MB
+        });
+
         builder.Services.AddMassTransit(x =>
         {
             x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("course", false));
@@ -48,15 +84,16 @@ public class Program
             x.UsingRabbitMq(
                 (context, cfg) =>
                 {
-                    cfg.Host(
-                        builder.Configuration["RabbitMq:Host"] ?? "localhost",
-                        "/",
-                        h =>
-                        {
-                            h.Username(builder.Configuration.GetValue("RabbitMQ:Username", "guest"));
-                            h.Password(builder.Configuration.GetValue("RabbitMQ:Password", "guest"));
-                        }
-                    );
+                    cfg.Host(new Uri(builder.Configuration["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672"));
+                    // cfg.Host(
+                    //     builder.Configuration["RabbitMq:Host"] ?? "localhost",
+                    //     "/",
+                    //     h =>
+                    //     {
+                    //         h.Username(builder.Configuration.GetValue("RabbitMQ:Username", "guest"));
+                    //         h.Password(builder.Configuration.GetValue("RabbitMQ:Password", "guest"));
+                    //     }
+                    // );
 
                     cfg.ConfigureEndpoints(context);
                 }
@@ -68,6 +105,7 @@ public class Program
         app.MapDefaultEndpoints();
 
         // Configure the HTTP request pipeline.
+        // Add gRPC services - these will automatically handle HTTP/2 requests
         app.MapGrpcService<CourseGrpcService>();
         app.MapGrpcService<AgeRangeGrpcService>();
         app.MapGrpcService<CategoryGrpcService>();
@@ -80,11 +118,40 @@ public class Program
         app.MapGrpcService<SectionGrpcService>();
         app.MapGrpcService<QuizGrpcService>();
 
-        app.MapGet(
-            "/",
-            () =>
-                "Communication with gRPC endpoints must be made through a gRPC client. To learn how to create a client, visit: https://go.microsoft.com/fwlink/?linkid=2086909"
-        );
+        // Add HTTP endpoints for HTTP/1.1 requests on specific routes to avoid conflicts
+        app.MapGet("/api/info", () => new
+        {
+            Service = "Resource API",
+            Status = "Running",
+            Protocols = new[] { "HTTP/1.1", "HTTP/2 (gRPC)" },
+            Endpoints = new
+            {
+                Health = "/health",
+                Ready = "/ready",
+                Info = "/api/info"
+            },
+            GrpcServices = new[]
+            {
+                "resource.CourseService",
+                "resource.AgeRangeService",
+                "resource.CategoryService",
+                "resource.SkillService",
+                "resource.StandardService",
+                "resource.LessonService",
+                "resource.ContentService",
+                "resource.AnswerService",
+                "resource.QuestionService",
+                "resource.SectionService",
+                "resource.QuizService"
+            }
+        }).WithDisplayName("Service Information");
+
+        // Add health check endpoints for both protocols
+        app.MapGet("/health", () => new { Status = "Healthy", Timestamp = DateTimeOffset.UtcNow })
+           .WithDisplayName("Health Check");
+
+        app.MapGet("/ready", () => new { Status = "Ready", Timestamp = DateTimeOffset.UtcNow })
+           .WithDisplayName("Readiness Check");
 
         // Safe database initialization with retry logic (similar to Identity service approach)
         _ = Task.Run(async () =>
@@ -109,6 +176,9 @@ public class Program
                     {
                         await Task.Delay(10000); // Initial wait
                     }
+
+                    // Test connection and create database if not exists
+                    await EnsureDatabaseExists(resourceDbContext, logger);
 
                     // Test connection first
                     await resourceDbContext.Database.OpenConnectionAsync();
@@ -141,6 +211,59 @@ public class Program
                 }
             }
         });
+
+        static async Task EnsureDatabaseExists(ResourceDbContext context, ILogger logger)
+        {
+            try
+            {
+                logger.LogInformation("🔌 Testing PostgreSQL server and Resource database...");
+
+                // Get connection string and parse it
+                var connectionString = context.Database.GetConnectionString();
+                logger.LogInformation("[DEBUG] Resource API - Connection String: {ConnectionString}", connectionString);
+
+                // Parse connection string to get database name
+                var connectionBuilder = new NpgsqlConnectionStringBuilder(connectionString);
+                var databaseName = connectionBuilder.Database;
+                var serverConnectionString = connectionBuilder.ConnectionString.Replace($"Database={databaseName}", "Database=postgres");
+
+                logger.LogInformation("🏗️ Checking if database '{DatabaseName}' exists...", databaseName);
+
+                // Connect to postgres database to check if target database exists
+                using (var serverConnection = new NpgsqlConnection(serverConnectionString))
+                {
+                    await serverConnection.OpenAsync();
+                    logger.LogInformation("✅ Connected to PostgreSQL server");
+
+                    // Check if database exists
+                    using (var cmd = new NpgsqlCommand($"SELECT 1 FROM pg_database WHERE datname = '{databaseName}'", serverConnection))
+                    {
+                        var exists = await cmd.ExecuteScalarAsync();
+
+                        if (exists == null)
+                        {
+                            logger.LogInformation("🔨 Database '{DatabaseName}' does not exist. Creating it...", databaseName);
+
+                            // Create database
+                            using (var createCmd = new NpgsqlCommand($"CREATE DATABASE \"{databaseName}\"", serverConnection))
+                            {
+                                await createCmd.ExecuteNonQueryAsync();
+                                logger.LogInformation("✅ Database '{DatabaseName}' created successfully", databaseName);
+                            }
+                        }
+                        else
+                        {
+                            logger.LogInformation("✅ Database '{DatabaseName}' already exists", databaseName);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "❌ Failed to ensure database exists: {Message}", ex.Message);
+                throw;
+            }
+        }
 
         await app.RunAsync();
     }
