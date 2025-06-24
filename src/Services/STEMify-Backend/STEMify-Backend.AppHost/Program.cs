@@ -11,6 +11,21 @@ var classroomDb = postgres.AddDatabase("stemifyclassroom");
 
 var resourceDb = postgres.AddDatabase("stemifyresource");
 
+// var notificationDb = postgres.AddDatabase("stemifynotification");
+
+// // Add pgAdmin for database administration (Production)
+// var pgAdmin = builder
+//     .AddContainer("pgadmin", "dpage/pgadmin4")
+//     .WithHttpEndpoint(targetPort: 5050, name: "http")
+//     .WithExternalHttpEndpoints()
+//     .WithEnvironment("PGADMIN_DEFAULT_EMAIL", "admin@stemify.com")
+//     .WithEnvironment("PGADMIN_DEFAULT_PASSWORD", Environment.GetEnvironmentVariable("PGADMIN_PASSWORD") ?? "admin")
+//     .WithEnvironment("PGADMIN_CONFIG_SERVER_MODE", "False")
+//     .WithEnvironment("PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED", "False")
+//     .WithEnvironment("PGADMIN_LISTEN_PORT", "5050")
+//     .WaitFor(postgres);
+
+// Add Identity Service with database reference and explicit postgres dependency
 // Add RabbitMQ for messaging
 //var username = builder.AddParameter("username", secret: true);
 //var password = builder.AddParameter("password", secret: true);
@@ -53,7 +68,6 @@ var pgAdmin = builder.Environment.IsProduction()
         .WaitFor(postgres)
     : postgres.WithPgAdmin();
 
-
 var identityService = builder
     .AddProject<Projects.Identity_Web>("identity")
     .WithExternalHttpEndpoints()
@@ -93,6 +107,12 @@ var resourceApiService = builder
     .WaitFor(postgres)
     .WaitFor(resourceDb);
 
+// var notificationApiService = builder
+//     .AddProject<Projects.Resource_API>("notification-api")
+//     .WithExternalHttpEndpoints()
+//     .WithReference(notificationDb)
+//     .WaitFor(postgres)
+//     .WaitFor(notificationDb);
 
 var apiGateway = builder
    .AddProject<Projects.ApiGateway>("apigateway")
@@ -101,9 +121,12 @@ var apiGateway = builder
    //    .WithReference(identityApiService)
    .WithReference(classroomService)
    .WithReference(resourceApiService)
+   //.WithReference(notificationApiService)
    .WaitFor(identityService)
    .WaitFor(identityApiService)
    .WaitFor(resourceApiService)
-   .WaitFor(classroomService);
+   .WaitFor(classroomService)
+   //.WaitFor(notificationApiService)
+   ;
 
 builder.Build().Run();

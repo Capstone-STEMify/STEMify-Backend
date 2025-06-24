@@ -18,30 +18,30 @@ public class Program
         builder.AddServiceDefaults();
 
         // Configure Kestrel for dual protocol support (HTTP/1.1 and HTTP/2)
-        builder.WebHost.ConfigureKestrel(options =>
-        {
-            var port = builder.Configuration.GetValue("PORT", 8080);
+        //builder.WebHost.ConfigureKestrel(options =>
+        //{
+        //    var port = builder.Configuration.GetValue("PORT", 8080);
 
-            // Configure endpoint to support both HTTP/1.1 and HTTP/2
-            options.ListenAnyIP(port, listenOptions =>
-            {
-                listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+        //    // Configure endpoint to support both HTTP/1.1 and HTTP/2
+        //    options.ListenAnyIP(port, listenOptions =>
+        //    {
+        //        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
 
-                // Enable HTTP/2 without TLS for Azure Container Apps
-                // This is required for gRPC in Azure Container Apps environment
-                listenOptions.UseConnectionLogging();
-            });
+        //        // Enable HTTP/2 without TLS for Azure Container Apps
+        //        // This is required for gRPC in Azure Container Apps environment
+        //        listenOptions.UseConnectionLogging();
+        //    });
 
-            // Additional configuration for production environment
-            if (!builder.Environment.IsDevelopment())
-            {
-                // Configure limits for production
-                options.Limits.MaxConcurrentConnections = 1000;
-                options.Limits.MaxConcurrentUpgradedConnections = 100;
-                options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
-                options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
-            }
-        });
+        //    // Additional configuration for production environment
+        //    if (!builder.Environment.IsDevelopment())
+        //    {
+        //        // Configure limits for production
+        //        options.Limits.MaxConcurrentConnections = 1000;
+        //        options.Limits.MaxConcurrentUpgradedConnections = 100;
+        //        options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
+        //        options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+        //    }
+        //});
 
         builder.AddNpgsqlDbContext<ResourceDbContext>("stemifyresource",
            configureSettings: settings =>
@@ -79,8 +79,6 @@ public class Program
 
         builder.Services.AddMassTransit(x =>
         {
-            x.AddConsumersFromNamespaceContaining<Consumers.CourseCreatedConsumer>();
-
             x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("course", false));
 
             x.UsingRabbitMq(
@@ -96,17 +94,6 @@ public class Program
                     //         h.Password(builder.Configuration.GetValue("RabbitMQ:Password", "guest"));
                     //     }
                     // );
-
-                    cfg.ReceiveEndpoint(
-                        "resource-course-created",
-                        e =>
-                        {
-                            // Retry consume company created failed
-                            e.UseMessageRetry(r => r.Interval(5, 5));
-
-                            e.ConfigureConsumer<Consumers.CourseCreatedConsumer>(context);
-                        }
-                    );
 
                     cfg.ConfigureEndpoints(context);
                 }

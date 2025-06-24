@@ -12,9 +12,10 @@ namespace Resource.Application.Handlers.Course
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly IPublishEndpoint _publishEndpoint;
 
-        public CreateCourseCommandHandler(IResourceUnitOfWork unitOfWork)
+        public CreateCourseCommandHandler(IResourceUnitOfWork unitOfWork, IPublishEndpoint publishEndpoint)
         {
             _unitOfWork = unitOfWork;
+            _publishEndpoint = publishEndpoint;
         }
 
         public async Task<CourseResponse> Handle(

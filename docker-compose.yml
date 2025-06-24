@@ -104,3 +104,7 @@ services:
       - 6001:80
 volumes:
   redis-data:
+  postgres_data:
+  mongodb_data:
+
+

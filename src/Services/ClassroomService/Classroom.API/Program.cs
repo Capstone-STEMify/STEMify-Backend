@@ -66,6 +66,7 @@ app.UseAuthorization();
 
 app.MapGrpcService<ClassroomGrpcService>();
 app.MapGrpcService<EnrollmentGrpcService>();
+app.MapGrpcService<ClassroomResourceGrpcService>();
 
 app.MapControllers();
 

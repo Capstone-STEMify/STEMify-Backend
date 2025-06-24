@@ -1,0 +1,62 @@
+[
+  {
+    "UserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Title": "Welcome to the platform!",
+    "Message": "Thank you for joining. Explore your dashboard to get started.",
+    "IsRead": false
+  },
+  {
+    "UserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Title": "Profile Update",
+    "Message": "Your profile was updated successfully.",
+    "IsRead": false
+  },
+  {
+    "UserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Title": "New Message",
+    "Message": "You have received a new message from support.",
+    "IsRead": false
+  },
+  {
+    "UserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Title": "System Maintenance",
+    "Message": "Scheduled maintenance will occur this weekend.",
+    "IsRead": false
+  },
+  {
+    "UserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Title": "Password Changed",
+    "Message": "Your password was changed successfully.",
+    "IsRead": false
+  },
+  {
+    "UserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Title": "Subscription Expiring",
+    "Message": "Your subscription will expire in 3 days.",
+    "IsRead": false
+  },
+  {
+    "UserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Title": "New Feature Released",
+    "Message": "Check out the new features in your dashboard.",
+    "IsRead": false
+  },
+  {
+    "UserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Title": "Account Verification",
+    "Message": "Please verify your email address to continue.",
+    "IsRead": false
+  },
+  {
+    "UserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Title": "Event Invitation",
+    "Message": "You are invited to our upcoming event.",
+    "IsRead": false
+  },
+  {
+    "UserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "Title": "Survey Request",
+    "Message": "Please take a moment to complete our survey.",
+    "IsRead": false
+  }
+]

@@ -9,6 +9,5 @@ namespace Classroom.Domain.Entities
 
         // Navigation properties
         public virtual Classroom Classroom { get; set; } = null!;
-        public virtual Course Course { get; set; } = null!;
     }
 }

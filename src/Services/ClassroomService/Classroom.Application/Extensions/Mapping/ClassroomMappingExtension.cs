@@ -1,13 +1,10 @@
 ﻿using Classroom.Application.Features.Classrooms.Commands.CreateClassroom;
 using Classroom.Application.Features.Classrooms.Commands.UpdateClassroom;
 using Classroom.Application.Models.ClassroomModels;
-using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.Classrooms;
 using Google.Protobuf.WellKnownTypes;
-using Infrastructure.Abstractions.Paging;
 using Shared.Helper;
 using Shared.Protos.Classroom;
-using static MassTransit.ValidationResultExtensions;
 
 namespace Classroom.Application.Extensions.Mapping
 {
@@ -28,29 +25,12 @@ namespace Classroom.Application.Extensions.Mapping
                 CreatedAt = classroom.CreatedAt,
                 UpdatedAt = classroom.UpdatedAt,
                 ClassCode = classroom.ClassCode,
-                TeacherId = classroom.TeacherId,
                 CoverImageUrl = classroom.CoverImageUrl,
                 EndDate = classroom.EndDate,
                 Grade = classroom.Grade,
                 StartDate = classroom.StartDate,
                 Status = classroom.Status.ToString(),
-                Courses = classroom.Resources?.Select(r => new CourseModel
-                {
-                    Id = r.Course.Id,
-                    Title = r.Course.Title,
-                    Description = r.Course.Description,
-                    ImageUrl = r.Course.ImageUrl,
-                    AgeRangeLabel = r.Course.AgeRangeLabel,
-                    Duration = r.Course.Duration,
-                }).ToList() ?? [],
-                Students = classroom .Enrollments?.Select(e => new StudentModel
-                {
-                    Id = e.Student.Id,
-                    StudentName = e.Student.Name,
-                    StudentEmail = e.Student.Email,
-                    StudentImageUrl = e.Student.ImageUrl,
-                })
-                .ToList() ?? [],
+                NumberOfStudents = classroom.NumberOfStudents,
             };
         }
 
@@ -126,31 +106,25 @@ namespace Classroom.Application.Extensions.Mapping
                 UpdatedAt = classroomModel.UpdatedAt.ToUtcTimestamp(),
                 StartDate = classroomModel.StartDate.ToTimestamp(),
                 EndDate = classroomModel.EndDate.ToTimestamp(),
-                TeacherId = classroomModel.TeacherId.ToString(),
                 ClassCode = classroomModel.ClassCode,
                 CoverImageUrl = classroomModel.CoverImageUrl,
                 Status = classroomModel.Status,
-                NumberOfStudents = classroomModel.NumberOfStudents,
-                Courses = 
+                Teacher = new GrpcUserModel
                 {
-                    classroomModel.Courses.Select(c => new GrpcCourseModel
-                    {
-                        Id = c.Id,
-                        Title = c.Title,
-                        Description = c.Description,
-                        ImageUrl = c.ImageUrl,
-                        AgeRangeLabel = c.AgeRangeLabel,
-                        Duration = c.Duration,
-                    }),
+                    Id = classroomModel.Teacher.UserId,
+                    Name = classroomModel.Teacher.Name,
+                    ImageUrl = classroomModel.Teacher.ImageUrl,
+                    Email = classroomModel.Teacher.Email,
                 },
+                NumberOfStudents = classroomModel.NumberOfStudents,
                 Students =
                 {
-                    classroomModel.Students.Select(s => new GrpcStudentModel
+                    classroomModel.Students.Select(s => new GrpcUserModel
                     {
-                        Id = s.Id.ToString(),
-                        StudentName = s.StudentName,
-                        StudentImageUrl = s.StudentImageUrl,
-                        StudentEmail = s.StudentEmail,
+                        Id = s.UserId,
+                        Name = s.Name,
+                        ImageUrl = s.ImageUrl,
+                        Email = s.Email,
                     }),
                 },
             };

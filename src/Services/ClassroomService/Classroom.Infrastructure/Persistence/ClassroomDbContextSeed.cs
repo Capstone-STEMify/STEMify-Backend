@@ -21,18 +21,6 @@ namespace Classroom.Infrastructure.Persistence
         {
             var rootPath = AppCts.AbsoluteProjectPath;
             // seed data if the database is empty
-            await new JsonDataSeeder<Domain.Entities.Student, ClassroomDbContext>(
-                _fileReader,
-                _dbContext
-            )
-                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.StudentPath)
-                .SeedAsync();
-            await new JsonDataSeeder<Domain.Entities.Teacher, ClassroomDbContext>(
-                _fileReader,
-                _dbContext
-            )
-                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.TeacherPath)
-                .SeedAsync();
             await new JsonDataSeeder<Domain.Entities.Classroom, ClassroomDbContext>(
                 _fileReader,
                 _dbContext

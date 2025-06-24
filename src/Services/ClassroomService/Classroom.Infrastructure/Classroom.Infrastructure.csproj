@@ -9,6 +9,7 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.11" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Caching\Caching.csproj" />
     <ProjectReference Include="..\Classroom.Application\Classroom.Application.csproj" />
   </ItemGroup>
   <ItemGroup>
