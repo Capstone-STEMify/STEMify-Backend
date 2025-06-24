@@ -51,15 +51,17 @@ namespace Classroom.API.Extensions
                 x.UsingRabbitMq(
                     (context, cfg) =>
                     {
-                        cfg.Host(
-                            config["RabbitMq:Host"],
-                            "/",
-                            h =>
-                            {
-                                h.Username(config.GetValue("RabbitMQ:Username", "guest"));
-                                h.Password(config.GetValue("RabbitMQ:Password", "guest"));
-                            }
-                        );
+                        cfg.Host(new Uri(config["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672"));
+
+                        // cfg.Host(
+                        //     config["RabbitMq:Host"],
+                        //     "/",
+                        //     h =>
+                        //     {
+                        //         h.Username(config.GetValue("RabbitMQ:Username", "guest"));
+                        //         h.Password(config.GetValue("RabbitMQ:Password", "guest"));
+                        //     }
+                        // );
 
                         cfg.ReceiveEndpoint(
                             "classroom-student-created",

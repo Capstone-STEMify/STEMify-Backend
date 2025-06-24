@@ -33,6 +33,7 @@ jobs:
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD || 'admin' }}
       # pgAdmin password for database administration
       PGADMIN_PASSWORD: ${{ secrets.PGADMIN_PASSWORD || 'admin' }}
+      RABBITMQ_URL: ${{ secrets.RABBITMQ_URL || 'amqp://guest:guest@localhost:5672' }}
 
     steps:
     - name: 📥 Checkout Code
@@ -127,6 +128,13 @@ jobs:
         
         echo "⏳ Waiting for Identity API readiness (30 seconds)..."
         sleep 30
+    - name: 🔧 Configure RabbitMQ Environment
+      run: |
+       echo "🔧 Setting RabbitMQ environment variables..."
+       azd env set RABBITMQ_URL "${RABBITMQ_URL:-amqp://guest:guest@localhost:5672}" || true
+    
+       echo "🔍 RabbitMQ URL configured: ${RABBITMQ_URL:0:20}***"
+       echo "✅ RabbitMQ environment configured"
 
     - name: 📊 Deploy Application Services (Force Redeploy)
       run: |
