@@ -17,6 +17,8 @@ COPY src/Services/Identity/Identity.Web/Identity.Web.csproj src/Services/Identit
 COPY src/Services/Identity/Identity.Application/Identity.Application.csproj src/Services/Identity/Identity.Application/Identity.Application.csproj
 COPY src/Services/Identity/Identity.Domain/Identity.Domain.csproj src/Services/Identity/Identity.Domain/Identity.Domain.csproj
 COPY src/Services/Identity/Identity.Infrastructure/Identity.Infrastructure.csproj src/Services/Identity/Identity.Infrastructure/Identity.Infrastructure.csproj
+COPY src/Services/Identity/Identity.API/Identity.API.csproj src/Services/Identity/Identity.API/Identity.API.csproj
+
 
 # Resource Service
 COPY src/Services/Resource/Resource.API/Resource.API.csproj src/Services/Resource/Resource.API/Resource.API.csproj
