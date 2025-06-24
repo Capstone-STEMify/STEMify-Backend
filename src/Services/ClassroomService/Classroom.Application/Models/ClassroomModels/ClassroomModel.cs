@@ -12,12 +12,11 @@ namespace Classroom.Application.Models.ClassroomModels
         public DateTime UpdatedAt { get; set; }
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }
-        public Guid TeacherId { get; set; }
+        public UserModel Teacher { get; set; } = new UserModel();
         public string ClassCode { get; set; } = string.Empty;
         public string? CoverImageUrl { get; set; }
         public string Status { get; set; } = string.Empty;
         public int NumberOfStudents { get; set; }
-        public IEnumerable<CourseModel> Courses { get; set; } = [];
         public IEnumerable<UserModel> Students { get; set; } = [];
     }
 }

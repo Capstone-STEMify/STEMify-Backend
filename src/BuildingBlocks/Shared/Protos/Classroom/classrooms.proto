@@ -78,20 +78,19 @@ message GrpcClassroomModel {
 	google.protobuf.Timestamp updatedAt = 6;
 	google.protobuf.Timestamp startDate = 7;
 	google.protobuf.Timestamp endDate = 8;
-	string teacherId = 9;
+	GrpcUserModel teacher = 9;
 	string classCode = 10;
 	google.protobuf.StringValue coverImageUrl = 11;
 	string status = 12;
 	int32 numberOfStudents = 13;
-	repeated GrpcCourseModel courses = 14;
-	repeated GrpcStudentModel students = 15;
+	repeated GrpcUserModel students = 14;
 }
 
-message GrpcStudentModel {
+message GrpcUserModel {
 	string id = 1;
-	string studentName = 2;
-	string studentEmail = 3;
-	google.protobuf.StringValue studentImageUrl = 4;
+	string Name = 2;
+	string Email = 3;
+	google.protobuf.StringValue ImageUrl = 4;
 }
 
 message GrpcCourseModel {

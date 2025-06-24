@@ -37,6 +37,7 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
             // Get distinct studentIds from the enrollments
             var studentIds = classroom.Enrollments.Select(r => r.StudentId).Distinct().ToList();
 
+            // Get students from cache, if not found in cache, it will call gRPC to identity service
             var studentTasks = studentIds.ToDictionary(
                 id => id,
                 id => _userCache.GetByIdAsync(id, cancellationToken)
@@ -49,8 +50,12 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
                 .Select(x => x.Value.Result)
                 .ToList();
 
+            // get teacher from cache, if not found in cache, it will call gRPC to identity service
+            var teacher = await _userCache.GetByIdAsync(classroom.TeacherId, cancellationToken);
+
             var classroomResponseModel = classroom.ToClassroomModel();
             classroomResponseModel.Students = students;
+            classroomResponseModel.Teacher = teacher;
 
             return classroomResponseModel;
         }

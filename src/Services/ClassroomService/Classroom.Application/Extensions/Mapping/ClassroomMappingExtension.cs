@@ -1,13 +1,10 @@
 ﻿using Classroom.Application.Features.Classrooms.Commands.CreateClassroom;
 using Classroom.Application.Features.Classrooms.Commands.UpdateClassroom;
 using Classroom.Application.Models.ClassroomModels;
-using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.Classrooms;
 using Google.Protobuf.WellKnownTypes;
-using Infrastructure.Abstractions.Paging;
 using Shared.Helper;
 using Shared.Protos.Classroom;
-using static MassTransit.ValidationResultExtensions;
 
 namespace Classroom.Application.Extensions.Mapping
 {
@@ -28,7 +25,6 @@ namespace Classroom.Application.Extensions.Mapping
                 CreatedAt = classroom.CreatedAt,
                 UpdatedAt = classroom.UpdatedAt,
                 ClassCode = classroom.ClassCode,
-                TeacherId = classroom.TeacherId,
                 CoverImageUrl = classroom.CoverImageUrl,
                 EndDate = classroom.EndDate,
                 Grade = classroom.Grade,
@@ -110,31 +106,25 @@ namespace Classroom.Application.Extensions.Mapping
                 UpdatedAt = classroomModel.UpdatedAt.ToUtcTimestamp(),
                 StartDate = classroomModel.StartDate.ToTimestamp(),
                 EndDate = classroomModel.EndDate.ToTimestamp(),
-                TeacherId = classroomModel.TeacherId.ToString(),
                 ClassCode = classroomModel.ClassCode,
                 CoverImageUrl = classroomModel.CoverImageUrl,
                 Status = classroomModel.Status,
-                NumberOfStudents = classroomModel.NumberOfStudents,
-                Courses = 
+                Teacher = new GrpcUserModel
                 {
-                    classroomModel.Courses.Select(c => new GrpcCourseModel
-                    {
-                        Id = c.Id,
-                        Title = c.Title,
-                        Description = c.Description,
-                        ImageUrl = c.ImageUrl,
-                        AgeRangeLabel = c.AgeRangeLabel,
-                        Duration = c.Duration,
-                    }),
+                    Id = classroomModel.Teacher.Id.ToString(),
+                    Name = classroomModel.Teacher.Name,
+                    ImageUrl = classroomModel.Teacher.ImageUrl,
+                    Email = classroomModel.Teacher.Email,
                 },
+                NumberOfStudents = classroomModel.NumberOfStudents,
                 Students =
                 {
-                    classroomModel.Students.Select(s => new GrpcStudentModel
+                    classroomModel.Students.Select(s => new GrpcUserModel
                     {
                         Id = s.Id.ToString(),
-                        StudentName = s.Name,
-                        StudentImageUrl = s.ImageUrl,
-                        StudentEmail = s.Email,
+                        Name = s.Name,
+                        ImageUrl = s.ImageUrl,
+                        Email = s.Email,
                     }),
                 },
             };
