@@ -29,6 +29,7 @@
 		<Protobuf Include="Protos\Resource\standard.proto" GrpcServices="Both" />
 		<Protobuf Include="Protos\Classroom\classrooms.proto" GrpcServices="Both" />
 		<Protobuf Include="Protos\Classroom\enrollments.proto" GrpcServices="Both" />
+		<Protobuf Include="Protos\Notification\notification.proto" GrpcServices="Both" />
 		<Protobuf Include="Protos\Classroom\classroom_resources.proto" GrpcServices="Both" />
 		<Protobuf Include="Protos\User\user.proto" GrpcServices="Both" />
 	</ItemGroup>

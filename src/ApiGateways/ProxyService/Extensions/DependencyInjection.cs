@@ -19,6 +19,8 @@ using ProxyService.Proxy.QuizGrpcProxy;
 using ProxyService.Proxy.QuestionGrpcProxy;
 using ProxyService.Proxy.AnswerGrpcProxy;
 using Shared.Protos.Resource;
+using Shared.Protos.Notification;
+using ProxyService.Proxy.NotificationGrpcProxy;
 using ProxyService.Proxy.ClassroomResourceProxy;
 
 namespace ProxyService.Extensions
@@ -32,6 +34,7 @@ namespace ProxyService.Extensions
         {
             var grpcResourceUrl = GetGrpcUrl(config, "GrpcResourceUrl", "resource-api");
             var grpcClassroomUrl = GetGrpcUrl(config, "GrpcClassroomUrl", "classroom-api");
+            var grpcNotificationUrl = GetGrpcUrl(config, "GrpcNotificationUrl", "notification-api");
 
             services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<AgeRangeService.AgeRangeServiceClient>(grpcResourceUrl);
@@ -50,6 +53,9 @@ namespace ProxyService.Extensions
             services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcClassroomResource.GrpcClassroomResourceClient>(grpcClassroomUrl);
 
+            // ✅ Notification service gRPC clients
+            services.AddConfiguredGrpcClient<NotificationService.NotificationServiceClient>(grpcNotificationUrl);
+
             // Register proxy services
             services.AddScoped<ICourseServiceProxy, CourseServiceProxy>();
             services.AddScoped<IAgeRangeServiceProxy, AgeRangeServiceProxy>();
@@ -65,6 +71,7 @@ namespace ProxyService.Extensions
             services.AddScoped<IClassroomServiceProxy, ClassroomServiceProxy>();
             services.AddScoped<IClassroomResourceServiceProxy, ClassroomResourceServiceProxy>();
             services.AddScoped<IEnrollmentServiceProxy, EnrollmentServiceProxy>();
+            services.AddScoped<INotificationServiceProxy, NotificationServiceProxy>();
 
             return services;
         }
@@ -94,6 +101,7 @@ namespace ProxyService.Extensions
             // ✅ Fallback 2: Development/localhost URLs
             var fallbackUrl = configKey switch
             {
+                "GrpcNotificationUrl" => "http://localhost:7004",
                 "GrpcResourceUrl" => "https://localhost:7003",
                 "GrpcClassroomUrl" => "https://localhost:7001",
                 _ => "http://localhost:8080"

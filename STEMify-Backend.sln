@@ -90,6 +90,16 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Identity.API", "src\Service
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Classroom.API", "src\Services\ClassroomService\Classroom.API\Classroom.API.csproj", "{5FCDC5A4-929C-784B-AC43-59F49AAE756E}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Notification", "Notification", "{85076267-0D32-4C73-8169-CB5EA1CCCAB1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Domain", "src\Services\Notification\Notification.Domain\Notification.Domain.csproj", "{6A18CE57-6776-4417-9197-43EACAB3154A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Infrastructure", "src\Services\Notification\Notification.Infrastructure\Notification.Infrastructure.csproj", "{22F1AEB7-F543-4518-A9C2-974731289783}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Application", "src\Services\Notification\Notification.Application\Notification.Application.csproj", "{420C17D5-34CB-4D6D-99B6-C59699956252}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.API", "src\Services\Notification\Notification.API\Notification.API.csproj", "{7AC8279A-2D27-2B0A-4639-E8070E8CB2E3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -208,6 +218,22 @@ Global
 		{5FCDC5A4-929C-784B-AC43-59F49AAE756E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5FCDC5A4-929C-784B-AC43-59F49AAE756E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5FCDC5A4-929C-784B-AC43-59F49AAE756E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6A18CE57-6776-4417-9197-43EACAB3154A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6A18CE57-6776-4417-9197-43EACAB3154A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6A18CE57-6776-4417-9197-43EACAB3154A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6A18CE57-6776-4417-9197-43EACAB3154A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{22F1AEB7-F543-4518-A9C2-974731289783}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22F1AEB7-F543-4518-A9C2-974731289783}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22F1AEB7-F543-4518-A9C2-974731289783}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22F1AEB7-F543-4518-A9C2-974731289783}.Release|Any CPU.Build.0 = Release|Any CPU
+		{420C17D5-34CB-4D6D-99B6-C59699956252}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{420C17D5-34CB-4D6D-99B6-C59699956252}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{420C17D5-34CB-4D6D-99B6-C59699956252}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{420C17D5-34CB-4D6D-99B6-C59699956252}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7AC8279A-2D27-2B0A-4639-E8070E8CB2E3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7AC8279A-2D27-2B0A-4639-E8070E8CB2E3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7AC8279A-2D27-2B0A-4639-E8070E8CB2E3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7AC8279A-2D27-2B0A-4639-E8070E8CB2E3}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -251,6 +277,11 @@ Global
 		{901C5C9E-E925-8627-03E1-5FA8F1EC2C7F} = {52735DA7-7DBC-41DF-A4AC-74BAE90CB6E7}
 		{2C90F36D-68FF-A8F5-B7B3-7BBC0CFE077E} = {89114B11-2396-405A-BF76-CA373E08D353}
 		{5FCDC5A4-929C-784B-AC43-59F49AAE756E} = {E7A29B7E-FAB7-41F3-90BB-5A9AD1C8C065}
+		{85076267-0D32-4C73-8169-CB5EA1CCCAB1} = {6F34EE3C-5591-4EE4-9A2D-8A7E4E31745E}
+		{6A18CE57-6776-4417-9197-43EACAB3154A} = {85076267-0D32-4C73-8169-CB5EA1CCCAB1}
+		{22F1AEB7-F543-4518-A9C2-974731289783} = {85076267-0D32-4C73-8169-CB5EA1CCCAB1}
+		{420C17D5-34CB-4D6D-99B6-C59699956252} = {85076267-0D32-4C73-8169-CB5EA1CCCAB1}
+		{7AC8279A-2D27-2B0A-4639-E8070E8CB2E3} = {85076267-0D32-4C73-8169-CB5EA1CCCAB1}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {87AF758F-BC59-4BCE-9F05-8C198F638209}
