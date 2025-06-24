@@ -43,8 +43,7 @@ namespace Classroom.Application.Specifications.Classrooms
             }
 
             // include related entities
-            Query.Include(c => c.Enrollments.Where(e => e.Status == EnrollmentStatus.Active))
-                .ThenInclude(e => e.Student);
+            Query.Include(c => c.Enrollments.Where(e => e.Status == EnrollmentStatus.Active));
 
             // Apply pagination
             Query
@@ -59,9 +58,7 @@ namespace Classroom.Application.Specifications.Classrooms
         {
             Query
                 .Where(c => c.Id == id && c.Status != ClassroomStatus.Deleted)
-                .Include(c => c.Enrollments).ThenInclude(e => e.Student)
-                .Include(c => c.Annoucements)
-                .Include(c => c.Resources).ThenInclude(r => r.Course);
+                .Include(c => c.Enrollments.Where(e => e.Status == EnrollmentStatus.Active));
         }
     }
 }
