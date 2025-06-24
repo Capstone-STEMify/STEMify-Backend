@@ -16,6 +16,30 @@ var resourceDb = postgres.AddDatabase("stemifyresource");
 //var password = builder.AddParameter("password", secret: true);
 //var rabbitmq = builder.AddRabbitMQ("messaging").WithManagementPlugin();
 
+// External observability stack (production)
+// var prometheus = builder.AddContainer("prometheus", "prom/prometheus")
+//     .WithBindMount("../infrastructure/configs/prometheus.yml", "/etc/prometheus/prometheus.yml")
+//     .WithEndpoint(port: 9090, targetPort: 9090, name: "prometheus-ui");
+
+// var grafana = builder.AddContainer("grafana", "grafana/grafana")
+//     .WithBindMount("../infrastructure/configs/grafana", "/etc/grafana/provisioning")
+//     .WithEndpoint(port: 3000, targetPort: 3000, name: "grafana-ui")
+//     .WithEnvironment("GF_SECURITY_ADMIN_PASSWORD", "admin");
+
+// var jaeger = builder.AddContainer("jaeger", "jaegertracing/all-in-one")
+//     .WithEndpoint(port: 16686, targetPort: 16686, name: "jaeger-ui")
+//     .WithEndpoint(port: 14268, targetPort: 14268, name: "jaeger-collector");
+
+// var elasticsearch = builder.AddElasticsearch("elasticsearch")
+//     .WithDataVolume()
+//     .WithEnvironment("discovery.type", "single-node");
+
+// var kibana = builder.AddContainer("kibana", "docker.elastic.co/kibana/kibana:8.11.0")
+//     .WithReference(elasticsearch)
+//     .WithEndpoint(port: 5601, targetPort: 5601, name: "kibana-ui")
+//     .WithEnvironment("ELASTICSEARCH_HOSTS", elasticsearch.GetEndpoint("http"));
+
+
 var pgAdmin = builder.Environment.IsProduction()
     ? builder
         .AddContainer("pgadmin", "dpage/pgadmin4")
