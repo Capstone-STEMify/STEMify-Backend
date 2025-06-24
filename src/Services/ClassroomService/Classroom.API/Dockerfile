@@ -32,6 +32,12 @@ COPY src/ApiGateways/CacheRedis/CacheRedis.csproj src/ApiGateways/CacheRedis/Cac
 COPY src/ApiGateways/Helper/Helper.csproj src/ApiGateways/Helper/Helper.csproj
 COPY src/ApiGateways/ProxyService/ProxyService.csproj src/ApiGateways/ProxyService/ProxyService.csproj
 
+# Notification Service
+COPY src/Services/Notification/Notification.API/Notification.API.csproj src/Services/Notification/Notification.API/Notification.API.csproj
+COPY src/Services/Notification/Notification.Application/Notification.Application.csproj src/Services/Notification/Notification.Application/Notification.Application.csproj
+COPY src/Services/Notification/Notification.Domain/Notification.Domain.csproj src/Services/Notification/Notification.Domain/Notification.Domain.csproj
+COPY src/Services/Notification/Notification.Infrastructure/Notification.Infrastructure.csproj src/Services/Notification/Notification.Infrastructure/Notification.Infrastructure.csproj
+
 # Building Blocks
 COPY src/BuildingBlocks/Caching/Caching.csproj src/BuildingBlocks/Caching/Caching.csproj
 COPY src/BuildingBlocks/Contracts/Contracts.csproj src/BuildingBlocks/Contracts/Contracts.csproj
