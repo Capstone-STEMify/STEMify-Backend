@@ -55,6 +55,10 @@ services:
       - Kestrel__Endpoints__WebApi__Url=http://+:80
       - Kestrel__Endpoints__Grpc__Protocols=Http2
       - Kestrel__Endpoints__Grpc__Url=http://+:5001
+      - RedisConfig__Host=redis
+      - RedisConfig__Port=6379
+      - RedisConfig__Password=secret
+      - RedisConfig__Ssl=false
       - GrpcResourceUrl=http://resource-service:5003
       - GrpcIdentityUrl=http://identity-api-service:5002
       - ConnectionStrings__stemifyclassroom=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_classroom
