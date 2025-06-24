@@ -16,8 +16,8 @@ namespace Classroom.Application.Models.ClassroomModels
         public string ClassCode { get; set; } = string.Empty;
         public string? CoverImageUrl { get; set; }
         public string Status { get; set; } = string.Empty;
-        public int NumberOfStudents => Students.Count();
+        public int NumberOfStudents { get; set; }
         public IEnumerable<CourseModel> Courses { get; set; } = [];
-        public IEnumerable<StudentModel> Students { get; set; } = [];
+        public IEnumerable<UserModel> Students { get; set; } = [];
     }
 }

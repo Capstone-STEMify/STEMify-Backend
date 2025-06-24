@@ -94,8 +94,8 @@ namespace ProxyService.Extensions
             // ✅ Fallback 2: Development/localhost URLs
             var fallbackUrl = configKey switch
             {
-                "GrpcResourceUrl" => "http://localhost:7003",
-                "GrpcClassroomUrl" => "http://localhost:7002",
+                "GrpcResourceUrl" => "https://localhost:7003",
+                "GrpcClassroomUrl" => "https://localhost:7001",
                 _ => "http://localhost:8080"
             };
 

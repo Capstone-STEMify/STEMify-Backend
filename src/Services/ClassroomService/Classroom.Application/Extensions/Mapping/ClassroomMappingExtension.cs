@@ -34,6 +34,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Grade = classroom.Grade,
                 StartDate = classroom.StartDate,
                 Status = classroom.Status.ToString(),
+                NumberOfStudents = classroom.NumberOfStudents,
             };
         }
 
@@ -131,9 +132,9 @@ namespace Classroom.Application.Extensions.Mapping
                     classroomModel.Students.Select(s => new GrpcStudentModel
                     {
                         Id = s.Id.ToString(),
-                        StudentName = s.StudentName,
-                        StudentImageUrl = s.StudentImageUrl,
-                        StudentEmail = s.StudentEmail,
+                        StudentName = s.Name,
+                        StudentImageUrl = s.ImageUrl,
+                        StudentEmail = s.Email,
                     }),
                 },
             };

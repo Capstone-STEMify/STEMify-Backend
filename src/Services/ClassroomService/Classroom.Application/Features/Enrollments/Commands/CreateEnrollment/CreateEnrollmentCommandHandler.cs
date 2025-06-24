@@ -1,4 +1,5 @@
 ﻿using Classroom.Application.Common.Interfaces;
+using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.Enrollments;
@@ -11,10 +12,12 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
         : IRequestHandler<CreateEnrollmentCommand, EnrollmentModel>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
+        private readonly IUserCacheService _userCache;
 
-        public CreateEnrollmentCommandHandler(IClassroomUnitOfWork unitOfWork)
+        public CreateEnrollmentCommandHandler(IClassroomUnitOfWork unitOfWork, IUserCacheService userCache)
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
+            _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
         }
 
         public async Task<EnrollmentModel> Handle(
@@ -22,6 +25,9 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
             CancellationToken cancellationToken
         )
         {
+            // Validate the student exists
+            var student = await _userCache.GetByIdAsync(request.StudentId, cancellationToken);
+
             var enrollment = request.ToEnrollmentEntity();
             var existingEnrollment = await _unitOfWork.Enrollments.FindOneAsync(
                 e => e.StudentId == enrollment.StudentId && e.ClassroomId == enrollment.ClassroomId,
