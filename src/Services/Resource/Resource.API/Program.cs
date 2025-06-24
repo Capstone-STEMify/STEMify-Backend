@@ -86,15 +86,16 @@ public class Program
             x.UsingRabbitMq(
                 (context, cfg) =>
                 {
-                    cfg.Host(
-                        builder.Configuration["RabbitMq:Host"] ?? "localhost",
-                        "/",
-                        h =>
-                        {
-                            h.Username(builder.Configuration.GetValue("RabbitMQ:Username", "guest"));
-                            h.Password(builder.Configuration.GetValue("RabbitMQ:Password", "guest"));
-                        }
-                    );
+                    cfg.Host(new Uri(builder.Configuration["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672"));
+                    // cfg.Host(
+                    //     builder.Configuration["RabbitMq:Host"] ?? "localhost",
+                    //     "/",
+                    //     h =>
+                    //     {
+                    //         h.Username(builder.Configuration.GetValue("RabbitMQ:Username", "guest"));
+                    //         h.Password(builder.Configuration.GetValue("RabbitMQ:Password", "guest"));
+                    //     }
+                    // );
 
                     cfg.ReceiveEndpoint(
                         "resource-course-created",
