@@ -1,13 +1,44 @@
+using Microsoft.EntityFrameworkCore;
+using Notification.API.Extensions;
 using Notification.API.Services;
+using Notification.Application.Extensions;
+using Notification.Infrastructure.Extensions;
+using Notification.Infrastructure.Persistence;
 
 namespace Notification.API;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.AddServiceDefaults();
+
+        builder.AddNpgsqlDbContext<NotificationDbContext>("stemifynotification",
+           configureSettings: settings =>
+           {
+               settings.CommandTimeout = 30;
+           },
+           configureDbContextOptions: options =>
+           {
+               options.UseNpgsql(npgsqlOptions =>
+               {
+                   npgsqlOptions.EnableRetryOnFailure(
+                      maxRetryCount: 5,
+                      maxRetryDelay: TimeSpan.FromSeconds(10),
+                      errorCodesToAdd: null
+                   );
+               });
+               if (builder.Environment.IsDevelopment())
+               {
+                   options.EnableSensitiveDataLogging();
+                   options.EnableDetailedErrors();
+               }
+           });
+
+        builder.Services.AddApplicationServices(builder.Configuration);
+        builder.Services.AddInfrastructureServices(builder.Configuration);
+        builder.Services.AddApiServices(builder.Configuration);
 
         // Add services to the container.
         builder.Services.AddGrpc();
@@ -16,10 +47,29 @@ public class Program
 
         app.MapDefaultEndpoints();
 
+        app.MapGrpcService<NotificationGrpcService>();
+
         // Configure the HTTP request pipeline.
-        app.MapGrpcService<GreeterService>();
         app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client. To learn how to create a client, visit: https://go.microsoft.com/fwlink/?linkid=2086909");
 
-        app.Run();
+        using (var scope = app.Services.CreateScope())
+        {
+            var services = scope.ServiceProvider;
+            var notificationDbContext = services.GetRequiredService<NotificationDbContext>();
+            var notificationDbSeed = scope.ServiceProvider.GetRequiredService<NotificationDbContextSeed>();
+            var logger = services.GetRequiredService<ILogger<Program>>();
+
+            try
+            {
+                await notificationDbContext.Database.MigrateAsync();
+                await notificationDbSeed.SeedAsync();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "A message occurred during migration");
+            }
+        }
+
+        await app.RunAsync();
     }
 }
