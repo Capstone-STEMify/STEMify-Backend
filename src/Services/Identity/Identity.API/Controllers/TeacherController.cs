@@ -29,16 +29,8 @@ public class TeacherController : ControllerBase
     [HttpPost("profile")]
     public async Task<IActionResult> CreateProfile([FromBody] CreateTeacherProfileCommand command)
     {
-        try
-        {
-            var result = await _mediator.Send(command);
-            return Ok(ApiResult<Guid>.Succeeded(result));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error creating teacher profile");
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        var result = await _mediator.Send(command);
+        return Ok(ApiResult<Guid>.Succeeded(result));
     }
 
     /// <summary>
@@ -47,16 +39,8 @@ public class TeacherController : ControllerBase
     [HttpPut("profile")]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateTeacherProfileCommand command)
     {
-        try
-        {
-            await _mediator.Send(command);
-            return Ok(ApiResult<string>.Succeeded("Profile updated successfully"));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error updating teacher profile");
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        await _mediator.Send(command);
+        return Ok(ApiResult<string>.Succeeded("Profile updated successfully"));
     }
 
     /// <summary>
@@ -65,17 +49,9 @@ public class TeacherController : ControllerBase
     [HttpGet("profile/{userId:guid}")]
     public async Task<IActionResult> GetProfile(Guid userId)
     {
-        try
-        {
-            var query = new GetTeacherProfileQuery { UserId = userId };
-            var result = await _mediator.Send(query);
-            return Ok(ApiResult<GetTeacherProfileResponse>.Succeeded(result));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error getting teacher profile for user {UserId}", userId);
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        var query = new GetTeacherProfileQuery { UserId = userId };
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<GetTeacherProfileResponse>.Succeeded(result));
     }
 
     /// <summary>
@@ -84,52 +60,30 @@ public class TeacherController : ControllerBase
     [HttpGet("profile/me")]
     public async Task<IActionResult> GetMyProfile()
     {
-        try
-        {
-            var query = new GetMyTeacherProfileQuery();
-            var result = await _mediator.Send(query);
-            return Ok(ApiResult<GetTeacherProfileResponse>.Succeeded(result));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error getting current user's teacher profile");
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        var query = new GetMyTeacherProfileQuery();
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<GetTeacherProfileResponse>.Succeeded(result));
     }
 
     /// <summary>
     /// Get all teachers with pagination
     /// </summary>
     [HttpGet]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetAllTeachers([FromQuery] GetAllTeachersQuery query)
     {
-        try
-        {
-            var result = await _mediator.Send(query);
-            return Ok(ApiResult<GetAllTeachersResponse>.Succeeded(result));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error getting all teachers");
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<GetAllTeachersResponse>.Succeeded(result));
     }
 
     /// <summary>
     /// Search teachers by specialization
     /// </summary>
     [HttpGet("search")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> SearchTeachers([FromQuery] SearchTeachersQuery query)
     {
-        try
-        {
-            var result = await _mediator.Send(query);
-            return Ok(ApiResult<GetAllTeachersResponse>.Succeeded(result));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error searching teachers");
-            return BadRequest(ApiResult<string>.Failed(ex.Message));
-        }
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<GetAllTeachersResponse>.Succeeded(result));
     }
 }

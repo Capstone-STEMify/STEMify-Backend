@@ -147,6 +147,51 @@ public class User : AggregateRoot<Guid>
         );
     }
 
+    // Update methods
+    public void UpdateEmail(Email newEmail)
+    {
+        if (Email.Value == newEmail.Value)
+            return;
+
+        Email = newEmail;
+        UpdatedAt = DateTime.UtcNow;
+
+        AddDomainEvent(new UserProfileUpdatedEvent(Id, nameof(Email), "Updated", UpdatedAt));
+    }
+
+    public void UpdateUserName(UserName newUserName)
+    {
+        if (UserName.Value == newUserName.Value)
+            return;
+
+        UserName = newUserName;
+        UpdatedAt = DateTime.UtcNow;
+
+        AddDomainEvent(new UserProfileUpdatedEvent(Id, nameof(UserName), "Updated", UpdatedAt));
+    }
+
+    public void DeactivateUser()
+    {
+        if (Status == UserStatus.Disabled)
+            return;
+
+        Status = UserStatus.Disabled;
+        UpdatedAt = DateTime.UtcNow;
+
+        AddDomainEvent(new UserProfileUpdatedEvent(Id, nameof(Status), "Deactivated", UpdatedAt));
+    }
+
+    public void ConfirmEmail()
+    {
+        if (EmailConfirmedAt.HasValue)
+            return;
+
+        EmailConfirmedAt = DateTime.UtcNow;
+        UpdatedAt = DateTime.UtcNow;
+
+        AddDomainEvent(new UserProfileUpdatedEvent(Id, nameof(EmailConfirmedAt), "Confirmed", UpdatedAt));
+    }
+
     // Business logic methods
     public bool IsActive() => Status == UserStatus.Active;
 
