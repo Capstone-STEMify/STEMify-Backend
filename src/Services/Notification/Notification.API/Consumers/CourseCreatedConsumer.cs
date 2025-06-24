@@ -1,8 +1,9 @@
 ﻿using EventBus.Messages.Resource;
 using MassTransit;
 using MediatR;
+using Notification.Application.Commands;
 
-namespace Resource.API.Consumers
+namespace Notification.API.Consumers
 {
     public class CourseCreatedConsumer : IConsumer<CourseCreatedEvent>
     {
@@ -21,6 +22,16 @@ namespace Resource.API.Consumers
                 "StudentCreatedConsumer: Consuming CourseCreatedEvent for student with ID {StudentId}",
                 context.Message.Id
             );
+
+            var request = context.Message;
+            var command = new CreateNotificationCommand
+            {
+                Title = request.Title,
+                UserId = request.CreatedByUserId,
+                Message = $"A new course '{request.Title}' has been created.",
+            };
+
+            await _mediator.Send(command);
         }
     }
 }

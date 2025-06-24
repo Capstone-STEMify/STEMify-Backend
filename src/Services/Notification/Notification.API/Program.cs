@@ -1,3 +1,4 @@
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Notification.API.Extensions;
 using Notification.API.Services;
@@ -39,6 +40,41 @@ public class Program
         builder.Services.AddApplicationServices(builder.Configuration);
         builder.Services.AddInfrastructureServices(builder.Configuration);
         builder.Services.AddApiServices(builder.Configuration);
+
+        builder.Services.AddMassTransit(x =>
+        {
+            x.AddConsumersFromNamespaceContaining<Consumers.CourseCreatedConsumer>();
+
+            x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("course", false));
+
+            x.UsingRabbitMq(
+                (context, cfg) =>
+                {
+                    cfg.Host(
+                        builder.Configuration["RabbitMq:Host"] ?? "localhost",
+                        "/",
+                        h =>
+                        {
+                            h.Username(builder.Configuration.GetValue("RabbitMQ:Username", "guest"));
+                            h.Password(builder.Configuration.GetValue("RabbitMQ:Password", "guest"));
+                        }
+                    );
+
+                    cfg.ReceiveEndpoint(
+                        "resource-course-created",
+                        e =>
+                        {
+                            // Retry consume company created failed
+                            e.UseMessageRetry(r => r.Interval(5, 5));
+
+                            e.ConfigureConsumer<Consumers.CourseCreatedConsumer>(context);
+                        }
+                    );
+
+                    cfg.ConfigureEndpoints(context);
+                }
+            );
+        });
 
         // Add services to the container.
         builder.Services.AddGrpc();

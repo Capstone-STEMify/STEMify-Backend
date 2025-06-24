@@ -34,6 +34,7 @@ namespace Resource.API.Services
                     Status = request.Status,
                     IsPublic = request.IsPublic,
                     CreatedByUserId = request.CreatedByUserId,
+                    AgeRangeId = request.AgeRangeId,
                 };
 
                 var result = await _mediator.Send(command);
