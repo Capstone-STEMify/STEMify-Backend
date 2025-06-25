@@ -2,6 +2,7 @@
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Models.EnrollmentModels;
+using Classroom.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
 namespace Classroom.Infrastructure.Services.Cache
@@ -42,6 +43,15 @@ namespace Classroom.Infrastructure.Services.Cache
                 _logger.LogWarning("User {id} not found via gRPC", id);
                 throw new InvalidOperationException($"User {id} not found from gRPC");
             }
+
+            // Fake user data (instead of calling gRPC)
+            //var user = new UserModel
+            //{
+            //    UserId = id.ToString(),
+            //    Name = "User Test",
+            //    Email = "userTest@example.com",
+            //    ImageUrl = "https://firebasestorage.googleapis.com/v0/b/gemify-d7e93.appspot.com/o/attendance_photos%2Fboy1.png?alt=media&token=3a72d1ae-f92e-4420-be0d-5525f884197f",
+            //};
 
             // Cache result
             await _cache.SetAsync(key, user, _defaultTtl);

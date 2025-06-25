@@ -1,4 +1,5 @@
 ﻿using Classroom.API.Consumers;
+using Classroom.Infrastructure.Persistence;
 using IdentityModel;
 using Infrastructure.Middlewares;
 using MassTransit;
@@ -42,37 +43,22 @@ namespace Classroom.API.Extensions
             // Configure MassTransit
             services.AddMassTransit(x =>
             {
-                // Add contract created consumer
-                x.AddConsumersFromNamespaceContaining<StudentCreatedConsumer>();
-
                 // Set endpoint for the exchange
                 x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("classroom", false));
+
+                // Enable the Entity Framework Outbox pattern using the AuctionDbContext.
+                // This ensures messages are only published if the surrounding database transaction succeeds.
+                //x.AddEntityFrameworkOutbox<ClassroomDbContext>(o =>
+                //{
+                //    o.QueryDelay = TimeSpan.FromSeconds(10);
+                //    o.UsePostgres();
+                //    o.UseBusOutbox();
+                //});
 
                 x.UsingRabbitMq(
                     (context, cfg) =>
                     {
-                        cfg.Host(new Uri(config["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672"));
-
-                        // cfg.Host(
-                        //     config["RabbitMq:Host"],
-                        //     "/",
-                        //     h =>
-                        //     {
-                        //         h.Username(config.GetValue("RabbitMQ:Username", "guest"));
-                        //         h.Password(config.GetValue("RabbitMQ:Password", "guest"));
-                        //     }
-                        // );
-
-                        cfg.ReceiveEndpoint(
-                            "classroom-student-created",
-                            e =>
-                            {
-                                // Retry consume company created failed
-                                e.UseMessageRetry(r => r.Interval(5, 5));
-
-                                e.ConfigureConsumer<StudentCreatedConsumer>(context);
-                            }
-                        );
+                        cfg.Host(new Uri(config["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672"));                       
 
                         cfg.ConfigureEndpoints(context);
                     }
