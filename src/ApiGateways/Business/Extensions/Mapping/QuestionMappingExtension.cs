@@ -46,6 +46,8 @@ namespace Business.Extensions.Mapping
             {
                 QuestionType = (Shared.Protos.Resource.QuestionType)questionCreate.QuestionType,
                 OrderIndex = questionCreate.OrderIndex,
+                Content = questionCreate.Content,
+                QuizId = questionCreate.QuizId
             };
         }
 
