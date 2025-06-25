@@ -1,8 +1,8 @@
-using System.Security.Claims;
 using Identity.Application.Common.Interfaces;
 using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using System.Security.Claims;
 
 namespace Identity.Infrastructure.Services;
 

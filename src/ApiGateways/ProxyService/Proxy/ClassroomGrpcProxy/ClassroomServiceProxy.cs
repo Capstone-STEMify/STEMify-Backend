@@ -1,5 +1,4 @@
-﻿using MediatR;
-using ProxyService.Proxy.Base;
+﻿using ProxyService.Proxy.Base;
 using ProxyService.Proxy.ClassroomProxy;
 using Shared.Protos.Classroom;
 

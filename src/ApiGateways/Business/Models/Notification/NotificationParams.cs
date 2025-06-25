@@ -1,5 +1,4 @@
-﻿using Shared.Enums;
-using Shared.SeedWork;
+﻿using Shared.SeedWork;
 
 namespace Business.Models.Notification
 {

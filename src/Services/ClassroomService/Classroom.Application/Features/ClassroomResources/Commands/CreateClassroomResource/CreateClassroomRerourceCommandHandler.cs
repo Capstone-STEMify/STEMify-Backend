@@ -1,10 +1,7 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
-using Classroom.Application.Common.Interfaces.Grpc;
-using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Features.Resources.Commands.CreateResource;
 using Classroom.Application.Models.ClassroomModels;
-using Classroom.Application.Specifications.ClassroomResources;
 using Classroom.Domain.Entities;
 using MediatR;
 
@@ -47,7 +44,7 @@ namespace Classroom.Application.Features.ClassroomResources.Commands.CreateClass
             // Save all changes
             var result = (await _unitOfWork.SaveChangesAsync(cancellationToken)) > 0;
 
-            if(!result)
+            if (!result)
             {
                 throw new InvalidOperationException("Failed to add classroom resource.");
             }

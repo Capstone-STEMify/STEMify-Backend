@@ -4,7 +4,6 @@ using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Queries.Course;
 using Shared.Protos.Resource;
-using Microsoft.Extensions.Logging;
 
 namespace Resource.API.Services
 {

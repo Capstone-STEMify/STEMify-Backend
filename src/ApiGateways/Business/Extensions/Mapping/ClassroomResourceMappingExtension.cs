@@ -1,7 +1,5 @@
-﻿using Business.Models.Classroom;
-using Business.Models.ClassroomResource;
+﻿using Business.Models.ClassroomResource;
 using Infrastructure.Abstractions.Paging;
-using Shared.Helper;
 using Shared.Protos.Classroom;
 
 namespace Business.Extensions.Mapping

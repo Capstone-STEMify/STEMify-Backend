@@ -1,7 +1,6 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Extensions;
-using Identity.Application.Services;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Data.Seeders;
 using Identity.Infrastructure.Identity;
@@ -53,11 +52,6 @@ public static class DependencyInjection
         // Unit of Work & Repository Pattern
         // services.AddScoped<IEfUnitOfWork<ApplicationDbContext>, EfUnitOfWork<ApplicationDbContext>>();
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
-
-        // Repositories
-        services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
-        services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();
 
         // Identity Framework Configuration
         services
@@ -166,9 +160,6 @@ public static class DependencyInjection
             var connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? configuration.GetConnectionString("stemifyidentity")
                 ?? throw new InvalidOperationException("No database connection string found. Please configure 'DefaultConnection' or 'stemifyidentity' connectionstring.");
-
-            // DEBUG: Log connection string for debugging
-            Console.WriteLine($"[DEBUG] Identity Service - Connection String: {connectionString}");
 
             services.AddDbContext<ApplicationDbContext>(options =>
             {

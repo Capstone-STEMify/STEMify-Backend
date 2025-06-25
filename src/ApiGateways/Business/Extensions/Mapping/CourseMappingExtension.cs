@@ -124,7 +124,7 @@ namespace Business.Extensions.Mapping
                 ImageUrl = courseUpdate.ImageUrl,
                 Slug = courseUpdate.Slug,
                 Description = courseUpdate.Description,
-                AgeRangeId = courseUpdate.AgeRangeId,       
+                AgeRangeId = courseUpdate.AgeRangeId,
             };
         }
     }

@@ -8,7 +8,7 @@ namespace Classroom.Application.Extensions.Mapping
 {
     public static class ClassroomResourceMappingExtension
     {
-        public static ClassroomResourceModel ToClassroomResourceModel( this ClassroomResource classroomResource)
+        public static ClassroomResourceModel ToClassroomResourceModel(this ClassroomResource classroomResource)
         {
             return new ClassroomResourceModel
             {

@@ -58,7 +58,7 @@ namespace Classroom.Infrastructure.Persistence
             Enrollments =
                 enrollmentRepository
                 ?? throw new ArgumentNullException(nameof(enrollmentRepository));
-            ClassroomResources = 
+            ClassroomResources =
                 classroomResourceRepository ?? throw new ArgumentNullException(nameof(classroomResourceRepository));
         }
 

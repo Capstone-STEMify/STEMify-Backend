@@ -1,5 +1,4 @@
-﻿using Business.Models.Classroom;
-using Business.Models.ClassroomResource;
+﻿using Business.Models.ClassroomResource;
 using Infrastructure.Abstractions.Paging;
 
 namespace Business.BusinessServices.ClassroomResourceBusiness

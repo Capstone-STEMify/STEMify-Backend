@@ -1,7 +1,5 @@
 using FluentAssertions;
 using Identity.Domain.Entities;
-using Identity.Domain.ValueObjects;
-using NUnit.Framework;
 
 namespace Domain.UnitTests.Entities;
 

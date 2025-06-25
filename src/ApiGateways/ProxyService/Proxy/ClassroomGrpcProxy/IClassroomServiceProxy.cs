@@ -1,5 +1,4 @@
 ﻿using Shared.Protos.Classroom;
-using Shared.Protos.Resource;
 
 namespace ProxyService.Proxy.ClassroomProxy
 {

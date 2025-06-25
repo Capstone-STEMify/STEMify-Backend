@@ -1,5 +1,4 @@
-﻿using Classroom.Application.Extensions.Mapping;
-using EventBus.Messages;
+﻿using EventBus.Messages;
 using MassTransit;
 using MediatR;
 

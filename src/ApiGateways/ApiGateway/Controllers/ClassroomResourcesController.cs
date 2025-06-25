@@ -8,7 +8,7 @@ namespace ApiGateway.Controllers
 {
     [Route("api/classrooms/{classroomId}/classroom-resources")]
     [ApiController]
-    public class ClassroomResourcesController : ControllerBase  
+    public class ClassroomResourcesController : ControllerBase
     {
         private readonly IClassroomResourceBusiness _classroomResourceBusiness;
 

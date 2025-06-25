@@ -1,6 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using Classroom.Domain.Enums;
+﻿using Classroom.Domain.Enums;
 using Contracts.Domains;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Classroom.Domain.Entities
 {

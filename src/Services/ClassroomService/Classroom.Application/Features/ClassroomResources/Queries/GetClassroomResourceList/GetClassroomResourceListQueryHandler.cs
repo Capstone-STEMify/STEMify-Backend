@@ -1,8 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
-using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
-using Classroom.Application.Specifications.ClassroomResources;
 using Infrastructure.Abstractions.Paging;
 using MediatR;
 
@@ -25,7 +23,7 @@ namespace Classroom.Application.Features.ClassroomResources.Queries.GetClassroom
 
             var classroomResources = await _unitOfWork.ClassroomResources
                 .FindAsync(x => x.ClassroomId == param.ClassroomId);
-            
+
             // Get distinct CourseIds from the classroom resources
             var courseIds = classroomResources.Select(r => r.CourseId).Distinct().ToList();
 

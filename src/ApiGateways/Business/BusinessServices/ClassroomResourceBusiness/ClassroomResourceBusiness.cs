@@ -39,7 +39,7 @@ namespace Business.BusinessServices.ClassroomResourceBusiness
             return result.Success;
         }
 
-        public async Task<PageList<ClassroomResourceResponse>> GetPagedClassroomResourcesAsync(int classroomId,ClassroomResourceParams classroomResourceParams)
+        public async Task<PageList<ClassroomResourceResponse>> GetPagedClassroomResourcesAsync(int classroomId, ClassroomResourceParams classroomResourceParams)
         {
             var request = classroomResourceParams.ToGetClassroomResourcesRequest();
             request.ClassroomId = classroomId;

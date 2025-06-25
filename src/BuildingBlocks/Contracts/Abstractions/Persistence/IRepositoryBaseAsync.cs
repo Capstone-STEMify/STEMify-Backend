@@ -1,8 +1,8 @@
-﻿using System.Linq.Expressions;
-using Ardalis.Specification;
+﻿using Ardalis.Specification;
 using Contracts.Abstractions.Paging;
 using Contracts.Common.Interfaces.Paging;
 using Contracts.Domains;
+using System.Linq.Expressions;
 
 namespace Contracts.Abstractions.Persistence
 {

@@ -1,6 +1,4 @@
-﻿using Classroom.Domain.Enums;
-
-namespace Classroom.Application.Models.EnrollmentModels
+﻿namespace Classroom.Application.Models.EnrollmentModels
 {
     public class UserModel
     {

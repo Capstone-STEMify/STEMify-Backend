@@ -1,6 +1,4 @@
-﻿using Shared.Enums;
-
-namespace Classroom.Application.Models.ClassroomModels
+﻿namespace Classroom.Application.Models.ClassroomModels
 {
     public class CourseModel
     {

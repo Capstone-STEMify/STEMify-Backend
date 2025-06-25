@@ -33,6 +33,6 @@
         public string Description { get; set; } = string.Empty;
         public string? ImageUrl { get; set; }
         public string AgeRangeLabel { get; set; } = string.Empty;
-        public int Duration { get; set; } 
+        public int Duration { get; set; }
     }
 }

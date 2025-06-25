@@ -1,6 +1,4 @@
-﻿using Infrastructure.Middlewares;
-
-namespace ApiGateway.Extensions
+﻿namespace ApiGateway.Extensions
 {
     public static class DependencyInjection
     {
