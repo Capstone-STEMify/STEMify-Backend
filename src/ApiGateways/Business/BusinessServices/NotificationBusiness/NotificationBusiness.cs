@@ -116,18 +116,17 @@ namespace Business.BusinessServices.NotificationBusiness
             var updatedNotification = await _notificationServiceProxy.UpdateNotificationAsync(notificationUpdateRequest);
             _logger.LogInformation("Updated notification {NotificationId} via gRPC.", updatedNotification.Id);
 
+            var response = updatedNotification.ToNotificationResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Notification_By_Id}{updatedNotification.Id}";
-                await _cache.SetAsync(cacheKey, updatedNotification, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for notification {NotificationId}.", updatedNotification.Id);
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to update cache for notification {NotificationId}.", updatedNotification.Id);
             }
-
-            var response = updatedNotification.ToNotificationResponse();
 
             return response;
         }

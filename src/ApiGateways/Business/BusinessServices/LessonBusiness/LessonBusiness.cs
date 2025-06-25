@@ -116,18 +116,17 @@ namespace Business.BusinessServices.LessonBusiness
             var updatedLesson = await _lessonServiceProxy.UpdateLessonAsync(lessonUpdateRequest);
             _logger.LogInformation("Updated lesson {LessonId} via gRPC.", updatedLesson.Id);
 
+            var response = updatedLesson.ToLessonResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Lesson_By_Id}{updatedLesson.Id}";
-                await _cache.SetAsync(cacheKey, updatedLesson, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for lesson {LessonId}.", updatedLesson.Id);
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to update cache for lesson {LessonId}.", updatedLesson.Id);
             }
-
-            var response = updatedLesson.ToLessonResponse();
 
             return response;
         }

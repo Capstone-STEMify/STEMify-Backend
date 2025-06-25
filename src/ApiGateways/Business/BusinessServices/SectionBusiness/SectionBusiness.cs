@@ -116,18 +116,17 @@ namespace Business.BusinessServices.SectionBusiness
             var updatedSection = await _sectionServiceProxy.UpdateSectionAsync(sectionUpdateRequest);
             _logger.LogInformation("Updated section {SectionId} via gRPC.", updatedSection.Id);
 
+            var response = updatedSection.ToSectionResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Section_By_Id}{updatedSection.Id}";
-                await _cache.SetAsync(cacheKey, updatedSection, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for section {SectionId}.", updatedSection.Id);
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to update cache for section {SectionId}.", updatedSection.Id);
             }
-
-            var response = updatedSection.ToSectionResponse();
 
             return response;
         }

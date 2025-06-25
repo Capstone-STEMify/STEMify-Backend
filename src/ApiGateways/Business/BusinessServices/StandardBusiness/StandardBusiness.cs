@@ -136,10 +136,11 @@ namespace Business.BusinessServices.StandardBusiness
             );
             _logger.LogInformation("Updated standard {StandardId} via gRPC.", updatedStandard.Id);
 
+            var response = updatedStandard.ToStandardResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Standard_By_Id}{updatedStandard.Id}";
-                await _cache.SetAsync(cacheKey, updatedStandard, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation(
                     "Updated cache for standard {StandardId}.",
                     updatedStandard.Id
@@ -153,8 +154,6 @@ namespace Business.BusinessServices.StandardBusiness
                     updatedStandard.Id
                 );
             }
-
-            var response = updatedStandard.ToStandardResponse();
 
             return response;
         }
