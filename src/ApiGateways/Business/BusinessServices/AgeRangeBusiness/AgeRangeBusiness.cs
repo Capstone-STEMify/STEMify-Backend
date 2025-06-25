@@ -136,10 +136,11 @@ namespace Business.BusinessServices.AgeRangeBusiness
             );
             _logger.LogInformation("Updated ageRange {AgeRangeId} via gRPC.", updatedAgeRange.Id);
 
+            var response = updatedAgeRange.ToAgeRangeResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Age_Range_By_Id}{updatedAgeRange.Id}";
-                await _cache.SetAsync(cacheKey, updatedAgeRange, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation(
                     "Updated cache for ageRange {AgeRangeId}.",
                     updatedAgeRange.Id
@@ -153,8 +154,6 @@ namespace Business.BusinessServices.AgeRangeBusiness
                     updatedAgeRange.Id
                 );
             }
-
-            var response = updatedAgeRange.ToAgeRangeResponse();
 
             return response;
         }

@@ -116,18 +116,17 @@ namespace Business.BusinessServices.QuizBusiness
             var updatedQuiz = await _quizServiceProxy.UpdateQuizAsync(quizUpdateRequest);
             _logger.LogInformation("Updated quiz {QuizId} via gRPC.", updatedQuiz.Id);
 
+            var response = updatedQuiz.ToQuizResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Quiz_By_Id}{updatedQuiz.Id}";
-                await _cache.SetAsync(cacheKey, updatedQuiz, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for quiz {QuizId}.", updatedQuiz.Id);
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to update cache for quiz {QuizId}.", updatedQuiz.Id);
             }
-
-            var response = updatedQuiz.ToQuizResponse();
 
             return response;
         }

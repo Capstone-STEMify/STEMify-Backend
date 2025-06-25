@@ -125,10 +125,11 @@ namespace Business.BusinessServices.CourseBusiness
             var updatedCourse = await _courseServiceProxy.UpdateCourseAsync(courseUpdateRequest);
             _logger.LogInformation("Updated course {CourseId} via gRPC.", updatedCourse.Id);
 
+            var response = updatedCourse.ToCourseResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Course_By_Id}{updatedCourse.Id}";
-                await _cache.SetAsync(cacheKey, updatedCourse, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for course {CourseId}.", updatedCourse.Id);
             }
             catch (Exception ex)
@@ -139,8 +140,6 @@ namespace Business.BusinessServices.CourseBusiness
                     updatedCourse.Id
                 );
             }
-
-            var response = updatedCourse.ToCourseResponse();
 
             return response;
         }
