@@ -10,7 +10,7 @@ var classroomDb = postgres.AddDatabase("stemifyclassroom");
 
 var resourceDb = postgres.AddDatabase("stemifyresource");
 
-// var notificationDb = postgres.AddDatabase("stemifynotification");
+var notificationDb = postgres.AddDatabase("stemifynotification");
 
 // // Add pgAdmin for database administration (Production)
 // var pgAdmin = builder
@@ -105,26 +105,27 @@ var resourceApiService = builder
     .WaitFor(postgres)
     .WaitFor(resourceDb);
 
-// var notificationApiService = builder
-//     .AddProject<Projects.Resource_API>("notification-api")
-//     .WithExternalHttpEndpoints()
-//     .WithReference(notificationDb)
-//     .WaitFor(postgres)
-//     .WaitFor(notificationDb);
+var notificationApiService = builder
+    .AddProject<Projects.Notification_API>("notification-api")
+    .WithExternalHttpEndpoints()
+    .WithReference(notificationDb)
+    .WaitFor(postgres)
+    .WaitFor(notificationDb);
 
 var apiGateway = builder
-    .AddProject<Projects.ApiGateway>("apigateway")
-    .WithExternalHttpEndpoints()
-    .WithReference(identityService)
-    //    .WithReference(identityApiService)
-    .WithReference(classroomService)
-    .WithReference(resourceApiService)
-    //.WithReference(notificationApiService)
-    .WaitFor(identityService)
-    .WaitFor(identityApiService)
-    .WaitFor(resourceApiService)
-    .WaitFor(classroomService)
-//.WaitFor(notificationApiService)
-;
+
+   .AddProject<Projects.ApiGateway>("apigateway")
+   .WithExternalHttpEndpoints()
+   .WithReference(identityService)
+   //    .WithReference(identityApiService)
+   .WithReference(classroomService)
+   .WithReference(resourceApiService)
+   .WithReference(notificationApiService)
+   .WaitFor(identityService)
+   .WaitFor(identityApiService)
+   .WaitFor(resourceApiService)
+   .WaitFor(classroomService)
+   .WaitFor(notificationApiService)
+   ;
 
 builder.Build().Run();
