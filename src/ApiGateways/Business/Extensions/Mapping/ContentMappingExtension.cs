@@ -46,6 +46,7 @@ namespace Business.Extensions.Mapping
             }
             return new CreateContentRequest
             {
+                ContentType = (Shared.Protos.Resource.ContentType)contentCreate.ContentType,
                 ContentName = contentCreate.ContentName,
                 FileName = contentCreate.FileName,
                 FileUrl = contentCreate.FileUrl,
