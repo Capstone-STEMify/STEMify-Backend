@@ -125,10 +125,11 @@ namespace Business.BusinessServices.SkillBusiness
             var updatedSkill = await _skillServiceProxy.UpdateSkillAsync(skillUpdateRequest);
             _logger.LogInformation("Updated skill {SkillId} via gRPC.", updatedSkill.Id);
 
+            var response = updatedSkill.ToSkillResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Skill_By_Id}{updatedSkill.Id}";
-                await _cache.SetAsync(cacheKey, updatedSkill, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for skill {SkillId}.", updatedSkill.Id);
             }
             catch (Exception ex)
@@ -139,8 +140,6 @@ namespace Business.BusinessServices.SkillBusiness
                     updatedSkill.Id
                 );
             }
-
-            var response = updatedSkill.ToSkillResponse();
 
             return response;
         }

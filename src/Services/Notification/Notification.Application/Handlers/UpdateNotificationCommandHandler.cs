@@ -28,6 +28,7 @@ namespace Notification.Application.Handlers
                 notification.Title = request.Title;
                 notification.ClickUrl = request.ClickUrl;
                 notification.Message = request.Message;
+                notification.IsRead = request.IsRead;
                 notification.LastModifiedDate = DateTimeOffset.UtcNow;
 
                 await _unitOfWork.Notifications.UpdateAsync(notification, cancellationToken);

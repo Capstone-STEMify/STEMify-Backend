@@ -116,18 +116,17 @@ namespace Business.BusinessServices.ContentBusiness
             var updatedContent = await _contentServiceProxy.UpdateContentAsync(contentUpdateRequest);
             _logger.LogInformation("Updated content {ContentId} via gRPC.", updatedContent.Id);
 
+            var response = updatedContent.ToContentResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Content_By_Id}{updatedContent.Id}";
-                await _cache.SetAsync(cacheKey, updatedContent, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for content {ContentId}.", updatedContent.Id);
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to update cache for content {ContentId}.", updatedContent.Id);
             }
-
-            var response = updatedContent.ToContentResponse();
 
             return response;
         }

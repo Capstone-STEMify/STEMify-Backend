@@ -116,18 +116,17 @@ namespace Business.BusinessServices.QuestionBusiness
             var updatedQuestion = await _questionServiceProxy.UpdateQuestionAsync(questionUpdateRequest);
             _logger.LogInformation("Updated question {QuestionId} via gRPC.", updatedQuestion.Id);
 
+            var response = updatedQuestion.ToQuestionResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Question_By_Id}{updatedQuestion.Id}";
-                await _cache.SetAsync(cacheKey, updatedQuestion, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for question {QuestionId}.", updatedQuestion.Id);
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to update cache for question {QuestionId}.", updatedQuestion.Id);
             }
-
-            var response = updatedQuestion.ToQuestionResponse();
 
             return response;
         }
