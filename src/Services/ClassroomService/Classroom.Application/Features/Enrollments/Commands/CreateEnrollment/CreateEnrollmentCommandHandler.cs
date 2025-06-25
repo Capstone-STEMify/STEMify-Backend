@@ -14,7 +14,10 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly IUserCacheService _userCache;
 
-        public CreateEnrollmentCommandHandler(IClassroomUnitOfWork unitOfWork, IUserCacheService userCache)
+        public CreateEnrollmentCommandHandler(
+            IClassroomUnitOfWork unitOfWork,
+            IUserCacheService userCache
+        )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));

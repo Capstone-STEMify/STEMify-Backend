@@ -16,13 +16,21 @@ namespace ApiGateway.Controllers
         {
             _classroomResourceBusiness = classroomResourceBusiness;
         }
+
         [HttpGet]
-        public async Task<IActionResult> GetClassroomResourceList([FromRoute] int classroomId,
+        public async Task<IActionResult> GetClassroomResourceList(
+            [FromRoute] int classroomId,
             [FromQuery] ClassroomResourceParams classroomResourceParams
         )
         {
-            var classroomResourceList = await _classroomResourceBusiness.GetPagedClassroomResourcesAsync(classroomId, classroomResourceParams);
-            return Ok(new ApiSuccessResult<PageList<ClassroomResourceResponse>>(classroomResourceList));
+            var classroomResourceList =
+                await _classroomResourceBusiness.GetPagedClassroomResourcesAsync(
+                    classroomId,
+                    classroomResourceParams
+                );
+            return Ok(
+                new ApiSuccessResult<PageList<ClassroomResourceResponse>>(classroomResourceList)
+            );
         }
 
         [HttpPost]
@@ -30,7 +38,9 @@ namespace ApiGateway.Controllers
             [FromBody] ClassroomResourceCreateRequest classroomResourceCreate
         )
         {
-            var classroom = await _classroomResourceBusiness.CreateClassroomResourceAsync(classroomResourceCreate);
+            var classroom = await _classroomResourceBusiness.CreateClassroomResourceAsync(
+                classroomResourceCreate
+            );
             return Ok(
                 new ApiSuccessResult<ClassroomResourceResponse>(
                     classroom,
@@ -44,9 +54,14 @@ namespace ApiGateway.Controllers
         {
             var result = await _classroomResourceBusiness.DeleteClassroomResourceAsync(id);
             if (!result)
-                return BadRequest(new ApiErrorResult("Failed to dremoved resource from classroom."));
+                return BadRequest(
+                    new ApiErrorResult("Failed to dremoved resource from classroom.")
+                );
             return Ok(
-                new ApiSuccessResult<string?>(null, message: "Successfully removed resource from classroom.")
+                new ApiSuccessResult<string?>(
+                    null,
+                    message: "Successfully removed resource from classroom."
+                )
             );
         }
     }

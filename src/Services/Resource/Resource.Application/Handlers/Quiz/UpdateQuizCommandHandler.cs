@@ -14,12 +14,16 @@ namespace Resource.Application.Handlers.Quiz
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<QuizResponse> Handle(UpdateQuizCommand request, CancellationToken cancellationToken)
+        public async Task<QuizResponse> Handle(
+            UpdateQuizCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
                 var quiz = await _unitOfWork.Quizzes.FindByIdAsync(request.Id, cancellationToken);
-                if (quiz == null) return null;
+                if (quiz == null)
+                    return null;
 
                 quiz.TotalMarks = request.TotalMarks;
                 quiz.PassingMarks = request.PassingMarks;
@@ -41,18 +45,28 @@ namespace Resource.Application.Handlers.Quiz
                     Title = quiz.Title,
                     SectionId = quiz.SectionId,
                     CreatedByUserId = quiz.CreatedByUserId.ToString(),
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(quiz.CreatedDate),
-                    LastModifiedDate = quiz.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(quiz.LastModifiedDate.Value)
-                        : null,
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        quiz.CreatedDate
+                    ),
+                    LastModifiedDate =
+                        quiz.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                quiz.LastModifiedDate.Value
+                            )
+                            : null,
                 };
-                response.QuestionIds.AddRange(quiz.Questions?.Select(x => x.Id) ?? Enumerable.Empty<int>());
+                response.QuestionIds.AddRange(
+                    quiz.Questions?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while updating the quiz: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while updating the quiz: {ex.Message}",
+                    ex
+                );
             }
         }
     }

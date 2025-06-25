@@ -16,7 +16,10 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<SectionResponse> CreateSection(CreateSectionRequest request, ServerCallContext context)
+        public override async Task<SectionResponse> CreateSection(
+            CreateSectionRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -34,11 +37,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"CreateSection failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"CreateSection failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<SectionResponse> GetSection(GetSectionRequest request, ServerCallContext context)
+        public override async Task<SectionResponse> GetSection(
+            GetSectionRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -46,17 +54,24 @@ namespace Resource.API.Services
                 var result = await _mediator.Send(query);
 
                 if (result == null)
-                    throw new RpcException(new Status(StatusCode.NotFound, $"Section with ID {request.Id} not found."));
+                    throw new RpcException(
+                        new Status(StatusCode.NotFound, $"Section with ID {request.Id} not found.")
+                    );
 
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"GetSection failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"GetSection failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<SectionResponse> UpdateSection(UpdateSectionRequest request, ServerCallContext context)
+        public override async Task<SectionResponse> UpdateSection(
+            UpdateSectionRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -74,11 +89,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"UpdateSection failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateSection failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<Empty> DeleteSection(DeleteSectionRequest request, ServerCallContext context)
+        public override async Task<Empty> DeleteSection(
+            DeleteSectionRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -89,11 +109,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"DeleteSection failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"DeleteSection failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<SectionList> ListSections(Empty request, ServerCallContext context)
+        public override async Task<SectionList> ListSections(
+            Empty request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -103,18 +128,29 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"ListSections failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"ListSections failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<PagedSectionList> QuerySections(QuerySectionsRequest request, ServerCallContext context)
+        public override async Task<PagedSectionList> QuerySections(
+            QuerySectionsRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
                 Domain.Enums.SectionStatus? status = null;
                 if (!string.IsNullOrWhiteSpace(request.Status))
                 {
-                    if (System.Enum.TryParse<Domain.Enums.SectionStatus>(request.Status, true, out var parsedStatus))
+                    if (
+                        System.Enum.TryParse<Domain.Enums.SectionStatus>(
+                            request.Status,
+                            true,
+                            out var parsedStatus
+                        )
+                    )
                     {
                         status = parsedStatus;
                     }
@@ -127,16 +163,17 @@ namespace Resource.API.Services
                     PageSize = request.PageSize,
                     OrderBy = request.OrderBy,
                     Status = status,
-                    LessonId = request.LessonId
+                    LessonId = request.LessonId,
                 };
                 var result = await _mediator.Send(query);
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"QuerySections failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"QuerySections failed: {ex.Message}")
+                );
             }
         }
-
     }
 }

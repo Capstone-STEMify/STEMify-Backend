@@ -16,7 +16,8 @@ namespace Business.BusinessServices.LessonBusiness
         public LessonBusiness(
             ICacheRedis cache,
             ILessonServiceProxy lessonServiceProxy,
-            ILogger<LessonBusiness> logger)
+            ILogger<LessonBusiness> logger
+        )
         {
             _cache = cache;
             _lessonServiceProxy = lessonServiceProxy;
@@ -39,7 +40,11 @@ namespace Business.BusinessServices.LessonBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for lesson {LessonId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Redis unavailable or failed on GetAsync for lesson {LessonId}.",
+                    id
+                );
             }
             var lessonGrpcResponse = await _lessonServiceProxy.GetLessonByIdAsync(id);
             lesson = lessonGrpcResponse.ToLessonResponse();
@@ -57,7 +62,11 @@ namespace Business.BusinessServices.LessonBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to cache lesson {LessonId}. Continuing without caching.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to cache lesson {LessonId}. Continuing without caching.",
+                    id
+                );
             }
 
             return lesson;
@@ -125,12 +134,15 @@ namespace Business.BusinessServices.LessonBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update cache for lesson {LessonId}.", updatedLesson.Id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to update cache for lesson {LessonId}.",
+                    updatedLesson.Id
+                );
             }
 
             return response;
         }
-
 
         public async Task DeleteLessonAsync(int id)
         {
@@ -155,7 +167,10 @@ namespace Business.BusinessServices.LessonBusiness
             {
                 var pagedRequest = request.ToGetLessonsRequest();
                 var result = await _lessonServiceProxy.GetPagedLessonList(pagedRequest);
-                _logger.LogInformation("Fetched paged lesson list with {Count} lessons.", result.TotalCount);
+                _logger.LogInformation(
+                    "Fetched paged lesson list with {Count} lessons.",
+                    result.TotalCount
+                );
 
                 return result.ToPagedLessonResponse();
             }

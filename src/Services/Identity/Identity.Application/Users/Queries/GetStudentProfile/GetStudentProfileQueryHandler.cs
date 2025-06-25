@@ -1,9 +1,9 @@
+using System.Security.Claims;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Specifications;
 using Identity.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Http;
-using System.Security.Claims;
 
 namespace Identity.Application.Users.Queries.GetStudentProfile;
 

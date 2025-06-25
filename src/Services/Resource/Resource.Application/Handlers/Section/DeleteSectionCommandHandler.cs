@@ -17,7 +17,10 @@ namespace Resource.Application.Handlers.Section
         {
             try
             {
-                var section = await _unitOfWork.Sections.FindByIdAsync(request.Id, cancellationToken);
+                var section = await _unitOfWork.Sections.FindByIdAsync(
+                    request.Id,
+                    cancellationToken
+                );
                 if (section == null)
                     throw new KeyNotFoundException($"Section with ID {request.Id} not found.");
 
@@ -26,7 +29,10 @@ namespace Resource.Application.Handlers.Section
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while deleting the section: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while deleting the section: {ex.Message}",
+                    ex
+                );
             }
         }
     }

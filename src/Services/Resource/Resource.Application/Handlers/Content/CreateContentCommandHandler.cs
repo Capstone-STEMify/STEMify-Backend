@@ -5,7 +5,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Content
 {
-    public class CreateContentCommandHandler : IRequestHandler<CreateContentCommand, ContentResponse>
+    public class CreateContentCommandHandler
+        : IRequestHandler<CreateContentCommand, ContentResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -14,7 +15,10 @@ namespace Resource.Application.Handlers.Content
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<ContentResponse> Handle(CreateContentCommand request, CancellationToken cancellationToken)
+        public async Task<ContentResponse> Handle(
+            CreateContentCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -26,7 +30,7 @@ namespace Resource.Application.Handlers.Content
                     FileName = request.FileName,
                     FileUrl = request.FileUrl,
                     UploadDate = DateTimeOffset.UtcNow,
-                    SectionId = request.SectionId
+                    SectionId = request.SectionId,
                 };
 
                 await _unitOfWork.Contents.AddAsync(content, cancellationToken);
@@ -41,16 +45,21 @@ namespace Resource.Application.Handlers.Content
                     FileName = content.FileName,
                     FileUrl = content.FileUrl,
                     UploadDate = content.UploadDate.HasValue
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(content.UploadDate.Value)
+                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                            content.UploadDate.Value
+                        )
                         : null,
-                    SectionId = content.SectionId
+                    SectionId = content.SectionId,
                 };
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while creating the content: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while creating the content: {ex.Message}",
+                    ex
+                );
             }
         }
     }

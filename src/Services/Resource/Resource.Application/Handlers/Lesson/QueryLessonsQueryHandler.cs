@@ -1,4 +1,5 @@
-﻿using Infrastructure.Common.Paging;
+﻿using System.Linq.Expressions;
+using Infrastructure.Common.Paging;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
@@ -6,7 +7,6 @@ using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Lesson;
 using Resource.Application.Specifications.Lessons;
 using Shared.Protos.Resource;
-using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Lesson
 {
@@ -19,7 +19,10 @@ namespace Resource.Application.Handlers.Lesson
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<PagedLessonList> Handle(QueryLessonsQuery request, CancellationToken cancellationToken)
+        public async Task<PagedLessonList> Handle(
+            QueryLessonsQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -37,36 +40,48 @@ namespace Resource.Application.Handlers.Lesson
                 var pageRequest = filter.ToPageRequest();
 
                 Expression<Func<Domain.Entities.Lesson, bool>> predicate = c =>
-                    (string.IsNullOrEmpty(filter.Search) || c.Description.ToLower().Contains(filter.Search) || c.Title.ToLower().Contains(filter.Search)) &&
-                    (!filter.Status.HasValue || c.Status == filter.Status.Value) &&
-                    (!filter.CourseId.HasValue || c.CourseId == filter.CourseId.Value) &&
-                    (string.IsNullOrEmpty(filter.CreatedByUserId) || c.CreatedByUserId == filter.CreatedByUserId);
+                    (
+                        string.IsNullOrEmpty(filter.Search)
+                        || c.Description.ToLower().Contains(filter.Search)
+                        || c.Title.ToLower().Contains(filter.Search)
+                    )
+                    && (!filter.Status.HasValue || c.Status == filter.Status.Value)
+                    && (!filter.CourseId.HasValue || c.CourseId == filter.CourseId.Value)
+                    && (
+                        string.IsNullOrEmpty(filter.CreatedByUserId)
+                        || c.CreatedByUserId == filter.CreatedByUserId
+                    );
 
-                Expression<Func<Domain.Entities.Lesson, object>>? sortExpression = request.OrderBy?.ToLower() switch
-                {
-                    "orderindex" => c => c.OrderIndex,
-                    _ => c => c.OrderIndex
-                };
+                Expression<Func<Domain.Entities.Lesson, object>>? sortExpression =
+                    request.OrderBy?.ToLower() switch
+                    {
+                        "orderindex" => c => c.OrderIndex,
+                        _ => c => c.OrderIndex,
+                    };
 
                 var paged = await _unitOfWork.Lessons.GetByPageFilter(
                     pageRequest,
-                    query => query
-                        .Include(c => c.Sections)
-                        .Select(lesson => new Models.Lesson.LessonResponse
-                        {
-                            Id = lesson.Id,
-                            Title = lesson.Title,
-                            ImageUrl = lesson.ImageUrl,
-                            Description = lesson.Description,
-                            Duration = lesson.Duration,
-                            OrderIndex = lesson.OrderIndex,
-                            Status = lesson.Status,
-                            CreatedByUserId = lesson.CreatedByUserId,
-                            CourseId = lesson.CourseId,
-                            CreatedDate = lesson.CreatedDate,
-                            LastModifiedDate = lesson.LastModifiedDate,
-                            SectionIds = lesson.Sections != null ? lesson.Sections.Select(s => s.Id).ToList() : new List<int>()
-                        }),
+                    query =>
+                        query
+                            .Include(c => c.Sections)
+                            .Select(lesson => new Models.Lesson.LessonResponse
+                            {
+                                Id = lesson.Id,
+                                Title = lesson.Title,
+                                ImageUrl = lesson.ImageUrl,
+                                Description = lesson.Description,
+                                Duration = lesson.Duration,
+                                OrderIndex = lesson.OrderIndex,
+                                Status = lesson.Status,
+                                CreatedByUserId = lesson.CreatedByUserId,
+                                CourseId = lesson.CourseId,
+                                CreatedDate = lesson.CreatedDate,
+                                LastModifiedDate = lesson.LastModifiedDate,
+                                SectionIds =
+                                    lesson.Sections != null
+                                        ? lesson.Sections.Select(s => s.Id).ToList()
+                                        : new List<int>(),
+                            }),
                     sortExpression: sortExpression,
                     predicate: predicate,
                     cancellationToken: cancellationToken
@@ -76,7 +91,10 @@ namespace Resource.Application.Handlers.Lesson
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the lesson list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the lesson list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

@@ -7,8 +7,7 @@ namespace Resource.Application.Specifications.Questions
     {
         public QuestionByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id)
-                .Include(c => c.Answers);
+            Query.Where(c => c.Id == id).Include(c => c.Answers);
         }
     }
 
@@ -16,8 +15,7 @@ namespace Resource.Application.Specifications.Questions
     {
         public QuestionWithIncludesSpecification()
         {
-            Query
-                .Include(x => x.Answers);
+            Query.Include(x => x.Answers);
         }
     }
 }

@@ -1,7 +1,4 @@
 ﻿namespace Classroom.Application.Extensions.Mapping
 {
-    public static class StudentMappingExtension
-    {
-
-    }
+    public static class StudentMappingExtension { }
 }

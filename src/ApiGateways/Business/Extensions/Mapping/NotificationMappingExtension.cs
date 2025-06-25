@@ -7,11 +7,16 @@ namespace Business.Extensions.Mapping
     public static class NotificationMappingExtension
     {
         // Mapping from GRPC Response to Domain Model
-        public static Models.Notification.NotificationResponse ToNotificationResponse(this Shared.Protos.Notification.NotificationResponse grpcNotificationModel)
+        public static Models.Notification.NotificationResponse ToNotificationResponse(
+            this Shared.Protos.Notification.NotificationResponse grpcNotificationModel
+        )
         {
             if (grpcNotificationModel == null)
             {
-                throw new ArgumentNullException(nameof(grpcNotificationModel), "GRPC Notification model cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcNotificationModel),
+                    "GRPC Notification model cannot be null"
+                );
             }
             return new Models.Notification.NotificationResponse
             {
@@ -25,24 +30,41 @@ namespace Business.Extensions.Mapping
                 LastModifiedDate = grpcNotificationModel.LastModifiedDate.ToDateTimeOffset(),
             };
         }
-        public static PageList<Models.Notification.NotificationResponse> ToPagedNotificationResponse(this PagedNotificationList grpcPagedNotificationsResponse)
+
+        public static PageList<Models.Notification.NotificationResponse> ToPagedNotificationResponse(
+            this PagedNotificationList grpcPagedNotificationsResponse
+        )
         {
             if (grpcPagedNotificationsResponse == null)
             {
-                throw new ArgumentNullException(nameof(grpcPagedNotificationsResponse), "GRPC Paged Notifications response cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcPagedNotificationsResponse),
+                    "GRPC Paged Notifications response cannot be null"
+                );
             }
-            var items = grpcPagedNotificationsResponse.Notifications.Select(c => c.ToNotificationResponse()).ToList();
-            return new PageList<Models.Notification.NotificationResponse>(items, grpcPagedNotificationsResponse.PageNumber, grpcPagedNotificationsResponse.PageSize, grpcPagedNotificationsResponse.TotalCount);
+            var items = grpcPagedNotificationsResponse
+                .Notifications.Select(c => c.ToNotificationResponse())
+                .ToList();
+            return new PageList<Models.Notification.NotificationResponse>(
+                items,
+                grpcPagedNotificationsResponse.PageNumber,
+                grpcPagedNotificationsResponse.PageSize,
+                grpcPagedNotificationsResponse.TotalCount
+            );
         }
-
 
         // Mapping from Request Model to GRPC request
 
-        public static CreateNotificationRequest ToCreateNotificationRequest(this NotificationCreateRequest notificationCreate)
+        public static CreateNotificationRequest ToCreateNotificationRequest(
+            this NotificationCreateRequest notificationCreate
+        )
         {
             if (notificationCreate == null)
             {
-                throw new ArgumentNullException(nameof(notificationCreate), "Notification create request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(notificationCreate),
+                    "Notification create request cannot be null"
+                );
             }
             return new CreateNotificationRequest
             {
@@ -53,11 +75,16 @@ namespace Business.Extensions.Mapping
             };
         }
 
-        public static QueryNotificationsRequest ToGetNotificationsRequest(this NotificationParams notificationParams)
+        public static QueryNotificationsRequest ToGetNotificationsRequest(
+            this NotificationParams notificationParams
+        )
         {
             if (notificationParams == null)
             {
-                throw new ArgumentNullException(nameof(notificationParams), "Notification parameters cannot be null");
+                throw new ArgumentNullException(
+                    nameof(notificationParams),
+                    "Notification parameters cannot be null"
+                );
             }
             return new QueryNotificationsRequest
             {
@@ -70,11 +97,16 @@ namespace Business.Extensions.Mapping
             };
         }
 
-        public static UpdateNotificationRequest ToUpdateNotificationRequest(this NotificationUpdateRequest notificationUpdate)
+        public static UpdateNotificationRequest ToUpdateNotificationRequest(
+            this NotificationUpdateRequest notificationUpdate
+        )
         {
             if (notificationUpdate == null)
             {
-                throw new ArgumentNullException(nameof(notificationUpdate), "Notification update request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(notificationUpdate),
+                    "Notification update request cannot be null"
+                );
             }
             return new UpdateNotificationRequest
             {

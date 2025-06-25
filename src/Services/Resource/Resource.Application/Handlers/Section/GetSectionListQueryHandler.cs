@@ -15,7 +15,10 @@ namespace Resource.Application.Handlers.Section
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<SectionList> Handle(GetSectionListQuery request, CancellationToken cancellationToken)
+        public async Task<SectionList> Handle(
+            GetSectionListQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -34,8 +37,12 @@ namespace Resource.Application.Handlers.Section
                         OrderIndex = section.OrderIndex,
                         LessonId = section.LessonId,
                     };
-                    response.QuizIds.AddRange(section.Quizzes?.Select(x => x.Id) ?? Enumerable.Empty<int>());
-                    response.ContentIds.AddRange(section.Contents?.Select(x => x.Id) ?? Enumerable.Empty<int>());
+                    response.QuizIds.AddRange(
+                        section.Quizzes?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+                    );
+                    response.ContentIds.AddRange(
+                        section.Contents?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+                    );
 
                     list.Sections.Add(response);
                 }
@@ -44,7 +51,10 @@ namespace Resource.Application.Handlers.Section
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the section list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the section list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

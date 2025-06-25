@@ -16,7 +16,8 @@ namespace Business.BusinessServices.ContentBusiness
         public ContentBusiness(
             ICacheRedis cache,
             IContentServiceProxy contentServiceProxy,
-            ILogger<ContentBusiness> logger)
+            ILogger<ContentBusiness> logger
+        )
         {
             _cache = cache;
             _contentServiceProxy = contentServiceProxy;
@@ -39,7 +40,11 @@ namespace Business.BusinessServices.ContentBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for content {ContentId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Redis unavailable or failed on GetAsync for content {ContentId}.",
+                    id
+                );
             }
             var contentGrpcResponse = await _contentServiceProxy.GetContentByIdAsync(id);
             content = contentGrpcResponse.ToContentResponse();
@@ -57,7 +62,11 @@ namespace Business.BusinessServices.ContentBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to cache content {ContentId}. Continuing without caching.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to cache content {ContentId}. Continuing without caching.",
+                    id
+                );
             }
 
             return content;
@@ -68,7 +77,10 @@ namespace Business.BusinessServices.ContentBusiness
             try
             {
                 var result = await _contentServiceProxy.GetAllContentsAsync();
-                _logger.LogInformation("Fetched {Count} contents from gRPC.", result.Contents.Count);
+                _logger.LogInformation(
+                    "Fetched {Count} contents from gRPC.",
+                    result.Contents.Count
+                );
 
                 if (result.Contents.Count == 0)
                 {
@@ -91,7 +103,10 @@ namespace Business.BusinessServices.ContentBusiness
         {
             try
             {
-                _logger.LogInformation("Creating content with ContentName: {ContentName}", request.ContentName);
+                _logger.LogInformation(
+                    "Creating content with ContentName: {ContentName}",
+                    request.ContentName
+                );
                 var contentCreateRequest = request.ToCreateContentRequest();
 
                 var result = await _contentServiceProxy.CreateContentAsync(contentCreateRequest);
@@ -113,7 +128,9 @@ namespace Business.BusinessServices.ContentBusiness
             var contentUpdateRequest = request.ToUpdateContentRequest();
             contentUpdateRequest.Id = id;
 
-            var updatedContent = await _contentServiceProxy.UpdateContentAsync(contentUpdateRequest);
+            var updatedContent = await _contentServiceProxy.UpdateContentAsync(
+                contentUpdateRequest
+            );
             _logger.LogInformation("Updated content {ContentId} via gRPC.", updatedContent.Id);
 
             var response = updatedContent.ToContentResponse();
@@ -125,12 +142,15 @@ namespace Business.BusinessServices.ContentBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update cache for content {ContentId}.", updatedContent.Id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to update cache for content {ContentId}.",
+                    updatedContent.Id
+                );
             }
 
             return response;
         }
-
 
         public async Task DeleteContentAsync(int id)
         {
@@ -155,7 +175,10 @@ namespace Business.BusinessServices.ContentBusiness
             {
                 var pagedRequest = request.ToGetContentsRequest();
                 var result = await _contentServiceProxy.GetPagedContentList(pagedRequest);
-                _logger.LogInformation("Fetched paged content list with {Count} contents.", result.TotalCount);
+                _logger.LogInformation(
+                    "Fetched paged content list with {Count} contents.",
+                    result.TotalCount
+                );
 
                 return result.ToPagedContentResponse();
             }

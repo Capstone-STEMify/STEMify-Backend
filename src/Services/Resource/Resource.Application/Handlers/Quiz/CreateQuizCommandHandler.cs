@@ -14,7 +14,10 @@ namespace Resource.Application.Handlers.Quiz
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<QuizResponse> Handle(CreateQuizCommand request, CancellationToken cancellationToken)
+        public async Task<QuizResponse> Handle(
+            CreateQuizCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -42,17 +45,25 @@ namespace Resource.Application.Handlers.Quiz
                     Title = quiz.Title,
                     CreatedByUserId = quiz.CreatedByUserId.ToString(),
                     SectionId = quiz.SectionId,
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(quiz.CreatedDate),
-                    LastModifiedDate = quiz.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(quiz.LastModifiedDate.Value)
-                        : null,
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        quiz.CreatedDate
+                    ),
+                    LastModifiedDate =
+                        quiz.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                quiz.LastModifiedDate.Value
+                            )
+                            : null,
                 };
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while creating the quiz: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while creating the quiz: {ex.Message}",
+                    ex
+                );
             }
         }
     }

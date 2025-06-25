@@ -51,32 +51,40 @@ namespace Resource.Application.Handlers.Course
                     IsPublic = course.IsPublic,
                     CreatedByUserId = course.CreatedByUserId.ToString(),
                     AgeRangeId = course.AgeRangeId,
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
-                    LastModifiedDate = course.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)
-                        : null,
-                    AgeRangeLabel = course.AgeRange?.AgeRangeLabel
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        course.CreatedDate
+                    ),
+                    LastModifiedDate =
+                        course.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                course.LastModifiedDate.Value
+                            )
+                            : null,
+                    AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
                 };
 
                 response.CategoryNames.AddRange(
-                    course.CourseCategories?
-                        .Where(cc => cc.Category != null && !string.IsNullOrEmpty(cc.Category.CategoryName))
-                        .Select(cc => cc.Category.CategoryName)
-                    ?? Enumerable.Empty<string>()
+                    course
+                        .CourseCategories?.Where(cc =>
+                            cc.Category != null && !string.IsNullOrEmpty(cc.Category.CategoryName)
+                        )
+                        .Select(cc => cc.Category.CategoryName) ?? Enumerable.Empty<string>()
                 );
 
                 response.SkillNames.AddRange(
-                    course.CourseSkills?
-                        .Where(cc => cc.Skill != null && !string.IsNullOrEmpty(cc.Skill.SkillName))
-                        .Select(cc => cc.Skill.SkillName)
-                    ?? Enumerable.Empty<string>()
+                    course
+                        .CourseSkills?.Where(cc =>
+                            cc.Skill != null && !string.IsNullOrEmpty(cc.Skill.SkillName)
+                        )
+                        .Select(cc => cc.Skill.SkillName) ?? Enumerable.Empty<string>()
                 );
 
                 response.StandardNames.AddRange(
-                    course.CourseStandards?
-                        .Where(cc => cc.Standard != null && !string.IsNullOrEmpty(cc.Standard.StandardName))
-                        .Select(cc => cc.Standard.StandardName)
-                    ?? Enumerable.Empty<string>()
+                    course
+                        .CourseStandards?.Where(cc =>
+                            cc.Standard != null && !string.IsNullOrEmpty(cc.Standard.StandardName)
+                        )
+                        .Select(cc => cc.Standard.StandardName) ?? Enumerable.Empty<string>()
                 );
 
                 return response;

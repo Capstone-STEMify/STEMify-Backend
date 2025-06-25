@@ -9,13 +9,9 @@ public class ChangePasswordCommandValidator : AbstractValidator<ChangePasswordCo
 {
     public ChangePasswordCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty()
-            .WithMessage("User ID is required");
+        RuleFor(x => x.UserId).NotEmpty().WithMessage("User ID is required");
 
-        RuleFor(x => x.CurrentPassword)
-            .NotEmpty()
-            .WithMessage("Current password is required");
+        RuleFor(x => x.CurrentPassword).NotEmpty().WithMessage("Current password is required");
 
         RuleFor(x => x.NewPassword)
             .NotEmpty()
@@ -23,6 +19,8 @@ public class ChangePasswordCommandValidator : AbstractValidator<ChangePasswordCo
             .MinimumLength(6)
             .WithMessage("Password must be at least 6 characters")
             .Matches(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)")
-            .WithMessage("Password must contain at least one uppercase letter, one lowercase letter and one digit");
+            .WithMessage(
+                "Password must contain at least one uppercase letter, one lowercase letter and one digit"
+            );
     }
 }

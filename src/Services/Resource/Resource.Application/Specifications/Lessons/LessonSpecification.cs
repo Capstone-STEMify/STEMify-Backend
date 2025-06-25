@@ -7,8 +7,7 @@ namespace Resource.Application.Specifications.Lessons
     {
         public LessonByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id)
-                .Include(c => c.Sections);
+            Query.Where(c => c.Id == id).Include(c => c.Sections);
         }
     }
 
@@ -16,8 +15,7 @@ namespace Resource.Application.Specifications.Lessons
     {
         public LessonWithIncludesSpecification()
         {
-            Query
-                .Include(x => x.Sections);
+            Query.Include(x => x.Sections);
         }
     }
 }

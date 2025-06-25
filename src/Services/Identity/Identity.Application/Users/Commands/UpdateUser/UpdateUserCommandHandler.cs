@@ -34,7 +34,10 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, bool>
 
             // Check if email is already taken by another user
             var emailSpec = new UserByEmailSpecification(newEmail);
-            var existingUser = await _unitOfWork.Users.FirstOrDefaultAsync(emailSpec, cancellationToken);
+            var existingUser = await _unitOfWork.Users.FirstOrDefaultAsync(
+                emailSpec,
+                cancellationToken
+            );
 
             if (existingUser != null && existingUser.Id != request.UserId)
                 throw new DuplicateUserException("email", request.Email);
@@ -49,7 +52,10 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, bool>
 
             // Check if username is already taken by another user
             var userNameSpec = new UserByUserNameSpecification(newUserName);
-            var existingUser = await _unitOfWork.Users.FirstOrDefaultAsync(userNameSpec, cancellationToken);
+            var existingUser = await _unitOfWork.Users.FirstOrDefaultAsync(
+                userNameSpec,
+                cancellationToken
+            );
 
             if (existingUser != null && existingUser.Id != request.UserId)
                 throw new DuplicateUserException("userName", request.UserName);

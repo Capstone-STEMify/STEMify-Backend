@@ -7,11 +7,16 @@ namespace Business.Extensions.Mapping
     public static class SectionMappingExtension
     {
         // Mapping from GRPC Response to Domain Model
-        public static Models.Section.SectionResponse ToSectionResponse(this Shared.Protos.Resource.SectionResponse grpcSectionModel)
+        public static Models.Section.SectionResponse ToSectionResponse(
+            this Shared.Protos.Resource.SectionResponse grpcSectionModel
+        )
         {
             if (grpcSectionModel == null)
             {
-                throw new ArgumentNullException(nameof(grpcSectionModel), "GRPC Section model cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcSectionModel),
+                    "GRPC Section model cannot be null"
+                );
             }
             return new Models.Section.SectionResponse
             {
@@ -23,34 +28,51 @@ namespace Business.Extensions.Mapping
                 LessonId = grpcSectionModel.LessonId,
 
                 QuizIds = grpcSectionModel.QuizIds,
-                ContentIds = grpcSectionModel.ContentIds
+                ContentIds = grpcSectionModel.ContentIds,
             };
         }
-        public static PageList<Models.Section.SectionResponse> ToPagedSectionResponse(this PagedSectionList grpcPagedSectionsResponse)
+
+        public static PageList<Models.Section.SectionResponse> ToPagedSectionResponse(
+            this PagedSectionList grpcPagedSectionsResponse
+        )
         {
             if (grpcPagedSectionsResponse == null)
             {
-                throw new ArgumentNullException(nameof(grpcPagedSectionsResponse), "GRPC Paged Sections response cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcPagedSectionsResponse),
+                    "GRPC Paged Sections response cannot be null"
+                );
             }
-            var items = grpcPagedSectionsResponse.Sections.Select(c => c.ToSectionResponse()).ToList();
-            return new PageList<Models.Section.SectionResponse>(items, grpcPagedSectionsResponse.PageNumber, grpcPagedSectionsResponse.PageSize, grpcPagedSectionsResponse.TotalCount);
+            var items = grpcPagedSectionsResponse
+                .Sections.Select(c => c.ToSectionResponse())
+                .ToList();
+            return new PageList<Models.Section.SectionResponse>(
+                items,
+                grpcPagedSectionsResponse.PageNumber,
+                grpcPagedSectionsResponse.PageSize,
+                grpcPagedSectionsResponse.TotalCount
+            );
         }
-
 
         // Mapping from Request Model to GRPC request
 
-        public static CreateSectionRequest ToCreateSectionRequest(this SectionCreateRequest sectionCreate)
+        public static CreateSectionRequest ToCreateSectionRequest(
+            this SectionCreateRequest sectionCreate
+        )
         {
             if (sectionCreate == null)
             {
-                throw new ArgumentNullException(nameof(sectionCreate), "Section create request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(sectionCreate),
+                    "Section create request cannot be null"
+                );
             }
             return new CreateSectionRequest
             {
                 Description = sectionCreate.Description,
                 Duration = sectionCreate.Duration,
                 OrderIndex = sectionCreate.OrderIndex,
-                LessonId = sectionCreate.LessonId
+                LessonId = sectionCreate.LessonId,
             };
         }
 
@@ -58,7 +80,10 @@ namespace Business.Extensions.Mapping
         {
             if (sectionParams == null)
             {
-                throw new ArgumentNullException(nameof(sectionParams), "Section parameters cannot be null");
+                throw new ArgumentNullException(
+                    nameof(sectionParams),
+                    "Section parameters cannot be null"
+                );
             }
             return new QuerySectionsRequest
             {
@@ -67,15 +92,20 @@ namespace Business.Extensions.Mapping
                 Search = sectionParams.Search ?? string.Empty,
                 OrderBy = sectionParams.OrderBy?.ToLower() ?? string.Empty,
                 LessonId = sectionParams.LessonId,
-                Status = sectionParams.Status?.ToString() ?? string.Empty
+                Status = sectionParams.Status?.ToString() ?? string.Empty,
             };
         }
 
-        public static UpdateSectionRequest ToUpdateSectionRequest(this SectionUpdateRequest sectionUpdate)
+        public static UpdateSectionRequest ToUpdateSectionRequest(
+            this SectionUpdateRequest sectionUpdate
+        )
         {
             if (sectionUpdate == null)
             {
-                throw new ArgumentNullException(nameof(sectionUpdate), "Section update request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(sectionUpdate),
+                    "Section update request cannot be null"
+                );
             }
             return new UpdateSectionRequest
             {

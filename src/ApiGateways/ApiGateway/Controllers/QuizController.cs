@@ -39,9 +39,11 @@ namespace ApiGateway.Controllers
             }
             var quiz = await _quizBusiness.CreateQuizAsync(request);
 
-            return CreatedAtAction(nameof(GetQuizById), new { id = quiz.Id },
-                new ApiSuccessResult<QuizResponse>(quiz, message: "Successfully create quiz"));
-
+            return CreatedAtAction(
+                nameof(GetQuizById),
+                new { id = quiz.Id },
+                new ApiSuccessResult<QuizResponse>(quiz, message: "Successfully create quiz")
+            );
         }
 
         [HttpPatch("{id}")]
@@ -49,7 +51,9 @@ namespace ApiGateway.Controllers
         {
             if (request == null)
             {
-                return BadRequest(new ApiErrorResult("Quiz ID and request body cannot be null or empty."));
+                return BadRequest(
+                    new ApiErrorResult("Quiz ID and request body cannot be null or empty.")
+                );
             }
 
             var updatedQuiz = await _quizBusiness.UpdateQuizAsync(id, request);
@@ -58,7 +62,9 @@ namespace ApiGateway.Controllers
                 return NotFound($"Quiz with ID {id} not found.");
             }
 
-            return Ok(new ApiSuccessResult<QuizResponse>(updatedQuiz, message: "Successfully update quiz"));
+            return Ok(
+                new ApiSuccessResult<QuizResponse>(updatedQuiz, message: "Successfully update quiz")
+            );
         }
 
         [HttpDelete("{id}")]
@@ -67,7 +73,6 @@ namespace ApiGateway.Controllers
             await _quizBusiness.DeleteQuizAsync(id);
 
             return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete quiz"));
-
         }
 
         [HttpGet]

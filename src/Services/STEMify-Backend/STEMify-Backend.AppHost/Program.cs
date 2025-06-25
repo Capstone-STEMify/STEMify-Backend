@@ -53,14 +53,16 @@ var resourceDb = postgres.AddDatabase("stemifyresource");
 //     .WithEndpoint(port: 5601, targetPort: 5601, name: "kibana-ui")
 //     .WithEnvironment("ELASTICSEARCH_HOSTS", elasticsearch.GetEndpoint("http"));
 
-
 var pgAdmin = builder.Environment.IsProduction()
     ? builder
         .AddContainer("pgadmin", "dpage/pgadmin4")
         .WithHttpEndpoint(targetPort: 5050, name: "http")
         .WithExternalHttpEndpoints()
         .WithEnvironment("PGADMIN_DEFAULT_EMAIL", "admin@stemify.com")
-        .WithEnvironment("PGADMIN_DEFAULT_PASSWORD", Environment.GetEnvironmentVariable("PGADMIN_PASSWORD") ?? "admin")
+        .WithEnvironment(
+            "PGADMIN_DEFAULT_PASSWORD",
+            Environment.GetEnvironmentVariable("PGADMIN_PASSWORD") ?? "admin"
+        )
         .WithEnvironment("PGADMIN_CONFIG_SERVER_MODE", "False")
         .WithEnvironment("PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED", "False")
         .WithEnvironment("PGADMIN_LISTEN_PORT", "5050")
@@ -71,11 +73,11 @@ var identityService = builder
     .AddProject<Projects.Identity_Web>("identity")
     .WithExternalHttpEndpoints()
     .WithReference(identityDb)
-    .WaitFor(postgres)  // Wait for PostgreSQL container first
+    .WaitFor(postgres) // Wait for PostgreSQL container first
     .WaitFor(identityDb);
 
-
-var identityApiService = builder.AddProject<Projects.Identity_API>("identity-api")
+var identityApiService = builder
+    .AddProject<Projects.Identity_API>("identity-api")
     .WithExternalHttpEndpoints()
     .WithReference(identityDb)
     .WithReference(identityService)
@@ -83,21 +85,18 @@ var identityApiService = builder.AddProject<Projects.Identity_API>("identity-api
     .WaitFor(identityDb)
     .WaitFor(identityService);
 
-
 builder
     .AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
     .WithReference(identityService)
     .WaitFor(identityService);
 
-
 var classroomService = builder
-     .AddProject<Projects.Classroom_API>("classroom-api")
-     .WithExternalHttpEndpoints()
-     .WithReference(classroomDb)
-     //.WithReference(rabbitmq)
-     .WaitFor(postgres)
-     .WaitFor(classroomDb);
-
+    .AddProject<Projects.Classroom_API>("classroom-api")
+    .WithExternalHttpEndpoints()
+    .WithReference(classroomDb)
+    //.WithReference(rabbitmq)
+    .WaitFor(postgres)
+    .WaitFor(classroomDb);
 
 var resourceApiService = builder
     .AddProject<Projects.Resource_API>("resource-api")
@@ -114,18 +113,18 @@ var resourceApiService = builder
 //     .WaitFor(notificationDb);
 
 var apiGateway = builder
-   .AddProject<Projects.ApiGateway>("apigateway")
-   .WithExternalHttpEndpoints()
-   .WithReference(identityService)
-   //    .WithReference(identityApiService)
-   .WithReference(classroomService)
-   .WithReference(resourceApiService)
-   //.WithReference(notificationApiService)
-   .WaitFor(identityService)
-   .WaitFor(identityApiService)
-   .WaitFor(resourceApiService)
-   .WaitFor(classroomService)
-   //.WaitFor(notificationApiService)
-   ;
+    .AddProject<Projects.ApiGateway>("apigateway")
+    .WithExternalHttpEndpoints()
+    .WithReference(identityService)
+    //    .WithReference(identityApiService)
+    .WithReference(classroomService)
+    .WithReference(resourceApiService)
+    //.WithReference(notificationApiService)
+    .WaitFor(identityService)
+    .WaitFor(identityApiService)
+    .WaitFor(resourceApiService)
+    .WaitFor(classroomService)
+//.WaitFor(notificationApiService)
+;
 
 builder.Build().Run();

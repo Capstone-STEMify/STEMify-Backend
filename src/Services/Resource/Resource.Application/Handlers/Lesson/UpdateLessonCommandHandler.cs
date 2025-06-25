@@ -14,12 +14,16 @@ namespace Resource.Application.Handlers.Lesson
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<LessonResponse> Handle(UpdateLessonCommand request, CancellationToken cancellationToken)
+        public async Task<LessonResponse> Handle(
+            UpdateLessonCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
                 var lesson = await _unitOfWork.Lessons.FindByIdAsync(request.Id, cancellationToken);
-                if (lesson == null) return null;
+                if (lesson == null)
+                    return null;
 
                 lesson.Description = request.Description;
                 lesson.Duration = request.Duration;
@@ -43,18 +47,28 @@ namespace Resource.Application.Handlers.Lesson
                     Title = lesson.Title,
                     ImageUrl = lesson.ImageUrl,
                     CreatedByUserId = lesson.CreatedByUserId.ToString(),
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(lesson.CreatedDate),
-                    LastModifiedDate = lesson.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(lesson.LastModifiedDate.Value)
-                        : null,
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        lesson.CreatedDate
+                    ),
+                    LastModifiedDate =
+                        lesson.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                lesson.LastModifiedDate.Value
+                            )
+                            : null,
                 };
-                response.SectionIds.AddRange(lesson.Sections?.Select(x => x.Id) ?? Enumerable.Empty<int>());
+                response.SectionIds.AddRange(
+                    lesson.Sections?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while updating the lesson: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while updating the lesson: {ex.Message}",
+                    ex
+                );
             }
         }
     }

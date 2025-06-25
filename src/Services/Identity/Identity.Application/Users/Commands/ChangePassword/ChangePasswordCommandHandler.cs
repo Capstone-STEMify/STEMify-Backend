@@ -15,13 +15,17 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
 
     public ChangePasswordCommandHandler(
         IIdentityUnitOfWork unitOfWork,
-        IIdentityService identityService)
+        IIdentityService identityService
+    )
     {
         _unitOfWork = unitOfWork;
         _identityService = identityService;
     }
 
-    public async Task<bool> Handle(ChangePasswordCommand request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(
+        ChangePasswordCommand request,
+        CancellationToken cancellationToken
+    )
     {
         // Find user by ID
         var userSpec = new UserByIdSpecification(request.UserId);
@@ -33,12 +37,13 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
         // Validate current password using IdentityService
         var isCurrentPasswordValid = await _identityService.ValidateCredentialsAsync(
             user.Email.Value,
-            request.CurrentPassword);
+            request.CurrentPassword
+        );
 
         if (!isCurrentPasswordValid)
             throw new InvalidPasswordException();
 
-        // TODO: Since we don't have direct password update in IdentityService, 
+        // TODO: Since we don't have direct password update in IdentityService,
         // this would require integration with ASP.NET Identity UserManager
         // For now, we'll return a placeholder
 

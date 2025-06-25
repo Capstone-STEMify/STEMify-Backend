@@ -15,7 +15,8 @@ namespace ApiGateway.Controllers
 
         public QuestionController(IQuestionBusiness questionBusiness)
         {
-            _questionBusiness = questionBusiness ?? throw new ArgumentNullException(nameof(questionBusiness));
+            _questionBusiness =
+                questionBusiness ?? throw new ArgumentNullException(nameof(questionBusiness));
         }
 
         [EnableRateLimiting("Fixed")]
@@ -39,17 +40,27 @@ namespace ApiGateway.Controllers
             }
             var question = await _questionBusiness.CreateQuestionAsync(request);
 
-            return CreatedAtAction(nameof(GetQuestionById), new { id = question.Id },
-                new ApiSuccessResult<QuestionResponse>(question, message: "Successfully create question"));
-
+            return CreatedAtAction(
+                nameof(GetQuestionById),
+                new { id = question.Id },
+                new ApiSuccessResult<QuestionResponse>(
+                    question,
+                    message: "Successfully create question"
+                )
+            );
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateQuestion(int id, [FromBody] QuestionUpdateRequest request)
+        public async Task<IActionResult> UpdateQuestion(
+            int id,
+            [FromBody] QuestionUpdateRequest request
+        )
         {
             if (request == null)
             {
-                return BadRequest(new ApiErrorResult("Question ID and request body cannot be null or empty."));
+                return BadRequest(
+                    new ApiErrorResult("Question ID and request body cannot be null or empty.")
+                );
             }
 
             var updatedQuestion = await _questionBusiness.UpdateQuestionAsync(id, request);
@@ -58,7 +69,12 @@ namespace ApiGateway.Controllers
                 return NotFound($"Question with ID {id} not found.");
             }
 
-            return Ok(new ApiSuccessResult<QuestionResponse>(updatedQuestion, message: "Successfully update question"));
+            return Ok(
+                new ApiSuccessResult<QuestionResponse>(
+                    updatedQuestion,
+                    message: "Successfully update question"
+                )
+            );
         }
 
         [HttpDelete("{id}")]
@@ -67,7 +83,6 @@ namespace ApiGateway.Controllers
             await _questionBusiness.DeleteQuestionAsync(id);
 
             return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete question"));
-
         }
 
         [HttpGet]

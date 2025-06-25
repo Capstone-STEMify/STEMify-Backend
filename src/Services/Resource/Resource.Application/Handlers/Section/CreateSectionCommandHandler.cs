@@ -5,7 +5,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Section
 {
-    public class CreateSectionCommandHandler : IRequestHandler<CreateSectionCommand, SectionResponse>
+    public class CreateSectionCommandHandler
+        : IRequestHandler<CreateSectionCommand, SectionResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -14,11 +15,13 @@ namespace Resource.Application.Handlers.Section
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<SectionResponse> Handle(CreateSectionCommand request, CancellationToken cancellationToken)
+        public async Task<SectionResponse> Handle(
+            CreateSectionCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
-
                 var section = new Domain.Entities.Section
                 {
                     Description = request.Description,
@@ -45,7 +48,10 @@ namespace Resource.Application.Handlers.Section
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while creating the section: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while creating the section: {ex.Message}",
+                    ex
+                );
             }
         }
     }

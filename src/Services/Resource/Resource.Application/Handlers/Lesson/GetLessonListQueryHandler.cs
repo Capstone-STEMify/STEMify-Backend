@@ -15,7 +15,10 @@ namespace Resource.Application.Handlers.Lesson
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<LessonList> Handle(GetLessonListQuery request, CancellationToken cancellationToken)
+        public async Task<LessonList> Handle(
+            GetLessonListQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -36,12 +39,19 @@ namespace Resource.Application.Handlers.Lesson
                         ImageUrl = lesson.ImageUrl,
                         CreatedByUserId = lesson.CreatedByUserId.ToString(),
                         CourseId = lesson.CourseId,
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(lesson.CreatedDate),
-                        LastModifiedDate = lesson.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(lesson.LastModifiedDate.Value)
-                        : null,
+                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                            lesson.CreatedDate
+                        ),
+                        LastModifiedDate =
+                            lesson.LastModifiedDate != null
+                                ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                    lesson.LastModifiedDate.Value
+                                )
+                                : null,
                     };
-                    response.SectionIds.AddRange(lesson.Sections?.Select(x => x.Id) ?? Enumerable.Empty<int>());
+                    response.SectionIds.AddRange(
+                        lesson.Sections?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+                    );
 
                     list.Lessons.Add(response);
                 }
@@ -50,7 +60,10 @@ namespace Resource.Application.Handlers.Lesson
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the lesson list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the lesson list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

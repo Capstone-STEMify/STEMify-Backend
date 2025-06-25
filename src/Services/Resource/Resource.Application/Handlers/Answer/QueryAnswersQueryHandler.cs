@@ -1,10 +1,10 @@
-﻿using Infrastructure.Common.Paging;
+﻿using System.Linq.Expressions;
+using Infrastructure.Common.Paging;
 using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Answer;
 using Resource.Application.Specifications.Answers;
 using Shared.Protos.Resource;
-using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Answer
 {
@@ -17,7 +17,10 @@ namespace Resource.Application.Handlers.Answer
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<PagedAnswerList> Handle(QueryAnswersQuery request, CancellationToken cancellationToken)
+        public async Task<PagedAnswerList> Handle(
+            QueryAnswersQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -33,14 +36,17 @@ namespace Resource.Application.Handlers.Answer
                 var pageRequest = filter.ToPageRequest();
 
                 Expression<Func<Domain.Entities.Answer, bool>> predicate = c =>
-                    (string.IsNullOrEmpty(filter.Search) || c.Content.ToLower().Contains(filter.Search)) &&
-                    (!filter.QuestionId.HasValue || c.QuestionId == filter.QuestionId.Value);
+                    (
+                        string.IsNullOrEmpty(filter.Search)
+                        || c.Content.ToLower().Contains(filter.Search)
+                    ) && (!filter.QuestionId.HasValue || c.QuestionId == filter.QuestionId.Value);
 
-                Expression<Func<Domain.Entities.Answer, object>>? sortExpression = request.OrderBy?.ToLower() switch
-                {
-                    "content" => c => c.Content,
-                    _ => c => c.Id
-                };
+                Expression<Func<Domain.Entities.Answer, object>>? sortExpression =
+                    request.OrderBy?.ToLower() switch
+                    {
+                        "content" => c => c.Content,
+                        _ => c => c.Id,
+                    };
 
                 var paged = await _unitOfWork.Answers.GetByPageFilter(
                     pageRequest,
@@ -54,7 +60,7 @@ namespace Resource.Application.Handlers.Answer
                     TotalCount = paged.TotalCount,
                     PageNumber = paged.PageNumber,
                     PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages
+                    TotalPages = paged.TotalPages,
                 };
 
                 foreach (var answer in paged.Items)
@@ -64,7 +70,7 @@ namespace Resource.Application.Handlers.Answer
                         Id = answer.Id,
                         Content = answer.Content,
                         IsCorrect = answer.IsCorrect,
-                        QuestionId = answer.QuestionId
+                        QuestionId = answer.QuestionId,
                     };
 
                     response.Answers.Add(answerResponse);
@@ -74,7 +80,10 @@ namespace Resource.Application.Handlers.Answer
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the answer list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the answer list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

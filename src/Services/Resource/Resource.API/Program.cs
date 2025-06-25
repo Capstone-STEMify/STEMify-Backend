@@ -42,27 +42,29 @@ public class Program
         //    }
         //});
 
-        builder.AddNpgsqlDbContext<ResourceDbContext>("stemifyresource",
-           configureSettings: settings =>
-           {
-               settings.CommandTimeout = 30;
-           },
-           configureDbContextOptions: options =>
-           {
-               options.UseNpgsql(npgsqlOptions =>
-               {
-                   npgsqlOptions.EnableRetryOnFailure(
-                      maxRetryCount: 5,
-                      maxRetryDelay: TimeSpan.FromSeconds(10),
-                      errorCodesToAdd: null
-                   );
-               });
-               if (builder.Environment.IsDevelopment())
-               {
-                   options.EnableSensitiveDataLogging();
-                   options.EnableDetailedErrors();
-               }
-           });
+        builder.AddNpgsqlDbContext<ResourceDbContext>(
+            "stemifyresource",
+            configureSettings: settings =>
+            {
+                settings.CommandTimeout = 30;
+            },
+            configureDbContextOptions: options =>
+            {
+                options.UseNpgsql(npgsqlOptions =>
+                {
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorCodesToAdd: null
+                    );
+                });
+                if (builder.Environment.IsDevelopment())
+                {
+                    options.EnableSensitiveDataLogging();
+                    options.EnableDetailedErrors();
+                }
+            }
+        );
 
         builder.Services.AddApplicationServices(builder.Configuration);
         builder.Services.AddInfrastructureServices(builder.Configuration);
@@ -83,7 +85,12 @@ public class Program
             x.UsingRabbitMq(
                 (context, cfg) =>
                 {
-                    cfg.Host(new Uri(builder.Configuration["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672"));
+                    cfg.Host(
+                        new Uri(
+                            builder.Configuration["RabbitMq:Url"]
+                                ?? "amqp://guest:guest@localhost:5672"
+                        )
+                    );
                     // cfg.Host(
                     //     builder.Configuration["RabbitMq:Host"] ?? "localhost",
                     //     "/",
@@ -118,39 +125,44 @@ public class Program
         app.MapGrpcService<QuizGrpcService>();
 
         // Add HTTP endpoints for HTTP/1.1 requests on specific routes to avoid conflicts
-        app.MapGet("/api/info", () => new
-        {
-            Service = "Resource API",
-            Status = "Running",
-            Protocols = new[] { "HTTP/1.1", "HTTP/2 (gRPC)" },
-            Endpoints = new
-            {
-                Health = "/health",
-                Ready = "/ready",
-                Info = "/api/info"
-            },
-            GrpcServices = new[]
-            {
-                "resource.CourseService",
-                "resource.AgeRangeService",
-                "resource.CategoryService",
-                "resource.SkillService",
-                "resource.StandardService",
-                "resource.LessonService",
-                "resource.ContentService",
-                "resource.AnswerService",
-                "resource.QuestionService",
-                "resource.SectionService",
-                "resource.QuizService"
-            }
-        }).WithDisplayName("Service Information");
+        app.MapGet(
+                "/api/info",
+                () =>
+                    new
+                    {
+                        Service = "Resource API",
+                        Status = "Running",
+                        Protocols = new[] { "HTTP/1.1", "HTTP/2 (gRPC)" },
+                        Endpoints = new
+                        {
+                            Health = "/health",
+                            Ready = "/ready",
+                            Info = "/api/info",
+                        },
+                        GrpcServices = new[]
+                        {
+                            "resource.CourseService",
+                            "resource.AgeRangeService",
+                            "resource.CategoryService",
+                            "resource.SkillService",
+                            "resource.StandardService",
+                            "resource.LessonService",
+                            "resource.ContentService",
+                            "resource.AnswerService",
+                            "resource.QuestionService",
+                            "resource.SectionService",
+                            "resource.QuizService",
+                        },
+                    }
+            )
+            .WithDisplayName("Service Information");
 
         // Add health check endpoints for both protocols
         app.MapGet("/health", () => new { Status = "Healthy", Timestamp = DateTimeOffset.UtcNow })
-           .WithDisplayName("Health Check");
+            .WithDisplayName("Health Check");
 
         app.MapGet("/ready", () => new { Status = "Ready", Timestamp = DateTimeOffset.UtcNow })
-           .WithDisplayName("Readiness Check");
+            .WithDisplayName("Readiness Check");
 
         // Safe database initialization with retry logic (similar to Identity service approach)
         _ = Task.Run(async () =>
@@ -168,7 +180,11 @@ public class Program
             {
                 try
                 {
-                    logger.LogInformation("🔄 Resource API - Database initialization attempt {RetryCount}/{MaxRetries}...", retryCount, maxRetries);
+                    logger.LogInformation(
+                        "🔄 Resource API - Database initialization attempt {RetryCount}/{MaxRetries}...",
+                        retryCount,
+                        maxRetries
+                    );
 
                     // Wait a bit for PostgreSQL to be ready
                     if (retryCount == 1)
@@ -196,16 +212,28 @@ public class Program
                 }
                 catch (Exception ex)
                 {
-                    logger.LogWarning(ex, "⚠️ Resource API - Database initialization attempt {RetryCount} failed: {Message}", retryCount, ex.Message);
+                    logger.LogWarning(
+                        ex,
+                        "⚠️ Resource API - Database initialization attempt {RetryCount} failed: {Message}",
+                        retryCount,
+                        ex.Message
+                    );
 
                     if (retryCount < maxRetries)
                     {
-                        logger.LogInformation("⏳ Resource API - Retrying in {Delay} seconds...", retryDelayMs / 1000);
+                        logger.LogInformation(
+                            "⏳ Resource API - Retrying in {Delay} seconds...",
+                            retryDelayMs / 1000
+                        );
                         await Task.Delay(retryDelayMs);
                     }
                     else
                     {
-                        logger.LogError(ex, "🔥 Resource API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.", maxRetries);
+                        logger.LogError(
+                            ex,
+                            "🔥 Resource API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.",
+                            maxRetries
+                        );
                     }
                 }
             }
@@ -219,14 +247,23 @@ public class Program
 
                 // Get connection string and parse it
                 var connectionString = context.Database.GetConnectionString();
-                logger.LogInformation("[DEBUG] Resource API - Connection String: {ConnectionString}", connectionString);
+                logger.LogInformation(
+                    "[DEBUG] Resource API - Connection String: {ConnectionString}",
+                    connectionString
+                );
 
                 // Parse connection string to get database name
                 var connectionBuilder = new NpgsqlConnectionStringBuilder(connectionString);
                 var databaseName = connectionBuilder.Database;
-                var serverConnectionString = connectionBuilder.ConnectionString.Replace($"Database={databaseName}", "Database=postgres");
+                var serverConnectionString = connectionBuilder.ConnectionString.Replace(
+                    $"Database={databaseName}",
+                    "Database=postgres"
+                );
 
-                logger.LogInformation("🏗️ Checking if database '{DatabaseName}' exists...", databaseName);
+                logger.LogInformation(
+                    "🏗️ Checking if database '{DatabaseName}' exists...",
+                    databaseName
+                );
 
                 // Connect to postgres database to check if target database exists
                 using (var serverConnection = new NpgsqlConnection(serverConnectionString))
@@ -235,24 +272,43 @@ public class Program
                     logger.LogInformation("✅ Connected to PostgreSQL server");
 
                     // Check if database exists
-                    using (var cmd = new NpgsqlCommand($"SELECT 1 FROM pg_database WHERE datname = '{databaseName}'", serverConnection))
+                    using (
+                        var cmd = new NpgsqlCommand(
+                            $"SELECT 1 FROM pg_database WHERE datname = '{databaseName}'",
+                            serverConnection
+                        )
+                    )
                     {
                         var exists = await cmd.ExecuteScalarAsync();
 
                         if (exists == null)
                         {
-                            logger.LogInformation("🔨 Database '{DatabaseName}' does not exist. Creating it...", databaseName);
+                            logger.LogInformation(
+                                "🔨 Database '{DatabaseName}' does not exist. Creating it...",
+                                databaseName
+                            );
 
                             // Create database
-                            using (var createCmd = new NpgsqlCommand($"CREATE DATABASE \"{databaseName}\"", serverConnection))
+                            using (
+                                var createCmd = new NpgsqlCommand(
+                                    $"CREATE DATABASE \"{databaseName}\"",
+                                    serverConnection
+                                )
+                            )
                             {
                                 await createCmd.ExecuteNonQueryAsync();
-                                logger.LogInformation("✅ Database '{DatabaseName}' created successfully", databaseName);
+                                logger.LogInformation(
+                                    "✅ Database '{DatabaseName}' created successfully",
+                                    databaseName
+                                );
                             }
                         }
                         else
                         {
-                            logger.LogInformation("✅ Database '{DatabaseName}' already exists", databaseName);
+                            logger.LogInformation(
+                                "✅ Database '{DatabaseName}' already exists",
+                                databaseName
+                            );
                         }
                     }
                 }

@@ -14,7 +14,10 @@ namespace Resource.Application.Handlers.Lesson
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<LessonResponse> Handle(CreateLessonCommand request, CancellationToken cancellationToken)
+        public async Task<LessonResponse> Handle(
+            CreateLessonCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -44,17 +47,25 @@ namespace Resource.Application.Handlers.Lesson
                     ImageUrl = lesson.ImageUrl,
                     CreatedByUserId = lesson.CreatedByUserId.ToString(),
                     CourseId = lesson.CourseId,
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(lesson.CreatedDate),
-                    LastModifiedDate = lesson.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(lesson.LastModifiedDate.Value)
-                        : null,
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        lesson.CreatedDate
+                    ),
+                    LastModifiedDate =
+                        lesson.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                lesson.LastModifiedDate.Value
+                            )
+                            : null,
                 };
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while creating the lesson: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while creating the lesson: {ex.Message}",
+                    ex
+                );
             }
         }
     }

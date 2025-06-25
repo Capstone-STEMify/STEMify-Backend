@@ -39,8 +39,7 @@ namespace Resource.Application.Handlers.AgeRange
                     MinAge = ageRange.MinAge,
                 };
                 response.CourseIds.AddRange(
-                    ageRange.Courses?.Select(x => x.Id)
-                        ?? Enumerable.Empty<int>()
+                    ageRange.Courses?.Select(x => x.Id) ?? Enumerable.Empty<int>()
                 );
 
                 return response;

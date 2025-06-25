@@ -19,7 +19,8 @@ public class DatabaseInitializationHostedService : BackgroundService
         IServiceProvider serviceProvider,
         ILogger<DatabaseInitializationHostedService> logger,
         DatabaseInitializationService dbInitService,
-        IHostEnvironment environment)
+        IHostEnvironment environment
+    )
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
@@ -71,10 +72,16 @@ public class DatabaseInitializationHostedService : BackgroundService
         await SeedDatabaseAsync(scope, cancellationToken);
     }
 
-    private async Task HandleForceDatabaseRecreation(ApplicationDbContext context, CancellationToken cancellationToken)
+    private async Task HandleForceDatabaseRecreation(
+        ApplicationDbContext context,
+        CancellationToken cancellationToken
+    )
     {
         var forceRecreate = Environment.GetEnvironmentVariable("FORCE_DB_RECREATE");
-        _logger.LogInformation("🔍 FORCE_DB_RECREATE environment variable: '{ForceRecreate}'", forceRecreate ?? "NULL");
+        _logger.LogInformation(
+            "🔍 FORCE_DB_RECREATE environment variable: '{ForceRecreate}'",
+            forceRecreate ?? "NULL"
+        );
 
         if (forceRecreate?.ToLower() == "true")
         {
@@ -88,12 +95,19 @@ public class DatabaseInitializationHostedService : BackgroundService
             }
             catch (Exception deleteEx)
             {
-                _logger.LogError(deleteEx, "❌ Failed to delete database: {Message}", deleteEx.Message);
+                _logger.LogError(
+                    deleteEx,
+                    "❌ Failed to delete database: {Message}",
+                    deleteEx.Message
+                );
             }
         }
     }
 
-    private async Task InitializeDatabaseWithRetry(ApplicationDbContext context, CancellationToken cancellationToken)
+    private async Task InitializeDatabaseWithRetry(
+        ApplicationDbContext context,
+        CancellationToken cancellationToken
+    )
     {
         _logger.LogInformation("⏳ Waiting for PostgreSQL to be fully ready...");
         await Task.Delay(10000, cancellationToken);
@@ -105,7 +119,11 @@ public class DatabaseInitializationHostedService : BackgroundService
         {
             try
             {
-                _logger.LogInformation("🔄 Database initialization attempt {RetryCount}/{MaxRetries}...", retryCount, maxRetries);
+                _logger.LogInformation(
+                    "🔄 Database initialization attempt {RetryCount}/{MaxRetries}...",
+                    retryCount,
+                    maxRetries
+                );
 
                 // Test connection
                 await TestDatabaseConnection(context, cancellationToken);
@@ -118,7 +136,12 @@ public class DatabaseInitializationHostedService : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "⚠️ Database initialization attempt {RetryCount} failed: {Message}", retryCount, ex.Message);
+                _logger.LogWarning(
+                    ex,
+                    "⚠️ Database initialization attempt {RetryCount} failed: {Message}",
+                    retryCount,
+                    ex.Message
+                );
 
                 if (retryCount < maxRetries)
                 {
@@ -127,14 +150,20 @@ public class DatabaseInitializationHostedService : BackgroundService
                 }
                 else
                 {
-                    _logger.LogError("🔥 CRITICAL: Cannot initialize database after {MaxRetries} attempts.", maxRetries);
+                    _logger.LogError(
+                        "🔥 CRITICAL: Cannot initialize database after {MaxRetries} attempts.",
+                        maxRetries
+                    );
                     throw;
                 }
             }
         }
     }
 
-    private async Task TestDatabaseConnection(ApplicationDbContext context, CancellationToken cancellationToken)
+    private async Task TestDatabaseConnection(
+        ApplicationDbContext context,
+        CancellationToken cancellationToken
+    )
     {
         _logger.LogInformation("🔌 Testing PostgreSQL server and database...");
 
@@ -143,7 +172,10 @@ public class DatabaseInitializationHostedService : BackgroundService
         // Parse connection string to get database name and create server connection
         var connectionBuilder = new Npgsql.NpgsqlConnectionStringBuilder(connectionString);
         var databaseName = connectionBuilder.Database;
-        var serverConnectionString = connectionBuilder.ConnectionString.Replace($"Database={databaseName}", "Database=postgres");
+        var serverConnectionString = connectionBuilder.ConnectionString.Replace(
+            $"Database={databaseName}",
+            "Database=postgres"
+        );
 
         _logger.LogInformation("🏗️ Checking if database '{DatabaseName}' exists...", databaseName);
 
@@ -154,24 +186,43 @@ public class DatabaseInitializationHostedService : BackgroundService
             _logger.LogInformation("✅ Connected to PostgreSQL server");
 
             // Check if database exists
-            using (var cmd = new Npgsql.NpgsqlCommand($"SELECT 1 FROM pg_database WHERE datname = '{databaseName}'", serverConnection))
+            using (
+                var cmd = new Npgsql.NpgsqlCommand(
+                    $"SELECT 1 FROM pg_database WHERE datname = '{databaseName}'",
+                    serverConnection
+                )
+            )
             {
                 var exists = await cmd.ExecuteScalarAsync(cancellationToken);
 
                 if (exists == null)
                 {
-                    _logger.LogInformation("🔨 Database '{DatabaseName}' does not exist. Creating it...", databaseName);
+                    _logger.LogInformation(
+                        "🔨 Database '{DatabaseName}' does not exist. Creating it...",
+                        databaseName
+                    );
 
                     // Create database
-                    using (var createCmd = new Npgsql.NpgsqlCommand($"CREATE DATABASE \"{databaseName}\"", serverConnection))
+                    using (
+                        var createCmd = new Npgsql.NpgsqlCommand(
+                            $"CREATE DATABASE \"{databaseName}\"",
+                            serverConnection
+                        )
+                    )
                     {
                         await createCmd.ExecuteNonQueryAsync(cancellationToken);
-                        _logger.LogInformation("✅ Database '{DatabaseName}' created successfully", databaseName);
+                        _logger.LogInformation(
+                            "✅ Database '{DatabaseName}' created successfully",
+                            databaseName
+                        );
                     }
                 }
                 else
                 {
-                    _logger.LogInformation("✅ Database '{DatabaseName}' already exists", databaseName);
+                    _logger.LogInformation(
+                        "✅ Database '{DatabaseName}' already exists",
+                        databaseName
+                    );
                 }
             }
         }
@@ -183,7 +234,10 @@ public class DatabaseInitializationHostedService : BackgroundService
         _logger.LogInformation("✅ PostgreSQL server and database are accessible");
     }
 
-    private async Task CreateDatabaseAndApplyMigrations(ApplicationDbContext context, CancellationToken cancellationToken)
+    private async Task CreateDatabaseAndApplyMigrations(
+        ApplicationDbContext context,
+        CancellationToken cancellationToken
+    )
     {
         _logger.LogInformation("🏗️ Creating database and applying migrations...");
 
@@ -193,7 +247,10 @@ public class DatabaseInitializationHostedService : BackgroundService
         var pendingMigrations = await context.Database.GetPendingMigrationsAsync(cancellationToken);
         if (pendingMigrations.Any())
         {
-            _logger.LogInformation("📋 Applying {Count} pending migrations...", pendingMigrations.Count());
+            _logger.LogInformation(
+                "📋 Applying {Count} pending migrations...",
+                pendingMigrations.Count()
+            );
             await context.Database.MigrateAsync(cancellationToken);
             _logger.LogInformation("✅ Migrations applied successfully");
         }
@@ -225,18 +282,27 @@ public class DatabaseInitializationHostedService : BackgroundService
         _logger.LogInformation("🏁 Database initialization process completed");
     }
 
-    private async Task<bool> VerifyRequiredTablesExist(ApplicationDbContext context, CancellationToken cancellationToken)
+    private async Task<bool> VerifyRequiredTablesExist(
+        ApplicationDbContext context,
+        CancellationToken cancellationToken
+    )
     {
         try
         {
             _logger.LogInformation("🔍 Verifying required tables exist...");
 
             // Check AspNetRoles table
-            await context.Database.ExecuteSqlRawAsync("SELECT COUNT(*) FROM \"AspNetRoles\" LIMIT 1", cancellationToken);
+            await context.Database.ExecuteSqlRawAsync(
+                "SELECT COUNT(*) FROM \"AspNetRoles\" LIMIT 1",
+                cancellationToken
+            );
             _logger.LogInformation("✅ AspNetRoles table exists");
 
             // Check AspNetUsers table
-            await context.Database.ExecuteSqlRawAsync("SELECT COUNT(*) FROM \"AspNetUsers\" LIMIT 1", cancellationToken);
+            await context.Database.ExecuteSqlRawAsync(
+                "SELECT COUNT(*) FROM \"AspNetUsers\" LIMIT 1",
+                cancellationToken
+            );
             _logger.LogInformation("✅ AspNetUsers table exists");
 
             _logger.LogInformation("✅ All required tables exist - ready for seeding");
@@ -259,7 +325,11 @@ public class DatabaseInitializationHostedService : BackgroundService
         {
             try
             {
-                _logger.LogInformation("🌱 Database seeding attempt {RetryCount}/{MaxRetries}...", seedRetryCount, maxSeedRetries);
+                _logger.LogInformation(
+                    "🌱 Database seeding attempt {RetryCount}/{MaxRetries}...",
+                    seedRetryCount,
+                    maxSeedRetries
+                );
 
                 if (seedRetryCount > 1)
                 {
@@ -272,16 +342,28 @@ public class DatabaseInitializationHostedService : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "⚠️ Database seeding attempt {RetryCount} failed: {Message}", seedRetryCount, ex.Message);
+                _logger.LogWarning(
+                    ex,
+                    "⚠️ Database seeding attempt {RetryCount} failed: {Message}",
+                    seedRetryCount,
+                    ex.Message
+                );
 
                 if (seedRetryCount < maxSeedRetries)
                 {
-                    _logger.LogInformation("⏳ Retrying seeding in {Delay} seconds...", seedRetryDelayMs / 1000);
+                    _logger.LogInformation(
+                        "⏳ Retrying seeding in {Delay} seconds...",
+                        seedRetryDelayMs / 1000
+                    );
                     await Task.Delay(seedRetryDelayMs, cancellationToken);
                 }
                 else
                 {
-                    _logger.LogError(ex, "🔥 Database seeding failed after {MaxRetries} attempts. Application will continue but default data may not be available.", maxSeedRetries);
+                    _logger.LogError(
+                        ex,
+                        "🔥 Database seeding failed after {MaxRetries} attempts. Application will continue but default data may not be available.",
+                        maxSeedRetries
+                    );
                 }
             }
         }

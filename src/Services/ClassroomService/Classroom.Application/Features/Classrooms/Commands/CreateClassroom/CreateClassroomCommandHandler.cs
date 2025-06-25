@@ -7,11 +7,16 @@ using Microsoft.AspNetCore.Http;
 
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 {
-    public class CreateClassroomCommandHandler : IRequestHandler<CreateClassroomCommand, ClassroomModel>
+    public class CreateClassroomCommandHandler
+        : IRequestHandler<CreateClassroomCommand, ClassroomModel>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly IUserCacheService _userCache;
-        public CreateClassroomCommandHandler(IClassroomUnitOfWork unitOfWork, IUserCacheService userCache)
+
+        public CreateClassroomCommandHandler(
+            IClassroomUnitOfWork unitOfWork,
+            IUserCacheService userCache
+        )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));

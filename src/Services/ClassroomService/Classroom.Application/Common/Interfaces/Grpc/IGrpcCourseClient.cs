@@ -1,5 +1,4 @@
-﻿
-using Classroom.Application.Models.ClassroomModels;
+﻿using Classroom.Application.Models.ClassroomModels;
 
 namespace Classroom.Application.Common.Interfaces.Grpc
 {

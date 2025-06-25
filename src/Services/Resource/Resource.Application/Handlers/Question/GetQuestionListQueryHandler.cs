@@ -16,7 +16,10 @@ namespace Resource.Application.Handlers.Question
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<QuestionList> Handle(GetQuestionListQuery request, CancellationToken cancellationToken)
+        public async Task<QuestionList> Handle(
+            GetQuestionListQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -35,7 +38,10 @@ namespace Resource.Application.Handlers.Question
                         QuizId = question.QuizId,
                     };
 
-                    response.Answers.AddRange(question.Answers?.Select(x => x.ToGrpcAnswerDTO()) ?? Enumerable.Empty<AnswerDTO>());
+                    response.Answers.AddRange(
+                        question.Answers?.Select(x => x.ToGrpcAnswerDTO())
+                            ?? Enumerable.Empty<AnswerDTO>()
+                    );
 
                     list.Questions.Add(response);
                 }
@@ -44,7 +50,10 @@ namespace Resource.Application.Handlers.Question
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the question list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the question list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

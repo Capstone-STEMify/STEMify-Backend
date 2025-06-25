@@ -15,7 +15,9 @@ namespace ApiGateway.Controllers
 
         public NotificationController(INotificationBusiness notificationBusiness)
         {
-            _notificationBusiness = notificationBusiness ?? throw new ArgumentNullException(nameof(notificationBusiness));
+            _notificationBusiness =
+                notificationBusiness
+                ?? throw new ArgumentNullException(nameof(notificationBusiness));
         }
 
         [EnableRateLimiting("Fixed")]
@@ -31,7 +33,9 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateNotification([FromBody] NotificationCreateRequest request)
+        public async Task<IActionResult> CreateNotification(
+            [FromBody] NotificationCreateRequest request
+        )
         {
             if (request == null)
             {
@@ -39,26 +43,44 @@ namespace ApiGateway.Controllers
             }
             var notification = await _notificationBusiness.CreateNotificationAsync(request);
 
-            return CreatedAtAction(nameof(GetNotificationById), new { id = notification.Id },
-                new ApiSuccessResult<NotificationResponse>(notification, message: "Successfully create notification"));
-
+            return CreatedAtAction(
+                nameof(GetNotificationById),
+                new { id = notification.Id },
+                new ApiSuccessResult<NotificationResponse>(
+                    notification,
+                    message: "Successfully create notification"
+                )
+            );
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateNotification(int id, [FromBody] NotificationUpdateRequest request)
+        public async Task<IActionResult> UpdateNotification(
+            int id,
+            [FromBody] NotificationUpdateRequest request
+        )
         {
             if (request == null)
             {
-                return BadRequest(new ApiErrorResult("Notification ID and request body cannot be null or empty."));
+                return BadRequest(
+                    new ApiErrorResult("Notification ID and request body cannot be null or empty.")
+                );
             }
 
-            var updatedNotification = await _notificationBusiness.UpdateNotificationAsync(id, request);
+            var updatedNotification = await _notificationBusiness.UpdateNotificationAsync(
+                id,
+                request
+            );
             if (updatedNotification == null)
             {
                 return NotFound($"Notification with ID {id} not found.");
             }
 
-            return Ok(new ApiSuccessResult<NotificationResponse>(updatedNotification, message: "Successfully update notification"));
+            return Ok(
+                new ApiSuccessResult<NotificationResponse>(
+                    updatedNotification,
+                    message: "Successfully update notification"
+                )
+            );
         }
 
         [HttpDelete("{id}")]
@@ -66,12 +88,15 @@ namespace ApiGateway.Controllers
         {
             await _notificationBusiness.DeleteNotificationAsync(id);
 
-            return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete notification"));
-
+            return Ok(
+                new ApiSuccessResult<string?>(null, message: "Successfully delete notification")
+            );
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetPagedNotificationList([FromQuery] NotificationParams request)
+        public async Task<IActionResult> GetPagedNotificationList(
+            [FromQuery] NotificationParams request
+        )
         {
             var notifications = await _notificationBusiness.GetPagedNotificationListAsync(request);
 

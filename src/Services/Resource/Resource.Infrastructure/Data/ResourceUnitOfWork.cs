@@ -94,7 +94,8 @@ namespace Resource.Infrastructure.Data
             IContentRepository contentRepository,
             IQuizRepository quizRepository,
             IQuestionRepository questionRepository,
-            IAnswerRepository answerRepository)
+            IAnswerRepository answerRepository
+        )
         {
             _context = context;
             Categories = categoryRepository;

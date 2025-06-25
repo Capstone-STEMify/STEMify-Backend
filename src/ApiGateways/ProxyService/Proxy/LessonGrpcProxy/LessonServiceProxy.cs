@@ -8,8 +8,7 @@ namespace ProxyService.Proxy.LessonGrpcProxy
     {
         private readonly LessonService.LessonServiceClient _lessonClient;
 
-        public LessonServiceProxy(
-            LessonService.LessonServiceClient lessonClient)
+        public LessonServiceProxy(LessonService.LessonServiceClient lessonClient)
             : base(typeof(LessonServiceProxy))
         {
             _lessonClient = lessonClient ?? throw new ArgumentNullException(nameof(lessonClient));

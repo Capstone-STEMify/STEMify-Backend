@@ -8,11 +8,16 @@ using Shared.Exceptions;
 
 namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
 {
-    public class GetClassroomByIdQueryHandler : IRequestHandler<GetClassroomByIdQuery, ClassroomModel>
+    public class GetClassroomByIdQueryHandler
+        : IRequestHandler<GetClassroomByIdQuery, ClassroomModel>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly IUserCacheService _userCache;
-        public GetClassroomByIdQueryHandler(IClassroomUnitOfWork unitOfWork, IUserCacheService userCache)
+
+        public GetClassroomByIdQueryHandler(
+            IClassroomUnitOfWork unitOfWork,
+            IUserCacheService userCache
+        )
         {
             _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));

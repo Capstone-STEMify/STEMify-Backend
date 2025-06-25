@@ -1,5 +1,6 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Domain.Constants;
+using Identity.Domain.Enums;
 using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
@@ -17,9 +18,7 @@ public class UserSeeder : IUserSeeder
 
     public int Order => 2; // Users must be seeded after roles
 
-    public UserSeeder(
-        UserManager<ApplicationUser> userManager,
-        ILogger<UserSeeder> logger)
+    public UserSeeder(UserManager<ApplicationUser> userManager, ILogger<UserSeeder> logger)
     {
         _userManager = userManager;
         _logger = logger;
@@ -41,7 +40,10 @@ public class UserSeeder : IUserSeeder
         {
             if (!userData.IsValid())
             {
-                _logger.LogWarning("⚠️ Invalid user data for {DisplayName}, skipping", userData.DisplayName);
+                _logger.LogWarning(
+                    "⚠️ Invalid user data for {DisplayName}, skipping",
+                    userData.DisplayName
+                );
                 continue;
             }
 
@@ -66,13 +68,23 @@ public class UserSeeder : IUserSeeder
                 if (result.Succeeded)
                 {
                     await _userManager.AddToRoleAsync(user, userData.Role);
-                    _logger.LogInformation("✅ Created user: {Email} with role {Role}", userData.Email, userData.Role);
+                    _logger.LogInformation(
+                        "✅ Created user: {Email} with role {Role}",
+                        userData.Email,
+                        userData.Role
+                    );
                 }
                 else
                 {
                     var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                    _logger.LogError("❌ Failed to create user {Email}: {Errors}", userData.Email, errors);
-                    throw new InvalidOperationException($"Failed to create user {userData.Email}: {errors}");
+                    _logger.LogError(
+                        "❌ Failed to create user {Email}: {Errors}",
+                        userData.Email,
+                        errors
+                    );
+                    throw new InvalidOperationException(
+                        $"Failed to create user {userData.Email}: {errors}"
+                    );
                 }
             }
             else
@@ -82,7 +94,12 @@ public class UserSeeder : IUserSeeder
         }
         catch (Exception ex) when (!(ex is InvalidOperationException))
         {
-            _logger.LogError(ex, "❌ Unexpected error seeding user {Email}: {Message}", userData.Email, ex.Message);
+            _logger.LogError(
+                ex,
+                "❌ Unexpected error seeding user {Email}: {Message}",
+                userData.Email,
+                ex.Message
+            );
             throw;
         }
     }
@@ -92,14 +109,68 @@ public class UserSeeder : IUserSeeder
         return new ApplicationUser
         {
             Id = Guid.NewGuid(),
-            UserName = userData.Email,
+            UserName = GenerateValidUserName(userData.Email, userData.Role),
             Email = userData.Email,
             EmailConfirmed = true,
             PhoneNumber = GetDefaultPhoneNumber(userData.Role),
+            Role = ConvertRoleStringToEnum(userData.Role),
+            Status = UserStatus.Active,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow,
             LastLoginAt = DateTime.UtcNow,
             EmailConfirmedAt = DateTime.UtcNow,
+        };
+    }
+
+    /// <summary>
+    /// Generate a valid username from email and role
+    /// </summary>
+    private static string GenerateValidUserName(string email, string role)
+    {
+        // Extract username part from email (before @)
+        var emailPrefix = email.Split('@')[0];
+
+        // Replace invalid characters with underscore
+        var cleanPrefix = System.Text.RegularExpressions.Regex.Replace(
+            emailPrefix,
+            @"[^a-zA-Z0-9._-]",
+            "_"
+        );
+
+        // Ensure minimum length and add role suffix
+        var userName = $"{cleanPrefix}_{role.ToLower()}";
+
+        // Ensure it doesn't start or end with dot
+        userName = userName.Trim('.');
+
+        // Ensure minimum length
+        if (userName.Length < 3)
+        {
+            userName = $"user_{role.ToLower()}_{Guid.NewGuid().ToString("N")[..6]}";
+        }
+
+        // Ensure maximum length
+        if (userName.Length > 50)
+        {
+            userName = userName[..47] + "001";
+        }
+
+        return userName;
+    }
+
+    /// <summary>
+    /// Convert role string to UserRole enum
+    /// </summary>
+    private static UserRole ConvertRoleStringToEnum(string roleString)
+    {
+        return roleString switch
+        {
+            "Admin" => UserRole.Admin,
+            "Teacher" => UserRole.Teacher,
+            "Student" => UserRole.Student,
+            "Staff" => UserRole.Staff,
+            "Guest" => UserRole.Guest,
+            _ => throw new ArgumentException($"Unknown role: {roleString}"),
         };
     }
 
@@ -110,11 +181,15 @@ public class UserSeeder : IUserSeeder
             "Admin" => "0123456789",
             "Teacher" => "0987654321",
             "Student" => "0123987654",
-            _ => "0000000000"
+            _ => "0000000000",
         };
     }
 
-    private async Task<ApplicationUser?> FindUserWithRetry(string email, CancellationToken cancellationToken, int maxRetries = 5)
+    private async Task<ApplicationUser?> FindUserWithRetry(
+        string email,
+        CancellationToken cancellationToken,
+        int maxRetries = 5
+    )
     {
         for (int attempt = 1; attempt <= maxRetries; attempt++)
         {
@@ -124,13 +199,21 @@ public class UserSeeder : IUserSeeder
             }
             catch (Exception ex)
             {
-                _logger.LogWarning("⚠️ User existence check attempt {Attempt}/{MaxRetries} failed for {Email}: {Message}",
-                    attempt, maxRetries, email, ex.Message);
+                _logger.LogWarning(
+                    "⚠️ User existence check attempt {Attempt}/{MaxRetries} failed for {Email}: {Message}",
+                    attempt,
+                    maxRetries,
+                    email,
+                    ex.Message
+                );
 
                 if (attempt == maxRetries)
                 {
-                    _logger.LogError("❌ Failed to check user existence for {Email} after {MaxRetries} attempts",
-                        email, maxRetries);
+                    _logger.LogError(
+                        "❌ Failed to check user existence for {Email} after {MaxRetries} attempts",
+                        email,
+                        maxRetries
+                    );
                     throw;
                 }
 

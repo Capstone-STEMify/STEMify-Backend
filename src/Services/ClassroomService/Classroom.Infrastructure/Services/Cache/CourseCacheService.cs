@@ -13,7 +13,11 @@ namespace Classroom.Infrastructure.Services.Cache
         private readonly ILogger<CourseCacheService> _logger;
         private readonly TimeSpan _defaultTtl = TimeSpan.FromDays(1);
 
-        public CourseCacheService(ICacheRedis cache, IGrpcCourseClient grpcCourseClient, ILogger<CourseCacheService> logger)
+        public CourseCacheService(
+            ICacheRedis cache,
+            IGrpcCourseClient grpcCourseClient,
+            ILogger<CourseCacheService> logger
+        )
         {
             _grpcCourseClient = grpcCourseClient;
             _cache = cache;

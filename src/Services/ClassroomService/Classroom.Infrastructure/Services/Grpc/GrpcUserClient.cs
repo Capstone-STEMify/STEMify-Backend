@@ -11,12 +11,12 @@ namespace Classroom.Infrastructure.Services.Grpc
         private readonly ILogger<GrpcUserClient> _logger;
         private readonly GrpcUser.GrpcUserClient _client;
 
-        public GrpcUserClient(ILogger<GrpcUserClient> logger,
-            GrpcUser.GrpcUserClient client)
+        public GrpcUserClient(ILogger<GrpcUserClient> logger, GrpcUser.GrpcUserClient client)
         {
             _logger = logger;
             _client = client;
         }
+
         public async Task<UserModel> GetUserByIdAsync(Guid id)
         {
             _logger.LogInformation("Calling GRPC Service to get user by id: {id}", id);
@@ -40,6 +40,5 @@ namespace Classroom.Infrastructure.Services.Grpc
 
             return userModel;
         }
-
     }
 }

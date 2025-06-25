@@ -26,7 +26,10 @@ namespace Resource.Application.Handlers.Quiz
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while deleting the quiz: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while deleting the quiz: {ex.Message}",
+                    ex
+                );
             }
         }
     }

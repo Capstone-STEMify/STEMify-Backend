@@ -1,4 +1,5 @@
-﻿using Ardalis.Specification;
+﻿using System.Linq.Expressions;
+using Ardalis.Specification;
 using Ardalis.Specification.EntityFrameworkCore;
 using Contracts.Abstractions.Paging;
 using Contracts.Abstractions.Persistence;
@@ -8,7 +9,6 @@ using Infrastructure.Abstractions.Paging;
 using Microsoft.EntityFrameworkCore;
 using Shared.Exceptions;
 using Sieve.Services;
-using System.Linq.Expressions;
 
 namespace Infrastructure.Abstractions.Persistence.EfCore
 {

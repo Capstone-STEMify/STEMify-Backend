@@ -21,30 +21,32 @@ namespace Resource.Application.Commands.Lesson
         public CreateLessonCommandValidator()
         {
             RuleFor(x => x.Title)
-                .NotEmpty().WithMessage("Title is required.")
-                .MaximumLength(255).WithMessage("Title must not exceed 255 characters.");
+                .NotEmpty()
+                .WithMessage("Title is required.")
+                .MaximumLength(255)
+                .WithMessage("Title must not exceed 255 characters.");
 
-            RuleFor(x => x.ImageUrl)
-                .NotEmpty().WithMessage("Image URL is required.");
+            RuleFor(x => x.ImageUrl).NotEmpty().WithMessage("Image URL is required.");
 
-            RuleFor(x => x.Description)
-                .NotEmpty().WithMessage("Description is required.");
+            RuleFor(x => x.Description).NotEmpty().WithMessage("Description is required.");
 
             RuleFor(x => x.Duration)
-                .GreaterThanOrEqualTo(0).WithMessage("Duration must be 0 or greater.");
+                .GreaterThanOrEqualTo(0)
+                .WithMessage("Duration must be 0 or greater.");
 
             RuleFor(x => x.OrderIndex)
-                .GreaterThanOrEqualTo(0).WithMessage("OrderIndex must be 0 or greater.");
+                .GreaterThanOrEqualTo(0)
+                .WithMessage("OrderIndex must be 0 or greater.");
 
-            RuleFor(x => x.Status)
-                .IsInEnum().WithMessage("Status must be a valid enum value.");
+            RuleFor(x => x.Status).IsInEnum().WithMessage("Status must be a valid enum value.");
 
-            RuleFor(x => x.CreatedByUserId)
-                .NotEmpty().WithMessage("CreatedByUserId is required.");
+            RuleFor(x => x.CreatedByUserId).NotEmpty().WithMessage("CreatedByUserId is required.");
 
             RuleFor(x => x.CourseId)
-                .GreaterThan(0).WithMessage("CourseId must be greater than 0.")
-                .NotEmpty().WithMessage("CourseId is required.");
+                .GreaterThan(0)
+                .WithMessage("CourseId must be greater than 0.")
+                .NotEmpty()
+                .WithMessage("CourseId is required.");
         }
     }
 }

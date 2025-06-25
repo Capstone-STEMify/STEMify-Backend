@@ -8,11 +8,11 @@ namespace ProxyService.Proxy.SectionGrpcProxy
     {
         private readonly SectionService.SectionServiceClient _sectionClient;
 
-        public SectionServiceProxy(
-            SectionService.SectionServiceClient sectionClient)
+        public SectionServiceProxy(SectionService.SectionServiceClient sectionClient)
             : base(typeof(SectionServiceProxy))
         {
-            _sectionClient = sectionClient ?? throw new ArgumentNullException(nameof(sectionClient));
+            _sectionClient =
+                sectionClient ?? throw new ArgumentNullException(nameof(sectionClient));
         }
 
         public async Task<SectionResponse> GetSectionByIdAsync(int sectionId)

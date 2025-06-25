@@ -16,7 +16,8 @@ namespace Business.BusinessServices.SectionBusiness
         public SectionBusiness(
             ICacheRedis cache,
             ISectionServiceProxy sectionServiceProxy,
-            ILogger<SectionBusiness> logger)
+            ILogger<SectionBusiness> logger
+        )
         {
             _cache = cache;
             _sectionServiceProxy = sectionServiceProxy;
@@ -39,7 +40,11 @@ namespace Business.BusinessServices.SectionBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for section {SectionId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Redis unavailable or failed on GetAsync for section {SectionId}.",
+                    id
+                );
             }
             var sectionGrpcResponse = await _sectionServiceProxy.GetSectionByIdAsync(id);
             section = sectionGrpcResponse.ToSectionResponse();
@@ -57,7 +62,11 @@ namespace Business.BusinessServices.SectionBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to cache section {SectionId}. Continuing without caching.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to cache section {SectionId}. Continuing without caching.",
+                    id
+                );
             }
 
             return section;
@@ -68,7 +77,10 @@ namespace Business.BusinessServices.SectionBusiness
             try
             {
                 var result = await _sectionServiceProxy.GetAllSectionsAsync();
-                _logger.LogInformation("Fetched {Count} sections from gRPC.", result.Sections.Count);
+                _logger.LogInformation(
+                    "Fetched {Count} sections from gRPC.",
+                    result.Sections.Count
+                );
 
                 if (result.Sections.Count == 0)
                 {
@@ -91,7 +103,10 @@ namespace Business.BusinessServices.SectionBusiness
         {
             try
             {
-                _logger.LogInformation("Creating section with Description: {Description}", request.Description);
+                _logger.LogInformation(
+                    "Creating section with Description: {Description}",
+                    request.Description
+                );
                 var sectionCreateRequest = request.ToCreateSectionRequest();
 
                 var result = await _sectionServiceProxy.CreateSectionAsync(sectionCreateRequest);
@@ -113,7 +128,9 @@ namespace Business.BusinessServices.SectionBusiness
             var sectionUpdateRequest = request.ToUpdateSectionRequest();
             sectionUpdateRequest.Id = id;
 
-            var updatedSection = await _sectionServiceProxy.UpdateSectionAsync(sectionUpdateRequest);
+            var updatedSection = await _sectionServiceProxy.UpdateSectionAsync(
+                sectionUpdateRequest
+            );
             _logger.LogInformation("Updated section {SectionId} via gRPC.", updatedSection.Id);
 
             var response = updatedSection.ToSectionResponse();
@@ -125,12 +142,15 @@ namespace Business.BusinessServices.SectionBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update cache for section {SectionId}.", updatedSection.Id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to update cache for section {SectionId}.",
+                    updatedSection.Id
+                );
             }
 
             return response;
         }
-
 
         public async Task DeleteSectionAsync(int id)
         {
@@ -155,7 +175,10 @@ namespace Business.BusinessServices.SectionBusiness
             {
                 var pagedRequest = request.ToGetSectionsRequest();
                 var result = await _sectionServiceProxy.GetPagedSectionList(pagedRequest);
-                _logger.LogInformation("Fetched paged section list with {Count} sections.", result.TotalCount);
+                _logger.LogInformation(
+                    "Fetched paged section list with {Count} sections.",
+                    result.TotalCount
+                );
 
                 return result.ToPagedSectionResponse();
             }

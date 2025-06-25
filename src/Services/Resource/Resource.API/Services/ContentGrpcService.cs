@@ -16,7 +16,10 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<ContentResponse> CreateContent(CreateContentRequest request, ServerCallContext context)
+        public override async Task<ContentResponse> CreateContent(
+            CreateContentRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -35,11 +38,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"CreateContent failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"CreateContent failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<ContentResponse> GetContent(GetContentRequest request, ServerCallContext context)
+        public override async Task<ContentResponse> GetContent(
+            GetContentRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -47,17 +55,24 @@ namespace Resource.API.Services
                 var result = await _mediator.Send(query);
 
                 if (result == null)
-                    throw new RpcException(new Status(StatusCode.NotFound, $"Content with ID {request.Id} not found."));
+                    throw new RpcException(
+                        new Status(StatusCode.NotFound, $"Content with ID {request.Id} not found.")
+                    );
 
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"GetContent failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"GetContent failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<ContentResponse> UpdateContent(UpdateContentRequest request, ServerCallContext context)
+        public override async Task<ContentResponse> UpdateContent(
+            UpdateContentRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -76,11 +91,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"UpdateContent failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateContent failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<Empty> DeleteContent(DeleteContentRequest request, ServerCallContext context)
+        public override async Task<Empty> DeleteContent(
+            DeleteContentRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -91,11 +111,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"DeleteContent failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"DeleteContent failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<ContentList> ListContents(Empty request, ServerCallContext context)
+        public override async Task<ContentList> ListContents(
+            Empty request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -105,18 +130,29 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"ListContents failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"ListContents failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<PagedContentList> QueryContents(QueryContentsRequest request, ServerCallContext context)
+        public override async Task<PagedContentList> QueryContents(
+            QueryContentsRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
                 Domain.Enums.ContentStatus? status = null;
                 if (!string.IsNullOrWhiteSpace(request.Status))
                 {
-                    if (System.Enum.TryParse<Domain.Enums.ContentStatus>(request.Status, true, out var parsedStatus))
+                    if (
+                        System.Enum.TryParse<Domain.Enums.ContentStatus>(
+                            request.Status,
+                            true,
+                            out var parsedStatus
+                        )
+                    )
                     {
                         status = parsedStatus;
                     }
@@ -125,7 +161,13 @@ namespace Resource.API.Services
                 Domain.Enums.ContentType? type = null;
                 if (!string.IsNullOrWhiteSpace(request.ContentType))
                 {
-                    if (System.Enum.TryParse<Domain.Enums.ContentType>(request.ContentType, true, out var parsedType))
+                    if (
+                        System.Enum.TryParse<Domain.Enums.ContentType>(
+                            request.ContentType,
+                            true,
+                            out var parsedType
+                        )
+                    )
                     {
                         type = parsedType;
                     }
@@ -139,16 +181,17 @@ namespace Resource.API.Services
                     OrderBy = request.OrderBy,
                     Status = status,
                     ContentType = type,
-                    SectionId = request.SectionId
+                    SectionId = request.SectionId,
                 };
                 var result = await _mediator.Send(query);
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"QueryContents failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"QueryContents failed: {ex.Message}")
+                );
             }
         }
-
     }
 }

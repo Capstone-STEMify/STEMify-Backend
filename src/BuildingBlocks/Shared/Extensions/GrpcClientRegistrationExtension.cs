@@ -24,22 +24,24 @@ namespace Shared.Extensions
             if (string.IsNullOrWhiteSpace(address))
             {
                 var clientTypeName = typeof(T).Name;
-                Console.WriteLine($"❌ ERROR: gRPC client {clientTypeName} address is null or empty!");
+                Console.WriteLine(
+                    $"❌ ERROR: gRPC client {clientTypeName} address is null or empty!"
+                );
             }
-            services.AddGrpcClient<T>(options =>
-                            {
-                                // Set gRPC service base address
-                                options.Address = new Uri(address);
-                            })
-                            .ConfigureChannel(c =>
-                            {
-                                // Apply retry and method config policy
-                                c.ServiceConfig = new ServiceConfig
-                                {
-                                    MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() },
-                                };
-                            });
-
+            services
+                .AddGrpcClient<T>(options =>
+                {
+                    // Set gRPC service base address
+                    options.Address = new Uri(address);
+                })
+                .ConfigureChannel(c =>
+                {
+                    // Apply retry and method config policy
+                    c.ServiceConfig = new ServiceConfig
+                    {
+                        MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() },
+                    };
+                });
 
             return services;
         }

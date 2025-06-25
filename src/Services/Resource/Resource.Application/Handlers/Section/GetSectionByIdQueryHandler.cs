@@ -15,12 +15,18 @@ namespace Resource.Application.Handlers.Section
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<SectionResponse> Handle(GetSectionByIdQuery request, CancellationToken cancellationToken)
+        public async Task<SectionResponse> Handle(
+            GetSectionByIdQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
                 var spec = new SectionByIdSpecification(request.Id);
-                var section = await _unitOfWork.Sections.FirstOrDefaultAsync(spec, cancellationToken);
+                var section = await _unitOfWork.Sections.FirstOrDefaultAsync(
+                    spec,
+                    cancellationToken
+                );
 
                 if (section == null)
                     throw new KeyNotFoundException($"Section with ID {request.Id} not found.");
@@ -34,14 +40,21 @@ namespace Resource.Application.Handlers.Section
                     OrderIndex = section.OrderIndex,
                     LessonId = section.LessonId,
                 };
-                response.QuizIds.AddRange(section.Quizzes?.Select(x => x.Id) ?? Enumerable.Empty<int>());
-                response.ContentIds.AddRange(section.Contents?.Select(x => x.Id) ?? Enumerable.Empty<int>());
+                response.QuizIds.AddRange(
+                    section.Quizzes?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+                );
+                response.ContentIds.AddRange(
+                    section.Contents?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the section: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the section: {ex.Message}",
+                    ex
+                );
             }
         }
     }

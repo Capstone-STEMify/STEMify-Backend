@@ -5,7 +5,8 @@ using Shared.Protos.Notification;
 
 namespace Notification.Application.Handlers
 {
-    public class UpdateNotificationCommandHandler : IRequestHandler<UpdateNotificationCommand, NotificationResponse>
+    public class UpdateNotificationCommandHandler
+        : IRequestHandler<UpdateNotificationCommand, NotificationResponse>
     {
         private readonly INotificationUnitOfWork _unitOfWork;
 
@@ -21,7 +22,10 @@ namespace Notification.Application.Handlers
         {
             try
             {
-                var notification = await _unitOfWork.Notifications.FindByIdAsync(request.Id, cancellationToken);
+                var notification = await _unitOfWork.Notifications.FindByIdAsync(
+                    request.Id,
+                    cancellationToken
+                );
                 if (notification == null)
                     return null;
 
@@ -42,10 +46,15 @@ namespace Notification.Application.Handlers
                     Message = notification.Message,
                     IsRead = notification.IsRead,
                     UserId = notification.UserId.ToString(),
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(notification.CreatedDate),
-                    LastModifiedDate = notification.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(notification.LastModifiedDate.Value)
-                        : null,
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        notification.CreatedDate
+                    ),
+                    LastModifiedDate =
+                        notification.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                notification.LastModifiedDate.Value
+                            )
+                            : null,
                 };
 
                 return response;

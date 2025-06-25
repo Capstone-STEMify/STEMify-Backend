@@ -7,7 +7,8 @@ namespace Resource.Application.Extensions.Mapping
     {
         // Map Domain CourseResponse to gRPC CourseResponse
         public static Shared.Protos.Resource.CourseResponse ToGrpcCourseResponse(
-            this Resource.Application.Models.Course.CourseResponse model)
+            this Resource.Application.Models.Course.CourseResponse model
+        )
         {
             var grpcCourse = new Shared.Protos.Resource.CourseResponse
             {
@@ -23,12 +24,17 @@ namespace Resource.Application.Extensions.Mapping
                 IsPublic = model.IsPublic,
                 CreatedByUserId = model.CreatedByUserId ?? string.Empty,
                 AgeRangeId = model.AgeRangeId,
-                CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(model.CreatedDate),
-                AgeRangeLabel = model.AgeRangeLabel ?? string.Empty
+                CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                    model.CreatedDate
+                ),
+                AgeRangeLabel = model.AgeRangeLabel ?? string.Empty,
             };
 
             if (model.LastModifiedDate != null)
-                grpcCourse.LastModifiedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(model.LastModifiedDate.Value);
+                grpcCourse.LastModifiedDate =
+                    Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        model.LastModifiedDate.Value
+                    );
 
             grpcCourse.CategoryNames.AddRange(model.CategoryNames ?? new List<string>());
             grpcCourse.SkillNames.AddRange(model.SkillNames ?? new List<string>());
@@ -40,7 +46,8 @@ namespace Resource.Application.Extensions.Mapping
         // Map a page of Domain CourseResponse to gRPC PagedCourseList
         public static PagedCourseList ToGrpcPagedCourseList<T>(
             this IPageList<T> paged,
-            Func<T, Shared.Protos.Resource.CourseResponse> mapper)
+            Func<T, Shared.Protos.Resource.CourseResponse> mapper
+        )
             where T : class
         {
             var response = new PagedCourseList

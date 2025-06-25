@@ -17,7 +17,10 @@ namespace Resource.Application.Handlers.Content
         {
             try
             {
-                var content = await _unitOfWork.Contents.FindByIdAsync(request.Id, cancellationToken);
+                var content = await _unitOfWork.Contents.FindByIdAsync(
+                    request.Id,
+                    cancellationToken
+                );
                 if (content == null)
                     throw new KeyNotFoundException($"Content with ID {request.Id} not found.");
 
@@ -26,7 +29,10 @@ namespace Resource.Application.Handlers.Content
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while deleting the content: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while deleting the content: {ex.Message}",
+                    ex
+                );
             }
         }
     }

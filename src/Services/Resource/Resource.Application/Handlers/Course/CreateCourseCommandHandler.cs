@@ -12,7 +12,10 @@ namespace Resource.Application.Handlers.Course
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly IPublishEndpoint _publishEndpoint;
 
-        public CreateCourseCommandHandler(IResourceUnitOfWork unitOfWork, IPublishEndpoint publishEndpoint)
+        public CreateCourseCommandHandler(
+            IResourceUnitOfWork unitOfWork,
+            IPublishEndpoint publishEndpoint
+        )
         {
             _unitOfWork = unitOfWork;
             _publishEndpoint = publishEndpoint;
@@ -48,12 +51,15 @@ namespace Resource.Application.Handlers.Course
                 await _unitOfWork.Courses.AddAsync(course, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                await _publishEndpoint.Publish(new CourseCreatedEvent
-                {
-                    CourseId = course.Id,
-                    Title = course.Title,
-                    CreatedByUserId = course.CreatedByUserId,
-                }, cancellationToken);
+                await _publishEndpoint.Publish(
+                    new CourseCreatedEvent
+                    {
+                        CourseId = course.Id,
+                        Title = course.Title,
+                        CreatedByUserId = course.CreatedByUserId,
+                    },
+                    cancellationToken
+                );
 
                 var response = new CourseResponse
                 {
@@ -67,10 +73,15 @@ namespace Resource.Application.Handlers.Course
                     Status = (CourseStatus)course.Status,
                     IsPublic = course.IsPublic,
                     CreatedByUserId = course.CreatedByUserId.ToString(),
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
-                    LastModifiedDate = course.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)
-                        : null,
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        course.CreatedDate
+                    ),
+                    LastModifiedDate =
+                        course.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                course.LastModifiedDate.Value
+                            )
+                            : null,
                     AgeRangeId = course.AgeRangeId,
                 };
 

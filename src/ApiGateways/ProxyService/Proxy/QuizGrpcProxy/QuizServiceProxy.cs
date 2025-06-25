@@ -8,8 +8,7 @@ namespace ProxyService.Proxy.QuizGrpcProxy
     {
         private readonly QuizService.QuizServiceClient _quizClient;
 
-        public QuizServiceProxy(
-            QuizService.QuizServiceClient quizClient)
+        public QuizServiceProxy(QuizService.QuizServiceClient quizClient)
             : base(typeof(QuizServiceProxy))
         {
             _quizClient = quizClient ?? throw new ArgumentNullException(nameof(quizClient));

@@ -15,7 +15,8 @@ namespace ApiGateway.Controllers
 
         public AnswerController(IAnswerBusiness answerBusiness)
         {
-            _answerBusiness = answerBusiness ?? throw new ArgumentNullException(nameof(answerBusiness));
+            _answerBusiness =
+                answerBusiness ?? throw new ArgumentNullException(nameof(answerBusiness));
         }
 
         [EnableRateLimiting("Fixed")]
@@ -39,17 +40,24 @@ namespace ApiGateway.Controllers
             }
             var answer = await _answerBusiness.CreateAnswerAsync(request);
 
-            return CreatedAtAction(nameof(GetAnswerById), new { id = answer.Id },
-                new ApiSuccessResult<AnswerResponse>(answer, message: "Successfully create answer"));
-
+            return CreatedAtAction(
+                nameof(GetAnswerById),
+                new { id = answer.Id },
+                new ApiSuccessResult<AnswerResponse>(answer, message: "Successfully create answer")
+            );
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateAnswer(int id, [FromBody] AnswerUpdateRequest request)
+        public async Task<IActionResult> UpdateAnswer(
+            int id,
+            [FromBody] AnswerUpdateRequest request
+        )
         {
             if (request == null)
             {
-                return BadRequest(new ApiErrorResult("Answer ID and request body cannot be null or empty."));
+                return BadRequest(
+                    new ApiErrorResult("Answer ID and request body cannot be null or empty.")
+                );
             }
 
             var updatedAnswer = await _answerBusiness.UpdateAnswerAsync(id, request);
@@ -58,7 +66,12 @@ namespace ApiGateway.Controllers
                 return NotFound($"Answer with ID {id} not found.");
             }
 
-            return Ok(new ApiSuccessResult<AnswerResponse>(updatedAnswer, message: "Successfully update answer"));
+            return Ok(
+                new ApiSuccessResult<AnswerResponse>(
+                    updatedAnswer,
+                    message: "Successfully update answer"
+                )
+            );
         }
 
         [HttpDelete("{id}")]
@@ -67,7 +80,6 @@ namespace ApiGateway.Controllers
             await _answerBusiness.DeleteAnswerAsync(id);
 
             return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete answer"));
-
         }
 
         [HttpGet]
