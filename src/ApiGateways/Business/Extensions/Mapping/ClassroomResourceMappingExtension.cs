@@ -73,6 +73,5 @@ namespace Business.Extensions.Mapping
                 CourseId = classroomResourceCreate.CourseId,
             };
         }
-
     }
 }

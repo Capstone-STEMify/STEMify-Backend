@@ -4,33 +4,30 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-  
-	<ItemGroup>
-		<PackageReference Include="Grpc.AspNetCore" Version="2.57.0" />
-		<PackageReference Include="MediatR" Version="12.5.0" />
-	</ItemGroup>
-
-    <ItemGroup>
-        <Folder Include="DTOs\" />
-        <Folder Include="Services\Email\" />
-    </ItemGroup>
-
-	<ItemGroup>
-		<Protobuf Include="Protos\Resource\age_range.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Resource\category.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Resource\answer.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Resource\question.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Resource\quiz.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Resource\content.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Resource\section.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Resource\lesson.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Resource\course.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Resource\skill.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Resource\standard.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Classroom\classrooms.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Classroom\enrollments.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Notification\notification.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\Classroom\classroom_resources.proto" GrpcServices="Both" />
-		<Protobuf Include="Protos\User\user.proto" GrpcServices="Both" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" Version="2.57.0" />
+    <PackageReference Include="MediatR" Version="12.5.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="DTOs\" />
+    <Folder Include="Services\Email\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Protobuf Include="Protos\Resource\age_range.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\category.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\answer.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\question.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\quiz.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\content.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\section.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\lesson.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\course.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\skill.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\standard.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Classroom\classrooms.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Classroom\enrollments.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Notification\notification.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Classroom\classroom_resources.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\User\user.proto" GrpcServices="Both" />
+  </ItemGroup>
 </Project>

@@ -5,7 +5,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Section
 {
-    public class UpdateSectionCommandHandler : IRequestHandler<UpdateSectionCommand, SectionResponse>
+    public class UpdateSectionCommandHandler
+        : IRequestHandler<UpdateSectionCommand, SectionResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -14,12 +15,19 @@ namespace Resource.Application.Handlers.Section
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<SectionResponse> Handle(UpdateSectionCommand request, CancellationToken cancellationToken)
+        public async Task<SectionResponse> Handle(
+            UpdateSectionCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
-                var section = await _unitOfWork.Sections.FindByIdAsync(request.Id, cancellationToken);
-                if (section == null) return null;
+                var section = await _unitOfWork.Sections.FindByIdAsync(
+                    request.Id,
+                    cancellationToken
+                );
+                if (section == null)
+                    return null;
 
                 section.Description = request.Description;
                 section.Duration = request.Duration;
@@ -38,14 +46,21 @@ namespace Resource.Application.Handlers.Section
                     OrderIndex = section.OrderIndex,
                     LessonId = section.LessonId,
                 };
-                response.QuizIds.AddRange(section.Quizzes?.Select(x => x.Id) ?? Enumerable.Empty<int>());
-                response.ContentIds.AddRange(section.Contents?.Select(x => x.Id) ?? Enumerable.Empty<int>());
+                response.QuizIds.AddRange(
+                    section.Quizzes?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+                );
+                response.ContentIds.AddRange(
+                    section.Contents?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while updating the section: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while updating the section: {ex.Message}",
+                    ex
+                );
             }
         }
     }

@@ -15,7 +15,10 @@ namespace Resource.Application.Handlers.Quiz
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<QuizList> Handle(GetQuizListQuery request, CancellationToken cancellationToken)
+        public async Task<QuizList> Handle(
+            GetQuizListQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -35,12 +38,19 @@ namespace Resource.Application.Handlers.Quiz
                         Title = quiz.Title,
                         CreatedByUserId = quiz.CreatedByUserId.ToString(),
                         SectionId = quiz.SectionId,
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(quiz.CreatedDate),
-                        LastModifiedDate = quiz.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(quiz.LastModifiedDate.Value)
-                        : null,
+                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                            quiz.CreatedDate
+                        ),
+                        LastModifiedDate =
+                            quiz.LastModifiedDate != null
+                                ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                    quiz.LastModifiedDate.Value
+                                )
+                                : null,
                     };
-                    response.QuestionIds.AddRange(quiz.Questions?.Select(x => x.Id) ?? Enumerable.Empty<int>());
+                    response.QuestionIds.AddRange(
+                        quiz.Questions?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+                    );
 
                     list.Quizzes.Add(response);
                 }
@@ -49,7 +59,10 @@ namespace Resource.Application.Handlers.Quiz
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the quiz list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the quiz list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

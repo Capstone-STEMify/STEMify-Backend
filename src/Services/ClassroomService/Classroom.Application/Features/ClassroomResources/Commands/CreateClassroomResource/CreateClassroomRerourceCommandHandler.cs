@@ -7,29 +7,44 @@ using MediatR;
 
 namespace Classroom.Application.Features.ClassroomResources.Commands.CreateClassroomResource
 {
-    public class CreateClassroomRerourceCommandHandler : IRequestHandler<CreateClassroomResourceCommand, ClassroomResourceModel>
+    public class CreateClassroomRerourceCommandHandler
+        : IRequestHandler<CreateClassroomResourceCommand, ClassroomResourceModel>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly ICourseCacheService _courseCacheService;
 
-        public CreateClassroomRerourceCommandHandler(IClassroomUnitOfWork unitOfWork, ICourseCacheService courseCacheService)
+        public CreateClassroomRerourceCommandHandler(
+            IClassroomUnitOfWork unitOfWork,
+            ICourseCacheService courseCacheService
+        )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
-            _courseCacheService = courseCacheService ?? throw new ArgumentNullException(nameof(courseCacheService));
+            _courseCacheService =
+                courseCacheService ?? throw new ArgumentNullException(nameof(courseCacheService));
         }
-        public async Task<ClassroomResourceModel> Handle(CreateClassroomResourceCommand request, CancellationToken cancellationToken)
+
+        public async Task<ClassroomResourceModel> Handle(
+            CreateClassroomResourceCommand request,
+            CancellationToken cancellationToken
+        )
         {
             // Check if the classroom resource already exists
             var exists = await _unitOfWork.ClassroomResources.AnyAsync(
-                                x => x.ClassroomId == request.ClassroomId && x.CourseId == request.CourseId,
-                                cancellationToken);
+                x => x.ClassroomId == request.ClassroomId && x.CourseId == request.CourseId,
+                cancellationToken
+            );
 
             if (exists)
             {
-                throw new InvalidOperationException($"Course {request.CourseId} has already been assigned to classroom {request.ClassroomId}.");
+                throw new InvalidOperationException(
+                    $"Course {request.CourseId} has already been assigned to classroom {request.ClassroomId}."
+                );
             }
             // Validate and fetch external data
-            var course = await _courseCacheService.GetByIdAsync(request.CourseId, cancellationToken);
+            var course = await _courseCacheService.GetByIdAsync(
+                request.CourseId,
+                cancellationToken
+            );
 
             // Convert command to entity
             var classroomResource = new ClassroomResource
@@ -54,7 +69,7 @@ namespace Classroom.Application.Features.ClassroomResources.Commands.CreateClass
             {
                 Id = classroomResource.Id,
                 ClassroomId = classroomResource.ClassroomId,
-                Course = course
+                Course = course,
             };
             return createdClassroomResource;
         }

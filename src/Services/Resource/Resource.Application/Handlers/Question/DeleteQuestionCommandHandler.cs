@@ -17,7 +17,10 @@ namespace Resource.Application.Handlers.Question
         {
             try
             {
-                var question = await _unitOfWork.Questions.FindByIdAsync(request.Id, cancellationToken);
+                var question = await _unitOfWork.Questions.FindByIdAsync(
+                    request.Id,
+                    cancellationToken
+                );
                 if (question == null)
                     throw new KeyNotFoundException($"Question with ID {request.Id} not found.");
 
@@ -26,7 +29,10 @@ namespace Resource.Application.Handlers.Question
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while deleting the question: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while deleting the question: {ex.Message}",
+                    ex
+                );
             }
         }
     }

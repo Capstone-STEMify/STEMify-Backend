@@ -8,11 +8,11 @@ namespace ProxyService.Proxy.ContentGrpcProxy
     {
         private readonly ContentService.ContentServiceClient _contentClient;
 
-        public ContentServiceProxy(
-            ContentService.ContentServiceClient contentClient)
+        public ContentServiceProxy(ContentService.ContentServiceClient contentClient)
             : base(typeof(ContentServiceProxy))
         {
-            _contentClient = contentClient ?? throw new ArgumentNullException(nameof(contentClient));
+            _contentClient =
+                contentClient ?? throw new ArgumentNullException(nameof(contentClient));
         }
 
         public async Task<ContentResponse> GetContentByIdAsync(int contentId)

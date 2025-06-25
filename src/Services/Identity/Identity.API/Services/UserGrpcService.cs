@@ -31,8 +31,8 @@ namespace Identity.API.Services
                     UserId = result.Sub,
                     Name = result.Name,
                     Email = result.Email,
-                    ImageUrl = result.Picture
-                }
+                    ImageUrl = result.Picture,
+                },
             };
 
             return response;

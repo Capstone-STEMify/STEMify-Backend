@@ -17,9 +17,9 @@ public static class SeedDataConstants
         public const string Staff = "Staff";
         public const string Admin = "Admin";
 
-        public static IEnumerable<string> All =>
-            new[] { Student, Teacher, Staff, Admin };
+        public static IEnumerable<string> All => new[] { Student, Teacher, Staff, Admin };
     }
+
     /// <summary>
     /// Default users that should exist in the system
     /// </summary>

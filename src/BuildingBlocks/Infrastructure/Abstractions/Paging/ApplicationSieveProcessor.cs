@@ -1,7 +1,7 @@
-﻿using Microsoft.Extensions.Options;
+﻿using System.Reflection;
+using Microsoft.Extensions.Options;
 using Sieve.Models;
 using Sieve.Services;
-using System.Reflection;
 
 namespace Infrastructure.Abstractions.Paging
 {

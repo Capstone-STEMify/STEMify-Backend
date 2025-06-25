@@ -38,16 +38,26 @@ public class DatabaseInitializationHealthCheck : IHealthCheck
         _dbInitService = dbInitService;
     }
 
-    public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+    public Task<HealthCheckResult> CheckHealthAsync(
+        HealthCheckContext context,
+        CancellationToken cancellationToken = default
+    )
     {
         if (_dbInitService.IsInitialized)
         {
-            return Task.FromResult(HealthCheckResult.Healthy("Database initialization completed successfully"));
+            return Task.FromResult(
+                HealthCheckResult.Healthy("Database initialization completed successfully")
+            );
         }
 
         if (_dbInitService.InitializationException != null)
         {
-            return Task.FromResult(HealthCheckResult.Unhealthy("Database initialization failed", _dbInitService.InitializationException));
+            return Task.FromResult(
+                HealthCheckResult.Unhealthy(
+                    "Database initialization failed",
+                    _dbInitService.InitializationException
+                )
+            );
         }
 
         return Task.FromResult(HealthCheckResult.Degraded("Database initialization in progress"));

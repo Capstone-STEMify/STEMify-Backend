@@ -15,14 +15,11 @@ namespace Resource.Application.Commands.Answer
     {
         public UpdateAnswerCommandValidator()
         {
-            RuleFor(x => x.Id)
-                .GreaterThan(0).WithMessage("Answer ID must be greater than 0.");
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage("Answer ID must be greater than 0.");
 
-            RuleFor(x => x.Content)
-                .NotEmpty().WithMessage("Content is required.");
+            RuleFor(x => x.Content).NotEmpty().WithMessage("Content is required.");
 
-            RuleFor(x => x.IsCorrect)
-                .NotNull().WithMessage("IsCorrect must be specified.");
+            RuleFor(x => x.IsCorrect).NotNull().WithMessage("IsCorrect must be specified.");
         }
     }
 }

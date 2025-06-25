@@ -6,7 +6,9 @@ using Notification.Infrastructure.Persistence;
 
 namespace Notification.Infrastructure.Data
 {
-    public class NotificationUnitOfWork : IEfUnitOfWork<NotificationDbContext>, INotificationUnitOfWork
+    public class NotificationUnitOfWork
+        : IEfUnitOfWork<NotificationDbContext>,
+            INotificationUnitOfWork
     {
         private readonly NotificationDbContext _context;
 
@@ -24,7 +26,8 @@ namespace Notification.Infrastructure.Data
         /// <param name="notificationRepository">Notification repository</param>
         public NotificationUnitOfWork(
             NotificationDbContext context,
-            INotificationRepository notificationRepository)
+            INotificationRepository notificationRepository
+        )
         {
             _context = context;
             Notifications = notificationRepository;

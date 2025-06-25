@@ -6,7 +6,13 @@ namespace Identity.Application.Common.Exceptions;
 public class DuplicateUserException : ValidationException
 {
     public DuplicateUserException(string field, string value)
-        : base(new[] { new FluentValidation.Results.ValidationFailure(field, $"{field} '{value}' is already taken.") })
-    {
-    }
+        : base(
+            new[]
+            {
+                new FluentValidation.Results.ValidationFailure(
+                    field,
+                    $"{field} '{value}' is already taken."
+                ),
+            }
+        ) { }
 }

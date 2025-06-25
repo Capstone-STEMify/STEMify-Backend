@@ -7,7 +7,8 @@ namespace Resource.Application.Extensions.Mapping
     {
         // Map Domain LessonResponse to gRPC LessonResponse
         public static Shared.Protos.Resource.LessonResponse ToGrpcLessonResponse(
-            this Resource.Application.Models.Lesson.LessonResponse model)
+            this Resource.Application.Models.Lesson.LessonResponse model
+        )
         {
             var grpcLesson = new Shared.Protos.Resource.LessonResponse
             {
@@ -19,9 +20,13 @@ namespace Resource.Application.Extensions.Mapping
                 Status = (Shared.Protos.Resource.LessonStatus)model.Status,
                 CreatedByUserId = model.CreatedByUserId ?? string.Empty,
                 CourseId = model.CourseId,
-                CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(model.CreatedDate),
+                CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                    model.CreatedDate
+                ),
                 LastModifiedDate = model.LastModifiedDate.HasValue
-                    ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(model.LastModifiedDate.Value)
+                    ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        model.LastModifiedDate.Value
+                    )
                     : null,
             };
 
@@ -33,7 +38,8 @@ namespace Resource.Application.Extensions.Mapping
         // Map a page of Domain LessonResponse to gRPC PagedLessonList
         public static PagedLessonList ToGrpcPagedLessonList<T>(
             this IPageList<T> paged,
-            Func<T, Shared.Protos.Resource.LessonResponse> mapper)
+            Func<T, Shared.Protos.Resource.LessonResponse> mapper
+        )
             where T : class
         {
             var response = new PagedLessonList

@@ -26,7 +26,10 @@ namespace Resource.Application.Handlers.Lesson
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while deleting the lesson: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while deleting the lesson: {ex.Message}",
+                    ex
+                );
             }
         }
     }

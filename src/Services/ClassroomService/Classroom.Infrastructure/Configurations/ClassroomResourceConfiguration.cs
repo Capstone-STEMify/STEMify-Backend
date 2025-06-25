@@ -35,9 +35,7 @@ public class ClassroomResourceConfiguration : BaseIntEntityConfiguration<Classro
     {
         builder.Property(cr => cr.ClassroomId).IsRequired().HasComment("Foreign key to classroom");
 
-        builder
-            .Property(cr => cr.CourseId)
-            .IsRequired().HasComment("Foreign key to course");
+        builder.Property(cr => cr.CourseId).IsRequired().HasComment("Foreign key to course");
     }
 
     /// <summary>

@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Reflection;
+using Microsoft.EntityFrameworkCore;
 using Resource.Domain.Entities;
-using System.Reflection;
 
 namespace Resource.Infrastructure.Persistence;
 
@@ -165,13 +165,14 @@ public partial class ResourceDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
 
-            entity.Property(e => e.Id)
-                .ValueGeneratedOnAdd();
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
 
-            entity.Property(e => e.CreatedDate)
+            entity
+                .Property(e => e.CreatedDate)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
 
-            entity.Property(e => e.LastModifiedDate)
+            entity
+                .Property(e => e.LastModifiedDate)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
         });
 
@@ -179,10 +180,10 @@ public partial class ResourceDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
 
-            entity.Property(e => e.Id)
-                .ValueGeneratedOnAdd();
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
 
-            entity.Property(e => e.Status)
+            entity
+                .Property(e => e.Status)
                 .HasDefaultValue(Resource.Domain.Enums.SectionStatus.Draft)
                 .HasConversion<string>();
         });
@@ -191,10 +192,10 @@ public partial class ResourceDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
 
-            entity.Property(e => e.Id)
-                .ValueGeneratedOnAdd();
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
 
-            entity.Property(e => e.Status)
+            entity
+                .Property(e => e.Status)
                 .HasDefaultValue(Resource.Domain.Enums.ContentStatus.Draft)
                 .HasConversion<string>();
         });
@@ -203,34 +204,34 @@ public partial class ResourceDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
 
-            entity.Property(e => e.Id)
-                .ValueGeneratedOnAdd();
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
 
-            entity.Property(e => e.CreatedDate)
+            entity
+                .Property(e => e.CreatedDate)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
 
-            entity.Property(e => e.LastModifiedDate)
+            entity
+                .Property(e => e.LastModifiedDate)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
 
-            entity.Property(e => e.Status)
+            entity
+                .Property(e => e.Status)
                 .HasDefaultValue(Resource.Domain.Enums.QuizStatus.Draft)
                 .HasConversion<string>();
 
-            entity.Property(e => e.TotalMarks)
-                .HasDefaultValue(100);
+            entity.Property(e => e.TotalMarks).HasDefaultValue(100);
 
-            entity.Property(e => e.PassingMarks)
-                .HasDefaultValue(80);
+            entity.Property(e => e.PassingMarks).HasDefaultValue(80);
         });
 
         modelBuilder.Entity<Question>(entity =>
         {
             entity.HasKey(e => e.Id);
 
-            entity.Property(e => e.Id)
-                .ValueGeneratedOnAdd();
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
 
-            entity.Property(e => e.QuestionType)
+            entity
+                .Property(e => e.QuestionType)
                 .HasDefaultValue(Resource.Domain.Enums.QuestionType.MultipleChoice)
                 .HasConversion<string>();
         });
@@ -239,8 +240,7 @@ public partial class ResourceDbContext : DbContext
         {
             entity.HasKey(e => e.Id);
 
-            entity.Property(e => e.Id)
-                .ValueGeneratedOnAdd();
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
         });
     }
 }

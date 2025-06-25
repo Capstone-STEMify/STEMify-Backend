@@ -9,9 +9,7 @@ public class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
 {
     public UpdateUserCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty()
-            .WithMessage("User ID is required");
+        RuleFor(x => x.UserId).NotEmpty().WithMessage("User ID is required");
 
         RuleFor(x => x.Email)
             .EmailAddress()
@@ -24,7 +22,9 @@ public class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
             .MaximumLength(50)
             .WithMessage("Username cannot be more than 50 characters")
             .Matches(@"^[a-zA-Z0-9._-]+$")
-            .WithMessage("Username can only contain letters, numbers, dots, underscores and hyphens")
+            .WithMessage(
+                "Username can only contain letters, numbers, dots, underscores and hyphens"
+            )
             .When(x => !string.IsNullOrWhiteSpace(x.UserName));
 
         RuleFor(x => x.FullName)

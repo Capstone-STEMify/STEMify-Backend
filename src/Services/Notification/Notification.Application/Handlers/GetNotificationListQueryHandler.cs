@@ -5,7 +5,8 @@ using Shared.Protos.Notification;
 
 namespace Notification.Application.Handlers
 {
-    public class GetNotificationListQueryHandler : IRequestHandler<GetNotificationListQuery, NotificationList>
+    public class GetNotificationListQueryHandler
+        : IRequestHandler<GetNotificationListQuery, NotificationList>
     {
         private readonly INotificationUnitOfWork _unitOfWork;
 
@@ -34,10 +35,15 @@ namespace Notification.Application.Handlers
                         ClickUrl = notification.ClickUrl,
                         IsRead = notification.IsRead,
                         UserId = notification.UserId,
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(notification.CreatedDate),
-                        LastModifiedDate = notification.LastModifiedDate != null
-                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(notification.LastModifiedDate.Value)
-                            : null,
+                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                            notification.CreatedDate
+                        ),
+                        LastModifiedDate =
+                            notification.LastModifiedDate != null
+                                ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                    notification.LastModifiedDate.Value
+                                )
+                                : null,
                     };
 
                     list.Notifications.Add(response);

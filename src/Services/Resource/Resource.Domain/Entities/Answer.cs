@@ -1,6 +1,6 @@
-﻿using Contracts.Domains;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Contracts.Domains;
 
 namespace Resource.Domain.Entities
 {
@@ -8,8 +8,10 @@ namespace Resource.Domain.Entities
     {
         [Required]
         public string Content { get; set; }
+
         [Required]
         public bool IsCorrect { get; set; }
+
         [ForeignKey("Question")]
         public int QuestionId { get; set; }
 

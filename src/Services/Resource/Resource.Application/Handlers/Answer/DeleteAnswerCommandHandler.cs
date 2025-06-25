@@ -26,7 +26,10 @@ namespace Resource.Application.Handlers.Answer
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while deleting the answer: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while deleting the answer: {ex.Message}",
+                    ex
+                );
             }
         }
     }

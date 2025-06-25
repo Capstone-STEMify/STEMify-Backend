@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Identity.Application.Common.Interfaces;
 using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore;
@@ -8,7 +9,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
-using System.Security.Claims;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Identity.Web.Controllers;

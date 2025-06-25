@@ -16,7 +16,10 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<AnswerResponse> CreateAnswer(CreateAnswerRequest request, ServerCallContext context)
+        public override async Task<AnswerResponse> CreateAnswer(
+            CreateAnswerRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -24,7 +27,7 @@ namespace Resource.API.Services
                 {
                     Content = request.Content,
                     IsCorrect = request.IsCorrect,
-                    QuestionId = request.QuestionId
+                    QuestionId = request.QuestionId,
                 };
 
                 var result = await _mediator.Send(command);
@@ -32,11 +35,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"CreateAnswer failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"CreateAnswer failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<AnswerResponse> GetAnswer(GetAnswerRequest request, ServerCallContext context)
+        public override async Task<AnswerResponse> GetAnswer(
+            GetAnswerRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -44,17 +52,24 @@ namespace Resource.API.Services
                 var result = await _mediator.Send(query);
 
                 if (result == null)
-                    throw new RpcException(new Status(StatusCode.NotFound, $"Answer with ID {request.Id} not found."));
+                    throw new RpcException(
+                        new Status(StatusCode.NotFound, $"Answer with ID {request.Id} not found.")
+                    );
 
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"GetAnswer failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"GetAnswer failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<AnswerResponse> UpdateAnswer(UpdateAnswerRequest request, ServerCallContext context)
+        public override async Task<AnswerResponse> UpdateAnswer(
+            UpdateAnswerRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -70,11 +85,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"UpdateAnswer failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateAnswer failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<Empty> DeleteAnswer(DeleteAnswerRequest request, ServerCallContext context)
+        public override async Task<Empty> DeleteAnswer(
+            DeleteAnswerRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -85,7 +105,9 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"DeleteAnswer failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"DeleteAnswer failed: {ex.Message}")
+                );
             }
         }
 
@@ -99,11 +121,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"ListAnswers failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"ListAnswers failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<PagedAnswerList> QueryAnswers(QueryAnswersRequest request, ServerCallContext context)
+        public override async Task<PagedAnswerList> QueryAnswers(
+            QueryAnswersRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -113,14 +140,16 @@ namespace Resource.API.Services
                     PageNumber = request.PageNumber,
                     PageSize = request.PageSize,
                     OrderBy = request.OrderBy,
-                    QuestionId = request.QuestionId
+                    QuestionId = request.QuestionId,
                 };
                 var result = await _mediator.Send(query);
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"QueryAnswers failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"QueryAnswers failed: {ex.Message}")
+                );
             }
         }
     }

@@ -18,17 +18,17 @@ namespace Resource.Application.Commands.Content
     {
         public CreateContentCommandValidator()
         {
-            RuleFor(x => x.Status)
-                .IsInEnum().WithMessage("Status must be a valid enum value.");
+            RuleFor(x => x.Status).IsInEnum().WithMessage("Status must be a valid enum value.");
 
             RuleFor(x => x.ContentType)
-                .IsInEnum().WithMessage("ContentType must be a valid enum value.");
+                .IsInEnum()
+                .WithMessage("ContentType must be a valid enum value.");
 
-            RuleFor(x => x.ContentName)
-                .NotEmpty().WithMessage("ContentName is required.");
+            RuleFor(x => x.ContentName).NotEmpty().WithMessage("ContentName is required.");
 
             RuleFor(x => x.SectionId)
-                .GreaterThan(0).WithMessage("SectionId must be greater than 0.")
+                .GreaterThan(0)
+                .WithMessage("SectionId must be greater than 0.")
                 .WithMessage("SectionId is required.");
         }
     }

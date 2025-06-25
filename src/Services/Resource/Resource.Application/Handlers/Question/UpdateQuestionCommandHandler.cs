@@ -6,7 +6,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Question
 {
-    public class UpdateQuestionCommandHandler : IRequestHandler<UpdateQuestionCommand, QuestionResponse>
+    public class UpdateQuestionCommandHandler
+        : IRequestHandler<UpdateQuestionCommand, QuestionResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -15,12 +16,19 @@ namespace Resource.Application.Handlers.Question
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<QuestionResponse> Handle(UpdateQuestionCommand request, CancellationToken cancellationToken)
+        public async Task<QuestionResponse> Handle(
+            UpdateQuestionCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
-                var question = await _unitOfWork.Questions.FindByIdAsync(request.Id, cancellationToken);
-                if (question == null) return null;
+                var question = await _unitOfWork.Questions.FindByIdAsync(
+                    request.Id,
+                    cancellationToken
+                );
+                if (question == null)
+                    return null;
 
                 question.QuestionType = (Domain.Enums.QuestionType)request.QuestionType;
                 question.Content = request.Content;
@@ -38,13 +46,19 @@ namespace Resource.Application.Handlers.Question
                     OrderIndex = question.OrderIndex,
                 };
 
-                response.Answers.AddRange(question.Answers?.Select(x => x.ToGrpcAnswerDTO()) ?? Enumerable.Empty<AnswerDTO>());
+                response.Answers.AddRange(
+                    question.Answers?.Select(x => x.ToGrpcAnswerDTO())
+                        ?? Enumerable.Empty<AnswerDTO>()
+                );
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while updating the question: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while updating the question: {ex.Message}",
+                    ex
+                );
             }
         }
     }

@@ -5,7 +5,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Content
 {
-    public class UpdateContentCommandHandler : IRequestHandler<UpdateContentCommand, ContentResponse>
+    public class UpdateContentCommandHandler
+        : IRequestHandler<UpdateContentCommand, ContentResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -14,12 +15,19 @@ namespace Resource.Application.Handlers.Content
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<ContentResponse> Handle(UpdateContentCommand request, CancellationToken cancellationToken)
+        public async Task<ContentResponse> Handle(
+            UpdateContentCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
-                var content = await _unitOfWork.Contents.FindByIdAsync(request.Id, cancellationToken);
-                if (content == null) return null;
+                var content = await _unitOfWork.Contents.FindByIdAsync(
+                    request.Id,
+                    cancellationToken
+                );
+                if (content == null)
+                    return null;
 
                 content.Status = (Domain.Enums.ContentStatus)(int)request.Status;
                 content.ContentType = (Domain.Enums.ContentType)(int)request.ContentType;
@@ -39,16 +47,21 @@ namespace Resource.Application.Handlers.Content
                     FileName = content.FileName,
                     FileUrl = content.FileUrl,
                     UploadDate = content.UploadDate.HasValue
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(content.UploadDate.Value)
+                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                            content.UploadDate.Value
+                        )
                         : null,
-                    SectionId = content.SectionId
+                    SectionId = content.SectionId,
                 };
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while updating the content: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while updating the content: {ex.Message}",
+                    ex
+                );
             }
         }
     }

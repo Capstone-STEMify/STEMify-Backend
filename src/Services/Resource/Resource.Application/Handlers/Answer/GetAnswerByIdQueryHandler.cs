@@ -14,7 +14,10 @@ namespace Resource.Application.Handlers.Answer
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<AnswerResponse> Handle(GetAnswerByIdQuery request, CancellationToken cancellationToken)
+        public async Task<AnswerResponse> Handle(
+            GetAnswerByIdQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -28,14 +31,17 @@ namespace Resource.Application.Handlers.Answer
                     Id = answer.Id,
                     Content = answer.Content,
                     IsCorrect = answer.IsCorrect,
-                    QuestionId = answer.QuestionId
+                    QuestionId = answer.QuestionId,
                 };
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the answer: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the answer: {ex.Message}",
+                    ex
+                );
             }
         }
     }

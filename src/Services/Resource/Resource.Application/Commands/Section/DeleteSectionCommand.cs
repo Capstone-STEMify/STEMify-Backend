@@ -12,8 +12,7 @@ namespace Resource.Application.Commands.Section
     {
         public DeleteSectionCommandValidator()
         {
-            RuleFor(x => x.Id)
-                .GreaterThan(0).WithMessage("Section ID must be greater than 0.");
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage("Section ID must be greater than 0.");
         }
     }
 }

@@ -54,7 +54,10 @@ namespace Notification.API.Services
 
                 if (result == null)
                     throw new RpcException(
-                        new Status(StatusCode.NotFound, $"Notification with ID {request.Id} not found.")
+                        new Status(
+                            StatusCode.NotFound,
+                            $"Notification with ID {request.Id} not found."
+                        )
                     );
 
                 return result;
@@ -146,7 +149,7 @@ namespace Notification.API.Services
                     PageSize = request.PageSize,
                     OrderBy = request.OrderBy,
                     UserId = request.UserId,
-                    IsRead = request.IsRead
+                    IsRead = request.IsRead,
                 };
                 var result = await _mediator.Send(query);
 

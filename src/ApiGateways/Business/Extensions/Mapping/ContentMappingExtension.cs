@@ -7,11 +7,16 @@ namespace Business.Extensions.Mapping
     public static class ContentMappingExtension
     {
         // Mapping from GRPC Response to Domain Model
-        public static Models.Content.ContentResponse ToContentResponse(this Shared.Protos.Resource.ContentResponse grpcContentModel)
+        public static Models.Content.ContentResponse ToContentResponse(
+            this Shared.Protos.Resource.ContentResponse grpcContentModel
+        )
         {
             if (grpcContentModel == null)
             {
-                throw new ArgumentNullException(nameof(grpcContentModel), "GRPC Content model cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcContentModel),
+                    "GRPC Content model cannot be null"
+                );
             }
             return new Models.Content.ContentResponse
             {
@@ -25,24 +30,41 @@ namespace Business.Extensions.Mapping
                 Status = grpcContentModel.Status.ToString(),
             };
         }
-        public static PageList<Models.Content.ContentResponse> ToPagedContentResponse(this PagedContentList grpcPagedContentsResponse)
+
+        public static PageList<Models.Content.ContentResponse> ToPagedContentResponse(
+            this PagedContentList grpcPagedContentsResponse
+        )
         {
             if (grpcPagedContentsResponse == null)
             {
-                throw new ArgumentNullException(nameof(grpcPagedContentsResponse), "GRPC Paged Contents response cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcPagedContentsResponse),
+                    "GRPC Paged Contents response cannot be null"
+                );
             }
-            var items = grpcPagedContentsResponse.Contents.Select(c => c.ToContentResponse()).ToList();
-            return new PageList<Models.Content.ContentResponse>(items, grpcPagedContentsResponse.PageNumber, grpcPagedContentsResponse.PageSize, grpcPagedContentsResponse.TotalCount);
+            var items = grpcPagedContentsResponse
+                .Contents.Select(c => c.ToContentResponse())
+                .ToList();
+            return new PageList<Models.Content.ContentResponse>(
+                items,
+                grpcPagedContentsResponse.PageNumber,
+                grpcPagedContentsResponse.PageSize,
+                grpcPagedContentsResponse.TotalCount
+            );
         }
-
 
         // Mapping from Request Model to GRPC request
 
-        public static CreateContentRequest ToCreateContentRequest(this ContentCreateRequest contentCreate)
+        public static CreateContentRequest ToCreateContentRequest(
+            this ContentCreateRequest contentCreate
+        )
         {
             if (contentCreate == null)
             {
-                throw new ArgumentNullException(nameof(contentCreate), "Content create request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(contentCreate),
+                    "Content create request cannot be null"
+                );
             }
             return new CreateContentRequest
             {
@@ -58,7 +80,10 @@ namespace Business.Extensions.Mapping
         {
             if (contentParams == null)
             {
-                throw new ArgumentNullException(nameof(contentParams), "Content parameters cannot be null");
+                throw new ArgumentNullException(
+                    nameof(contentParams),
+                    "Content parameters cannot be null"
+                );
             }
             return new QueryContentsRequest
             {
@@ -72,11 +97,16 @@ namespace Business.Extensions.Mapping
             };
         }
 
-        public static UpdateContentRequest ToUpdateContentRequest(this ContentUpdateRequest contentUpdate)
+        public static UpdateContentRequest ToUpdateContentRequest(
+            this ContentUpdateRequest contentUpdate
+        )
         {
             if (contentUpdate == null)
             {
-                throw new ArgumentNullException(nameof(contentUpdate), "Content update request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(contentUpdate),
+                    "Content update request cannot be null"
+                );
             }
             return new UpdateContentRequest
             {
@@ -84,7 +114,7 @@ namespace Business.Extensions.Mapping
                 ContentName = contentUpdate.ContentName,
                 FileName = contentUpdate.FileName,
                 FileUrl = contentUpdate.FileUrl,
-                Status = (Shared.Protos.Resource.ContentStatus)contentUpdate.Status
+                Status = (Shared.Protos.Resource.ContentStatus)contentUpdate.Status,
             };
         }
     }

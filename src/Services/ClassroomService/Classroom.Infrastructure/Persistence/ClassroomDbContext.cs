@@ -1,7 +1,7 @@
-﻿using Classroom.Domain.Entities;
+﻿using System.Reflection;
+using Classroom.Domain.Entities;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection;
 
 namespace Classroom.Infrastructure.Persistence
 {

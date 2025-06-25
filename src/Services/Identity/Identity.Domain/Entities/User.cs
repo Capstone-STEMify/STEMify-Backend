@@ -189,7 +189,9 @@ public class User : AggregateRoot<Guid>
         EmailConfirmedAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
 
-        AddDomainEvent(new UserProfileUpdatedEvent(Id, nameof(EmailConfirmedAt), "Confirmed", UpdatedAt));
+        AddDomainEvent(
+            new UserProfileUpdatedEvent(Id, nameof(EmailConfirmedAt), "Confirmed", UpdatedAt)
+        );
     }
 
     // Business logic methods

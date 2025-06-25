@@ -7,11 +7,16 @@ namespace Business.Extensions.Mapping
     public static class QuestionMappingExtension
     {
         // Mapping from GRPC Response to Domain Model
-        public static Models.Question.QuestionResponse ToQuestionResponse(this Shared.Protos.Resource.QuestionResponse grpcQuestionModel)
+        public static Models.Question.QuestionResponse ToQuestionResponse(
+            this Shared.Protos.Resource.QuestionResponse grpcQuestionModel
+        )
         {
             if (grpcQuestionModel == null)
             {
-                throw new ArgumentNullException(nameof(grpcQuestionModel), "GRPC Question model cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcQuestionModel),
+                    "GRPC Question model cannot be null"
+                );
             }
             return new Models.Question.QuestionResponse
             {
@@ -20,42 +25,64 @@ namespace Business.Extensions.Mapping
                 QuestionType = grpcQuestionModel.QuestionType.ToString(),
                 Content = grpcQuestionModel.Content,
                 QuizId = grpcQuestionModel.QuizId,
-                Answers = grpcQuestionModel.Answers.Select(a => a.ToAnswerResponse()).ToList()
+                Answers = grpcQuestionModel.Answers.Select(a => a.ToAnswerResponse()).ToList(),
             };
         }
-        public static PageList<Models.Question.QuestionResponse> ToPagedQuestionResponse(this PagedQuestionList grpcPagedQuestionsResponse)
+
+        public static PageList<Models.Question.QuestionResponse> ToPagedQuestionResponse(
+            this PagedQuestionList grpcPagedQuestionsResponse
+        )
         {
             if (grpcPagedQuestionsResponse == null)
             {
-                throw new ArgumentNullException(nameof(grpcPagedQuestionsResponse), "GRPC Paged Questions response cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcPagedQuestionsResponse),
+                    "GRPC Paged Questions response cannot be null"
+                );
             }
-            var items = grpcPagedQuestionsResponse.Questions.Select(c => c.ToQuestionResponse()).ToList();
-            return new PageList<Models.Question.QuestionResponse>(items, grpcPagedQuestionsResponse.PageNumber, grpcPagedQuestionsResponse.PageSize, grpcPagedQuestionsResponse.TotalCount);
+            var items = grpcPagedQuestionsResponse
+                .Questions.Select(c => c.ToQuestionResponse())
+                .ToList();
+            return new PageList<Models.Question.QuestionResponse>(
+                items,
+                grpcPagedQuestionsResponse.PageNumber,
+                grpcPagedQuestionsResponse.PageSize,
+                grpcPagedQuestionsResponse.TotalCount
+            );
         }
-
 
         // Mapping from Request Model to GRPC request
 
-        public static CreateQuestionRequest ToCreateQuestionRequest(this QuestionCreateRequest questionCreate)
+        public static CreateQuestionRequest ToCreateQuestionRequest(
+            this QuestionCreateRequest questionCreate
+        )
         {
             if (questionCreate == null)
             {
-                throw new ArgumentNullException(nameof(questionCreate), "Question create request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(questionCreate),
+                    "Question create request cannot be null"
+                );
             }
             return new CreateQuestionRequest
             {
                 QuestionType = (Shared.Protos.Resource.QuestionType)questionCreate.QuestionType,
                 OrderIndex = questionCreate.OrderIndex,
                 Content = questionCreate.Content,
-                QuizId = questionCreate.QuizId
+                QuizId = questionCreate.QuizId,
             };
         }
 
-        public static QueryQuestionsRequest ToGetQuestionsRequest(this QuestionParams questionParams)
+        public static QueryQuestionsRequest ToGetQuestionsRequest(
+            this QuestionParams questionParams
+        )
         {
             if (questionParams == null)
             {
-                throw new ArgumentNullException(nameof(questionParams), "Question parameters cannot be null");
+                throw new ArgumentNullException(
+                    nameof(questionParams),
+                    "Question parameters cannot be null"
+                );
             }
             return new QueryQuestionsRequest
             {
@@ -63,15 +90,20 @@ namespace Business.Extensions.Mapping
                 PageSize = questionParams.PageSize,
                 Search = questionParams.Search ?? string.Empty,
                 OrderBy = questionParams.OrderBy?.ToLower() ?? string.Empty,
-                QuizId = questionParams.QuizId
+                QuizId = questionParams.QuizId,
             };
         }
 
-        public static UpdateQuestionRequest ToUpdateQuestionRequest(this QuestionUpdateRequest questionUpdate)
+        public static UpdateQuestionRequest ToUpdateQuestionRequest(
+            this QuestionUpdateRequest questionUpdate
+        )
         {
             if (questionUpdate == null)
             {
-                throw new ArgumentNullException(nameof(questionUpdate), "Question update request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(questionUpdate),
+                    "Question update request cannot be null"
+                );
             }
             return new UpdateQuestionRequest
             {

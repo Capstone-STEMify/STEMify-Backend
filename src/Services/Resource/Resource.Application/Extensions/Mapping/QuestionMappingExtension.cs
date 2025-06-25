@@ -7,7 +7,8 @@ namespace Resource.Application.Extensions.Mapping
     {
         // Map Domain QuestionResponse to gRPC QuestionResponse
         public static Shared.Protos.Resource.QuestionResponse ToGrpcQuestionResponse(
-            this Resource.Application.Models.Question.QuestionResponse model)
+            this Resource.Application.Models.Question.QuestionResponse model
+        )
         {
             var grpcQuestion = new Shared.Protos.Resource.QuestionResponse
             {
@@ -29,7 +30,8 @@ namespace Resource.Application.Extensions.Mapping
         // Map a page of Domain QuestionResponse to gRPC PagedQuestionList
         public static PagedQuestionList ToGrpcPagedQuestionList<T>(
             this IPageList<T> paged,
-            Func<T, Shared.Protos.Resource.QuestionResponse> mapper)
+            Func<T, Shared.Protos.Resource.QuestionResponse> mapper
+        )
             where T : class
         {
             var response = new PagedQuestionList

@@ -1,5 +1,5 @@
-﻿using Contracts.Domains;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using Contracts.Domains;
 
 namespace Notification.Domain.Entities
 {
@@ -7,10 +7,13 @@ namespace Notification.Domain.Entities
     {
         [Required]
         public string UserId { get; set; }
+
         [Required]
         public string Title { get; set; }
+
         [Required]
         public string Message { get; set; }
+
         [Required]
         public bool IsRead { get; set; } = false;
         public string? ClickUrl { get; set; }

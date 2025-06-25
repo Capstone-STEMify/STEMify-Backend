@@ -8,11 +8,11 @@ namespace ProxyService.Proxy.QuestionGrpcProxy
     {
         private readonly QuestionService.QuestionServiceClient _questionClient;
 
-        public QuestionServiceProxy(
-            QuestionService.QuestionServiceClient questionClient)
+        public QuestionServiceProxy(QuestionService.QuestionServiceClient questionClient)
             : base(typeof(QuestionServiceProxy))
         {
-            _questionClient = questionClient ?? throw new ArgumentNullException(nameof(questionClient));
+            _questionClient =
+                questionClient ?? throw new ArgumentNullException(nameof(questionClient));
         }
 
         public async Task<QuestionResponse> GetQuestionByIdAsync(int questionId)

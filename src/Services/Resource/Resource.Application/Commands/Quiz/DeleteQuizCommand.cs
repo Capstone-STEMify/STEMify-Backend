@@ -7,12 +7,12 @@ namespace Resource.Application.Commands.Quiz
     {
         public int Id { get; set; }
     }
+
     public class DeleteQuizCommandValidator : AbstractValidator<DeleteQuizCommand>
     {
         public DeleteQuizCommandValidator()
         {
-            RuleFor(x => x.Id)
-                .GreaterThan(0).WithMessage("Quiz ID must be greater than 0.");
+            RuleFor(x => x.Id).GreaterThan(0).WithMessage("Quiz ID must be greater than 0.");
         }
     }
 }

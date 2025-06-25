@@ -58,7 +58,9 @@ namespace Classroom.API.Extensions
                 x.UsingRabbitMq(
                     (context, cfg) =>
                     {
-                        cfg.Host(new Uri(config["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672"));                       
+                        cfg.Host(
+                            new Uri(config["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672")
+                        );
 
                         cfg.ConfigureEndpoints(context);
                     }

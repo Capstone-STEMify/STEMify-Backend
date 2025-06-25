@@ -35,8 +35,7 @@ namespace Resource.Application.Handlers.Skill
                     IconUrl = skill.IconUrl,
                 };
                 response.CourseIds.AddRange(
-                    skill.CourseSkills?.Select(x => x.CourseId)
-                        ?? Enumerable.Empty<int>()
+                    skill.CourseSkills?.Select(x => x.CourseId) ?? Enumerable.Empty<int>()
                 );
 
                 return response;

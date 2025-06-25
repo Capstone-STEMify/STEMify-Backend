@@ -154,8 +154,12 @@ namespace Resource.API.Services
         {
             try
             {
-                _logger.LogInformation("🔍 QueryCourses called with Search='{Search}', PageNumber={PageNumber}, PageSize={PageSize}",
-                    request.Search, request.PageNumber, request.PageSize);
+                _logger.LogInformation(
+                    "🔍 QueryCourses called with Search='{Search}', PageNumber={PageNumber}, PageSize={PageSize}",
+                    request.Search,
+                    request.PageNumber,
+                    request.PageSize
+                );
 
                 Domain.Enums.CourseStatus? status = null;
                 if (!string.IsNullOrWhiteSpace(request.Status))
@@ -181,14 +185,17 @@ namespace Resource.API.Services
                     CreatedByUserId = request.CreatedByUserId,
                     Status = status,
                     IsPublic = request.IsPublic,
-                    AgeRangeId = request.AgeRangeId
+                    AgeRangeId = request.AgeRangeId,
                 };
 
                 _logger.LogInformation("📤 Sending query to mediator...");
                 var result = await _mediator.Send(query);
 
-                _logger.LogInformation("✅ QueryCourses completed successfully. TotalCount={TotalCount}, PageNumber={PageNumber}",
-                    result.TotalCount, result.PageNumber);
+                _logger.LogInformation(
+                    "✅ QueryCourses completed successfully. TotalCount={TotalCount}, PageNumber={PageNumber}",
+                    result.TotalCount,
+                    result.PageNumber
+                );
 
                 return result;
             }

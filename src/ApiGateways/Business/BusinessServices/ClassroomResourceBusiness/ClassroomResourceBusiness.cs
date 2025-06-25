@@ -23,7 +23,10 @@ namespace Business.BusinessServices.ClassroomResourceBusiness
             _classroomResourceServiceProxy = classroomResourceServiceProxy;
             _logger = logger;
         }
-        public async Task<ClassroomResourceResponse> CreateClassroomResourceAsync(ClassroomResourceCreateRequest classroomResourceCreate)
+
+        public async Task<ClassroomResourceResponse> CreateClassroomResourceAsync(
+            ClassroomResourceCreateRequest classroomResourceCreate
+        )
         {
             var request = classroomResourceCreate.TocreateClassroomResouceRequest();
             var result = await _classroomResourceServiceProxy.CreateClassroomResourceAsync(request);
@@ -39,11 +42,16 @@ namespace Business.BusinessServices.ClassroomResourceBusiness
             return result.Success;
         }
 
-        public async Task<PageList<ClassroomResourceResponse>> GetPagedClassroomResourcesAsync(int classroomId, ClassroomResourceParams classroomResourceParams)
+        public async Task<PageList<ClassroomResourceResponse>> GetPagedClassroomResourcesAsync(
+            int classroomId,
+            ClassroomResourceParams classroomResourceParams
+        )
         {
             var request = classroomResourceParams.ToGetClassroomResourcesRequest();
             request.ClassroomId = classroomId;
-            var result = await _classroomResourceServiceProxy.GetPagedClassroomResourcesAsync(request);
+            var result = await _classroomResourceServiceProxy.GetPagedClassroomResourcesAsync(
+                request
+            );
             _logger.LogInformation(
                 "Fetched paged classroom resource list with {Count} classroom resources.",
                 result.TotalCount

@@ -30,7 +30,6 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
 
         // Configure indexes for performance
         ConfigureIndexes(builder);
-
     }
 
     /// <summary>
@@ -90,5 +89,4 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
         // Index for filtering by status
         builder.HasIndex(e => e.Status).HasDatabaseName("IX_Enrollments_Status");
     }
-
 }

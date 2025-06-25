@@ -36,8 +36,7 @@ namespace Resource.Application.Handlers.AgeRange
                         MaxAge = ageRange.MaxAge,
                     };
                     response.CourseIds.AddRange(
-                        ageRange.Courses?.Select(x => x.Id)
-                            ?? Enumerable.Empty<int>()
+                        ageRange.Courses?.Select(x => x.Id) ?? Enumerable.Empty<int>()
                     );
                     ageRangeList.AgeRanges.Add(response);
                 }

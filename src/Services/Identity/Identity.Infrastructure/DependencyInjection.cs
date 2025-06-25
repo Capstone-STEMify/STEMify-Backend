@@ -29,7 +29,7 @@ public static class DependencyInjection
         // This is critical for IdentityUnitOfWork dependency injection
         EnsureDbContextRegistered(services, configuration);
 
-        // Register Application layer services 
+        // Register Application layer services
         services.AddApplicationServices();
 
         // New clean architecture seeding implementation
@@ -38,9 +38,15 @@ public static class DependencyInjection
         services.AddScoped<IOAuthSeeder, OAuthSeeder>();
 
         // Register all seeding strategies
-        services.AddScoped<ISeedingStrategy>(provider => provider.GetRequiredService<IRoleSeeder>());
-        services.AddScoped<ISeedingStrategy>(provider => provider.GetRequiredService<IUserSeeder>());
-        services.AddScoped<ISeedingStrategy>(provider => provider.GetRequiredService<IOAuthSeeder>());
+        services.AddScoped<ISeedingStrategy>(provider =>
+            provider.GetRequiredService<IRoleSeeder>()
+        );
+        services.AddScoped<ISeedingStrategy>(provider =>
+            provider.GetRequiredService<IUserSeeder>()
+        );
+        services.AddScoped<ISeedingStrategy>(provider =>
+            provider.GetRequiredService<IOAuthSeeder>()
+        );
 
         // Sieve for filtering, sorting, and pagination
         services.AddScoped<ISieveProcessor, SieveProcessor>();
@@ -148,30 +154,43 @@ public static class DependencyInjection
     /// Ensure ApplicationDbContext is registered in DI container
     /// This method handles both standalone and Aspire scenarios
     /// </summary>
-    private static void EnsureDbContextRegistered(IServiceCollection services, IConfiguration configuration)
+    private static void EnsureDbContextRegistered(
+        IServiceCollection services,
+        IConfiguration configuration
+    )
     {
         // Check if DbContext is already registered (from Aspire or manual configuration)
-        var dbContextDescriptor = services.FirstOrDefault(x => x.ServiceType == typeof(ApplicationDbContext));
-        var dbContextOptionsDescriptor = services.FirstOrDefault(x => x.ServiceType == typeof(DbContextOptions<ApplicationDbContext>));
+        var dbContextDescriptor = services.FirstOrDefault(x =>
+            x.ServiceType == typeof(ApplicationDbContext)
+        );
+        var dbContextOptionsDescriptor = services.FirstOrDefault(x =>
+            x.ServiceType == typeof(DbContextOptions<ApplicationDbContext>)
+        );
 
         // If DbContext is not registered, register it manually (for standalone mode)
         if (dbContextDescriptor == null && dbContextOptionsDescriptor == null)
         {
-            var connectionString = configuration.GetConnectionString("DefaultConnection")
+            var connectionString =
+                configuration.GetConnectionString("DefaultConnection")
                 ?? configuration.GetConnectionString("stemifyidentity")
-                ?? throw new InvalidOperationException("No database connection string found. Please configure 'DefaultConnection' or 'stemifyidentity' connectionstring.");
+                ?? throw new InvalidOperationException(
+                    "No database connection string found. Please configure 'DefaultConnection' or 'stemifyidentity' connectionstring."
+                );
 
             services.AddDbContext<ApplicationDbContext>(options =>
             {
-                options.UseNpgsql(connectionString, npgsqlOptions =>
-                {
-                    npgsqlOptions.MigrationsAssembly("Identity.Infrastructure");
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 5,
-                        maxRetryDelay: TimeSpan.FromSeconds(10),
-                        errorCodesToAdd: null
-                    );
-                });
+                options.UseNpgsql(
+                    connectionString,
+                    npgsqlOptions =>
+                    {
+                        npgsqlOptions.MigrationsAssembly("Identity.Infrastructure");
+                        npgsqlOptions.EnableRetryOnFailure(
+                            maxRetryCount: 5,
+                            maxRetryDelay: TimeSpan.FromSeconds(10),
+                            errorCodesToAdd: null
+                        );
+                    }
+                );
 
                 options.UseOpenIddict<Guid>();
 

@@ -9,7 +9,6 @@ namespace Identity.Domain.Exceptions
             : base(
                 $"User with role {currentRole} cannot perform action: {action}",
                 "INVALID_USER_ROLE"
-            )
-        { }
+            ) { }
     }
 }

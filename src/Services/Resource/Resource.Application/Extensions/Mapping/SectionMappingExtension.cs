@@ -7,7 +7,8 @@ namespace Resource.Application.Extensions.Mapping
     {
         // Map Domain SectionResponse to gRPC SectionResponse
         public static Shared.Protos.Resource.SectionResponse ToGrpcSectionResponse(
-            this Resource.Application.Models.Section.SectionResponse model)
+            this Resource.Application.Models.Section.SectionResponse model
+        )
         {
             var grpcSection = new Shared.Protos.Resource.SectionResponse
             {
@@ -28,7 +29,8 @@ namespace Resource.Application.Extensions.Mapping
         // Map a page of Domain SectionResponse to gRPC PagedSectionList
         public static PagedSectionList ToGrpcPagedSectionList<T>(
             this IPageList<T> paged,
-            Func<T, Shared.Protos.Resource.SectionResponse> mapper)
+            Func<T, Shared.Protos.Resource.SectionResponse> mapper
+        )
             where T : class
         {
             var response = new PagedSectionList

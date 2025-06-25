@@ -16,7 +16,8 @@ namespace Business.BusinessServices.NotificationBusiness
         public NotificationBusiness(
             ICacheRedis cache,
             INotificationServiceProxy notificationServiceProxy,
-            ILogger<NotificationBusiness> logger)
+            ILogger<NotificationBusiness> logger
+        )
         {
             _cache = cache;
             _notificationServiceProxy = notificationServiceProxy;
@@ -33,15 +34,24 @@ namespace Business.BusinessServices.NotificationBusiness
                 notification = await _cache.GetAsync<NotificationResponse>(cacheKey);
                 if (notification != null)
                 {
-                    _logger.LogInformation("Returned notification {NotificationId} from cache.", id);
+                    _logger.LogInformation(
+                        "Returned notification {NotificationId} from cache.",
+                        id
+                    );
                     return notification;
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for notification {NotificationId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Redis unavailable or failed on GetAsync for notification {NotificationId}.",
+                    id
+                );
             }
-            var notificationGrpcResponse = await _notificationServiceProxy.GetNotificationByIdAsync(id);
+            var notificationGrpcResponse = await _notificationServiceProxy.GetNotificationByIdAsync(
+                id
+            );
             notification = notificationGrpcResponse.ToNotificationResponse();
 
             if (notification == null)
@@ -57,7 +67,11 @@ namespace Business.BusinessServices.NotificationBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to cache notification {NotificationId}. Continuing without caching.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to cache notification {NotificationId}. Continuing without caching.",
+                    id
+                );
             }
 
             return notification;
@@ -68,7 +82,10 @@ namespace Business.BusinessServices.NotificationBusiness
             try
             {
                 var result = await _notificationServiceProxy.GetAllNotificationsAsync();
-                _logger.LogInformation("Fetched {Count} notifications from gRPC.", result.Notifications.Count);
+                _logger.LogInformation(
+                    "Fetched {Count} notifications from gRPC.",
+                    result.Notifications.Count
+                );
 
                 if (result.Notifications.Count == 0)
                 {
@@ -76,7 +93,9 @@ namespace Business.BusinessServices.NotificationBusiness
                     return new List<NotificationResponse>();
                 }
 
-                var notifications = result.Notifications.Select(c => c.ToNotificationResponse()).ToList();
+                var notifications = result
+                    .Notifications.Select(c => c.ToNotificationResponse())
+                    .ToList();
 
                 return notifications;
             }
@@ -87,14 +106,18 @@ namespace Business.BusinessServices.NotificationBusiness
             }
         }
 
-        public async Task<NotificationResponse> CreateNotificationAsync(NotificationCreateRequest request)
+        public async Task<NotificationResponse> CreateNotificationAsync(
+            NotificationCreateRequest request
+        )
         {
             try
             {
                 _logger.LogInformation("Creating notification with title: {Title}", request.Title);
                 var notificationCreateRequest = request.ToCreateNotificationRequest();
 
-                var result = await _notificationServiceProxy.CreateNotificationAsync(notificationCreateRequest);
+                var result = await _notificationServiceProxy.CreateNotificationAsync(
+                    notificationCreateRequest
+                );
                 _logger.LogInformation("Created notification {NotificationId}.", result.Id);
 
                 var response = result.ToNotificationResponse();
@@ -108,29 +131,43 @@ namespace Business.BusinessServices.NotificationBusiness
             }
         }
 
-        public async Task<NotificationResponse> UpdateNotificationAsync(int id, NotificationUpdateRequest request)
+        public async Task<NotificationResponse> UpdateNotificationAsync(
+            int id,
+            NotificationUpdateRequest request
+        )
         {
             var notificationUpdateRequest = request.ToUpdateNotificationRequest();
             notificationUpdateRequest.Id = id;
 
-            var updatedNotification = await _notificationServiceProxy.UpdateNotificationAsync(notificationUpdateRequest);
-            _logger.LogInformation("Updated notification {NotificationId} via gRPC.", updatedNotification.Id);
+            var updatedNotification = await _notificationServiceProxy.UpdateNotificationAsync(
+                notificationUpdateRequest
+            );
+            _logger.LogInformation(
+                "Updated notification {NotificationId} via gRPC.",
+                updatedNotification.Id
+            );
 
             var response = updatedNotification.ToNotificationResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Notification_By_Id}{updatedNotification.Id}";
                 await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
-                _logger.LogInformation("Updated cache for notification {NotificationId}.", updatedNotification.Id);
+                _logger.LogInformation(
+                    "Updated cache for notification {NotificationId}.",
+                    updatedNotification.Id
+                );
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update cache for notification {NotificationId}.", updatedNotification.Id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to update cache for notification {NotificationId}.",
+                    updatedNotification.Id
+                );
             }
 
             return response;
         }
-
 
         public async Task DeleteNotificationAsync(int id)
         {
@@ -145,17 +182,26 @@ namespace Business.BusinessServices.NotificationBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to clear cache for notification {NotificationId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to clear cache for notification {NotificationId}.",
+                    id
+                );
             }
         }
 
-        public async Task<PageList<NotificationResponse>> GetPagedNotificationListAsync(NotificationParams request)
+        public async Task<PageList<NotificationResponse>> GetPagedNotificationListAsync(
+            NotificationParams request
+        )
         {
             try
             {
                 var pagedRequest = request.ToGetNotificationsRequest();
                 var result = await _notificationServiceProxy.GetPagedNotificationList(pagedRequest);
-                _logger.LogInformation("Fetched paged notification list with {Count} notifications.", result.TotalCount);
+                _logger.LogInformation(
+                    "Fetched paged notification list with {Count} notifications.",
+                    result.TotalCount
+                );
 
                 return result.ToPagedNotificationResponse();
             }

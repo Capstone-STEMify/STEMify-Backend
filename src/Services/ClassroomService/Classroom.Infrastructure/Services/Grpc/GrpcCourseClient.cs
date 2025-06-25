@@ -12,12 +12,15 @@ namespace Classroom.Infrastructure.Services.Grpc
         private readonly ILogger<GrpcCourseClient> _logger;
         private readonly CourseService.CourseServiceClient _client;
 
-        public GrpcCourseClient(ILogger<GrpcCourseClient> logger,
-            CourseService.CourseServiceClient client)
+        public GrpcCourseClient(
+            ILogger<GrpcCourseClient> logger,
+            CourseService.CourseServiceClient client
+        )
         {
             _logger = logger;
             _client = client;
         }
+
         public async Task<CourseModel> GetCourseByIdAsync(int courseId)
         {
             _logger.LogInformation("Calling GRPC Service to get course by id: {id}", courseId);

@@ -31,7 +31,6 @@ namespace Classroom.Infrastructure.Persistence
         /// </summary>
         public IClassroomResourceRepository ClassroomResources { get; }
 
-
         /// <summary>
         /// Constructor with dependency injection for all repositories
         /// </summary>
@@ -59,7 +58,8 @@ namespace Classroom.Infrastructure.Persistence
                 enrollmentRepository
                 ?? throw new ArgumentNullException(nameof(enrollmentRepository));
             ClassroomResources =
-                classroomResourceRepository ?? throw new ArgumentNullException(nameof(classroomResourceRepository));
+                classroomResourceRepository
+                ?? throw new ArgumentNullException(nameof(classroomResourceRepository));
         }
 
         public DbSet<TEntity> Set<TEntity>()
