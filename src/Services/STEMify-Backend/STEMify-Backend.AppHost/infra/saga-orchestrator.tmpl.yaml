@@ -15,7 +15,7 @@ properties:
     ingress:
       external: false
       targetPort: {{ targetPortOrDefault 8080 }}
-      transport: http
+      transport: http2
       allowInsecure: true
     registries:
       - server: {{ .Env.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
@@ -41,6 +41,10 @@ properties:
             value: http://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: services__identity__https__0
             value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          - name: ASPNETCORE_HTTP_PORTS
+            value: '{{ targetPortOrDefault 8080 }}'
+          - name: ASPNETCORE_HTTPS_PORTS
+            value: ''
     scale:
       minReplicas: 1
 tags:

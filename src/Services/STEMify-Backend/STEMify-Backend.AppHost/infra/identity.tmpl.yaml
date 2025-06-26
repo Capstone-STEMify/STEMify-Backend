@@ -15,8 +15,8 @@ properties:
     ingress:
       external: true
       targetPort: {{ targetPortOrDefault 8080 }}
-      transport: http
-      allowInsecure: false
+      transport: http2
+      allowInsecure: true
     registries:
       - server: {{ .Env.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
         identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
@@ -42,6 +42,11 @@ properties:
             value: in_memory
           - name: ConnectionStrings__stemifyidentity
             secretRef: connectionstrings--stemifyidentity
+          # Add environment variables to support dual protocol
+          - name: ASPNETCORE_HTTP_PORTS
+            value: '{{ targetPortOrDefault 8080 }}'
+          - name: ASPNETCORE_HTTPS_PORTS
+            value: ''
         # Add health probes to ensure proper startup order (within Azure limits)
         # probes:
         #   - type: Startup

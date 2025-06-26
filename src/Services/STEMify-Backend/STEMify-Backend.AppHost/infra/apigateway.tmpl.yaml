@@ -15,8 +15,8 @@ properties:
     ingress:
       external: true
       targetPort: {{ targetPortOrDefault 8080 }}
-      transport: http
-      allowInsecure: false
+      transport: http2
+      allowInsecure: true
     registries:
       - server: {{ .Env.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
         identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
@@ -63,7 +63,11 @@ properties:
             value: {{ if .Env.REDIS_PORT }}{{ .Env.REDIS_PORT }}{{ else }}6379{{ end }}
           - name: RedisConfig__Password
             value: {{ if .Env.REDIS_PASSWORD }}{{ .Env.REDIS_PASSWORD }}{{ else }}{{ end }}
-          
+          # Add environment variables to support dual protocol
+          - name: ASPNETCORE_HTTP_PORTS
+            value: '{{ targetPortOrDefault 8080 }}'
+          - name: ASPNETCORE_HTTPS_PORTS
+            value: ''
     scale:
       minReplicas: 1
 tags:

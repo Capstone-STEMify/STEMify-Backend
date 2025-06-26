@@ -6,6 +6,7 @@ using Identity.Application.Extensions;
 using Identity.Infrastructure;
 using Infrastructure.Middlewares;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,33 @@ builder.AddCustomSerilog();
 
 // Add service defaults (includes Aspire integration)
 builder.AddServiceDefaults();
+
+// Configure Kestrel for dual protocol support (HTTP/1.1 and HTTP/2)
+// Only apply this configuration in production/Azure environments
+if (!builder.Environment.IsDevelopment())
+{
+    builder.WebHost.ConfigureKestrel(options =>
+    {
+        var port = builder.Configuration.GetValue("PORT", 8080);
+
+        // Configure endpoint to support both HTTP/1.1 and HTTP/2
+        options.ListenAnyIP(port, listenOptions =>
+        {
+            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+
+            // Enable HTTP/2 without TLS for Azure Container Apps
+            // This is required for gRPC in Azure Container Apps environment
+            listenOptions.UseConnectionLogging();
+        });
+
+        // Additional configuration for production environment
+        // Configure limits for production
+        options.Limits.MaxConcurrentConnections = 1000;
+        options.Limits.MaxConcurrentUpgradedConnections = 100;
+        options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
+        options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+    });
+}
 
 // Add services to the container
 builder.Services.AddControllers();
