@@ -12,5 +12,6 @@ namespace Resource.Application.Queries.Lesson
         public int? CourseId { get; set; }
         public string? CreatedByUserId { get; set; }
         public Resource.Domain.Enums.LessonStatus? Status { get; set; }
+        public int? Duration { get; set; }
     }
 }

@@ -16,5 +16,6 @@ namespace Resource.Application.Specifications.Courses
         public string? CreatedByUserId { get; set; }
         public bool? IsPublic { get; set; }
         public int? AgeRangeId { get; set; }
+        public int? Duration { get; set; }
     }
 }

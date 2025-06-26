@@ -98,6 +98,7 @@ namespace Business.Extensions.Mapping
                 CourseId = lessonParams.CourseId,
                 CreatedByUserId = lessonParams.CreatedByUserId ?? string.Empty,
                 Status = lessonParams.Status?.ToString() ?? string.Empty,
+                Duration = lessonParams.Duration,
             };
         }
 

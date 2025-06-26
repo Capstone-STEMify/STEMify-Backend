@@ -16,5 +16,6 @@ namespace Business.Models.Course
         public string? CreatedByUserId { get; set; }
         public bool? IsPublic { get; set; }
         public int? AgeRangeId { get; set; }
+        public int? Duration { get; set; }
     }
 }
