@@ -167,6 +167,7 @@ namespace Resource.API.Services
                     CreatedByUserId = request.CreatedByUserId,
                     Status = status,
                     CourseId = request.CourseId,
+                    Duration = request.Duration,
                 };
                 var result = await _mediator.Send(query);
                 return result;

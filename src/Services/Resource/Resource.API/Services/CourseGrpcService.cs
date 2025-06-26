@@ -186,6 +186,7 @@ namespace Resource.API.Services
                     Status = status,
                     IsPublic = request.IsPublic,
                     AgeRangeId = request.AgeRangeId,
+                    Duration = request.Duration,
                 };
 
                 _logger.LogInformation("📤 Sending query to mediator...");

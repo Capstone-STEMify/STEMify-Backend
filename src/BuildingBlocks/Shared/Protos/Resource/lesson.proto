@@ -77,6 +77,7 @@ message QueryLessonsRequest {
     string createdByUserId = 5;
     google.protobuf.Int32Value courseId = 6;
     string status = 7;
+    google.protobuf.Int32Value duration = 8;
 }
 
 message LessonList {

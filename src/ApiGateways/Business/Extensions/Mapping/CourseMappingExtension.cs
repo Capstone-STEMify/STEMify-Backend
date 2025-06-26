@@ -104,6 +104,7 @@ namespace Business.Extensions.Mapping
                 CreatedByUserId = courseParams.CreatedByUserId ?? string.Empty,
                 Status = courseParams.Status?.ToString() ?? string.Empty,
                 AgeRangeId = courseParams.AgeRangeId,
+                Duration = courseParams.Duration,
             };
         }
 
