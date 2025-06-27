@@ -5,13 +5,6 @@ using System.Diagnostics;
 
 namespace Notification.Infrastructure.HealthChecks;
 
-/// <summary>
-/// Health check cho Notification service
-/// Giải thích: Kiểm tra toàn bộ sức khỏe của Notification service bao gồm:
-/// - Database connection
-/// - FCM service status
-/// - Business logic functionality
-/// </summary>
 public class NotificationHealthCheck : IHealthCheckService
 {
 	private readonly INotificationUnitOfWork _unitOfWork;
@@ -34,13 +27,10 @@ public class NotificationHealthCheck : IHealthCheckService
 
 		try
 		{
-			// 1. Kiểm tra database connection
 			await CheckDatabaseConnection(data, cancellationToken);
 
-			// 2. Kiểm tra repository functionality
 			await CheckRepositoryFunctionality(data, cancellationToken);
 
-			// 3. Kiểm tra notification count
 			await CheckNotificationStatistics(data, cancellationToken);
 
 			stopwatch.Stop();
@@ -74,7 +64,6 @@ public class NotificationHealthCheck : IHealthCheckService
 
 		try
 		{
-			// Test database connection through repository
 			await _unitOfWork.Notifications.GetAllAsync(cancellationToken);
 
 			dbStopwatch.Stop();
@@ -98,9 +87,8 @@ public class NotificationHealthCheck : IHealthCheckService
 
 		try
 		{
-			// Test basic repository operations
 			var testQuery = await _unitOfWork.Notifications.FindAsync(
-				n => n.Id > 0, // Simple condition
+				n => n.Id > 0,
 				cancellationToken);
 
 			repoStopwatch.Stop();
@@ -124,7 +112,6 @@ public class NotificationHealthCheck : IHealthCheckService
 
 		try
 		{
-			// Get notification statistics
 			var allNotifications = await _unitOfWork.Notifications.GetAllAsync(cancellationToken);
 			var totalCount = allNotifications.Count();
 			var unreadCount = allNotifications.Count(n => !n.IsRead);
@@ -143,7 +130,6 @@ public class NotificationHealthCheck : IHealthCheckService
 			data["StatisticsTime"] = statsStopwatch.ElapsedMilliseconds;
 			data["StatisticsError"] = ex.Message;
 
-			// Statistics failure is not critical - just log it
 			_logger.LogWarning(ex, "Failed to get notification statistics during health check");
 		}
 	}
