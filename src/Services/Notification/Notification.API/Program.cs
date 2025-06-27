@@ -47,7 +47,7 @@ public class Program
         {
             x.AddConsumersFromNamespaceContaining<Consumers.CourseCreatedConsumer>();
 
-            x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("course", false));
+            x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("notification", false));
 
             x.UsingRabbitMq(
                 (context, cfg) =>
@@ -60,13 +60,24 @@ public class Program
                     );
 
                     cfg.ReceiveEndpoint(
-                        "resource-course-created",
+                        "notification-course-created",
                         e =>
                         {
-                            // Retry consume company created failed
+                            // Configure retry policy: retry 5 times with a 5 second interval if message processing fails
                             e.UseMessageRetry(r => r.Interval(5, 5));
-
+                            // Attach the CourseCreatedConsumer to the endpoint to handle incoming messages
                             e.ConfigureConsumer<Consumers.CourseCreatedConsumer>(context);
+                        }
+                    );
+
+                    cfg.ReceiveEndpoint(
+                        "notification-enrollment-created",
+                        e =>
+                        {
+                            // Configure retry policy: retry 5 times with a 5 second interval if message processing fails
+                            e.UseMessageRetry(r => r.Interval(5, 5));
+                            // Attach the EnrollmentCreatedConsumer to the endpoint to handle incoming messages
+                            e.ConfigureConsumer<Consumers.EnrollmentCreatedConsumer>(context);
                         }
                     );
 

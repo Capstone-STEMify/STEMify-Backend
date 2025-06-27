@@ -28,7 +28,9 @@ namespace Notification.Infrastructure.Extensions
 
             services.AddScoped<IFileReader, FileReader>();
             services.AddScoped<NotificationDbContextSeed>();
+
             services.AddScoped<INotificationRepository, NotificationRepository>();
+            services.AddScoped<IDeviceRepository, DeviceRepository>();
 
             return services;
         }
