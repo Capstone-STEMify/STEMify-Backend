@@ -6,5 +6,6 @@ namespace Notification.Application.Common.Interfaces
     public interface INotificationUnitOfWork : IEfUnitOfWork
     {
         INotificationRepository Notifications { get; }
+        IDeviceRepository Devices { get; }
     }
 }

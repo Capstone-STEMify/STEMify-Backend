@@ -5,7 +5,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Notification.Application\Notification.Application.csproj" />
+	  <PackageReference Include="FirebaseAdmin" Version="3.1.0" />
+
+	  <ProjectReference Include="..\Notification.Application\Notification.Application.csproj" />
     <ProjectReference Include="..\Notification.Domain\Notification.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>

@@ -18,6 +18,10 @@ namespace Notification.Infrastructure.Data
         /// Notification repository - injected via DI
         /// </summary>
         public INotificationRepository Notifications { get; }
+        /// <summary>
+        /// Notification repository - injected via DI
+        /// </summary>
+        public IDeviceRepository Devices { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -26,11 +30,13 @@ namespace Notification.Infrastructure.Data
         /// <param name="notificationRepository">Notification repository</param>
         public NotificationUnitOfWork(
             NotificationDbContext context,
-            INotificationRepository notificationRepository
+            INotificationRepository notificationRepository,
+            IDeviceRepository deviceRepository
         )
         {
             _context = context;
             Notifications = notificationRepository;
+            Devices = deviceRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()
