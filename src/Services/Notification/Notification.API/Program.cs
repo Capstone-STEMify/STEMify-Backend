@@ -93,6 +93,10 @@ public class Program
 
         app.MapDefaultEndpoints();
 
+        // Add health check endpoints
+        app.MapHealthChecks("/health/ready");
+        app.MapHealthChecks("/health/live");
+
         app.MapGrpcService<NotificationGrpcService>();
 
         // Configure the HTTP request pipeline.
