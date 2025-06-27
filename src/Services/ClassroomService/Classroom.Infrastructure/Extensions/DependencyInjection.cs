@@ -40,6 +40,8 @@ namespace Classroom.Infrastructure.Extensions
             services.AddScoped<IClassroomRepository, ClassroomRepository>();
             services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
             services.AddScoped<IClassroomResourceRepository, ClassroomResourceRepository>();
+            services.AddScoped<ILessonProgressRepository, LessonProgressRepository>();
+            services.AddScoped<ISectionProgressRepository, SectionProgressRepository>();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];
@@ -62,9 +64,11 @@ namespace Classroom.Infrastructure.Extensions
             // Add Grpc client factory
             services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
+            services.AddConfiguredGrpcClient<LessonService.LessonServiceClient>(grpcResourceUrl);
 
             services.AddScoped<IGrpcCourseClient, GrpcCourseClient>();
             services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+            services.AddScoped<IGrpcLessonClient, GrpcLessonClient>();
 
             return services;
         }

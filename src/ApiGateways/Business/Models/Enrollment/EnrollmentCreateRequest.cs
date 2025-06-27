@@ -3,6 +3,6 @@
     public class EnrollmentCreateRequest
     {
         public string StudentId { get; set; } = string.Empty;
-        public int ClassroomId { get; set; }
+        public int CourseId { get; set; }
     }
 }

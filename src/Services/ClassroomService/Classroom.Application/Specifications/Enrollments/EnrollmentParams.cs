@@ -1,4 +1,5 @@
 ﻿using Classroom.Domain.Enums;
+using Shared.Enums;
 using Shared.SeedWork;
 
 namespace Classroom.Application.Specifications.Enrollments

@@ -2,11 +2,11 @@
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.EnrollmentModels;
-using Classroom.Application.Specifications.Enrollments;
-using Classroom.Domain.Enums;
+using Classroom.Domain.Entities;
 using EventBus.Messages;
 using MassTransit;
 using MediatR;
+using Shared.Enums;
 
 namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
 {
@@ -15,12 +15,14 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly IUserCacheService _userCache;
+        private readonly ICourseCacheService _courseCache;
         private readonly IPublishEndpoint _publishEndpoint;
 
-        public CreateEnrollmentCommandHandler(IClassroomUnitOfWork unitOfWork, IUserCacheService userCache, IPublishEndpoint publishEndpoint)
+        public CreateEnrollmentCommandHandler(IClassroomUnitOfWork unitOfWork, IUserCacheService userCache, IPublishEndpoint publishEndpoint, ICourseCacheService courseCache)
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
+            _courseCache = courseCache ?? throw new ArgumentNullException(nameof(courseCache));
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
         }
 
@@ -31,16 +33,15 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
         {
             // Validate the student exists
             var student = await _userCache.GetByIdAsync(request.StudentId, cancellationToken);
-            // Validate the classroom exists
-            var classroom = await _unitOfWork.Classrooms.FindByIdAsync(request.ClassroomId, cancellationToken);
-            if (classroom == null)
-            {
-                throw new InvalidOperationException($"The classroom with ID {request.ClassroomId} does not exist.");
-            }
+            // Validate the course exists
+            var course = await _courseCache.GetByIdAsync(
+                request.CourseId,
+                cancellationToken
+            );
 
             var enrollment = request.ToEnrollmentEntity();
             var existingEnrollment = await _unitOfWork.Enrollments.FindOneAsync(
-                e => e.StudentId == enrollment.StudentId && e.ClassroomId == enrollment.ClassroomId,
+                e => e.StudentId == enrollment.StudentId && e.CourseId == enrollment.CourseId,
                 cancellationToken
             );
 
@@ -48,9 +49,9 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
             {
                 await _unitOfWork.Enrollments.AddAsync(enrollment, cancellationToken);
             }
-            else if (existingEnrollment.Status == EnrollmentStatus.Withdrawn)
+            else if (existingEnrollment.Status == EnrollmentStatus.Dropped)
             {
-                existingEnrollment.Status = EnrollmentStatus.Active;
+                existingEnrollment.Status = EnrollmentStatus.InProgress;
                 await _unitOfWork.Enrollments.UpdateAsync(existingEnrollment, cancellationToken);
                 enrollment = existingEnrollment;
             }
@@ -58,8 +59,21 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
             else
             {
                 throw new InvalidOperationException(
-                    $"The student is already enrolled in this class."
+                    $"The student is already enrolled in this course."
                 );
+            }
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            // Add lesson progress for each lesson in the course
+            foreach (var lessonId in course.LessonIds)
+            {
+                var lessonProgress = new StudentLessonProgress
+                {
+                    EnrollmentId = enrollment.Id,
+                    LessonId = lessonId,
+                    Status = ProgressStatus.NotStarted,
+                };
+                await _unitOfWork.LessonProgress.AddAsync(lessonProgress, cancellationToken);
             }
 
             // Publish events to queue 
@@ -68,8 +82,8 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
                 Id = enrollment.Id,
                 StudentId = enrollment.StudentId.ToString(),
                 StudentName = student?.Name ?? string.Empty,
-                ClassroomId = enrollment.ClassroomId,
-                ClassroomName = classroom.Name,
+                CourseId = enrollment.CourseId,
+                CourseTitle = course.Title,
                 EnrolledAt = enrollment.EnrolledAt,
             };
             await _publishEndpoint.Publish(enrollmentCreated);
@@ -77,13 +91,9 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
             // Save all changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            var result = await _unitOfWork.Enrollments.FirstOrDefaultAsync(
-                new EnrollmentByIdSpecification(enrollment.Id),
-                cancellationToken
-            );
-            return result?.ToEnrollmentModel()
-                ?? throw new InvalidOperationException("Failed to retrieve the saved enrollment.");
-            ;
+            var enrollmentModel = enrollment.ToEnrollmentModel(course);
+
+            return enrollmentModel;
         }
     }
 }

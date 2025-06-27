@@ -30,6 +30,14 @@ namespace Classroom.Infrastructure.Persistence
         /// Classroom resource repository - injected via DI
         /// </summary>
         public IClassroomResourceRepository ClassroomResources { get; }
+        /// <summary>
+        /// Lesson progress repository - injected via DI
+        /// </summary>
+        public ILessonProgressRepository LessonProgress { get; }
+        /// <summary>
+        /// Classroom resource repository - injected via DI
+        /// </summary>
+        public ISectionProgressRepository SectionProgress { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -42,7 +50,9 @@ namespace Classroom.Infrastructure.Persistence
             IAnnoucementRepository annoucementRepository,
             IClassroomRepository classroomRepository,
             IEnrollmentRepository enrollmentRepository,
-            IClassroomResourceRepository classroomResourceRepository
+            IClassroomResourceRepository classroomResourceRepository,
+            ILessonProgressRepository lessonProgressRepository,
+            ISectionProgressRepository sectionProgressRepository
         )
         {
             _context = context;
@@ -60,6 +70,12 @@ namespace Classroom.Infrastructure.Persistence
             ClassroomResources =
                 classroomResourceRepository
                 ?? throw new ArgumentNullException(nameof(classroomResourceRepository));
+            LessonProgress =
+                lessonProgressRepository
+                ?? throw new ArgumentNullException(nameof(lessonProgressRepository));
+            SectionProgress =
+                sectionProgressRepository
+                ?? throw new ArgumentNullException(nameof(sectionProgressRepository));
         }
 
         public DbSet<TEntity> Set<TEntity>()

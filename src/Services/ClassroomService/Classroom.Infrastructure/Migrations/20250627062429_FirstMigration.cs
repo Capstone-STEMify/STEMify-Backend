@@ -36,6 +36,23 @@ namespace Classroom.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Enrollment",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    StudentId = table.Column<Guid>(type: "uuid", nullable: false, comment: "Foreign key to student (Identity service)"),
+                    CourseId = table.Column<int>(type: "integer", nullable: false, comment: "Foreign key to course"),
+                    EnrolledAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CompletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    Status = table.Column<string>(type: "varchar(50)", nullable: false, comment: "Enrollment status (InProgress, Compeleted)")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Enrollment", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "InboxState",
                 columns: table => new
                 {
@@ -119,23 +136,23 @@ namespace Classroom.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Enrollment",
+                name: "StudentLessonProgress",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    StudentId = table.Column<Guid>(type: "uuid", nullable: false, comment: "Foreign key to student (Identity service)"),
-                    ClassroomId = table.Column<int>(type: "integer", nullable: false, comment: "Foreign key to classroom"),
-                    EnrolledAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Status = table.Column<string>(type: "varchar(50)", nullable: false, comment: "Enrollment status (Active, Inactive, Pending, Cancelled)")
+                    EnrollmentId = table.Column<int>(type: "integer", nullable: false),
+                    LessonId = table.Column<int>(type: "integer", nullable: false, comment: "Reference to Lesson (from resource-service)"),
+                    Status = table.Column<string>(type: "varchar(50)", maxLength: 50, nullable: false, comment: "Progress status: NotStarted, InProgress, Completed, Submitted, Failed."),
+                    CompletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true, comment: "Timestamp when student completed the lesson")
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Enrollment", x => x.Id);
+                    table.PrimaryKey("PK_StudentLessonProgress", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Enrollments_Classroom",
-                        column: x => x.ClassroomId,
-                        principalTable: "Classroom",
+                        name: "FK_StudentLessonProgress_Enrollment_EnrollmentId",
+                        column: x => x.EnrollmentId,
+                        principalTable: "Enrollment",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -180,6 +197,28 @@ namespace Classroom.Infrastructure.Migrations
                         column: x => x.OutboxId,
                         principalTable: "OutboxState",
                         principalColumn: "OutboxId");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StudentSectionProgress",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    StudentLessonProgressId = table.Column<int>(type: "integer", nullable: false, comment: "FK to StudentLessonProgress"),
+                    SectionId = table.Column<int>(type: "integer", nullable: false, comment: "FK to Section (from resource-service)"),
+                    CompletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true, comment: "Timestamp when the section was completed"),
+                    Status = table.Column<string>(type: "varchar(50)", nullable: false, comment: "Progress status: NotStarted, InProgress, Completed, Submitted, Failed.")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StudentSectionProgress", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_StudentSectionProgress_StudentLessonProgress_StudentLessonP~",
+                        column: x => x.StudentLessonProgressId,
+                        principalTable: "StudentLessonProgress",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
@@ -235,14 +274,14 @@ namespace Classroom.Infrastructure.Migrations
                 column: "CourseId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Enrollments_ClassroomId",
+                name: "IX_Enrollments_CourseId",
                 table: "Enrollment",
-                column: "ClassroomId");
+                column: "CourseId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Enrollments_ClassroomStudent_Unique",
+                name: "IX_Enrollments_CourseStudent_Unique",
                 table: "Enrollment",
-                columns: new[] { "ClassroomId", "StudentId" },
+                columns: new[] { "CourseId", "StudentId" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -286,6 +325,37 @@ namespace Classroom.Infrastructure.Migrations
                 name: "IX_OutboxState_Created",
                 table: "OutboxState",
                 column: "Created");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentLessonProgress_EnrollmentId",
+                table: "StudentLessonProgress",
+                column: "EnrollmentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentLessonProgress_Status",
+                table: "StudentLessonProgress",
+                column: "Status");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentSectionProgress_LessonProgressId",
+                table: "StudentSectionProgress",
+                column: "StudentLessonProgressId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentSectionProgress_LessonSection_Unique",
+                table: "StudentSectionProgress",
+                columns: new[] { "StudentLessonProgressId", "SectionId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentSectionProgress_SectionId",
+                table: "StudentSectionProgress",
+                column: "SectionId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StudentSectionProgress_Status",
+                table: "StudentSectionProgress",
+                column: "Status");
         }
 
         /// <inheritdoc />
@@ -298,10 +368,10 @@ namespace Classroom.Infrastructure.Migrations
                 name: "ClassroomResource");
 
             migrationBuilder.DropTable(
-                name: "Enrollment");
+                name: "OutboxMessage");
 
             migrationBuilder.DropTable(
-                name: "OutboxMessage");
+                name: "StudentSectionProgress");
 
             migrationBuilder.DropTable(
                 name: "Classroom");
@@ -311,6 +381,12 @@ namespace Classroom.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "OutboxState");
+
+            migrationBuilder.DropTable(
+                name: "StudentLessonProgress");
+
+            migrationBuilder.DropTable(
+                name: "Enrollment");
         }
     }
 }

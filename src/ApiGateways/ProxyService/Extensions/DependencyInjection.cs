@@ -16,6 +16,7 @@ using ProxyService.Proxy.QuizGrpcProxy;
 using ProxyService.Proxy.SectionGrpcProxy;
 using ProxyService.Proxy.SkillGrpcProxy;
 using ProxyService.Proxy.StandardGrpcProxy;
+using ProxyService.Proxy.StudentProgressProxy;
 using Shared.Extensions;
 using Shared.Protos.Classroom;
 using Shared.Protos.Enrollment;
@@ -58,6 +59,7 @@ namespace ProxyService.Extensions
             // ✅ Classroom service gRPC clients
             services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(grpcClassroomUrl);
+            services.AddConfiguredGrpcClient<GrpcStudentProgress.GrpcStudentProgressClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcClassroomResource.GrpcClassroomResourceClient>(
                 grpcClassroomUrl
             );
@@ -83,6 +85,7 @@ namespace ProxyService.Extensions
             services.AddScoped<IClassroomResourceServiceProxy, ClassroomResourceServiceProxy>();
             services.AddScoped<IEnrollmentServiceProxy, EnrollmentServiceProxy>();
             services.AddScoped<INotificationServiceProxy, NotificationServiceProxy>();
+            services.AddScoped<IStudentProgressServiceProxy, StudentProgressServiceProxy>();
 
             return services;
         }

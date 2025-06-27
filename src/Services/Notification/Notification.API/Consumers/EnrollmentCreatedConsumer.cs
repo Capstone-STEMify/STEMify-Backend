@@ -24,10 +24,11 @@ namespace Notification.API.Consumers
             var request = context.Message;
             var command = new CreateNotificationCommand
             {
-                Title = "New Classroom Enrollment",
+                Title = "You’ve Enrolled in a New Course",
                 UserId = request.StudentId,
-                Message = $"You’ve been added to the classroom \"{request.ClassroomName}\".\n Click to view the classroom details and get started!\r\n.",
-                ClickUrl = $"/classrooms/{request.ClassroomId}"
+                Message = $"Welcome to **{request.CourseTitle}**. \n" +
+                          $"Start your learning journey now!",
+                ClickUrl = $"/courses/{request.CourseId}"
             };
 
             await _mediator.Send(command);

@@ -15,6 +15,8 @@ namespace Classroom.Infrastructure.Persistence
         public DbSet<ClassroomResource> ClassroomResources { get; set; }
         public DbSet<Annoucement> Annoucements { get; set; }
         public DbSet<Enrollment> Enrollments { get; set; }
+        public DbSet<StudentSectionProgress> StudentSectionProgress { get; set; }
+        public DbSet<StudentLessonProgress> StudentLessonProgress { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

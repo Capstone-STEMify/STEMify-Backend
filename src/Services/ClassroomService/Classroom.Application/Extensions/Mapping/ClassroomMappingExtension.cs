@@ -30,7 +30,6 @@ namespace Classroom.Application.Extensions.Mapping
                 Grade = classroom.Grade,
                 StartDate = classroom.StartDate,
                 Status = classroom.Status.ToString(),
-                NumberOfStudents = classroom.NumberOfStudents,
             };
         }
 

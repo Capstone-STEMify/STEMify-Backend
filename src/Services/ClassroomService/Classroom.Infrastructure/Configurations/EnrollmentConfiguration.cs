@@ -2,6 +2,7 @@
 using Classroom.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Shared.Enums;
 
 namespace Classroom.Infrastructure.Configurations;
 
@@ -30,6 +31,13 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
 
         // Configure indexes for performance
         ConfigureIndexes(builder);
+
+        // Configure navigation property: LessonProgress
+        builder
+            .HasMany(e => e.LessonProgress)
+            .WithOne() 
+            .HasForeignKey(lp => lp.EnrollmentId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
     /// <summary>
@@ -37,7 +45,7 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
     /// </summary>
     private static void ConfigureForeignKeys(EntityTypeBuilder<Enrollment> builder)
     {
-        builder.Property(e => e.ClassroomId).IsRequired().HasComment("Foreign key to classroom");
+        builder.Property(e => e.CourseId).IsRequired().HasComment("Foreign key to course");
 
         builder
             .Property(e => e.StudentId)
@@ -60,7 +68,7 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
                 status => (EnrollmentStatus)Enum.Parse(typeof(EnrollmentStatus), status)
             )
             .HasColumnType("varchar(50)")
-            .HasComment("Enrollment status (Active, Inactive, Pending, Cancelled)");
+            .HasComment("Enrollment status (InProgress, Compeleted)");
     }
 
     /// <summary>
@@ -70,9 +78,9 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
     {
         // Ensure a student can only be enrolled once per classroom
         builder
-            .HasIndex(e => new { e.ClassroomId, e.StudentId })
+            .HasIndex(e => new { e.CourseId, e.StudentId })
             .IsUnique()
-            .HasDatabaseName("IX_Enrollments_ClassroomStudent_Unique");
+            .HasDatabaseName("IX_Enrollments_CourseStudent_Unique");
     }
 
     /// <summary>
@@ -81,7 +89,7 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
     private static void ConfigureIndexes(EntityTypeBuilder<Enrollment> builder)
     {
         // Index for finding enrollments by classroom
-        builder.HasIndex(e => e.ClassroomId).HasDatabaseName("IX_Enrollments_ClassroomId");
+        builder.HasIndex(e => e.CourseId).HasDatabaseName("IX_Enrollments_CourseId");
 
         // Index for finding enrollments by student
         builder.HasIndex(e => e.StudentId).HasDatabaseName("IX_Enrollments_StudentId");
