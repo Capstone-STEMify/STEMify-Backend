@@ -1,5 +1,4 @@
 # name: Dynamic CI for Services
-
 # on:
 #   push:
 #     branches: [ develop, main ]
