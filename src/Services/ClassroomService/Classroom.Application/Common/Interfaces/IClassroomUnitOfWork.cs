@@ -9,5 +9,8 @@ namespace Classroom.Application.Common.Interfaces
         IClassroomRepository Classrooms { get; }
         IEnrollmentRepository Enrollments { get; }
         IClassroomResourceRepository ClassroomResources { get; }
+        ILessonProgressRepository LessonProgress { get; }
+        ISectionProgressRepository SectionProgress { get; }
+
     }
 }

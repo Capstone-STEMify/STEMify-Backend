@@ -2,8 +2,6 @@
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.EnrollmentModels;
-using Classroom.Application.Specifications.Enrollments;
-using Classroom.Domain.Entities;
 using Infrastructure.Abstractions.Paging;
 using Infrastructure.Common.Paging;
 using MediatR;

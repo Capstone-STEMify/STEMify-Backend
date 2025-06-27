@@ -1,0 +1,120 @@
+﻿using Classroom.Application.Features.StudentProgress.Queries.GetLessonProgress;
+using Grpc.Core;
+using MediatR;
+using Shared.Protos.Classroom;
+using Shared.Helper;
+using Classroom.Application.Features.StudentProgress.Commands.CreateLessonProgress;
+using Classroom.Application.Features.StudentProgress.Queries.GetSectionProgress;
+using Classroom.Application.Features.StudentProgress.Commands.CreateSectionProgress;
+
+namespace Classroom.API.Services
+{
+    public class StudentProgressGrpcService : GrpcStudentProgress.GrpcStudentProgressBase
+    {
+        private readonly IMediator _mediator;
+
+        public StudentProgressGrpcService(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
+
+        public override async Task<GrpcPagedLessonProgressResponse> GetLessonProgress(
+            GetLessonProgressRequest request,
+            ServerCallContext context
+        )
+        {
+            var result = await _mediator.Send(new GetLessonProgressQuery(request.EnrollmentId));
+
+            // Map result domain → gRPC
+            var response = new GrpcPagedLessonProgressResponse
+            {
+                PageNumber = result.PageNumber,
+                PageSize = result.PageSize,
+                TotalCount = result.TotalCount,
+                TotalPages = result.TotalPages,
+            };
+            response.LessonProgress.AddRange(result.Items.Select(e => new LessonProgressModel
+            {
+                Id = e.Id,
+                LessonId = e.LessonId,
+                CompletedAt = e.CompletedAt?.ToUtcTimestamp(),
+                Status = e.Status
+            }));
+
+            return response;
+        }
+        public override async Task<GrpcPagedSectionProgressResponse> GetSectionProgress(
+            GetSectionProgressRequest request,
+            ServerCallContext context
+        )
+        {
+            var result = await _mediator.Send(new GetSectionProgressQuery(request.LessonProgressId));
+
+            // Map result domain → gRPC
+            var response = new GrpcPagedSectionProgressResponse
+            {
+                PageNumber = result.PageNumber,
+                PageSize = result.PageSize,
+                TotalCount = result.TotalCount,
+                TotalPages = result.TotalPages,
+            };
+            response.SectionProgress.AddRange(result.Items.Select(e => new SectionProgressModel
+            {
+                Id = e.Id,
+                SectionId = e.SectionId,
+                CompletedAt = e.CompletedAt?.ToUtcTimestamp(),
+                Status = e.Status
+            }));
+
+            return response;
+        }
+        public override async Task<GrpcLessonProgressResponse> CreateLessonProgress(
+            CreateLessonProgressRequest request,
+            ServerCallContext context
+        )
+        {
+            // Map request gRPC → domain model
+            var command = new CreateLessonProgressCommand
+            {
+                EnrollmentId = request.EnrollmentId,
+                LessonId = request.LessonId,
+            };
+            var result = await _mediator.Send(command);
+            // Map result domain → gRPC
+            var response = new GrpcLessonProgressResponse
+            {
+                LessonProgress = new LessonProgressModel
+                {
+                    Id = result.Id,
+                    LessonId = result.LessonId,
+                    CompletedAt = result.CompletedAt?.ToUtcTimestamp(),
+                    Status = result.Status
+                }
+            };
+            return response;
+        }
+        public override async Task<GrpcSectionProgressResponse> CreateSectionProgress(
+            CreateSectionProgressRequest request,
+            ServerCallContext context
+        )
+        {
+            // Map request gRPC → domain model
+            var command = new CreateSectionProgressCommand(request.LessonProgressId, request.SectionId); 
+            
+            var result = await _mediator.Send(command);
+
+            // Map result domain → gRPC
+            var response = new GrpcSectionProgressResponse
+            {
+                SectionProgress = new SectionProgressModel
+                {
+                    Id = result.Id,
+                    SectionId = result.SectionId,
+                    CompletedAt = result.CompletedAt?.ToUtcTimestamp(),
+                    Status = result.Status
+                }
+            };
+            return response;
+        }
+    }
+}
