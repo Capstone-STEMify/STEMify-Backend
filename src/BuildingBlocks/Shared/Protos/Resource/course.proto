@@ -86,6 +86,7 @@ message QueryCoursesRequest {
     string status = 6;
     google.protobuf.BoolValue isPublic = 7;
     google.protobuf.Int32Value ageRangeId = 8;
+    google.protobuf.Int32Value duration = 9;
 }
 
 message CourseList {

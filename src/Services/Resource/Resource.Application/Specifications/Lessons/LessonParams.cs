@@ -15,5 +15,6 @@ namespace Resource.Application.Specifications.Lessons
         public LessonStatus? Status { get; set; }
         public string? CreatedByUserId { get; set; }
         public int? CourseId { get; set; }
+        public int? Duration { get; set; }
     }
 }

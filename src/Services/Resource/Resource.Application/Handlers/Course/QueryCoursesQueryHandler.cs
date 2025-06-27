@@ -36,6 +36,7 @@ namespace Resource.Application.Handlers.Course
                     Status = request.Status,
                     IsPublic = request.IsPublic,
                     AgeRangeId = request.AgeRangeId,
+                    Duration = request.Duration
                 };
 
                 var pageRequest = filter.ToPageRequest();
@@ -52,7 +53,9 @@ namespace Resource.Application.Handlers.Course
                         || c.CreatedByUserId == filter.CreatedByUserId
                     )
                     && (!filter.AgeRangeId.HasValue || c.AgeRangeId == filter.AgeRangeId.Value)
-                    && (!filter.IsPublic.HasValue || c.IsPublic == filter.IsPublic.Value);
+                    && (!filter.IsPublic.HasValue || c.IsPublic == filter.IsPublic.Value)
+                    && (!filter.Duration.HasValue || c.Duration <= filter.Duration.Value)
+                    ;
 
                 Expression<Func<Domain.Entities.Course, object>>? sortExpression =
                     request.OrderBy?.ToLower() switch

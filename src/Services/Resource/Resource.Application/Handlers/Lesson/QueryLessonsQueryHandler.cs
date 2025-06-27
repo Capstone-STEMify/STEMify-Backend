@@ -35,6 +35,7 @@ namespace Resource.Application.Handlers.Lesson
                     Status = request.Status,
                     CourseId = request.CourseId,
                     CreatedByUserId = request.CreatedByUserId,
+                    Duration = request.Duration
                 };
 
                 var pageRequest = filter.ToPageRequest();
@@ -47,6 +48,7 @@ namespace Resource.Application.Handlers.Lesson
                     )
                     && (!filter.Status.HasValue || c.Status == filter.Status.Value)
                     && (!filter.CourseId.HasValue || c.CourseId == filter.CourseId.Value)
+                    && (!filter.Duration.HasValue || c.Duration <= filter.Duration.Value)
                     && (
                         string.IsNullOrEmpty(filter.CreatedByUserId)
                         || c.CreatedByUserId == filter.CreatedByUserId
