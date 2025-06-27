@@ -108,7 +108,7 @@ namespace Notification.Application.Handlers
             var keySource = $"{request.UserId}|{request.Title}|{request.Message}|{request.ClickUrl}";
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(keySource));
-            var hashString = Convert.ToHexString(hashBytes)[..16];
+            var hashString = Convert.ToHexString(hashBytes);
 
             return $"create_notification_{hashString}";
         }
