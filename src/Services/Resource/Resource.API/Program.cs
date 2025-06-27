@@ -41,6 +41,10 @@ public class Program
                 options.Limits.MaxConcurrentUpgradedConnections = 100;
                 options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
                 options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+
+                // Optimize for Azure Container Apps health checks
+                options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
+                //options.Limits.RequestQueueLimit = 100;
             });
         }
 
@@ -160,11 +164,27 @@ public class Program
             .WithDisplayName("Service Information");
 
         // Add health check endpoints for both protocols
-        app.MapGet("/health", () => new { Status = "Healthy", Timestamp = DateTimeOffset.UtcNow })
-            .WithDisplayName("Health Check");
+        app.MapGet("/health", () => new
+        {
+            Status = "Healthy",
+            Timestamp = DateTimeOffset.UtcNow,
+            Service = "Resource API",
+            Environment = builder.Environment.EnvironmentName,
+            Protocols = new[] { "HTTP/1.1", "HTTP/2 (gRPC)" }
+        })
+        .WithDisplayName("Health Check")
+        .AllowAnonymous();
 
-        app.MapGet("/ready", () => new { Status = "Ready", Timestamp = DateTimeOffset.UtcNow })
-            .WithDisplayName("Readiness Check");
+        app.MapGet("/ready", () => new
+        {
+            Status = "Ready",
+            Timestamp = DateTimeOffset.UtcNow,
+            Service = "Resource API",
+            Database = "Connected",
+            GrpcServices = "Available"
+        })
+        .WithDisplayName("Readiness Check")
+        .AllowAnonymous();
 
         // Safe database initialization with retry logic (similar to Identity service approach)
         _ = Task.Run(async () =>

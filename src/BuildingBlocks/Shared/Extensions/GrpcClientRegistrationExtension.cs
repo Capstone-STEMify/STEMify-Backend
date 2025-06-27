@@ -34,6 +34,15 @@ namespace Shared.Extensions
                     // Set gRPC service base address
                     options.Address = new Uri(address);
                 })
+                .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+                {
+                    PooledConnectionIdleTimeout = Timeout.InfiniteTimeSpan,
+                    KeepAlivePingDelay = TimeSpan.FromSeconds(60),
+                    KeepAlivePingTimeout = TimeSpan.FromSeconds(30),
+                    EnableMultipleHttp2Connections = true,
+                    ConnectTimeout = TimeSpan.FromSeconds(10),
+                    PooledConnectionLifetime = TimeSpan.FromMinutes(10)
+                })
                 .ConfigureChannel(c =>
                 {
                     // Apply retry and method config policy
