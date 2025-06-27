@@ -38,6 +38,7 @@ namespace Business.Extensions.Mapping
                 CategoryNames = grpcCourseModel.CategoryNames.ToList(),
                 SkillNames = grpcCourseModel.SkillNames.ToList(),
                 StandardNames = grpcCourseModel.StandardNames.ToList(),
+                LessonIds = grpcCourseModel.LessonIds.ToList(),
             };
         }
 

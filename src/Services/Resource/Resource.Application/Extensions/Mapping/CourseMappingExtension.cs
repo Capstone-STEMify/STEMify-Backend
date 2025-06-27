@@ -39,6 +39,7 @@ namespace Resource.Application.Extensions.Mapping
             grpcCourse.CategoryNames.AddRange(model.CategoryNames ?? new List<string>());
             grpcCourse.SkillNames.AddRange(model.SkillNames ?? new List<string>());
             grpcCourse.StandardNames.AddRange(model.StandardNames ?? new List<string>());
+            grpcCourse.LessonIds.AddRange(model.LessonIds ?? new List<int>());
 
             return grpcCourse;
         }

@@ -21,5 +21,6 @@
         public List<string> CategoryNames { get; set; } = new List<string>();
         public List<string> SkillNames { get; set; } = new List<string>();
         public List<string> StandardNames { get; set; } = new List<string>();
+        public List<int> LessonIds { get; set; } = new List<int>();
     }
 }

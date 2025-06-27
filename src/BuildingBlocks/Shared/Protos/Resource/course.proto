@@ -112,6 +112,7 @@ message CourseResponse {
     repeated string categoryNames = 16;
     repeated string skillNames = 17;
     repeated string standardNames = 18;
+    repeated int32 lessonIds = 19;
 }
 
 message PagedCourseList {
