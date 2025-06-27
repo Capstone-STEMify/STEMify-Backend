@@ -39,6 +39,14 @@ public static class Extensions
         // {
         //     options.AllowedSchemes = ["https"];
         // });
+        // Configure HTTP/2 transport by default for all services
+        builder.Services.Configure<ServiceDiscovery.ServiceDiscoveryOptions>(options =>
+        {
+            options.AllowedSchemes = ["https", "http"];
+        });
+
+        // Configure Aspire HTTP/2 transport
+        builder.Configuration["Aspire:EndpointDefaults:Transport"] = "Http2";
 
         return builder;
     }
