@@ -3,11 +3,12 @@ using System.Collections.Concurrent;
 
 namespace Infrastructure.Idempotency;
 
-public class InMemoryIdempotencyService : IIdempotencyService
+public class InMemoryIdempotencyService : IIdempotencyService, IDisposable
 {
 	private readonly ConcurrentDictionary<string, IdempotencyRecord> _records;
 	private readonly ILogger<InMemoryIdempotencyService> _logger;
 	private readonly SemaphoreSlim _semaphore;
+	private bool _disposed;
 
 	public InMemoryIdempotencyService(ILogger<InMemoryIdempotencyService> logger)
 	{
@@ -22,33 +23,49 @@ public class InMemoryIdempotencyService : IIdempotencyService
 		TimeSpan? expiration = null,
 		CancellationToken cancellationToken = default)
 	{
+		ThrowIfDisposed();
 		var exp = expiration ?? TimeSpan.FromHours(1);
 
-		if (_records.TryGetValue(idempotencyKey, out var existingRecord))
+		// Use semaphore to synchronize access to the critical section
+		await _semaphore.WaitAsync(cancellationToken);
+		IdempotencyRecord? processingRecord = null;
+		try
 		{
-			if (existingRecord.IsExpired)
+			if (_records.TryGetValue(idempotencyKey, out var existingRecord))
 			{
-				_records.TryRemove(idempotencyKey, out _);
-				_logger.LogDebug("Expired idempotency record removed for key: {Key}", idempotencyKey);
+				if (existingRecord.IsExpired)
+				{
+					_records.TryRemove(idempotencyKey, out _);
+					_logger.LogDebug("Expired idempotency record removed for key: {Key}", idempotencyKey);
+				}
+				else if (existingRecord.IsCompleted)
+				{
+					_logger.LogDebug("Returning cached result for idempotency key: {Key}", idempotencyKey);
+					return existingRecord.GetResult<T>() ?? default!;
+				}
+				else
+				{
+					_logger.LogWarning("Operation already in progress for idempotency key: {Key}", idempotencyKey);
+					throw new InvalidOperationException($"Operation with key '{idempotencyKey}' is already in progress");
+				}
 			}
-			else if (existingRecord.IsCompleted)
+
+			processingRecord = IdempotencyRecord.ForProcessing(idempotencyKey, exp);
+
+			if (!_records.TryAdd(idempotencyKey, processingRecord))
 			{
-				_logger.LogDebug("Returning cached result for idempotency key: {Key}", idempotencyKey);
-				return existingRecord.GetResult<T>() ?? default!;
-			}
-			else
-			{
-				_logger.LogWarning("Operation already in progress for idempotency key: {Key}", idempotencyKey);
+				_logger.LogWarning("Race condition detected for idempotency key: {Key}", idempotencyKey);
 				throw new InvalidOperationException($"Operation with key '{idempotencyKey}' is already in progress");
 			}
+
+			// Release semaphore before executing the operation to avoid blocking other operations
+			_semaphore.Release();
 		}
-
-		var processingRecord = IdempotencyRecord.ForProcessing(idempotencyKey, exp);
-
-		if (!_records.TryAdd(idempotencyKey, processingRecord))
+		catch
 		{
-			_logger.LogWarning("Race condition detected for idempotency key: {Key}", idempotencyKey);
-			throw new InvalidOperationException($"Operation with key '{idempotencyKey}' is already in progress");
+			// Ensure semaphore is released even if an exception occurs
+			_semaphore.Release();
+			throw;
 		}
 
 		try
@@ -76,6 +93,7 @@ public class InMemoryIdempotencyService : IIdempotencyService
 
 	public Task<bool> ExistsAsync(string idempotencyKey, CancellationToken cancellationToken = default)
 	{
+		ThrowIfDisposed();
 		var exists = _records.TryGetValue(idempotencyKey, out var record) &&
 					 record != null &&
 					 !record.IsExpired;
@@ -85,6 +103,7 @@ public class InMemoryIdempotencyService : IIdempotencyService
 
 	public Task<T?> GetResultAsync<T>(string idempotencyKey, CancellationToken cancellationToken = default)
 	{
+		ThrowIfDisposed();
 		if (_records.TryGetValue(idempotencyKey, out var record) &&
 			!record.IsExpired &&
 			record.IsCompleted)
@@ -97,9 +116,33 @@ public class InMemoryIdempotencyService : IIdempotencyService
 
 	public Task RemoveAsync(string idempotencyKey, CancellationToken cancellationToken = default)
 	{
+		ThrowIfDisposed();
 		_records.TryRemove(idempotencyKey, out _);
 		_logger.LogDebug("Idempotency record removed for key: {Key}", idempotencyKey);
 
 		return Task.CompletedTask;
+	}
+
+	private void ThrowIfDisposed()
+	{
+		if (_disposed)
+		{
+			throw new ObjectDisposedException(nameof(InMemoryIdempotencyService));
+		}
+	}
+
+	public void Dispose()
+	{
+		Dispose(true);
+		GC.SuppressFinalize(this);
+	}
+
+	protected virtual void Dispose(bool disposing)
+	{
+		if (!_disposed && disposing)
+		{
+			_semaphore?.Dispose();
+			_disposed = true;
+		}
 	}
 }
