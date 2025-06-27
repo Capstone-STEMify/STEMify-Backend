@@ -74,7 +74,7 @@ namespace Classroom.API.Services
         )
         {
             // Map request gRPC → domain model
-            var command = new CreateLessonProgressCommand
+            var command = new UpdateLessonProgressCommand
             {
                 EnrollmentId = request.EnrollmentId,
                 LessonId = request.LessonId,
@@ -99,7 +99,7 @@ namespace Classroom.API.Services
         )
         {
             // Map request gRPC → domain model
-            var command = new CreateSectionProgressCommand(request.LessonProgressId, request.SectionId); 
+            var command = new UpdateSectionProgressCommand(request.LessonProgressId, request.SectionId); 
             
             var result = await _mediator.Send(command);
 

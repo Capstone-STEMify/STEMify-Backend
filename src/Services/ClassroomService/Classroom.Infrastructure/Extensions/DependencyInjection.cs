@@ -64,9 +64,11 @@ namespace Classroom.Infrastructure.Extensions
             // Add Grpc client factory
             services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
+            services.AddConfiguredGrpcClient<LessonService.LessonServiceClient>(grpcResourceUrl);
 
             services.AddScoped<IGrpcCourseClient, GrpcCourseClient>();
             services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+            services.AddScoped<IGrpcLessonClient, GrpcLessonClient>();
 
             return services;
         }

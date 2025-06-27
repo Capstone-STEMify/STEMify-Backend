@@ -37,7 +37,5 @@ namespace Classroom.Infrastructure.Services.Grpc
             var course = response.ToCourseModel();
             return course;
         }
-
-        
     }
 }

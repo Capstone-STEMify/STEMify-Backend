@@ -2,7 +2,7 @@
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.EnrollmentModels;
-using Classroom.Application.Specifications.Enrollments;
+using Classroom.Domain.Entities;
 using EventBus.Messages;
 using MassTransit;
 using MediatR;
@@ -62,6 +62,17 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
                     $"The student is already enrolled in this course."
                 );
             }
+            // Add lesson progress for each lesson in the course
+            foreach (var lessonId in course.LessonIds)
+            {
+                var lessonProgress = new StudentLessonProgress
+                {
+                    EnrollmentId = enrollment.Id,
+                    LessonId = lessonId,
+                    Status = ProgressStatus.NotStarted,
+                };
+                await _unitOfWork.LessonProgress.AddAsync(lessonProgress, cancellationToken);
+            }
 
             // Publish events to queue 
             var enrollmentCreated = new EnrollmentCreatedEvent
@@ -74,9 +85,6 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
                 EnrolledAt = enrollment.EnrolledAt,
             };
             await _publishEndpoint.Publish(enrollmentCreated);
-
-            // Add lesson progress for each lesson in the course
-            
 
             // Save all changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
