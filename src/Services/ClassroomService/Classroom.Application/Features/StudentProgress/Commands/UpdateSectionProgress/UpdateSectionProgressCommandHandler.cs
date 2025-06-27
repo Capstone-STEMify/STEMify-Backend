@@ -25,13 +25,14 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
             }
 
             sectionProgress.Status = ProgressStatus.Completed;
+            sectionProgress.CompletedAt = DateTime.UtcNow;
+
+            await _unitOfWork.SectionProgress.UpdateAsync(sectionProgress, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             // If the section is completed, check if lesson and course are completed
             await UpdateLessonAndCourseProgress(request.LessonProgressId, cancellationToken);
 
-            await _unitOfWork.SectionProgress.UpdateAsync(sectionProgress, cancellationToken);
-            
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
             return new StudentSectionProgressModel
             {
                 Id = sectionProgress.Id,
@@ -43,12 +44,12 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
         private async Task UpdateLessonAndCourseProgress(int lessonProgressId, CancellationToken cancellationToken)
         {
             // If the section is completed, check if all sections in the lesson are completed
-            var notCompletedSection = await _unitOfWork.SectionProgress.FindOneAsync(
+            var notCompletedSection = await _unitOfWork.SectionProgress.AnyAsync(
                 sp => sp.StudentLessonProgressId == lessonProgressId && sp.Status != ProgressStatus.Completed,
                 cancellationToken
             );
 
-            if (notCompletedSection != null)
+            if (notCompletedSection)
                 return;
 
             // If all sections are completed, update the lesson progress status
@@ -58,15 +59,18 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                 return;
 
             lessonProgress.Status = ProgressStatus.Completed;
+            lessonProgress.CompletedAt = DateTime.UtcNow;
+
             await _unitOfWork.LessonProgress.UpdateAsync(lessonProgress, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             // Update the enrollment status to Completed if all lessons are completed
-            var notCompletedLesson = await _unitOfWork.LessonProgress.FindOneAsync(
+            var notCompletedLesson = await _unitOfWork.LessonProgress.AnyAsync(
                 lp => lp.EnrollmentId == lessonProgress.EnrollmentId && lp.Status != ProgressStatus.Completed,
                 cancellationToken
             );
 
-            if (notCompletedLesson != null)
+            if (notCompletedLesson)
                 return;
 
             // If all lessons are completed, update the enrollment progress status
@@ -74,10 +78,10 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
             if (enrollment != null)
             {
                 enrollment.Status = EnrollmentStatus.Completed;
+                enrollment.CompletedAt = DateTime.UtcNow;
+
                 await _unitOfWork.Enrollments.UpdateAsync(enrollment, cancellationToken);
-
-                // Publish an event 
-
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
         }
     }

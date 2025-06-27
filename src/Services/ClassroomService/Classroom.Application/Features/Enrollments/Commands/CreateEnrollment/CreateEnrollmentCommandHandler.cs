@@ -62,6 +62,8 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
                     $"The student is already enrolled in this course."
                 );
             }
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
             // Add lesson progress for each lesson in the course
             foreach (var lessonId in course.LessonIds)
             {

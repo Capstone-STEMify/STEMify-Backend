@@ -16,12 +16,12 @@ namespace Business.BusinessServices.StudentProgressBusiness
             _studentProgressServiceProxy = studentProgressServiceProxy;
             _logger = logger;
         }
-        public async Task<StudentLessonProgressResponse> CreateLessonProgressAsync(StudentLessonProgressCreateRequest request)
+        public async Task<StudentLessonProgressResponse> CreateLessonProgressAsync(int enrollmentId, int lessonId)
         {
             var GrpcRequest = new CreateLessonProgressRequest
             {
-                EnrollmentId = request.EnrollmentId,
-                LessonId = request.LessonId,
+                EnrollmentId = enrollmentId,
+                LessonId = lessonId,
             };
             var result = await _studentProgressServiceProxy.CreateLessonProgressAsync(GrpcRequest);
             _logger.LogInformation("Created lesson progress {Id}.", result.LessonProgress.Id);
@@ -35,12 +35,12 @@ namespace Business.BusinessServices.StudentProgressBusiness
             return response;
         }
 
-        public async Task<StudentSectionProgressResponse> CreateSectionProgressAsync(StudentSectionProgressCreateRequest request)
+        public async Task<StudentSectionProgressResponse> CreateSectionProgressAsync(int lessonProgressId, int sectionId)
         {
             var GrpcRequest = new CreateSectionProgressRequest
             {
-                LessonProgressId = request.LessonProgressId,
-                SectionId = request.SectionId,
+                LessonProgressId = lessonProgressId,
+                SectionId = sectionId,
             };
             var result = await _studentProgressServiceProxy.CreateSectionProgressAsync(GrpcRequest);
             _logger.LogInformation("Created section progress {Id}.", result.SectionProgress.Id);

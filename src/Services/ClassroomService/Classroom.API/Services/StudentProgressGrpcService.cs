@@ -3,9 +3,9 @@ using Grpc.Core;
 using MediatR;
 using Shared.Protos.Classroom;
 using Shared.Helper;
-using Classroom.Application.Features.StudentProgress.Commands.CreateLessonProgress;
 using Classroom.Application.Features.StudentProgress.Queries.GetSectionProgress;
-using Classroom.Application.Features.StudentProgress.Commands.CreateSectionProgress;
+using Classroom.Application.Features.StudentProgress.Commands.UpdateLessonProgress;
+using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
 
 namespace Classroom.API.Services
 {

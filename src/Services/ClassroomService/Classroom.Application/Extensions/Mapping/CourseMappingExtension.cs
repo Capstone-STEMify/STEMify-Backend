@@ -19,7 +19,7 @@ namespace Classroom.Application.Extensions.Mapping
                 ImageUrl = response.ImageUrl,
                 Duration = response.Duration,
                 AgeRangeLabel = response.AgeRangeLabel,
-                //LessonIds = response.LessonIds.ToList()
+                LessonIds = response.LessonIds
             };
         }
     }
