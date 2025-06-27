@@ -24,9 +24,10 @@ namespace Notification.API.Consumers
             var request = context.Message;
             var command = new CreateNotificationCommand
             {
-                Title = "New Classroom Enrollment",
+                Title = "You’ve Enrolled in a New Course",
                 UserId = request.StudentId,
-                Message = $"You’ve enrolled to course \"{request.CourseTitle}\".\n Click to view the classroom details and get started!\r\n.",
+                Message = $"Welcome to **{request.CourseTitle}**. \n" +
+                          $"Start your learning journey now!",
                 ClickUrl = $"/courses/{request.CourseId}"
             };
 
