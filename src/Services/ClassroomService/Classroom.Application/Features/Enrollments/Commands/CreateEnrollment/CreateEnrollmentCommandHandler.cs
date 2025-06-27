@@ -75,6 +75,9 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
             };
             await _publishEndpoint.Publish(enrollmentCreated);
 
+            // Add lesson progress for each lesson in the course
+            
+
             // Save all changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
