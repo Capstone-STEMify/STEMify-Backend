@@ -26,8 +26,8 @@ namespace Notification.API.Consumers
             {
                 Title = "New Classroom Enrollment",
                 UserId = request.StudentId,
-                Message = $"You’ve been added to the classroom \"{request.ClassroomName}\".\n Click to view the classroom details and get started!\r\n.",
-                ClickUrl = $"/classrooms/{request.ClassroomId}"
+                Message = $"You’ve enrolled to course \"{request.CourseTitle}\".\n Click to view the classroom details and get started!\r\n.",
+                ClickUrl = $"/courses/{request.CourseId}"
             };
 
             await _mediator.Send(command);

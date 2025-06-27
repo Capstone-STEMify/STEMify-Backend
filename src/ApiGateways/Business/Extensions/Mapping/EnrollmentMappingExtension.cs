@@ -23,9 +23,13 @@ namespace Business.Extensions.Mapping
             {
                 Id = grpcEnrollmentModel.Id,
                 StudentId = grpcEnrollmentModel.StudentId,
-                ClassroomId = grpcEnrollmentModel.ClassroomId,
-                ClassroomName = grpcEnrollmentModel.ClassroomName,
+                CourseId = grpcEnrollmentModel.CourseId,
+                CourseTitle = grpcEnrollmentModel.CourseTitle,
                 CoverImageUrl = grpcEnrollmentModel.CoverImageUrl,
+                Description = grpcEnrollmentModel.Description,
+                Duration = grpcEnrollmentModel.Duration,
+                AgeRangeLabel = grpcEnrollmentModel.AgeRangeLabel,
+                CompletedAt = grpcEnrollmentModel.CompletedAt?.ToDateTime(),
                 EnrolledAt = grpcEnrollmentModel.EnrolledAt.ToDateTime(),
                 Status = grpcEnrollmentModel.Status,
             };
@@ -68,7 +72,7 @@ namespace Business.Extensions.Mapping
             return new CreateEnrollmentRequest
             {
                 StudentId = enrollmentCreate.StudentId,
-                ClassroomId = enrollmentCreate.ClassroomId,
+                CourseId = enrollmentCreate.CourseId,
             };
         }
 

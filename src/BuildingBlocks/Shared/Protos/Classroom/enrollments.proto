@@ -18,7 +18,7 @@ service GrpcEnrollment {
 
 message CreateEnrollmentRequest {
 	string studentId = 1;
-	int32 classroomId = 2;
+	int32 courseId = 2;
 }
 
 message UpdateEnrollmentRequest {
@@ -63,16 +63,20 @@ message DeleteEnrollmentResponse {
 message GrpcEnrollmentModel {
 	int32 id = 1;
 	string studentId = 2;
-	int32 classroomId = 3;
-	string classroomName = 4;
+	int32 courseId = 3;
+	string courseTitle = 4;
 	google.protobuf.StringValue coverImageUrl = 5;
-	google.protobuf.Timestamp enrolledAt = 6;
-	string status = 7;
+	google.protobuf.StringValue description = 6;
+	int32 duration = 7;
+	string ageRangeLabel = 8;
+	google.protobuf.Timestamp enrolledAt = 9;
+	google.protobuf.Timestamp completedAt = 10;
+	string status = 11;
 }
 
 enum EnrollmentStatus {
 	UNKNOWN = 0;
-	ACTIVE = 1;
-	PENDING = 2;
-	WITHDRAWN = 3;
+	INPROGRESS = 1;
+	COMPLETED = 2;
+	DROPPED = 3;
 }

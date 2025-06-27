@@ -4,9 +4,9 @@
     {
         public int Id { get; set; }
         public string StudentId { get; set; }
-        public int ClassroomId { get; set; }
+        public int CourseId { get; set; }
         public string StudentName { get; set; } = string.Empty;
-        public string ClassroomName { get; set; } = string.Empty;
+        public string CourseTitle { get; set; } = string.Empty;
         public DateTime EnrolledAt { get; set; }
     }
 }

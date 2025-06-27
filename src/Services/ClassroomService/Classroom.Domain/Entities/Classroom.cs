@@ -18,12 +18,8 @@ namespace Classroom.Domain.Entities
         public string? CoverImageUrl { get; set; }
         public ClassroomStatus Status { get; set; } = ClassroomStatus.Active;
 
-        [NotMapped]
-        public int NumberOfStudents => Enrollments?.Count ?? 0;
-
         // Navigation properties
         public virtual ICollection<ClassroomResource> Resources { get; set; } = [];
-        public virtual ICollection<Enrollment> Enrollments { get; set; } = [];
         public virtual ICollection<Annoucement> Annoucements { get; set; } = [];
     }
 }

@@ -1,16 +1,15 @@
-﻿using Classroom.Domain.Enums;
-using Contracts.Domains;
+﻿using Contracts.Domains;
+using Shared.Enums;
 
 namespace Classroom.Domain.Entities
 {
     public class Enrollment : EntityBase<int>
     {
         public Guid StudentId { get; set; }
-        public int ClassroomId { get; set; }
+        public int CourseId { get; set; }
         public DateTime EnrolledAt { get; set; } = DateTime.UtcNow;
-        public EnrollmentStatus Status { get; set; } = EnrollmentStatus.Active;
-
-        // Navigation properties
-        public virtual Classroom Classroom { get; set; } = null!;
+        public DateTime? CompletedAt { get; set; } 
+        public EnrollmentStatus Status { get; set; } = EnrollmentStatus.InProgress;
+        public virtual ICollection<StudentLessonProgress> LessonProgress { get; set; } = [];
     }
 }

@@ -31,25 +31,6 @@ namespace Business.BusinessServices.EnrollmentBusiness
             var request = enrollmentCreate.TocreateEnrollmentRequest();
             var result = await _enrollmentServiceProxy.CreateEnrollmentAsync(request);
             _logger.LogInformation("Created enrollment {EnrollmentId}.", result.Enrollment.Id);
-
-            try
-            {
-                var cacheKey = $"{CacheKeys.Key_Classroom_By_Id}{result.Enrollment.ClassroomId}";
-                await _cache.ClearAsync(cacheKey);
-                _logger.LogInformation(
-                    "Cleared cache for classroom {Id}.",
-                    result.Enrollment.ClassroomId
-                );
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(
-                    ex,
-                    "Failed to clear cache for classroom {Id}.",
-                    result.Enrollment.ClassroomId
-                );
-            }
-
             return result.Enrollment.ToEnrollmentResponse();
         }
 

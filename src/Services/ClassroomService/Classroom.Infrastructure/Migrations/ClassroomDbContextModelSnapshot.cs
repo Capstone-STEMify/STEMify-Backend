@@ -199,9 +199,12 @@ namespace Classroom.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ClassroomId")
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CourseId")
                         .HasColumnType("integer")
-                        .HasComment("Foreign key to classroom");
+                        .HasComment("Foreign key to course");
 
                     b.Property<DateTime>("EnrolledAt")
                         .HasColumnType("timestamp with time zone");
@@ -209,7 +212,7 @@ namespace Classroom.Infrastructure.Migrations
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("varchar(50)")
-                        .HasComment("Enrollment status (Active, Inactive, Pending, Cancelled)");
+                        .HasComment("Enrollment status (InProgress, Compeleted)");
 
                     b.Property<Guid>("StudentId")
                         .HasColumnType("uuid")
@@ -217,8 +220,8 @@ namespace Classroom.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClassroomId")
-                        .HasDatabaseName("IX_Enrollments_ClassroomId");
+                    b.HasIndex("CourseId")
+                        .HasDatabaseName("IX_Enrollments_CourseId");
 
                     b.HasIndex("Status")
                         .HasDatabaseName("IX_Enrollments_Status");
@@ -226,11 +229,89 @@ namespace Classroom.Infrastructure.Migrations
                     b.HasIndex("StudentId")
                         .HasDatabaseName("IX_Enrollments_StudentId");
 
-                    b.HasIndex("ClassroomId", "StudentId")
+                    b.HasIndex("CourseId", "StudentId")
                         .IsUnique()
-                        .HasDatabaseName("IX_Enrollments_ClassroomStudent_Unique");
+                        .HasDatabaseName("IX_Enrollments_CourseStudent_Unique");
 
                     b.ToTable("Enrollment", (string)null);
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Timestamp when student completed the lesson");
+
+                    b.Property<int>("EnrollmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("integer")
+                        .HasComment("Reference to Lesson (from resource-service)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasComment("Progress status: NotStarted, InProgress, Completed, Submitted, Failed.");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnrollmentId");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_StudentLessonProgress_Status");
+
+                    b.ToTable("StudentLessonProgress", (string)null);
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentSectionProgress", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Timestamp when the section was completed");
+
+                    b.Property<int>("SectionId")
+                        .HasColumnType("integer")
+                        .HasComment("FK to Section (from resource-service)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("varchar(50)")
+                        .HasComment("Progress status: NotStarted, InProgress, Completed, Submitted, Failed.");
+
+                    b.Property<int>("StudentLessonProgressId")
+                        .HasColumnType("integer")
+                        .HasComment("FK to StudentLessonProgress");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SectionId")
+                        .HasDatabaseName("IX_StudentSectionProgress_SectionId");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_StudentSectionProgress_Status");
+
+                    b.HasIndex("StudentLessonProgressId")
+                        .HasDatabaseName("IX_StudentSectionProgress_LessonProgressId");
+
+                    b.HasIndex("StudentLessonProgressId", "SectionId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_StudentSectionProgress_LessonSection_Unique");
+
+                    b.ToTable("StudentSectionProgress", (string)null);
                 });
 
             modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.InboxState", b =>
@@ -425,16 +506,22 @@ namespace Classroom.Infrastructure.Migrations
                     b.Navigation("Classroom");
                 });
 
-            modelBuilder.Entity("Classroom.Domain.Entities.Enrollment", b =>
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>
                 {
-                    b.HasOne("Classroom.Domain.Entities.Classroom", "Classroom")
-                        .WithMany("Enrollments")
-                        .HasForeignKey("ClassroomId")
+                    b.HasOne("Classroom.Domain.Entities.Enrollment", null)
+                        .WithMany("LessonProgress")
+                        .HasForeignKey("EnrollmentId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("FK_Enrollments_Classroom");
+                        .IsRequired();
+                });
 
-                    b.Navigation("Classroom");
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentSectionProgress", b =>
+                {
+                    b.HasOne("Classroom.Domain.Entities.StudentLessonProgress", null)
+                        .WithMany("SectionProgress")
+                        .HasForeignKey("StudentLessonProgressId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.OutboxMessage", b =>
@@ -453,9 +540,17 @@ namespace Classroom.Infrastructure.Migrations
                 {
                     b.Navigation("Annoucements");
 
-                    b.Navigation("Enrollments");
-
                     b.Navigation("Resources");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.Enrollment", b =>
+                {
+                    b.Navigation("LessonProgress");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>
+                {
+                    b.Navigation("SectionProgress");
                 });
 #pragma warning restore 612, 618
         }
