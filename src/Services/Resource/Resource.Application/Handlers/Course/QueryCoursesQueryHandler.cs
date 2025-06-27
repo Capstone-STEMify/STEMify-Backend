@@ -1,12 +1,13 @@
-﻿using System.Linq.Expressions;
-using Infrastructure.Common.Paging;
+﻿using Infrastructure.Common.Paging;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Course;
 using Resource.Application.Specifications.Courses;
+using Resource.Domain.Entities;
 using Shared.Protos.Resource;
+using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Course
 {
@@ -110,6 +111,10 @@ namespace Resource.Application.Handlers.Course
                                     .CourseStandards.Where(cs => cs.Standard != null)
                                     .Select(cs => cs.Standard.StandardName)
                                     .ToList(),
+                                LessonIds =
+                                    course.Lessons != null
+                                        ? course.Lessons.Select(s => s.Id).ToList()
+                                        : new List<int>(),
                             }),
                     sortExpression: sortExpression,
                     predicate: predicate,
