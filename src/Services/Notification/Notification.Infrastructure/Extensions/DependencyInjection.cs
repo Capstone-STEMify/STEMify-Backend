@@ -1,12 +1,17 @@
 ﻿using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.File;
+using Infrastructure.Extensions;
+using Infrastructure.HealthChecks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Notification.Application.Common.Interfaces;
 using Notification.Application.Common.Interfaces.Repositories;
+using Notification.Application.Common.Interfaces.Services;
 using Notification.Infrastructure.Data;
+using Notification.Infrastructure.HealthChecks;
 using Notification.Infrastructure.Persistence;
 using Notification.Infrastructure.Persistence.Repositories;
+using Notification.Infrastructure.Services;
 using Sieve.Services;
 
 namespace Notification.Infrastructure.Extensions
@@ -31,6 +36,19 @@ namespace Notification.Infrastructure.Extensions
 
             services.AddScoped<INotificationRepository, NotificationRepository>();
             services.AddScoped<IDeviceRepository, DeviceRepository>();
+
+            // Add Application Services
+            services.AddScoped<IFCMNotificationService, FCMNotificationService>();
+            services.AddScoped<IDeviceService, DeviceService>();
+
+            // Add Infrastructure building blocks
+            services.AddInfrastructureServices(config);
+
+            // Add Database Health Check
+            services.AddDatabaseHealthCheck<NotificationDbContext>();
+
+            // Add Notification-specific Health Check
+            services.AddScoped<IHealthCheckService, NotificationHealthCheck>();
 
             return services;
         }
