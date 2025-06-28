@@ -6,10 +6,12 @@ namespace Classroom.Application.Features.StudentProgress.Queries.GetSectionProgr
 {
     public class GetSectionProgressQuery : IRequest<PageList<StudentSectionProgressModel>>
     {
-        public int LessonProgressId { get; set; }
-        public GetSectionProgressQuery(int lessonProgressId)
+        public int EnrollmentId { get; set; }
+        public int LessonId { get; set; }
+        public GetSectionProgressQuery(int enrollmentId, int lessonId)
         {
-            LessonProgressId = lessonProgressId;
+            EnrollmentId = enrollmentId;
+            LessonId = lessonId;
         }
     }
 }

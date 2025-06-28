@@ -6,8 +6,8 @@ namespace ProxyService.Proxy.StudentProgressProxy
     {
         Task<GrpcPagedLessonProgressResponse> GetPagedLessonProgressAsync(GetLessonProgressRequest request);
         Task<GrpcPagedSectionProgressResponse> GetPagedSectionProgressAsync(GetSectionProgressRequest request);
-        Task<GrpcLessonProgressResponse> CreateLessonProgressAsync(CreateLessonProgressRequest request);
-        Task<GrpcSectionProgressResponse> CreateSectionProgressAsync(CreateSectionProgressRequest request);
+        Task<GrpcLessonProgressResponse> UpdateLessonProgressAsync(UpdateLessonProgressRequest request);
+        Task<GrpcSectionProgressResponse> UpdateSectionProgressAsync(UpdateSectionProgressRequest request);
 
     }
 }

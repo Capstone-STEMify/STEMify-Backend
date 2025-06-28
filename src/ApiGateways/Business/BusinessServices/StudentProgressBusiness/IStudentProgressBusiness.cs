@@ -5,10 +5,10 @@ namespace Business.BusinessServices.StudentProgressBusiness
 {
     public interface IStudentProgressBusiness
     {
-        Task<StudentLessonProgressResponse> CreateLessonProgressAsync(int enrollmentId, int lessonId);
-        Task<StudentSectionProgressResponse> CreateSectionProgressAsync(int lessonProgressId, int sectionId);
+        Task<StudentLessonProgressResponse> UpdateLessonProgressAsync(int enrollmentId, int lessonId);
+        Task<StudentSectionProgressResponse> UpdateSectionProgressAsync(int enrollmentId, int lessonId, int sectionId);
         Task<PageList<StudentLessonProgressResponse>> GetPagedLessonProgressAsycn(int enrollmentId);
-        Task<PageList<StudentSectionProgressResponse>> GetPagedSectionProgressAsycn(int lessonProgressId);
+        Task<PageList<StudentSectionProgressResponse>> GetPagedSectionProgressAsycn(int enrollmentId, int lessonId);
 
     }
 }

@@ -16,14 +16,14 @@ namespace Business.BusinessServices.StudentProgressBusiness
             _studentProgressServiceProxy = studentProgressServiceProxy;
             _logger = logger;
         }
-        public async Task<StudentLessonProgressResponse> CreateLessonProgressAsync(int enrollmentId, int lessonId)
+        public async Task<StudentLessonProgressResponse> UpdateLessonProgressAsync(int enrollmentId, int lessonId)
         {
-            var GrpcRequest = new CreateLessonProgressRequest
+            var GrpcRequest = new UpdateLessonProgressRequest
             {
                 EnrollmentId = enrollmentId,
                 LessonId = lessonId,
             };
-            var result = await _studentProgressServiceProxy.CreateLessonProgressAsync(GrpcRequest);
+            var result = await _studentProgressServiceProxy.UpdateLessonProgressAsync(GrpcRequest);
             _logger.LogInformation("Created lesson progress {Id}.", result.LessonProgress.Id);
             var response = new StudentLessonProgressResponse
             {
@@ -35,14 +35,15 @@ namespace Business.BusinessServices.StudentProgressBusiness
             return response;
         }
 
-        public async Task<StudentSectionProgressResponse> CreateSectionProgressAsync(int lessonProgressId, int sectionId)
+        public async Task<StudentSectionProgressResponse> UpdateSectionProgressAsync(int enrollmentId, int lessonId, int sectionId)
         {
-            var GrpcRequest = new CreateSectionProgressRequest
+            var GrpcRequest = new UpdateSectionProgressRequest
             {
-                LessonProgressId = lessonProgressId,
+                EnrollmentId = enrollmentId,
+                LessonId = lessonId,
                 SectionId = sectionId,
             };
-            var result = await _studentProgressServiceProxy.CreateSectionProgressAsync(GrpcRequest);
+            var result = await _studentProgressServiceProxy.UpdateSectionProgressAsync(GrpcRequest);
             _logger.LogInformation("Created section progress {Id}.", result.SectionProgress.Id);
 
             var response = new StudentSectionProgressResponse
@@ -81,14 +82,15 @@ namespace Business.BusinessServices.StudentProgressBusiness
             return response;
         }
 
-        public async Task<PageList<StudentSectionProgressResponse>> GetPagedSectionProgressAsycn(int lessonProgressId)
+        public async Task<PageList<StudentSectionProgressResponse>> GetPagedSectionProgressAsycn(int enrollmentId, int lessonId)
         {
             var request = new GetSectionProgressRequest
             {
-                LessonProgressId = lessonProgressId
+                EnrollmentId = enrollmentId,
+                LessonId = lessonId
             };
             var result = await _studentProgressServiceProxy.GetPagedSectionProgressAsync(request);
-            _logger.LogInformation("Retrieved {count} section progress for lesson progress {id}.", result.TotalCount, lessonProgressId);
+            _logger.LogInformation("Retrieved {count} section progress for lesson {id}.", result.TotalCount, lessonId);
 
             var sectionProgressList = result.SectionProgress.Select(lp => new StudentSectionProgressResponse
             {

@@ -5,11 +5,13 @@ namespace Classroom.Application.Features.StudentProgress.Commands.UpdateSectionP
 {
     public class UpdateSectionProgressCommand : IRequest<StudentSectionProgressModel>
     {
-        public int LessonProgressId { get; set; }
+        public int EnrollmentId { get; set; }
+        public int LessonId { get; set; }
         public int SectionId { get; set; }
-        public UpdateSectionProgressCommand(int lessonProgressId, int sectionId)
+        public UpdateSectionProgressCommand(int enrollmentId, int lessonId, int sectionId)
         {
-            LessonProgressId = lessonProgressId;
+            EnrollmentId = enrollmentId;
+            LessonId = lessonId;
             SectionId = sectionId;
         }
     }

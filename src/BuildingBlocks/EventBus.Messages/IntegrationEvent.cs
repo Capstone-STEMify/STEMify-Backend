@@ -2,7 +2,7 @@
 {
     public class IntegrationEvent
     {
-        public Guid Id { get; init; } = Guid.NewGuid();
+        public int Id { get; init; } 
         public DateTime OccurredOn { get; init; } = DateTime.UtcNow;
         public string EventType => GetType().AssemblyQualifiedName!;
     }

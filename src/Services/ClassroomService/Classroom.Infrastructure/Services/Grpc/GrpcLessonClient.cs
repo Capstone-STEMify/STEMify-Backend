@@ -1,4 +1,5 @@
 ﻿using Classroom.Application.Common.Interfaces.Grpc;
+using Classroom.Application.Models.ClassroomModels;
 using Microsoft.Extensions.Logging;
 using Shared.Exceptions;
 using Shared.Protos.Resource;
@@ -18,7 +19,7 @@ namespace Classroom.Infrastructure.Services.Grpc
             _logger = logger;
             _client = client;
         }
-        public async Task<IReadOnlyList<int>> GetSectionsByLessonIdAsync(int lessonId)
+        public async Task<LessonModel> GetLessonByIdAsync(int lessonId)
         {
             _logger.LogInformation("Calling GRPC Service to get lesson by id: {id}", lessonId);
 
@@ -30,9 +31,13 @@ namespace Classroom.Infrastructure.Services.Grpc
                 _logger.LogWarning("No lesson found for id: {id}", lessonId);
                 throw new NotFoundException("No lesson found");
             }
-
-            var sectionIds = response.SectionIds;
-            return sectionIds;
+            var lessonModel = new LessonModel
+            {
+                Id = response.Id,
+                Title = response.Title,
+                SectionIds = response.SectionIds
+            };
+            return lessonModel;
         }
     }
 }
