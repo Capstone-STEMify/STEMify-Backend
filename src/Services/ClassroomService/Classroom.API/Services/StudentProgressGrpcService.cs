@@ -48,7 +48,7 @@ namespace Classroom.API.Services
             ServerCallContext context
         )
         {
-            var result = await _mediator.Send(new GetSectionProgressQuery(request.LessonProgressId));
+            var result = await _mediator.Send(new GetSectionProgressQuery(request.EnrollmentId, request.LessonId));
 
             // Map result domain → gRPC
             var response = new GrpcPagedSectionProgressResponse
@@ -68,8 +68,8 @@ namespace Classroom.API.Services
 
             return response;
         }
-        public override async Task<GrpcLessonProgressResponse> CreateLessonProgress(
-            CreateLessonProgressRequest request,
+        public override async Task<GrpcLessonProgressResponse> UpdateLessonProgress(
+            UpdateLessonProgressRequest request,
             ServerCallContext context
         )
         {
@@ -93,13 +93,13 @@ namespace Classroom.API.Services
             };
             return response;
         }
-        public override async Task<GrpcSectionProgressResponse> CreateSectionProgress(
-            CreateSectionProgressRequest request,
+        public override async Task<GrpcSectionProgressResponse> UpdateSectionProgress(
+            UpdateSectionProgressRequest request,
             ServerCallContext context
         )
         {
             // Map request gRPC → domain model
-            var command = new UpdateSectionProgressCommand(request.LessonProgressId, request.SectionId); 
+            var command = new UpdateSectionProgressCommand(request.EnrollmentId, request.LessonId, request.SectionId); 
             
             var result = await _mediator.Send(command);
 

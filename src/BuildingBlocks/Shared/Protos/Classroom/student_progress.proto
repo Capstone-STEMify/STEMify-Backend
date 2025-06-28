@@ -9,20 +9,21 @@ import "google/protobuf/wrappers.proto";
 package studentProgress;
 
 service GrpcStudentProgress {
-	rpc CreateLessonProgress (CreateLessonProgressRequest) returns (GrpcLessonProgressResponse);
-	rpc CreateSectionProgress (CreateSectionProgressRequest) returns (GrpcSectionProgressResponse);
+	rpc UpdateLessonProgress (UpdateLessonProgressRequest) returns (GrpcLessonProgressResponse);
+	rpc UpdateSectionProgress (UpdateSectionProgressRequest) returns (GrpcSectionProgressResponse);
 	rpc GetLessonProgress (GetLessonProgressRequest) returns (GrpcPagedLessonProgressResponse);
 	rpc GetSectionProgress (GetSectionProgressRequest) returns (GrpcPagedSectionProgressResponse);
 }
 
-message CreateLessonProgressRequest {
+message UpdateLessonProgressRequest {
 	int32 enrollmentId = 1;
 	int32 lessonId = 2;
 }
 
-message CreateSectionProgressRequest {
-	int32 lessonProgressId = 1;
-	int32 sectionId = 2;
+message UpdateSectionProgressRequest {
+	int32 enrollmentId = 1;
+	int32 lessonId = 2;
+	int32 sectionId = 3;
 }
 
 message GetLessonProgressRequest {
@@ -30,7 +31,8 @@ message GetLessonProgressRequest {
 }
 
 message GetSectionProgressRequest {
-	int32 lessonProgressId = 1;
+	int32 enrollmentId = 1;
+	int32 lessonId = 2;
 }
 
 message LessonProgressModel {

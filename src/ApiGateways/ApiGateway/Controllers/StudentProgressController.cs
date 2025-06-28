@@ -6,7 +6,7 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    [Route("api/student-progress")]
+    [Route("api/enrollments")]
     [ApiController]
     public class StudentProgressController : ControllerBase
     {
@@ -15,32 +15,32 @@ namespace ApiGateway.Controllers
         {
             _studentProgressBusiness = studentProgressBusiness;
         }
-        [HttpPatch("{enrollmentId}/lessons/{lessonId}")]
-        public async Task<IActionResult> CreateLessonProgressAsync(
+        [HttpPatch("{enrollmentId}/lesson-progress/{lessonId}")]
+        public async Task<IActionResult> UpdateLessonProgressAsync(
             [FromRoute] int enrollmentId, int lessonId
         )
         {
-            var result = await _studentProgressBusiness.CreateLessonProgressAsync(enrollmentId, lessonId);
+            var result = await _studentProgressBusiness.UpdateLessonProgressAsync(enrollmentId, lessonId);
             return Ok(new ApiSuccessResult<StudentLessonProgressResponse>(result));
         }
-        [HttpPatch("lessons/{lessonProgressId}/sections/{sectionId}")]
-        public async Task<IActionResult> CreateSectionProgressAsync(
-            [FromRoute] int lessonProgressId, int sectionId
+        [HttpPatch("{enrollmentId}/lesson-progress/{lessonId}/section-progress/{sectionId}")]
+        public async Task<IActionResult> UpdateSectionProgressAsync(
+            [FromRoute] int enrollmentId, int lessonId, int sectionId
         )
         {
-            var result = await _studentProgressBusiness.CreateSectionProgressAsync(lessonProgressId, sectionId);
+            var result = await _studentProgressBusiness.UpdateSectionProgressAsync(enrollmentId, lessonId, sectionId);
             return Ok(new ApiSuccessResult<StudentSectionProgressResponse>(result));
         }
-        [HttpGet("{enrollmentId}/lessons")]
+        [HttpGet("{enrollmentId}/lesson-progress")]
         public async Task<IActionResult> GetPagedLessonProgressAsync([FromRoute] int enrollmentId)
         {
             var result = await _studentProgressBusiness.GetPagedLessonProgressAsycn(enrollmentId);
             return Ok(new ApiSuccessResult<PageList<StudentLessonProgressResponse>>(result));
         }
-        [HttpGet("lessons/{lessonProgressId}/sections")]
-        public async Task<IActionResult> GetPagedSectionProgressAsync([FromRoute] int lessonProgressId)
+        [HttpGet("{enrollmentId}/lesson-progress/{lessonId}/section-progress")]
+        public async Task<IActionResult> GetPagedSectionProgressAsync([FromRoute] int enrollmentId, int lessonId)
         {
-            var result = await _studentProgressBusiness.GetPagedSectionProgressAsycn(lessonProgressId);
+            var result = await _studentProgressBusiness.GetPagedSectionProgressAsycn(enrollmentId, lessonId);
             return Ok(new ApiSuccessResult<PageList<StudentSectionProgressResponse>>(result));
         }
     }

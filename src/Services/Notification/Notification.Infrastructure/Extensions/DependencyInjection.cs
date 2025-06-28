@@ -41,9 +41,6 @@ namespace Notification.Infrastructure.Extensions
             services.AddScoped<IFCMNotificationService, FCMNotificationService>();
             services.AddScoped<IDeviceService, DeviceService>();
 
-            // Add Infrastructure building blocks
-            services.AddInfrastructureServices(config);
-
             // Add Database Health Check
             services.AddDatabaseHealthCheck<NotificationDbContext>();
 

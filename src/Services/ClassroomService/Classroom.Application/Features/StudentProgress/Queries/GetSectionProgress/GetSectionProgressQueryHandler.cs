@@ -15,7 +15,8 @@ namespace Classroom.Application.Features.StudentProgress.Queries.GetSectionProgr
         public async Task<PageList<StudentSectionProgressModel>> Handle(GetSectionProgressQuery request, CancellationToken cancellationToken)
         {
             var sectionProgress = await _unitOfWork.SectionProgress.FindAsync(
-                predicate: lp => lp.StudentLessonProgressId == request.LessonProgressId,
+                predicate: lp => lp.LessonProgress.EnrollmentId == request.EnrollmentId &&
+                                 lp.LessonProgress.LessonId == request.LessonId,
                 cancellationToken: cancellationToken
             );
             return new PageList<StudentSectionProgressModel>(

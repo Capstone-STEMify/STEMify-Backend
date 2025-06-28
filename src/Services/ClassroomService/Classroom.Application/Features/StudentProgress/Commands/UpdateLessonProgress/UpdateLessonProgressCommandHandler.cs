@@ -29,7 +29,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.UpdateLessonPr
             lessonProgress.Status = ProgressStatus.InProgress;
 
             // get section IDs for the lesson from the gRPC service
-            var sectionIds = await _grpcLessonClient.GetSectionsByLessonIdAsync(request.LessonId);
+            var sectionIds = (await _grpcLessonClient.GetLessonByIdAsync(request.LessonId)).SectionIds;
 
             // Add section progress for each section in the lesson
             foreach (var sectionId in sectionIds)

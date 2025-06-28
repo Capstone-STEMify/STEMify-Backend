@@ -21,14 +21,14 @@ namespace ProxyService.Proxy.StudentProgressProxy
             var response = await _client.GetSectionProgressAsync(request);
             return response;
         }
-        public async Task<GrpcLessonProgressResponse> CreateLessonProgressAsync(CreateLessonProgressRequest request)
+        public async Task<GrpcLessonProgressResponse> UpdateLessonProgressAsync(UpdateLessonProgressRequest request)
         {
-            var response = await _client.CreateLessonProgressAsync(request);    
+            var response = await _client.UpdateLessonProgressAsync(request);    
             return response;
         }
-        public async Task<GrpcSectionProgressResponse> CreateSectionProgressAsync(CreateSectionProgressRequest request)
+        public async Task<GrpcSectionProgressResponse> UpdateSectionProgressAsync(UpdateSectionProgressRequest request)
         {
-            var response = await _client.CreateSectionProgressAsync(request);
+            var response = await _client.UpdateSectionProgressAsync(request);
             return response;
         }
     }
