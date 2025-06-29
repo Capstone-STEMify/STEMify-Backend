@@ -195,6 +195,9 @@ namespace Resource.API.Services
                     IsPublic = request.IsPublic,
                     AgeRangeId = request.AgeRangeId,
                     Duration = request.Duration,
+                    CategoryId = request.CategoryId,
+                    SkillId = request.SkillId,
+                    StandardId = request.StandardId,
                 };
 
                 _logger.LogInformation("📤 Sending query to mediator...");
