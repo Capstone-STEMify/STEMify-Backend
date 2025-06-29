@@ -18,35 +18,32 @@ public class Program
         builder.AddServiceDefaults();
 
         // Configure Kestrel for dual protocol support (HTTP/1.1 and HTTP/2)
-        // Only apply this configuration in production/Azure environments
-        if (!builder.Environment.IsDevelopment())
+        // This is required for Azure Container Apps where only one port is allowed
+        builder.WebHost.ConfigureKestrel(options =>
         {
-            builder.WebHost.ConfigureKestrel(options =>
+            var port = builder.Configuration.GetValue("PORT", 8080);
+
+            // Configure endpoint to support both HTTP/1.1 and HTTP/2
+            options.ListenAnyIP(port, listenOptions =>
             {
-                var port = builder.Configuration.GetValue("PORT", 8080);
+                // CRITICAL: Enable both protocols for Azure Container Apps
+                listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
 
-                // Configure endpoint to support both HTTP/1.1 and HTTP/2
-                options.ListenAnyIP(port, listenOptions =>
-                {
-                    listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-
-                    // Enable HTTP/2 without TLS for Azure Container Apps
-                    // This is required for gRPC in Azure Container Apps environment
-                    listenOptions.UseConnectionLogging();
-                });
-
-                // Additional configuration for production environment
-                // Configure limits for production
-                options.Limits.MaxConcurrentConnections = 1000;
-                options.Limits.MaxConcurrentUpgradedConnections = 100;
-                options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
-                options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
-
-                // Optimize for Azure Container Apps health checks
-                options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
-                //options.Limits.RequestQueueLimit = 100;
+                // Enable HTTP/2 without TLS for Azure Container Apps
+                // This is required for gRPC in Azure Container Apps environment
+                listenOptions.UseConnectionLogging();
             });
-        }
+
+            // Additional configuration for production environment
+            // Configure limits for production
+            options.Limits.MaxConcurrentConnections = 1000;
+            options.Limits.MaxConcurrentUpgradedConnections = 100;
+            options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
+            options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+
+            // Optimize for Azure Container Apps health checks
+            options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
+        });
 
         // 🔧 Enhanced logging configuration for debugging gRPC issues
         builder.Logging.ClearProviders();
@@ -60,7 +57,8 @@ public class Program
         builder.Logging.AddFilter("Resource.API.Services", LogLevel.Information);
 
         Console.WriteLine($"🔧 Resource API - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}");
-        Console.WriteLine($"🔧 Resource API - Kestrel dual protocol: {(!builder.Environment.IsDevelopment() ? "ENABLED" : "DISABLED (Development)")}");
+        Console.WriteLine($"🔧 Resource API - Kestrel dual protocol: ENABLED for all environments");
+        Console.WriteLine($"🔧 Resource API - Port: {builder.Configuration.GetValue("PORT", 8080)}");
 
         builder.AddNpgsqlDbContext<ResourceDbContext>(
             "stemifyresource",
@@ -130,7 +128,7 @@ public class Program
 
         app.MapDefaultEndpoints();
 
-        // 🔧 Add request logging middleware FIRST to capture all requests
+        // Add request logging middleware FIRST to capture all requests
         app.Use(async (context, next) =>
         {
             var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
@@ -152,6 +150,22 @@ public class Program
                     context.Request.Headers["grpc-timeout"]);
             }
 
+            // Enhanced protocol detection for debugging
+            var isGrpcRequest = context.Request.Path.StartsWithSegments("/resource.") ||
+                               context.Request.ContentType?.StartsWith("application/grpc") == true;
+
+            if (isGrpcRequest && context.Request.Protocol != "HTTP/2")
+            {
+                logger.LogWarning("⚠️ gRPC request detected but protocol is {Protocol}, expected HTTP/2",
+                    context.Request.Protocol);
+
+                // Log all headers for debugging
+                foreach (var header in context.Request.Headers)
+                {
+                    logger.LogInformation("🔍 Header: {Key} = {Value}", header.Key, header.Value);
+                }
+            }
+
             try
             {
                 await next();
@@ -169,6 +183,36 @@ public class Program
                     context.Request.Protocol);
                 throw;
             }
+        });
+
+        // 🔧 Add protocol validation middleware for gRPC endpoints
+        app.Use(async (context, next) =>
+        {
+            var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+
+            // Check if this is a gRPC request
+            var isGrpcRequest = context.Request.Path.StartsWithSegments("/resource.");
+
+            if (isGrpcRequest)
+            {
+                // For gRPC requests, ensure we're using HTTP/2
+                if (context.Request.Protocol != "HTTP/2")
+                {
+                    logger.LogError("❌ gRPC request received with wrong protocol: {Protocol}. Expected HTTP/2",
+                        context.Request.Protocol);
+
+                    // Return a proper gRPC error response
+                    context.Response.StatusCode = 426; // Upgrade Required
+                    context.Response.Headers.Add("Upgrade", "h2c");
+                    context.Response.Headers.Add("Connection", "Upgrade");
+                    await context.Response.WriteAsync("HTTP/2 required for gRPC requests");
+                    return;
+                }
+
+                logger.LogInformation("✅ gRPC request validated - Protocol: {Protocol}", context.Request.Protocol);
+            }
+
+            await next();
         });
 
         // Configure the HTTP request pipeline.
