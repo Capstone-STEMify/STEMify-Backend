@@ -32,6 +32,10 @@ namespace Business.Extensions.Mapping
                 CreatedDate = grpcLessonModel.CreatedDate.ToDateTimeOffset(),
                 LastModifiedDate = grpcLessonModel.LastModifiedDate.ToDateTimeOffset(),
                 SectionIds = grpcLessonModel.SectionIds,
+                AgeRangeLabel = grpcLessonModel.AgeRangeLabel,
+                SkillNames = grpcLessonModel.SkillNames.ToList(),
+                StandardNames = grpcLessonModel.StandardNames.ToList(),
+                CategoryNames = grpcLessonModel.CategoryNames.ToList(),
             };
         }
 
@@ -99,6 +103,10 @@ namespace Business.Extensions.Mapping
                 CreatedByUserId = lessonParams.CreatedByUserId ?? string.Empty,
                 Status = lessonParams.Status?.ToString() ?? string.Empty,
                 Duration = lessonParams.Duration,
+                AgeRangeId = lessonParams.AgeRangeId,
+                CategoryId = lessonParams.CategoryId,
+                SkillId = lessonParams.SkillId,
+                StandardId = lessonParams.StandardId,
             };
         }
 

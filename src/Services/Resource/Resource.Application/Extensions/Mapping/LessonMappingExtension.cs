@@ -28,8 +28,12 @@ namespace Resource.Application.Extensions.Mapping
                         model.LastModifiedDate.Value
                     )
                     : null,
+                AgeRangeLabel = model.AgeRangeLabel ?? string.Empty,
             };
 
+            grpcLesson.CategoryNames.AddRange(model.CategoryNames ?? new List<string>());
+            grpcLesson.SkillNames.AddRange(model.SkillNames ?? new List<string>());
+            grpcLesson.StandardNames.AddRange(model.StandardNames ?? new List<string>());
             grpcLesson.SectionIds.AddRange(model.SectionIds ?? new List<int>());
 
             return grpcLesson;

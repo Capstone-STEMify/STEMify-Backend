@@ -106,6 +106,9 @@ namespace Business.Extensions.Mapping
                 Status = courseParams.Status?.ToString() ?? string.Empty,
                 AgeRangeId = courseParams.AgeRangeId,
                 Duration = courseParams.Duration,
+                CategoryId = courseParams.CategoryId,
+                SkillId = courseParams.SkillId,
+                StandardId = courseParams.StandardId,
             };
         }
 

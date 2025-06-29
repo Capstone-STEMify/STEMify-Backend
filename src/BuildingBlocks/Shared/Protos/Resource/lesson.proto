@@ -78,6 +78,10 @@ message QueryLessonsRequest {
     google.protobuf.Int32Value courseId = 6;
     string status = 7;
     google.protobuf.Int32Value duration = 8;
+    google.protobuf.Int32Value ageRangeId = 9;
+    google.protobuf.Int32Value skillId = 10;
+    google.protobuf.Int32Value categoryId = 11;
+    google.protobuf.Int32Value standardId = 12;
 }
 
 message LessonList {
@@ -97,6 +101,10 @@ message LessonResponse {
     google.protobuf.Timestamp createdDate = 10;
     google.protobuf.Timestamp lastModifiedDate = 11;
     repeated int32 sectionIds = 12;
+    repeated string categoryNames = 13;
+    repeated string skillNames = 14;
+    repeated string standardNames = 15;
+    string ageRangeLabel = 16;
 }
 
 message PagedLessonList {
