@@ -168,6 +168,10 @@ namespace Resource.API.Services
                     Status = status,
                     CourseId = request.CourseId,
                     Duration = request.Duration,
+                    AgeRangeId = request.AgeRangeId,
+                    CategoryId = request.CategoryId,
+                    SkillId = request.SkillId,
+                    StandardId = request.StandardId,
                 };
                 var result = await _mediator.Send(query);
                 return result;

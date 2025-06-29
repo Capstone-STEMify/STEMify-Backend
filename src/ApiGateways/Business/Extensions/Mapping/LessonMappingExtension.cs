@@ -103,6 +103,10 @@ namespace Business.Extensions.Mapping
                 CreatedByUserId = lessonParams.CreatedByUserId ?? string.Empty,
                 Status = lessonParams.Status?.ToString() ?? string.Empty,
                 Duration = lessonParams.Duration,
+                AgeRangeId = lessonParams.AgeRangeId,
+                CategoryId = lessonParams.CategoryId,
+                SkillId = lessonParams.SkillId,
+                StandardId = lessonParams.StandardId,
             };
         }
 

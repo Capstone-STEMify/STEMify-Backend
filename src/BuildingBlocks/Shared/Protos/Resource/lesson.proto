@@ -78,6 +78,10 @@ message QueryLessonsRequest {
     google.protobuf.Int32Value courseId = 6;
     string status = 7;
     google.protobuf.Int32Value duration = 8;
+    google.protobuf.Int32Value ageRangeId = 9;
+    google.protobuf.Int32Value skillId = 10;
+    google.protobuf.Int32Value categoryId = 11;
+    google.protobuf.Int32Value standardId = 12;
 }
 
 message LessonList {
