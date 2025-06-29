@@ -15,8 +15,8 @@ properties:
     ingress:
       external: true
       targetPort: {{ targetPortOrDefault 8080 }}
-      transport: auto
-      allowInsecure: true
+      transport: http2
+      # allowInsecure: true
     registries:
       - server: {{ .Env.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
         identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
