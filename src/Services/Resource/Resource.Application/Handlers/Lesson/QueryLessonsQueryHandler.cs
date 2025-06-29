@@ -66,6 +66,17 @@ namespace Resource.Application.Handlers.Lesson
                     query =>
                         query
                             .Include(c => c.Sections)
+                            .Include(c => c.Course)
+                                .ThenInclude(c => c.AgeRange)
+                            .Include(c => c.Course)
+                                .ThenInclude(c => c.CourseSkills)
+                                    .ThenInclude(c => c.Skill)
+                            .Include(c => c.Course)
+                                .ThenInclude(c => c.CourseCategories)
+                                    .ThenInclude(c => c.Category)
+                            .Include(c => c.Course)
+                                .ThenInclude(c => c.CourseStandards)
+                                    .ThenInclude(c => c.Standard)
                             .Select(lesson => new Models.Lesson.LessonResponse
                             {
                                 Id = lesson.Id,
@@ -83,6 +94,22 @@ namespace Resource.Application.Handlers.Lesson
                                     lesson.Sections != null
                                         ? lesson.Sections.Select(s => s.Id).ToList()
                                         : new List<int>(),
+                                AgeRangeLabel =
+                                    lesson.Course.AgeRange != null
+                                        ? lesson.Course.AgeRange.AgeRangeLabel
+                                        : string.Empty,
+                                CategoryNames = lesson.Course
+                                    .CourseCategories.Where(cc => cc.Category != null)
+                                    .Select(cc => cc.Category.CategoryName)
+                                    .ToList(),
+                                SkillNames = lesson.Course
+                                    .CourseSkills.Where(cs => cs.Skill != null)
+                                    .Select(cs => cs.Skill.SkillName)
+                                    .ToList(),
+                                StandardNames = lesson.Course
+                                    .CourseStandards.Where(cs => cs.Standard != null)
+                                    .Select(cs => cs.Standard.StandardName)
+                                    .ToList(),
                             }),
                     sortExpression: sortExpression,
                     predicate: predicate,

@@ -32,6 +32,10 @@ namespace Business.Extensions.Mapping
                 CreatedDate = grpcLessonModel.CreatedDate.ToDateTimeOffset(),
                 LastModifiedDate = grpcLessonModel.LastModifiedDate.ToDateTimeOffset(),
                 SectionIds = grpcLessonModel.SectionIds,
+                AgeRangeLabel = grpcLessonModel.AgeRangeLabel,
+                SkillNames = grpcLessonModel.SkillNames.ToList(),
+                StandardNames = grpcLessonModel.StandardNames.ToList(),
+                CategoryNames = grpcLessonModel.CategoryNames.ToList(),
             };
         }
 

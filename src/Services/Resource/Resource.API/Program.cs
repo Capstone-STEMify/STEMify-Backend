@@ -19,30 +19,30 @@ public class Program
 
         // Configure Kestrel for dual protocol support (HTTP/1.1 and HTTP/2)
         // This is required for Azure Container Apps where only one port is allowed
-        builder.WebHost.ConfigureKestrel(options =>
-        {
-            var port = builder.Configuration.GetValue("PORT", 8080);
+        //builder.WebHost.ConfigureKestrel(options =>
+        //{
+        //    var port = builder.Configuration.GetValue("PORT", 8080);
 
-            options.ListenAnyIP(port, listenOptions =>
-            {
-                listenOptions.UseHttps();
-                listenOptions.Protocols = HttpProtocols.Http2;
+        //    options.ListenAnyIP(port, listenOptions =>
+        //    {
+        //        listenOptions.UseHttps();
+        //        listenOptions.Protocols = HttpProtocols.Http2;
 
-                // Enable HTTP/2 without TLS for Azure Container Apps
-                // This is required for gRPC in Azure Container Apps environment
-                listenOptions.UseConnectionLogging();
-            });
+        //        // Enable HTTP/2 without TLS for Azure Container Apps
+        //        // This is required for gRPC in Azure Container Apps environment
+        //        listenOptions.UseConnectionLogging();
+        //    });
 
-            // Additional configuration for production environment
-            // Configure limits for production
-            options.Limits.MaxConcurrentConnections = 1000;
-            options.Limits.MaxConcurrentUpgradedConnections = 100;
-            options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
-            options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+        //    // Additional configuration for production environment
+        //    // Configure limits for production
+        //    options.Limits.MaxConcurrentConnections = 1000;
+        //    options.Limits.MaxConcurrentUpgradedConnections = 100;
+        //    options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
+        //    options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
 
-            // Optimize for Azure Container Apps health checks
-            options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
-        });
+        //    // Optimize for Azure Container Apps health checks
+        //    options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
+        //});
 
         // 🔧 Enhanced logging configuration for debugging gRPC issues
         builder.Logging.ClearProviders();
