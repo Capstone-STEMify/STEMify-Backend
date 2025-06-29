@@ -161,6 +161,14 @@ namespace Resource.API.Services
                     request.PageSize
                 );
 
+                // 🔧 Enhanced logging for protocol debugging
+                _logger.LogInformation(
+                    "📡 gRPC Request Details - Protocol: {Protocol}, ContentType: {ContentType}, UserAgent: {UserAgent}",
+                    context.RequestHeaders.FirstOrDefault(h => h.Key == ":scheme")?.Value ?? "unknown",
+                    context.RequestHeaders.FirstOrDefault(h => h.Key == "content-type")?.Value ?? "unknown",
+                    context.RequestHeaders.FirstOrDefault(h => h.Key == "user-agent")?.Value ?? "unknown"
+                );
+
                 Domain.Enums.CourseStatus? status = null;
                 if (!string.IsNullOrWhiteSpace(request.Status))
                 {
@@ -202,7 +210,7 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ QueryCourses failed");
+                _logger.LogError(ex, "❌ QueryCourses failed for request: {@Request}", request);
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"QueryCourses failed: {ex.Message}")
                 );

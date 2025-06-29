@@ -28,20 +28,29 @@ namespace Shared.Extensions
                     $"❌ ERROR: gRPC client {clientTypeName} address is null or empty!"
                 );
             }
+
+            Console.WriteLine($"🔧 Configuring gRPC client {typeof(T).Name} with address: {address}");
+
             services
                 .AddGrpcClient<T>(options =>
                 {
                     // Set gRPC service base address
                     options.Address = new Uri(address);
                 })
-                .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+                .ConfigurePrimaryHttpMessageHandler(() =>
                 {
-                    PooledConnectionIdleTimeout = Timeout.InfiniteTimeSpan,
-                    KeepAlivePingDelay = TimeSpan.FromSeconds(60),
-                    KeepAlivePingTimeout = TimeSpan.FromSeconds(30),
-                    EnableMultipleHttp2Connections = true,
-                    ConnectTimeout = TimeSpan.FromSeconds(10),
-                    PooledConnectionLifetime = TimeSpan.FromMinutes(10)
+                    var handler = new SocketsHttpHandler
+                    {
+                        PooledConnectionIdleTimeout = Timeout.InfiniteTimeSpan,
+                        KeepAlivePingDelay = TimeSpan.FromSeconds(60),
+                        KeepAlivePingTimeout = TimeSpan.FromSeconds(30),
+                        EnableMultipleHttp2Connections = true,
+                        ConnectTimeout = TimeSpan.FromSeconds(10),
+                        PooledConnectionLifetime = TimeSpan.FromMinutes(10)
+                    };
+
+                    Console.WriteLine($"🔧 {typeof(T).Name}: SocketsHttpHandler configured with HTTP/2 optimizations");
+                    return handler;
                 })
                 .ConfigureChannel(c =>
                 {
@@ -50,6 +59,8 @@ namespace Shared.Extensions
                     {
                         MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() },
                     };
+
+                    Console.WriteLine($"🔧 {typeof(T).Name}: Retry policy configured");
                 });
 
             return services;

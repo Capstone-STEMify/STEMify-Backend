@@ -1,4 +1,5 @@
 ﻿using Google.Protobuf.WellKnownTypes;
+using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.Base;
 using Shared.Protos.Resource;
 
@@ -7,11 +8,15 @@ namespace ProxyService.Proxy.CourseGrpcProxy
     public class CourseServiceProxy : BaseProxy, ICourseServiceProxy
     {
         private readonly CourseService.CourseServiceClient _courseClient;
+        private readonly ILogger<CourseServiceProxy> _logger;
 
-        public CourseServiceProxy(CourseService.CourseServiceClient courseClient)
+        public CourseServiceProxy(
+            CourseService.CourseServiceClient courseClient,
+            ILogger<CourseServiceProxy> logger)
             : base(typeof(CourseServiceProxy))
         {
             _courseClient = courseClient ?? throw new ArgumentNullException(nameof(courseClient));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         public async Task<CourseResponse> GetCourseByIdAsync(int courseId)
@@ -53,9 +58,35 @@ namespace ProxyService.Proxy.CourseGrpcProxy
 
         public async Task<PagedCourseList> GetPagedCourseList(QueryCoursesRequest request)
         {
-            var response = await _courseClient.QueryCoursesAsync(request);
+            try
+            {
+                _logger.LogInformation(
+                    "🔍 Making gRPC call to QueryCoursesAsync - Search: '{Search}', PageNumber: {PageNumber}, PageSize: {PageSize}",
+                    request.Search,
+                    request.PageNumber,
+                    request.PageSize
+                );
 
-            return response;
+                var response = await _courseClient.QueryCoursesAsync(request);
+
+                _logger.LogInformation(
+                    "✅ gRPC call completed successfully - TotalCount: {TotalCount}, Items: {ItemCount}",
+                    response.TotalCount,
+                    response.Courses.Count
+                );
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "❌ gRPC call failed for QueryCoursesAsync - Search: '{Search}', PageNumber: {PageNumber}, Error: {ErrorMessage}",
+                    request.Search,
+                    request.PageNumber,
+                    ex.Message
+                );
+                throw;
+            }
         }
     }
 }

@@ -40,13 +40,28 @@ public class Program
                 options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
             });
         }
+
+        // 🔧 Enhanced logging configuration for API Gateway
+        builder.Logging.ClearProviders();
+        builder.Logging.AddConsole();
+
+        // Enable detailed logging for gRPC clients and HTTP
+        builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting", LogLevel.Information);
+        builder.Logging.AddFilter("Microsoft.AspNetCore.Mvc", LogLevel.Information);
+        builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Information);
+        builder.Logging.AddFilter("Grpc.Net.Client", LogLevel.Debug);
+        builder.Logging.AddFilter("Business.BusinessServices", LogLevel.Information);
+        builder.Logging.AddFilter("ProxyService.Proxy", LogLevel.Information);
+
+        Console.WriteLine($"🔧 API Gateway - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}");
+        Console.WriteLine($"🔧 API Gateway - Kestrel dual protocol: {(!builder.Environment.IsDevelopment() ? "ENABLED" : "DISABLED (Development)")}");
+
         builder
             .Services.AddControllers()
             .AddJsonOptions(opts =>
             {
                 opts.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
             });
-        // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();

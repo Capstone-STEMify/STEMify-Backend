@@ -48,6 +48,20 @@ public class Program
             });
         }
 
+        // 🔧 Enhanced logging configuration for debugging gRPC issues
+        builder.Logging.ClearProviders();
+        builder.Logging.AddConsole();
+
+        // Enable detailed logging for gRPC and HTTP
+        builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting", LogLevel.Information);
+        builder.Logging.AddFilter("Microsoft.AspNetCore.Routing", LogLevel.Information);
+        builder.Logging.AddFilter("Microsoft.AspNetCore.Server.Kestrel", LogLevel.Information);
+        builder.Logging.AddFilter("Grpc", LogLevel.Debug);
+        builder.Logging.AddFilter("Resource.API.Services", LogLevel.Information);
+
+        Console.WriteLine($"🔧 Resource API - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}");
+        Console.WriteLine($"🔧 Resource API - Kestrel dual protocol: {(!builder.Environment.IsDevelopment() ? "ENABLED" : "DISABLED (Development)")}");
+
         builder.AddNpgsqlDbContext<ResourceDbContext>(
             "stemifyresource",
             configureSettings: settings =>
@@ -76,7 +90,7 @@ public class Program
         builder.Services.AddInfrastructureServices(builder.Configuration);
         builder.Services.AddApiServices(builder.Configuration);
 
-        // Configure gRPC services with proper options
+        // Configure gRPC services with enhanced logging
         builder.Services.AddGrpc(options =>
         {
             options.EnableDetailedErrors = builder.Environment.IsDevelopment();
@@ -116,6 +130,47 @@ public class Program
 
         app.MapDefaultEndpoints();
 
+        // 🔧 Add request logging middleware FIRST to capture all requests
+        app.Use(async (context, next) =>
+        {
+            var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+
+            logger.LogInformation(
+                "📥 Incoming Request - Method: {Method}, Path: {Path}, Protocol: {Protocol}, ContentType: {ContentType}, UserAgent: {UserAgent}",
+                context.Request.Method,
+                context.Request.Path,
+                context.Request.Protocol,
+                context.Request.ContentType ?? "null",
+                context.Request.Headers.UserAgent.ToString() ?? "null"
+            );
+
+            // Log important headers for gRPC debugging
+            if (context.Request.Headers.ContainsKey("grpc-encoding"))
+            {
+                logger.LogInformation("🔧 gRPC headers detected - Encoding: {Encoding}, Timeout: {Timeout}",
+                    context.Request.Headers["grpc-encoding"],
+                    context.Request.Headers["grpc-timeout"]);
+            }
+
+            try
+            {
+                await next();
+
+                logger.LogInformation(
+                    "📤 Request completed - Status: {StatusCode}, Protocol: {Protocol}",
+                    context.Response.StatusCode,
+                    context.Request.Protocol
+                );
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "❌ Request failed - Path: {Path}, Protocol: {Protocol}",
+                    context.Request.Path,
+                    context.Request.Protocol);
+                throw;
+            }
+        });
+
         // Configure the HTTP request pipeline.
         // Add gRPC services - these will automatically handle HTTP/2 requests
         app.MapGrpcService<CourseGrpcService>();
@@ -130,6 +185,8 @@ public class Program
         app.MapGrpcService<SectionGrpcService>();
         app.MapGrpcService<QuizGrpcService>();
 
+        Console.WriteLine("🔧 Resource API - gRPC services mapped successfully");
+
         // Add HTTP endpoints for HTTP/1.1 requests on specific routes to avoid conflicts
         app.MapGet(
                 "/api/info",
@@ -139,6 +196,9 @@ public class Program
                         Service = "Resource API",
                         Status = "Running",
                         Protocols = new[] { "HTTP/1.1", "HTTP/2 (gRPC)" },
+                        Environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Unknown",
+                        Port = Environment.GetEnvironmentVariable("PORT") ?? "8080",
+                        Timestamp = DateTimeOffset.UtcNow,
                         Endpoints = new
                         {
                             Health = "/health",
