@@ -28,7 +28,7 @@ namespace Notification.API.Consumers
                 UserId = request.StudentId,
                 Message = $"Welcome to **{request.CourseTitle}**. \n" +
                           $"Start your learning journey now!",
-                ClickUrl = $"/courses/{request.CourseId}"
+                ClickUrl = $"api/courses/{request.CourseId}"
             };
 
             await _mediator.Send(command);

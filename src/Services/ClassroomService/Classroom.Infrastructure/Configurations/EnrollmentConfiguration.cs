@@ -35,7 +35,7 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
         // Configure navigation property: LessonProgress
         builder
             .HasMany(e => e.LessonProgress)
-            .WithOne() 
+            .WithOne(e => e.Enrollment) 
             .HasForeignKey(lp => lp.EnrollmentId)
             .OnDelete(DeleteBehavior.Cascade);
     }

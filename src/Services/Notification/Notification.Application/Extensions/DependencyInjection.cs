@@ -1,5 +1,7 @@
 ﻿using System.Reflection;
 using FluentValidation;
+using Infrastructure.Idempotency;
+using Infrastructure.Resilience;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -17,6 +19,8 @@ namespace Notification.Application.Extensions
             );
 
             services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+            services.AddScoped<IIdempotencyService, InMemoryIdempotencyService>();
+            services.AddScoped<IPollyResilienceService, PollyResilienceService>();
 
             services.AddGrpc();
 

@@ -1,7 +1,9 @@
-﻿namespace Classroom.Application.Common.Interfaces.Grpc
+﻿using Classroom.Application.Models.ClassroomModels;
+
+namespace Classroom.Application.Common.Interfaces.Grpc
 {
     public interface IGrpcLessonClient
     {
-        Task<IReadOnlyList<int>> GetSectionsByLessonIdAsync(int lessonId);
+        Task<LessonModel> GetLessonByIdAsync(int lessonId);
     }
 }

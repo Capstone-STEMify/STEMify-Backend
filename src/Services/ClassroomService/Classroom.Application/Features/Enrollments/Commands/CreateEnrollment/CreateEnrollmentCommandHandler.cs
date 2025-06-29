@@ -48,6 +48,19 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
             if (existingEnrollment == null)
             {
                 await _unitOfWork.Enrollments.AddAsync(enrollment, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                // Add lesson progress since this is a new enrollment
+                foreach (var lessonId in course.LessonIds)
+                {
+                    var lessonProgress = new StudentLessonProgress
+                    {
+                        EnrollmentId = enrollment.Id,
+                        LessonId = lessonId,
+                        Status = ProgressStatus.NotStarted,
+                    };
+                    await _unitOfWork.LessonProgress.AddAsync(lessonProgress, cancellationToken);
+                }
             }
             else if (existingEnrollment.Status == EnrollmentStatus.Dropped)
             {
@@ -62,20 +75,7 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
                     $"The student is already enrolled in this course."
                 );
             }
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            // Add lesson progress for each lesson in the course
-            foreach (var lessonId in course.LessonIds)
-            {
-                var lessonProgress = new StudentLessonProgress
-                {
-                    EnrollmentId = enrollment.Id,
-                    LessonId = lessonId,
-                    Status = ProgressStatus.NotStarted,
-                };
-                await _unitOfWork.LessonProgress.AddAsync(lessonProgress, cancellationToken);
-            }
-
+            
             // Publish events to queue 
             var enrollmentCreated = new EnrollmentCreatedEvent
             {

@@ -38,7 +38,7 @@ namespace Classroom.Infrastructure.Configurations
             // Navigation: SectionProgress
             builder
                 .HasMany(x => x.SectionProgress)
-                .WithOne()
+                .WithOne(x => x.LessonProgress)
                 .HasForeignKey(x => x.StudentLessonProgressId)
                 .OnDelete(DeleteBehavior.Cascade);
 

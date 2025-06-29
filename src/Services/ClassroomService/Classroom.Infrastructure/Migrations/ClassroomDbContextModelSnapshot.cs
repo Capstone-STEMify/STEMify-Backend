@@ -508,20 +508,24 @@ namespace Classroom.Infrastructure.Migrations
 
             modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>
                 {
-                    b.HasOne("Classroom.Domain.Entities.Enrollment", null)
+                    b.HasOne("Classroom.Domain.Entities.Enrollment", "Enrollment")
                         .WithMany("LessonProgress")
                         .HasForeignKey("EnrollmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Enrollment");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.StudentSectionProgress", b =>
                 {
-                    b.HasOne("Classroom.Domain.Entities.StudentLessonProgress", null)
+                    b.HasOne("Classroom.Domain.Entities.StudentLessonProgress", "LessonProgress")
                         .WithMany("SectionProgress")
                         .HasForeignKey("StudentLessonProgressId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("LessonProgress");
                 });
 
             modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.OutboxMessage", b =>
