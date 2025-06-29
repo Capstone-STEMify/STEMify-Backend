@@ -2,6 +2,8 @@
 using Infrastructure.Abstractions.Services.File;
 using Infrastructure.Extensions;
 using Infrastructure.HealthChecks;
+using Infrastructure.Idempotency;
+using Infrastructure.Resilience;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Notification.Application.Common.Interfaces;
@@ -41,8 +43,9 @@ namespace Notification.Infrastructure.Extensions
             services.AddScoped<IFCMNotificationService, FCMNotificationService>();
             services.AddScoped<IDeviceService, DeviceService>();
 
-            // Add Infrastructure building blocks
-            services.AddInfrastructureServices(config);
+            // Add Infrastructure building blocks services
+            services.AddPollyResilience(config);
+            services.AddIdempotency();
 
             // Add Database Health Check
             services.AddDatabaseHealthCheck<NotificationDbContext>();

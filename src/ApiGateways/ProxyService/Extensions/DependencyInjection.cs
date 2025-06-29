@@ -91,7 +91,7 @@ namespace ProxyService.Extensions
         }
 
         /// <summary>
-        /// ✅ Get gRPC URL with validation and fallback logic
+        /// Get gRPC URL with validation and fallback logic
         /// </summary>
         private static string GetGrpcUrl(
             IConfiguration config,
@@ -107,7 +107,7 @@ namespace ProxyService.Extensions
                 return configUrl;
             }
 
-            // ✅ Fallback 1: Try to construct from Azure Container Apps domain
+            // Fallback 1: Try to construct from Azure Container Apps domain
             var containerAppsDomain = Environment.GetEnvironmentVariable(
                 "AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN"
             );
@@ -120,7 +120,7 @@ namespace ProxyService.Extensions
                 return azureUrl;
             }
 
-            // ✅ Fallback 2: Development/localhost URLs
+            // Fallback 2: Development/localhost URLs
             var fallbackUrl = configKey switch
             {
                 "GrpcNotificationUrl" => "http://localhost:7004",
