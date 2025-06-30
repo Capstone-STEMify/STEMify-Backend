@@ -1,6 +1,8 @@
-﻿using MediatR;
+﻿using Contracts.Abstractions.Services;
+using MediatR;
 using Resource.Application.Commands.Lesson;
 using Resource.Application.Common.Interfaces;
+using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Lesson
@@ -8,10 +10,12 @@ namespace Resource.Application.Handlers.Lesson
     public class CreateLessonCommandHandler : IRequestHandler<CreateLessonCommand, LessonResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly ICloudinaryService _cloudinaryService;
 
-        public CreateLessonCommandHandler(IResourceUnitOfWork unitOfWork)
+        public CreateLessonCommandHandler(IResourceUnitOfWork unitOfWork, ICloudinaryService cloudinaryService)
         {
             _unitOfWork = unitOfWork;
+            _cloudinaryService = cloudinaryService;
         }
 
         public async Task<LessonResponse> Handle(
@@ -21,10 +25,22 @@ namespace Resource.Application.Handlers.Lesson
         {
             try
             {
+                string imageUrl = "";
+                if (request.ImageBytes != null && request.ImageBytes.Length > 0)
+                {
+                    var uploadRequest = new UploadImageBytesRequest
+                    {
+                        FileBytes = request.ImageBytes,
+                        FileName = $"{request.Title}-image",
+                        ContentType = "image/jpeg"
+                    };
+                    imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                }
+
                 var lesson = new Domain.Entities.Lesson
                 {
                     Title = request.Title,
-                    ImageUrl = request.ImageUrl,
+                    ImageUrl = imageUrl,
                     Description = request.Description,
                     OrderIndex = request.OrderIndex,
                     Duration = request.Duration,
@@ -56,32 +72,7 @@ namespace Resource.Application.Handlers.Lesson
                                 lesson.LastModifiedDate.Value
                             )
                             : null,
-                    AgeRangeLabel = lesson.Course?.AgeRange?.AgeRangeLabel,
                 };
-
-                response.CategoryNames.AddRange(
-                   lesson.Course?
-                       .CourseCategories?.Where(cc =>
-                           cc.Category != null && !string.IsNullOrEmpty(cc.Category.CategoryName)
-                       )
-                       .Select(cc => cc.Category.CategoryName) ?? Enumerable.Empty<string>()
-               );
-
-                response.SkillNames.AddRange(
-                    lesson.Course?
-                        .CourseSkills?.Where(cc =>
-                            cc.Skill != null && !string.IsNullOrEmpty(cc.Skill.SkillName)
-                        )
-                        .Select(cc => cc.Skill.SkillName) ?? Enumerable.Empty<string>()
-                );
-
-                response.StandardNames.AddRange(
-                    lesson.Course?
-                        .CourseStandards?.Where(cc =>
-                            cc.Standard != null && !string.IsNullOrEmpty(cc.Standard.StandardName)
-                        )
-                        .Select(cc => cc.Standard.StandardName) ?? Enumerable.Empty<string>()
-                );
 
                 return response;
             }

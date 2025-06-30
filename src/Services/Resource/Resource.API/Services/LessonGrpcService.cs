@@ -4,6 +4,7 @@ using MediatR;
 using Resource.Application.Commands.Lesson;
 using Resource.Application.Queries.Lesson;
 using Shared.Protos.Resource;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Resource.API.Services
 {
@@ -26,7 +27,7 @@ namespace Resource.API.Services
                 var command = new CreateLessonCommand
                 {
                     Title = request.Title,
-                    ImageUrl = request.ImageUrl,
+                    ImageBytes = request.Image?.ToByteArray(),
                     Description = request.Description,
                     Duration = request.Duration,
                     Status = request.Status,
@@ -82,7 +83,7 @@ namespace Resource.API.Services
                 {
                     Id = request.Id,
                     Title = request.Title,
-                    ImageUrl = request.ImageUrl,
+                    ImageBytes = request.Image?.ToByteArray(),
                     Description = request.Description,
                     Duration = request.Duration,
                     Status = request.Status,

@@ -1,4 +1,5 @@
 ﻿using Business.Models.Lesson;
+using Google.Protobuf;
 using Infrastructure.Abstractions.Paging;
 using Shared.Protos.Resource;
 
@@ -61,7 +62,7 @@ namespace Business.Extensions.Mapping
 
         // Mapping from Request Model to GRPC request
 
-        public static CreateLessonRequest ToCreateLessonRequest(
+        public static async Task<CreateLessonRequest> ToCreateLessonRequest(
             this LessonCreateRequest lessonCreate
         )
         {
@@ -72,10 +73,22 @@ namespace Business.Extensions.Mapping
                     "Lesson create request cannot be null"
                 );
             }
+
+            ByteString imageValue = null;
+
+            if (lessonCreate.Image != null && lessonCreate.Image.Length > 0)
+            {
+                using (var ms = new MemoryStream())
+                {
+                    await lessonCreate.Image.CopyToAsync(ms);
+                    imageValue = ByteString.CopyFrom(ms.ToArray());
+                }
+            }
+
             return new CreateLessonRequest
             {
                 Title = lessonCreate.Title,
-                ImageUrl = lessonCreate.ImageUrl,
+                Image = imageValue,
                 Description = lessonCreate.Description,
                 CreatedByUserId = lessonCreate.CreatedByUserId,
                 Duration = lessonCreate.Duration,
@@ -110,7 +123,7 @@ namespace Business.Extensions.Mapping
             };
         }
 
-        public static UpdateLessonRequest ToUpdateLessonRequest(
+        public static async Task<UpdateLessonRequest> ToUpdateLessonRequest(
             this LessonUpdateRequest lessonUpdate
         )
         {
@@ -121,10 +134,22 @@ namespace Business.Extensions.Mapping
                     "Lesson update request cannot be null"
                 );
             }
+
+            ByteString imageValue = null;
+
+            if (lessonUpdate.Image != null && lessonUpdate.Image.Length > 0)
+            {
+                using (var ms = new MemoryStream())
+                {
+                    await lessonUpdate.Image.CopyToAsync(ms);
+                    imageValue = ByteString.CopyFrom(ms.ToArray());
+                }
+            }
+
             return new UpdateLessonRequest
             {
                 Title = lessonUpdate.Title,
-                ImageUrl = lessonUpdate.ImageUrl,
+                Image = imageValue,
                 Description = lessonUpdate.Description,
                 Duration = lessonUpdate.Duration,
                 OrderIndex = lessonUpdate.OrderIndex,

@@ -7,7 +7,7 @@ namespace Resource.Application.Commands.Lesson
     public class CreateLessonCommand : IRequest<LessonResponse>
     {
         public string Title { get; set; }
-        public string ImageUrl { get; set; }
+        public byte[] ImageBytes { get; set; }
         public string Description { get; set; }
         public int Duration { get; set; }
         public int OrderIndex { get; set; }
@@ -26,7 +26,9 @@ namespace Resource.Application.Commands.Lesson
                 .MaximumLength(255)
                 .WithMessage("Title must not exceed 255 characters.");
 
-            RuleFor(x => x.ImageUrl).NotEmpty().WithMessage("Image URL is required.");
+            RuleFor(x => x.ImageBytes)
+                .Must(bytes => bytes == null || bytes.Length <= 5 * 1024 * 1024)
+                .WithMessage("Image size must not exceed 5 MB.");
 
             RuleFor(x => x.Description).NotEmpty().WithMessage("Description is required.");
 

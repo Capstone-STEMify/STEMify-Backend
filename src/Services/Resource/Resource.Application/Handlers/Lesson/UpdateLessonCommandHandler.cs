@@ -1,6 +1,10 @@
-﻿using MediatR;
+﻿using Contracts.Abstractions.Services;
+using MediatR;
 using Resource.Application.Commands.Lesson;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Specifications.Courses;
+using Resource.Application.Specifications.Lessons;
+using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Lesson
@@ -8,10 +12,12 @@ namespace Resource.Application.Handlers.Lesson
     public class UpdateLessonCommandHandler : IRequestHandler<UpdateLessonCommand, LessonResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly ICloudinaryService _cloudinaryService;
 
-        public UpdateLessonCommandHandler(IResourceUnitOfWork unitOfWork)
+        public UpdateLessonCommandHandler(IResourceUnitOfWork unitOfWork, ICloudinaryService cloudinaryService)
         {
             _unitOfWork = unitOfWork;
+            _cloudinaryService = cloudinaryService;
         }
 
         public async Task<LessonResponse> Handle(
@@ -21,15 +27,28 @@ namespace Resource.Application.Handlers.Lesson
         {
             try
             {
-                var lesson = await _unitOfWork.Lessons.FindByIdAsync(request.Id, cancellationToken);
+                var spec = new LessonByIdSpecification(request.Id);
+                var lesson = await _unitOfWork.Lessons.FirstOrDefaultAsync(spec, cancellationToken);
                 if (lesson == null)
                     return null;
+
+                string imageUrl = lesson.ImageUrl;
+                if (request.ImageBytes != null && request.ImageBytes.Length > 0)
+                {
+                    var uploadRequest = new UploadImageBytesRequest
+                    {
+                        FileBytes = request.ImageBytes,
+                        FileName = $"{request.Title}-image",
+                        ContentType = "image/jpeg"
+                    };
+                    imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                }
 
                 lesson.Description = request.Description;
                 lesson.Duration = request.Duration;
                 lesson.Status = (Domain.Enums.LessonStatus)(int)request.Status;
                 lesson.Title = request.Title;
-                lesson.ImageUrl = request.ImageUrl;
+                lesson.ImageUrl = imageUrl;
                 lesson.OrderIndex = request.OrderIndex;
                 lesson.LastModifiedDate = DateTimeOffset.UtcNow;
 

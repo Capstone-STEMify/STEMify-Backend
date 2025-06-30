@@ -32,7 +32,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateLesson([FromBody] LessonCreateRequest request)
+        public async Task<IActionResult> CreateLesson([FromForm] LessonCreateRequest request)
         {
             if (request == null)
             {
@@ -50,7 +50,7 @@ namespace ApiGateway.Controllers
         [HttpPatch("{id}")]
         public async Task<IActionResult> UpdateLesson(
             int id,
-            [FromBody] LessonUpdateRequest request
+            [FromForm] LessonUpdateRequest request
         )
         {
             if (request == null)
