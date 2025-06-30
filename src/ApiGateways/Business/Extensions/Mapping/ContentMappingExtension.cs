@@ -83,7 +83,7 @@ namespace Business.Extensions.Mapping
             {
                 ContentType = (Shared.Protos.Resource.ContentType)contentCreate.ContentType,
                 ContentName = contentCreate.ContentName,
-                FileName = contentCreate.FileName ?? string.Empty,
+                FileName = contentCreate.File == null ? "" : contentCreate.File.FileName,
                 File = fileValue,
                 SectionId = contentCreate.SectionId,
             };

@@ -144,7 +144,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                     {
                         File = new FileDescription(request.FileName, stream),
                         Overwrite = true,
-                        PublicId = Path.GetFileNameWithoutExtension(request.FileName),
+                        PublicId = Path.GetFileName(request.FileName),
                     };
 
                     var uploadResult = await _cloudinary.UploadAsync(uploadParams);
