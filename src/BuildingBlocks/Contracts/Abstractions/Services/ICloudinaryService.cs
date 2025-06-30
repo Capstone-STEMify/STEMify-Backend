@@ -13,5 +13,9 @@ namespace Contracts.Abstractions.Services
         Task<string> UploadFileAsync(string filePath, string publicId);
 
         Task<string> UploadImageAsync(UploadImageBytesRequest file);
+
+        Task<UploadVideoResponse> UploadVideoAsync(UploadVideoBytesRequest request);
+
+        Task<string> UploadDocumentAsync(UploadDocumentBytesRequest request);
     }
 }

@@ -133,5 +133,58 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                 throw new Exception($"Error uploading file: {ex.Message}");
             }
         }
+
+        public async Task<string> UploadDocumentAsync(UploadDocumentBytesRequest request)
+        {
+            try
+            {
+                using (var stream = new MemoryStream(request.FileBytes))
+                {
+                    var uploadParams = new RawUploadParams
+                    {
+                        File = new FileDescription(request.FileName, stream),
+                        Overwrite = true,
+                        PublicId = Path.GetFileNameWithoutExtension(request.FileName)
+                    };
+
+                    var uploadResult = await _cloudinary.UploadAsync(uploadParams);
+                    return uploadResult.Url.ToString();
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error uploading document: {ex.Message}");
+            }
+        }
+
+        public async Task<UploadVideoResponse> UploadVideoAsync(UploadVideoBytesRequest request)
+        {
+            try
+            {
+                using (var stream = new MemoryStream(request.FileBytes))
+                {
+                    var uploadParams = new VideoUploadParams
+                    {
+                        File = new FileDescription(request.FileName, stream),
+                        Overwrite = true,
+                        PublicId = Path.GetFileNameWithoutExtension(request.FileName)
+                    };
+
+                    var uploadResult = await _cloudinary.UploadAsync(uploadParams);
+
+                    var duration = TimeSpan.FromSeconds(uploadResult.Duration);
+
+                    return new UploadVideoResponse
+                    {
+                        VideoUri = uploadResult.Url.ToString(),
+                        Duration = duration
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error uploading video: {ex.Message}");
+            }
+        }
     }
 }
