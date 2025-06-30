@@ -45,7 +45,7 @@ message Course {
 
 message CreateCourseRequest {
     string title = 1;
-    string imageUrl = 2;
+    google.protobuf.BytesValue image = 2;
     string slug = 3;
     string description = 4;
     int32 numberOfSection = 5;
@@ -59,7 +59,7 @@ message CreateCourseRequest {
 message UpdateCourseRequest {
     int32 id = 1;
     string title = 2;
-    string imageUrl = 3;
+    google.protobuf.BytesValue image = 3;
     string slug = 4;
     string description = 5;
     int32 numberOfSection = 6;
