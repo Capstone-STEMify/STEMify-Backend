@@ -38,7 +38,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                 return new UploadVideoResponse
                 {
                     VideoUri = uploadResult.Url.ToString(),
-                    Duration = duration
+                    Duration = (int)duration.TotalMinutes
                 };
             }
             catch (Exception ex)
@@ -144,7 +144,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                     {
                         File = new FileDescription(request.FileName, stream),
                         Overwrite = true,
-                        PublicId = Path.GetFileNameWithoutExtension(request.FileName)
+                        PublicId = Path.GetFileNameWithoutExtension(request.FileName),
                     };
 
                     var uploadResult = await _cloudinary.UploadAsync(uploadParams);
@@ -177,7 +177,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                     return new UploadVideoResponse
                     {
                         VideoUri = uploadResult.Url.ToString(),
-                        Duration = duration
+                        Duration = (int)duration.TotalMinutes
                     };
                 }
             }

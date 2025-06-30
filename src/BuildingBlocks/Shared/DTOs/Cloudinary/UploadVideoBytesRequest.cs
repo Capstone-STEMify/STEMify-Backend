@@ -31,4 +31,3 @@ namespace Shared.DTOs.Cloudinary
         }
     }
 }
-}

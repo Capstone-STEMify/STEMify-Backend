@@ -1,6 +1,8 @@
-﻿using MediatR;
+﻿using Contracts.Abstractions.Services;
+using MediatR;
 using Resource.Application.Commands.Content;
 using Resource.Application.Common.Interfaces;
+using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Content
@@ -9,10 +11,12 @@ namespace Resource.Application.Handlers.Content
         : IRequestHandler<CreateContentCommand, ContentResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly ICloudinaryService _cloudinaryService;
 
-        public CreateContentCommandHandler(IResourceUnitOfWork unitOfWork)
+        public CreateContentCommandHandler(IResourceUnitOfWork unitOfWork, ICloudinaryService cloudinaryService)
         {
             _unitOfWork = unitOfWork;
+            _cloudinaryService = cloudinaryService;
         }
 
         public async Task<ContentResponse> Handle(
@@ -22,13 +26,49 @@ namespace Resource.Application.Handlers.Content
         {
             try
             {
+                string fileUrl = "";
+                int duration = 0;
+                if (request.ContentType == ContentType.Video)
+                {
+                    if (request.FileBytes != null && request.FileBytes.Length > 0)
+                    {
+                        var uploadRequest = new UploadVideoBytesRequest
+                        {
+                            FileBytes = request.FileBytes,
+                            FileName = request.FileName,
+                            ContentType = "video/mp4"
+                        };
+                        var video = await _cloudinaryService.UploadVideoAsync(uploadRequest);
+                        fileUrl = video.VideoUri;
+                        duration = video.Duration;
+                    }
+                }
+                else if (request.ContentType == ContentType.Document)
+                {
+                    if (request.FileBytes != null && request.FileBytes.Length > 0)
+                    {
+                        var uploadRequest = new UploadDocumentBytesRequest
+                        {
+                            FileBytes = request.FileBytes,
+                            FileName = request.FileName,
+                            ContentType = "application/pdf"
+                        };
+                        fileUrl = await _cloudinaryService.UploadDocumentAsync(uploadRequest);
+                        duration = 3;
+                    }
+                }
+                else if (request.ContentType == ContentType.Text)
+                {
+                    fileUrl = "";
+                }
+
                 var content = new Domain.Entities.Content
                 {
                     Status = (Domain.Enums.ContentStatus)(int)request.Status,
                     ContentType = (Domain.Enums.ContentType)(int)request.ContentType,
                     ContentName = request.ContentName,
-                    FileName = request.FileName,
-                    FileUrl = request.FileUrl,
+                    FileName = request.FileName ?? string.Empty,
+                    FileUrl = fileUrl,
                     UploadDate = DateTimeOffset.UtcNow,
                     SectionId = request.SectionId,
                 };

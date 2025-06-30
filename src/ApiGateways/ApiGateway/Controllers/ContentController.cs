@@ -32,7 +32,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateContent([FromBody] ContentCreateRequest request)
+        public async Task<IActionResult> CreateContent([FromForm] ContentCreateRequest request)
         {
             if (request == null)
             {
@@ -53,7 +53,7 @@ namespace ApiGateway.Controllers
         [HttpPatch("{id}")]
         public async Task<IActionResult> UpdateContent(
             int id,
-            [FromBody] ContentUpdateRequest request
+            [FromForm] ContentUpdateRequest request
         )
         {
             if (request == null)
