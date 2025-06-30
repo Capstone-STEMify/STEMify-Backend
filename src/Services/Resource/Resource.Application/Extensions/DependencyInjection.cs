@@ -1,8 +1,10 @@
 ﻿using Contracts.Abstractions.Services;
 using FluentValidation;
 using Infrastructure.Abstractions.Services.Cloudinary;
+using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Resource.Application.Common.Behaviors;
 using System.Reflection;
 
 namespace Resource.Application.Extensions
@@ -16,11 +18,16 @@ namespace Resource.Application.Extensions
         {
             services.AddScoped<ICloudinaryService, CloudinaryService>();
 
-            services.AddMediatR(config =>
-                config.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly())
-            );
+            Assembly currentAssembly = Assembly.GetExecutingAssembly();
 
-            services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+            // Add MediatR
+            services.AddMediatR(config => config.RegisterServicesFromAssembly(currentAssembly));
+
+            // add MediatR Behaviors
+            services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+
+            // Add fluent validation
+            services.AddValidatorsFromAssembly(currentAssembly);
 
             return services;
         }

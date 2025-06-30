@@ -32,46 +32,45 @@ namespace Resource.Application.Commands.Content
 
             RuleFor(x => x.SectionId)
                 .GreaterThan(0)
-                .WithMessage("SectionId must be greater than 0.")
-                .WithMessage("SectionId is required.");
+                .WithMessage("SectionId must be greater than 0.");
 
             RuleFor(x => x)
-            .Custom((command, context) =>
-            {
-                var ext = !string.IsNullOrWhiteSpace(command.FileName)
-                    ? Path.GetExtension(command.FileName)?.ToLowerInvariant()
-                    : null;
+                .Custom((command, context) =>
+                {
+                    var ext = !string.IsNullOrWhiteSpace(command.FileName)
+                        ? Path.GetExtension(command.FileName.Trim())?.ToLowerInvariant()
+                        : null;
 
-                if (command.ContentType == ContentType.Text)
-                {
-                    if (!string.IsNullOrEmpty(command.FileName) || (command.FileBytes != null && command.FileBytes.Length > 0))
+                    if (command.ContentType == ContentType.Text)
                     {
-                        context.AddFailure("For Text content, no file should be uploaded.");
+                        if (!string.IsNullOrEmpty(command.FileName) || (command.FileBytes != null && command.FileBytes.Length > 0))
+                        {
+                            context.AddFailure("For Text content, no file should be uploaded.");
+                        }
                     }
-                }
-                else if (command.ContentType == ContentType.Video)
-                {
-                    if (string.IsNullOrEmpty(command.FileName) || command.FileBytes == null || command.FileBytes.Length == 0)
+                    else if (command.ContentType == ContentType.Video)
                     {
-                        context.AddFailure("For Video content, a file must be uploaded.");
+                        if (string.IsNullOrEmpty(command.FileName) || command.FileBytes == null || command.FileBytes.Length == 0)
+                        {
+                            context.AddFailure("For Video content, a file must be uploaded.");
+                        }
+                        else if (ext != ".mp4" && ext != ".avi" && ext != ".mov" && ext != ".mkv")
+                        {
+                            context.AddFailure("Video content must be a common video file (.mp4, .avi, .mov, .mkv).");
+                        }
                     }
-                    else if (ext != ".mp4" && ext != ".avi" && ext != ".mov" && ext != ".mkv")
+                    else if (command.ContentType == ContentType.Document)
                     {
-                        context.AddFailure("Video content must be a common video file (.mp4, .avi, .mov, .mkv).");
+                        if (string.IsNullOrEmpty(command.FileName) || command.FileBytes == null || command.FileBytes.Length == 0)
+                        {
+                            context.AddFailure("For Document content, a file must be uploaded.");
+                        }
+                        else if (ext != ".pdf" && ext != ".doc" && ext != ".docx" && ext != ".ppt" && ext != ".pptx")
+                        {
+                            context.AddFailure("Document content must be a document file (.pdf, .doc, .docx, .ppt, .pptx).");
+                        }
                     }
-                }
-                else if (command.ContentType == ContentType.Document)
-                {
-                    if (string.IsNullOrEmpty(command.FileName) || command.FileBytes == null || command.FileBytes.Length == 0)
-                    {
-                        context.AddFailure("For Document content, a file must be uploaded.");
-                    }
-                    else if (ext != ".pdf" && ext != ".doc" && ext != ".docx" && ext != ".ppt" && ext != ".pptx")
-                    {
-                        context.AddFailure("Document content must be a document file (.pdf, .doc, .docx, .ppt, .pptx).");
-                    }
-                }
-            });
+                });
         }
     }
 }
