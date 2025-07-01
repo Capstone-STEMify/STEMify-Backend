@@ -101,7 +101,7 @@ namespace Business.BusinessServices.LessonBusiness
             try
             {
                 _logger.LogInformation("Creating lesson with title: {Title}", request.Title);
-                var lessonCreateRequest = request.ToCreateLessonRequest();
+                var lessonCreateRequest = await request.ToCreateLessonRequest();
 
                 var result = await _lessonServiceProxy.CreateLessonAsync(lessonCreateRequest);
                 _logger.LogInformation("Created lesson {LessonId}.", result.Id);
@@ -119,7 +119,7 @@ namespace Business.BusinessServices.LessonBusiness
 
         public async Task<LessonResponse> UpdateLessonAsync(int id, LessonUpdateRequest request)
         {
-            var lessonUpdateRequest = request.ToUpdateLessonRequest();
+            var lessonUpdateRequest = await request.ToUpdateLessonRequest();
             lessonUpdateRequest.Id = id;
 
             var updatedLesson = await _lessonServiceProxy.UpdateLessonAsync(lessonUpdateRequest);

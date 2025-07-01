@@ -107,7 +107,7 @@ namespace Business.BusinessServices.ContentBusiness
                     "Creating content with ContentName: {ContentName}",
                     request.ContentName
                 );
-                var contentCreateRequest = request.ToCreateContentRequest();
+                var contentCreateRequest = await request.ToCreateContentRequest();
 
                 var result = await _contentServiceProxy.CreateContentAsync(contentCreateRequest);
                 _logger.LogInformation("Created content {ContentId}.", result.Id);
@@ -125,7 +125,7 @@ namespace Business.BusinessServices.ContentBusiness
 
         public async Task<ContentResponse> UpdateContentAsync(int id, ContentUpdateRequest request)
         {
-            var contentUpdateRequest = request.ToUpdateContentRequest();
+            var contentUpdateRequest = await request.ToUpdateContentRequest();
             contentUpdateRequest.Id = id;
 
             var updatedContent = await _contentServiceProxy.UpdateContentAsync(

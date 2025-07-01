@@ -101,7 +101,7 @@ namespace Business.BusinessServices.CourseBusiness
             try
             {
                 _logger.LogInformation("Creating course with title: {Title}", request.Title);
-                var courseCreateRequest = request.ToCreateCourseRequest();
+                var courseCreateRequest = await request.ToCreateCourseRequest();
 
                 var result = await _courseServiceProxy.CreateCourseAsync(courseCreateRequest);
                 _logger.LogInformation("Created course {CourseId}.", result.Id);
@@ -119,7 +119,7 @@ namespace Business.BusinessServices.CourseBusiness
 
         public async Task<CourseResponse> UpdateCourseAsync(int id, CourseUpdateRequest request)
         {
-            var courseUpdateRequest = request.ToUpdateCourseRequest();
+            var courseUpdateRequest = await request.ToUpdateCourseRequest();
             courseUpdateRequest.Id = id;
 
             var updatedCourse = await _courseServiceProxy.UpdateCourseAsync(courseUpdateRequest);

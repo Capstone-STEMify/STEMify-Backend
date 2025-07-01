@@ -4,6 +4,7 @@ using MediatR;
 using Resource.Application.Commands.Content;
 using Resource.Application.Queries.Content;
 using Shared.Protos.Resource;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Resource.API.Services
 {
@@ -28,7 +29,7 @@ namespace Resource.API.Services
                     ContentType = request.ContentType,
                     ContentName = request.ContentName,
                     FileName = request.FileName,
-                    FileUrl = request.FileUrl,
+                    FileBytes = request.File?.ToByteArray(),
                     SectionId = request.SectionId,
                     Status = request.Status,
                 };
@@ -83,7 +84,7 @@ namespace Resource.API.Services
                     ContentType = request.ContentType,
                     ContentName = request.ContentName,
                     FileName = request.FileName,
-                    FileUrl = request.FileUrl,
+                    FileBytes = request.File?.ToByteArray(),
                 };
 
                 var result = await _mediator.Send(command);

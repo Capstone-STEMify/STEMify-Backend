@@ -28,7 +28,7 @@ namespace Resource.API.Services
                 var command = new CreateCourseCommand
                 {
                     Title = request.Title,
-                    ImageUrl = request.ImageUrl,
+                    ImageBytes = request.Image?.ToByteArray(),
                     Slug = request.Slug,
                     Description = request.Description,
                     NumberOfSection = request.NumberOfSection,
@@ -88,7 +88,7 @@ namespace Resource.API.Services
                 {
                     Id = request.Id,
                     Title = request.Title,
-                    ImageUrl = request.ImageUrl,
+                    ImageBytes = request.Image?.ToByteArray(),
                     Slug = request.Slug,
                     Description = request.Description,
                     NumberOfSection = request.NumberOfSection,

@@ -1,6 +1,9 @@
-﻿using MediatR;
+﻿using Contracts.Abstractions.Services;
+using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Specifications.Courses;
+using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
@@ -8,10 +11,14 @@ namespace Resource.Application.Handlers.Course
     public class UpdateCourseCommandHandler : IRequestHandler<UpdateCourseCommand, CourseResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly ICloudinaryService _cloudinaryService;
 
-        public UpdateCourseCommandHandler(IResourceUnitOfWork unitOfWork)
+        public UpdateCourseCommandHandler(
+            IResourceUnitOfWork unitOfWork,
+            ICloudinaryService cloudinaryService)
         {
             _unitOfWork = unitOfWork;
+            _cloudinaryService = cloudinaryService;
         }
 
         public async Task<CourseResponse> Handle(
@@ -21,12 +28,25 @@ namespace Resource.Application.Handlers.Course
         {
             try
             {
-                var course = await _unitOfWork.Courses.FindByIdAsync(request.Id, cancellationToken);
+                var spec = new CourseByIdSpecification(request.Id);
+                var course = await _unitOfWork.Courses.FirstOrDefaultAsync(spec, cancellationToken);
                 if (course == null)
                     return null;
 
+                string imageUrl = course.ImageUrl;
+                if (request.ImageBytes != null && request.ImageBytes.Length > 0)
+                {
+                    var uploadRequest = new UploadImageBytesRequest
+                    {
+                        FileBytes = request.ImageBytes,
+                        FileName = $"{request.Slug}-image",
+                        ContentType = "image/jpeg"
+                    };
+                    imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                }
+
                 course.Title = request.Title;
-                course.ImageUrl = request.ImageUrl;
+                course.ImageUrl = imageUrl;
                 course.Slug = request.Slug;
                 course.Description = request.Description;
                 course.NumberOfSection = request.NumberOfSection;

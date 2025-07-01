@@ -1,4 +1,5 @@
 ﻿using Business.Models.Content;
+using Google.Protobuf;
 using Infrastructure.Abstractions.Paging;
 using Shared.Protos.Resource;
 
@@ -55,7 +56,7 @@ namespace Business.Extensions.Mapping
 
         // Mapping from Request Model to GRPC request
 
-        public static CreateContentRequest ToCreateContentRequest(
+        public static async Task<CreateContentRequest> ToCreateContentRequest(
             this ContentCreateRequest contentCreate
         )
         {
@@ -66,12 +67,24 @@ namespace Business.Extensions.Mapping
                     "Content create request cannot be null"
                 );
             }
+
+            ByteString fileValue = null;
+
+            if (contentCreate.File != null && contentCreate.File.Length > 0)
+            {
+                using (var ms = new MemoryStream())
+                {
+                    await contentCreate.File.CopyToAsync(ms);
+                    fileValue = ByteString.CopyFrom(ms.ToArray());
+                }
+            }
+
             return new CreateContentRequest
             {
                 ContentType = (Shared.Protos.Resource.ContentType)contentCreate.ContentType,
                 ContentName = contentCreate.ContentName,
-                FileName = contentCreate.FileName,
-                FileUrl = contentCreate.FileUrl,
+                FileName = contentCreate.File == null ? "" : contentCreate.File.FileName,
+                File = fileValue,
                 SectionId = contentCreate.SectionId,
             };
         }
@@ -97,7 +110,7 @@ namespace Business.Extensions.Mapping
             };
         }
 
-        public static UpdateContentRequest ToUpdateContentRequest(
+        public static async Task<UpdateContentRequest> ToUpdateContentRequest(
             this ContentUpdateRequest contentUpdate
         )
         {
@@ -108,12 +121,24 @@ namespace Business.Extensions.Mapping
                     "Content update request cannot be null"
                 );
             }
+
+            ByteString fileValue = null;
+
+            if (contentUpdate.File != null && contentUpdate.File.Length > 0)
+            {
+                using (var ms = new MemoryStream())
+                {
+                    await contentUpdate.File.CopyToAsync(ms);
+                    fileValue = ByteString.CopyFrom(ms.ToArray());
+                }
+            }
+
             return new UpdateContentRequest
             {
                 ContentType = (Shared.Protos.Resource.ContentType)contentUpdate.ContentType,
                 ContentName = contentUpdate.ContentName,
                 FileName = contentUpdate.FileName,
-                FileUrl = contentUpdate.FileUrl,
+                File = fileValue,
                 Status = (Shared.Protos.Resource.ContentStatus)contentUpdate.Status,
             };
         }

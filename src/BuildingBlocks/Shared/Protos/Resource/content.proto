@@ -45,7 +45,7 @@ message CreateContentRequest {
     ContentType contentType = 1;
     string contentName = 2;
     string fileName = 3;
-    string fileUrl = 4;
+    google.protobuf.BytesValue file = 4;
     ContentStatus status = 5;
     int32 sectionId = 6;
 }
@@ -55,7 +55,7 @@ message UpdateContentRequest {
     ContentType contentType = 2;
     string contentName = 3;
     string fileName = 4;
-    string fileUrl = 5;
+    google.protobuf.BytesValue file = 5;
     ContentStatus status = 6;
 }
 
