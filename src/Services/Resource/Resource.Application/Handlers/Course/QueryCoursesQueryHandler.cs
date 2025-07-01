@@ -6,6 +6,7 @@ using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Course;
 using Resource.Application.Specifications.Courses;
 using Resource.Domain.Entities;
+using Shared.Enums;
 using Shared.Protos.Resource;
 using System.Linq.Expressions;
 
@@ -76,7 +77,8 @@ namespace Resource.Application.Handlers.Course
                         _ => c => c.CreatedDate,
                     };
 
-                // Use the projectionFunc to both include and project
+                bool descending = request.SortDirection == Shared.Enums.SortDirection.Desc;
+
                 var paged = await _unitOfWork.Courses.GetByPageFilter(
                     pageRequest,
                     query =>
@@ -126,6 +128,7 @@ namespace Resource.Application.Handlers.Course
                                         : new List<int>(),
                             }),
                     sortExpression: sortExpression,
+                    descending: descending,
                     predicate: predicate,
                     cancellationToken: cancellationToken
                 );
