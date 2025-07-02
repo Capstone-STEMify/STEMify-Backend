@@ -229,6 +229,44 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             );
         }
 
+        public async Task<IPageList<TResult>> GetByPageFilter<TSortKey, TResult>(
+            IPageRequest pageRequest,
+            Func<IQueryable<TEntity>, IQueryable<TResult>> projectionFunc,
+            Expression<Func<TEntity, TSortKey>>? sortExpression = null,
+            bool descending = true,
+            Expression<Func<TEntity, bool>>? predicate = null,
+            CancellationToken cancellationToken = default
+        )
+        where TResult : class
+        {
+            var query = DbSet.AsQueryable();
+            if (predicate is not null)
+            {
+                query = query.Where(predicate);
+            }
+
+            if (sortExpression is not null)
+            {
+                query = descending
+                    ? query.OrderByDescending(sortExpression)
+                    : query.OrderBy(sortExpression);
+            }
+
+            var projectedQuery = projectionFunc(query);
+            var totalCount = await projectedQuery.CountAsync(cancellationToken);
+            var items = await projectedQuery
+                .Skip((pageRequest.PageNumber - 1) * pageRequest.PageSize)
+                .Take(pageRequest.PageSize)
+                .ToListAsync(cancellationToken);
+
+            return new PageList<TResult>(
+                items,
+                pageRequest.PageNumber,
+                pageRequest.PageSize,
+                totalCount
+            );
+        }
+
         public async Task<TEntity> AddAsync(
             TEntity entity,
             CancellationToken cancellationToken = default

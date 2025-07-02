@@ -118,6 +118,7 @@ namespace Business.Extensions.Mapping
                 CategoryId = courseParams.CategoryId,
                 SkillId = courseParams.SkillId,
                 StandardId = courseParams.StandardId,
+                SortDirection = courseParams.SortDirection.ToString(),
             };
         }
 

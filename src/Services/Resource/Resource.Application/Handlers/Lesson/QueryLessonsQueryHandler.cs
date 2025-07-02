@@ -66,8 +66,14 @@ namespace Resource.Application.Handlers.Lesson
                     request.OrderBy?.ToLower() switch
                     {
                         "orderindex" => c => c.OrderIndex,
+                        "duration" => c => c.Duration,
+                        "title" => c => c.Title,
+                        "createddate" => c => c.CreatedDate,
+                        "lastmodifieddate" => c => c.LastModifiedDate ?? DateTime.MinValue,
                         _ => c => c.OrderIndex,
                     };
+
+                bool descending = request.SortDirection == Shared.Enums.SortDirection.Desc;
 
                 var paged = await _unitOfWork.Lessons.GetByPageFilter(
                     pageRequest,
@@ -120,6 +126,7 @@ namespace Resource.Application.Handlers.Lesson
                                     .ToList(),
                             }),
                     sortExpression: sortExpression,
+                    descending: descending,
                     predicate: predicate,
                     cancellationToken: cancellationToken
                 );

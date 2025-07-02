@@ -87,7 +87,7 @@ namespace Infrastructure.Common.Paging
             {
                 PageNumber = pagingParams.PageNumber,
                 PageSize = pagingParams.PageSize,
-                Filters = pagingParams.Filters,
+                //Filters = pagingParams.Filters,
                 SortOrder = pagingParams.SortOrder,
             };
         }

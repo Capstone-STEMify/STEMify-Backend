@@ -93,6 +93,15 @@ namespace Contracts.Abstractions.Persistence
             CancellationToken cancellationToken = default
         )
             where TResult : class;
+        Task<IPageList<TResult>> GetByPageFilter<TSortKey, TResult>(
+           IPageRequest pageRequest,
+           Func<IQueryable<TEntity>, IQueryable<TResult>> projectionFunc,
+           Expression<Func<TEntity, TSortKey>>? sortExpression = null,
+           bool descending = true,
+           Expression<Func<TEntity, bool>>? predicate = null,
+           CancellationToken cancellationToken = default
+       )
+            where TResult : class;
     }
 
     public interface IRepositoryWriteBase<TEntity, in TId>

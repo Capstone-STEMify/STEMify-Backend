@@ -477,4 +477,11 @@ public class UserRepository : IUserRepository
         var query = _context.Users.AsQueryable();
         return query;
     }
+
+    public Task<IPageList<TResult>> GetByPageFilter<TSortKey, TResult>(IPageRequest pageRequest, Func<IQueryable<User>, IQueryable<TResult>> projectionFunc, Expression<Func<User, TSortKey>>? sortExpression = null, bool descending = true, Expression<Func<User, bool>>? predicate = null, CancellationToken cancellationToken = default) where TResult : class
+    {
+        throw new NotImplementedException(
+            "Use specific pagination methods in query handlers for better performance with TPT"
+        );
+    }
 }

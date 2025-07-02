@@ -183,6 +183,21 @@ namespace Resource.API.Services
                         status = parsedStatus;
                     }
                 }
+                
+                Shared.Enums.SortDirection? sortDirection = null;
+                if (!string.IsNullOrWhiteSpace(request.SortDirection))
+                {
+                    if (
+                        System.Enum.TryParse<Shared.Enums.SortDirection>(
+                            request.SortDirection,
+                            true,
+                            out var parsedSortDirection
+                        )
+                    )
+                    {
+                        sortDirection = parsedSortDirection;
+                    }
+                }
 
                 var query = new QueryCoursesQuery
                 {
@@ -198,6 +213,7 @@ namespace Resource.API.Services
                     CategoryId = request.CategoryId,
                     SkillId = request.SkillId,
                     StandardId = request.StandardId,
+                    SortDirection = sortDirection
                 };
 
                 _logger.LogInformation("📤 Sending query to mediator...");
