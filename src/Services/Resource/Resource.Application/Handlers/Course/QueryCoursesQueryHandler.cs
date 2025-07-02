@@ -74,6 +74,8 @@ namespace Resource.Application.Handlers.Course
                         "title" => c => c.Title,
                         "createddate" => c => c.CreatedDate,
                         "lastmodifieddate" => c => c.LastModifiedDate ?? DateTime.MinValue,
+                        "duration" => c => c.Duration,
+                        "downloadcount" => c => c.DownloadCount,
                         _ => c => c.CreatedDate,
                     };
 

@@ -159,6 +159,21 @@ namespace Resource.API.Services
                     }
                 }
 
+                Shared.Enums.SortDirection? sortDirection = null;
+                if (!string.IsNullOrWhiteSpace(request.SortDirection))
+                {
+                    if (
+                        System.Enum.TryParse<Shared.Enums.SortDirection>(
+                            request.SortDirection,
+                            true,
+                            out var parsedSortDirection
+                        )
+                    )
+                    {
+                        sortDirection = parsedSortDirection;
+                    }
+                }
+
                 var query = new QueryLessonsQuery
                 {
                     Search = request.Search,
@@ -173,6 +188,7 @@ namespace Resource.API.Services
                     CategoryId = request.CategoryId,
                     SkillId = request.SkillId,
                     StandardId = request.StandardId,
+                    SortDirection = sortDirection,
                 };
                 var result = await _mediator.Send(query);
                 return result;

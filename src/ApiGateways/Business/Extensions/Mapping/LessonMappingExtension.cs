@@ -120,6 +120,7 @@ namespace Business.Extensions.Mapping
                 CategoryId = lessonParams.CategoryId,
                 SkillId = lessonParams.SkillId,
                 StandardId = lessonParams.StandardId,
+                SortDirection = lessonParams.SortDirection.ToString(),
             };
         }
 

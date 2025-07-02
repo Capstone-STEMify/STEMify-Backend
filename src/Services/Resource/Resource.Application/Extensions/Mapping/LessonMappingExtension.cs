@@ -17,6 +17,7 @@ namespace Resource.Application.Extensions.Mapping
                 ImageUrl = model.ImageUrl ?? string.Empty,
                 Description = model.Description ?? string.Empty,
                 Duration = model.Duration,
+                OrderIndex = model.OrderIndex,
                 Status = (Shared.Protos.Resource.LessonStatus)model.Status,
                 CreatedByUserId = model.CreatedByUserId ?? string.Empty,
                 CourseId = model.CourseId,

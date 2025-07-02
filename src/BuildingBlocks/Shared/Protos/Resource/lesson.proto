@@ -82,6 +82,7 @@ message QueryLessonsRequest {
     google.protobuf.Int32Value skillId = 10;
     google.protobuf.Int32Value categoryId = 11;
     google.protobuf.Int32Value standardId = 12;
+    string sortDirection = 13;
 }
 
 message LessonList {
