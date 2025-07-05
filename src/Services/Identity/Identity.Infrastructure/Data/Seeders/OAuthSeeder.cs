@@ -155,7 +155,7 @@ public class OAuthSeeder : IOAuthSeeder
 
                 await applicationManager.CreateAsync(descriptor, cancellationToken);
                 _logger.LogInformation(
-                    "✅ Created OAuth application: {ApplicationName} ({ClientId})",
+                    "Created OAuth application: {ApplicationName} ({ClientId})",
                     appData.Name,
                     appData.ClientId
                 );
