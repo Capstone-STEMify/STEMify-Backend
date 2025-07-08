@@ -8,7 +8,9 @@ namespace Classroom.Application.Extensions.Mapping
 {
     public static class ClassroomResourceMappingExtension
     {
-        public static ClassroomResourceModel ToClassroomResourceModel(this ClassroomResource classroomResource)
+        public static ClassroomResourceModel ToClassroomResourceModel(
+            this ClassroomResource classroomResource
+        )
         {
             return new ClassroomResourceModel
             {
@@ -17,7 +19,9 @@ namespace Classroom.Application.Extensions.Mapping
             };
         }
 
-        public static CreateClassroomResourceCommand ToCreateClassroomResourceCommand(this CreateClassroomResourceRequest request)
+        public static CreateClassroomResourceCommand ToCreateClassroomResourceCommand(
+            this CreateClassroomResourceRequest request
+        )
         {
             return new CreateClassroomResourceCommand
             {
@@ -27,7 +31,9 @@ namespace Classroom.Application.Extensions.Mapping
         }
 
         // Map request gRPC → domain params
-        public static ClassroomResourceParams ToClassroomResourceParams(this GetClassroomResourcesRequest request)
+        public static ClassroomResourceParams ToClassroomResourceParams(
+            this GetClassroomResourcesRequest request
+        )
         {
             return new ClassroomResourceParams
             {
@@ -35,11 +41,13 @@ namespace Classroom.Application.Extensions.Mapping
                 PageSize = request.PageSize,
                 Search = request.Search,
                 OrderBy = request.OrderBy,
-                ClassroomId = request.ClassroomId
+                ClassroomId = request.ClassroomId,
             };
         }
 
-        public static GrpcClassroomResourceModel ToGrpcClassroomResourceModel(this ClassroomResourceModel model)
+        public static GrpcClassroomResourceModel ToGrpcClassroomResourceModel(
+            this ClassroomResourceModel model
+        )
         {
             return new GrpcClassroomResourceModel
             {
@@ -52,8 +60,8 @@ namespace Classroom.Application.Extensions.Mapping
                     Description = model.Course.Description,
                     ImageUrl = model.Course.ImageUrl,
                     AgeRangeLabel = model.Course.AgeRangeLabel,
-                    Duration = model.Course.Duration
-                }
+                    Duration = model.Course.Duration,
+                },
             };
         }
     }

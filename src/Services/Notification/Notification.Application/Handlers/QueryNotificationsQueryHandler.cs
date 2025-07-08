@@ -1,14 +1,15 @@
-﻿using Infrastructure.Common.Paging;
+﻿using System.Linq.Expressions;
+using Infrastructure.Common.Paging;
 using MediatR;
 using Notification.Application.Common.Interfaces;
 using Notification.Application.Models;
 using Notification.Application.Queries;
 using Shared.Protos.Notification;
-using System.Linq.Expressions;
 
 namespace Notification.Application.Handlers
 {
-    public class QueryNotificationsQueryHandler : IRequestHandler<QueryNotificationsQuery, PagedNotificationList>
+    public class QueryNotificationsQueryHandler
+        : IRequestHandler<QueryNotificationsQuery, PagedNotificationList>
     {
         private readonly INotificationUnitOfWork _unitOfWork;
 
@@ -42,10 +43,7 @@ namespace Notification.Application.Handlers
                         || c.Title.ToLower().Contains(filter.Search)
                         || c.Message.ToLower().Contains(filter.Search)
                     )
-                    && (
-                        string.IsNullOrEmpty(filter.UserId)
-                        || c.UserId == filter.UserId
-                    )
+                    && (string.IsNullOrEmpty(filter.UserId) || c.UserId == filter.UserId)
                     && (!filter.IsRead.HasValue || c.IsRead == filter.IsRead.Value);
 
                 Expression<Func<Domain.Entities.Notification, object>>? sortExpression =
@@ -69,7 +67,7 @@ namespace Notification.Application.Handlers
                     TotalCount = paged.TotalCount,
                     PageNumber = paged.PageNumber,
                     PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages
+                    TotalPages = paged.TotalPages,
                 };
 
                 foreach (var notification in paged.Items)
@@ -81,10 +79,14 @@ namespace Notification.Application.Handlers
                         Message = notification.Message,
                         UserId = notification.UserId,
                         IsRead = notification.IsRead,
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(notification.CreatedDate),
+                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                            notification.CreatedDate
+                        ),
                         LastModifiedDate = notification.LastModifiedDate.HasValue
-                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(notification.LastModifiedDate.Value)
-                            : null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                notification.LastModifiedDate.Value
+                            )
+                            : null,
                     };
 
                     response.Notifications.Add(notificationResponse);

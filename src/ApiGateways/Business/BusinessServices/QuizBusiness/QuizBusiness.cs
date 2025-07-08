@@ -16,7 +16,8 @@ namespace Business.BusinessServices.QuizBusiness
         public QuizBusiness(
             ICacheRedis cache,
             IQuizServiceProxy quizServiceProxy,
-            ILogger<QuizBusiness> logger)
+            ILogger<QuizBusiness> logger
+        )
         {
             _cache = cache;
             _quizServiceProxy = quizServiceProxy;
@@ -39,7 +40,11 @@ namespace Business.BusinessServices.QuizBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for quiz {QuizId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Redis unavailable or failed on GetAsync for quiz {QuizId}.",
+                    id
+                );
             }
             var quizGrpcResponse = await _quizServiceProxy.GetQuizByIdAsync(id);
             quiz = quizGrpcResponse.ToQuizResponse();
@@ -57,7 +62,11 @@ namespace Business.BusinessServices.QuizBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to cache quiz {QuizId}. Continuing without caching.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to cache quiz {QuizId}. Continuing without caching.",
+                    id
+                );
             }
 
             return quiz;
@@ -116,10 +125,11 @@ namespace Business.BusinessServices.QuizBusiness
             var updatedQuiz = await _quizServiceProxy.UpdateQuizAsync(quizUpdateRequest);
             _logger.LogInformation("Updated quiz {QuizId} via gRPC.", updatedQuiz.Id);
 
+            var response = updatedQuiz.ToQuizResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Quiz_By_Id}{updatedQuiz.Id}";
-                await _cache.SetAsync(cacheKey, updatedQuiz, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for quiz {QuizId}.", updatedQuiz.Id);
             }
             catch (Exception ex)
@@ -127,11 +137,8 @@ namespace Business.BusinessServices.QuizBusiness
                 _logger.LogWarning(ex, "Failed to update cache for quiz {QuizId}.", updatedQuiz.Id);
             }
 
-            var response = updatedQuiz.ToQuizResponse();
-
             return response;
         }
-
 
         public async Task DeleteQuizAsync(int id)
         {
@@ -156,7 +163,10 @@ namespace Business.BusinessServices.QuizBusiness
             {
                 var pagedRequest = request.ToGetQuizzesRequest();
                 var result = await _quizServiceProxy.GetPagedQuizList(pagedRequest);
-                _logger.LogInformation("Fetched paged quiz list with {Count} quizzes.", result.TotalCount);
+                _logger.LogInformation(
+                    "Fetched paged quiz list with {Count} quizzes.",
+                    result.TotalCount
+                );
 
                 return result.ToPagedQuizResponse();
             }

@@ -15,7 +15,8 @@ namespace ApiGateway.Controllers
 
         public ContentController(IContentBusiness contentBusiness)
         {
-            _contentBusiness = contentBusiness ?? throw new ArgumentNullException(nameof(contentBusiness));
+            _contentBusiness =
+                contentBusiness ?? throw new ArgumentNullException(nameof(contentBusiness));
         }
 
         [EnableRateLimiting("Fixed")]
@@ -31,7 +32,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateContent([FromBody] ContentCreateRequest request)
+        public async Task<IActionResult> CreateContent([FromForm] ContentCreateRequest request)
         {
             if (request == null)
             {
@@ -39,17 +40,27 @@ namespace ApiGateway.Controllers
             }
             var content = await _contentBusiness.CreateContentAsync(request);
 
-            return CreatedAtAction(nameof(GetContentById), new { id = content.Id },
-                new ApiSuccessResult<ContentResponse>(content, message: "Successfully create content"));
-
+            return CreatedAtAction(
+                nameof(GetContentById),
+                new { id = content.Id },
+                new ApiSuccessResult<ContentResponse>(
+                    content,
+                    message: "Successfully create content"
+                )
+            );
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateContent(int id, [FromBody] ContentUpdateRequest request)
+        public async Task<IActionResult> UpdateContent(
+            int id,
+            [FromForm] ContentUpdateRequest request
+        )
         {
             if (request == null)
             {
-                return BadRequest(new ApiErrorResult("Content ID and request body cannot be null or empty."));
+                return BadRequest(
+                    new ApiErrorResult("Content ID and request body cannot be null or empty.")
+                );
             }
 
             var updatedContent = await _contentBusiness.UpdateContentAsync(id, request);
@@ -58,7 +69,12 @@ namespace ApiGateway.Controllers
                 return NotFound($"Content with ID {id} not found.");
             }
 
-            return Ok(new ApiSuccessResult<ContentResponse>(updatedContent, message: "Successfully update content"));
+            return Ok(
+                new ApiSuccessResult<ContentResponse>(
+                    updatedContent,
+                    message: "Successfully update content"
+                )
+            );
         }
 
         [HttpDelete("{id}")]
@@ -67,7 +83,6 @@ namespace ApiGateway.Controllers
             await _contentBusiness.DeleteContentAsync(id);
 
             return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete content"));
-
         }
 
         [HttpGet]

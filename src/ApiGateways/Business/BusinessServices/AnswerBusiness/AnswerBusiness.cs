@@ -16,7 +16,8 @@ namespace Business.BusinessServices.AnswerBusiness
         public AnswerBusiness(
             ICacheRedis cache,
             IAnswerServiceProxy answerServiceProxy,
-            ILogger<AnswerBusiness> logger)
+            ILogger<AnswerBusiness> logger
+        )
         {
             _cache = cache;
             _answerServiceProxy = answerServiceProxy;
@@ -39,7 +40,11 @@ namespace Business.BusinessServices.AnswerBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for answer {AnswerId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Redis unavailable or failed on GetAsync for answer {AnswerId}.",
+                    id
+                );
             }
             var answerGrpcResponse = await _answerServiceProxy.GetAnswerByIdAsync(id);
             answer = answerGrpcResponse.ToAnswerResponse();
@@ -57,7 +62,11 @@ namespace Business.BusinessServices.AnswerBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to cache answer {AnswerId}. Continuing without caching.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to cache answer {AnswerId}. Continuing without caching.",
+                    id
+                );
             }
 
             return answer;
@@ -116,22 +125,24 @@ namespace Business.BusinessServices.AnswerBusiness
             var updatedAnswer = await _answerServiceProxy.UpdateAnswerAsync(answerUpdateRequest);
             _logger.LogInformation("Updated answer {AnswerId} via gRPC.", updatedAnswer.Id);
 
+            var response = updatedAnswer.ToAnswerResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Answer_By_Id}{updatedAnswer.Id}";
-                await _cache.SetAsync(cacheKey, updatedAnswer, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for answer {AnswerId}.", updatedAnswer.Id);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update cache for answer {AnswerId}.", updatedAnswer.Id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to update cache for answer {AnswerId}.",
+                    updatedAnswer.Id
+                );
             }
-
-            var response = updatedAnswer.ToAnswerResponse();
 
             return response;
         }
-
 
         public async Task DeleteAnswerAsync(int id)
         {
@@ -156,7 +167,10 @@ namespace Business.BusinessServices.AnswerBusiness
             {
                 var pagedRequest = request.ToGetAnswersRequest();
                 var result = await _answerServiceProxy.GetPagedAnswerList(pagedRequest);
-                _logger.LogInformation("Fetched paged answer list with {Count} answers.", result.TotalCount);
+                _logger.LogInformation(
+                    "Fetched paged answer list with {Count} answers.",
+                    result.TotalCount
+                );
 
                 return result.ToPagedAnswerResponse();
             }

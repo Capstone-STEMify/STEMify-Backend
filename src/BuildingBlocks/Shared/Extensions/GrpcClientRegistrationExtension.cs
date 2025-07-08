@@ -1,6 +1,7 @@
 ﻿using Grpc.Core;
 using Grpc.Net.Client.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net.Http;
 
 namespace Shared.Extensions
 {
@@ -24,22 +25,66 @@ namespace Shared.Extensions
             if (string.IsNullOrWhiteSpace(address))
             {
                 var clientTypeName = typeof(T).Name;
-                Console.WriteLine($"❌ ERROR: gRPC client {clientTypeName} address is null or empty!");
+                Console.WriteLine(
+                    $"❌ ERROR: gRPC client {clientTypeName} address is null or empty!"
+                );
+                throw new ArgumentException($"gRPC client {clientTypeName} address cannot be null or empty", nameof(address));
             }
-            services.AddGrpcClient<T>(options =>
-                            {
-                                // Set gRPC service base address
-                                options.Address = new Uri(address);
-                            })
-                            .ConfigureChannel(c =>
-                            {
-                                // Apply retry and method config policy
-                                c.ServiceConfig = new ServiceConfig
-                                {
-                                    MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() },
-                                };
-                            });
 
+            Console.WriteLine($"🔧 Configuring gRPC client {typeof(T).Name} with address: {address}");
+
+            services
+                .AddGrpcClient<T>(options =>
+                {
+                    // Set gRPC service base address
+                    options.Address = new Uri(address);
+                })
+                .ConfigurePrimaryHttpMessageHandler(() =>
+                {
+                    var handler = new SocketsHttpHandler
+                    {
+                        // 🔧 Enhanced connection pooling for better performance
+                        PooledConnectionIdleTimeout = Timeout.InfiniteTimeSpan,
+                        KeepAlivePingDelay = TimeSpan.FromSeconds(60),
+                        KeepAlivePingTimeout = TimeSpan.FromSeconds(30),
+                        EnableMultipleHttp2Connections = true,
+
+                        // 🔧 Connection timeout settings
+                        ConnectTimeout = TimeSpan.FromSeconds(10),
+                        PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+
+                        // 🔧 Response timeout
+                        ResponseDrainTimeout = TimeSpan.FromSeconds(5),
+
+                        // 🔧 Enable HTTP/2 without TLS for Azure Container Apps
+                        UseProxy = false,
+                        UseCookies = false,
+
+                        // 🔧 Automatic decompression
+                        AutomaticDecompression = System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate
+                    };
+
+                    Console.WriteLine($"🔧 {typeof(T).Name}: SocketsHttpHandler configured with HTTP/2 optimizations");
+                    return handler;
+                })
+                .ConfigureChannel(c =>
+                {
+                    // 🔧 Enhanced channel configuration
+                    c.ServiceConfig = new ServiceConfig
+                    {
+                        MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() },
+                        LoadBalancingConfigs = { new RoundRobinConfig() }
+                    };
+
+                    // 🔧 Set channel options for better reliability
+                    c.MaxReceiveMessageSize = 4 * 1024 * 1024; // 4MB
+                    c.MaxSendMessageSize = 4 * 1024 * 1024; // 4MB
+                    c.MaxRetryAttempts = 3;
+                    c.MaxRetryBufferSize = 1024 * 1024; // 1MB
+                    c.MaxRetryBufferPerCallSize = 1024 * 1024; // 1MB
+
+                    Console.WriteLine($"🔧 {typeof(T).Name}: Channel configured with retry policy and size limits");
+                });
 
             return services;
         }
@@ -56,12 +101,64 @@ namespace Shared.Extensions
                 RetryPolicy = new RetryPolicy
                 {
                     MaxAttempts = 3,
+                    InitialBackoff = TimeSpan.FromSeconds(1),
+                    MaxBackoff = TimeSpan.FromSeconds(10),
+                    BackoffMultiplier = 2,
+                    // 🔧 Only retry on transient errors
+                    RetryableStatusCodes = {
+                        StatusCode.Unavailable,
+                        StatusCode.DeadlineExceeded,
+                        StatusCode.ResourceExhausted,
+                        StatusCode.Aborted
+                    },
+                }
+            };
+        }
+
+        /// <summary>
+        /// Enhanced retry policy for critical operations with longer timeouts
+        /// </summary>
+        public static MethodConfig GetEnhancedRetryPolicy()
+        {
+            return new MethodConfig
+            {
+                Names = { MethodName.Default },
+                RetryPolicy = new RetryPolicy
+                {
+                    MaxAttempts = 5,
+                    InitialBackoff = TimeSpan.FromSeconds(2),
+                    MaxBackoff = TimeSpan.FromSeconds(30),
+                    BackoffMultiplier = 1.5,
+                    RetryableStatusCodes = {
+                        StatusCode.Unavailable,
+                        StatusCode.DeadlineExceeded,
+                        StatusCode.ResourceExhausted,
+                        StatusCode.Aborted,
+                        StatusCode.Internal
+                    },
+                }
+            };
+        }
+
+        /// <summary>
+        /// Conservative retry policy for read operations
+        /// </summary>
+        public static MethodConfig GetConservativeRetryPolicy()
+        {
+            return new MethodConfig
+            {
+                Names = { MethodName.Default },
+                RetryPolicy = new RetryPolicy
+                {
+                    MaxAttempts = 2,
                     InitialBackoff = TimeSpan.FromSeconds(0.5),
                     MaxBackoff = TimeSpan.FromSeconds(5),
                     BackoffMultiplier = 2,
-                    // Only retry on transient errors
-                    RetryableStatusCodes = { StatusCode.Unavailable, StatusCode.DeadlineExceeded },
-                },
+                    RetryableStatusCodes = {
+                        StatusCode.Unavailable,
+                        StatusCode.DeadlineExceeded
+                    },
+                }
             };
         }
     }

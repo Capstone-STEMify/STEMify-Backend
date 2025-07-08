@@ -3,7 +3,5 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Queries.Section
 {
-    public class GetSectionListQuery : IRequest<SectionList>
-    {
-    }
+    public class GetSectionListQuery : IRequest<SectionList> { }
 }

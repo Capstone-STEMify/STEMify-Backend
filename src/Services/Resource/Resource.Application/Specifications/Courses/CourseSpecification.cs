@@ -11,12 +11,12 @@ namespace Resource.Application.Specifications.Courses
                 .Where(c => c.Id == id)
                 .Include(c => c.AgeRange)
                 .Include(c => c.CourseSkills)
-                    .ThenInclude(c => c.Skill)
+                .ThenInclude(c => c.Skill)
                 .Include(c => c.CourseCategories)
-                    .ThenInclude(c => c.Category)
+                .ThenInclude(c => c.Category)
                 .Include(c => c.Lessons)
                 .Include(c => c.CourseStandards)
-                    .ThenInclude(c => c.Standard);
+                .ThenInclude(c => c.Standard);
         }
     }
 
@@ -27,12 +27,12 @@ namespace Resource.Application.Specifications.Courses
             Query
                 .Include(c => c.AgeRange)
                 .Include(c => c.CourseSkills)
-                    .ThenInclude(c => c.Skill)
+                .ThenInclude(c => c.Skill)
                 .Include(c => c.CourseCategories)
-                    .ThenInclude(c => c.Category)
+                .ThenInclude(c => c.Category)
                 .Include(c => c.Lessons)
                 .Include(c => c.CourseStandards)
-                    .ThenInclude(c => c.Standard);
+                .ThenInclude(c => c.Standard);
         }
     }
 }

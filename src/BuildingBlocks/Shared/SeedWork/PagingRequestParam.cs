@@ -1,4 +1,6 @@
-﻿namespace Shared.SeedWork
+﻿using Shared.Enums;
+
+namespace Shared.SeedWork
 {
     /// <summary>
     /// Base class for paging parameters with inheritance support for service-specific parameters
@@ -29,9 +31,10 @@
         }
 
         public string? OrderBy { get; set; }
+        public SortDirection SortDirection { get; set; } = SortDirection.Asc;
 
         // Optional filters for advanced scenarios
-        public string? Filters { get; set; }
+        //public string? Filters { get; set; }
         public string? SortOrder => OrderBy; // Alias for compatibility
     }
 }

@@ -9,7 +9,6 @@ namespace Identity.Domain.Exceptions
             : base(
                 $"User cannot login. Status: {status}, Email confirmed: {emailConfirmed}",
                 "USER_CANNOT_LOGIN"
-            )
-        { }
+            ) { }
     }
 }

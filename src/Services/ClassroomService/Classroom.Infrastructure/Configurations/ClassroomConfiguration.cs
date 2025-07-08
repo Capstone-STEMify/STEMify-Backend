@@ -150,14 +150,6 @@ public class ClassroomConfiguration : BaseIntEntityConfiguration<Domain.Entities
             .OnDelete(DeleteBehavior.Cascade) // When classroom deleted, delete resources
             .HasConstraintName("FK_ClassroomResources_Classroom");
 
-        // One-to-many: Classroom -> Enrollments
-        builder
-            .HasMany(c => c.Enrollments)
-            .WithOne(e => e.Classroom)
-            .HasForeignKey(e => e.ClassroomId)
-            .OnDelete(DeleteBehavior.Cascade) // When classroom deleted, delete enrollments
-            .HasConstraintName("FK_Enrollments_Classroom");
-
         // One-to-many: Classroom -> Announcements
         builder
             .HasMany(c => c.Annoucements)

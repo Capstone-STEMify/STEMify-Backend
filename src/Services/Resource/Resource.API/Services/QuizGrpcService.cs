@@ -16,7 +16,10 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<QuizResponse> CreateQuiz(CreateQuizRequest request, ServerCallContext context)
+        public override async Task<QuizResponse> CreateQuiz(
+            CreateQuizRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -28,7 +31,7 @@ namespace Resource.API.Services
                     SectionId = request.SectionId,
                     Duration = request.Duration,
                     Status = request.Status,
-                    CreatedByUserId = request.CreatedByUserId
+                    CreatedByUserId = request.CreatedByUserId,
                 };
 
                 var result = await _mediator.Send(command);
@@ -36,11 +39,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"CreateQuiz failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"CreateQuiz failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<QuizResponse> GetQuiz(GetQuizRequest request, ServerCallContext context)
+        public override async Task<QuizResponse> GetQuiz(
+            GetQuizRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -48,17 +56,24 @@ namespace Resource.API.Services
                 var result = await _mediator.Send(query);
 
                 if (result == null)
-                    throw new RpcException(new Status(StatusCode.NotFound, $"Quiz with ID {request.Id} not found."));
+                    throw new RpcException(
+                        new Status(StatusCode.NotFound, $"Quiz with ID {request.Id} not found.")
+                    );
 
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"GetQuiz failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"GetQuiz failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<QuizResponse> UpdateQuiz(UpdateQuizRequest request, ServerCallContext context)
+        public override async Task<QuizResponse> UpdateQuiz(
+            UpdateQuizRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -77,11 +92,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"UpdateQuiz failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateQuiz failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<Empty> DeleteQuiz(DeleteQuizRequest request, ServerCallContext context)
+        public override async Task<Empty> DeleteQuiz(
+            DeleteQuizRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -92,7 +112,9 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"DeleteQuiz failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"DeleteQuiz failed: {ex.Message}")
+                );
             }
         }
 
@@ -106,18 +128,29 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"ListQuizs failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"ListQuizs failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<PagedQuizList> QueryQuizzes(QueryQuizzesRequest request, ServerCallContext context)
+        public override async Task<PagedQuizList> QueryQuizzes(
+            QueryQuizzesRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
                 Domain.Enums.QuizStatus? status = null;
                 if (!string.IsNullOrWhiteSpace(request.Status))
                 {
-                    if (System.Enum.TryParse<Domain.Enums.QuizStatus>(request.Status, true, out var parsedStatus))
+                    if (
+                        System.Enum.TryParse<Domain.Enums.QuizStatus>(
+                            request.Status,
+                            true,
+                            out var parsedStatus
+                        )
+                    )
                     {
                         status = parsedStatus;
                     }
@@ -131,16 +164,17 @@ namespace Resource.API.Services
                     OrderBy = request.OrderBy,
                     CreatedByUserId = request.CreatedByUserId,
                     Status = status,
-                    SectionId = request.SectionId
+                    SectionId = request.SectionId,
                 };
                 var result = await _mediator.Send(query);
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"QueryQuizs failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"QueryQuizs failed: {ex.Message}")
+                );
             }
         }
-
     }
 }

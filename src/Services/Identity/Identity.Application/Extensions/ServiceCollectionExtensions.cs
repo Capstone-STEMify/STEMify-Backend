@@ -1,3 +1,4 @@
+using System.Reflection;
 using Common.Logging;
 using FluentValidation;
 using Identity.Application.Common.Behaviours;
@@ -6,7 +7,6 @@ using Identity.Application.Services;
 using Identity.Domain.Services;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
-using System.Reflection;
 
 namespace Identity.Application.Extensions;
 

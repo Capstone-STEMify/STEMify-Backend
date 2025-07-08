@@ -1,4 +1,5 @@
 ﻿using Classroom.Application.Features.Enrollments.Commands.CreateEnrollment;
+using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.Enrollments;
 using Classroom.Domain.Entities;
@@ -17,12 +18,12 @@ namespace Classroom.Application.Extensions.Mapping
             return new Enrollment
             {
                 StudentId = command.StudentId,
-                ClassroomId = command.ClassroomId,
+                CourseId = command.CourseId,
             };
         }
 
         // Mapping extension to convert Enrollment entity to EnrollmentModel
-        public static EnrollmentModel ToEnrollmentModel(this Enrollment enrollment)
+        public static EnrollmentModel ToEnrollmentModel(this Enrollment enrollment, CourseModel? course)
         {
             if (enrollment == null)
                 throw new ArgumentNullException(nameof(enrollment));
@@ -30,11 +31,15 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 Id = enrollment.Id,
                 StudentId = enrollment.StudentId.ToString(),
-                ClassroomId = enrollment.ClassroomId,
+                CourseId = enrollment.CourseId,
                 EnrolledAt = enrollment.EnrolledAt,
+                CompletedAt = enrollment.CompletedAt,
                 Status = enrollment.Status.ToString(),
-                ClassroomName = enrollment.Classroom.Name,
-                CoverImageUrl = enrollment.Classroom.CoverImageUrl,
+                CourseTitle = course?.Title ?? String.Empty,
+                CoverImageUrl = course?.ImageUrl,
+                Description = course?.Description ,
+                Duration = course?.Duration ?? 0,
+                AgeRangeLabel = course?.AgeRangeLabel ?? String.Empty,
             };
         }
 
@@ -52,11 +57,11 @@ namespace Classroom.Application.Extensions.Mapping
                     : Guid.TryParse(request.StudentId, out var guid) ? guid
                     : throw new FormatException("StudentId is not a valid GUID"),
 
-                Status = System.Enum.IsDefined(
-                    typeof(Domain.Enums.EnrollmentStatus),
+                Status = Enum.IsDefined(
+                    typeof(Shared.Enums.EnrollmentStatus),
                     (int)request.Status
                 )
-                    ? (Domain.Enums.EnrollmentStatus?)request.Status
+                    ? (Shared.Enums.EnrollmentStatus?)request.Status
                     : null,
             };
         }
@@ -71,7 +76,7 @@ namespace Classroom.Application.Extensions.Mapping
             return new CreateEnrollmentCommand
             {
                 StudentId = Guid.Parse(request.StudentId),
-                ClassroomId = request.ClassroomId,
+                CourseId = request.CourseId,
             };
         }
 
@@ -84,11 +89,15 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 Id = model.Id,
                 StudentId = model.StudentId.ToString(),
-                ClassroomId = model.ClassroomId,
+                CourseId = model.CourseId,
                 EnrolledAt = model.EnrolledAt.ToUtcTimestamp(),
+                CompletedAt = model.CompletedAt?.ToUtcTimestamp(),
                 Status = model.Status,
-                ClassroomName = model.ClassroomName,
+                CourseTitle = model.CourseTitle,
                 CoverImageUrl = model.CoverImageUrl,
+                Description = model.Description,
+                Duration = model.Duration,
+                AgeRangeLabel = model.AgeRangeLabel,
             };
         }
     }

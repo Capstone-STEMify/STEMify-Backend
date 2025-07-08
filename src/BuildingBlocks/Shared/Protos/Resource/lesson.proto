@@ -42,7 +42,7 @@ message Lesson {
 
 message CreateLessonRequest {
     string title = 1;
-    string imageUrl = 2;
+    google.protobuf.BytesValue image = 2;
     string description = 3;
     int32 duration = 4;
     int32 orderIndex = 5;
@@ -54,7 +54,7 @@ message CreateLessonRequest {
 message UpdateLessonRequest {
     int32 id = 1;
     string title = 2;
-    string imageUrl = 3;
+    google.protobuf.BytesValue image = 3;
     string description = 4;
     int32 duration = 5;
     int32 orderIndex = 6;
@@ -77,6 +77,12 @@ message QueryLessonsRequest {
     string createdByUserId = 5;
     google.protobuf.Int32Value courseId = 6;
     string status = 7;
+    google.protobuf.Int32Value duration = 8;
+    google.protobuf.Int32Value ageRangeId = 9;
+    google.protobuf.Int32Value skillId = 10;
+    google.protobuf.Int32Value categoryId = 11;
+    google.protobuf.Int32Value standardId = 12;
+    string sortDirection = 13;
 }
 
 message LessonList {
@@ -96,6 +102,10 @@ message LessonResponse {
     google.protobuf.Timestamp createdDate = 10;
     google.protobuf.Timestamp lastModifiedDate = 11;
     repeated int32 sectionIds = 12;
+    repeated string categoryNames = 13;
+    repeated string skillNames = 14;
+    repeated string standardNames = 15;
+    string ageRangeLabel = 16;
 }
 
 message PagedLessonList {

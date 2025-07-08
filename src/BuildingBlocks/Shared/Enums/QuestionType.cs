@@ -3,6 +3,6 @@
     public enum QuestionType
     {
         MultipleChoice,
-        TrueFalse
+        TrueFalse,
     }
 }

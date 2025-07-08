@@ -25,9 +25,13 @@ namespace Classroom.API.Services
             var command = request.ToCreateClassroomResourceCommand();
             var result = await _mediator.Send(command);
             // Map result domain → gRPC
-            var response = new GrpcClassroomResourceResponse { ClassroomResource = result.ToGrpcClassroomResourceModel() };
+            var response = new GrpcClassroomResourceResponse
+            {
+                ClassroomResource = result.ToGrpcClassroomResourceModel(),
+            };
             return response;
         }
+
         public override async Task<GrpcPagedClassroomResourcesResponse> GetClassroomResources(
             GetClassroomResourcesRequest request,
             ServerCallContext context
@@ -46,10 +50,13 @@ namespace Classroom.API.Services
                 TotalCount = result.TotalCount,
                 TotalPages = result.TotalPages,
             };
-            response.ClassroomResources.AddRange(result.Items.Select(e => e.ToGrpcClassroomResourceModel()));
+            response.ClassroomResources.AddRange(
+                result.Items.Select(e => e.ToGrpcClassroomResourceModel())
+            );
 
             return response;
         }
+
         public override async Task<DeleteClassroomResourceResponse> DeleteClassroomResource(
             DeleteClassroomResourceRequest request,
             ServerCallContext context

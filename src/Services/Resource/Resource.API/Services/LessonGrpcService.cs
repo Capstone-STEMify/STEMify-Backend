@@ -4,6 +4,7 @@ using MediatR;
 using Resource.Application.Commands.Lesson;
 using Resource.Application.Queries.Lesson;
 using Shared.Protos.Resource;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Resource.API.Services
 {
@@ -16,20 +17,23 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<LessonResponse> CreateLesson(CreateLessonRequest request, ServerCallContext context)
+        public override async Task<LessonResponse> CreateLesson(
+            CreateLessonRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
                 var command = new CreateLessonCommand
                 {
                     Title = request.Title,
-                    ImageUrl = request.ImageUrl,
+                    ImageBytes = request.Image?.ToByteArray(),
                     Description = request.Description,
                     Duration = request.Duration,
                     Status = request.Status,
                     OrderIndex = request.OrderIndex,
                     CreatedByUserId = request.CreatedByUserId,
-                    CourseId = request.CourseId
+                    CourseId = request.CourseId,
                 };
 
                 var result = await _mediator.Send(command);
@@ -37,11 +41,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"CreateLesson failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"CreateLesson failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<LessonResponse> GetLesson(GetLessonRequest request, ServerCallContext context)
+        public override async Task<LessonResponse> GetLesson(
+            GetLessonRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -49,17 +58,24 @@ namespace Resource.API.Services
                 var result = await _mediator.Send(query);
 
                 if (result == null)
-                    throw new RpcException(new Status(StatusCode.NotFound, $"Lesson with ID {request.Id} not found."));
+                    throw new RpcException(
+                        new Status(StatusCode.NotFound, $"Lesson with ID {request.Id} not found.")
+                    );
 
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"GetLesson failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"GetLesson failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<LessonResponse> UpdateLesson(UpdateLessonRequest request, ServerCallContext context)
+        public override async Task<LessonResponse> UpdateLesson(
+            UpdateLessonRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -67,7 +83,7 @@ namespace Resource.API.Services
                 {
                     Id = request.Id,
                     Title = request.Title,
-                    ImageUrl = request.ImageUrl,
+                    ImageBytes = request.Image?.ToByteArray(),
                     Description = request.Description,
                     Duration = request.Duration,
                     Status = request.Status,
@@ -79,11 +95,16 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"UpdateLesson failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateLesson failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<Empty> DeleteLesson(DeleteLessonRequest request, ServerCallContext context)
+        public override async Task<Empty> DeleteLesson(
+            DeleteLessonRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
@@ -94,7 +115,9 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"DeleteLesson failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"DeleteLesson failed: {ex.Message}")
+                );
             }
         }
 
@@ -108,20 +131,46 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"ListLessons failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"ListLessons failed: {ex.Message}")
+                );
             }
         }
 
-        public override async Task<PagedLessonList> QueryLessons(QueryLessonsRequest request, ServerCallContext context)
+        public override async Task<PagedLessonList> QueryLessons(
+            QueryLessonsRequest request,
+            ServerCallContext context
+        )
         {
             try
             {
                 Domain.Enums.LessonStatus? status = null;
                 if (!string.IsNullOrWhiteSpace(request.Status))
                 {
-                    if (System.Enum.TryParse<Domain.Enums.LessonStatus>(request.Status, true, out var parsedStatus))
+                    if (
+                        System.Enum.TryParse<Domain.Enums.LessonStatus>(
+                            request.Status,
+                            true,
+                            out var parsedStatus
+                        )
+                    )
                     {
                         status = parsedStatus;
+                    }
+                }
+
+                Shared.Enums.SortDirection? sortDirection = null;
+                if (!string.IsNullOrWhiteSpace(request.SortDirection))
+                {
+                    if (
+                        System.Enum.TryParse<Shared.Enums.SortDirection>(
+                            request.SortDirection,
+                            true,
+                            out var parsedSortDirection
+                        )
+                    )
+                    {
+                        sortDirection = parsedSortDirection;
                     }
                 }
 
@@ -134,15 +183,22 @@ namespace Resource.API.Services
                     CreatedByUserId = request.CreatedByUserId,
                     Status = status,
                     CourseId = request.CourseId,
+                    Duration = request.Duration,
+                    AgeRangeId = request.AgeRangeId,
+                    CategoryId = request.CategoryId,
+                    SkillId = request.SkillId,
+                    StandardId = request.StandardId,
+                    SortDirection = sortDirection,
                 };
                 var result = await _mediator.Send(query);
                 return result;
             }
             catch (Exception ex)
             {
-                throw new RpcException(new Status(StatusCode.Internal, $"QueryLessons failed: {ex.Message}"));
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"QueryLessons failed: {ex.Message}")
+                );
             }
         }
-
     }
 }

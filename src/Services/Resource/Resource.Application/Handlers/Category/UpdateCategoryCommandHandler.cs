@@ -44,8 +44,7 @@ namespace Resource.Application.Handlers.Category
                     Slug = category.Slug,
                 };
                 response.CourseIds.AddRange(
-                    category.CourseCategories?.Select(x => x.CourseId)
-                        ?? Enumerable.Empty<int>()
+                    category.CourseCategories?.Select(x => x.CourseId) ?? Enumerable.Empty<int>()
                 );
 
                 return response;

@@ -13,7 +13,11 @@
         public int CourseId { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? LastModifiedDate { get; set; }
+        public string AgeRangeLabel { get; set; }
 
+        public List<string> CategoryNames { get; set; } = new List<string>();
+        public List<string> SkillNames { get; set; } = new List<string>();
+        public List<string> StandardNames { get; set; } = new List<string>();
         public IEnumerable<int> SectionIds { get; set; } = [];
     }
 }

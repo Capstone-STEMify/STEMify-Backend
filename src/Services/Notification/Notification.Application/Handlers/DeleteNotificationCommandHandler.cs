@@ -13,11 +13,17 @@ namespace Notification.Application.Handlers
             _unitOfWork = unitOfWork;
         }
 
-        public async Task Handle(DeleteNotificationCommand request, CancellationToken cancellationToken)
+        public async Task Handle(
+            DeleteNotificationCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
-                var notification = await _unitOfWork.Notifications.FindByIdAsync(request.Id, cancellationToken);
+                var notification = await _unitOfWork.Notifications.FindByIdAsync(
+                    request.Id,
+                    cancellationToken
+                );
                 if (notification == null)
                     throw new KeyNotFoundException($"Notification with ID {request.Id} not found.");
 

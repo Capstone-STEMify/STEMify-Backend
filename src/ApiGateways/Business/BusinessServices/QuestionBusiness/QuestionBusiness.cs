@@ -16,7 +16,8 @@ namespace Business.BusinessServices.QuestionBusiness
         public QuestionBusiness(
             ICacheRedis cache,
             IQuestionServiceProxy questionServiceProxy,
-            ILogger<QuestionBusiness> logger)
+            ILogger<QuestionBusiness> logger
+        )
         {
             _cache = cache;
             _questionServiceProxy = questionServiceProxy;
@@ -39,7 +40,11 @@ namespace Business.BusinessServices.QuestionBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for question {QuestionId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Redis unavailable or failed on GetAsync for question {QuestionId}.",
+                    id
+                );
             }
             var questionGrpcResponse = await _questionServiceProxy.GetQuestionByIdAsync(id);
             question = questionGrpcResponse.ToQuestionResponse();
@@ -57,7 +62,11 @@ namespace Business.BusinessServices.QuestionBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to cache question {QuestionId}. Continuing without caching.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to cache question {QuestionId}. Continuing without caching.",
+                    id
+                );
             }
 
             return question;
@@ -68,7 +77,10 @@ namespace Business.BusinessServices.QuestionBusiness
             try
             {
                 var result = await _questionServiceProxy.GetAllQuestionsAsync();
-                _logger.LogInformation("Fetched {Count} questions from gRPC.", result.Questions.Count);
+                _logger.LogInformation(
+                    "Fetched {Count} questions from gRPC.",
+                    result.Questions.Count
+                );
 
                 if (result.Questions.Count == 0)
                 {
@@ -91,7 +103,10 @@ namespace Business.BusinessServices.QuestionBusiness
         {
             try
             {
-                _logger.LogInformation("Creating question with Content: {Content}", request.Content);
+                _logger.LogInformation(
+                    "Creating question with Content: {Content}",
+                    request.Content
+                );
                 var questionCreateRequest = request.ToCreateQuestionRequest();
 
                 var result = await _questionServiceProxy.CreateQuestionAsync(questionCreateRequest);
@@ -108,30 +123,40 @@ namespace Business.BusinessServices.QuestionBusiness
             }
         }
 
-        public async Task<QuestionResponse> UpdateQuestionAsync(int id, QuestionUpdateRequest request)
+        public async Task<QuestionResponse> UpdateQuestionAsync(
+            int id,
+            QuestionUpdateRequest request
+        )
         {
             var questionUpdateRequest = request.ToUpdateQuestionRequest();
             questionUpdateRequest.Id = id;
 
-            var updatedQuestion = await _questionServiceProxy.UpdateQuestionAsync(questionUpdateRequest);
+            var updatedQuestion = await _questionServiceProxy.UpdateQuestionAsync(
+                questionUpdateRequest
+            );
             _logger.LogInformation("Updated question {QuestionId} via gRPC.", updatedQuestion.Id);
 
+            var response = updatedQuestion.ToQuestionResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Question_By_Id}{updatedQuestion.Id}";
-                await _cache.SetAsync(cacheKey, updatedQuestion, TimeSpan.FromDays(1));
-                _logger.LogInformation("Updated cache for question {QuestionId}.", updatedQuestion.Id);
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
+                _logger.LogInformation(
+                    "Updated cache for question {QuestionId}.",
+                    updatedQuestion.Id
+                );
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update cache for question {QuestionId}.", updatedQuestion.Id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to update cache for question {QuestionId}.",
+                    updatedQuestion.Id
+                );
             }
-
-            var response = updatedQuestion.ToQuestionResponse();
 
             return response;
         }
-
 
         public async Task DeleteQuestionAsync(int id)
         {
@@ -150,13 +175,18 @@ namespace Business.BusinessServices.QuestionBusiness
             }
         }
 
-        public async Task<PageList<QuestionResponse>> GetPagedQuestionListAsync(QuestionParams request)
+        public async Task<PageList<QuestionResponse>> GetPagedQuestionListAsync(
+            QuestionParams request
+        )
         {
             try
             {
                 var pagedRequest = request.ToGetQuestionsRequest();
                 var result = await _questionServiceProxy.GetPagedQuestionList(pagedRequest);
-                _logger.LogInformation("Fetched paged question list with {Count} questions.", result.TotalCount);
+                _logger.LogInformation(
+                    "Fetched paged question list with {Count} questions.",
+                    result.TotalCount
+                );
 
                 return result.ToPagedQuestionResponse();
             }

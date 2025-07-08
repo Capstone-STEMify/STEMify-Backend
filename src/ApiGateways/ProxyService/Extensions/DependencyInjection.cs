@@ -16,6 +16,7 @@ using ProxyService.Proxy.QuizGrpcProxy;
 using ProxyService.Proxy.SectionGrpcProxy;
 using ProxyService.Proxy.SkillGrpcProxy;
 using ProxyService.Proxy.StandardGrpcProxy;
+using ProxyService.Proxy.StudentProgressProxy;
 using Shared.Extensions;
 using Shared.Protos.Classroom;
 using Shared.Protos.Enrollment;
@@ -36,24 +37,37 @@ namespace ProxyService.Extensions
             var grpcNotificationUrl = GetGrpcUrl(config, "GrpcNotificationUrl", "notification-api");
 
             services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(grpcResourceUrl);
-            services.AddConfiguredGrpcClient<AgeRangeService.AgeRangeServiceClient>(grpcResourceUrl);
-            services.AddConfiguredGrpcClient<CategoryService.CategoryServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<AgeRangeService.AgeRangeServiceClient>(
+                grpcResourceUrl
+            );
+            services.AddConfiguredGrpcClient<CategoryService.CategoryServiceClient>(
+                grpcResourceUrl
+            );
             services.AddConfiguredGrpcClient<SkillService.SkillServiceClient>(grpcResourceUrl);
-            services.AddConfiguredGrpcClient<StandardService.StandardServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<StandardService.StandardServiceClient>(
+                grpcResourceUrl
+            );
             services.AddConfiguredGrpcClient<LessonService.LessonServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<SectionService.SectionServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<ContentService.ContentServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<QuizService.QuizServiceClient>(grpcResourceUrl);
-            services.AddConfiguredGrpcClient<QuestionService.QuestionServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<QuestionService.QuestionServiceClient>(
+                grpcResourceUrl
+            );
             services.AddConfiguredGrpcClient<AnswerService.AnswerServiceClient>(grpcResourceUrl);
 
             // ✅ Classroom service gRPC clients
             services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(grpcClassroomUrl);
-            services.AddConfiguredGrpcClient<GrpcClassroomResource.GrpcClassroomResourceClient>(grpcClassroomUrl);
+            services.AddConfiguredGrpcClient<GrpcStudentProgress.GrpcStudentProgressClient>(grpcClassroomUrl);
+            services.AddConfiguredGrpcClient<GrpcClassroomResource.GrpcClassroomResourceClient>(
+                grpcClassroomUrl
+            );
 
             // ✅ Notification service gRPC clients
-            services.AddConfiguredGrpcClient<NotificationService.NotificationServiceClient>(grpcNotificationUrl);
+            services.AddConfiguredGrpcClient<NotificationService.NotificationServiceClient>(
+                grpcNotificationUrl
+            );
 
             // Register proxy services
             services.AddScoped<ICourseServiceProxy, CourseServiceProxy>();
@@ -71,14 +85,19 @@ namespace ProxyService.Extensions
             services.AddScoped<IClassroomResourceServiceProxy, ClassroomResourceServiceProxy>();
             services.AddScoped<IEnrollmentServiceProxy, EnrollmentServiceProxy>();
             services.AddScoped<INotificationServiceProxy, NotificationServiceProxy>();
+            services.AddScoped<IStudentProgressServiceProxy, StudentProgressServiceProxy>();
 
             return services;
         }
 
         /// <summary>
-        /// ✅ Get gRPC URL with validation and fallback logic
+        /// Get gRPC URL with validation and fallback logic
         /// </summary>
-        private static string GetGrpcUrl(IConfiguration config, string configKey, string serviceName)
+        private static string GetGrpcUrl(
+            IConfiguration config,
+            string configKey,
+            string serviceName
+        )
         {
             // Try to get from configuration first
             var configUrl = config[configKey];
@@ -88,26 +107,34 @@ namespace ProxyService.Extensions
                 return configUrl;
             }
 
-            // ✅ Fallback 1: Try to construct from Azure Container Apps domain
-            var containerAppsDomain = Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN");
+            // Fallback 1: Try to construct from Azure Container Apps domain
+            var containerAppsDomain = Environment.GetEnvironmentVariable(
+                "AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN"
+            );
             if (!string.IsNullOrEmpty(containerAppsDomain))
             {
                 var azureUrl = $"http://{serviceName}.{containerAppsDomain}";
-                Console.WriteLine($"⚠️ [{configKey}] not found in config. Using Azure fallback: {azureUrl}");
+                Console.WriteLine(
+                    $"⚠️ [{configKey}] not found in config. Using Azure fallback: {azureUrl}"
+                );
                 return azureUrl;
             }
 
-            // ✅ Fallback 2: Development/localhost URLs
+            // Fallback 2: Development/localhost URLs
             var fallbackUrl = configKey switch
             {
                 "GrpcNotificationUrl" => "http://localhost:7004",
                 "GrpcResourceUrl" => "https://localhost:7003",
                 "GrpcClassroomUrl" => "https://localhost:7001",
-                _ => "http://localhost:8080"
+                _ => "http://localhost:8080",
             };
 
-            Console.WriteLine($"❌ [{configKey}] not found. Using development fallback: {fallbackUrl}");
-            Console.WriteLine($"🔍 Available config keys: {string.Join(", ", config.AsEnumerable().Select(c => c.Key))}");
+            Console.WriteLine(
+                $"❌ [{configKey}] not found. Using development fallback: {fallbackUrl}"
+            );
+            Console.WriteLine(
+                $"🔍 Available config keys: {string.Join(", ", config.AsEnumerable().Select(c => c.Key))}"
+            );
 
             return fallbackUrl;
         }

@@ -1,8 +1,8 @@
-﻿using Ardalis.Specification;
+﻿using System.Linq.Expressions;
+using Ardalis.Specification;
 using Contracts.Abstractions.Paging;
 using Contracts.Common.Interfaces.Paging;
 using Contracts.Domains;
-using System.Linq.Expressions;
 
 namespace Contracts.Abstractions.Persistence
 {
@@ -92,6 +92,15 @@ namespace Contracts.Abstractions.Persistence
             Expression<Func<TEntity, bool>>? predicate = null,
             CancellationToken cancellationToken = default
         )
+            where TResult : class;
+        Task<IPageList<TResult>> GetByPageFilter<TSortKey, TResult>(
+           IPageRequest pageRequest,
+           Func<IQueryable<TEntity>, IQueryable<TResult>> projectionFunc,
+           Expression<Func<TEntity, TSortKey>>? sortExpression = null,
+           bool descending = true,
+           Expression<Func<TEntity, bool>>? predicate = null,
+           CancellationToken cancellationToken = default
+       )
             where TResult : class;
     }
 

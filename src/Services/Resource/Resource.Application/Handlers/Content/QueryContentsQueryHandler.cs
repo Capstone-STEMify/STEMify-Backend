@@ -1,10 +1,10 @@
-﻿using Infrastructure.Common.Paging;
+﻿using System.Linq.Expressions;
+using Infrastructure.Common.Paging;
 using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Content;
 using Resource.Application.Specifications.Contents;
 using Shared.Protos.Resource;
-using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Content
 {
@@ -17,7 +17,10 @@ namespace Resource.Application.Handlers.Content
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<PagedContentList> Handle(QueryContentsQuery request, CancellationToken cancellationToken)
+        public async Task<PagedContentList> Handle(
+            QueryContentsQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -35,16 +38,20 @@ namespace Resource.Application.Handlers.Content
                 var pageRequest = filter.ToPageRequest();
 
                 Expression<Func<Domain.Entities.Content, bool>> predicate = c =>
-                    (string.IsNullOrEmpty(filter.Search) || c.ContentName.ToLower().Contains(filter.Search)) &&
-                    (!filter.Status.HasValue || c.Status == filter.Status.Value) &&
-                    (!filter.ContentType.HasValue || c.ContentType == filter.ContentType.Value) &&
-                    (!filter.SectionId.HasValue || c.SectionId == filter.SectionId.Value);
+                    (
+                        string.IsNullOrEmpty(filter.Search)
+                        || c.ContentName.ToLower().Contains(filter.Search)
+                    )
+                    && (!filter.Status.HasValue || c.Status == filter.Status.Value)
+                    && (!filter.ContentType.HasValue || c.ContentType == filter.ContentType.Value)
+                    && (!filter.SectionId.HasValue || c.SectionId == filter.SectionId.Value);
 
-                Expression<Func<Domain.Entities.Content, object>>? sortExpression = request.OrderBy?.ToLower() switch
-                {
-                    "name" => c => c.ContentName,
-                    _ => c => c.ContentName
-                };
+                Expression<Func<Domain.Entities.Content, object>>? sortExpression =
+                    request.OrderBy?.ToLower() switch
+                    {
+                        "name" => c => c.ContentName,
+                        _ => c => c.ContentName,
+                    };
 
                 var paged = await _unitOfWork.Contents.GetByPageFilter(
                     pageRequest,
@@ -58,7 +65,7 @@ namespace Resource.Application.Handlers.Content
                     TotalCount = paged.TotalCount,
                     PageNumber = paged.PageNumber,
                     PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages
+                    TotalPages = paged.TotalPages,
                 };
 
                 foreach (var content in paged.Items)
@@ -72,9 +79,11 @@ namespace Resource.Application.Handlers.Content
                         FileName = content.FileName,
                         FileUrl = content.FileUrl,
                         UploadDate = content.UploadDate.HasValue
-                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(content.UploadDate.Value)
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                content.UploadDate.Value
+                            )
                             : null,
-                        SectionId = content.SectionId
+                        SectionId = content.SectionId,
                     };
 
                     response.Contents.Add(contentResponse);
@@ -84,7 +93,10 @@ namespace Resource.Application.Handlers.Content
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the content list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the content list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

@@ -16,7 +16,8 @@ namespace Business.BusinessServices.ContentBusiness
         public ContentBusiness(
             ICacheRedis cache,
             IContentServiceProxy contentServiceProxy,
-            ILogger<ContentBusiness> logger)
+            ILogger<ContentBusiness> logger
+        )
         {
             _cache = cache;
             _contentServiceProxy = contentServiceProxy;
@@ -39,7 +40,11 @@ namespace Business.BusinessServices.ContentBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for content {ContentId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Redis unavailable or failed on GetAsync for content {ContentId}.",
+                    id
+                );
             }
             var contentGrpcResponse = await _contentServiceProxy.GetContentByIdAsync(id);
             content = contentGrpcResponse.ToContentResponse();
@@ -57,7 +62,11 @@ namespace Business.BusinessServices.ContentBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to cache content {ContentId}. Continuing without caching.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to cache content {ContentId}. Continuing without caching.",
+                    id
+                );
             }
 
             return content;
@@ -68,7 +77,10 @@ namespace Business.BusinessServices.ContentBusiness
             try
             {
                 var result = await _contentServiceProxy.GetAllContentsAsync();
-                _logger.LogInformation("Fetched {Count} contents from gRPC.", result.Contents.Count);
+                _logger.LogInformation(
+                    "Fetched {Count} contents from gRPC.",
+                    result.Contents.Count
+                );
 
                 if (result.Contents.Count == 0)
                 {
@@ -91,8 +103,11 @@ namespace Business.BusinessServices.ContentBusiness
         {
             try
             {
-                _logger.LogInformation("Creating content with ContentName: {ContentName}", request.ContentName);
-                var contentCreateRequest = request.ToCreateContentRequest();
+                _logger.LogInformation(
+                    "Creating content with ContentName: {ContentName}",
+                    request.ContentName
+                );
+                var contentCreateRequest = await request.ToCreateContentRequest();
 
                 var result = await _contentServiceProxy.CreateContentAsync(contentCreateRequest);
                 _logger.LogInformation("Created content {ContentId}.", result.Id);
@@ -110,28 +125,32 @@ namespace Business.BusinessServices.ContentBusiness
 
         public async Task<ContentResponse> UpdateContentAsync(int id, ContentUpdateRequest request)
         {
-            var contentUpdateRequest = request.ToUpdateContentRequest();
+            var contentUpdateRequest = await request.ToUpdateContentRequest();
             contentUpdateRequest.Id = id;
 
-            var updatedContent = await _contentServiceProxy.UpdateContentAsync(contentUpdateRequest);
+            var updatedContent = await _contentServiceProxy.UpdateContentAsync(
+                contentUpdateRequest
+            );
             _logger.LogInformation("Updated content {ContentId} via gRPC.", updatedContent.Id);
 
+            var response = updatedContent.ToContentResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Content_By_Id}{updatedContent.Id}";
-                await _cache.SetAsync(cacheKey, updatedContent, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for content {ContentId}.", updatedContent.Id);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update cache for content {ContentId}.", updatedContent.Id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to update cache for content {ContentId}.",
+                    updatedContent.Id
+                );
             }
-
-            var response = updatedContent.ToContentResponse();
 
             return response;
         }
-
 
         public async Task DeleteContentAsync(int id)
         {
@@ -156,7 +175,10 @@ namespace Business.BusinessServices.ContentBusiness
             {
                 var pagedRequest = request.ToGetContentsRequest();
                 var result = await _contentServiceProxy.GetPagedContentList(pagedRequest);
-                _logger.LogInformation("Fetched paged content list with {Count} contents.", result.TotalCount);
+                _logger.LogInformation(
+                    "Fetched paged content list with {Count} contents.",
+                    result.TotalCount
+                );
 
                 return result.ToPagedContentResponse();
             }

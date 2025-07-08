@@ -7,11 +7,16 @@ namespace Business.Extensions.Mapping
     public static class QuizMappingExtension
     {
         // Mapping from GRPC Response to Domain Model
-        public static Models.Quiz.QuizResponse ToQuizResponse(this Shared.Protos.Resource.QuizResponse grpcQuizModel)
+        public static Models.Quiz.QuizResponse ToQuizResponse(
+            this Shared.Protos.Resource.QuizResponse grpcQuizModel
+        )
         {
             if (grpcQuizModel == null)
             {
-                throw new ArgumentNullException(nameof(grpcQuizModel), "GRPC Quiz model cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcQuizModel),
+                    "GRPC Quiz model cannot be null"
+                );
             }
             return new Models.Quiz.QuizResponse
             {
@@ -27,16 +32,26 @@ namespace Business.Extensions.Mapping
                 LastModifiedDate = grpcQuizModel.LastModifiedDate.ToDateTimeOffset(),
             };
         }
-        public static PageList<Models.Quiz.QuizResponse> ToPagedQuizResponse(this PagedQuizList grpcPagedQuizzesResponse)
+
+        public static PageList<Models.Quiz.QuizResponse> ToPagedQuizResponse(
+            this PagedQuizList grpcPagedQuizzesResponse
+        )
         {
             if (grpcPagedQuizzesResponse == null)
             {
-                throw new ArgumentNullException(nameof(grpcPagedQuizzesResponse), "GRPC Paged Quizzes response cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcPagedQuizzesResponse),
+                    "GRPC Paged Quizzes response cannot be null"
+                );
             }
             var items = grpcPagedQuizzesResponse.Quizzes.Select(c => c.ToQuizResponse()).ToList();
-            return new PageList<Models.Quiz.QuizResponse>(items, grpcPagedQuizzesResponse.PageNumber, grpcPagedQuizzesResponse.PageSize, grpcPagedQuizzesResponse.TotalCount);
+            return new PageList<Models.Quiz.QuizResponse>(
+                items,
+                grpcPagedQuizzesResponse.PageNumber,
+                grpcPagedQuizzesResponse.PageSize,
+                grpcPagedQuizzesResponse.TotalCount
+            );
         }
-
 
         // Mapping from Request Model to GRPC request
 
@@ -44,7 +59,10 @@ namespace Business.Extensions.Mapping
         {
             if (quizCreate == null)
             {
-                throw new ArgumentNullException(nameof(quizCreate), "Quiz create request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(quizCreate),
+                    "Quiz create request cannot be null"
+                );
             }
             return new CreateQuizRequest
             {
@@ -61,7 +79,10 @@ namespace Business.Extensions.Mapping
         {
             if (quizParams == null)
             {
-                throw new ArgumentNullException(nameof(quizParams), "Quiz parameters cannot be null");
+                throw new ArgumentNullException(
+                    nameof(quizParams),
+                    "Quiz parameters cannot be null"
+                );
             }
             return new QueryQuizzesRequest
             {
@@ -70,7 +91,7 @@ namespace Business.Extensions.Mapping
                 Search = quizParams.Search ?? string.Empty,
                 OrderBy = quizParams.OrderBy?.ToLower() ?? string.Empty,
                 SectionId = quizParams.SectionId,
-                Status = quizParams.Status?.ToString() ?? string.Empty
+                Status = quizParams.Status?.ToString() ?? string.Empty,
             };
         }
 
@@ -78,7 +99,10 @@ namespace Business.Extensions.Mapping
         {
             if (quizUpdate == null)
             {
-                throw new ArgumentNullException(nameof(quizUpdate), "Quiz update request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(quizUpdate),
+                    "Quiz update request cannot be null"
+                );
             }
             return new UpdateQuizRequest
             {

@@ -15,7 +15,8 @@ public class DataSeederService : IDataSeeder
 
     public DataSeederService(
         IEnumerable<ISeedingStrategy> seedingStrategies,
-        ILogger<DataSeederService> logger)
+        ILogger<DataSeederService> logger
+    )
     {
         _seedingStrategies = seedingStrategies;
         _logger = logger;
@@ -34,36 +35,53 @@ public class DataSeederService : IDataSeeder
 
             foreach (var strategy in orderedStrategies)
             {
-                _logger.LogInformation("Executing seeding strategy: {StrategyType}", strategy.GetType().Name);
+                _logger.LogInformation(
+                    "Executing seeding strategy: {StrategyType}",
+                    strategy.GetType().Name
+                );
 
                 try
                 {
                     await strategy.SeedAsync(cancellationToken);
-                    result.AddResult(SeedingResult.Success(
-                        messages: new List<string> { $"✅ {strategy.GetType().Name} completed successfully" }
-                    ));
+                    result.AddResult(
+                        SeedingResult.Success(
+                            messages: new List<string>
+                            {
+                                $"✅ {strategy.GetType().Name} completed successfully",
+                            }
+                        )
+                    );
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "❌ Seeding strategy {StrategyType} failed: {Message}",
-                        strategy.GetType().Name, ex.Message);
+                    _logger.LogError(
+                        ex,
+                        "❌ Seeding strategy {StrategyType} failed: {Message}",
+                        strategy.GetType().Name,
+                        ex.Message
+                    );
 
-                    result.AddResult(SeedingResult.Failure(
-                        $"❌ {strategy.GetType().Name} failed: {ex.Message}"
-                    ));
+                    result.AddResult(
+                        SeedingResult.Failure($"❌ {strategy.GetType().Name} failed: {ex.Message}")
+                    );
                 }
             }
 
             if (result.IsSuccess)
             {
-                _logger.LogInformation("🎉 Data seeding completed successfully! " +
-                                     "Items seeded: {ItemsSeeded}, Items skipped: {ItemsSkipped}",
-                    result.TotalItemsSeeded, result.TotalItemsSkipped);
+                _logger.LogInformation(
+                    "🎉 Data seeding completed successfully! "
+                        + "Items seeded: {ItemsSeeded}, Items skipped: {ItemsSkipped}",
+                    result.TotalItemsSeeded,
+                    result.TotalItemsSkipped
+                );
             }
             else
             {
-                _logger.LogError("❌ Data seeding completed with errors: {Errors}",
-                    string.Join(", ", result.Errors));
+                _logger.LogError(
+                    "❌ Data seeding completed with errors: {Errors}",
+                    string.Join(", ", result.Errors)
+                );
             }
         }
         catch (Exception ex)

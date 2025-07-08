@@ -14,79 +14,81 @@ namespace Identity.Application.FunctionalTests.Infrastructure;
 /// </summary>
 public class IdentityApplicationFactory : WebApplicationFactory<Program>
 {
-	private readonly string _databaseName;
+    private readonly string _databaseName;
 
-	public IdentityApplicationFactory()
-	{
-		_databaseName = Guid.NewGuid().ToString();
-	}
+    public IdentityApplicationFactory()
+    {
+        _databaseName = Guid.NewGuid().ToString();
+    }
 
-	protected override void ConfigureWebHost(IWebHostBuilder builder)
-	{
-		builder.ConfigureServices(services =>
-		{
-			// Remove the existing DbContext registration
-			var descriptor = services.SingleOrDefault(
-				d => d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>));
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.ConfigureServices(services =>
+        {
+            // Remove the existing DbContext registration
+            var descriptor = services.SingleOrDefault(d =>
+                d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>)
+            );
 
-			if (descriptor != null)
-			{
-				services.Remove(descriptor);
-			}
+            if (descriptor != null)
+            {
+                services.Remove(descriptor);
+            }
 
-			// Add in-memory database for testing
-			services.AddDbContext<ApplicationDbContext>(options =>
-			{
-				options.UseInMemoryDatabase(_databaseName);
-				options.EnableSensitiveDataLogging();
-			});
+            // Add in-memory database for testing
+            services.AddDbContext<ApplicationDbContext>(options =>
+            {
+                options.UseInMemoryDatabase(_databaseName);
+                options.EnableSensitiveDataLogging();
+            });
 
-			// Ensure the database is created
-			var serviceProvider = services.BuildServiceProvider();
-			using var scope = serviceProvider.CreateScope();
-			var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-			context.Database.EnsureCreated();
-		});
+            // Ensure the database is created
+            var serviceProvider = services.BuildServiceProvider();
+            using var scope = serviceProvider.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            context.Database.EnsureCreated();
+        });
 
-		builder.UseEnvironment("Testing");
+        builder.UseEnvironment("Testing");
 
-		// Suppress logging during tests to reduce noise
-		builder.ConfigureLogging(logging =>
-		{
-			logging.ClearProviders();
-			logging.AddDebug();
-			logging.SetMinimumLevel(LogLevel.Warning);
-		});
-	}
+        // Suppress logging during tests to reduce noise
+        builder.ConfigureLogging(logging =>
+        {
+            logging.ClearProviders();
+            logging.AddDebug();
+            logging.SetMinimumLevel(LogLevel.Warning);
+        });
+    }
 
-	/// <summary>
-	/// Get a scoped service from the test application
-	/// </summary>
-	/// <typeparam name="T">Service type</typeparam>
-	/// <returns>Service instance</returns>
-	public T GetRequiredService<T>() where T : notnull
-	{
-		return Services.CreateScope().ServiceProvider.GetRequiredService<T>();
-	}
+    /// <summary>
+    /// Get a scoped service from the test application
+    /// </summary>
+    /// <typeparam name="T">Service type</typeparam>
+    /// <returns>Service instance</returns>
+    public T GetRequiredService<T>()
+        where T : notnull
+    {
+        return Services.CreateScope().ServiceProvider.GetRequiredService<T>();
+    }
 
-	/// <summary>
-	/// Get the database context for testing
-	/// </summary>
-	/// <returns>Database context</returns>
-	public ApplicationDbContext GetDbContext()
-	{
-		return GetRequiredService<ApplicationDbContext>();
-	}
+    /// <summary>
+    /// Get the database context for testing
+    /// </summary>
+    /// <returns>Database context</returns>
+    public ApplicationDbContext GetDbContext()
+    {
+        return GetRequiredService<ApplicationDbContext>();
+    }
 
-	/// <summary>
-	/// Reset the database for test isolation
-	/// </summary>
-	public async Task ResetDatabaseAsync()
-	{
-		using var scope = Services.CreateScope();
-		var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    /// <summary>
+    /// Reset the database for test isolation
+    /// </summary>
+    public async Task ResetDatabaseAsync()
+    {
+        using var scope = Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-		await context.Database.EnsureDeletedAsync();
-		await context.Database.EnsureCreatedAsync();
-	}
+        await context.Database.EnsureDeletedAsync();
+        await context.Database.EnsureCreatedAsync();
+    }
 }

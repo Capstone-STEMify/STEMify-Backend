@@ -1,6 +1,7 @@
-﻿using Classroom.Domain.Entities;
+﻿using System.Reflection;
+using Classroom.Domain.Entities;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection;
 
 namespace Classroom.Infrastructure.Persistence
 {
@@ -14,11 +15,17 @@ namespace Classroom.Infrastructure.Persistence
         public DbSet<ClassroomResource> ClassroomResources { get; set; }
         public DbSet<Annoucement> Annoucements { get; set; }
         public DbSet<Enrollment> Enrollments { get; set; }
+        public DbSet<StudentSectionProgress> StudentSectionProgress { get; set; }
+        public DbSet<StudentLessonProgress> StudentLessonProgress { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+            modelBuilder.AddInboxStateEntity();
+            modelBuilder.AddOutboxMessageEntity();
+            modelBuilder.AddOutboxStateEntity();
         }
     }
 }

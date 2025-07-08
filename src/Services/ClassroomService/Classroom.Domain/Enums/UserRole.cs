@@ -4,6 +4,6 @@
     {
         Guest,
         Student,
-        Teacher
+        Teacher,
     }
 }

@@ -1,9 +1,11 @@
-﻿namespace Business.Models.Lesson
+﻿using Microsoft.AspNetCore.Http;
+
+namespace Business.Models.Lesson
 {
     public class LessonCreateRequest
     {
         public string Title { get; set; }
-        public string ImageUrl { get; set; }
+        public IFormFile? Image { get; set; }
         public string Description { get; set; }
         public int Duration { get; set; }
         public int OrderIndex { get; set; }

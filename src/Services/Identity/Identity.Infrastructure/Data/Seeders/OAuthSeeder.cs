@@ -17,9 +17,7 @@ public class OAuthSeeder : IOAuthSeeder
 
     public int Order => 3; // OAuth configuration seeded after users and roles
 
-    public OAuthSeeder(
-        IServiceProvider serviceProvider,
-        ILogger<OAuthSeeder> logger)
+    public OAuthSeeder(IServiceProvider serviceProvider, ILogger<OAuthSeeder> logger)
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
@@ -78,7 +76,10 @@ public class OAuthSeeder : IOAuthSeeder
             }
             else
             {
-                _logger.LogInformation("⏭️ OAuth scope {ScopeName} already exists, skipping", scope.Name);
+                _logger.LogInformation(
+                    "⏭️ OAuth scope {ScopeName} already exists, skipping",
+                    scope.Name
+                );
             }
         }
     }
@@ -87,23 +88,28 @@ public class OAuthSeeder : IOAuthSeeder
     {
         _logger.LogInformation("Seeding OAuth applications...");
 
-        var applicationManager = _serviceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+        var applicationManager =
+            _serviceProvider.GetRequiredService<IOpenIddictApplicationManager>();
 
         // Use domain constants for applications
         var applications = SeedDataConstants.OAuth.DefaultApplications;
 
         foreach (var appData in applications)
         {
-            var existingApp = await applicationManager.FindByClientIdAsync(appData.ClientId, cancellationToken);
+            var existingApp = await applicationManager.FindByClientIdAsync(
+                appData.ClientId,
+                cancellationToken
+            );
             if (existingApp == null)
             {
                 var descriptor = new OpenIddictApplicationDescriptor
                 {
                     ClientId = appData.ClientId,
                     DisplayName = appData.Name,
-                    ApplicationType = appData.Type == "public"
-        ? OpenIddictConstants.ClientTypes.Public
-        : OpenIddictConstants.ClientTypes.Confidential,
+                    ApplicationType =
+                        appData.Type == "public"
+                            ? OpenIddictConstants.ClientTypes.Public
+                            : OpenIddictConstants.ClientTypes.Confidential,
                 };
 
                 // Add redirect URIs
@@ -121,29 +127,45 @@ public class OAuthSeeder : IOAuthSeeder
                 // Set permissions for public clients
                 if (appData.Type == "public")
                 {
-                    descriptor.Permissions.Add(OpenIddictConstants.Permissions.Endpoints.Authorization);
+                    descriptor.Permissions.Add(
+                        OpenIddictConstants.Permissions.Endpoints.Authorization
+                    );
                     descriptor.Permissions.Add(OpenIddictConstants.Permissions.Endpoints.Token);
-                    descriptor.Permissions.Add(OpenIddictConstants.Permissions.Endpoints.Revocation);
+                    descriptor.Permissions.Add(
+                        OpenIddictConstants.Permissions.Endpoints.Revocation
+                    );
 
-                    descriptor.Permissions.Add(OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode);
-                    descriptor.Permissions.Add(OpenIddictConstants.Permissions.GrantTypes.RefreshToken);
+                    descriptor.Permissions.Add(
+                        OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode
+                    );
+                    descriptor.Permissions.Add(
+                        OpenIddictConstants.Permissions.GrantTypes.RefreshToken
+                    );
 
                     descriptor.Permissions.Add(OpenIddictConstants.Permissions.ResponseTypes.Code);
 
                     // Add scope permissions
                     foreach (var scope in SeedDataConstants.OAuth.DefaultScopes)
                     {
-                        descriptor.Permissions.Add(OpenIddictConstants.Permissions.Prefixes.Scope + scope);
+                        descriptor.Permissions.Add(
+                            OpenIddictConstants.Permissions.Prefixes.Scope + scope
+                        );
                     }
                 }
 
                 await applicationManager.CreateAsync(descriptor, cancellationToken);
-                _logger.LogInformation("✅ Created OAuth application: {ApplicationName} ({ClientId})",
-                    appData.Name, appData.ClientId);
+                _logger.LogInformation(
+                    "Created OAuth application: {ApplicationName} ({ClientId})",
+                    appData.Name,
+                    appData.ClientId
+                );
             }
             else
             {
-                _logger.LogInformation("⏭️ OAuth application {ClientId} already exists, skipping", appData.ClientId);
+                _logger.LogInformation(
+                    "⏭️ OAuth application {ClientId} already exists, skipping",
+                    appData.ClientId
+                );
             }
         }
     }
@@ -158,11 +180,22 @@ public class OAuthSeeder : IOAuthSeeder
             new ScopeDescriptor("email", "Email Address", Array.Empty<string>()),
             new ScopeDescriptor("roles", "User Roles", Array.Empty<string>()),
             new ScopeDescriptor("offline_access", "Offline Access", Array.Empty<string>()),
-            
             // Custom API scopes for STEMify
-            new ScopeDescriptor("stemify_api", "STEMify API Access", new[] { "stemify-web", "stemify-mobile" }),
-            new ScopeDescriptor("classroom_api", "Classroom API Access", new[] { "stemify-web", "stemify-mobile" }),
-            new ScopeDescriptor("resource_api", "Resource API Access", new[] { "stemify-web", "stemify-mobile" }),
+            new ScopeDescriptor(
+                "stemify_api",
+                "STEMify API Access",
+                new[] { "stemify-web", "stemify-mobile" }
+            ),
+            new ScopeDescriptor(
+                "classroom_api",
+                "Classroom API Access",
+                new[] { "stemify-web", "stemify-mobile" }
+            ),
+            new ScopeDescriptor(
+                "resource_api",
+                "Resource API Access",
+                new[] { "stemify-web", "stemify-mobile" }
+            ),
         };
     }
 

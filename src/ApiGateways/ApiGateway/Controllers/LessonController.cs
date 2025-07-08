@@ -15,7 +15,8 @@ namespace ApiGateway.Controllers
 
         public LessonController(ILessonBusiness lessonBusiness)
         {
-            _lessonBusiness = lessonBusiness ?? throw new ArgumentNullException(nameof(lessonBusiness));
+            _lessonBusiness =
+                lessonBusiness ?? throw new ArgumentNullException(nameof(lessonBusiness));
         }
 
         [EnableRateLimiting("Fixed")]
@@ -31,7 +32,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateLesson([FromBody] LessonCreateRequest request)
+        public async Task<IActionResult> CreateLesson([FromForm] LessonCreateRequest request)
         {
             if (request == null)
             {
@@ -39,17 +40,24 @@ namespace ApiGateway.Controllers
             }
             var lesson = await _lessonBusiness.CreateLessonAsync(request);
 
-            return CreatedAtAction(nameof(GetLessonById), new { id = lesson.Id },
-                new ApiSuccessResult<LessonResponse>(lesson, message: "Successfully create lesson"));
-
+            return CreatedAtAction(
+                nameof(GetLessonById),
+                new { id = lesson.Id },
+                new ApiSuccessResult<LessonResponse>(lesson, message: "Successfully create lesson")
+            );
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateLesson(int id, [FromBody] LessonUpdateRequest request)
+        public async Task<IActionResult> UpdateLesson(
+            int id,
+            [FromForm] LessonUpdateRequest request
+        )
         {
             if (request == null)
             {
-                return BadRequest(new ApiErrorResult("Lesson ID and request body cannot be null or empty."));
+                return BadRequest(
+                    new ApiErrorResult("Lesson ID and request body cannot be null or empty.")
+                );
             }
 
             var updatedLesson = await _lessonBusiness.UpdateLessonAsync(id, request);
@@ -58,7 +66,12 @@ namespace ApiGateway.Controllers
                 return NotFound($"Lesson with ID {id} not found.");
             }
 
-            return Ok(new ApiSuccessResult<LessonResponse>(updatedLesson, message: "Successfully update lesson"));
+            return Ok(
+                new ApiSuccessResult<LessonResponse>(
+                    updatedLesson,
+                    message: "Successfully update lesson"
+                )
+            );
         }
 
         [HttpDelete("{id}")]
@@ -67,7 +80,6 @@ namespace ApiGateway.Controllers
             await _lessonBusiness.DeleteLessonAsync(id);
 
             return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete lesson"));
-
         }
 
         [HttpGet]

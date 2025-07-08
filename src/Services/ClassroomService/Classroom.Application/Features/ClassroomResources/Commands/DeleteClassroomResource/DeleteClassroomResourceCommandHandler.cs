@@ -4,7 +4,8 @@ using Shared.Exceptions;
 
 namespace Classroom.Application.Features.ClassroomResources.Commands.DeleteClassroomResource
 {
-    public class DeleteClassroomResourceCommandHandler : IRequestHandler<DeleteClassroomResourceCommand, bool>
+    public class DeleteClassroomResourceCommandHandler
+        : IRequestHandler<DeleteClassroomResourceCommand, bool>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
 
@@ -24,7 +25,9 @@ namespace Classroom.Application.Features.ClassroomResources.Commands.DeleteClass
             );
             if (classroomResource == null)
             {
-                throw new NotFoundException($"Classroom resource with ID {request.ClassroomResourceId} not found.");
+                throw new NotFoundException(
+                    $"Classroom resource with ID {request.ClassroomResourceId} not found."
+                );
             }
 
             await _unitOfWork.ClassroomResources.DeleteAsync(classroomResource, cancellationToken);

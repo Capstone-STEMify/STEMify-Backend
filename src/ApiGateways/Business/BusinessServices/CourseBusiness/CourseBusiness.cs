@@ -101,7 +101,7 @@ namespace Business.BusinessServices.CourseBusiness
             try
             {
                 _logger.LogInformation("Creating course with title: {Title}", request.Title);
-                var courseCreateRequest = request.ToCreateCourseRequest();
+                var courseCreateRequest = await request.ToCreateCourseRequest();
 
                 var result = await _courseServiceProxy.CreateCourseAsync(courseCreateRequest);
                 _logger.LogInformation("Created course {CourseId}.", result.Id);
@@ -119,16 +119,17 @@ namespace Business.BusinessServices.CourseBusiness
 
         public async Task<CourseResponse> UpdateCourseAsync(int id, CourseUpdateRequest request)
         {
-            var courseUpdateRequest = request.ToUpdateCourseRequest();
+            var courseUpdateRequest = await request.ToUpdateCourseRequest();
             courseUpdateRequest.Id = id;
 
             var updatedCourse = await _courseServiceProxy.UpdateCourseAsync(courseUpdateRequest);
             _logger.LogInformation("Updated course {CourseId} via gRPC.", updatedCourse.Id);
 
+            var response = updatedCourse.ToCourseResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Course_By_Id}{updatedCourse.Id}";
-                await _cache.SetAsync(cacheKey, updatedCourse, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for course {CourseId}.", updatedCourse.Id);
             }
             catch (Exception ex)
@@ -139,8 +140,6 @@ namespace Business.BusinessServices.CourseBusiness
                     updatedCourse.Id
                 );
             }
-
-            var response = updatedCourse.ToCourseResponse();
 
             return response;
         }

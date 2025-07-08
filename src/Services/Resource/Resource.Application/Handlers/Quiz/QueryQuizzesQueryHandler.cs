@@ -1,10 +1,10 @@
-﻿using Infrastructure.Common.Paging;
+﻿using System.Linq.Expressions;
+using Infrastructure.Common.Paging;
 using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Quiz;
 using Resource.Application.Specifications.Quizzes;
 using Shared.Protos.Resource;
-using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Quiz
 {
@@ -17,7 +17,10 @@ namespace Resource.Application.Handlers.Quiz
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<PagedQuizList> Handle(QueryQuizzesQuery request, CancellationToken cancellationToken)
+        public async Task<PagedQuizList> Handle(
+            QueryQuizzesQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -35,17 +38,24 @@ namespace Resource.Application.Handlers.Quiz
                 var pageRequest = filter.ToPageRequest();
 
                 Expression<Func<Domain.Entities.Quiz, bool>> predicate = c =>
-                    (string.IsNullOrEmpty(filter.Search) || c.Title.ToLower().Contains(filter.Search)) &&
-                    (!filter.Status.HasValue || c.Status == filter.Status.Value) &&
-                    (!filter.SectionId.HasValue || c.SectionId == filter.SectionId.Value) &&
-                    (string.IsNullOrEmpty(filter.CreatedByUserId) || c.CreatedByUserId == filter.CreatedByUserId);
+                    (
+                        string.IsNullOrEmpty(filter.Search)
+                        || c.Title.ToLower().Contains(filter.Search)
+                    )
+                    && (!filter.Status.HasValue || c.Status == filter.Status.Value)
+                    && (!filter.SectionId.HasValue || c.SectionId == filter.SectionId.Value)
+                    && (
+                        string.IsNullOrEmpty(filter.CreatedByUserId)
+                        || c.CreatedByUserId == filter.CreatedByUserId
+                    );
 
-                Expression<Func<Domain.Entities.Quiz, object>>? sortExpression = request.OrderBy?.ToLower() switch
-                {
-                    "title" => c => c.Title,
-                    "createddate" => c => c.CreatedDate,
-                    _ => c => c.CreatedDate
-                };
+                Expression<Func<Domain.Entities.Quiz, object>>? sortExpression =
+                    request.OrderBy?.ToLower() switch
+                    {
+                        "title" => c => c.Title,
+                        "createddate" => c => c.CreatedDate,
+                        _ => c => c.CreatedDate,
+                    };
 
                 var paged = await _unitOfWork.Quizzes.GetByPageFilter(
                     pageRequest,
@@ -59,7 +69,7 @@ namespace Resource.Application.Handlers.Quiz
                     TotalCount = paged.TotalCount,
                     PageNumber = paged.PageNumber,
                     PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages
+                    TotalPages = paged.TotalPages,
                 };
 
                 foreach (var quiz in paged.Items)
@@ -74,12 +84,19 @@ namespace Resource.Application.Handlers.Quiz
                         Title = quiz.Title,
                         CreatedByUserId = quiz.CreatedByUserId.ToString(),
                         SectionId = quiz.SectionId,
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(quiz.CreatedDate),
-                        LastModifiedDate = quiz.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(quiz.LastModifiedDate.Value)
-                        : null,
+                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                            quiz.CreatedDate
+                        ),
+                        LastModifiedDate =
+                            quiz.LastModifiedDate != null
+                                ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                    quiz.LastModifiedDate.Value
+                                )
+                                : null,
                     };
-                    quizResponse.QuestionIds.AddRange(quiz.Questions?.Select(x => x.Id) ?? Enumerable.Empty<int>());
+                    quizResponse.QuestionIds.AddRange(
+                        quiz.Questions?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+                    );
 
                     response.Quizzes.Add(quizResponse);
                 }
@@ -88,7 +105,10 @@ namespace Resource.Application.Handlers.Quiz
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the quiz list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the quiz list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

@@ -17,7 +17,7 @@ namespace Classroom.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.5")
+                .HasAnnotation("ProductVersion", "8.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -199,9 +199,12 @@ namespace Classroom.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ClassroomId")
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CourseId")
                         .HasColumnType("integer")
-                        .HasComment("Foreign key to classroom");
+                        .HasComment("Foreign key to course");
 
                     b.Property<DateTime>("EnrolledAt")
                         .HasColumnType("timestamp with time zone");
@@ -209,7 +212,7 @@ namespace Classroom.Infrastructure.Migrations
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("varchar(50)")
-                        .HasComment("Enrollment status (Active, Inactive, Pending, Cancelled)");
+                        .HasComment("Enrollment status (InProgress, Compeleted)");
 
                     b.Property<Guid>("StudentId")
                         .HasColumnType("uuid")
@@ -217,8 +220,8 @@ namespace Classroom.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClassroomId")
-                        .HasDatabaseName("IX_Enrollments_ClassroomId");
+                    b.HasIndex("CourseId")
+                        .HasDatabaseName("IX_Enrollments_CourseId");
 
                     b.HasIndex("Status")
                         .HasDatabaseName("IX_Enrollments_Status");
@@ -226,11 +229,257 @@ namespace Classroom.Infrastructure.Migrations
                     b.HasIndex("StudentId")
                         .HasDatabaseName("IX_Enrollments_StudentId");
 
-                    b.HasIndex("ClassroomId", "StudentId")
+                    b.HasIndex("CourseId", "StudentId")
                         .IsUnique()
-                        .HasDatabaseName("IX_Enrollments_ClassroomStudent_Unique");
+                        .HasDatabaseName("IX_Enrollments_CourseStudent_Unique");
 
                     b.ToTable("Enrollment", (string)null);
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Timestamp when student completed the lesson");
+
+                    b.Property<int>("EnrollmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("integer")
+                        .HasComment("Reference to Lesson (from resource-service)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasComment("Progress status: NotStarted, InProgress, Completed, Submitted, Failed.");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EnrollmentId");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_StudentLessonProgress_Status");
+
+                    b.ToTable("StudentLessonProgress", (string)null);
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentSectionProgress", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Timestamp when the section was completed");
+
+                    b.Property<int>("SectionId")
+                        .HasColumnType("integer")
+                        .HasComment("FK to Section (from resource-service)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("varchar(50)")
+                        .HasComment("Progress status: NotStarted, InProgress, Completed, Submitted, Failed.");
+
+                    b.Property<int>("StudentLessonProgressId")
+                        .HasColumnType("integer")
+                        .HasComment("FK to StudentLessonProgress");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SectionId")
+                        .HasDatabaseName("IX_StudentSectionProgress_SectionId");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_StudentSectionProgress_Status");
+
+                    b.HasIndex("StudentLessonProgressId")
+                        .HasDatabaseName("IX_StudentSectionProgress_LessonProgressId");
+
+                    b.HasIndex("StudentLessonProgressId", "SectionId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_StudentSectionProgress_LessonSection_Unique");
+
+                    b.ToTable("StudentSectionProgress", (string)null);
+                });
+
+            modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.InboxState", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime?>("Consumed")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConsumerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("Delivered")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExpirationTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("LastSequenceNumber")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("LockId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ReceiveCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Received")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bytea");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Delivered");
+
+                    b.ToTable("InboxState");
+                });
+
+            modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.OutboxMessage", b =>
+                {
+                    b.Property<long>("SequenceNumber")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("SequenceNumber"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<Guid?>("ConversationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CorrelationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DestinationAddress")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("EnqueueTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExpirationTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FaultAddress")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("Headers")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("InboxConsumerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("InboxMessageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("InitiatorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("MessageType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("OutboxId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Properties")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ResponseAddress")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime>("SentTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SourceAddress")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.HasKey("SequenceNumber");
+
+                    b.HasIndex("EnqueueTime");
+
+                    b.HasIndex("ExpirationTime");
+
+                    b.HasIndex("OutboxId", "SequenceNumber")
+                        .IsUnique();
+
+                    b.HasIndex("InboxMessageId", "InboxConsumerId", "SequenceNumber")
+                        .IsUnique();
+
+                    b.ToTable("OutboxMessage");
+                });
+
+            modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.OutboxState", b =>
+                {
+                    b.Property<Guid>("OutboxId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("Delivered")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("LastSequenceNumber")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("LockId")
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("bytea");
+
+                    b.HasKey("OutboxId");
+
+                    b.HasIndex("Created");
+
+                    b.ToTable("OutboxState");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Annoucement", b =>
@@ -257,25 +506,55 @@ namespace Classroom.Infrastructure.Migrations
                     b.Navigation("Classroom");
                 });
 
-            modelBuilder.Entity("Classroom.Domain.Entities.Enrollment", b =>
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>
                 {
-                    b.HasOne("Classroom.Domain.Entities.Classroom", "Classroom")
-                        .WithMany("Enrollments")
-                        .HasForeignKey("ClassroomId")
+                    b.HasOne("Classroom.Domain.Entities.Enrollment", "Enrollment")
+                        .WithMany("LessonProgress")
+                        .HasForeignKey("EnrollmentId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("FK_Enrollments_Classroom");
+                        .IsRequired();
 
-                    b.Navigation("Classroom");
+                    b.Navigation("Enrollment");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentSectionProgress", b =>
+                {
+                    b.HasOne("Classroom.Domain.Entities.StudentLessonProgress", "LessonProgress")
+                        .WithMany("SectionProgress")
+                        .HasForeignKey("StudentLessonProgressId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LessonProgress");
+                });
+
+            modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.OutboxMessage", b =>
+                {
+                    b.HasOne("MassTransit.EntityFrameworkCoreIntegration.OutboxState", null)
+                        .WithMany()
+                        .HasForeignKey("OutboxId");
+
+                    b.HasOne("MassTransit.EntityFrameworkCoreIntegration.InboxState", null)
+                        .WithMany()
+                        .HasForeignKey("InboxMessageId", "InboxConsumerId")
+                        .HasPrincipalKey("MessageId", "ConsumerId");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.Classroom", b =>
                 {
                     b.Navigation("Annoucements");
 
-                    b.Navigation("Enrollments");
-
                     b.Navigation("Resources");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.Enrollment", b =>
+                {
+                    b.Navigation("LessonProgress");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>
+                {
+                    b.Navigation("SectionProgress");
                 });
 #pragma warning restore 612, 618
         }

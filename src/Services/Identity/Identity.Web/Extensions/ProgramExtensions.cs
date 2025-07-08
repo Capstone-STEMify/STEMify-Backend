@@ -32,8 +32,7 @@ public static class ProgramExtensions
         builder.ConfigureDatabase();
 
         // Configure application services
-        builder.Services.AddApplicationServices()
-            .AddInfrastructureServices(builder.Configuration);
+        builder.Services.AddApplicationServices().AddInfrastructureServices(builder.Configuration);
 
         // Configure web services
         builder.ConfigureWebServices();
@@ -53,7 +52,8 @@ public static class ProgramExtensions
         var connectionString = builder.Configuration.GetConnectionString("stemifyidentity");
         Console.WriteLine($"[DEBUG] Identity Web - Aspire Connection String: {connectionString}");
 
-        builder.AddNpgsqlDbContext<ApplicationDbContext>("stemifyidentity",
+        builder.AddNpgsqlDbContext<ApplicationDbContext>(
+            "stemifyidentity",
             configureSettings: settings =>
             {
                 settings.CommandTimeout = 30;
@@ -77,7 +77,8 @@ public static class ProgramExtensions
                     options.EnableSensitiveDataLogging();
                     options.EnableDetailedErrors();
                 }
-            });
+            }
+        );
     }
 
     /// <summary>
@@ -101,7 +102,8 @@ public static class ProgramExtensions
     /// </summary>
     private static void ConfigureHealthChecks(this WebApplicationBuilder builder)
     {
-        builder.Services.AddHealthChecks()
+        builder
+            .Services.AddHealthChecks()
             .AddDbContextCheck<ApplicationDbContext>("database")
             .AddCheck<DatabaseInitializationHealthCheck>("database-initialization");
     }
@@ -138,17 +140,19 @@ public static class ProgramExtensions
         app.UseAuthorization();
 
         // Configure routing
-        app.MapControllerRoute(
-            name: "default",
-            pattern: "{controller=Home}/{action=Index}/{id?}");
+        app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
         app.MapControllers();
 
         // Configure health check endpoints
         app.MapHealthChecks("/health");
-        app.MapHealthChecks("/health/ready", new HealthCheckOptions
-        {
-            Predicate = check => check.Name == "database-initialization" || check.Name == "database"
-        });
+        app.MapHealthChecks(
+            "/health/ready",
+            new HealthCheckOptions
+            {
+                Predicate = check =>
+                    check.Name == "database-initialization" || check.Name == "database",
+            }
+        );
         app.MapHealthChecks("/health/live");
 
         return app;

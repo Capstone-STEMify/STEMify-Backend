@@ -1,6 +1,8 @@
-﻿using MediatR;
+﻿using Contracts.Abstractions.Services;
+using MediatR;
 using Resource.Application.Commands.Lesson;
 using Resource.Application.Common.Interfaces;
+using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Lesson
@@ -8,20 +10,37 @@ namespace Resource.Application.Handlers.Lesson
     public class CreateLessonCommandHandler : IRequestHandler<CreateLessonCommand, LessonResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly ICloudinaryService _cloudinaryService;
 
-        public CreateLessonCommandHandler(IResourceUnitOfWork unitOfWork)
+        public CreateLessonCommandHandler(IResourceUnitOfWork unitOfWork, ICloudinaryService cloudinaryService)
         {
             _unitOfWork = unitOfWork;
+            _cloudinaryService = cloudinaryService;
         }
 
-        public async Task<LessonResponse> Handle(CreateLessonCommand request, CancellationToken cancellationToken)
+        public async Task<LessonResponse> Handle(
+            CreateLessonCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
+                string imageUrl = "";
+                if (request.ImageBytes != null && request.ImageBytes.Length > 0)
+                {
+                    var uploadRequest = new UploadImageBytesRequest
+                    {
+                        FileBytes = request.ImageBytes,
+                        FileName = $"{request.Title}-image",
+                        ContentType = "image/jpeg"
+                    };
+                    imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                }
+
                 var lesson = new Domain.Entities.Lesson
                 {
                     Title = request.Title,
-                    ImageUrl = request.ImageUrl,
+                    ImageUrl = imageUrl,
                     Description = request.Description,
                     OrderIndex = request.OrderIndex,
                     Duration = request.Duration,
@@ -44,17 +63,25 @@ namespace Resource.Application.Handlers.Lesson
                     ImageUrl = lesson.ImageUrl,
                     CreatedByUserId = lesson.CreatedByUserId.ToString(),
                     CourseId = lesson.CourseId,
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(lesson.CreatedDate),
-                    LastModifiedDate = lesson.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(lesson.LastModifiedDate.Value)
-                        : null,
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        lesson.CreatedDate
+                    ),
+                    LastModifiedDate =
+                        lesson.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                lesson.LastModifiedDate.Value
+                            )
+                            : null,
                 };
 
                 return response;
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while creating the lesson: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while creating the lesson: {ex.Message}",
+                    ex
+                );
             }
         }
     }

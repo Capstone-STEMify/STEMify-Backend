@@ -17,9 +17,7 @@ public class RoleSeeder : IRoleSeeder
 
     public int Order => 1; // Roles must be seeded first
 
-    public RoleSeeder(
-        RoleManager<ApplicationRole> roleManager,
-        ILogger<RoleSeeder> logger)
+    public RoleSeeder(RoleManager<ApplicationRole> roleManager, ILogger<RoleSeeder> logger)
     {
         _roleManager = roleManager;
         _logger = logger;
@@ -69,8 +67,14 @@ public class RoleSeeder : IRoleSeeder
                 else
                 {
                     var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                    _logger.LogError("❌ Failed to create role {RoleName}: {Errors}", roleName, errors);
-                    throw new InvalidOperationException($"Failed to create role {roleName}: {errors}");
+                    _logger.LogError(
+                        "❌ Failed to create role {RoleName}: {Errors}",
+                        roleName,
+                        errors
+                    );
+                    throw new InvalidOperationException(
+                        $"Failed to create role {roleName}: {errors}"
+                    );
                 }
             }
             else
@@ -80,12 +84,21 @@ public class RoleSeeder : IRoleSeeder
         }
         catch (Exception ex) when (!(ex is InvalidOperationException))
         {
-            _logger.LogError(ex, "❌ Unexpected error seeding role {RoleName}: {Message}", roleName, ex.Message);
+            _logger.LogError(
+                ex,
+                "❌ Unexpected error seeding role {RoleName}: {Message}",
+                roleName,
+                ex.Message
+            );
             throw;
         }
     }
 
-    private async Task<bool> CheckRoleExistsWithRetry(string roleName, CancellationToken cancellationToken, int maxRetries = 5)
+    private async Task<bool> CheckRoleExistsWithRetry(
+        string roleName,
+        CancellationToken cancellationToken,
+        int maxRetries = 5
+    )
     {
         for (int attempt = 1; attempt <= maxRetries; attempt++)
         {
@@ -95,13 +108,21 @@ public class RoleSeeder : IRoleSeeder
             }
             catch (Exception ex)
             {
-                _logger.LogWarning("⚠️ Role existence check attempt {Attempt}/{MaxRetries} failed for {RoleName}: {Message}",
-                    attempt, maxRetries, roleName, ex.Message);
+                _logger.LogWarning(
+                    "⚠️ Role existence check attempt {Attempt}/{MaxRetries} failed for {RoleName}: {Message}",
+                    attempt,
+                    maxRetries,
+                    roleName,
+                    ex.Message
+                );
 
                 if (attempt == maxRetries)
                 {
-                    _logger.LogError("❌ Failed to check role existence for {RoleName} after {MaxRetries} attempts",
-                        roleName, maxRetries);
+                    _logger.LogError(
+                        "❌ Failed to check role existence for {RoleName} after {MaxRetries} attempts",
+                        roleName,
+                        maxRetries
+                    );
                     throw;
                 }
 

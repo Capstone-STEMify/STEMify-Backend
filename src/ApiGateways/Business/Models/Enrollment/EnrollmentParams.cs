@@ -1,4 +1,5 @@
-﻿using Shared.SeedWork;
+﻿using Shared.Enums;
+using Shared.SeedWork;
 
 namespace Business.Models.Enrollment
 {
@@ -13,12 +14,5 @@ namespace Business.Models.Enrollment
         }
         public string? StudentId { get; set; }
         public EnrollmentStatus? Status { get; set; }
-    }
-
-    public enum EnrollmentStatus
-    {
-        Active, // Currently enrolled
-        Pending, // Waiting for approval
-        Withdrawn, // Student left the class
     }
 }

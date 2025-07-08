@@ -1,7 +1,7 @@
-﻿using Contracts.Domains;
-using Resource.Domain.Enums;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Contracts.Domains;
+using Resource.Domain.Enums;
 
 namespace Resource.Domain.Entities
 {
@@ -20,8 +20,10 @@ namespace Resource.Domain.Entities
         public CourseStatus Status { get; set; } = CourseStatus.Draft;
         public int DownloadCount { get; set; } = 0;
         public bool IsPublic { get; set; } = false;
+
         [Required]
         public string CreatedByUserId { get; set; }
+
         [ForeignKey("AgeRange")]
         public int AgeRangeId { get; set; }
 

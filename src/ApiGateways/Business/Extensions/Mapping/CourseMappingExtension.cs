@@ -1,4 +1,6 @@
 ﻿using Business.Models.Course;
+using Google.Protobuf;
+using Google.Protobuf.WellKnownTypes;
 using Infrastructure.Abstractions.Paging;
 using Shared.Protos.Resource;
 
@@ -38,6 +40,7 @@ namespace Business.Extensions.Mapping
                 CategoryNames = grpcCourseModel.CategoryNames.ToList(),
                 SkillNames = grpcCourseModel.SkillNames.ToList(),
                 StandardNames = grpcCourseModel.StandardNames.ToList(),
+                LessonIds = grpcCourseModel.LessonIds.ToList(),
             };
         }
 
@@ -63,21 +66,28 @@ namespace Business.Extensions.Mapping
 
         // Mapping from Request Model to GRPC request
 
-        public static CreateCourseRequest ToCreateCourseRequest(
-            this CourseCreateRequest courseCreate
-        )
+        public static async Task<CreateCourseRequest> ToCreateCourseRequest(
+            this CourseCreateRequest courseCreate)
         {
             if (courseCreate == null)
+                throw new ArgumentNullException(nameof(courseCreate), "Course create request cannot be null");
+
+            ByteString imageValue = null;
+
+            if (courseCreate.Image != null && courseCreate.Image.Length > 0)
             {
-                throw new ArgumentNullException(
-                    nameof(courseCreate),
-                    "Course create request cannot be null"
-                );
+                using (var ms = new MemoryStream())
+                {
+                    await courseCreate.Image.CopyToAsync(ms);
+                    imageValue = ByteString.CopyFrom(ms.ToArray());
+                }
             }
+
+            // Map all properties to the gRPC CreateCourseRequest
             return new CreateCourseRequest
             {
                 Title = courseCreate.Title,
-                ImageUrl = courseCreate.ImageUrl,
+                Image = imageValue, 
                 Slug = courseCreate.Slug,
                 Description = courseCreate.Description,
                 CreatedByUserId = courseCreate.CreatedByUserId,
@@ -104,10 +114,15 @@ namespace Business.Extensions.Mapping
                 CreatedByUserId = courseParams.CreatedByUserId ?? string.Empty,
                 Status = courseParams.Status?.ToString() ?? string.Empty,
                 AgeRangeId = courseParams.AgeRangeId,
+                Duration = courseParams.Duration,
+                CategoryId = courseParams.CategoryId,
+                SkillId = courseParams.SkillId,
+                StandardId = courseParams.StandardId,
+                SortDirection = courseParams.SortDirection.ToString(),
             };
         }
 
-        public static UpdateCourseRequest ToUpdateCourseRequest(
+        public static async Task<UpdateCourseRequest> ToUpdateCourseRequest(
             this CourseUpdateRequest courseUpdate
         )
         {
@@ -118,10 +133,22 @@ namespace Business.Extensions.Mapping
                     "Course update request cannot be null"
                 );
             }
+
+            ByteString imageValue = null;
+
+            if (courseUpdate.Image != null && courseUpdate.Image.Length > 0)
+            {
+                using (var ms = new MemoryStream())
+                {
+                    await courseUpdate.Image.CopyToAsync(ms);
+                    imageValue = ByteString.CopyFrom(ms.ToArray());
+                }
+            }
+
             return new UpdateCourseRequest
             {
                 Title = courseUpdate.Title,
-                ImageUrl = courseUpdate.ImageUrl,
+                Image = imageValue,
                 Slug = courseUpdate.Slug,
                 Description = courseUpdate.Description,
                 AgeRangeId = courseUpdate.AgeRangeId,

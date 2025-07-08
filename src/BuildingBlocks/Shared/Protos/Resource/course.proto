@@ -45,7 +45,7 @@ message Course {
 
 message CreateCourseRequest {
     string title = 1;
-    string imageUrl = 2;
+    google.protobuf.BytesValue image = 2;
     string slug = 3;
     string description = 4;
     int32 numberOfSection = 5;
@@ -59,7 +59,7 @@ message CreateCourseRequest {
 message UpdateCourseRequest {
     int32 id = 1;
     string title = 2;
-    string imageUrl = 3;
+    google.protobuf.BytesValue image = 3;
     string slug = 4;
     string description = 5;
     int32 numberOfSection = 6;
@@ -86,6 +86,11 @@ message QueryCoursesRequest {
     string status = 6;
     google.protobuf.BoolValue isPublic = 7;
     google.protobuf.Int32Value ageRangeId = 8;
+    google.protobuf.Int32Value duration = 9;
+    google.protobuf.Int32Value skillId = 10;
+    google.protobuf.Int32Value categoryId = 11;
+    google.protobuf.Int32Value standardId = 12;
+    string sortDirection = 13;
 }
 
 message CourseList {
@@ -111,6 +116,7 @@ message CourseResponse {
     repeated string categoryNames = 16;
     repeated string skillNames = 17;
     repeated string standardNames = 18;
+    repeated int32 lessonIds = 19;
 }
 
 message PagedCourseList {

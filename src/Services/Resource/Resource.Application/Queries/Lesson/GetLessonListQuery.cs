@@ -3,7 +3,5 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Queries.Lesson
 {
-    public class GetLessonListQuery : IRequest<LessonList>
-    {
-    }
+    public class GetLessonListQuery : IRequest<LessonList> { }
 }

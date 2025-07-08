@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Configuration;
@@ -7,15 +8,14 @@ using Microsoft.Extensions.Logging;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
-using System.Diagnostics;
 
 namespace Microsoft.Extensions.Hosting;
-
 
 public static class Extensions
 {
     private const string HealthEndpointPath = "/health";
     private const string AlivenessEndpointPath = "/alive";
+
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
@@ -39,6 +39,14 @@ public static class Extensions
         // {
         //     options.AllowedSchemes = ["https"];
         // });
+        // Configure HTTP/2 transport by default for all services
+        builder.Services.Configure<ServiceDiscovery.ServiceDiscoveryOptions>(options =>
+        {
+            options.AllowedSchemes = ["https", "http"];
+        });
+
+        // Configure Aspire HTTP/2 transport
+        builder.Configuration["Aspire:EndpointDefaults:Transport"] = "Http2";
 
         return builder;
     }
@@ -59,9 +67,10 @@ public static class Extensions
             .WithMetrics(metrics =>
             {
                 // Built-in metrics
-                metrics.AddAspNetCoreInstrumentation()
-                       .AddHttpClientInstrumentation()
-                       .AddRuntimeInstrumentation();
+                metrics
+                    .AddAspNetCoreInstrumentation()
+                    .AddHttpClientInstrumentation()
+                    .AddRuntimeInstrumentation();
 
                 // Custom meters - add your application-specific meters here
                 // metrics.AddMeter("STEMifyBackend.Identity")
@@ -73,8 +82,26 @@ public static class Extensions
                     "http.server.request.duration",
                     new ExplicitBucketHistogramConfiguration
                     {
-                        Boundaries = [0, 0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10]
-                    });
+                        Boundaries =
+                        [
+                            0,
+                            0.005,
+                            0.01,
+                            0.025,
+                            0.05,
+                            0.075,
+                            0.1,
+                            0.25,
+                            0.5,
+                            0.75,
+                            1,
+                            2.5,
+                            5,
+                            7.5,
+                            10,
+                        ],
+                    }
+                );
             })
             .WithTracing(tracing =>
             {
@@ -86,22 +113,31 @@ public static class Extensions
                 {
                     options.RecordException = true;
                     options.Filter = context =>
-                        !context.Request.Path.StartsWithSegments(HealthEndpointPath) &&
-                        !context.Request.Path.StartsWithSegments(AlivenessEndpointPath);
+                        !context.Request.Path.StartsWithSegments(HealthEndpointPath)
+                        && !context.Request.Path.StartsWithSegments(AlivenessEndpointPath);
 
                     // Enrich spans with additional data
                     options.EnrichWithHttpRequest = (activity, request) =>
                     {
-                        activity.SetTag("http.request.header.user-agent", request.Headers.UserAgent.ToString());
-                        activity.SetTag("http.request.header.correlation-id",
-                            request.Headers["X-Correlation-ID"].FirstOrDefault());
-                        activity.SetTag("http.request.client_ip",
-                            request.HttpContext.Connection.RemoteIpAddress?.ToString());
+                        activity.SetTag(
+                            "http.request.header.user-agent",
+                            request.Headers.UserAgent.ToString()
+                        );
+                        activity.SetTag(
+                            "http.request.header.correlation-id",
+                            request.Headers["X-Correlation-ID"].FirstOrDefault()
+                        );
+                        activity.SetTag(
+                            "http.request.client_ip",
+                            request.HttpContext.Connection.RemoteIpAddress?.ToString()
+                        );
                     };
                     options.EnrichWithHttpResponse = (activity, response) =>
                     {
-                        activity.SetTag("http.response.header.content-type",
-                            response.Headers.ContentType.ToString());
+                        activity.SetTag(
+                            "http.response.header.content-type",
+                            response.Headers.ContentType.ToString()
+                        );
                     };
                 });
 
@@ -111,14 +147,17 @@ public static class Extensions
                     options.RecordException = true;
                     options.EnrichWithHttpRequestMessage = (activity, request) =>
                     {
-                        if (request.Headers.TryGetValues("X-Correlation-ID", out var correlationIds))
+                        if (
+                            request.Headers.TryGetValues("X-Correlation-ID", out var correlationIds)
+                        )
                         {
-                            activity.SetTag("http.client.request.header.correlation-id",
-                                correlationIds.FirstOrDefault());
+                            activity.SetTag(
+                                "http.client.request.header.correlation-id",
+                                correlationIds.FirstOrDefault()
+                            );
                         }
                     };
                 });
-
 
                 tracing.AddGrpcClientInstrumentation();
                 // Message bus instrumentation
@@ -155,14 +194,19 @@ public static class Extensions
             builder.Services.AddOpenTelemetry().UseOtlpExporter();
         }
         // External observability stack integration
-        var externalStackEnabled = builder.Configuration.GetValue<bool>("Observability:ExternalStackEnabled");
+        var externalStackEnabled = builder.Configuration.GetValue<bool>(
+            "Observability:ExternalStackEnabled"
+        );
         if (externalStackEnabled)
         {
-            builder.Services.AddOpenTelemetry()
+            builder
+                .Services.AddOpenTelemetry()
                 .WithTracing(tracing =>
                 {
                     // Jaeger
-                    var jaegerEndpoint = builder.Configuration["Observability:Exporters:Jaeger:Endpoint"];
+                    var jaegerEndpoint = builder.Configuration[
+                        "Observability:Exporters:Jaeger:Endpoint"
+                    ];
                     if (!string.IsNullOrEmpty(jaegerEndpoint))
                     {
                         tracing.AddOtlpExporter(opt => opt.Endpoint = new Uri(jaegerEndpoint));
@@ -171,7 +215,9 @@ public static class Extensions
                 .WithMetrics(metrics =>
                 {
                     // Prometheus
-                    var prometheusEnabled = builder.Configuration.GetValue<bool>("Observability:Exporters:Prometheus:Enabled");
+                    var prometheusEnabled = builder.Configuration.GetValue<bool>(
+                        "Observability:Exporters:Prometheus:Enabled"
+                    );
                     if (prometheusEnabled)
                     {
                         metrics.AddPrometheusExporter();
@@ -184,7 +230,6 @@ public static class Extensions
         // {
         //     builder.Services.AddApplicationInsightsTelemetry();
         // }
-
 
         return builder;
     }
@@ -204,13 +249,15 @@ public static class Extensions
     {
         // Health checks
         app.MapHealthChecks("/health");
-        app.MapHealthChecks("/alive", new HealthCheckOptions
-        {
-            Predicate = r => r.Tags.Contains("live")
-        });
+        app.MapHealthChecks(
+            "/alive",
+            new HealthCheckOptions { Predicate = r => r.Tags.Contains("live") }
+        );
 
         // Prometheus metrics endpoint (when using external stack)
-        var externalStackEnabled = app.Configuration.GetValue<bool>("Observability:ExternalStackEnabled");
+        var externalStackEnabled = app.Configuration.GetValue<bool>(
+            "Observability:ExternalStackEnabled"
+        );
         if (externalStackEnabled)
         {
             app.MapPrometheusScrapingEndpoint();

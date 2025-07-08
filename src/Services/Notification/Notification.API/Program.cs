@@ -15,27 +15,29 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
         builder.AddServiceDefaults();
 
-        builder.AddNpgsqlDbContext<NotificationDbContext>("stemifynotification",
-           configureSettings: settings =>
-           {
-               settings.CommandTimeout = 30;
-           },
-           configureDbContextOptions: options =>
-           {
-               options.UseNpgsql(npgsqlOptions =>
-               {
-                   npgsqlOptions.EnableRetryOnFailure(
-                      maxRetryCount: 5,
-                      maxRetryDelay: TimeSpan.FromSeconds(10),
-                      errorCodesToAdd: null
-                   );
-               });
-               if (builder.Environment.IsDevelopment())
-               {
-                   options.EnableSensitiveDataLogging();
-                   options.EnableDetailedErrors();
-               }
-           });
+        builder.AddNpgsqlDbContext<NotificationDbContext>(
+            "stemifynotification",
+            configureSettings: settings =>
+            {
+                settings.CommandTimeout = 30;
+            },
+            configureDbContextOptions: options =>
+            {
+                options.UseNpgsql(npgsqlOptions =>
+                {
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorCodesToAdd: null
+                    );
+                });
+                if (builder.Environment.IsDevelopment())
+                {
+                    options.EnableSensitiveDataLogging();
+                    options.EnableDetailedErrors();
+                }
+            }
+        );
 
         builder.Services.AddApplicationServices(builder.Configuration);
         builder.Services.AddInfrastructureServices(builder.Configuration);
@@ -45,21 +47,37 @@ public class Program
         {
             x.AddConsumersFromNamespaceContaining<Consumers.CourseCreatedConsumer>();
 
-            x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("course", false));
+            x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("notification", false));
 
             x.UsingRabbitMq(
                 (context, cfg) =>
                 {
-                    cfg.Host(new Uri(builder.Configuration["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672"));
+                    cfg.Host(
+                        new Uri(
+                            builder.Configuration["RabbitMq:Url"]
+                                ?? "amqp://guest:guest@localhost:5672"
+                        )
+                    );
 
                     cfg.ReceiveEndpoint(
-                        "resource-course-created",
+                        "notification-course-created",
                         e =>
                         {
-                            // Retry consume company created failed
+                            // Configure retry policy: retry 5 times with a 5 second interval if message processing fails
                             e.UseMessageRetry(r => r.Interval(5, 5));
-
+                            // Attach the CourseCreatedConsumer to the endpoint to handle incoming messages
                             e.ConfigureConsumer<Consumers.CourseCreatedConsumer>(context);
+                        }
+                    );
+
+                    cfg.ReceiveEndpoint(
+                        "notification-enrollment-created",
+                        e =>
+                        {
+                            // Configure retry policy: retry 5 times with a 5 second interval if message processing fails
+                            e.UseMessageRetry(r => r.Interval(5, 5));
+                            // Attach the EnrollmentCreatedConsumer to the endpoint to handle incoming messages
+                            e.ConfigureConsumer<Consumers.EnrollmentCreatedConsumer>(context);
                         }
                     );
 
@@ -75,16 +93,24 @@ public class Program
 
         app.MapDefaultEndpoints();
 
+        app.MapHealthChecks("/health/ready");
+        app.MapHealthChecks("/health/live");
+
         app.MapGrpcService<NotificationGrpcService>();
 
         // Configure the HTTP request pipeline.
-        app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client. To learn how to create a client, visit: https://go.microsoft.com/fwlink/?linkid=2086909");
+        app.MapGet(
+            "/",
+            () =>
+                "Communication with gRPC endpoints must be made through a gRPC client. To learn how to create a client, visit: https://go.microsoft.com/fwlink/?linkid=2086909"
+        );
 
         using (var scope = app.Services.CreateScope())
         {
             var services = scope.ServiceProvider;
             var notificationDbContext = services.GetRequiredService<NotificationDbContext>();
-            var notificationDbSeed = scope.ServiceProvider.GetRequiredService<NotificationDbContextSeed>();
+            var notificationDbSeed =
+                scope.ServiceProvider.GetRequiredService<NotificationDbContextSeed>();
             var logger = services.GetRequiredService<ILogger<Program>>();
 
             try

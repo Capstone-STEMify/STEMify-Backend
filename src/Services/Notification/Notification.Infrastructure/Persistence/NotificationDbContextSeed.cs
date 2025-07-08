@@ -19,7 +19,10 @@ namespace Notification.Infrastructure.Persistence
         {
             var rootPath = AppCts.AbsoluteProjectPath;
 
-            await new JsonDataSeeder<Domain.Entities.Notification, NotificationDbContext>(_fileReader, _dbContext)
+            await new JsonDataSeeder<Domain.Entities.Notification, NotificationDbContext>(
+                _fileReader,
+                _dbContext
+            )
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.NotificationPath)
                 .SeedAsync();
         }

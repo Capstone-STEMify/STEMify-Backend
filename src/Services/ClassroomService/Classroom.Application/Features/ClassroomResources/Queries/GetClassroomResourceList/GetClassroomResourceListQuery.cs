@@ -8,9 +8,12 @@ namespace Classroom.Application.Features.ClassroomResources.Queries.GetClassroom
     public class GetClassroomResourceListQuery : IRequest<PageList<ClassroomResourceModel>>
     {
         public ClassroomResourceParams ClassroomResourceParams { get; set; }
+
         public GetClassroomResourceListQuery(ClassroomResourceParams classroomResourceParams)
         {
-            ClassroomResourceParams = classroomResourceParams ?? throw new ArgumentNullException(nameof(classroomResourceParams));
+            ClassroomResourceParams =
+                classroomResourceParams
+                ?? throw new ArgumentNullException(nameof(classroomResourceParams));
         }
     }
 }

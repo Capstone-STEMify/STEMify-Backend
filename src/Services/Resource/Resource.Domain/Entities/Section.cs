@@ -1,7 +1,7 @@
-﻿using Contracts.Domains;
-using Resource.Domain.Enums;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Contracts.Domains;
+using Resource.Domain.Enums;
 
 namespace Resource.Domain.Entities
 {
@@ -10,9 +10,11 @@ namespace Resource.Domain.Entities
         [Required]
         public string Description { get; set; }
         public int Duration { get; set; }
+
         [Required]
         public int OrderIndex { get; set; }
         public SectionStatus Status { get; set; } = SectionStatus.Draft;
+
         [ForeignKey("Lesson")]
         public int LessonId { get; set; }
 

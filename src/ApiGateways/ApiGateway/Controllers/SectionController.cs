@@ -15,7 +15,8 @@ namespace ApiGateway.Controllers
 
         public SectionController(ISectionBusiness sectionBusiness)
         {
-            _sectionBusiness = sectionBusiness ?? throw new ArgumentNullException(nameof(sectionBusiness));
+            _sectionBusiness =
+                sectionBusiness ?? throw new ArgumentNullException(nameof(sectionBusiness));
         }
 
         [EnableRateLimiting("Fixed")]
@@ -39,17 +40,27 @@ namespace ApiGateway.Controllers
             }
             var section = await _sectionBusiness.CreateSectionAsync(request);
 
-            return CreatedAtAction(nameof(GetSectionById), new { id = section.Id },
-                new ApiSuccessResult<SectionResponse>(section, message: "Successfully create section"));
-
+            return CreatedAtAction(
+                nameof(GetSectionById),
+                new { id = section.Id },
+                new ApiSuccessResult<SectionResponse>(
+                    section,
+                    message: "Successfully create section"
+                )
+            );
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateSection(int id, [FromBody] SectionUpdateRequest request)
+        public async Task<IActionResult> UpdateSection(
+            int id,
+            [FromBody] SectionUpdateRequest request
+        )
         {
             if (request == null)
             {
-                return BadRequest(new ApiErrorResult("Section ID and request body cannot be null or empty."));
+                return BadRequest(
+                    new ApiErrorResult("Section ID and request body cannot be null or empty.")
+                );
             }
 
             var updatedSection = await _sectionBusiness.UpdateSectionAsync(id, request);
@@ -58,7 +69,12 @@ namespace ApiGateway.Controllers
                 return NotFound($"Section with ID {id} not found.");
             }
 
-            return Ok(new ApiSuccessResult<SectionResponse>(updatedSection, message: "Successfully update section"));
+            return Ok(
+                new ApiSuccessResult<SectionResponse>(
+                    updatedSection,
+                    message: "Successfully update section"
+                )
+            );
         }
 
         [HttpDelete("{id}")]
@@ -67,7 +83,6 @@ namespace ApiGateway.Controllers
             await _sectionBusiness.DeleteSectionAsync(id);
 
             return Ok(new ApiSuccessResult<string?>(null, message: "Successfully delete section"));
-
         }
 
         [HttpGet]

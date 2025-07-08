@@ -14,7 +14,10 @@ namespace Resource.Application.Handlers.Answer
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<AnswerResponse> Handle(CreateAnswerCommand request, CancellationToken cancellationToken)
+        public async Task<AnswerResponse> Handle(
+            CreateAnswerCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -40,7 +43,10 @@ namespace Resource.Application.Handlers.Answer
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while creating the answer: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while creating the answer: {ex.Message}",
+                    ex
+                );
             }
         }
     }

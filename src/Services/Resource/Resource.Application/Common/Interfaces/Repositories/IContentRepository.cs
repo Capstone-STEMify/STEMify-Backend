@@ -3,6 +3,4 @@ using Resource.Domain.Entities;
 
 namespace Resource.Application.Common.Interfaces.Repositories;
 
-public interface IContentRepository : IRepositoryBaseAsync<Content, int>
-{
-}
+public interface IContentRepository : IRepositoryBaseAsync<Content, int> { }

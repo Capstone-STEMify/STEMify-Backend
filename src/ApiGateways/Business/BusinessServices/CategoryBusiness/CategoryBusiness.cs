@@ -136,10 +136,11 @@ namespace Business.BusinessServices.CategoryBusiness
             );
             _logger.LogInformation("Updated course {CategoryId} via gRPC.", updatedCategory.Id);
 
+            var response = updatedCategory.ToCategoryResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Category_By_Id}{updatedCategory.Id}";
-                await _cache.SetAsync(cacheKey, updatedCategory, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation(
                     "Updated cache for course {CategoryId}.",
                     updatedCategory.Id
@@ -153,8 +154,6 @@ namespace Business.BusinessServices.CategoryBusiness
                     updatedCategory.Id
                 );
             }
-
-            var response = updatedCategory.ToCategoryResponse();
 
             return response;
         }

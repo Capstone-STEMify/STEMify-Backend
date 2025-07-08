@@ -15,32 +15,34 @@ builder.AddServiceDefaults();
 
 builder.Services.AddControllers();
 
-builder.AddNpgsqlDbContext<ClassroomDbContext>("stemifyclassroom",
-           configureSettings: settings =>
-           {
-               settings.CommandTimeout = 30;
-           },
-           configureDbContextOptions: options =>
-           {
-               options.UseNpgsql(npgsqlOptions =>
-               {
-                   npgsqlOptions.EnableRetryOnFailure(
-                      maxRetryCount: 5,
-                      maxRetryDelay: TimeSpan.FromSeconds(10),
-                      errorCodesToAdd: null
-                   );
-               });
-               if (builder.Environment.IsDevelopment())
-               {
-                   options.EnableSensitiveDataLogging();
-                   options.EnableDetailedErrors();
-               }
-           });
+builder.AddNpgsqlDbContext<ClassroomDbContext>(
+    "stemifyclassroom",
+    configureSettings: settings =>
+    {
+        settings.CommandTimeout = 30;
+    },
+    configureDbContextOptions: options =>
+    {
+        options.UseNpgsql(npgsqlOptions =>
+        {
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(10),
+                errorCodesToAdd: null
+            );
+        });
+        if (builder.Environment.IsDevelopment())
+        {
+            options.EnableSensitiveDataLogging();
+            options.EnableDetailedErrors();
+        }
+    }
+);
 
-builder
-    .Services.AddApiServices(builder.Configuration)
+builder.Services
+    .AddInfrastructureServices(builder.Configuration)
     .AddApplicationServices(builder.Configuration)
-    .AddInfrastructureServices(builder.Configuration);
+    .AddApiServices(builder.Configuration);
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -67,6 +69,7 @@ app.UseAuthorization();
 app.MapGrpcService<ClassroomGrpcService>();
 app.MapGrpcService<EnrollmentGrpcService>();
 app.MapGrpcService<ClassroomResourceGrpcService>();
+app.MapGrpcService<StudentProgressGrpcService>();
 
 app.MapControllers();
 
@@ -86,7 +89,11 @@ _ = Task.Run(async () =>
     {
         try
         {
-            logger.LogInformation("🔄 Classroom API - Database initialization attempt {RetryCount}/{MaxRetries}...", retryCount, maxRetries);
+            logger.LogInformation(
+                "🔄 Classroom API - Database initialization attempt {RetryCount}/{MaxRetries}...",
+                retryCount,
+                maxRetries
+            );
 
             // Wait a bit for PostgreSQL to be ready
             if (retryCount == 1)
@@ -114,16 +121,28 @@ _ = Task.Run(async () =>
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "⚠️ Classroom API - Database initialization attempt {RetryCount} failed: {Message}", retryCount, ex.Message);
+            logger.LogWarning(
+                ex,
+                "⚠️ Classroom API - Database initialization attempt {RetryCount} failed: {Message}",
+                retryCount,
+                ex.Message
+            );
 
             if (retryCount < maxRetries)
             {
-                logger.LogInformation("⏳ Classroom API - Retrying in {Delay} seconds...", retryDelayMs / 1000);
+                logger.LogInformation(
+                    "⏳ Classroom API - Retrying in {Delay} seconds...",
+                    retryDelayMs / 1000
+                );
                 await Task.Delay(retryDelayMs);
             }
             else
             {
-                logger.LogError(ex, "🔥 Classroom API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.", maxRetries);
+                logger.LogError(
+                    ex,
+                    "🔥 Classroom API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.",
+                    maxRetries
+                );
             }
         }
     }
@@ -137,12 +156,18 @@ static async Task EnsureDatabaseExists(ClassroomDbContext context, ILogger logge
 
         // Get connection string and parse it
         var connectionString = context.Database.GetConnectionString();
-        logger.LogInformation("[DEBUG] Classroom API - Connection String: {ConnectionString}", connectionString);
+        logger.LogInformation(
+            "[DEBUG] Classroom API - Connection String: {ConnectionString}",
+            connectionString
+        );
 
         // Parse connection string to get database name
         var connectionBuilder = new NpgsqlConnectionStringBuilder(connectionString);
         var databaseName = connectionBuilder.Database;
-        var serverConnectionString = connectionBuilder.ConnectionString.Replace($"Database={databaseName}", "Database=postgres");
+        var serverConnectionString = connectionBuilder.ConnectionString.Replace(
+            $"Database={databaseName}",
+            "Database=postgres"
+        );
 
         logger.LogInformation("🏗️ Checking if database '{DatabaseName}' exists...", databaseName);
 
@@ -153,24 +178,43 @@ static async Task EnsureDatabaseExists(ClassroomDbContext context, ILogger logge
             logger.LogInformation("✅ Connected to PostgreSQL server");
 
             // Check if database exists
-            using (var cmd = new NpgsqlCommand($"SELECT 1 FROM pg_database WHERE datname = '{databaseName}'", serverConnection))
+            using (
+                var cmd = new NpgsqlCommand(
+                    $"SELECT 1 FROM pg_database WHERE datname = '{databaseName}'",
+                    serverConnection
+                )
+            )
             {
                 var exists = await cmd.ExecuteScalarAsync();
 
                 if (exists == null)
                 {
-                    logger.LogInformation("🔨 Database '{DatabaseName}' does not exist. Creating it...", databaseName);
+                    logger.LogInformation(
+                        "🔨 Database '{DatabaseName}' does not exist. Creating it...",
+                        databaseName
+                    );
 
                     // Create database
-                    using (var createCmd = new NpgsqlCommand($"CREATE DATABASE \"{databaseName}\"", serverConnection))
+                    using (
+                        var createCmd = new NpgsqlCommand(
+                            $"CREATE DATABASE \"{databaseName}\"",
+                            serverConnection
+                        )
+                    )
                     {
                         await createCmd.ExecuteNonQueryAsync();
-                        logger.LogInformation("✅ Database '{DatabaseName}' created successfully", databaseName);
+                        logger.LogInformation(
+                            "✅ Database '{DatabaseName}' created successfully",
+                            databaseName
+                        );
                     }
                 }
                 else
                 {
-                    logger.LogInformation("✅ Database '{DatabaseName}' already exists", databaseName);
+                    logger.LogInformation(
+                        "✅ Database '{DatabaseName}' already exists",
+                        databaseName
+                    );
                 }
             }
         }

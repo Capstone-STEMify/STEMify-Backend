@@ -7,7 +7,6 @@ namespace Resource.Infrastructure.Persistence.Repositories;
 
 public class QuizRepository : EfRepositoryBase<ResourceDbContext, Quiz, int>, IQuizRepository
 {
-    public QuizRepository(ResourceDbContext context, ISieveProcessor sieveProcessor) : base(context, sieveProcessor)
-    {
-    }
+    public QuizRepository(ResourceDbContext context, ISieveProcessor sieveProcessor)
+        : base(context, sieveProcessor) { }
 }

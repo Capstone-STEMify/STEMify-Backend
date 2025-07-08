@@ -1,4 +1,5 @@
-﻿using Infrastructure.Common.Paging;
+﻿using System.Linq.Expressions;
+using Infrastructure.Common.Paging;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
@@ -6,7 +7,6 @@ using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Section;
 using Resource.Application.Specifications.Sections;
 using Shared.Protos.Resource;
-using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Section
 {
@@ -19,7 +19,10 @@ namespace Resource.Application.Handlers.Section
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<PagedSectionList> Handle(QuerySectionsQuery request, CancellationToken cancellationToken)
+        public async Task<PagedSectionList> Handle(
+            QuerySectionsQuery request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -36,32 +39,43 @@ namespace Resource.Application.Handlers.Section
                 var pageRequest = filter.ToPageRequest();
 
                 Expression<Func<Domain.Entities.Section, bool>> predicate = c =>
-                    (string.IsNullOrEmpty(filter.Search) || c.Description.ToLower().Contains(filter.Search)) &&
-                    (!filter.Status.HasValue || c.Status == filter.Status.Value) &&
-                    (!filter.LessonId.HasValue || c.LessonId == filter.LessonId.Value);
+                    (
+                        string.IsNullOrEmpty(filter.Search)
+                        || c.Description.ToLower().Contains(filter.Search)
+                    )
+                    && (!filter.Status.HasValue || c.Status == filter.Status.Value)
+                    && (!filter.LessonId.HasValue || c.LessonId == filter.LessonId.Value);
 
-                Expression<Func<Domain.Entities.Section, object>>? sortExpression = request.OrderBy?.ToLower() switch
-                {
-                    "orderindex" => c => c.OrderIndex,
-                    _ => c => c.OrderIndex
-                };
+                Expression<Func<Domain.Entities.Section, object>>? sortExpression =
+                    request.OrderBy?.ToLower() switch
+                    {
+                        "orderindex" => c => c.OrderIndex,
+                        _ => c => c.OrderIndex,
+                    };
 
                 var paged = await _unitOfWork.Sections.GetByPageFilter(
                     pageRequest,
-                    query => query
-                        .Include(c => c.Contents)
-                        .Include(c => c.Quizzes)
-                        .Select(section => new Models.Section.SectionResponse
-                        {
-                            Id = section.Id,
-                            Description = section.Description,
-                            Duration = section.Duration,
-                            Status = section.Status,
-                            LessonId = section.LessonId,
-                            OrderIndex = section.OrderIndex,
-                            ContentIds = section.Contents != null ? section.Contents.Select(s => s.Id).ToList() : new List<int>(),
-                            QuizIds = section.Quizzes != null ? section.Quizzes.Select(s => s.Id).ToList() : new List<int>()
-                        }),
+                    query =>
+                        query
+                            .Include(c => c.Contents)
+                            .Include(c => c.Quizzes)
+                            .Select(section => new Models.Section.SectionResponse
+                            {
+                                Id = section.Id,
+                                Description = section.Description,
+                                Duration = section.Duration,
+                                Status = section.Status,
+                                LessonId = section.LessonId,
+                                OrderIndex = section.OrderIndex,
+                                ContentIds =
+                                    section.Contents != null
+                                        ? section.Contents.Select(s => s.Id).ToList()
+                                        : new List<int>(),
+                                QuizIds =
+                                    section.Quizzes != null
+                                        ? section.Quizzes.Select(s => s.Id).ToList()
+                                        : new List<int>(),
+                            }),
                     sortExpression: sortExpression,
                     predicate: predicate,
                     cancellationToken: cancellationToken
@@ -71,7 +85,10 @@ namespace Resource.Application.Handlers.Section
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while retrieving the section list: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while retrieving the section list: {ex.Message}",
+                    ex
+                );
             }
         }
     }

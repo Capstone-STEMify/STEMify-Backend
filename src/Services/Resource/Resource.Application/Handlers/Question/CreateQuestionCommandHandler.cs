@@ -5,7 +5,8 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Question
 {
-    public class CreateQuestionCommandHandler : IRequestHandler<CreateQuestionCommand, QuestionResponse>
+    public class CreateQuestionCommandHandler
+        : IRequestHandler<CreateQuestionCommand, QuestionResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -14,7 +15,10 @@ namespace Resource.Application.Handlers.Question
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<QuestionResponse> Handle(CreateQuestionCommand request, CancellationToken cancellationToken)
+        public async Task<QuestionResponse> Handle(
+            CreateQuestionCommand request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -42,7 +46,10 @@ namespace Resource.Application.Handlers.Question
             }
             catch (Exception ex)
             {
-                throw new ApplicationException($"An error occurred while creating the question: {ex.Message}", ex);
+                throw new ApplicationException(
+                    $"An error occurred while creating the question: {ex.Message}",
+                    ex
+                );
             }
         }
     }

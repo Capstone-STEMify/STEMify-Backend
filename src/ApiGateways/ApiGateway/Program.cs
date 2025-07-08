@@ -1,10 +1,11 @@
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using ApiGateway.Extensions;
 using ApiGateway.Middleware;
 using Business.Extensions;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.AspNetCore.RateLimiting;
 using ProxyService.Extensions;
-using System.Text.Json.Serialization;
-using System.Threading.RateLimiting;
 
 namespace ApiGateway;
 
@@ -15,6 +16,45 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         // Add services to the container.
+        if (!builder.Environment.IsDevelopment())
+        {
+            builder.WebHost.ConfigureKestrel(options =>
+            {
+                var port = builder.Configuration.GetValue("PORT", 8080);
+
+                // Configure endpoint to support both HTTP/1.1 and HTTP/2
+                options.ListenAnyIP(port, listenOptions =>
+                {
+                    listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+
+                    // Enable HTTP/2 without TLS for Azure Container Apps
+                    // This is required for gRPC in Azure Container Apps environment
+                    listenOptions.UseConnectionLogging();
+                });
+
+                // Additional configuration for production environment
+                // Configure limits for production
+                options.Limits.MaxConcurrentConnections = 1000;
+                options.Limits.MaxConcurrentUpgradedConnections = 100;
+                options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
+                options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+            });
+        }
+
+        // 🔧 Enhanced logging configuration for API Gateway
+        builder.Logging.ClearProviders();
+        builder.Logging.AddConsole();
+
+        // Enable detailed logging for gRPC clients and HTTP
+        builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting", LogLevel.Information);
+        builder.Logging.AddFilter("Microsoft.AspNetCore.Mvc", LogLevel.Information);
+        builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Information);
+        builder.Logging.AddFilter("Grpc.Net.Client", LogLevel.Debug);
+        builder.Logging.AddFilter("Business.BusinessServices", LogLevel.Information);
+        builder.Logging.AddFilter("ProxyService.Proxy", LogLevel.Information);
+
+        Console.WriteLine($"🔧 API Gateway - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}");
+        Console.WriteLine($"🔧 API Gateway - Kestrel dual protocol: {(!builder.Environment.IsDevelopment() ? "ENABLED" : "DISABLED (Development)")}");
 
         builder
             .Services.AddControllers()
@@ -22,7 +62,6 @@ public class Program
             {
                 opts.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
             });
-        // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();

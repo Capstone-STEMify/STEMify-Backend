@@ -7,11 +7,16 @@ namespace Business.Extensions.Mapping
     public static class AnswerMappingExtension
     {
         // Mapping from GRPC Response to Domain Model
-        public static Models.Answer.AnswerResponse ToAnswerResponse(this Shared.Protos.Resource.AnswerResponse grpcAnswerModel)
+        public static Models.Answer.AnswerResponse ToAnswerResponse(
+            this Shared.Protos.Resource.AnswerResponse grpcAnswerModel
+        )
         {
             if (grpcAnswerModel == null)
             {
-                throw new ArgumentNullException(nameof(grpcAnswerModel), "GRPC Answer model cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcAnswerModel),
+                    "GRPC Answer model cannot be null"
+                );
             }
             return new Models.Answer.AnswerResponse
             {
@@ -22,11 +27,16 @@ namespace Business.Extensions.Mapping
             };
         }
 
-        public static Models.Answer.AnswerResponse ToAnswerResponse(this Shared.Protos.Resource.AnswerDTO grpcAnswerModel)
+        public static Models.Answer.AnswerResponse ToAnswerResponse(
+            this Shared.Protos.Resource.AnswerDTO grpcAnswerModel
+        )
         {
             if (grpcAnswerModel == null)
             {
-                throw new ArgumentNullException(nameof(grpcAnswerModel), "GRPC Answer model cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcAnswerModel),
+                    "GRPC Answer model cannot be null"
+                );
             }
             return new Models.Answer.AnswerResponse
             {
@@ -37,30 +47,44 @@ namespace Business.Extensions.Mapping
             };
         }
 
-        public static PageList<Models.Answer.AnswerResponse> ToPagedAnswerResponse(this PagedAnswerList grpcPagedAnswersResponse)
+        public static PageList<Models.Answer.AnswerResponse> ToPagedAnswerResponse(
+            this PagedAnswerList grpcPagedAnswersResponse
+        )
         {
             if (grpcPagedAnswersResponse == null)
             {
-                throw new ArgumentNullException(nameof(grpcPagedAnswersResponse), "GRPC Paged Answers response cannot be null");
+                throw new ArgumentNullException(
+                    nameof(grpcPagedAnswersResponse),
+                    "GRPC Paged Answers response cannot be null"
+                );
             }
             var items = grpcPagedAnswersResponse.Answers.Select(c => c.ToAnswerResponse()).ToList();
-            return new PageList<Models.Answer.AnswerResponse>(items, grpcPagedAnswersResponse.PageNumber, grpcPagedAnswersResponse.PageSize, grpcPagedAnswersResponse.TotalCount);
+            return new PageList<Models.Answer.AnswerResponse>(
+                items,
+                grpcPagedAnswersResponse.PageNumber,
+                grpcPagedAnswersResponse.PageSize,
+                grpcPagedAnswersResponse.TotalCount
+            );
         }
-
 
         // Mapping from Request Model to GRPC request
 
-        public static CreateAnswerRequest ToCreateAnswerRequest(this AnswerCreateRequest answerCreate)
+        public static CreateAnswerRequest ToCreateAnswerRequest(
+            this AnswerCreateRequest answerCreate
+        )
         {
             if (answerCreate == null)
             {
-                throw new ArgumentNullException(nameof(answerCreate), "Answer create request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(answerCreate),
+                    "Answer create request cannot be null"
+                );
             }
             return new CreateAnswerRequest
             {
                 Content = answerCreate.Content,
                 IsCorrect = answerCreate.IsCorrect,
-                QuestionId = answerCreate.QuestionId
+                QuestionId = answerCreate.QuestionId,
             };
         }
 
@@ -68,7 +92,10 @@ namespace Business.Extensions.Mapping
         {
             if (answerParams == null)
             {
-                throw new ArgumentNullException(nameof(answerParams), "Answer parameters cannot be null");
+                throw new ArgumentNullException(
+                    nameof(answerParams),
+                    "Answer parameters cannot be null"
+                );
             }
             return new QueryAnswersRequest
             {
@@ -76,15 +103,20 @@ namespace Business.Extensions.Mapping
                 PageSize = answerParams.PageSize,
                 Search = answerParams.Search ?? string.Empty,
                 OrderBy = answerParams.OrderBy?.ToLower() ?? string.Empty,
-                QuestionId = answerParams.QuestionId
+                QuestionId = answerParams.QuestionId,
             };
         }
 
-        public static UpdateAnswerRequest ToUpdateAnswerRequest(this AnswerUpdateRequest answerUpdate)
+        public static UpdateAnswerRequest ToUpdateAnswerRequest(
+            this AnswerUpdateRequest answerUpdate
+        )
         {
             if (answerUpdate == null)
             {
-                throw new ArgumentNullException(nameof(answerUpdate), "Answer update request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(answerUpdate),
+                    "Answer update request cannot be null"
+                );
             }
             return new UpdateAnswerRequest
             {

@@ -16,7 +16,8 @@ namespace Business.BusinessServices.LessonBusiness
         public LessonBusiness(
             ICacheRedis cache,
             ILessonServiceProxy lessonServiceProxy,
-            ILogger<LessonBusiness> logger)
+            ILogger<LessonBusiness> logger
+        )
         {
             _cache = cache;
             _lessonServiceProxy = lessonServiceProxy;
@@ -39,7 +40,11 @@ namespace Business.BusinessServices.LessonBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Redis unavailable or failed on GetAsync for lesson {LessonId}.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Redis unavailable or failed on GetAsync for lesson {LessonId}.",
+                    id
+                );
             }
             var lessonGrpcResponse = await _lessonServiceProxy.GetLessonByIdAsync(id);
             lesson = lessonGrpcResponse.ToLessonResponse();
@@ -57,7 +62,11 @@ namespace Business.BusinessServices.LessonBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to cache lesson {LessonId}. Continuing without caching.", id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to cache lesson {LessonId}. Continuing without caching.",
+                    id
+                );
             }
 
             return lesson;
@@ -92,7 +101,7 @@ namespace Business.BusinessServices.LessonBusiness
             try
             {
                 _logger.LogInformation("Creating lesson with title: {Title}", request.Title);
-                var lessonCreateRequest = request.ToCreateLessonRequest();
+                var lessonCreateRequest = await request.ToCreateLessonRequest();
 
                 var result = await _lessonServiceProxy.CreateLessonAsync(lessonCreateRequest);
                 _logger.LogInformation("Created lesson {LessonId}.", result.Id);
@@ -110,28 +119,30 @@ namespace Business.BusinessServices.LessonBusiness
 
         public async Task<LessonResponse> UpdateLessonAsync(int id, LessonUpdateRequest request)
         {
-            var lessonUpdateRequest = request.ToUpdateLessonRequest();
+            var lessonUpdateRequest = await request.ToUpdateLessonRequest();
             lessonUpdateRequest.Id = id;
 
             var updatedLesson = await _lessonServiceProxy.UpdateLessonAsync(lessonUpdateRequest);
             _logger.LogInformation("Updated lesson {LessonId} via gRPC.", updatedLesson.Id);
 
+            var response = updatedLesson.ToLessonResponse();
             try
             {
                 var cacheKey = $"{CacheKeys.Key_Lesson_By_Id}{updatedLesson.Id}";
-                await _cache.SetAsync(cacheKey, updatedLesson, TimeSpan.FromDays(1));
+                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
                 _logger.LogInformation("Updated cache for lesson {LessonId}.", updatedLesson.Id);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to update cache for lesson {LessonId}.", updatedLesson.Id);
+                _logger.LogWarning(
+                    ex,
+                    "Failed to update cache for lesson {LessonId}.",
+                    updatedLesson.Id
+                );
             }
-
-            var response = updatedLesson.ToLessonResponse();
 
             return response;
         }
-
 
         public async Task DeleteLessonAsync(int id)
         {
@@ -156,7 +167,10 @@ namespace Business.BusinessServices.LessonBusiness
             {
                 var pagedRequest = request.ToGetLessonsRequest();
                 var result = await _lessonServiceProxy.GetPagedLessonList(pagedRequest);
-                _logger.LogInformation("Fetched paged lesson list with {Count} lessons.", result.TotalCount);
+                _logger.LogInformation(
+                    "Fetched paged lesson list with {Count} lessons.",
+                    result.TotalCount
+                );
 
                 return result.ToPagedLessonResponse();
             }

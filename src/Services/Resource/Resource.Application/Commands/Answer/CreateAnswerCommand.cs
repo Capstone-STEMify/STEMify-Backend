@@ -15,14 +15,13 @@ namespace Resource.Application.Commands.Answer
     {
         public CreateAnswerCommandValidator()
         {
-            RuleFor(x => x.Content)
-                .NotEmpty().WithMessage("Content is required.");
+            RuleFor(x => x.Content).NotEmpty().WithMessage("Content is required.");
 
-            RuleFor(x => x.IsCorrect)
-                .NotNull().WithMessage("IsCorrect must be specified.");
+            RuleFor(x => x.IsCorrect).NotNull().WithMessage("IsCorrect must be specified.");
 
             RuleFor(x => x.QuestionId)
-                .GreaterThan(0).WithMessage("QuestionId must be a positive integer.");
+                .GreaterThan(0)
+                .WithMessage("QuestionId must be a positive integer.");
         }
     }
 }

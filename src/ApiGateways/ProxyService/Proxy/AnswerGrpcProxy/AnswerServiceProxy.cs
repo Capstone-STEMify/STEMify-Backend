@@ -8,8 +8,7 @@ namespace ProxyService.Proxy.AnswerGrpcProxy
     {
         private readonly AnswerService.AnswerServiceClient _answerClient;
 
-        public AnswerServiceProxy(
-            AnswerService.AnswerServiceClient answerClient)
+        public AnswerServiceProxy(AnswerService.AnswerServiceClient answerClient)
             : base(typeof(AnswerServiceProxy))
         {
             _answerClient = answerClient ?? throw new ArgumentNullException(nameof(answerClient));

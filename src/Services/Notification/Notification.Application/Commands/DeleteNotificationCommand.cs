@@ -13,7 +13,8 @@ namespace Notification.Application.Commands
         public DeleteNotificationCommandValidator()
         {
             RuleFor(x => x.Id)
-                .GreaterThan(0).WithMessage("Notification ID must be greater than 0.");
+                .GreaterThan(0)
+                .WithMessage("Notification ID must be greater than 0.");
         }
     }
 }

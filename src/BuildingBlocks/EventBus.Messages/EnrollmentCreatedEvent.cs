@@ -1,0 +1,12 @@
+﻿namespace EventBus.Messages
+{
+    public class EnrollmentCreatedEvent
+    {
+        public int Id { get; set; }
+        public string StudentId { get; set; }
+        public int CourseId { get; set; }
+        public string StudentName { get; set; } = string.Empty;
+        public string CourseTitle { get; set; } = string.Empty;
+        public DateTime EnrolledAt { get; set; }
+    }
+}

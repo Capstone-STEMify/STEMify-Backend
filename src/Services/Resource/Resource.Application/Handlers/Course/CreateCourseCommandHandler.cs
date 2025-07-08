@@ -1,8 +1,10 @@
-﻿using EventBus.Messages.Resource;
+﻿using Contracts.Abstractions.Services;
+using EventBus.Messages.Resource;
 using MassTransit;
 using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Common.Interfaces;
+using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
@@ -11,11 +13,17 @@ namespace Resource.Application.Handlers.Course
     {
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly IPublishEndpoint _publishEndpoint;
+        private readonly ICloudinaryService _cloudinaryService;
 
-        public CreateCourseCommandHandler(IResourceUnitOfWork unitOfWork, IPublishEndpoint publishEndpoint)
+        public CreateCourseCommandHandler(
+            IResourceUnitOfWork unitOfWork,
+            IPublishEndpoint publishEndpoint,
+            ICloudinaryService cloudinaryService
+        )
         {
             _unitOfWork = unitOfWork;
             _publishEndpoint = publishEndpoint;
+            _cloudinaryService = cloudinaryService;
         }
 
         public async Task<CourseResponse> Handle(
@@ -30,11 +38,22 @@ namespace Resource.Application.Handlers.Course
                 //{
                 //    throw new UnauthorizedAccessException("User is not a teacher or does not exist.");
                 //}
+                string imageUrl = "";
+                if (request.ImageBytes != null && request.ImageBytes.Length > 0)
+                {
+                    var uploadRequest = new UploadImageBytesRequest
+                    {
+                        FileBytes = request.ImageBytes,
+                        FileName = $"{request.Slug}-image",
+                        ContentType = "image/jpeg"
+                    };
+                    imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                }
 
                 var course = new Domain.Entities.Course
                 {
                     Title = request.Title,
-                    ImageUrl = request.ImageUrl,
+                    ImageUrl = imageUrl,
                     Slug = request.Slug,
                     Description = request.Description,
                     NumberOfSection = request.NumberOfSection,
@@ -48,12 +67,15 @@ namespace Resource.Application.Handlers.Course
                 await _unitOfWork.Courses.AddAsync(course, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                await _publishEndpoint.Publish(new CourseCreatedEvent
-                {
-                    CourseId = course.Id,
-                    Title = course.Title,
-                    CreatedByUserId = course.CreatedByUserId,
-                }, cancellationToken);
+                await _publishEndpoint.Publish(
+                    new CourseCreatedEvent
+                    {
+                        CourseId = course.Id,
+                        Title = course.Title,
+                        CreatedByUserId = course.CreatedByUserId,
+                    },
+                    cancellationToken
+                );
 
                 var response = new CourseResponse
                 {
@@ -67,10 +89,15 @@ namespace Resource.Application.Handlers.Course
                     Status = (CourseStatus)course.Status,
                     IsPublic = course.IsPublic,
                     CreatedByUserId = course.CreatedByUserId.ToString(),
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
-                    LastModifiedDate = course.LastModifiedDate != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)
-                        : null,
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        course.CreatedDate
+                    ),
+                    LastModifiedDate =
+                        course.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                course.LastModifiedDate.Value
+                            )
+                            : null,
                     AgeRangeId = course.AgeRangeId,
                 };
 

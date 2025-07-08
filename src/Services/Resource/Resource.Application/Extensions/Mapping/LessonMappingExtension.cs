@@ -7,7 +7,8 @@ namespace Resource.Application.Extensions.Mapping
     {
         // Map Domain LessonResponse to gRPC LessonResponse
         public static Shared.Protos.Resource.LessonResponse ToGrpcLessonResponse(
-            this Resource.Application.Models.Lesson.LessonResponse model)
+            this Resource.Application.Models.Lesson.LessonResponse model
+        )
         {
             var grpcLesson = new Shared.Protos.Resource.LessonResponse
             {
@@ -16,15 +17,24 @@ namespace Resource.Application.Extensions.Mapping
                 ImageUrl = model.ImageUrl ?? string.Empty,
                 Description = model.Description ?? string.Empty,
                 Duration = model.Duration,
+                OrderIndex = model.OrderIndex,
                 Status = (Shared.Protos.Resource.LessonStatus)model.Status,
                 CreatedByUserId = model.CreatedByUserId ?? string.Empty,
                 CourseId = model.CourseId,
-                CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(model.CreatedDate),
+                CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                    model.CreatedDate
+                ),
                 LastModifiedDate = model.LastModifiedDate.HasValue
-                    ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(model.LastModifiedDate.Value)
+                    ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        model.LastModifiedDate.Value
+                    )
                     : null,
+                AgeRangeLabel = model.AgeRangeLabel ?? string.Empty,
             };
 
+            grpcLesson.CategoryNames.AddRange(model.CategoryNames ?? new List<string>());
+            grpcLesson.SkillNames.AddRange(model.SkillNames ?? new List<string>());
+            grpcLesson.StandardNames.AddRange(model.StandardNames ?? new List<string>());
             grpcLesson.SectionIds.AddRange(model.SectionIds ?? new List<int>());
 
             return grpcLesson;
@@ -33,7 +43,8 @@ namespace Resource.Application.Extensions.Mapping
         // Map a page of Domain LessonResponse to gRPC PagedLessonList
         public static PagedLessonList ToGrpcPagedLessonList<T>(
             this IPageList<T> paged,
-            Func<T, Shared.Protos.Resource.LessonResponse> mapper)
+            Func<T, Shared.Protos.Resource.LessonResponse> mapper
+        )
             where T : class
         {
             var response = new PagedLessonList
