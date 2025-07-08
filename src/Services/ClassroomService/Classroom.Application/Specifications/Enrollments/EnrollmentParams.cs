@@ -14,6 +14,7 @@ namespace Classroom.Application.Specifications.Enrollments
             set => _search = value?.ToLower().Trim();
         }
         public Guid? StudentId { get; set; }
+        public int? CourseId { get; set; }
         public EnrollmentStatus? Status { get; set; }
     }
 }
