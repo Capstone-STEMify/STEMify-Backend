@@ -56,7 +56,7 @@ namespace Classroom.Application.Extensions.Mapping
                     string.IsNullOrWhiteSpace(request.StudentId) ? null
                     : Guid.TryParse(request.StudentId, out var guid) ? guid
                     : throw new FormatException("StudentId is not a valid GUID"),
-
+                CourseId = request.CourseId,
                 Status = Enum.IsDefined(
                     typeof(Shared.Enums.EnrollmentStatus),
                     (int)request.Status
