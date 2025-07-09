@@ -2,6 +2,8 @@
 using MassTransit;
 using MediatR;
 using Notification.Application.Commands;
+using Notification.Application.Common.Interfaces.Services;
+using Notification.Infrastructure.Helpers;
 
 namespace Notification.API.Consumers
 {
@@ -9,10 +11,16 @@ namespace Notification.API.Consumers
     {
         private readonly IMediator _mediator;
         private readonly ILogger<CourseCompletedConsumer> _logger;
-        public CourseCompletedConsumer(IMediator mediator, ILogger<CourseCompletedConsumer> logger)
+        private readonly IEmailService _emailService;
+        public CourseCompletedConsumer(
+            IMediator mediator, 
+            ILogger<CourseCompletedConsumer> logger,
+            IEmailService emailService
+            )
         {
             _mediator = mediator;
             _logger = logger;
+            _emailService = emailService;
         }
         public async Task Consume(ConsumeContext<CourseCompletedEvent> context)
         {
@@ -32,6 +40,26 @@ namespace Notification.API.Consumers
             };
 
             await _mediator.Send(command);
+
+            // Send email
+            if (!string.IsNullOrEmpty(request.StudentEmail))
+            {
+                // Subject
+                var subject = EmailTemplateHelper.GetCompletionSubject(request.CourseTitle);
+
+                // HtmlBody
+                var htmlBody = EmailTemplateHelper.GetCompletionHtmlBody(request.StudentName, request.CourseTitle);
+
+                try
+                {
+                    await _emailService.SendEmailAsync(request.StudentEmail, subject, htmlBody);
+                    _logger.LogInformation("CourseCompletedConsumer: Sent congratulation email to {Email}", request.StudentEmail);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "CourseCompletedConsumer: Failed to send email to {Email}", request.StudentEmail);
+                }
+            }
         }
     }
 }

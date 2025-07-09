@@ -6,6 +6,7 @@ using Infrastructure.Idempotency;
 using Infrastructure.Resilience;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Notification.Application.Common.Configurations;
 using Notification.Application.Common.Interfaces;
 using Notification.Application.Common.Interfaces.Repositories;
 using Notification.Application.Common.Interfaces.Services;
@@ -42,6 +43,7 @@ namespace Notification.Infrastructure.Extensions
             // Add Application Services
             services.AddScoped<IFCMNotificationService, FCMNotificationService>();
             services.AddScoped<IDeviceService, DeviceService>();
+            services.AddScoped<Application.Common.Interfaces.Services.IEmailService, EmailService>();
 
             // Add Infrastructure building blocks services
             services.AddPollyResilience(config);

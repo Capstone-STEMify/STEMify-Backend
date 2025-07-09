@@ -1,4 +1,5 @@
 ﻿using Classroom.Application.Common.Interfaces;
+using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
 using Classroom.Application.Models.ProgressModels;
@@ -15,17 +16,19 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly IGrpcLessonClient _grpcLessonClient;
         private readonly IGrpcCourseClient _grpcCourseClient;
-
+        private readonly IUserCacheService _userCache;
         public UpdateSectionProgressCommandHandler(
             IClassroomUnitOfWork unitOfWork, 
             IPublishEndpoint publishEndpoint, 
             IGrpcLessonClient grpcLessonClient,
-            IGrpcCourseClient grpcCourseClient)
+            IGrpcCourseClient grpcCourseClient,
+            IUserCacheService userCache)
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
             _grpcLessonClient = grpcLessonClient ?? throw new ArgumentNullException(nameof(grpcLessonClient));
             _grpcCourseClient = grpcCourseClient ?? throw new ArgumentNullException(nameof(grpcCourseClient));
+            _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
 
         }
         public async Task<StudentSectionProgressModel> Handle(UpdateSectionProgressCommand request, CancellationToken cancellationToken)
@@ -81,12 +84,17 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
             await _unitOfWork.LessonProgress.UpdateAsync(lessonProgress, cancellationToken);
 
             var enrollment = await _unitOfWork.Enrollments.FindByIdAsync(lessonProgress.EnrollmentId, cancellationToken);
+            if (enrollment == null)
+                return;
+            var student = await _userCache.GetByIdAsync(enrollment.StudentId, cancellationToken);
             var lesson = await _grpcLessonClient.GetLessonByIdAsync(lessonProgress.LessonId);
             // publish an event to notify that the lesson progress has been updated
             await _publishEndpoint.Publish(new LessonCompletedEvent
             {
                 Id = lessonProgress.Id,
                 StudentId = enrollment.StudentId.ToString(),
+                StudentName = student?.Name ?? "Unknown Student",
+                StudentEmail = student?.Email ?? string.Empty,
                 Status = lessonProgress.Status.ToString(),
                 LessonId = lessonProgress.LessonId,
                 LessonName = lesson.Title,
@@ -105,25 +113,24 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                 return;
 
             // If all lessons are completed, update the enrollment progress status
-            if (enrollment != null)
+            enrollment.Status = EnrollmentStatus.Completed;
+            enrollment.CompletedAt = DateTime.UtcNow;
+
+            await _unitOfWork.Enrollments.UpdateAsync(enrollment, cancellationToken);
+            // Publish an event to notify that the course has been completed
+            var course = await _grpcCourseClient.GetCourseByIdAsync(enrollment.CourseId);
+            await _publishEndpoint.Publish(new CourseCompletedEvent
             {
-                enrollment.Status = EnrollmentStatus.Completed;
-                enrollment.CompletedAt = DateTime.UtcNow;
+                Id = enrollment.Id,
+                StudentId = enrollment.StudentId.ToString(),
+                StudentName = student?.Name ?? "Unknown Student",
+                StudentEmail = student?.Email ?? string.Empty,
+                CourseId = enrollment.CourseId,
+                CourseTitle = course.Title,
+                CompletedAt = enrollment.CompletedAt ?? DateTime.UtcNow
+            }, cancellationToken);
 
-                await _unitOfWork.Enrollments.UpdateAsync(enrollment, cancellationToken);
-                // Publish an event to notify that the course has been completed
-                var course = await _grpcCourseClient.GetCourseByIdAsync(enrollment.CourseId);
-                await _publishEndpoint.Publish(new CourseCompletedEvent
-                {
-                    Id = enrollment.Id,
-                    StudentId = enrollment.StudentId.ToString(),
-                    CourseId = enrollment.CourseId,
-                    CourseTitle = course.Title,
-                    CompletedAt = enrollment.CompletedAt ?? DateTime.UtcNow
-                }, cancellationToken);
-
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }
 }
