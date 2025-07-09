@@ -1,7 +1,11 @@
 ﻿using EventBus.Messages;
 using MassTransit;
 using MediatR;
+using Microsoft.Extensions.Options;
 using Notification.Application.Commands;
+using Notification.Application.Common.Configurations;
+using Notification.Application.Common.Interfaces.Services;
+using Notification.Infrastructure.Helpers;
 
 namespace Notification.API.Consumers
 {
@@ -9,10 +13,18 @@ namespace Notification.API.Consumers
     {
         private readonly IMediator _mediator;
         private readonly ILogger<EnrollmentCreatedConsumer> _logger;
-        public EnrollmentCreatedConsumer(IMediator mediator, ILogger<EnrollmentCreatedConsumer> logger)
+        private readonly IEmailService _emailService;
+        private readonly ClientAppSettings _clientAppSettings;
+        public EnrollmentCreatedConsumer(
+            IMediator mediator,
+            ILogger<EnrollmentCreatedConsumer> logger,
+            IEmailService emailService,
+            IOptions<ClientAppSettings> clientAppSettings)
         {
             _mediator = mediator;
             _logger = logger;
+            _emailService = emailService;
+            _clientAppSettings = clientAppSettings.Value;
         }
         public async Task Consume(ConsumeContext<EnrollmentCreatedEvent> context)
         {
@@ -30,8 +42,37 @@ namespace Notification.API.Consumers
                           $"Start your learning journey now!",
                 ClickUrl = $"api/courses/{request.CourseId}"
             };
-
             await _mediator.Send(command);
+
+            // Send email
+            if (!string.IsNullOrEmpty(request.StudentEmail))
+            {
+                // Subject
+                var subject = EmailTemplateHelper.GetEnrollmentSubject(request.CourseTitle);
+
+                var courseLink = $"{_clientAppSettings.BaseUrl}/resource/course/{request.CourseId}";
+
+                // HtmlBody
+                var htmlBody = EmailTemplateHelper.GetEnrollmentHtmlBody(
+                    request.StudentName, 
+                    request.CourseTitle,
+                    courseLink
+                );
+
+                try
+                {
+                    await _emailService.SendEmailAsync(request.StudentEmail, subject, htmlBody);
+                    _logger.LogInformation("EnrollmentCreatedConsumer: Sent welcome email to {Email}", request.StudentEmail);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "EnrollmentCreatedConsumer: Failed to send email to {Email}", request.StudentEmail);
+                }
+            }
+            else
+            {
+                _logger.LogWarning("EnrollmentCreatedConsumer: Student email is missing for enrollment ID {Id}", request.Id);
+            }
         }
     }
 }
