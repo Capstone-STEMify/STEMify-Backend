@@ -25,6 +25,8 @@ jobs:
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH4 }}
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG5 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH5 }}
+          - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG6 }}
+            path: ${{ vars.DOCKERHUB_DOCKERFILEPATH6 }}
 
     steps:
       # Step 1: Checkout repository for source code

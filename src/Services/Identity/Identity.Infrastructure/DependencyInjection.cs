@@ -107,6 +107,7 @@ public static class DependencyInjection
 
                 options
                     .UseAspNetCore()
+                    .DisableTransportSecurityRequirement()
                     .EnableAuthorizationEndpointPassthrough()
                     .EnableTokenEndpointPassthrough()
                     .EnableUserInfoEndpointPassthrough()

@@ -5,20 +5,9 @@ services:
     environment:
       - POSTGRES_PASSWORD=postgrespw
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    restart: unless-stopped
-  mongodb:
-    image: mongo:6.0
-    container_name: stemify-mongo
-    environment:
-      - MONGO_INITDB_ROOT_USERNAME=root
-      - MONGO_INITDB_ROOT_PASSWORD=mongopw
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongodb_data:/data/db
     restart: unless-stopped
   rabbitmq:
     image: rabbitmq:3-management-alpine
@@ -30,7 +19,7 @@ services:
     image: redis:latest
     ports:
       - 6379:6379
-    command: [ "redis-server", "--appendonly", "yes" ]
+    command: ['redis-server', '--appendonly', 'yes']
     volumes:
       - redis-data:/data
   redis-commander:
@@ -68,6 +57,7 @@ services:
     depends_on:
       - postgres
       - rabbitmq
+    restart: unless-stopped
   resource-service:
     image: rosie91/stemify:resource-service
     build:
@@ -81,22 +71,53 @@ services:
       - Kestrel__Endpoints__Grpc__Protocols=Http2
       - Kestrel__Endpoints__Grpc__Url=http://+:5003
       - ConnectionStrings__stemifyresource=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_resource
+      - Cloudinary__CloudName=dgdi9wvpz
+      - Cloudinary__ApiKey=429416487784186
+      - Cloudinary__ApiSecret=RV-TiMcPBLZe7rF-_qVIeDI-dBw
     ports:
       - 7003:80
       - 5003:5003
     depends_on:
       - postgres
       - rabbitmq
+    restart: unless-stopped
+  notification-service:
+    image: rosie91/stemify:notification-service
+    build:
+      context: .
+      dockerfile: src/Services/Notification/Notification.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
+      - Kestrel__Endpoints__WebApi__Protocols=Http1
+      - Kestrel__Endpoints__WebApi__Url=http://+:80
+      - Kestrel__Endpoints__Grpc__Protocols=Http2
+      - Kestrel__Endpoints__Grpc__Url=http://+:5004
+      - ConnectionStrings__stemifynotification=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_notification
+      # SendGrid configuration
+      - SendGridSettings__ApiKey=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
+      - SendGridSettings__FromEmail=stemify30062025@gmail.com
+      - SendGridSettings__FromName=STEMify
+      # Client App configuration
+      - ClientApp__BaseUrl=https://localhost:3000
+    ports:
+      - 7004:80
+      - 5004:5004
+    depends_on:
+      - postgres
+      - rabbitmq
+    restart: unless-stopped
   gateway-service:
     image: rosie91/stemify:gateway-service
     build:
       context: .
       dockerfile: src/ApiGateways/ApiGateway/Dockerfile
     environment:
-      - ASPNETCORE_ENVIRONMENT=Docker
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
       - GrpcClassroomUrl=http://classroom-service:5001
       - GrpcResourceUrl=http://resource-service:5003
+      - GrpcNotificationUrl=http://notification-service:5004
       - RedisConfig__Host=redis
       - RedisConfig__Port=6379
       - RedisConfig__Password=secret
@@ -104,24 +125,25 @@ services:
       - ClientApp=https://localhost:3000
     ports:
       - 6001:80
+    restart: unless-stopped
   identity-api-service:
     image: rosie91/stemify:identity-api-service
     build:
       context: .
       dockerfile: src/Services/Identity/Identity.Api/Dockerfile
     environment:
-      - ASPNETCORE_ENVIRONMENT=Docker
+      - ASPNETCORE_ENVIRONMENT=Development
       - Kestrel__Endpoints__WebApi__Protocols=Http1
       - Kestrel__Endpoints__WebApi__Url=http://+:80
       - Kestrel__Endpoints__Grpc__Protocols=Http2
       - Kestrel__Endpoints__Grpc__Url=http://+:5002
       - ConnectionStrings__stemifyidentity=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_identity
-      - ClientApp=https://localhost:3000
     ports:
       - 7002:80
       - 5002:5002
     depends_on:
       - postgres
+    restart: unless-stopped
   identity-service:
     image: rosie91/stemify:identity-service
     build:
@@ -131,14 +153,20 @@ services:
       - ASPNETCORE_ENVIRONMENT=Docker
       - ASPNETCORE_URLS=http://+:80
       - ConnectionStrings__stemifyidentity=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_identity
-      - ClientApp=https://localhost:3000
+      # OpenIddict configuration for Docker
+      - OpenIddict__Issuer=http://localhost:5000
+      - OpenIddict__SigningKey=your-development-signing-key-32-chars
+      - OpenIddict__EncryptionKey=your-development-encryption-key-32
+      - OpenIddict__ApiClientSecret=stemify-api-secret-key-2024-dev
+      - OpenIddict__ForceRecreateClients=true
+      - OpenIddict__DisableHttpsRequirement=true
+      # CORS for Docker environment (adjust if needed)
+      - Cors__Origins=https://localhost:3000
     ports:
-      - 8080:80
+      - 5000:80
     depends_on:
       - postgres
+    restart: unless-stopped
 volumes:
   redis-data:
   postgres_data:
-  mongodb_data:
-
-
