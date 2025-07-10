@@ -82,6 +82,7 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
                 Id = enrollment.Id,
                 StudentId = enrollment.StudentId.ToString(),
                 StudentName = student?.Name ?? string.Empty,
+                StudentEmail = student?.Email ?? string.Empty,
                 CourseId = enrollment.CourseId,
                 CourseTitle = course.Title,
                 EnrolledAt = enrollment.EnrolledAt,

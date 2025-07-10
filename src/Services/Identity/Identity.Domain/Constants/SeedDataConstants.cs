@@ -70,8 +70,8 @@ public static class SeedDataConstants
                 Name: "STEMify Web Client",
                 ClientId: "stemify-web",
                 Type: "public",
-                RedirectUris: new[] { "http://localhost:3000/auth/callback" },
-                PostLogoutRedirectUris: new[] { "http://localhost:3000/" }
+                RedirectUris: new[] { "https://localhost:3000/api/auth/callback/oidc" },
+                PostLogoutRedirectUris: new[] { "https://localhost:3000/" }
             ),
             new(
                 Name: "STEMify Mobile App",

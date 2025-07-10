@@ -17,7 +17,7 @@ namespace Classroom.Infrastructure.Services.Cache
         public UserCacheService(
             ICacheRedis cache,
             IGrpcUserClient grpcUserClient,
-            ILogger<CourseCacheService> logger
+            ILogger<UserCacheService> logger
         )
         {
             _grpcUserClient = grpcUserClient;

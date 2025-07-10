@@ -42,6 +42,7 @@ message GetEnrollmentsRequest {
 	google.protobuf.StringValue orderBy = 4;
 	google.protobuf.StringValue studentId = 5; 
 	EnrollmentStatus status = 6;
+	google.protobuf.Int32Value courseId = 7;
 }
 
 message GrpcEnrollmentResponse {

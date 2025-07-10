@@ -36,6 +36,7 @@ namespace Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList
                 },
                 sortExpression: e => e.EnrolledAt,
                 predicate: e => (!param.StudentId.HasValue || e.StudentId == param.StudentId) &&
+                                (!param.CourseId.HasValue || e.CourseId == param.CourseId) &&
                                 (param.Status.HasValue
                                 ? e.Status == param.Status.Value
                                 : e.Status != EnrollmentStatus.Dropped),
