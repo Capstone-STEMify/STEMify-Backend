@@ -25,12 +25,15 @@ public class Program
             {
                 var port = builder.Configuration.GetValue("PORT", 8080);
 
-                options.ListenAnyIP(port, listenOptions =>
-                {
-                    // Enable HTTP/2 without TLS for Azure Container Apps gRPC
-                    listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-                    listenOptions.UseConnectionLogging();
-                });
+                options.ListenAnyIP(
+                    port,
+                    listenOptions =>
+                    {
+                        // Enable HTTP/2 without TLS for Azure Container Apps gRPC
+                        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+                        listenOptions.UseConnectionLogging();
+                    }
+                );
 
                 // Additional configuration for production environment
                 // Configure limits for production
@@ -67,7 +70,9 @@ public class Program
         Console.WriteLine(
             $"🔧 Resource API - Port: {builder.Configuration.GetValue("PORT", 8080)}"
         );
-        Console.WriteLine($"🔧 Resource API - Log Level: {builder.Configuration.GetValue("Logging:LogLevel:Default", "Information")}");
+        Console.WriteLine(
+            $"🔧 Resource API - Log Level: {builder.Configuration.GetValue("Logging:LogLevel:Default", "Information")}"
+        );
 
         builder.AddNpgsqlDbContext<ResourceDbContext>(
             "stemifyresource",

@@ -4,9 +4,9 @@ using Classroom.Application.Extensions;
 using Classroom.Infrastructure.Extensions;
 using Classroom.Infrastructure.Persistence;
 using Infrastructure.Middlewares;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,19 +18,50 @@ builder.WebHost.ConfigureKestrel(options =>
     // Enable HTTP/2 for gRPC without TLS for Azure Container Apps
     options.ConfigureEndpointDefaults(endpointOptions =>
     {
-        endpointOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
+        endpointOptions.Protocols = Microsoft
+            .AspNetCore
+            .Server
+            .Kestrel
+            .Core
+            .HttpProtocols
+            .Http1AndHttp2;
     });
 
     // For Azure Container Apps internal communication
     if (builder.Environment.IsProduction())
     {
-        options.ListenAnyIP(8080, listenOptions =>
-        {
-            listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+        // HTTP endpoint for internal gRPC calls
+        options.ListenAnyIP(
+            8080,
+            listenOptions =>
+            {
+                listenOptions.Protocols = Microsoft
+                    .AspNetCore
+                    .Server
+                    .Kestrel
+                    .Core
+                    .HttpProtocols
+                    .Http2;
+                listenOptions.UseConnectionLogging();
+            }
+        );
 
-            // Add connection logging for security monitoring
-            listenOptions.UseConnectionLogging();
-        });
+        // HTTPS endpoint for external API calls (Azure requires HTTPS)
+        options.ListenAnyIP(
+            8081,
+            listenOptions =>
+            {
+                listenOptions.UseHttps(); // Enable TLS/HTTPS
+                listenOptions.Protocols = Microsoft
+                    .AspNetCore
+                    .Server
+                    .Kestrel
+                    .Core
+                    .HttpProtocols
+                    .Http1AndHttp2;
+                listenOptions.UseConnectionLogging();
+            }
+        );
     }
 });
 

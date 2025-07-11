@@ -21,6 +21,13 @@ public class Program
             builder.WebHost.ConfigureKestrel(options =>
             {
                 var port = builder.Configuration.GetValue("PORT", 8080);
+                var httpPorts = builder.Configuration.GetValue("ASPNETCORE_HTTP_PORTS", "8080");
+                var httpsPorts = builder.Configuration.GetValue("ASPNETCORE_HTTPS_PORTS", "");
+
+                Console.WriteLine($"🔧 API Gateway - Port configuration:");
+                Console.WriteLine($"  PORT: {port}");
+                Console.WriteLine($"  ASPNETCORE_HTTP_PORTS: {httpPorts}");
+                Console.WriteLine($"  ASPNETCORE_HTTPS_PORTS: {httpsPorts}");
 
                 // Configure endpoint to support both HTTP/1.1 and HTTP/2
                 options.ListenAnyIP(
@@ -32,6 +39,10 @@ public class Program
                         // Enable HTTP/2 without TLS for Azure Container Apps
                         // This is required for gRPC in Azure Container Apps environment
                         listenOptions.UseConnectionLogging();
+
+                        Console.WriteLine(
+                            $"🔧 API Gateway - Configured endpoint on port {port} with protocols: {listenOptions.Protocols}"
+                        );
                     }
                 );
 
@@ -41,7 +52,15 @@ public class Program
                 options.Limits.MaxConcurrentUpgradedConnections = 100;
                 options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
                 options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+
+                Console.WriteLine("🔧 API Gateway - Kestrel limits configured for production");
             });
+        }
+        else
+        {
+            Console.WriteLine(
+                "🔧 API Gateway - Development mode: Using default Kestrel configuration"
+            );
         }
 
         // 🔧 Enhanced logging configuration for API Gateway
@@ -63,6 +82,19 @@ public class Program
             $"🔧 API Gateway - Kestrel dual protocol: {(!builder.Environment.IsDevelopment() ? "ENABLED" : "DISABLED (Development)")}"
         );
 
+        // 🧪 TESTING CONFIGURATION
+        Console.WriteLine("🧪 ===== TESTING MODE: CLASSROOM ONLY =====");
+        Console.WriteLine("📝 Controllers commented out for testing:");
+        Console.WriteLine("   - CourseController, CategoryController, AgeRangeController");
+        Console.WriteLine("   - SkillController, StandardController, LessonController");
+        Console.WriteLine("   - SectionController, ContentController, QuizController");
+        Console.WriteLine("   - QuestionController, AnswerController, NotificationController");
+        Console.WriteLine("✅ Active Controllers:");
+        Console.WriteLine("   - ClassroomController, ClassroomResourcesController");
+        Console.WriteLine("   - EnrollmentsController, StudentProgressController");
+        Console.WriteLine("🔧 Using AddClassroomBusinessServices() & AddClassroomGrpcClients()");
+        Console.WriteLine("🧪 ==========================================");
+
         builder
             .Services.AddControllers()
             .AddJsonOptions(opts =>
@@ -74,8 +106,14 @@ public class Program
         builder.Services.AddSwaggerGen();
 
         builder.Services.AddApiServices(builder.Configuration);
-        builder.Services.AddGrpcClients(builder.Configuration);
-        builder.Services.AddBusinessServices(builder.Configuration);
+
+        // ⚠️ TESTING: Only register Classroom-related gRPC clients
+        // builder.Services.AddGrpcClients(builder.Configuration);
+        builder.Services.AddClassroomGrpcClients(builder.Configuration);
+
+        // ⚠️ TESTING: Only register Classroom-related business services
+        // builder.Services.AddBusinessServices(builder.Configuration);
+        builder.Services.AddClassroomBusinessServices(builder.Configuration);
 
         builder.Services.AddHealthChecks();
 

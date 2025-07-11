@@ -61,5 +61,39 @@ namespace Business.Extensions
 
             return services;
         }
+
+        /// <summary>
+        /// 🧪 TESTING: Only register Classroom-related business services
+        /// Use this method during development when testing only Classroom functionality
+        /// </summary>
+        public static IServiceCollection AddClassroomBusinessServices(
+            this IServiceCollection services,
+            IConfiguration configuration
+        )
+        {
+            // Only register Classroom-related business services
+            services.AddScoped<IClassroomBusiness, ClassroomBusiness>();
+            services.AddScoped<IEnrollmentBusiness, EnrollmentBusiness>();
+            services.AddScoped<IClassroomResourceBusiness, ClassroomResourceBusiness>();
+            services.AddScoped<IStudentProgressBusiness, StudentProgressBusiness>();
+
+            // Redis cache is still needed for classroom operations
+            var redisHost = configuration["RedisConfig:Host"];
+            var redisPort = configuration["RedisConfig:Port"];
+            var redisPassword = configuration["RedisConfig:Password"];
+            var redisSsl = configuration["RedisConfig:Ssl"];
+
+            var connectionString =
+                $"{redisHost}:{redisPort},password={redisPassword},ssl={redisSsl},abortConnect=false";
+
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = connectionString;
+            });
+
+            services.AddScoped<ICacheRedis, CacheRedis>();
+
+            return services;
+        }
     }
 }

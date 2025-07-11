@@ -158,7 +158,10 @@ namespace Resource.API.Services
 
                 var result = await _mediator.Send(query);
 
-                _logger.LogInformation("✅ QueryAgeRanges completed successfully. Result count: {Count}", result?.AgeRanges?.Count ?? 0);
+                _logger.LogInformation(
+                    "✅ QueryAgeRanges completed successfully. Result count: {Count}",
+                    result?.AgeRanges?.Count ?? 0
+                );
 
                 return result;
             }

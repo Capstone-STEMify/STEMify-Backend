@@ -7,6 +7,8 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
+    // ⚠️ TESTING: Temporarily commented out for Classroom-only testing
+    /*
     [Route("api/standards")]
     [ApiController]
     public class StandardController : ControllerBase
@@ -93,4 +95,5 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<StandardResponse>>(standards));
         }
     }
+    */
 }
