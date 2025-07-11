@@ -132,9 +132,28 @@ Remove the testing configuration logging from `Program.cs`:
 ```
 
 ## Azure Deployment Notes
-- **Port 8080:** HTTP for internal gRPC communication
+- **Port 8080:** HTTP for internal gRPC communication (HTTP/1.1 + HTTP/2)
 - **Port 8081:** HTTPS for external API access (Azure requirement)
 - TLS is now enabled to prevent Azure deployment issues
+- **Fixed:** Azure Container Apps gRPC URLs now include `:8080` port for proper internal communication
+
+## Recent Fixes
+### 🔧 Azure Container Apps gRPC Communication Fix
+**Problem:** API Gateway was calling `http://classroom-api.domain.com/...` but Classroom API listens on port 8080.
+
+**Solution:**
+1. Updated `ProxyService/Extensions/DependencyInjection.cs` to include port 8080 in Azure URLs:
+   ```csharp
+   "GrpcClassroomUrl" => $"http://{serviceName}.{containerAppsDomain}:8080"
+   ```
+
+2. Modified Classroom API `Program.cs` to support HTTP/1.1 + HTTP/2 on port 8080 for better Azure compatibility
+
+3. Added comprehensive logging for debugging Azure Container Apps communication
+
+### 🐛 Error Resolved
+- **Before:** `Bad gRPC response. HTTP status code: 400`
+- **After:** Proper gRPC communication on port 8080 with detailed logging
 
 ## Benefits of This Configuration
 1. **Faster Startup:** Only loads necessary services

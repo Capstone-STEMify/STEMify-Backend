@@ -145,7 +145,14 @@ namespace ProxyService.Extensions
             );
             if (!string.IsNullOrEmpty(containerAppsDomain))
             {
-                var azureUrl = $"http://{serviceName}.{containerAppsDomain}";
+                // ✅ Azure Container Apps gRPC URLs with port 8080 for internal communication
+                var azureUrl = configKey switch
+                {
+                    "GrpcClassroomUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
+                    "GrpcResourceUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
+                    "GrpcNotificationUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
+                    _ => $"http://{serviceName}.{containerAppsDomain}:8080"
+                };
                 Console.WriteLine(
                     $"⚠️ [{configKey}] not found in config. Using Azure fallback: {azureUrl}"
                 );
