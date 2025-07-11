@@ -1,6 +1,7 @@
 ﻿using Business.BusinessServices.QuestionBusiness;
 using Business.Models.Question;
 using Infrastructure.Abstractions.Paging;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Shared.SeedWork;
@@ -9,6 +10,7 @@ namespace ApiGateway.Controllers
 {
     [Route("api/questions")]
     [ApiController]
+    [Authorize]
     public class QuestionController : ControllerBase
     {
         private readonly IQuestionBusiness _questionBusiness;

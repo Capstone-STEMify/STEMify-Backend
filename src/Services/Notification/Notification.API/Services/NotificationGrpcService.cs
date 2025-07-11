@@ -80,9 +80,6 @@ namespace Notification.API.Services
                 var command = new UpdateNotificationCommand
                 {
                     Id = request.Id,
-                    Title = request.Title,
-                    ClickUrl = request.ClickUrl,
-                    Message = request.Message,
                     IsRead = request.IsRead,
                 };
 
