@@ -442,8 +442,10 @@ public class UserRepository : IUserRepository
 
     private IQueryable<ApplicationUser> BuildUserWithProfileQuery(UserWithProfileSpecification spec)
     {
-        // Get userId from specification (need reflection or make specification expose the value)
-        var query = _context.Users.Include(u => u.TeacherProfile).Include(u => u.StudentProfile);
+        var query = _context.Users
+            .Include(u => u.TeacherProfile)
+            .Include(u => u.StudentProfile)
+            .Where(u => u.Id == spec.UserId);
 
         return query;
     }
