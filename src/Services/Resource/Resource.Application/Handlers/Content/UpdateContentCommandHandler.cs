@@ -13,7 +13,10 @@ namespace Resource.Application.Handlers.Content
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly ICloudinaryService _cloudinaryService;
 
-        public UpdateContentCommandHandler(IResourceUnitOfWork unitOfWork, ICloudinaryService cloudinaryService)
+        public UpdateContentCommandHandler(
+            IResourceUnitOfWork unitOfWork,
+            ICloudinaryService cloudinaryService
+        )
         {
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
@@ -36,7 +39,7 @@ namespace Resource.Application.Handlers.Content
                         {
                             FileBytes = request.FileBytes,
                             FileName = request.FileName ?? "Video",
-                            ContentType = "video/mp4"
+                            ContentType = "video/mp4",
                         };
                         var video = await _cloudinaryService.UploadVideoAsync(uploadRequest);
                         fileUrl = video.VideoUri;
@@ -51,7 +54,7 @@ namespace Resource.Application.Handlers.Content
                         {
                             FileBytes = request.FileBytes,
                             FileName = request.FileName ?? "Document",
-                            ContentType = "application/pdf"
+                            ContentType = "application/pdf",
                         };
                         fileUrl = await _cloudinaryService.UploadDocumentAsync(uploadRequest);
                         duration = 3;

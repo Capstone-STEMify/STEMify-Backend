@@ -79,7 +79,6 @@ namespace Resource.Application.Handlers.Course
                             .Select(cc => cc.Standard.StandardName) ?? Enumerable.Empty<string>()
                     );
 
-
                     response.LessonIds.AddRange(
                         course.Lessons?.Select(l => l.Id) ?? Enumerable.Empty<int>()
                     );

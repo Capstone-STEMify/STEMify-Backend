@@ -20,9 +20,7 @@ namespace Shared.DTOs.Cloudinary
                 .WithMessage("File bytes cannot be empty.")
                 .Must(bytes => bytes.Length <= 5 * 1024 * 1024) // 5 MB limit
                 .WithMessage("File size must not exceed 5 MB.");
-            RuleFor(x => x.FileName)
-                .NotEmpty()
-                .WithMessage("File name is required.");
+            RuleFor(x => x.FileName).NotEmpty().WithMessage("File name is required.");
             RuleFor(x => x.ContentType)
                 .NotEmpty()
                 .WithMessage("Content type is required.")

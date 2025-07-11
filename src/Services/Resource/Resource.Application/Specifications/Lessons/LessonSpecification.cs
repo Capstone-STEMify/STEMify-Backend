@@ -7,20 +7,20 @@ namespace Resource.Application.Specifications.Lessons
     {
         public LessonByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id)
+            Query
+                .Where(c => c.Id == id)
                 .Include(c => c.Sections)
                 .Include(c => c.Course)
-                    .ThenInclude(c => c.AgeRange)
+                .ThenInclude(c => c.AgeRange)
                 .Include(c => c.Course)
-                    .ThenInclude(c => c.CourseSkills)
-                        .ThenInclude(c => c.Skill)
+                .ThenInclude(c => c.CourseSkills)
+                .ThenInclude(c => c.Skill)
                 .Include(c => c.Course)
-                    .ThenInclude(c => c.CourseCategories)
-                        .ThenInclude(c => c.Category)
+                .ThenInclude(c => c.CourseCategories)
+                .ThenInclude(c => c.Category)
                 .Include(c => c.Course)
-                    .ThenInclude(c => c.CourseStandards)
-                        .ThenInclude(c => c.Standard)
-            ;
+                .ThenInclude(c => c.CourseStandards)
+                .ThenInclude(c => c.Standard);
         }
     }
 
@@ -28,19 +28,19 @@ namespace Resource.Application.Specifications.Lessons
     {
         public LessonWithIncludesSpecification()
         {
-            Query.Include(c => c.Sections)
+            Query
+                .Include(c => c.Sections)
                 .Include(c => c.Course)
-                    .ThenInclude(c => c.AgeRange)
+                .ThenInclude(c => c.AgeRange)
                 .Include(c => c.Course)
-                    .ThenInclude(c => c.CourseSkills)
-                        .ThenInclude(c => c.Skill)
+                .ThenInclude(c => c.CourseSkills)
+                .ThenInclude(c => c.Skill)
                 .Include(c => c.Course)
-                    .ThenInclude(c => c.CourseCategories)
-                        .ThenInclude(c => c.Category)
+                .ThenInclude(c => c.CourseCategories)
+                .ThenInclude(c => c.Category)
                 .Include(c => c.Course)
-                    .ThenInclude(c => c.CourseStandards)
-                        .ThenInclude(c => c.Standard)
-            ;
+                .ThenInclude(c => c.CourseStandards)
+                .ThenInclude(c => c.Standard);
         }
     }
 }

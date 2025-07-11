@@ -6,12 +6,17 @@
         {
             return $"Welcome to {courseTitle}!";
         }
+
         public static string GetCompletionSubject(string title)
         {
             return $"You completed {title}!";
         }
 
-        public static string GetEnrollmentHtmlBody(string studentName, string courseTitle, string courseUrl)
+        public static string GetEnrollmentHtmlBody(
+            string studentName,
+            string courseTitle,
+            string courseUrl
+        )
         {
             return $@"
                     <html>
@@ -88,6 +93,7 @@
                       </body>
                     </html>";
         }
+
         public static string GetCompletionHtmlBody(string studentName, string title)
         {
             return $@"

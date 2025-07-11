@@ -164,9 +164,12 @@ namespace Resource.API.Services
                 // 🔧 Enhanced logging for protocol debugging
                 _logger.LogInformation(
                     "📡 gRPC Request Details - Protocol: {Protocol}, ContentType: {ContentType}, UserAgent: {UserAgent}",
-                    context.RequestHeaders.FirstOrDefault(h => h.Key == ":scheme")?.Value ?? "unknown",
-                    context.RequestHeaders.FirstOrDefault(h => h.Key == "content-type")?.Value ?? "unknown",
-                    context.RequestHeaders.FirstOrDefault(h => h.Key == "user-agent")?.Value ?? "unknown"
+                    context.RequestHeaders.FirstOrDefault(h => h.Key == ":scheme")?.Value
+                        ?? "unknown",
+                    context.RequestHeaders.FirstOrDefault(h => h.Key == "content-type")?.Value
+                        ?? "unknown",
+                    context.RequestHeaders.FirstOrDefault(h => h.Key == "user-agent")?.Value
+                        ?? "unknown"
                 );
 
                 // 🔧 Validate and sanitize request parameters
@@ -177,17 +180,23 @@ namespace Resource.API.Services
                 Domain.Enums.CourseStatus? status = null;
                 if (!string.IsNullOrWhiteSpace(validatedRequest.Status))
                 {
-                    if (System.Enum.TryParse<Domain.Enums.CourseStatus>(
-                        validatedRequest.Status,
-                        true,
-                        out var parsedStatus))
+                    if (
+                        System.Enum.TryParse<Domain.Enums.CourseStatus>(
+                            validatedRequest.Status,
+                            true,
+                            out var parsedStatus
+                        )
+                    )
                     {
                         status = parsedStatus;
                         _logger.LogInformation("✅ Status parsed successfully: {Status}", status);
                     }
                     else
                     {
-                        _logger.LogWarning("⚠️ Invalid status value: {Status}, ignoring", validatedRequest.Status);
+                        _logger.LogWarning(
+                            "⚠️ Invalid status value: {Status}, ignoring",
+                            validatedRequest.Status
+                        );
                     }
                 }
 
@@ -195,17 +204,26 @@ namespace Resource.API.Services
                 Shared.Enums.SortDirection? sortDirection = null;
                 if (!string.IsNullOrWhiteSpace(validatedRequest.SortDirection))
                 {
-                    if (System.Enum.TryParse<Shared.Enums.SortDirection>(
-                        validatedRequest.SortDirection,
-                        true,
-                        out var parsedSortDirection))
+                    if (
+                        System.Enum.TryParse<Shared.Enums.SortDirection>(
+                            validatedRequest.SortDirection,
+                            true,
+                            out var parsedSortDirection
+                        )
+                    )
                     {
                         sortDirection = parsedSortDirection;
-                        _logger.LogInformation("✅ SortDirection parsed successfully: {SortDirection}", sortDirection);
+                        _logger.LogInformation(
+                            "✅ SortDirection parsed successfully: {SortDirection}",
+                            sortDirection
+                        );
                     }
                     else
                     {
-                        _logger.LogWarning("⚠️ Invalid sort direction value: {SortDirection}, using default", validatedRequest.SortDirection);
+                        _logger.LogWarning(
+                            "⚠️ Invalid sort direction value: {SortDirection}, using default",
+                            validatedRequest.SortDirection
+                        );
                         sortDirection = Shared.Enums.SortDirection.Asc;
                     }
                 }
@@ -224,10 +242,13 @@ namespace Resource.API.Services
                     CategoryId = validatedRequest.CategoryId,
                     SkillId = validatedRequest.SkillId,
                     StandardId = validatedRequest.StandardId,
-                    SortDirection = sortDirection
+                    SortDirection = sortDirection,
                 };
 
-                _logger.LogInformation("📤 Sending query to mediator with parameters: {@Query}", query);
+                _logger.LogInformation(
+                    "📤 Sending query to mediator with parameters: {@Query}",
+                    query
+                );
 
                 var result = await _mediator.Send(query);
 
@@ -242,15 +263,25 @@ namespace Resource.API.Services
             }
             catch (RpcException ex)
             {
-                _logger.LogError(ex, "❌ RpcException in QueryCourses - Status: {StatusCode}, Detail: {Detail}",
-                    ex.Status.StatusCode, ex.Status.Detail);
+                _logger.LogError(
+                    ex,
+                    "❌ RpcException in QueryCourses - Status: {StatusCode}, Detail: {Detail}",
+                    ex.Status.StatusCode,
+                    ex.Status.Detail
+                );
                 throw;
             }
             catch (ArgumentException ex)
             {
-                _logger.LogError(ex, "❌ ArgumentException in QueryCourses - Invalid request parameters");
+                _logger.LogError(
+                    ex,
+                    "❌ ArgumentException in QueryCourses - Invalid request parameters"
+                );
                 throw new RpcException(
-                    new Status(StatusCode.InvalidArgument, $"Invalid request parameters: {ex.Message}")
+                    new Status(
+                        StatusCode.InvalidArgument,
+                        $"Invalid request parameters: {ex.Message}"
+                    )
                 );
             }
             catch (TimeoutException ex)
@@ -262,14 +293,22 @@ namespace Resource.API.Services
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogError(ex, "❌ InvalidOperationException in QueryCourses - {Message}", ex.Message);
+                _logger.LogError(
+                    ex,
+                    "❌ InvalidOperationException in QueryCourses - {Message}",
+                    ex.Message
+                );
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"Invalid operation: {ex.Message}")
                 );
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ Unexpected error in QueryCourses for request: {@Request}", request);
+                _logger.LogError(
+                    ex,
+                    "❌ Unexpected error in QueryCourses for request: {@Request}",
+                    request
+                );
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"QueryCourses failed: {ex.Message}")
                 );
@@ -282,7 +321,10 @@ namespace Resource.API.Services
         private QueryCoursesRequest ValidateAndSanitizeRequest(QueryCoursesRequest request)
         {
             if (request == null)
-                throw new ArgumentNullException(nameof(request), "QueryCoursesRequest cannot be null");
+                throw new ArgumentNullException(
+                    nameof(request),
+                    "QueryCoursesRequest cannot be null"
+                );
 
             var validatedRequest = new QueryCoursesRequest
             {
@@ -298,11 +340,14 @@ namespace Resource.API.Services
                 CategoryId = ValidateNullableInt(request.CategoryId, "CategoryId"),
                 SkillId = ValidateNullableInt(request.SkillId, "SkillId"),
                 StandardId = ValidateNullableInt(request.StandardId, "StandardId"),
-                SortDirection = SanitizeString(request.SortDirection, 10, "SortDirection")
+                SortDirection = SanitizeString(request.SortDirection, 10, "SortDirection"),
             };
 
-            _logger.LogInformation("🔧 Request validation completed - PageNumber: {PageNumber}, PageSize: {PageSize}",
-                validatedRequest.PageNumber, validatedRequest.PageSize);
+            _logger.LogInformation(
+                "🔧 Request validation completed - PageNumber: {PageNumber}, PageSize: {PageSize}",
+                validatedRequest.PageNumber,
+                validatedRequest.PageSize
+            );
 
             return validatedRequest;
         }
@@ -317,8 +362,12 @@ namespace Resource.API.Services
 
             if (value.Length > maxLength)
             {
-                _logger.LogWarning("⚠️ {FieldName} string too long: {Length} characters, truncating to {MaxLength}",
-                    fieldName, value.Length, maxLength);
+                _logger.LogWarning(
+                    "⚠️ {FieldName} string too long: {Length} characters, truncating to {MaxLength}",
+                    fieldName,
+                    value.Length,
+                    maxLength
+                );
                 return value.Substring(0, maxLength);
             }
 
@@ -363,7 +412,11 @@ namespace Resource.API.Services
         {
             if (value.HasValue && value.Value < 0)
             {
-                _logger.LogWarning("⚠️ Invalid {FieldName}: {Value}, setting to null", fieldName, value.Value);
+                _logger.LogWarning(
+                    "⚠️ Invalid {FieldName}: {Value}, setting to null",
+                    fieldName,
+                    value.Value
+                );
                 return null;
             }
             return value;

@@ -18,6 +18,7 @@ namespace Notification.Infrastructure.Data
         /// Notification repository - injected via DI
         /// </summary>
         public INotificationRepository Notifications { get; }
+
         /// <summary>
         /// Notification repository - injected via DI
         /// </summary>

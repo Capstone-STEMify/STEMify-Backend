@@ -1,11 +1,11 @@
-﻿using Infrastructure.Idempotency;
+﻿using System.Security.Cryptography;
+using System.Text;
+using Infrastructure.Idempotency;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Notification.Application.Commands;
 using Notification.Application.Common.Interfaces;
 using Shared.Protos.Notification;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace Notification.Application.Handlers
 {
@@ -19,7 +19,8 @@ namespace Notification.Application.Handlers
         public CreateNotificationCommandHandler(
             INotificationUnitOfWork unitOfWork,
             IIdempotencyService idempotencyService,
-            ILogger<CreateNotificationCommandHandler> logger)
+            ILogger<CreateNotificationCommandHandler> logger
+        )
         {
             _unitOfWork = unitOfWork;
             _idempotencyService = idempotencyService;
@@ -34,24 +35,31 @@ namespace Notification.Application.Handlers
             // Tạo idempotency key từ nội dung request
             var idempotencyKey = GenerateIdempotencyKey(request);
 
-            _logger.LogDebug("Processing create notification request with idempotency key: {IdempotencyKey}",
-                idempotencyKey);
+            _logger.LogDebug(
+                "Processing create notification request with idempotency key: {IdempotencyKey}",
+                idempotencyKey
+            );
 
             return await _idempotencyService.ExecuteAsync(
                 idempotencyKey,
                 async (ct) => await CreateNotificationInternalAsync(request, ct),
                 expiration: TimeSpan.FromHours(24),
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken
+            );
         }
 
         private async Task<NotificationResponse> CreateNotificationInternalAsync(
             CreateNotificationCommand request,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken
+        )
         {
             try
             {
-                _logger.LogInformation("Creating new notification for user {UserId} with title: {Title}",
-                    request.UserId, request.Title);
+                _logger.LogInformation(
+                    "Creating new notification for user {UserId} with title: {Title}",
+                    request.UserId,
+                    request.Title
+                );
 
                 var notification = new Domain.Entities.Notification
                 {
@@ -64,8 +72,10 @@ namespace Notification.Application.Handlers
                 await _unitOfWork.Notifications.AddAsync(notification, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                _logger.LogInformation("Notification created successfully with ID: {NotificationId}",
-                    notification.Id);
+                _logger.LogInformation(
+                    "Notification created successfully with ID: {NotificationId}",
+                    notification.Id
+                );
 
                 var response = new NotificationResponse
                 {
@@ -90,7 +100,11 @@ namespace Notification.Application.Handlers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to create notification for user {UserId}", request.UserId);
+                _logger.LogError(
+                    ex,
+                    "Failed to create notification for user {UserId}",
+                    request.UserId
+                );
 
                 throw new ApplicationException(
                     $"An error occurred while creating the notification: {ex.Message}",
@@ -105,7 +119,8 @@ namespace Notification.Application.Handlers
         /// </summary>
         private static string GenerateIdempotencyKey(CreateNotificationCommand request)
         {
-            var keySource = $"{request.UserId}|{request.Title}|{request.Message}|{request.ClickUrl}";
+            var keySource =
+                $"{request.UserId}|{request.Title}|{request.Message}|{request.ClickUrl}";
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(keySource));
             var hashString = Convert.ToHexString(hashBytes);

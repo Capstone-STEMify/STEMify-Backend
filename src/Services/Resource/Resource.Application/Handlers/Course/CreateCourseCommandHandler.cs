@@ -45,7 +45,7 @@ namespace Resource.Application.Handlers.Course
                     {
                         FileBytes = request.ImageBytes,
                         FileName = $"{request.Slug}-image",
-                        ContentType = "image/jpeg"
+                        ContentType = "image/jpeg",
                     };
                     imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
                 }

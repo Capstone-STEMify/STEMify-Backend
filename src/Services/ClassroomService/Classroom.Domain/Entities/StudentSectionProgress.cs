@@ -9,8 +9,8 @@ namespace Classroom.Domain.Entities
         public int SectionId { get; set; }
         public DateTime? CompletedAt { get; set; }
         public ProgressStatus Status { get; set; } = ProgressStatus.NotStarted;
+
         /// Navigation properties
         public virtual StudentLessonProgress LessonProgress { get; set; } = null!;
-
     }
 }

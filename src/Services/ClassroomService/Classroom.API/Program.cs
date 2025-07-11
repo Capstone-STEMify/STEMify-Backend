@@ -39,8 +39,8 @@ builder.AddNpgsqlDbContext<ClassroomDbContext>(
     }
 );
 
-builder.Services
-    .AddInfrastructureServices(builder.Configuration)
+builder
+    .Services.AddInfrastructureServices(builder.Configuration)
     .AddApplicationServices(builder.Configuration)
     .AddApiServices(builder.Configuration);
 

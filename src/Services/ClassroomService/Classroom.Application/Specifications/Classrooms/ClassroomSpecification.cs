@@ -53,8 +53,7 @@ namespace Classroom.Application.Specifications.Classrooms
     {
         public ClassroomByIdSpecification(int id)
         {
-            Query
-                .Where(c => c.Id == id && c.Status != ClassroomStatus.Deleted);
+            Query.Where(c => c.Id == id && c.Status != ClassroomStatus.Deleted);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Infrastructure.Common.Paging;
+﻿using System.Linq.Expressions;
+using Infrastructure.Common.Paging;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
@@ -8,7 +9,6 @@ using Resource.Application.Specifications.Courses;
 using Resource.Domain.Entities;
 using Shared.Enums;
 using Shared.Protos.Resource;
-using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Course
 {
@@ -60,13 +60,18 @@ namespace Resource.Application.Handlers.Course
                     && (!filter.AgeRangeId.HasValue || c.AgeRangeId == filter.AgeRangeId.Value)
                     && (!filter.IsPublic.HasValue || c.IsPublic == filter.IsPublic.Value)
                     && (!filter.Duration.HasValue || c.Duration <= filter.Duration.Value)
-                    && (!filter.CategoryId.HasValue
-                        || c.CourseCategories.Any(cc => cc.CategoryId == filter.CategoryId.Value))
-                    && (!filter.SkillId.HasValue
-                        || c.CourseSkills.Any(cs => cs.SkillId == filter.SkillId.Value))
-                    && (!filter.StandardId.HasValue
-                        || c.CourseStandards.Any(cs => cs.StandardId == filter.StandardId.Value))
-                    ;
+                    && (
+                        !filter.CategoryId.HasValue
+                        || c.CourseCategories.Any(cc => cc.CategoryId == filter.CategoryId.Value)
+                    )
+                    && (
+                        !filter.SkillId.HasValue
+                        || c.CourseSkills.Any(cs => cs.SkillId == filter.SkillId.Value)
+                    )
+                    && (
+                        !filter.StandardId.HasValue
+                        || c.CourseStandards.Any(cs => cs.StandardId == filter.StandardId.Value)
+                    );
 
                 Expression<Func<Domain.Entities.Course, object>>? sortExpression =
                     request.OrderBy?.ToLower() switch

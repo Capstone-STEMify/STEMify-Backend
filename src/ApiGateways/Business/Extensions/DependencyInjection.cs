@@ -60,7 +60,6 @@ namespace Business.Extensions
             services.AddScoped<ICacheRedis, CacheRedis>();
 
             return services;
-
         }
     }
 }

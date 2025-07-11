@@ -3,8 +3,8 @@ using System.Threading.RateLimiting;
 using ApiGateway.Extensions;
 using ApiGateway.Middleware;
 using Business.Extensions;
-using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using ProxyService.Extensions;
 
 namespace ApiGateway;
@@ -23,14 +23,17 @@ public class Program
                 var port = builder.Configuration.GetValue("PORT", 8080);
 
                 // Configure endpoint to support both HTTP/1.1 and HTTP/2
-                options.ListenAnyIP(port, listenOptions =>
-                {
-                    listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+                options.ListenAnyIP(
+                    port,
+                    listenOptions =>
+                    {
+                        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
 
-                    // Enable HTTP/2 without TLS for Azure Container Apps
-                    // This is required for gRPC in Azure Container Apps environment
-                    listenOptions.UseConnectionLogging();
-                });
+                        // Enable HTTP/2 without TLS for Azure Container Apps
+                        // This is required for gRPC in Azure Container Apps environment
+                        listenOptions.UseConnectionLogging();
+                    }
+                );
 
                 // Additional configuration for production environment
                 // Configure limits for production
@@ -53,8 +56,12 @@ public class Program
         builder.Logging.AddFilter("Business.BusinessServices", LogLevel.Information);
         builder.Logging.AddFilter("ProxyService.Proxy", LogLevel.Information);
 
-        Console.WriteLine($"🔧 API Gateway - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}");
-        Console.WriteLine($"🔧 API Gateway - Kestrel dual protocol: {(!builder.Environment.IsDevelopment() ? "ENABLED" : "DISABLED (Development)")}");
+        Console.WriteLine(
+            $"🔧 API Gateway - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}"
+        );
+        Console.WriteLine(
+            $"🔧 API Gateway - Kestrel dual protocol: {(!builder.Environment.IsDevelopment() ? "ENABLED" : "DISABLED (Development)")}"
+        );
 
         builder
             .Services.AddControllers()

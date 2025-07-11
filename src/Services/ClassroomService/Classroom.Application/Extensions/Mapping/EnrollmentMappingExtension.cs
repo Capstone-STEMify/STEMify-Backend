@@ -15,15 +15,14 @@ namespace Classroom.Application.Extensions.Mapping
         {
             if (command == null)
                 throw new ArgumentNullException(nameof(command));
-            return new Enrollment
-            {
-                StudentId = command.StudentId,
-                CourseId = command.CourseId,
-            };
+            return new Enrollment { StudentId = command.StudentId, CourseId = command.CourseId };
         }
 
         // Mapping extension to convert Enrollment entity to EnrollmentModel
-        public static EnrollmentModel ToEnrollmentModel(this Enrollment enrollment, CourseModel? course)
+        public static EnrollmentModel ToEnrollmentModel(
+            this Enrollment enrollment,
+            CourseModel? course
+        )
         {
             if (enrollment == null)
                 throw new ArgumentNullException(nameof(enrollment));
@@ -37,7 +36,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Status = enrollment.Status.ToString(),
                 CourseTitle = course?.Title ?? String.Empty,
                 CoverImageUrl = course?.ImageUrl,
-                Description = course?.Description ,
+                Description = course?.Description,
                 Duration = course?.Duration ?? 0,
                 AgeRangeLabel = course?.AgeRangeLabel ?? String.Empty,
             };
@@ -57,10 +56,7 @@ namespace Classroom.Application.Extensions.Mapping
                     : Guid.TryParse(request.StudentId, out var guid) ? guid
                     : throw new FormatException("StudentId is not a valid GUID"),
                 CourseId = request.CourseId,
-                Status = Enum.IsDefined(
-                    typeof(Shared.Enums.EnrollmentStatus),
-                    (int)request.Status
-                )
+                Status = Enum.IsDefined(typeof(Shared.Enums.EnrollmentStatus), (int)request.Status)
                     ? (Shared.Enums.EnrollmentStatus?)request.Status
                     : null,
             };

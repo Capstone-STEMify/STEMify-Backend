@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Infrastructure.Common.Paging;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.AgeRange;
 using Resource.Application.Specifications.AgeRanges;
@@ -12,10 +13,15 @@ namespace Resource.Application.Handlers.AgeRange
         : IRequestHandler<QueryAgeRangesQuery, PagedAgeRangeList>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly ILogger<QueryAgeRangesQueryHandler> _logger;
 
-        public QueryAgeRangesQueryHandler(IResourceUnitOfWork unitOfWork)
+        public QueryAgeRangesQueryHandler(
+            IResourceUnitOfWork unitOfWork,
+            ILogger<QueryAgeRangesQueryHandler> logger
+        )
         {
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
 
         public async Task<PagedAgeRangeList> Handle(
@@ -25,6 +31,11 @@ namespace Resource.Application.Handlers.AgeRange
         {
             try
             {
+                _logger.LogTrace(
+                    "🔍 Processing QueryAgeRanges: Page={Page}, Size={Size}",
+                    request.PageNumber,
+                    request.PageSize
+                );
                 var filter = new AgeRangeParams
                 {
                     Search = request.Search,
@@ -78,10 +89,17 @@ namespace Resource.Application.Handlers.AgeRange
                     response.AgeRanges.Add(AgeRangeResponse);
                 }
 
+                _logger.LogTrace("✅ QueryAgeRanges completed successfully");
                 return response;
             }
             catch (Exception ex)
             {
+                _logger.LogError(
+                    ex,
+                    "❌ QueryAgeRanges failed: {Message} | StackTrace: {StackTrace}",
+                    ex.Message,
+                    ex.StackTrace
+                );
                 throw new ApplicationException(
                     $"An error occurred while retrieving the AgeRange list: {ex.Message}",
                     ex

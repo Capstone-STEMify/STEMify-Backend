@@ -1,7 +1,7 @@
-﻿using Grpc.Core;
+﻿using System.Net.Http;
+using Grpc.Core;
 using Grpc.Net.Client.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using System.Net.Http;
 
 namespace Shared.Extensions
 {
@@ -28,10 +28,15 @@ namespace Shared.Extensions
                 Console.WriteLine(
                     $"❌ ERROR: gRPC client {clientTypeName} address is null or empty!"
                 );
-                throw new ArgumentException($"gRPC client {clientTypeName} address cannot be null or empty", nameof(address));
+                throw new ArgumentException(
+                    $"gRPC client {clientTypeName} address cannot be null or empty",
+                    nameof(address)
+                );
             }
 
-            Console.WriteLine($"🔧 Configuring gRPC client {typeof(T).Name} with address: {address}");
+            Console.WriteLine(
+                $"🔧 Configuring gRPC client {typeof(T).Name} with address: {address}"
+            );
 
             services
                 .AddGrpcClient<T>(options =>
@@ -61,10 +66,14 @@ namespace Shared.Extensions
                         UseCookies = false,
 
                         // 🔧 Automatic decompression
-                        AutomaticDecompression = System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate
+                        AutomaticDecompression =
+                            System.Net.DecompressionMethods.GZip
+                            | System.Net.DecompressionMethods.Deflate,
                     };
 
-                    Console.WriteLine($"🔧 {typeof(T).Name}: SocketsHttpHandler configured with HTTP/2 optimizations");
+                    Console.WriteLine(
+                        $"🔧 {typeof(T).Name}: SocketsHttpHandler configured with HTTP/2 optimizations"
+                    );
                     return handler;
                 })
                 .ConfigureChannel(c =>
@@ -73,7 +82,7 @@ namespace Shared.Extensions
                     c.ServiceConfig = new ServiceConfig
                     {
                         MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() },
-                        LoadBalancingConfigs = { new RoundRobinConfig() }
+                        LoadBalancingConfigs = { new RoundRobinConfig() },
                     };
 
                     // 🔧 Set channel options for better reliability
@@ -83,7 +92,9 @@ namespace Shared.Extensions
                     c.MaxRetryBufferSize = 1024 * 1024; // 1MB
                     c.MaxRetryBufferPerCallSize = 1024 * 1024; // 1MB
 
-                    Console.WriteLine($"🔧 {typeof(T).Name}: Channel configured with retry policy and size limits");
+                    Console.WriteLine(
+                        $"🔧 {typeof(T).Name}: Channel configured with retry policy and size limits"
+                    );
                 });
 
             return services;
@@ -105,13 +116,14 @@ namespace Shared.Extensions
                     MaxBackoff = TimeSpan.FromSeconds(10),
                     BackoffMultiplier = 2,
                     // 🔧 Only retry on transient errors
-                    RetryableStatusCodes = {
+                    RetryableStatusCodes =
+                    {
                         StatusCode.Unavailable,
                         StatusCode.DeadlineExceeded,
                         StatusCode.ResourceExhausted,
-                        StatusCode.Aborted
+                        StatusCode.Aborted,
                     },
-                }
+                },
             };
         }
 
@@ -129,14 +141,15 @@ namespace Shared.Extensions
                     InitialBackoff = TimeSpan.FromSeconds(2),
                     MaxBackoff = TimeSpan.FromSeconds(30),
                     BackoffMultiplier = 1.5,
-                    RetryableStatusCodes = {
+                    RetryableStatusCodes =
+                    {
                         StatusCode.Unavailable,
                         StatusCode.DeadlineExceeded,
                         StatusCode.ResourceExhausted,
                         StatusCode.Aborted,
-                        StatusCode.Internal
+                        StatusCode.Internal,
                     },
-                }
+                },
             };
         }
 
@@ -154,11 +167,8 @@ namespace Shared.Extensions
                     InitialBackoff = TimeSpan.FromSeconds(0.5),
                     MaxBackoff = TimeSpan.FromSeconds(5),
                     BackoffMultiplier = 2,
-                    RetryableStatusCodes = {
-                        StatusCode.Unavailable,
-                        StatusCode.DeadlineExceeded
-                    },
-                }
+                    RetryableStatusCodes = { StatusCode.Unavailable, StatusCode.DeadlineExceeded },
+                },
             };
         }
     }

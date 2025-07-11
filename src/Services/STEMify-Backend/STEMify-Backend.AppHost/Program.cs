@@ -113,19 +113,17 @@ var notificationApiService = builder
     .WaitFor(notificationDb);
 
 var apiGateway = builder
-
-   .AddProject<Projects.ApiGateway>("apigateway")
-   .WithExternalHttpEndpoints()
-   .WithReference(identityService)
-   //    .WithReference(identityApiService)
-   .WithReference(classroomService)
-   .WithReference(resourceApiService)
-   .WithReference(notificationApiService)
-   .WaitFor(identityService)
-   .WaitFor(identityApiService)
-   .WaitFor(resourceApiService)
-   .WaitFor(classroomService)
-   .WaitFor(notificationApiService)
-   ;
+    .AddProject<Projects.ApiGateway>("apigateway")
+    .WithExternalHttpEndpoints()
+    .WithReference(identityService)
+    //    .WithReference(identityApiService)
+    .WithReference(classroomService)
+    .WithReference(resourceApiService)
+    .WithReference(notificationApiService)
+    .WaitFor(identityService)
+    .WaitFor(identityApiService)
+    .WaitFor(resourceApiService)
+    .WaitFor(classroomService)
+    .WaitFor(notificationApiService);
 
 builder.Build().Run();

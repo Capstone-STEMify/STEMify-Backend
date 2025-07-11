@@ -18,12 +18,18 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
         private readonly ICourseCacheService _courseCache;
         private readonly IPublishEndpoint _publishEndpoint;
 
-        public CreateEnrollmentCommandHandler(IClassroomUnitOfWork unitOfWork, IUserCacheService userCache, IPublishEndpoint publishEndpoint, ICourseCacheService courseCache)
+        public CreateEnrollmentCommandHandler(
+            IClassroomUnitOfWork unitOfWork,
+            IUserCacheService userCache,
+            IPublishEndpoint publishEndpoint,
+            ICourseCacheService courseCache
+        )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
             _courseCache = courseCache ?? throw new ArgumentNullException(nameof(courseCache));
-            _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
+            _publishEndpoint =
+                publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
         }
 
         public async Task<EnrollmentModel> Handle(
@@ -34,10 +40,7 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
             // Validate the student exists
             var student = await _userCache.GetByIdAsync(request.StudentId, cancellationToken);
             // Validate the course exists
-            var course = await _courseCache.GetByIdAsync(
-                request.CourseId,
-                cancellationToken
-            );
+            var course = await _courseCache.GetByIdAsync(request.CourseId, cancellationToken);
 
             var enrollment = request.ToEnrollmentEntity();
             var existingEnrollment = await _unitOfWork.Enrollments.FindOneAsync(
@@ -75,8 +78,8 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
                     $"The student is already enrolled in this course."
                 );
             }
-            
-            // Publish events to queue 
+
+            // Publish events to queue
             var enrollmentCreated = new EnrollmentCreatedEvent
             {
                 Id = enrollment.Id,

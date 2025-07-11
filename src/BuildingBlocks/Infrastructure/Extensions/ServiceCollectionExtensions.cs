@@ -7,62 +7,55 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Infrastructure.Extensions;
 
-
 public static class ServiceCollectionExtensions
 {
+    public static IServiceCollection AddPollyResilience(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
+    {
+        services.Configure<PollyResilienceOptions>(configuration.GetSection("PollyResilience"));
 
-	public static IServiceCollection AddPollyResilience(
-		this IServiceCollection services,
-		IConfiguration configuration)
-	{
-		services.Configure<PollyResilienceOptions>(
-			configuration.GetSection("PollyResilience"));
+        services.AddSingleton<IPollyResilienceService, PollyResilienceService>();
 
-		services.AddSingleton<IPollyResilienceService, PollyResilienceService>();
+        return services;
+    }
 
-		return services;
-	}
+    public static IServiceCollection AddCustomHealthChecks(this IServiceCollection services)
+    {
+        services.AddHealthChecks();
 
+        return services;
+    }
 
-	public static IServiceCollection AddCustomHealthChecks(
-		this IServiceCollection services)
-	{
+    public static IServiceCollection AddDatabaseHealthCheck<TDbContext>(
+        this IServiceCollection services
+    )
+        where TDbContext : DbContext
+    {
+        services.AddScoped<IHealthCheckService, DatabaseHealthCheck<TDbContext>>();
 
-		services.AddHealthChecks();
+        return services;
+    }
 
-		return services;
-	}
+    public static IServiceCollection AddIdempotency(this IServiceCollection services)
+    {
+        // Dang dùng InMemory implementation
+        // Trong production có thể thay bằng Redis-based implementation
+        services.AddSingleton<IIdempotencyService, InMemoryIdempotencyService>();
 
+        return services;
+    }
 
-	public static IServiceCollection AddDatabaseHealthCheck<TDbContext>(
-		this IServiceCollection services)
-		where TDbContext : DbContext
-	{
-		services.AddScoped<IHealthCheckService, DatabaseHealthCheck<TDbContext>>();
+    public static IServiceCollection AddInfrastructureServices(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
+    {
+        services.AddPollyResilience(configuration);
+        services.AddCustomHealthChecks();
+        services.AddIdempotency();
 
-		return services;
-	}
-
-
-	public static IServiceCollection AddIdempotency(
-		this IServiceCollection services)
-	{
-		// Dang dùng InMemory implementation
-		// Trong production có thể thay bằng Redis-based implementation
-		services.AddSingleton<IIdempotencyService, InMemoryIdempotencyService>();
-
-		return services;
-	}
-
-
-	public static IServiceCollection AddInfrastructureServices(
-		this IServiceCollection services,
-		IConfiguration configuration)
-	{
-		services.AddPollyResilience(configuration);
-		services.AddCustomHealthChecks();
-		services.AddIdempotency();
-
-		return services;
-	}
+        return services;
+    }
 }

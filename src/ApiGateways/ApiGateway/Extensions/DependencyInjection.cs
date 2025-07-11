@@ -27,7 +27,8 @@ namespace ApiGateway.Extensions
             });
 
             // Add service for authentication
-            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            services
+                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
                 {
                     options.Authority = config["IdentityServiceUrl"];

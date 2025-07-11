@@ -36,8 +36,8 @@ namespace Resource.Application.Commands.Course
                 .WithMessage("Slug must be lowercase and hyphen-separated.");
 
             RuleFor(x => x.ImageBytes)
-               .Must(bytes => bytes == null || bytes.Length <= 5 * 1024 * 1024)
-               .WithMessage("Image size must not exceed 5 MB.");
+                .Must(bytes => bytes == null || bytes.Length <= 5 * 1024 * 1024)
+                .WithMessage("Image size must not exceed 5 MB.");
 
             RuleFor(x => x.Description).NotEmpty().WithMessage("Description is required.");
 

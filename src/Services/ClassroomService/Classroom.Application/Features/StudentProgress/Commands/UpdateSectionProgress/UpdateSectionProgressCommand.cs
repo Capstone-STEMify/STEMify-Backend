@@ -8,6 +8,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.UpdateSectionP
         public int EnrollmentId { get; set; }
         public int LessonId { get; set; }
         public int SectionId { get; set; }
+
         public UpdateSectionProgressCommand(int enrollmentId, int lessonId, int sectionId)
         {
             EnrollmentId = enrollmentId;

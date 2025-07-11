@@ -15,7 +15,8 @@ namespace Resource.Application.Handlers.Course
 
         public UpdateCourseCommandHandler(
             IResourceUnitOfWork unitOfWork,
-            ICloudinaryService cloudinaryService)
+            ICloudinaryService cloudinaryService
+        )
         {
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
@@ -40,7 +41,7 @@ namespace Resource.Application.Handlers.Course
                     {
                         FileBytes = request.ImageBytes,
                         FileName = $"{request.Slug}-image",
-                        ContentType = "image/jpeg"
+                        ContentType = "image/jpeg",
                     };
                     imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
                 }

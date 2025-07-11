@@ -237,7 +237,7 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             Expression<Func<TEntity, bool>>? predicate = null,
             CancellationToken cancellationToken = default
         )
-        where TResult : class
+            where TResult : class
         {
             var query = DbSet.AsQueryable();
             if (predicate is not null)

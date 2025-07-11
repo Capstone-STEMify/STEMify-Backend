@@ -7,6 +7,7 @@ namespace Classroom.Application.Features.StudentProgress.Queries.GetLessonProgre
     public class GetLessonProgressQuery : IRequest<PageList<StudentLessonProgressModel>>
     {
         public int EnrollmentId { get; set; }
+
         public GetLessonProgressQuery(int enrollmentId)
         {
             EnrollmentId = enrollmentId;

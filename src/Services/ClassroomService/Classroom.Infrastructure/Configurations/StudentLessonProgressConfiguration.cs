@@ -5,7 +5,8 @@ using Shared.Enums;
 
 namespace Classroom.Infrastructure.Configurations
 {
-    public class StudentLessonProgressConfiguration : BaseIntEntityConfiguration<StudentLessonProgress>
+    public class StudentLessonProgressConfiguration
+        : BaseIntEntityConfiguration<StudentLessonProgress>
     {
         public override void Configure(EntityTypeBuilder<StudentLessonProgress> builder)
         {
@@ -16,23 +17,25 @@ namespace Classroom.Infrastructure.Configurations
             builder.ToTable("StudentLessonProgress");
 
             // Required: SectionId (FK từ resource-service)
-            builder.Property(x => x.LessonId)
+            builder
+                .Property(x => x.LessonId)
                 .IsRequired()
                 .HasComment("Reference to Lesson (from resource-service)");
 
             // Enum conversion
-            builder.Property(x => x.Status)
+            builder
+                .Property(x => x.Status)
                 .IsRequired()
-                .HasConversion(
-                    s => s.ToString(),
-                    s => Enum.Parse<ProgressStatus>(s)
-                )
+                .HasConversion(s => s.ToString(), s => Enum.Parse<ProgressStatus>(s))
                 .HasMaxLength(50)
                 .HasColumnType("varchar(50)")
-                .HasComment("Progress status: NotStarted, InProgress, Completed, Submitted, Failed.");
+                .HasComment(
+                    "Progress status: NotStarted, InProgress, Completed, Submitted, Failed."
+                );
 
             // CompletedAt (nullable)
-            builder.Property(x => x.CompletedAt)
+            builder
+                .Property(x => x.CompletedAt)
                 .HasComment("Timestamp when student completed the lesson");
 
             // Navigation: SectionProgress

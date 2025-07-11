@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
-using FluentValidation;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Http;
 
 namespace Shared.DTOs.Cloudinary
 {

@@ -19,9 +19,7 @@ namespace Shared.DTOs.Cloudinary
                 .Must(bytes => bytes.Length > 0)
                 .WithMessage("File bytes cannot be empty.");
 
-            RuleFor(x => x.FileName)
-                .NotEmpty()
-                .WithMessage("File name is required.");
+            RuleFor(x => x.FileName).NotEmpty().WithMessage("File name is required.");
 
             RuleFor(x => x.ContentType)
                 .NotEmpty()

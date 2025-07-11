@@ -97,7 +97,7 @@ namespace Business.Extensions.Mapping
                 Status = enrollmentParams.Status.HasValue
                     ? (EnrollmentStatus)enrollmentParams.Status.Value
                     : EnrollmentStatus.Unknown,
-                CourseId = enrollmentParams.CourseId
+                CourseId = enrollmentParams.CourseId,
             };
         }
     }
