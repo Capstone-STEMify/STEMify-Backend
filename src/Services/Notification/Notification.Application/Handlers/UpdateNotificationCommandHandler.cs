@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Notification.Application.Commands;
 using Notification.Application.Common.Interfaces;
+using Shared.Exceptions;
 using Shared.Protos.Notification;
 
 namespace Notification.Application.Handlers
@@ -27,11 +28,8 @@ namespace Notification.Application.Handlers
                     cancellationToken
                 );
                 if (notification == null)
-                    return null;
+                    throw new NotFoundException($"Notification with ID {request.Id} not found.");
 
-                notification.Title = request.Title;
-                notification.ClickUrl = request.ClickUrl;
-                notification.Message = request.Message;
                 notification.IsRead = request.IsRead;
                 notification.LastModifiedDate = DateTimeOffset.UtcNow;
 

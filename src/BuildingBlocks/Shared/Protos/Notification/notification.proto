@@ -37,10 +37,7 @@ message CreateNotificationRequest {
 
 message UpdateNotificationRequest {
     int32 id = 1;
-    string title = 2;
-    string message = 3;
-    string clickUrl = 4;
-    bool isRead = 5;
+    bool isRead = 2;
 }
 
 message GetNotificationRequest {
