@@ -1,4 +1,6 @@
-﻿namespace ApiGateway.Extensions
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+
+namespace ApiGateway.Extensions
 {
     public static class DependencyInjection
     {
@@ -23,6 +25,16 @@
                     }
                 );
             });
+
+            // Add service for authentication
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.Authority = config["IdentityServiceUrl"];
+                    options.RequireHttpsMetadata = false;
+                    options.TokenValidationParameters.ValidateAudience = false;
+                    options.TokenValidationParameters.NameClaimType = "username";
+                });
 
             return services;
         }
