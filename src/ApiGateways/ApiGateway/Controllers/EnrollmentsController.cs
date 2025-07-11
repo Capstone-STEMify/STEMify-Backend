@@ -1,6 +1,7 @@
 ﻿using Business.BusinessServices.EnrollmentBusiness;
 using Business.Models.Enrollment;
 using Infrastructure.Abstractions.Paging;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.SeedWork;
 
@@ -8,6 +9,7 @@ namespace ApiGateway.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class EnrollmentsController : ControllerBase
     {
         private readonly IEnrollmentBusiness _enrollmentBusiness;

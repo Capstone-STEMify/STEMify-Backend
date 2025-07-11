@@ -1,6 +1,7 @@
 ﻿using Business.BusinessServices.ContentBusiness;
 using Business.Models.Content;
 using Infrastructure.Abstractions.Paging;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Shared.SeedWork;
@@ -9,6 +10,7 @@ namespace ApiGateway.Controllers
 {
     [Route("api/contents")]
     [ApiController]
+    [Authorize]
     public class ContentController : ControllerBase
     {
         private readonly IContentBusiness _contentBusiness;

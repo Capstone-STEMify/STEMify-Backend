@@ -1,6 +1,7 @@
 ﻿using Business.BusinessServices.LessonBusiness;
 using Business.Models.Lesson;
 using Infrastructure.Abstractions.Paging;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Shared.SeedWork;
@@ -9,6 +10,7 @@ namespace ApiGateway.Controllers
 {
     [Route("api/lessons")]
     [ApiController]
+    [Authorize]
     public class LessonController : ControllerBase
     {
         private readonly ILessonBusiness _lessonBusiness;

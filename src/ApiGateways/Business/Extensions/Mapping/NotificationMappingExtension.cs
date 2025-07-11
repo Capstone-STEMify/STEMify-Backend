@@ -110,9 +110,6 @@ namespace Business.Extensions.Mapping
             }
             return new UpdateNotificationRequest
             {
-                Title = notificationUpdate.Title,
-                Message = notificationUpdate.Message,
-                ClickUrl = notificationUpdate.ClickUrl,
                 IsRead = notificationUpdate.IsRead,
             };
         }

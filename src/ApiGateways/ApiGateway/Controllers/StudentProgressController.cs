@@ -1,6 +1,7 @@
 ﻿using Business.BusinessServices.StudentProgressBusiness;
 using Business.Models.StudentProgress;
 using Infrastructure.Abstractions.Paging;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.SeedWork;
 
@@ -8,6 +9,7 @@ namespace ApiGateway.Controllers
 {
     [Route("api/enrollments")]
     [ApiController]
+    [Authorize]
     public class StudentProgressController : ControllerBase
     {
         private readonly IStudentProgressBusiness _studentProgressBusiness;
