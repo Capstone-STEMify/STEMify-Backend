@@ -1,6 +1,7 @@
 ﻿using Business.BusinessServices.QuizBusiness;
 using Business.Models.Quiz;
 using Infrastructure.Abstractions.Paging;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Shared.SeedWork;
@@ -9,6 +10,7 @@ namespace ApiGateway.Controllers
 {
     [Route("api/quizzes")]
     [ApiController]
+    [Authorize]
     public class QuizController : ControllerBase
     {
         private readonly IQuizBusiness _quizBusiness;

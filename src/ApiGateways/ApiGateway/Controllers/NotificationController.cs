@@ -1,6 +1,7 @@
 ﻿using Business.BusinessServices.NotificationBusiness;
 using Business.Models.Notification;
 using Infrastructure.Abstractions.Paging;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Shared.SeedWork;
@@ -9,6 +10,7 @@ namespace ApiGateway.Controllers
 {
     [Route("api/notifications")]
     [ApiController]
+    [Authorize]
     public class NotificationController : ControllerBase
     {
         private readonly INotificationBusiness _notificationBusiness;

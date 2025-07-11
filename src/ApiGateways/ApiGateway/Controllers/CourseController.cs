@@ -1,6 +1,7 @@
 ﻿using Business.BusinessServices.CourseBusiness;
 using Business.Models.Course;
 using Infrastructure.Abstractions.Paging;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Shared.SeedWork;
@@ -32,6 +33,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> CreateCourse([FromForm] CourseCreateRequest request)
         {
             if (request == null)
@@ -48,6 +50,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize]
         public async Task<IActionResult> UpdateCourse(
             int id,
             [FromForm] CourseUpdateRequest request
@@ -75,6 +78,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> DeleteCourse(int id)
         {
             await _courseBusiness.DeleteCourseAsync(id);
