@@ -54,6 +54,11 @@ public class Program
         builder.Logging.AddFilter("Microsoft.AspNetCore.Server.Kestrel", LogLevel.Information);
         builder.Logging.AddFilter("Grpc", LogLevel.Debug);
         builder.Logging.AddFilter("Resource.API.Services", LogLevel.Information);
+        builder.Logging.AddFilter("Resource.API", LogLevel.Information);
+        builder.Logging.AddFilter("Resource.Application", LogLevel.Information);
+
+        // Ensure minimum log level is set correctly
+        builder.Logging.SetMinimumLevel(LogLevel.Information);
 
         Console.WriteLine(
             $"🔧 Resource API - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}"
@@ -62,6 +67,7 @@ public class Program
         Console.WriteLine(
             $"🔧 Resource API - Port: {builder.Configuration.GetValue("PORT", 8080)}"
         );
+        Console.WriteLine($"🔧 Resource API - Log Level: {builder.Configuration.GetValue("Logging:LogLevel:Default", "Information")}");
 
         builder.AddNpgsqlDbContext<ResourceDbContext>(
             "stemifyresource",

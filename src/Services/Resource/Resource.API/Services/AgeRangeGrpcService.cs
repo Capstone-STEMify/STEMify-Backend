@@ -139,11 +139,12 @@ namespace Resource.API.Services
         {
             try
             {
-                _logger.LogTrace("🎯 gRPC QueryAgeRanges received: {@Request}", request);
-                _logger.LogTrace(
+                _logger.LogInformation("🎯 gRPC QueryAgeRanges received: {@Request}", request);
+                _logger.LogInformation(
                     "🔍 Request metadata: {Headers}",
                     string.Join(", ", context.RequestHeaders.Select(h => $"{h.Key}={h.Value}"))
                 );
+
                 var query = new QueryAgeRangesQuery
                 {
                     Search = request.Search,
@@ -153,7 +154,12 @@ namespace Resource.API.Services
                     Age = request.Age,
                 };
 
+                _logger.LogInformation("📋 QueryAgeRanges query created: {@Query}", query);
+
                 var result = await _mediator.Send(query);
+
+                _logger.LogInformation("✅ QueryAgeRanges completed successfully. Result count: {Count}", result?.AgeRanges?.Count ?? 0);
+
                 return result;
             }
             catch (Exception ex)
