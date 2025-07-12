@@ -7,9 +7,9 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    [Route("api/enrollments")]
+    [Route("api/student-progress")]
     [ApiController]
-    [Authorize]
+    //[Authorize]
     public class StudentProgressController : ControllerBase
     {
         private readonly IStudentProgressBusiness _studentProgressBusiness;
@@ -19,52 +19,48 @@ namespace ApiGateway.Controllers
             _studentProgressBusiness = studentProgressBusiness;
         }
 
-        [HttpPatch("{enrollmentId}/lesson-progress/{lessonId}")]
-        public async Task<IActionResult> UpdateLessonProgressAsync(
-            [FromRoute] int enrollmentId,
-            int lessonId
-        )
+        [HttpPatch]
+        public async Task<IActionResult> UpdateStudentProgressAsync(
+            [FromBody] UpdateStudentProgressRequest request)
         {
-            var result = await _studentProgressBusiness.UpdateLessonProgressAsync(
-                enrollmentId,
-                lessonId
-            );
-            return Ok(new ApiSuccessResult<StudentLessonProgressResponse>(result));
+            if (request.SectionId.HasValue)
+            {
+                var sectionResult = await _studentProgressBusiness.UpdateSectionProgressAsync(
+                    request.EnrollmentId,
+                    request.LessonId,
+                    request.SectionId.Value
+                );
+
+                return Ok(new ApiSuccessResult<StudentSectionProgressResponse>(sectionResult));
+            }
+            else
+            {
+                var lessonResult = await _studentProgressBusiness.UpdateLessonProgressAsync(
+                    request.EnrollmentId,
+                    request.LessonId
+                );
+
+                return Ok(new ApiSuccessResult<StudentLessonProgressResponse>(lessonResult));
+            }
         }
 
-        [HttpPatch("{enrollmentId}/lesson-progress/{lessonId}/section-progress/{sectionId}")]
-        public async Task<IActionResult> UpdateSectionProgressAsync(
-            [FromRoute] int enrollmentId,
-            int lessonId,
-            int sectionId
-        )
+
+        [HttpGet]
+        public async Task<IActionResult> GetStudentProgressAsync(
+            [FromQuery] int enrollmentId,
+            [FromQuery] int? lessonId = null)
         {
-            var result = await _studentProgressBusiness.UpdateSectionProgressAsync(
-                enrollmentId,
-                lessonId,
-                sectionId
-            );
-            return Ok(new ApiSuccessResult<StudentSectionProgressResponse>(result));
+            if (lessonId.HasValue)
+            {
+                var sectionProgress = await _studentProgressBusiness.GetPagedSectionProgressAsycn(enrollmentId, lessonId.Value);
+                return Ok(new ApiSuccessResult<PageList<StudentSectionProgressResponse>>(sectionProgress));
+            }
+            else
+            {
+                var lessonProgress = await _studentProgressBusiness.GetPagedLessonProgressAsycn(enrollmentId);
+                return Ok(new ApiSuccessResult<PageList<StudentLessonProgressResponse>>(lessonProgress));
+            }
         }
 
-        [HttpGet("{enrollmentId}/lesson-progress")]
-        public async Task<IActionResult> GetPagedLessonProgressAsync([FromRoute] int enrollmentId)
-        {
-            var result = await _studentProgressBusiness.GetPagedLessonProgressAsycn(enrollmentId);
-            return Ok(new ApiSuccessResult<PageList<StudentLessonProgressResponse>>(result));
-        }
-
-        [HttpGet("{enrollmentId}/lesson-progress/{lessonId}/section-progress")]
-        public async Task<IActionResult> GetPagedSectionProgressAsync(
-            [FromRoute] int enrollmentId,
-            int lessonId
-        )
-        {
-            var result = await _studentProgressBusiness.GetPagedSectionProgressAsycn(
-                enrollmentId,
-                lessonId
-            );
-            return Ok(new ApiSuccessResult<PageList<StudentSectionProgressResponse>>(result));
-        }
     }
 }
