@@ -98,6 +98,9 @@ namespace Resource.API.Services
                     Duration = request.Duration,
                     Status = request.Status,
                     IsPublic = request.IsPublic,
+                    SkillIds = request.SkillIds.ToList(),
+                    CategoryIds = request.CategoryIds.ToList(),
+                    StandardIds = request.StandardIds.ToList(),
                 };
 
                 var result = await _mediator.Send(command);

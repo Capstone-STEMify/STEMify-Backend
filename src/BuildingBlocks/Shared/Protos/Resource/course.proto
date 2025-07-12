@@ -70,7 +70,7 @@ message UpdateCourseRequest {
     CourseStatus status = 8;
     bool isPublic = 9;
     int32 ageRangeId = 10;
-    repeated int32 categoryId = 11;
+    repeated int32 categoryIds = 11;
     repeated int32 skillIds = 12;
     repeated int32 standardIds = 13;
 }

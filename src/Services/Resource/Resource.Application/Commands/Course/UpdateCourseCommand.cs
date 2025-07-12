@@ -15,6 +15,9 @@ namespace Resource.Application.Commands.Course
         public int Duration { get; set; }
         public CourseStatus Status { get; set; }
         public bool IsPublic { get; set; }
+        public List<int> SkillIds { get; set; } = new List<int>();
+        public List<int> CategoryIds { get; set; } = new List<int>();
+        public List<int> StandardIds { get; set; } = new List<int>();
     }
 
     public class UpdateCourseCommandValidator : AbstractValidator<UpdateCourseCommand>

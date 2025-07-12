@@ -159,6 +159,9 @@ namespace Business.Extensions.Mapping
                 Slug = courseUpdate.Slug,
                 Description = courseUpdate.Description,
                 AgeRangeId = courseUpdate.AgeRangeId,
+                CategoryIds = { courseUpdate.CategoryIds },
+                SkillIds = { courseUpdate.SkillIds },
+                StandardIds = { courseUpdate.StandardIds },
             };
         }
     }
