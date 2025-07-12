@@ -96,6 +96,9 @@ namespace Business.Extensions.Mapping
                 Description = courseCreate.Description,
                 CreatedByUserId = courseCreate.CreatedByUserId,
                 AgeRangeId = courseCreate.AgeRangeId,
+                SkillIds = { courseCreate.SkillIds },
+                CategoryIds = { courseCreate.CategoryIds },
+                StandardIds = { courseCreate.StandardIds },
             };
         }
 
@@ -156,6 +159,9 @@ namespace Business.Extensions.Mapping
                 Slug = courseUpdate.Slug,
                 Description = courseUpdate.Description,
                 AgeRangeId = courseUpdate.AgeRangeId,
+                CategoryIds = { courseUpdate.CategoryIds },
+                SkillIds = { courseUpdate.SkillIds },
+                StandardIds = { courseUpdate.StandardIds },
             };
         }
     }

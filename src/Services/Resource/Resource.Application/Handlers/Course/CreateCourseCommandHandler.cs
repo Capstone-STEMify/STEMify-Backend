@@ -62,6 +62,15 @@ namespace Resource.Application.Handlers.Course
                     IsPublic = request.IsPublic,
                     CreatedByUserId = request.CreatedByUserId,
                     AgeRangeId = request.AgeRangeId,
+                    CourseSkills = request.SkillIds
+                        .Select(skillId => new Domain.Entities.CourseSkill { SkillId = skillId })
+                        .ToList(),
+                    CourseCategories = request.CategoryIds
+                        .Select(categoryId => new Domain.Entities.CourseCategory { CategoryId = categoryId })
+                        .ToList(),
+                    CourseStandards = request.StandardIds
+                        .Select(standardId => new Domain.Entities.CourseStandard { StandardId = standardId })
+                        .ToList(),
                 };
 
                 await _unitOfWork.Courses.AddAsync(course, cancellationToken);
