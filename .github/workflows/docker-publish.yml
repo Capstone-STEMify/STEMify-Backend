@@ -4,7 +4,7 @@ name: Build and Push Docker Images
 on:
   workflow_dispatch:
   push:
-    branches: ['main']
+    branches: ['dev']
 
 jobs:
   build:
@@ -21,6 +21,12 @@ jobs:
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH2 }}
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG3 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH3 }}
+          - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG4 }}
+            path: ${{ vars.DOCKERHUB_DOCKERFILEPATH4 }}
+          - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG5 }}
+            path: ${{ vars.DOCKERHUB_DOCKERFILEPATH5 }}
+          - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG6 }}
+            path: ${{ vars.DOCKERHUB_DOCKERFILEPATH6 }}
 
     steps:
       # Step 1: Checkout repository for source code

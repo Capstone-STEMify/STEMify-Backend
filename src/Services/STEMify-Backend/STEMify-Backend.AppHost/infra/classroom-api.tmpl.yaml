@@ -53,6 +53,18 @@ properties:
             value: ''
           - name: RabbitMq__Url
             value: {{ .Env.RABBITMQ_URL }}
+          - name: ASPNETCORE_ENVIRONMENT
+            value: Production
+          - name: ASPNETCORE_URLS
+            value: http://+:{{ targetPortOrDefault 8080 }}
+          - name: Kestrel__Endpoints__WebApi__Protocols
+            value: Http1
+          - name: Kestrel__Endpoints__WebApi__Url
+            value: http://+:{{ targetPortOrDefault 8080 }}
+          - name: Kestrel__Endpoints__Grpc__Protocols
+            value: Http2
+          - name: Kestrel__Endpoints__Grpc__Url
+            value: http://+:7777
         # Add health probes to ensure proper startup order (within Azure limits)
         # probes:
         #   - type: Startup
