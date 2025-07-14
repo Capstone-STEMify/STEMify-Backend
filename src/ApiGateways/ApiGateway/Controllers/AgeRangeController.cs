@@ -7,8 +7,6 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    // ⚠️ TESTING: Temporarily commented out for Classroom-only testing
-    /*
     [Route("api/ageranges")]
     [ApiController]
     public class AgeRangeController : ControllerBase
@@ -95,5 +93,5 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<AgeRangeResponse>>(ageRanges));
         }
     }
-    */
+    
 }

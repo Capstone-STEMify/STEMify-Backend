@@ -9,7 +9,7 @@ namespace ApiGateway.Controllers
 {
     [Route("api/student-progress")]
     [ApiController]
-    //[Authorize]
+    [Authorize]
     public class StudentProgressController : ControllerBase
     {
         private readonly IStudentProgressBusiness _studentProgressBusiness;
