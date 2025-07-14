@@ -151,7 +151,7 @@ namespace ProxyService.Extensions
                     "GrpcClassroomUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
                     "GrpcResourceUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
                     "GrpcNotificationUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
-                    _ => $"http://{serviceName}.{containerAppsDomain}:8080"
+                    _ => $"http://{serviceName}.{containerAppsDomain}:8080",
                 };
                 Console.WriteLine(
                     $"⚠️ [{configKey}] not found in config. Using Azure fallback: {azureUrl}"
