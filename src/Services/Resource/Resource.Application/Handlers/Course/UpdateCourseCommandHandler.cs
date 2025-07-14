@@ -56,8 +56,8 @@ namespace Resource.Application.Handlers.Course
                 course.IsPublic = request.IsPublic;
                 course.LastModifiedDate = DateTimeOffset.UtcNow;
 
-                var skillsToRemove = course.CourseSkills
-                    .Where(cs => !request.SkillIds.Contains(cs.SkillId))
+                var skillsToRemove = course
+                    .CourseSkills.Where(cs => !request.SkillIds.Contains(cs.SkillId))
                     .ToList();
 
                 foreach (var skill in skillsToRemove)
@@ -66,12 +66,14 @@ namespace Resource.Application.Handlers.Course
                 foreach (var skillId in request.SkillIds)
                 {
                     if (!course.CourseSkills.Any(cs => cs.SkillId == skillId))
-                        course.CourseSkills.Add(new Domain.Entities.CourseSkill { SkillId = skillId });
+                        course.CourseSkills.Add(
+                            new Domain.Entities.CourseSkill { SkillId = skillId }
+                        );
                 }
 
                 // --- Update CourseCategories ---
-                var categoriesToRemove = course.CourseCategories
-                    .Where(cc => !request.CategoryIds.Contains(cc.CategoryId))
+                var categoriesToRemove = course
+                    .CourseCategories.Where(cc => !request.CategoryIds.Contains(cc.CategoryId))
                     .ToList();
 
                 foreach (var category in categoriesToRemove)
@@ -80,12 +82,14 @@ namespace Resource.Application.Handlers.Course
                 foreach (var categoryId in request.CategoryIds)
                 {
                     if (!course.CourseCategories.Any(cc => cc.CategoryId == categoryId))
-                        course.CourseCategories.Add(new Domain.Entities.CourseCategory { CategoryId = categoryId });
+                        course.CourseCategories.Add(
+                            new Domain.Entities.CourseCategory { CategoryId = categoryId }
+                        );
                 }
 
                 // --- Update CourseStandards ---
-                var standardsToRemove = course.CourseStandards
-                    .Where(cs => !request.StandardIds.Contains(cs.StandardId))
+                var standardsToRemove = course
+                    .CourseStandards.Where(cs => !request.StandardIds.Contains(cs.StandardId))
                     .ToList();
 
                 foreach (var standard in standardsToRemove)
@@ -94,13 +98,18 @@ namespace Resource.Application.Handlers.Course
                 foreach (var standardId in request.StandardIds)
                 {
                     if (!course.CourseStandards.Any(cs => cs.StandardId == standardId))
-                        course.CourseStandards.Add(new Domain.Entities.CourseStandard { StandardId = standardId });
+                        course.CourseStandards.Add(
+                            new Domain.Entities.CourseStandard { StandardId = standardId }
+                        );
                 }
 
                 await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                var updatedCourse = await _unitOfWork.Courses.FirstOrDefaultAsync(spec, cancellationToken);
+                var updatedCourse = await _unitOfWork.Courses.FirstOrDefaultAsync(
+                    spec,
+                    cancellationToken
+                );
                 if (updatedCourse == null)
                     return null;
 
@@ -125,7 +134,7 @@ namespace Resource.Application.Handlers.Course
                             ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                                 updatedCourse.LastModifiedDate.Value
                             )
-                        : null,
+                            : null,
                     AgeRangeLabel = updatedCourse.AgeRange?.AgeRangeLabel,
                 };
 

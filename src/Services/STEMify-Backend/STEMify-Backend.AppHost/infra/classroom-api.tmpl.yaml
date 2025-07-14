@@ -53,7 +53,8 @@ properties:
             value: ''
           - name: RabbitMq__Url
             value: {{ .Env.RABBITMQ_URL }}
-            value: {{ if .Env.ASPNETCORE_ENVIRONMENT }}{{ .Env.ASPNETCORE_ENVIRONMENT }}{{ else }}Production{{ end }}
+          - name: ASPNETCORE_ENVIRONMENT
+            value: Production
           - name: ASPNETCORE_URLS
             value: http://+:{{ targetPortOrDefault 8080 }}
           - name: Kestrel__Endpoints__WebApi__Protocols

@@ -46,7 +46,7 @@ properties:
           - name: ASPNETCORE_HTTPS_PORTS
             value: ''
           - name: ASPNETCORE_ENVIRONMENT
-            value: {{ if .Env.ASPNETCORE_ENVIRONMENT }}{{ .Env.ASPNETCORE_ENVIRONMENT }}{{ else }}Production{{ end }}
+            value: Production
           - name: ASPNETCORE_URLS
             value: http://+:{{ targetPortOrDefault 8080 }}
     scale:

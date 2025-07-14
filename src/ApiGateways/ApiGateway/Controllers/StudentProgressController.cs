@@ -21,7 +21,8 @@ namespace ApiGateway.Controllers
 
         [HttpPatch]
         public async Task<IActionResult> UpdateStudentProgressAsync(
-            [FromBody] UpdateStudentProgressRequest request)
+            [FromBody] UpdateStudentProgressRequest request
+        )
         {
             if (request.SectionId.HasValue)
             {
@@ -44,23 +45,31 @@ namespace ApiGateway.Controllers
             }
         }
 
-
         [HttpGet]
         public async Task<IActionResult> GetStudentProgressAsync(
             [FromQuery] int enrollmentId,
-            [FromQuery] int? lessonId = null)
+            [FromQuery] int? lessonId = null
+        )
         {
             if (lessonId.HasValue)
             {
-                var sectionProgress = await _studentProgressBusiness.GetPagedSectionProgressAsycn(enrollmentId, lessonId.Value);
-                return Ok(new ApiSuccessResult<PageList<StudentSectionProgressResponse>>(sectionProgress));
+                var sectionProgress = await _studentProgressBusiness.GetPagedSectionProgressAsycn(
+                    enrollmentId,
+                    lessonId.Value
+                );
+                return Ok(
+                    new ApiSuccessResult<PageList<StudentSectionProgressResponse>>(sectionProgress)
+                );
             }
             else
             {
-                var lessonProgress = await _studentProgressBusiness.GetPagedLessonProgressAsycn(enrollmentId);
-                return Ok(new ApiSuccessResult<PageList<StudentLessonProgressResponse>>(lessonProgress));
+                var lessonProgress = await _studentProgressBusiness.GetPagedLessonProgressAsycn(
+                    enrollmentId
+                );
+                return Ok(
+                    new ApiSuccessResult<PageList<StudentLessonProgressResponse>>(lessonProgress)
+                );
             }
         }
-
     }
 }

@@ -64,7 +64,7 @@ properties:
           - name: RedisConfig__Password
             value: {{ if .Env.REDIS_PASSWORD }}{{ .Env.REDIS_PASSWORD }}{{ else }}{{ end }}
           - name: ASPNETCORE_ENVIRONMENT
-            value: {{ if .Env.ASPNETCORE_ENVIRONMENT }}{{ .Env.ASPNETCORE_ENVIRONMENT }}{{ else }}Production{{ end }}
+            value: Production
           - name: ASPNETCORE_URLS
             value: http://+:{{ targetPortOrDefault 8080 }}
           # Add environment variables to support dual protocol
