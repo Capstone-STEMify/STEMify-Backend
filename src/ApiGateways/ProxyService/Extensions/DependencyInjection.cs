@@ -17,11 +17,13 @@ using ProxyService.Proxy.SectionGrpcProxy;
 using ProxyService.Proxy.SkillGrpcProxy;
 using ProxyService.Proxy.StandardGrpcProxy;
 using ProxyService.Proxy.StudentProgressProxy;
+using ProxyService.Proxy.UserGrpcProxy;
 using Shared.Extensions;
 using Shared.Protos.Classroom;
 using Shared.Protos.Enrollment;
 using Shared.Protos.Notification;
 using Shared.Protos.Resource;
+using Shared.Protos.User;
 
 namespace ProxyService.Extensions
 {
@@ -35,6 +37,7 @@ namespace ProxyService.Extensions
             var grpcResourceUrl = GetGrpcUrl(config, "GrpcResourceUrl", "resource-api");
             var grpcClassroomUrl = GetGrpcUrl(config, "GrpcClassroomUrl", "classroom-api");
             var grpcNotificationUrl = GetGrpcUrl(config, "GrpcNotificationUrl", "notification-api");
+            var grpcUserUrl = GetGrpcUrl(config, "GrpcUserUrl", "user-api");
 
             services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<AgeRangeService.AgeRangeServiceClient>(
@@ -71,6 +74,10 @@ namespace ProxyService.Extensions
                 grpcNotificationUrl
             );
 
+            services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(
+                grpcUserUrl
+            );
+
             // Register proxy services
             services.AddScoped<ICourseServiceProxy, CourseServiceProxy>();
             services.AddScoped<IAgeRangeServiceProxy, AgeRangeServiceProxy>();
@@ -88,6 +95,7 @@ namespace ProxyService.Extensions
             services.AddScoped<IEnrollmentServiceProxy, EnrollmentServiceProxy>();
             services.AddScoped<INotificationServiceProxy, NotificationServiceProxy>();
             services.AddScoped<IStudentProgressServiceProxy, StudentProgressServiceProxy>();
+            services.AddScoped<IUserServiceProxy, UserServiceProxy>();
 
             return services;
         }
@@ -151,6 +159,7 @@ namespace ProxyService.Extensions
                     "GrpcClassroomUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
                     "GrpcResourceUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
                     "GrpcNotificationUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
+                    "GrpcUserUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
                     _ => $"http://{serviceName}.{containerAppsDomain}:8080"
                 };
                 Console.WriteLine(
@@ -165,6 +174,7 @@ namespace ProxyService.Extensions
                 "GrpcNotificationUrl" => "http://localhost:7004",
                 "GrpcResourceUrl" => "https://localhost:7003",
                 "GrpcClassroomUrl" => "https://localhost:7001",
+                "GrpcUserUrl" => "https://localhost:7002",
                 _ => "http://localhost:8080",
             };
 

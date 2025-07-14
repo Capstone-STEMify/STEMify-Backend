@@ -51,6 +51,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
         // Create ASP.NET Identity user with password
         var (result, identityUserId) = await _identityService.CreateUserAsync(
             request.Email,
+            request.UserName,
             request.Password
         );
         if (!result)

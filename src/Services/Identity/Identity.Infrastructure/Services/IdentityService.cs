@@ -50,11 +50,12 @@ public class IdentityService : IIdentityService
     }
 
     public async Task<(bool Result, string UserId)> CreateUserAsync(
+        string email,
         string userName,
         string password
     )
     {
-        var user = new ApplicationUser { UserName = userName, Email = userName };
+        var user = new ApplicationUser { UserName = userName, Email = email };
 
         var result = await _userManager.CreateAsync(user, password);
         return (result.Succeeded, user.Id.ToString());
