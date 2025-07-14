@@ -53,24 +53,11 @@ builder.WebHost.ConfigureKestrel(options =>
             }
         );
 
-        // HTTPS endpoint for external API calls (Azure requires HTTPS)
-        options.ListenAnyIP(
-            8081,
-            listenOptions =>
-            {
-                listenOptions.UseHttps(); // Enable TLS/HTTPS
-                listenOptions.Protocols = Microsoft
-                    .AspNetCore
-                    .Server
-                    .Kestrel
-                    .Core
-                    .HttpProtocols
-                    .Http1AndHttp2;
-                listenOptions.UseConnectionLogging();
-                Console.WriteLine(
-                    "✅ Classroom API - Configured HTTPS endpoint on port 8081 (HTTP/1.1 + HTTP/2 + TLS)"
-                );
-            }
+        // Note: HTTPS endpoint removed for Azure Container Apps
+        // Internal gRPC communication uses HTTP/2 without TLS
+        // External HTTPS is handled by Azure Container Apps ingress
+        Console.WriteLine(
+            "ℹ️ Classroom API - HTTPS endpoint not configured (handled by Azure Container Apps ingress)"
         );
     }
     else
