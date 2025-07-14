@@ -51,6 +51,18 @@ properties:
             value: '{{ targetPortOrDefault 8080 }}'
           - name: ASPNETCORE_HTTPS_PORTS
             value: ''
+          - name: ASPNETCORE_ENVIRONMENT
+            value: {{ if .Env.ASPNETCORE_ENVIRONMENT }}{{ .Env.ASPNETCORE_ENVIRONMENT }}{{ else }}Production{{ end }}
+          - name: ASPNETCORE_URLS
+            value: http://+:{{ targetPortOrDefault 8080 }}
+          - name: Kestrel__Endpoints__WebApi__Protocols
+            value: Http1
+          - name: Kestrel__Endpoints__WebApi__Url
+            value: http://+:{{ targetPortOrDefault 8080 }}
+          - name: Kestrel__Endpoints__Grpc__Protocols
+            value: Http2
+          - name: Kestrel__Endpoints__Grpc__Url
+            value: http://+:7777
         # Add health probes to ensure proper startup order
         # probes:
         #   - type: Startup
