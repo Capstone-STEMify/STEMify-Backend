@@ -411,3 +411,8 @@ FodyWeavers.xsd
 src/Services/STEMify-Backend/STEMify-Backend.AppHost/appsettings.json
 src/Services/STEMify-Backend/STEMify-Backend.AppHost/appsettings.json
 docs/*
+
+# Ignore environment variable files
+.env
+.env.*
+!.env.example
