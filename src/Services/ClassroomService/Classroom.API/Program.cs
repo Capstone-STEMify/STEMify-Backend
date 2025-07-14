@@ -12,61 +12,43 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
-// Configure Kestrel for HTTP/2 without TLS (for Azure Container Apps)
-builder.WebHost.ConfigureKestrel(options =>
+// Custom Kestrel configuration is only needed for local development.
+// In Production (Azure Container Apps), we rely on the defaults provided by
+// AddServiceDefaults() to avoid port binding conflicts.
+
+if (!builder.Environment.IsProduction())
 {
-    // Enable HTTP/2 for gRPC without TLS for Azure Container Apps
-    options.ConfigureEndpointDefaults(endpointOptions =>
+    // Configure Kestrel for HTTP/2 without TLS in development.
+    builder.WebHost.ConfigureKestrel(options =>
     {
-        endpointOptions.Protocols = Microsoft
-            .AspNetCore
-            .Server
-            .Kestrel
-            .Core
-            .HttpProtocols
-            .Http1AndHttp2;
+        options.ConfigureEndpointDefaults(endpointOptions =>
+        {
+            endpointOptions.Protocols = Microsoft
+                .AspNetCore
+                .Server
+                .Kestrel
+                .Core
+                .HttpProtocols
+                .Http1AndHttp2;
+        });
+
+        Console.WriteLine("🔧 Classroom API - Development mode: Custom Kestrel configuration");
+
+        // HTTP endpoint for local testing (Swagger, REST, gRPC)
+        options.ListenAnyIP(5000, listenOptions =>
+        {
+            listenOptions.Protocols = Microsoft
+                .AspNetCore
+                .Server
+                .Kestrel
+                .Core
+                .HttpProtocols
+                .Http1AndHttp2;
+            listenOptions.UseConnectionLogging();
+            Console.WriteLine("✅ Classroom API - Development HTTP endpoint on port 5000");
+        });
     });
-
-    // For Azure Container Apps internal communication
-    if (builder.Environment.IsProduction())
-    {
-        Console.WriteLine(
-            "🔧 Classroom API - Production mode: Configuring Azure Container Apps endpoints"
-        );
-
-        // HTTP endpoint for internal gRPC calls - Support both HTTP/1.1 and HTTP/2
-        options.ListenAnyIP(
-            8080,
-            listenOptions =>
-            {
-                listenOptions.Protocols = Microsoft
-                    .AspNetCore
-                    .Server
-                    .Kestrel
-                    .Core
-                    .HttpProtocols
-                    .Http1AndHttp2;
-                listenOptions.UseConnectionLogging();
-                Console.WriteLine(
-                    "✅ Classroom API - Configured HTTP endpoint on port 8080 (HTTP/1.1 + HTTP/2)"
-                );
-            }
-        );
-
-        // Note: HTTPS endpoint removed for Azure Container Apps
-        // Internal gRPC communication uses HTTP/2 without TLS
-        // External HTTPS is handled by Azure Container Apps ingress
-        Console.WriteLine(
-            "ℹ️ Classroom API - HTTPS endpoint not configured (handled by Azure Container Apps ingress)"
-        );
-    }
-    else
-    {
-        Console.WriteLine(
-            "🔧 Classroom API - Development mode: Using default Kestrel configuration"
-        );
-    }
-});
+}
 
 // Add security middleware for internal gRPC calls
 // builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
