@@ -8,6 +8,7 @@ namespace Classroom.Application.Features.StudentProgress.Queries.GetSectionProgr
     {
         public int EnrollmentId { get; set; }
         public int LessonId { get; set; }
+
         public GetSectionProgressQuery(int enrollmentId, int lessonId)
         {
             EnrollmentId = enrollmentId;

@@ -1,5 +1,5 @@
-﻿using Shared.Enums;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
+using Shared.Enums;
 
 namespace Business.Models.Lesson
 {

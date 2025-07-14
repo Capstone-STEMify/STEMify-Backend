@@ -11,6 +11,5 @@ namespace Classroom.Application.Common.Interfaces
         IClassroomResourceRepository ClassroomResources { get; }
         ILessonProgressRepository LessonProgress { get; }
         ISectionProgressRepository SectionProgress { get; }
-
     }
 }

@@ -15,10 +15,14 @@ namespace Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly ICourseCacheService _courseCache;
 
-        public GetEnrollmentListQueryHandler(IClassroomUnitOfWork unitOfWork, ICourseCacheService courseCacheService)
+        public GetEnrollmentListQueryHandler(
+            IClassroomUnitOfWork unitOfWork,
+            ICourseCacheService courseCacheService
+        )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
-            _courseCache = courseCacheService ?? throw new ArgumentNullException(nameof(courseCacheService));
+            _courseCache =
+                courseCacheService ?? throw new ArgumentNullException(nameof(courseCacheService));
         }
 
         public async Task<PageList<EnrollmentModel>> Handle(
@@ -32,14 +36,17 @@ namespace Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList
                 pageRequest: new PageRequest
                 {
                     PageNumber = param.PageNumber,
-                    PageSize = param.PageSize
+                    PageSize = param.PageSize,
                 },
                 sortExpression: e => e.EnrolledAt,
-                predicate: e => (!param.StudentId.HasValue || e.StudentId == param.StudentId) &&
-                                (!param.CourseId.HasValue || e.CourseId == param.CourseId) &&
-                                (param.Status.HasValue
-                                ? e.Status == param.Status.Value
-                                : e.Status != EnrollmentStatus.Dropped),
+                predicate: e =>
+                    (!param.StudentId.HasValue || e.StudentId == param.StudentId)
+                    && (!param.CourseId.HasValue || e.CourseId == param.CourseId)
+                    && (
+                        param.Status.HasValue
+                            ? e.Status == param.Status.Value
+                            : e.Status != EnrollmentStatus.Dropped
+                    ),
                 cancellationToken: cancellationToken
             );
 
@@ -63,7 +70,7 @@ namespace Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList
                 return enrollment.ToEnrollmentModel(course);
             });
 
-            return (PageList<EnrollmentModel>) pagedEnrollmentModels;
+            return (PageList<EnrollmentModel>)pagedEnrollmentModels;
         }
-    } 
+    }
 }

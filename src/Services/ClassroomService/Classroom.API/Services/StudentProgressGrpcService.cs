@@ -1,11 +1,11 @@
-﻿using Classroom.Application.Features.StudentProgress.Queries.GetLessonProgress;
+﻿using Classroom.Application.Features.StudentProgress.Commands.UpdateLessonProgress;
+using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
+using Classroom.Application.Features.StudentProgress.Queries.GetLessonProgress;
+using Classroom.Application.Features.StudentProgress.Queries.GetSectionProgress;
 using Grpc.Core;
 using MediatR;
-using Shared.Protos.Classroom;
 using Shared.Helper;
-using Classroom.Application.Features.StudentProgress.Queries.GetSectionProgress;
-using Classroom.Application.Features.StudentProgress.Commands.UpdateLessonProgress;
-using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
+using Shared.Protos.Classroom;
 
 namespace Classroom.API.Services
 {
@@ -33,22 +33,27 @@ namespace Classroom.API.Services
                 TotalCount = result.TotalCount,
                 TotalPages = result.TotalPages,
             };
-            response.LessonProgress.AddRange(result.Items.Select(e => new LessonProgressModel
-            {
-                Id = e.Id,
-                LessonId = e.LessonId,
-                CompletedAt = e.CompletedAt?.ToUtcTimestamp(),
-                Status = e.Status
-            }));
+            response.LessonProgress.AddRange(
+                result.Items.Select(e => new LessonProgressModel
+                {
+                    Id = e.Id,
+                    LessonId = e.LessonId,
+                    CompletedAt = e.CompletedAt?.ToUtcTimestamp(),
+                    Status = e.Status,
+                })
+            );
 
             return response;
         }
+
         public override async Task<GrpcPagedSectionProgressResponse> GetSectionProgress(
             GetSectionProgressRequest request,
             ServerCallContext context
         )
         {
-            var result = await _mediator.Send(new GetSectionProgressQuery(request.EnrollmentId, request.LessonId));
+            var result = await _mediator.Send(
+                new GetSectionProgressQuery(request.EnrollmentId, request.LessonId)
+            );
 
             // Map result domain → gRPC
             var response = new GrpcPagedSectionProgressResponse
@@ -58,16 +63,19 @@ namespace Classroom.API.Services
                 TotalCount = result.TotalCount,
                 TotalPages = result.TotalPages,
             };
-            response.SectionProgress.AddRange(result.Items.Select(e => new SectionProgressModel
-            {
-                Id = e.Id,
-                SectionId = e.SectionId,
-                CompletedAt = e.CompletedAt?.ToUtcTimestamp(),
-                Status = e.Status
-            }));
+            response.SectionProgress.AddRange(
+                result.Items.Select(e => new SectionProgressModel
+                {
+                    Id = e.Id,
+                    SectionId = e.SectionId,
+                    CompletedAt = e.CompletedAt?.ToUtcTimestamp(),
+                    Status = e.Status,
+                })
+            );
 
             return response;
         }
+
         public override async Task<GrpcLessonProgressResponse> UpdateLessonProgress(
             UpdateLessonProgressRequest request,
             ServerCallContext context
@@ -88,19 +96,24 @@ namespace Classroom.API.Services
                     Id = result.Id,
                     LessonId = result.LessonId,
                     CompletedAt = result.CompletedAt?.ToUtcTimestamp(),
-                    Status = result.Status
-                }
+                    Status = result.Status,
+                },
             };
             return response;
         }
+
         public override async Task<GrpcSectionProgressResponse> UpdateSectionProgress(
             UpdateSectionProgressRequest request,
             ServerCallContext context
         )
         {
             // Map request gRPC → domain model
-            var command = new UpdateSectionProgressCommand(request.EnrollmentId, request.LessonId, request.SectionId); 
-            
+            var command = new UpdateSectionProgressCommand(
+                request.EnrollmentId,
+                request.LessonId,
+                request.SectionId
+            );
+
             var result = await _mediator.Send(command);
 
             // Map result domain → gRPC
@@ -111,8 +124,8 @@ namespace Classroom.API.Services
                     Id = result.Id,
                     SectionId = result.SectionId,
                     CompletedAt = result.CompletedAt?.ToUtcTimestamp(),
-                    Status = result.Status
-                }
+                    Status = result.Status,
+                },
             };
             return response;
         }

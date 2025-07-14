@@ -1,5 +1,4 @@
-﻿
-namespace Classroom.Application.Models.ProgressModels
+﻿namespace Classroom.Application.Models.ProgressModels
 {
     public class StudentLessonProgressModel
     {

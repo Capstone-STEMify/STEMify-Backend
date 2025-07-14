@@ -67,10 +67,14 @@ namespace Business.Extensions.Mapping
         // Mapping from Request Model to GRPC request
 
         public static async Task<CreateCourseRequest> ToCreateCourseRequest(
-            this CourseCreateRequest courseCreate)
+            this CourseCreateRequest courseCreate
+        )
         {
             if (courseCreate == null)
-                throw new ArgumentNullException(nameof(courseCreate), "Course create request cannot be null");
+                throw new ArgumentNullException(
+                    nameof(courseCreate),
+                    "Course create request cannot be null"
+                );
 
             ByteString imageValue = null;
 
@@ -87,11 +91,14 @@ namespace Business.Extensions.Mapping
             return new CreateCourseRequest
             {
                 Title = courseCreate.Title,
-                Image = imageValue, 
+                Image = imageValue,
                 Slug = courseCreate.Slug,
                 Description = courseCreate.Description,
                 CreatedByUserId = courseCreate.CreatedByUserId,
                 AgeRangeId = courseCreate.AgeRangeId,
+                SkillIds = { courseCreate.SkillIds },
+                CategoryIds = { courseCreate.CategoryIds },
+                StandardIds = { courseCreate.StandardIds },
             };
         }
 
@@ -152,6 +159,9 @@ namespace Business.Extensions.Mapping
                 Slug = courseUpdate.Slug,
                 Description = courseUpdate.Description,
                 AgeRangeId = courseUpdate.AgeRangeId,
+                CategoryIds = { courseUpdate.CategoryIds },
+                SkillIds = { courseUpdate.SkillIds },
+                StandardIds = { courseUpdate.StandardIds },
             };
         }
     }

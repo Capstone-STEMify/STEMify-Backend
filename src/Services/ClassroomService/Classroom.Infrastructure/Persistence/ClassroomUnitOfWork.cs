@@ -30,10 +30,12 @@ namespace Classroom.Infrastructure.Persistence
         /// Classroom resource repository - injected via DI
         /// </summary>
         public IClassroomResourceRepository ClassroomResources { get; }
+
         /// <summary>
         /// Lesson progress repository - injected via DI
         /// </summary>
         public ILessonProgressRepository LessonProgress { get; }
+
         /// <summary>
         /// Classroom resource repository - injected via DI
         /// </summary>

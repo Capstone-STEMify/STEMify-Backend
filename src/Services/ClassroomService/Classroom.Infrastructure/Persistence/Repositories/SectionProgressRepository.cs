@@ -5,7 +5,9 @@ using Sieve.Services;
 
 namespace Classroom.Infrastructure.Persistence.Repositories
 {
-    public class SectionProgressRepository : EfRepositoryBase<ClassroomDbContext, StudentSectionProgress, int>, ISectionProgressRepository
+    public class SectionProgressRepository
+        : EfRepositoryBase<ClassroomDbContext, StudentSectionProgress, int>,
+            ISectionProgressRepository
     {
         public SectionProgressRepository(ClassroomDbContext context, ISieveProcessor sieveProcessor)
             : base(context, sieveProcessor) { }

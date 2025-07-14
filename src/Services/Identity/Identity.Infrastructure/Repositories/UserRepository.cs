@@ -442,8 +442,10 @@ public class UserRepository : IUserRepository
 
     private IQueryable<ApplicationUser> BuildUserWithProfileQuery(UserWithProfileSpecification spec)
     {
-        // Get userId from specification (need reflection or make specification expose the value)
-        var query = _context.Users.Include(u => u.TeacherProfile).Include(u => u.StudentProfile);
+        var query = _context
+            .Users.Include(u => u.TeacherProfile)
+            .Include(u => u.StudentProfile)
+            .Where(u => u.Id == spec.UserId);
 
         return query;
     }
@@ -478,7 +480,15 @@ public class UserRepository : IUserRepository
         return query;
     }
 
-    public Task<IPageList<TResult>> GetByPageFilter<TSortKey, TResult>(IPageRequest pageRequest, Func<IQueryable<User>, IQueryable<TResult>> projectionFunc, Expression<Func<User, TSortKey>>? sortExpression = null, bool descending = true, Expression<Func<User, bool>>? predicate = null, CancellationToken cancellationToken = default) where TResult : class
+    public Task<IPageList<TResult>> GetByPageFilter<TSortKey, TResult>(
+        IPageRequest pageRequest,
+        Func<IQueryable<User>, IQueryable<TResult>> projectionFunc,
+        Expression<Func<User, TSortKey>>? sortExpression = null,
+        bool descending = true,
+        Expression<Func<User, bool>>? predicate = null,
+        CancellationToken cancellationToken = default
+    )
+        where TResult : class
     {
         throw new NotImplementedException(
             "Use specific pagination methods in query handlers for better performance with TPT"

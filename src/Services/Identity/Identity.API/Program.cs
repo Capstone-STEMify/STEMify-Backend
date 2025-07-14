@@ -26,14 +26,17 @@ if (!builder.Environment.IsDevelopment())
         var port = builder.Configuration.GetValue("PORT", 8080);
 
         // Configure endpoint to support both HTTP/1.1 and HTTP/2
-        options.ListenAnyIP(port, listenOptions =>
-        {
-            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+        options.ListenAnyIP(
+            port,
+            listenOptions =>
+            {
+                listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
 
-            // Enable HTTP/2 without TLS for Azure Container Apps
-            // This is required for gRPC in Azure Container Apps environment
-            listenOptions.UseConnectionLogging();
-        });
+                // Enable HTTP/2 without TLS for Azure Container Apps
+                // This is required for gRPC in Azure Container Apps environment
+                listenOptions.UseConnectionLogging();
+            }
+        );
 
         // Additional configuration for production environment
         // Configure limits for production

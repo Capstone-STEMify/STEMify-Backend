@@ -59,7 +59,9 @@ namespace ProxyService.Extensions
             // ✅ Classroom service gRPC clients
             services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(grpcClassroomUrl);
-            services.AddConfiguredGrpcClient<GrpcStudentProgress.GrpcStudentProgressClient>(grpcClassroomUrl);
+            services.AddConfiguredGrpcClient<GrpcStudentProgress.GrpcStudentProgressClient>(
+                grpcClassroomUrl
+            );
             services.AddConfiguredGrpcClient<GrpcClassroomResource.GrpcClassroomResourceClient>(
                 grpcClassroomUrl
             );
@@ -91,6 +93,36 @@ namespace ProxyService.Extensions
         }
 
         /// <summary>
+        /// 🧪 TESTING: Only register Classroom-related gRPC clients
+        /// Use this method during development when testing only Classroom functionality
+        /// </summary>
+        public static IServiceCollection AddClassroomGrpcClients(
+            this IServiceCollection services,
+            IConfiguration config
+        )
+        {
+            var grpcClassroomUrl = GetGrpcUrl(config, "GrpcClassroomUrl", "classroom-api");
+
+            // ✅ Only Classroom service gRPC clients
+            services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(grpcClassroomUrl);
+            services.AddConfiguredGrpcClient<GrpcEnrollment.GrpcEnrollmentClient>(grpcClassroomUrl);
+            services.AddConfiguredGrpcClient<GrpcStudentProgress.GrpcStudentProgressClient>(
+                grpcClassroomUrl
+            );
+            services.AddConfiguredGrpcClient<GrpcClassroomResource.GrpcClassroomResourceClient>(
+                grpcClassroomUrl
+            );
+
+            // ✅ Register only Classroom-related proxy services
+            services.AddScoped<IClassroomServiceProxy, ClassroomServiceProxy>();
+            services.AddScoped<IClassroomResourceServiceProxy, ClassroomResourceServiceProxy>();
+            services.AddScoped<IEnrollmentServiceProxy, EnrollmentServiceProxy>();
+            services.AddScoped<IStudentProgressServiceProxy, StudentProgressServiceProxy>();
+
+            return services;
+        }
+
+        /// <summary>
         /// Get gRPC URL with validation and fallback logic
         /// </summary>
         private static string GetGrpcUrl(
@@ -113,7 +145,14 @@ namespace ProxyService.Extensions
             );
             if (!string.IsNullOrEmpty(containerAppsDomain))
             {
-                var azureUrl = $"http://{serviceName}.{containerAppsDomain}";
+                // ✅ Azure Container Apps gRPC URLs with port 8080 for internal communication
+                var azureUrl = configKey switch
+                {
+                    "GrpcClassroomUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
+                    "GrpcResourceUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
+                    "GrpcNotificationUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
+                    _ => $"http://{serviceName}.{containerAppsDomain}:8080",
+                };
                 Console.WriteLine(
                     $"⚠️ [{configKey}] not found in config. Using Azure fallback: {azureUrl}"
                 );

@@ -69,8 +69,11 @@ namespace Identity.Application.Common.Specifications
 
     public class UserWithProfileSpecification : Specification<User>
     {
+        public Guid UserId { get; }
+
         public UserWithProfileSpecification(Guid userId)
         {
+            UserId = userId;
             Query
                 .Where(u => u.Id == userId)
                 .Include(u => u.TeacherProfile)

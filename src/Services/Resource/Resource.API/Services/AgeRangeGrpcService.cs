@@ -10,10 +10,12 @@ namespace Resource.API.Services
     public class AgeRangeGrpcService : AgeRangeService.AgeRangeServiceBase
     {
         private readonly IMediator _mediator;
+        private readonly ILogger<AgeRangeGrpcService> _logger;
 
-        public AgeRangeGrpcService(IMediator mediator)
+        public AgeRangeGrpcService(IMediator mediator, ILogger<AgeRangeGrpcService> logger)
         {
             _mediator = mediator;
+            _logger = logger;
         }
 
         public override async Task<AgeRangeResponse> CreateAgeRange(
@@ -137,6 +139,12 @@ namespace Resource.API.Services
         {
             try
             {
+                _logger.LogInformation("🎯 gRPC QueryAgeRanges received: {@Request}", request);
+                _logger.LogInformation(
+                    "🔍 Request metadata: {Headers}",
+                    string.Join(", ", context.RequestHeaders.Select(h => $"{h.Key}={h.Value}"))
+                );
+
                 var query = new QueryAgeRangesQuery
                 {
                     Search = request.Search,
@@ -146,11 +154,26 @@ namespace Resource.API.Services
                     Age = request.Age,
                 };
 
+                _logger.LogInformation("📋 QueryAgeRanges query created: {@Query}", query);
+
                 var result = await _mediator.Send(query);
+
+                _logger.LogInformation(
+                    "✅ QueryAgeRanges completed successfully. Result count: {Count}",
+                    result?.AgeRanges?.Count ?? 0
+                );
+
                 return result;
             }
             catch (Exception ex)
             {
+                _logger.LogError(
+                    ex,
+                    "❌ gRPC QueryAgeRanges failed: {Message} | StackTrace: {StackTrace} | InnerException: {Inner}",
+                    ex.Message,
+                    ex.StackTrace,
+                    ex.InnerException?.Message
+                );
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"QueryAgeRanges failed: {ex.Message}")
                 );

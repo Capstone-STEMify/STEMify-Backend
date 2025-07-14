@@ -12,7 +12,10 @@ namespace Resource.Application.Handlers.Lesson
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly ICloudinaryService _cloudinaryService;
 
-        public CreateLessonCommandHandler(IResourceUnitOfWork unitOfWork, ICloudinaryService cloudinaryService)
+        public CreateLessonCommandHandler(
+            IResourceUnitOfWork unitOfWork,
+            ICloudinaryService cloudinaryService
+        )
         {
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
@@ -32,7 +35,7 @@ namespace Resource.Application.Handlers.Lesson
                     {
                         FileBytes = request.ImageBytes,
                         FileName = $"{request.Title}-image",
-                        ContentType = "image/jpeg"
+                        ContentType = "image/jpeg",
                     };
                     imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
                 }

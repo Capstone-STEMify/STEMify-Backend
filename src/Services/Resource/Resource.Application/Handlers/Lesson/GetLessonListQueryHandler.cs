@@ -56,25 +56,27 @@ namespace Resource.Application.Handlers.Lesson
                     );
 
                     response.CategoryNames.AddRange(
-                       lesson.Course?
-                           .CourseCategories?.Where(cc =>
-                               cc.Category != null && !string.IsNullOrEmpty(cc.Category.CategoryName)
-                           )
-                           .Select(cc => cc.Category.CategoryName) ?? Enumerable.Empty<string>()
-                   );
+                        lesson
+                            .Course?.CourseCategories?.Where(cc =>
+                                cc.Category != null
+                                && !string.IsNullOrEmpty(cc.Category.CategoryName)
+                            )
+                            .Select(cc => cc.Category.CategoryName) ?? Enumerable.Empty<string>()
+                    );
 
                     response.SkillNames.AddRange(
-                        lesson.Course?
-                            .CourseSkills?.Where(cc =>
+                        lesson
+                            .Course?.CourseSkills?.Where(cc =>
                                 cc.Skill != null && !string.IsNullOrEmpty(cc.Skill.SkillName)
                             )
                             .Select(cc => cc.Skill.SkillName) ?? Enumerable.Empty<string>()
                     );
 
                     response.StandardNames.AddRange(
-                        lesson.Course?
-                            .CourseStandards?.Where(cc =>
-                                cc.Standard != null && !string.IsNullOrEmpty(cc.Standard.StandardName)
+                        lesson
+                            .Course?.CourseStandards?.Where(cc =>
+                                cc.Standard != null
+                                && !string.IsNullOrEmpty(cc.Standard.StandardName)
                             )
                             .Select(cc => cc.Standard.StandardName) ?? Enumerable.Empty<string>()
                     );

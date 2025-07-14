@@ -1,11 +1,11 @@
-﻿using Contracts.Abstractions.Services;
+﻿using System.Reflection;
+using Contracts.Abstractions.Services;
 using FluentValidation;
 using Infrastructure.Abstractions.Services.Cloudinary;
 using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Resource.Application.Common.Behaviors;
-using System.Reflection;
 
 namespace Resource.Application.Extensions
 {

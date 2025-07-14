@@ -12,6 +12,7 @@ namespace Notification.Infrastructure.Services
         {
             _unitOfWork = unitOfWork;
         }
+
         public async Task<bool> AddDeviceAsync(UserDevice device)
         {
             var result = false;
@@ -25,7 +26,8 @@ namespace Notification.Infrastructure.Services
                 await _unitOfWork.Devices.AddAsync(device);
                 result = (await _unitOfWork.SaveChangesAsync()) > 0;
             }
-            else result = true;
+            else
+                result = true;
 
             return result;
         }
@@ -43,7 +45,7 @@ namespace Notification.Infrastructure.Services
         public async Task<List<string>> GetDeviceTokensForUser(string userId)
         {
             // Get all devices that the current user logged onto
-           // var spec = new DeviceSpecification(userId);
+            // var spec = new DeviceSpecification(userId);
             var devices = await _unitOfWork.Devices.FindAsync(d => d.UserId == userId);
 
             // Project to devices to a list of tokens

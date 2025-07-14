@@ -14,7 +14,10 @@ namespace Resource.Application.Handlers.Lesson
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly ICloudinaryService _cloudinaryService;
 
-        public UpdateLessonCommandHandler(IResourceUnitOfWork unitOfWork, ICloudinaryService cloudinaryService)
+        public UpdateLessonCommandHandler(
+            IResourceUnitOfWork unitOfWork,
+            ICloudinaryService cloudinaryService
+        )
         {
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
@@ -39,7 +42,7 @@ namespace Resource.Application.Handlers.Lesson
                     {
                         FileBytes = request.ImageBytes,
                         FileName = $"{request.Title}-image",
-                        ContentType = "image/jpeg"
+                        ContentType = "image/jpeg",
                     };
                     imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
                 }
@@ -82,24 +85,24 @@ namespace Resource.Application.Handlers.Lesson
                 );
 
                 response.CategoryNames.AddRange(
-                   lesson.Course?
-                       .CourseCategories?.Where(cc =>
-                           cc.Category != null && !string.IsNullOrEmpty(cc.Category.CategoryName)
-                       )
-                       .Select(cc => cc.Category.CategoryName) ?? Enumerable.Empty<string>()
+                    lesson
+                        .Course?.CourseCategories?.Where(cc =>
+                            cc.Category != null && !string.IsNullOrEmpty(cc.Category.CategoryName)
+                        )
+                        .Select(cc => cc.Category.CategoryName) ?? Enumerable.Empty<string>()
                 );
 
                 response.SkillNames.AddRange(
-                    lesson.Course?
-                        .CourseSkills?.Where(cc =>
+                    lesson
+                        .Course?.CourseSkills?.Where(cc =>
                             cc.Skill != null && !string.IsNullOrEmpty(cc.Skill.SkillName)
                         )
                         .Select(cc => cc.Skill.SkillName) ?? Enumerable.Empty<string>()
                 );
 
                 response.StandardNames.AddRange(
-                    lesson.Course?
-                        .CourseStandards?.Where(cc =>
+                    lesson
+                        .Course?.CourseStandards?.Where(cc =>
                             cc.Standard != null && !string.IsNullOrEmpty(cc.Standard.StandardName)
                         )
                         .Select(cc => cc.Standard.StandardName) ?? Enumerable.Empty<string>()

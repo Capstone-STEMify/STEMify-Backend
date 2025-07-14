@@ -1,4 +1,5 @@
 ﻿using Google.Protobuf.WellKnownTypes;
+using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.Base;
 using Shared.Protos.Resource;
 
@@ -7,12 +8,17 @@ namespace ProxyService.Proxy.AgeRangeGrpcProxy
     public class AgeRangeServiceProxy : BaseProxy, IAgeRangeServiceProxy
     {
         private readonly AgeRangeService.AgeRangeServiceClient _ageRangeClient;
+        private readonly ILogger<AgeRangeServiceProxy> _logger;
 
-        public AgeRangeServiceProxy(AgeRangeService.AgeRangeServiceClient ageRangeClient)
+        public AgeRangeServiceProxy(
+            AgeRangeService.AgeRangeServiceClient ageRangeClient,
+            ILogger<AgeRangeServiceProxy> logger
+        )
             : base(typeof(AgeRangeServiceProxy))
         {
             _ageRangeClient =
                 ageRangeClient ?? throw new ArgumentNullException(nameof(ageRangeClient));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         public async Task<AgeRangeResponse> GetAgeRangeByIdAsync(int ageRangeId)
@@ -54,6 +60,17 @@ namespace ProxyService.Proxy.AgeRangeGrpcProxy
 
         public async Task<PagedAgeRangeList> GetPagedAgeRangeList(QueryAgeRangesRequest request)
         {
+            _logger.LogTrace(
+                "📋 gRPC Request Details: {@Request}",
+                new
+                {
+                    Search = request.Search ?? "NULL",
+                    PageNumber = request.PageNumber,
+                    PageSize = request.PageSize,
+                    OrderBy = request.OrderBy ?? "NULL",
+                    Age = request.Age ?? 0,
+                }
+            );
             var response = await _ageRangeClient.QueryAgeRangesAsync(request);
 
             return response;

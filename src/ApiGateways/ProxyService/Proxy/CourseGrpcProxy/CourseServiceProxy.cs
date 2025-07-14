@@ -1,9 +1,9 @@
-﻿using Google.Protobuf.WellKnownTypes;
+﻿using System.Net.Http;
+using Google.Protobuf.WellKnownTypes;
+using Grpc.Core;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.Base;
 using Shared.Protos.Resource;
-using Grpc.Core;
-using System.Net.Http;
 
 namespace ProxyService.Proxy.CourseGrpcProxy
 {
@@ -16,7 +16,8 @@ namespace ProxyService.Proxy.CourseGrpcProxy
         public CourseServiceProxy(
             CourseService.CourseServiceClient courseClient,
             ILogger<CourseServiceProxy> logger,
-            HttpClient httpClient)
+            HttpClient httpClient
+        )
             : base(typeof(CourseServiceProxy))
         {
             _courseClient = courseClient ?? throw new ArgumentNullException(nameof(courseClient));
@@ -28,23 +29,38 @@ namespace ProxyService.Proxy.CourseGrpcProxy
         {
             try
             {
-                _logger.LogInformation("🔍 Making gRPC call to GetCourseAsync - CourseId: {CourseId}", courseId);
+                _logger.LogInformation(
+                    "🔍 Making gRPC call to GetCourseAsync - CourseId: {CourseId}",
+                    courseId
+                );
 
                 var request = new GetCourseRequest { Id = courseId };
                 var response = await _courseClient.GetCourseAsync(request);
 
-                _logger.LogInformation("✅ GetCourseAsync completed successfully - CourseId: {CourseId}", courseId);
+                _logger.LogInformation(
+                    "✅ GetCourseAsync completed successfully - CourseId: {CourseId}",
+                    courseId
+                );
                 return response;
             }
             catch (RpcException ex)
             {
-                _logger.LogError(ex, "❌ gRPC GetCourseAsync failed - CourseId: {CourseId}, Status: {StatusCode}, Detail: {Detail}",
-                    courseId, ex.Status.StatusCode, ex.Status.Detail);
+                _logger.LogError(
+                    ex,
+                    "❌ gRPC GetCourseAsync failed - CourseId: {CourseId}, Status: {StatusCode}, Detail: {Detail}",
+                    courseId,
+                    ex.Status.StatusCode,
+                    ex.Status.Detail
+                );
                 throw;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ Unexpected error in GetCourseAsync - CourseId: {CourseId}", courseId);
+                _logger.LogError(
+                    ex,
+                    "❌ Unexpected error in GetCourseAsync - CourseId: {CourseId}",
+                    courseId
+                );
                 throw;
             }
         }
@@ -53,22 +69,37 @@ namespace ProxyService.Proxy.CourseGrpcProxy
         {
             try
             {
-                _logger.LogInformation("🔍 Making gRPC call to CreateCourseAsync - Title: {Title}", request.Title);
+                _logger.LogInformation(
+                    "🔍 Making gRPC call to CreateCourseAsync - Title: {Title}",
+                    request.Title
+                );
 
                 var response = await _courseClient.CreateCourseAsync(request);
 
-                _logger.LogInformation("✅ CreateCourseAsync completed successfully - CourseId: {CourseId}", response.Id);
+                _logger.LogInformation(
+                    "✅ CreateCourseAsync completed successfully - CourseId: {CourseId}",
+                    response.Id
+                );
                 return response;
             }
             catch (RpcException ex)
             {
-                _logger.LogError(ex, "❌ gRPC CreateCourseAsync failed - Title: {Title}, Status: {StatusCode}, Detail: {Detail}",
-                    request.Title, ex.Status.StatusCode, ex.Status.Detail);
+                _logger.LogError(
+                    ex,
+                    "❌ gRPC CreateCourseAsync failed - Title: {Title}, Status: {StatusCode}, Detail: {Detail}",
+                    request.Title,
+                    ex.Status.StatusCode,
+                    ex.Status.Detail
+                );
                 throw;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ Unexpected error in CreateCourseAsync - Title: {Title}", request.Title);
+                _logger.LogError(
+                    ex,
+                    "❌ Unexpected error in CreateCourseAsync - Title: {Title}",
+                    request.Title
+                );
                 throw;
             }
         }
@@ -77,22 +108,37 @@ namespace ProxyService.Proxy.CourseGrpcProxy
         {
             try
             {
-                _logger.LogInformation("🔍 Making gRPC call to UpdateCourseAsync - CourseId: {CourseId}", request.Id);
+                _logger.LogInformation(
+                    "🔍 Making gRPC call to UpdateCourseAsync - CourseId: {CourseId}",
+                    request.Id
+                );
 
                 var response = await _courseClient.UpdateCourseAsync(request);
 
-                _logger.LogInformation("✅ UpdateCourseAsync completed successfully - CourseId: {CourseId}", response.Id);
+                _logger.LogInformation(
+                    "✅ UpdateCourseAsync completed successfully - CourseId: {CourseId}",
+                    response.Id
+                );
                 return response;
             }
             catch (RpcException ex)
             {
-                _logger.LogError(ex, "❌ gRPC UpdateCourseAsync failed - CourseId: {CourseId}, Status: {StatusCode}, Detail: {Detail}",
-                    request.Id, ex.Status.StatusCode, ex.Status.Detail);
+                _logger.LogError(
+                    ex,
+                    "❌ gRPC UpdateCourseAsync failed - CourseId: {CourseId}, Status: {StatusCode}, Detail: {Detail}",
+                    request.Id,
+                    ex.Status.StatusCode,
+                    ex.Status.Detail
+                );
                 throw;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ Unexpected error in UpdateCourseAsync - CourseId: {CourseId}", request.Id);
+                _logger.LogError(
+                    ex,
+                    "❌ Unexpected error in UpdateCourseAsync - CourseId: {CourseId}",
+                    request.Id
+                );
                 throw;
             }
         }
@@ -101,22 +147,37 @@ namespace ProxyService.Proxy.CourseGrpcProxy
         {
             try
             {
-                _logger.LogInformation("🔍 Making gRPC call to DeleteCourseAsync - CourseId: {CourseId}", courseId);
+                _logger.LogInformation(
+                    "🔍 Making gRPC call to DeleteCourseAsync - CourseId: {CourseId}",
+                    courseId
+                );
 
                 var request = new DeleteCourseRequest { Id = courseId };
                 await _courseClient.DeleteCourseAsync(request);
 
-                _logger.LogInformation("✅ DeleteCourseAsync completed successfully - CourseId: {CourseId}", courseId);
+                _logger.LogInformation(
+                    "✅ DeleteCourseAsync completed successfully - CourseId: {CourseId}",
+                    courseId
+                );
             }
             catch (RpcException ex)
             {
-                _logger.LogError(ex, "❌ gRPC DeleteCourseAsync failed - CourseId: {CourseId}, Status: {StatusCode}, Detail: {Detail}",
-                    courseId, ex.Status.StatusCode, ex.Status.Detail);
+                _logger.LogError(
+                    ex,
+                    "❌ gRPC DeleteCourseAsync failed - CourseId: {CourseId}, Status: {StatusCode}, Detail: {Detail}",
+                    courseId,
+                    ex.Status.StatusCode,
+                    ex.Status.Detail
+                );
                 throw;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ Unexpected error in DeleteCourseAsync - CourseId: {CourseId}", courseId);
+                _logger.LogError(
+                    ex,
+                    "❌ Unexpected error in DeleteCourseAsync - CourseId: {CourseId}",
+                    courseId
+                );
                 throw;
             }
         }
@@ -130,13 +191,20 @@ namespace ProxyService.Proxy.CourseGrpcProxy
                 var request = new Empty();
                 var response = await _courseClient.ListCoursesAsync(request);
 
-                _logger.LogInformation("✅ ListCoursesAsync completed successfully - Count: {Count}", response.Courses.Count);
+                _logger.LogInformation(
+                    "✅ ListCoursesAsync completed successfully - Count: {Count}",
+                    response.Courses.Count
+                );
                 return response;
             }
             catch (RpcException ex)
             {
-                _logger.LogError(ex, "❌ gRPC ListCoursesAsync failed - Status: {StatusCode}, Detail: {Detail}",
-                    ex.Status.StatusCode, ex.Status.Detail);
+                _logger.LogError(
+                    ex,
+                    "❌ gRPC ListCoursesAsync failed - Status: {StatusCode}, Detail: {Detail}",
+                    ex.Status.StatusCode,
+                    ex.Status.Detail
+                );
                 throw;
             }
             catch (Exception ex)
@@ -179,7 +247,8 @@ namespace ProxyService.Proxy.CourseGrpcProxy
             }
             catch (RpcException ex)
             {
-                _logger.LogError(ex,
+                _logger.LogError(
+                    ex,
                     "❌ gRPC call failed for QueryCoursesAsync - Search: '{Search}', PageNumber: {PageNumber}, Status: {StatusCode}, Detail: {Detail}",
                     request.Search,
                     request.PageNumber,
@@ -191,39 +260,67 @@ namespace ProxyService.Proxy.CourseGrpcProxy
                 switch (ex.Status.StatusCode)
                 {
                     case StatusCode.Unavailable:
-                        _logger.LogError("🔧 Service unavailable - Resource service may be down or unreachable");
-                        throw new InvalidOperationException("Resource service is currently unavailable. Please try again later.", ex);
+                        _logger.LogError(
+                            "🔧 Service unavailable - Resource service may be down or unreachable"
+                        );
+                        throw new InvalidOperationException(
+                            "Resource service is currently unavailable. Please try again later.",
+                            ex
+                        );
 
                     case StatusCode.DeadlineExceeded:
-                        _logger.LogError("🔧 Request timeout - The operation took too long to complete");
+                        _logger.LogError(
+                            "🔧 Request timeout - The operation took too long to complete"
+                        );
                         throw new TimeoutException("The request timed out. Please try again.", ex);
 
                     case StatusCode.Internal:
-                        _logger.LogError("🔧 Internal server error - Resource service encountered an error");
-                        throw new InvalidOperationException("An internal error occurred in the Resource service.", ex);
+                        _logger.LogError(
+                            "🔧 Internal server error - Resource service encountered an error"
+                        );
+                        throw new InvalidOperationException(
+                            "An internal error occurred in the Resource service.",
+                            ex
+                        );
 
                     case StatusCode.InvalidArgument:
                         _logger.LogError("🔧 Invalid argument - Request parameters are invalid");
                         throw new ArgumentException("Invalid request parameters.", ex);
 
                     default:
-                        _logger.LogError("🔧 Unknown gRPC error - Status: {StatusCode}", ex.Status.StatusCode);
-                        throw new InvalidOperationException($"gRPC call failed with status: {ex.Status.StatusCode}", ex);
+                        _logger.LogError(
+                            "🔧 Unknown gRPC error - Status: {StatusCode}",
+                            ex.Status.StatusCode
+                        );
+                        throw new InvalidOperationException(
+                            $"gRPC call failed with status: {ex.Status.StatusCode}",
+                            ex
+                        );
                 }
             }
             catch (HttpRequestException ex)
             {
-                _logger.LogError(ex, "❌ HTTP request failed for QueryCoursesAsync - Network or connection issue");
-                throw new InvalidOperationException("Network connection failed. Please check your connection and try again.", ex);
+                _logger.LogError(
+                    ex,
+                    "❌ HTTP request failed for QueryCoursesAsync - Network or connection issue"
+                );
+                throw new InvalidOperationException(
+                    "Network connection failed. Please check your connection and try again.",
+                    ex
+                );
             }
             catch (TaskCanceledException ex)
             {
-                _logger.LogError(ex, "❌ Request timeout for QueryCoursesAsync - Operation was cancelled");
+                _logger.LogError(
+                    ex,
+                    "❌ Request timeout for QueryCoursesAsync - Operation was cancelled"
+                );
                 throw new TimeoutException("The request was cancelled due to timeout.", ex);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,
+                _logger.LogError(
+                    ex,
                     "❌ Unexpected error for QueryCoursesAsync - Search: '{Search}', PageNumber: {PageNumber}",
                     request.Search,
                     request.PageNumber
@@ -238,49 +335,73 @@ namespace ProxyService.Proxy.CourseGrpcProxy
         private void ValidateQueryCoursesRequest(QueryCoursesRequest request)
         {
             if (request == null)
-                throw new ArgumentNullException(nameof(request), "QueryCoursesRequest cannot be null");
+                throw new ArgumentNullException(
+                    nameof(request),
+                    "QueryCoursesRequest cannot be null"
+                );
 
             // Validate required fields
             if (request.PageNumber < 1)
             {
-                _logger.LogWarning("⚠️ Invalid PageNumber: {PageNumber}, setting to 1", request.PageNumber);
+                _logger.LogWarning(
+                    "⚠️ Invalid PageNumber: {PageNumber}, setting to 1",
+                    request.PageNumber
+                );
                 request.PageNumber = 1;
             }
 
             if (request.PageSize < 1 || request.PageSize > 100)
             {
-                _logger.LogWarning("⚠️ Invalid PageSize: {PageSize}, setting to 10", request.PageSize);
+                _logger.LogWarning(
+                    "⚠️ Invalid PageSize: {PageSize}, setting to 10",
+                    request.PageSize
+                );
                 request.PageSize = 10;
             }
 
             // Validate string fields
             if (request.Search != null && request.Search.Length > 1000)
             {
-                _logger.LogWarning("⚠️ Search string too long: {Length} characters, truncating", request.Search.Length);
+                _logger.LogWarning(
+                    "⚠️ Search string too long: {Length} characters, truncating",
+                    request.Search.Length
+                );
                 request.Search = request.Search.Substring(0, 1000);
             }
 
             if (request.OrderBy != null && request.OrderBy.Length > 100)
             {
-                _logger.LogWarning("⚠️ OrderBy string too long: {Length} characters, truncating", request.OrderBy.Length);
+                _logger.LogWarning(
+                    "⚠️ OrderBy string too long: {Length} characters, truncating",
+                    request.OrderBy.Length
+                );
                 request.OrderBy = request.OrderBy.Substring(0, 100);
             }
 
             if (request.CreatedByUserId != null && request.CreatedByUserId.Length > 100)
             {
-                _logger.LogWarning("⚠️ CreatedByUserId string too long: {Length} characters, truncating", request.CreatedByUserId.Length);
+                _logger.LogWarning(
+                    "⚠️ CreatedByUserId string too long: {Length} characters, truncating",
+                    request.CreatedByUserId.Length
+                );
                 request.CreatedByUserId = request.CreatedByUserId.Substring(0, 100);
             }
 
             if (request.Status != null && request.Status.Length > 50)
             {
-                _logger.LogWarning("⚠️ Status string too long: {Length} characters, truncating", request.Status.Length);
+                _logger.LogWarning(
+                    "⚠️ Status string too long: {Length} characters, truncating",
+                    request.Status.Length
+                );
                 request.Status = request.Status.Substring(0, 50);
             }
 
             if (request.SortDirection != null && request.SortDirection.Length > 10)
             {
-                _logger.LogWarning("⚠️ SortDirection string too long: {Length} characters, truncating", request.SortDirection.Length);
+                _logger.LogWarning(
+                    "⚠️ SortDirection string too long: {Length} characters, truncating",
+                    request.SortDirection.Length
+                );
                 request.SortDirection = request.SortDirection.Substring(0, 10);
             }
         }
@@ -304,7 +425,7 @@ namespace ProxyService.Proxy.CourseGrpcProxy
                 CategoryId = request.CategoryId,
                 SkillId = request.SkillId,
                 StandardId = request.StandardId,
-                SortDirection = request.SortDirection ?? string.Empty
+                SortDirection = request.SortDirection ?? string.Empty,
             };
         }
     }

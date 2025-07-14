@@ -19,6 +19,7 @@ namespace Classroom.Infrastructure.Services.Grpc
             _logger = logger;
             _client = client;
         }
+
         public async Task<LessonModel> GetLessonByIdAsync(int lessonId)
         {
             _logger.LogInformation("Calling GRPC Service to get lesson by id: {id}", lessonId);
@@ -35,7 +36,7 @@ namespace Classroom.Infrastructure.Services.Grpc
             {
                 Id = response.Id,
                 Title = response.Title,
-                SectionIds = response.SectionIds
+                SectionIds = response.SectionIds,
             };
             return lessonModel;
         }

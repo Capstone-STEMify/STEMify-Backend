@@ -15,7 +15,8 @@ namespace Resource.Application.Handlers.Course
 
         public UpdateCourseCommandHandler(
             IResourceUnitOfWork unitOfWork,
-            ICloudinaryService cloudinaryService)
+            ICloudinaryService cloudinaryService
+        )
         {
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
@@ -40,7 +41,7 @@ namespace Resource.Application.Handlers.Course
                     {
                         FileBytes = request.ImageBytes,
                         FileName = $"{request.Slug}-image",
-                        ContentType = "image/jpeg"
+                        ContentType = "image/jpeg",
                     };
                     imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
                 }
@@ -55,36 +56,90 @@ namespace Resource.Application.Handlers.Course
                 course.IsPublic = request.IsPublic;
                 course.LastModifiedDate = DateTimeOffset.UtcNow;
 
+                var skillsToRemove = course
+                    .CourseSkills.Where(cs => !request.SkillIds.Contains(cs.SkillId))
+                    .ToList();
+
+                foreach (var skill in skillsToRemove)
+                    course.CourseSkills.Remove(skill);
+
+                foreach (var skillId in request.SkillIds)
+                {
+                    if (!course.CourseSkills.Any(cs => cs.SkillId == skillId))
+                        course.CourseSkills.Add(
+                            new Domain.Entities.CourseSkill { SkillId = skillId }
+                        );
+                }
+
+                // --- Update CourseCategories ---
+                var categoriesToRemove = course
+                    .CourseCategories.Where(cc => !request.CategoryIds.Contains(cc.CategoryId))
+                    .ToList();
+
+                foreach (var category in categoriesToRemove)
+                    course.CourseCategories.Remove(category);
+
+                foreach (var categoryId in request.CategoryIds)
+                {
+                    if (!course.CourseCategories.Any(cc => cc.CategoryId == categoryId))
+                        course.CourseCategories.Add(
+                            new Domain.Entities.CourseCategory { CategoryId = categoryId }
+                        );
+                }
+
+                // --- Update CourseStandards ---
+                var standardsToRemove = course
+                    .CourseStandards.Where(cs => !request.StandardIds.Contains(cs.StandardId))
+                    .ToList();
+
+                foreach (var standard in standardsToRemove)
+                    course.CourseStandards.Remove(standard);
+
+                foreach (var standardId in request.StandardIds)
+                {
+                    if (!course.CourseStandards.Any(cs => cs.StandardId == standardId))
+                        course.CourseStandards.Add(
+                            new Domain.Entities.CourseStandard { StandardId = standardId }
+                        );
+                }
+
                 await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+                var updatedCourse = await _unitOfWork.Courses.FirstOrDefaultAsync(
+                    spec,
+                    cancellationToken
+                );
+                if (updatedCourse == null)
+                    return null;
+
                 var response = new CourseResponse
                 {
-                    Id = course.Id,
-                    Title = course.Title,
-                    ImageUrl = course.ImageUrl,
-                    Slug = course.Slug,
-                    Description = course.Description,
-                    NumberOfSection = course.NumberOfSection,
-                    Duration = course.Duration,
+                    Id = updatedCourse.Id,
+                    Title = updatedCourse.Title,
+                    ImageUrl = updatedCourse.ImageUrl,
+                    Slug = updatedCourse.Slug,
+                    Description = updatedCourse.Description,
+                    NumberOfSection = updatedCourse.NumberOfSection,
+                    Duration = updatedCourse.Duration,
                     Status = (CourseStatus)course.Status,
-                    IsPublic = course.IsPublic,
-                    CreatedByUserId = course.CreatedByUserId.ToString(),
-                    AgeRangeId = course.AgeRangeId,
+                    IsPublic = updatedCourse.IsPublic,
+                    CreatedByUserId = updatedCourse.CreatedByUserId.ToString(),
+                    AgeRangeId = updatedCourse.AgeRangeId,
                     CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                        course.CreatedDate
+                        updatedCourse.CreatedDate
                     ),
                     LastModifiedDate =
-                        course.LastModifiedDate != null
+                        updatedCourse.LastModifiedDate != null
                             ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                course.LastModifiedDate.Value
+                                updatedCourse.LastModifiedDate.Value
                             )
                             : null,
-                    AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
+                    AgeRangeLabel = updatedCourse.AgeRange?.AgeRangeLabel,
                 };
 
                 response.CategoryNames.AddRange(
-                    course
+                    updatedCourse
                         .CourseCategories?.Where(cc =>
                             cc.Category != null && !string.IsNullOrEmpty(cc.Category.CategoryName)
                         )
@@ -92,7 +147,7 @@ namespace Resource.Application.Handlers.Course
                 );
 
                 response.SkillNames.AddRange(
-                    course
+                    updatedCourse
                         .CourseSkills?.Where(cc =>
                             cc.Skill != null && !string.IsNullOrEmpty(cc.Skill.SkillName)
                         )
@@ -100,7 +155,7 @@ namespace Resource.Application.Handlers.Course
                 );
 
                 response.StandardNames.AddRange(
-                    course
+                    updatedCourse
                         .CourseStandards?.Where(cc =>
                             cc.Standard != null && !string.IsNullOrEmpty(cc.Standard.StandardName)
                         )
@@ -108,7 +163,7 @@ namespace Resource.Application.Handlers.Course
                 );
 
                 response.LessonIds.AddRange(
-                    course.Lessons?.Select(l => l.Id) ?? Enumerable.Empty<int>()
+                    updatedCourse.Lessons?.Select(l => l.Id) ?? Enumerable.Empty<int>()
                 );
 
                 return response;

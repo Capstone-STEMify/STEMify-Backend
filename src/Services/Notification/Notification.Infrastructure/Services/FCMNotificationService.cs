@@ -16,7 +16,8 @@ namespace Notification.Infrastructure.Services
 
         public FCMNotificationService(
             IPollyResilienceService resilienceService,
-            ILogger<FCMNotificationService> logger)
+            ILogger<FCMNotificationService> logger
+        )
         {
             _messaging = FirebaseMessaging.DefaultInstance;
             _resilienceService = resilienceService;
@@ -32,17 +33,22 @@ namespace Notification.Infrastructure.Services
                     {
                         return await SendToFirebaseAsync(fcMessage, cancellationToken);
                     },
-                    FCM_POLICY_NAME);
+                    FCM_POLICY_NAME
+                );
 
-                _logger.LogInformation("FCM notification sent successfully to {TokenCount} devices",
-                    fcMessage.tokens?.Count ?? 0);
+                _logger.LogInformation(
+                    "FCM notification sent successfully to {TokenCount} devices",
+                    fcMessage.tokens?.Count ?? 0
+                );
 
                 return result;
             }
             catch (BrokenCircuitException ex)
             {
-                _logger.LogWarning("FCM service circuit breaker is open, notification not sent: {Message}",
-                    ex.Message);
+                _logger.LogWarning(
+                    "FCM service circuit breaker is open, notification not sent: {Message}",
+                    ex.Message
+                );
 
                 return false;
             }
@@ -53,7 +59,10 @@ namespace Notification.Infrastructure.Services
             }
         }
 
-        private async Task<bool> SendToFirebaseAsync(FCMessage fcMessage, CancellationToken cancellationToken)
+        private async Task<bool> SendToFirebaseAsync(
+            FCMessage fcMessage,
+            CancellationToken cancellationToken
+        )
         {
             if (fcMessage.tokens == null || !fcMessage.tokens.Any())
             {
@@ -70,25 +79,30 @@ namespace Notification.Infrastructure.Services
                     Title = fcMessage.title,
                     Body = fcMessage.body,
                 },
-                Data = fcMessage.data
+                Data = fcMessage.data,
             };
 
             // Send to Firebase với cancellation token support
             var response = await _messaging.SendEachForMulticastAsync(message, cancellationToken);
 
-            _logger.LogDebug("FCM response - Success: {SuccessCount}, Failure: {FailureCount}",
-                response.SuccessCount, response.FailureCount);
+            _logger.LogDebug(
+                "FCM response - Success: {SuccessCount}, Failure: {FailureCount}",
+                response.SuccessCount,
+                response.FailureCount
+            );
 
             if (response.FailureCount > 0)
             {
-
                 for (int i = 0; i < response.Responses.Count; i++)
                 {
                     var singleResponse = response.Responses[i];
                     if (!singleResponse.IsSuccess)
                     {
-                        _logger.LogWarning("FCM failed for token {TokenIndex}: {Error}",
-                            i, singleResponse.Exception?.Message);
+                        _logger.LogWarning(
+                            "FCM failed for token {TokenIndex}: {Error}",
+                            i,
+                            singleResponse.Exception?.Message
+                        );
                     }
                 }
 

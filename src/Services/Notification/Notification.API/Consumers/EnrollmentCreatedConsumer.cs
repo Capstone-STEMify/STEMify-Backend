@@ -15,17 +15,20 @@ namespace Notification.API.Consumers
         private readonly ILogger<EnrollmentCreatedConsumer> _logger;
         private readonly IEmailService _emailService;
         private readonly ClientAppSettings _clientAppSettings;
+
         public EnrollmentCreatedConsumer(
             IMediator mediator,
             ILogger<EnrollmentCreatedConsumer> logger,
             IEmailService emailService,
-            IOptions<ClientAppSettings> clientAppSettings)
+            IOptions<ClientAppSettings> clientAppSettings
+        )
         {
             _mediator = mediator;
             _logger = logger;
             _emailService = emailService;
             _clientAppSettings = clientAppSettings.Value;
         }
+
         public async Task Consume(ConsumeContext<EnrollmentCreatedEvent> context)
         {
             _logger.LogInformation(
@@ -38,9 +41,10 @@ namespace Notification.API.Consumers
             {
                 Title = "You’ve Enrolled in a New Course",
                 UserId = request.StudentId,
-                Message = $"Welcome to **{request.CourseTitle}**. \n" +
-                          $"Start your learning journey now!",
-                ClickUrl = $"api/courses/{request.CourseId}"
+                Message =
+                    $"Welcome to **{request.CourseTitle}**. \n"
+                    + $"Start your learning journey now!",
+                ClickUrl = $"api/courses/{request.CourseId}",
             };
             await _mediator.Send(command);
 
@@ -54,7 +58,7 @@ namespace Notification.API.Consumers
 
                 // HtmlBody
                 var htmlBody = EmailTemplateHelper.GetEnrollmentHtmlBody(
-                    request.StudentName, 
+                    request.StudentName,
                     request.CourseTitle,
                     courseLink
                 );
@@ -62,16 +66,26 @@ namespace Notification.API.Consumers
                 try
                 {
                     await _emailService.SendEmailAsync(request.StudentEmail, subject, htmlBody);
-                    _logger.LogInformation("EnrollmentCreatedConsumer: Sent welcome email to {Email}", request.StudentEmail);
+                    _logger.LogInformation(
+                        "EnrollmentCreatedConsumer: Sent welcome email to {Email}",
+                        request.StudentEmail
+                    );
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "EnrollmentCreatedConsumer: Failed to send email to {Email}", request.StudentEmail);
+                    _logger.LogError(
+                        ex,
+                        "EnrollmentCreatedConsumer: Failed to send email to {Email}",
+                        request.StudentEmail
+                    );
                 }
             }
             else
             {
-                _logger.LogWarning("EnrollmentCreatedConsumer: Student email is missing for enrollment ID {Id}", request.Id);
+                _logger.LogWarning(
+                    "EnrollmentCreatedConsumer: Student email is missing for enrollment ID {Id}",
+                    request.Id
+                );
             }
         }
     }

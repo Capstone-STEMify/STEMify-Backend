@@ -2,8 +2,8 @@
 using Infrastructure.Abstractions.Paging;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.StudentProgressProxy;
-using Shared.Protos.Classroom;
 using Shared.Helper;
+using Shared.Protos.Classroom;
 
 namespace Business.BusinessServices.StudentProgressBusiness
 {
@@ -11,12 +11,20 @@ namespace Business.BusinessServices.StudentProgressBusiness
     {
         private readonly IStudentProgressServiceProxy _studentProgressServiceProxy;
         private readonly ILogger<StudentProgressBusiness> _logger;
-        public StudentProgressBusiness(IStudentProgressServiceProxy studentProgressServiceProxy, ILogger<StudentProgressBusiness> logger)
+
+        public StudentProgressBusiness(
+            IStudentProgressServiceProxy studentProgressServiceProxy,
+            ILogger<StudentProgressBusiness> logger
+        )
         {
             _studentProgressServiceProxy = studentProgressServiceProxy;
             _logger = logger;
         }
-        public async Task<StudentLessonProgressResponse> UpdateLessonProgressAsync(int enrollmentId, int lessonId)
+
+        public async Task<StudentLessonProgressResponse> UpdateLessonProgressAsync(
+            int enrollmentId,
+            int lessonId
+        )
         {
             var GrpcRequest = new UpdateLessonProgressRequest
             {
@@ -30,12 +38,16 @@ namespace Business.BusinessServices.StudentProgressBusiness
                 Id = result.LessonProgress.Id,
                 LessonId = result.LessonProgress.LessonId,
                 Status = result.LessonProgress.Status,
-                CompletedAt = result.LessonProgress.CompletedAt?.ToDateTimeUtc()
+                CompletedAt = result.LessonProgress.CompletedAt?.ToDateTimeUtc(),
             };
             return response;
         }
 
-        public async Task<StudentSectionProgressResponse> UpdateSectionProgressAsync(int enrollmentId, int lessonId, int sectionId)
+        public async Task<StudentSectionProgressResponse> UpdateSectionProgressAsync(
+            int enrollmentId,
+            int lessonId,
+            int sectionId
+        )
         {
             var GrpcRequest = new UpdateSectionProgressRequest
             {
@@ -51,27 +63,32 @@ namespace Business.BusinessServices.StudentProgressBusiness
                 Id = result.SectionProgress.Id,
                 SectionId = result.SectionProgress.SectionId,
                 Status = result.SectionProgress.Status,
-                CompletedAt = result.SectionProgress.CompletedAt?.ToDateTimeUtc()
+                CompletedAt = result.SectionProgress.CompletedAt?.ToDateTimeUtc(),
             };
             return response;
         }
 
-        public async Task<PageList<StudentLessonProgressResponse>> GetPagedLessonProgressAsycn(int enrollmentId)
+        public async Task<PageList<StudentLessonProgressResponse>> GetPagedLessonProgressAsycn(
+            int enrollmentId
+        )
         {
-            var request = new GetLessonProgressRequest
-            {
-                EnrollmentId = enrollmentId
-            };
+            var request = new GetLessonProgressRequest { EnrollmentId = enrollmentId };
             var result = await _studentProgressServiceProxy.GetPagedLessonProgressAsync(request);
-            _logger.LogInformation("Retrieved {count} lesson progress for enrollment {EnrollmentId}.", result.TotalCount, enrollmentId);
-            
-            var lessonProgressList = result.LessonProgress.Select(lp => new StudentLessonProgressResponse
-            {
-                Id = lp.Id,
-                LessonId = lp.LessonId,
-                Status = lp.Status,
-                CompletedAt = lp.CompletedAt?.ToDateTimeUtc()
-            }).ToList();
+            _logger.LogInformation(
+                "Retrieved {count} lesson progress for enrollment {EnrollmentId}.",
+                result.TotalCount,
+                enrollmentId
+            );
+
+            var lessonProgressList = result
+                .LessonProgress.Select(lp => new StudentLessonProgressResponse
+                {
+                    Id = lp.Id,
+                    LessonId = lp.LessonId,
+                    Status = lp.Status,
+                    CompletedAt = lp.CompletedAt?.ToDateTimeUtc(),
+                })
+                .ToList();
 
             var response = new PageList<StudentLessonProgressResponse>(
                 lessonProgressList,
@@ -82,23 +99,32 @@ namespace Business.BusinessServices.StudentProgressBusiness
             return response;
         }
 
-        public async Task<PageList<StudentSectionProgressResponse>> GetPagedSectionProgressAsycn(int enrollmentId, int lessonId)
+        public async Task<PageList<StudentSectionProgressResponse>> GetPagedSectionProgressAsycn(
+            int enrollmentId,
+            int lessonId
+        )
         {
             var request = new GetSectionProgressRequest
             {
                 EnrollmentId = enrollmentId,
-                LessonId = lessonId
+                LessonId = lessonId,
             };
             var result = await _studentProgressServiceProxy.GetPagedSectionProgressAsync(request);
-            _logger.LogInformation("Retrieved {count} section progress for lesson {id}.", result.TotalCount, lessonId);
+            _logger.LogInformation(
+                "Retrieved {count} section progress for lesson {id}.",
+                result.TotalCount,
+                lessonId
+            );
 
-            var sectionProgressList = result.SectionProgress.Select(lp => new StudentSectionProgressResponse
-            {
-                Id = lp.Id,
-                SectionId = lp.SectionId,
-                Status = lp.Status,
-                CompletedAt = lp.CompletedAt?.ToDateTimeUtc()
-            }).ToList();
+            var sectionProgressList = result
+                .SectionProgress.Select(lp => new StudentSectionProgressResponse
+                {
+                    Id = lp.Id,
+                    SectionId = lp.SectionId,
+                    Status = lp.Status,
+                    CompletedAt = lp.CompletedAt?.ToDateTimeUtc(),
+                })
+                .ToList();
 
             var response = new PageList<StudentSectionProgressResponse>(
                 sectionProgressList,

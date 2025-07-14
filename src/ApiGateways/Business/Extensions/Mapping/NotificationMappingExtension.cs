@@ -108,10 +108,7 @@ namespace Business.Extensions.Mapping
                     "Notification update request cannot be null"
                 );
             }
-            return new UpdateNotificationRequest
-            {
-                IsRead = notificationUpdate.IsRead,
-            };
+            return new UpdateNotificationRequest { IsRead = notificationUpdate.IsRead };
         }
     }
 }

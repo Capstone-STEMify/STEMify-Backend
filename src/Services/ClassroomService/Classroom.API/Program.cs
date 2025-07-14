@@ -4,12 +4,99 @@ using Classroom.Application.Extensions;
 using Classroom.Infrastructure.Extensions;
 using Classroom.Infrastructure.Persistence;
 using Infrastructure.Middlewares;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+
+// Configure Kestrel for HTTP/2 without TLS (for Azure Container Apps)
+builder.WebHost.ConfigureKestrel(options =>
+{
+    // Enable HTTP/2 for gRPC without TLS for Azure Container Apps
+    options.ConfigureEndpointDefaults(endpointOptions =>
+    {
+        endpointOptions.Protocols = Microsoft
+            .AspNetCore
+            .Server
+            .Kestrel
+            .Core
+            .HttpProtocols
+            .Http1AndHttp2;
+    });
+
+    // For Azure Container Apps internal communication
+    if (builder.Environment.IsProduction())
+    {
+        Console.WriteLine(
+            "🔧 Classroom API - Production mode: Configuring Azure Container Apps endpoints"
+        );
+
+        // HTTP endpoint for internal gRPC calls - Support both HTTP/1.1 and HTTP/2
+        options.ListenAnyIP(
+            8080,
+            listenOptions =>
+            {
+                listenOptions.Protocols = Microsoft
+                    .AspNetCore
+                    .Server
+                    .Kestrel
+                    .Core
+                    .HttpProtocols
+                    .Http1AndHttp2;
+                listenOptions.UseConnectionLogging();
+                Console.WriteLine(
+                    "✅ Classroom API - Configured HTTP endpoint on port 8080 (HTTP/1.1 + HTTP/2)"
+                );
+            }
+        );
+
+        // HTTPS endpoint for external API calls (Azure requires HTTPS)
+        options.ListenAnyIP(
+            8081,
+            listenOptions =>
+            {
+                listenOptions.UseHttps(); // Enable TLS/HTTPS
+                listenOptions.Protocols = Microsoft
+                    .AspNetCore
+                    .Server
+                    .Kestrel
+                    .Core
+                    .HttpProtocols
+                    .Http1AndHttp2;
+                listenOptions.UseConnectionLogging();
+                Console.WriteLine(
+                    "✅ Classroom API - Configured HTTPS endpoint on port 8081 (HTTP/1.1 + HTTP/2 + TLS)"
+                );
+            }
+        );
+    }
+    else
+    {
+        Console.WriteLine(
+            "🔧 Classroom API - Development mode: Using default Kestrel configuration"
+        );
+    }
+});
+
+// Add security middleware for internal gRPC calls
+// builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+//     .AddJwtBearer(options =>
+//     {
+//         options.Authority = builder.Configuration["IdentityServiceUrl"];
+//         options.RequireHttpsMetadata = false; // Allow HTTP for internal calls
+//         options.TokenValidationParameters.ValidateAudience = false;
+//         options.TokenValidationParameters.NameClaimType = "username";
+//     });
+
+// // Add authorization for gRPC services
+// builder.Services.AddAuthorization(options =>
+// {
+//     options.AddPolicy("InternalService", policy =>
+//         policy.RequireClaim("scope", "internal_api"));
+// });
 
 // Add services to the container.
 
@@ -39,8 +126,8 @@ builder.AddNpgsqlDbContext<ClassroomDbContext>(
     }
 );
 
-builder.Services
-    .AddInfrastructureServices(builder.Configuration)
+builder
+    .Services.AddInfrastructureServices(builder.Configuration)
     .AddApplicationServices(builder.Configuration)
     .AddApiServices(builder.Configuration);
 
@@ -60,6 +147,82 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseMiddleware<ErrorWrappingMiddleware>();
+
+// 🔍 Azure Container Apps gRPC debugging middleware
+app.Use(
+    async (context, next) =>
+    {
+        var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+
+        // Log all incoming requests for debugging
+        logger.LogInformation(
+            "🌐 Classroom API - Incoming request: {Method} {Path} | Protocol: {Protocol} | Host: {Host} | RemoteIP: {RemoteIP}",
+            context.Request.Method,
+            context.Request.Path,
+            context.Request.Protocol,
+            context.Request.Host,
+            context.Connection.RemoteIpAddress
+        );
+
+        // Special logging for gRPC requests
+        if (
+            context.Request.Path.StartsWithSegments("/classroom.")
+            || context.Request.ContentType?.Contains("application/grpc") == true
+        )
+        {
+            logger.LogInformation(
+                "🔧 gRPC Request - Path: {Path} | Content-Type: {ContentType} | User-Agent: {UserAgent}",
+                context.Request.Path,
+                context.Request.ContentType,
+                context.Request.Headers.UserAgent.ToString()
+            );
+        }
+
+        await next();
+
+        // Log response for debugging
+        logger.LogInformation(
+            "📤 Response - Status: {StatusCode} | Content-Type: {ContentType}",
+            context.Response.StatusCode,
+            context.Response.ContentType
+        );
+    }
+);
+
+// Add security middleware for internal request validation
+// app.Use(async (context, next) =>
+// {
+//     var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+
+//     // Check if this is a gRPC request
+//     var isGrpcRequest = context.Request.Path.StartsWithSegments("/classroom.");
+
+//     if (isGrpcRequest)
+//     {
+//         // Log security events for gRPC calls
+//         logger.LogInformation(
+//             "🔒 gRPC Security Check - Path: {Path}, Protocol: {Protocol}, RemoteIP: {RemoteIP}",
+//             context.Request.Path,
+//             context.Request.Protocol,
+//             context.Connection.RemoteIpAddress
+//         );
+
+//         // Validate internal request (optional - for additional security)
+//         var userAgent = context.Request.Headers.UserAgent.ToString();
+//         var isInternalRequest = userAgent.Contains("ApiGateway") ||
+//                                context.Request.Headers.ContainsKey("X-Internal-Request");
+
+//         if (!isInternalRequest)
+//         {
+//             logger.LogWarning(
+//                 "⚠️ Potential external gRPC access attempt - UserAgent: {UserAgent}",
+//                 userAgent
+//             );
+//         }
+//     }
+
+//     await next();
+// });
 
 app.UseHttpsRedirection();
 

@@ -1,7 +1,7 @@
-﻿using Contracts.Abstractions.Services;
-using Microsoft.Extensions.Configuration;
-using CloudinaryDotNet;
+﻿using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
+using Contracts.Abstractions.Services;
+using Microsoft.Extensions.Configuration;
 using Shared.DTOs.Cloudinary;
 
 namespace Infrastructure.Abstractions.Services.Cloudinary
@@ -12,10 +12,11 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
 
         public CloudinaryService(IConfiguration configuration)
         {
-            _cloudinary = new CloudinaryDotNet.Cloudinary(new Account(
-                configuration["Cloudinary:CloudName"],
-                configuration["Cloudinary:ApiKey"],
-                configuration["Cloudinary:ApiSecret"]
+            _cloudinary = new CloudinaryDotNet.Cloudinary(
+                new Account(
+                    configuration["Cloudinary:CloudName"],
+                    configuration["Cloudinary:ApiKey"],
+                    configuration["Cloudinary:ApiSecret"]
                 )
             );
         }
@@ -28,7 +29,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                 {
                     File = new FileDescription(filePath),
                     PublicId = publicId,
-                    Overwrite = true
+                    Overwrite = true,
                 };
 
                 var uploadResult = await _cloudinary.UploadAsync(uploadParams);
@@ -38,7 +39,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                 return new UploadVideoResponse
                 {
                     VideoUri = uploadResult.Url.ToString(),
-                    Duration = (int)duration.TotalMinutes
+                    Duration = (int)duration.TotalMinutes,
                 };
             }
             catch (Exception ex)
@@ -53,7 +54,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
             {
                 var deletionParams = new DeletionParams(publicId)
                 {
-                    ResourceType = ResourceType.Video
+                    ResourceType = ResourceType.Video,
                 };
 
                 var deletionResult = await _cloudinary.DestroyAsync(deletionParams);
@@ -82,7 +83,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                 {
                     File = new FileDescription(fileName, stream),
                     PublicId = Path.GetFileNameWithoutExtension(fileName),
-                    Overwrite = true
+                    Overwrite = true,
                 };
 
                 var uploadResult = await _cloudinary.UploadAsync(uploadParams);
@@ -97,7 +98,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                 var uploadParams = new ImageUploadParams
                 {
                     File = new FileDescription(file.FileName, stream),
-                    Overwrite = true
+                    Overwrite = true,
                 };
 
                 var uploadResult = await _cloudinary.UploadAsync(uploadParams);
@@ -167,7 +168,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                     {
                         File = new FileDescription(request.FileName, stream),
                         Overwrite = true,
-                        PublicId = Path.GetFileNameWithoutExtension(request.FileName)
+                        PublicId = Path.GetFileNameWithoutExtension(request.FileName),
                     };
 
                     var uploadResult = await _cloudinary.UploadAsync(uploadParams);
@@ -177,7 +178,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                     return new UploadVideoResponse
                     {
                         VideoUri = uploadResult.Url.ToString(),
-                        Duration = (int)duration.TotalMinutes
+                        Duration = (int)duration.TotalMinutes,
                     };
                 }
             }
