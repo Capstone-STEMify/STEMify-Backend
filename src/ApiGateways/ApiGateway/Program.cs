@@ -6,6 +6,7 @@ using Business.Extensions;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using ProxyService.Extensions;
+using System.Collections.Generic;
 
 namespace ApiGateway;
 
@@ -13,7 +14,26 @@ public class Program
 {
     public static void Main(string[] args)
     {
+        // Enable unencrypted HTTP/2 (h2c) to allow internal gRPC calls over http://
+        AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
+
         var builder = WebApplication.CreateBuilder(args);
+
+        // When running inside Azure Container Apps, route gRPC traffic directly to the
+        // internal Classroom service DNS instead of the public ingress FQDN.
+        //console log for azure container apps environment id if it exist 
+        Console.WriteLine($"🔧 API Gateway - Azure Container Apps Environment ID: {Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_ID")}");
+
+        if (!builder.Environment.IsDevelopment() &&
+            !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_ID")))
+        {
+            const string internalClassroomUrl = "http://classroom-api:8080";
+            builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["GrpcClassroomUrl"] = internalClassroomUrl,
+            });
+            Console.WriteLine($"🔧 API Gateway - Internal gRPC routing enabled. GrpcClassroomUrl → {internalClassroomUrl}");
+        }
 
         // Add services to the container.
         if (!builder.Environment.IsDevelopment())
