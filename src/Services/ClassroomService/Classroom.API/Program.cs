@@ -13,39 +13,33 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
-// 🔧 CRITICAL FIX: Configure Kestrel for both Development AND Production
-// to ensure classroom-api listens on port 8080 with HTTP/1.1 + HTTP/2 (h2c)
+// 🔧 CRITICAL FIX: Configure Kestrel for dynamic port allocation
+// Let Azure Container Apps handle port assignment to avoid conflicts
 builder.WebHost.ConfigureKestrel(options =>
 {
-    var port = builder.Configuration.GetValue("PORT", 8080);
-    var aspnetcoreUrls = builder.Configuration.GetValue("ASPNETCORE_URLS", "");
-    var httpPorts = builder.Configuration.GetValue("ASPNETCORE_HTTP_PORTS", "8080");
-
     Console.WriteLine($"🔧 Classroom API - Environment: {builder.Environment.EnvironmentName}");
-    Console.WriteLine($"🔧 Classroom API - PORT: {port}");
-    Console.WriteLine($"🔧 Classroom API - ASPNETCORE_URLS: {aspnetcoreUrls}");
-    Console.WriteLine($"🔧 Classroom API - ASPNETCORE_HTTP_PORTS: {httpPorts}");
 
-    // Configure single endpoint for both HTTP/1.1 and HTTP/2 (gRPC)
-    // This is REQUIRED for Azure Container Apps where only port 8080 is exposed
-    options.ListenAnyIP(port, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft
-            .AspNetCore
-            .Server
-            .Kestrel
-            .Core
-            .HttpProtocols
-            .Http1AndHttp2;
-
-        listenOptions.UseConnectionLogging();
-
-        Console.WriteLine($"✅ Classroom API - Configured endpoint on port {port} with protocols: {listenOptions.Protocols}");
-        Console.WriteLine($"🌐 Classroom API - Supporting both REST API and gRPC on single port");
-    });
-
+    // Use dynamic port allocation - let Azure Container Apps assign the port
+    // This prevents port binding conflicts in production
     if (builder.Environment.IsProduction())
     {
+        // In production, Azure Container Apps will set the PORT environment variable
+        var port = Environment.GetEnvironmentVariable("PORT");
+        if (!string.IsNullOrEmpty(port) && int.TryParse(port, out var portNumber))
+        {
+            Console.WriteLine($"🔧 Classroom API - Using Azure Container Apps assigned port: {portNumber}");
+            options.ListenAnyIP(portNumber, listenOptions =>
+            {
+                listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
+                Console.WriteLine($"✅ Classroom API - Configured endpoint on port {portNumber} with HTTP/1.1 and HTTP/2 support");
+            });
+        }
+        else
+        {
+            // Fallback to default behavior if PORT is not set
+            Console.WriteLine("🔧 Classroom API - No PORT environment variable found, using default configuration");
+        }
+
         // Production-specific settings for Azure Container Apps
         options.Limits.MaxConcurrentConnections = 1000;
         options.Limits.MaxConcurrentUpgradedConnections = 100;
@@ -56,7 +50,15 @@ builder.WebHost.ConfigureKestrel(options =>
     }
     else
     {
-        Console.WriteLine("🔧 Classroom API - Development mode with default limits");
+        // Development mode - use port 8080 for consistency
+        var port = 8080;
+        Console.WriteLine($"🔧 Classroom API - Development mode using port: {port}");
+        options.ListenAnyIP(port, listenOptions =>
+        {
+            listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1AndHttp2;
+            listenOptions.UseConnectionLogging();
+            Console.WriteLine($"✅ Classroom API - Development endpoint configured on port {port}");
+        });
     }
 });
 

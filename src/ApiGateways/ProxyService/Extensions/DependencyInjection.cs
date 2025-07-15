@@ -145,18 +145,8 @@ namespace ProxyService.Extensions
             );
             if (!string.IsNullOrEmpty(containerAppsDomain))
             {
-                // ✅ Azure Container Apps gRPC URLs - try with port first, fallback to no port
-                var azureUrlWithPort = configKey switch
-                {
-                    "GrpcClassroomUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
-                    "GrpcResourceUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
-                    "GrpcNotificationUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
-                    "GrpcIdentityUrl" => $"http://identity-api.{containerAppsDomain}:8080",
-                    _ => $"http://{serviceName}.{containerAppsDomain}:8080",
-                };
-
-                // Alternative without port for Azure Container Apps internal communication
-                var azureUrlNoPort = configKey switch
+                // ✅ Azure Container Apps gRPC URLs - use internal service discovery without ports
+                var azureUrl = configKey switch
                 {
                     "GrpcClassroomUrl" => $"http://{serviceName}.{containerAppsDomain}",
                     "GrpcResourceUrl" => $"http://{serviceName}.{containerAppsDomain}",
@@ -166,12 +156,9 @@ namespace ProxyService.Extensions
                 };
 
                 Console.WriteLine(
-                    $"⚠️ [{configKey}] not found in config. Using Azure fallback with port: {azureUrlWithPort}"
+                    $"⚠️ [{configKey}] not found in config. Using Azure Container Apps internal service discovery: {azureUrl}"
                 );
-                Console.WriteLine(
-                    $"ℹ️ Alternative without port available: {azureUrlNoPort}"
-                );
-                return azureUrlWithPort;
+                return azureUrl;
             }
 
             // Fallback 2: Development/localhost URLs
@@ -180,7 +167,8 @@ namespace ProxyService.Extensions
                 "GrpcNotificationUrl" => "http://localhost:7004",
                 "GrpcResourceUrl" => "https://localhost:7003",
                 "GrpcClassroomUrl" => "https://localhost:7001",
-                _ => "http://localhost:8080",
+                "GrpcIdentityUrl" => "https://localhost:7002",
+                _ => "https://localhost:7001", // Default to classroom service port for development
             };
 
             Console.WriteLine(

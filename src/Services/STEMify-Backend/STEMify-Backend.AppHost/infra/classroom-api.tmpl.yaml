@@ -32,8 +32,6 @@ properties:
             value: {{ .Env.MANAGED_IDENTITY_CLIENT_ID }}
           - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
             value: "true"
-          # - name: HTTP_PORTS
-          #   value: '{{ targetPortOrDefault 0 }}'
           - name: OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES
             value: "true"
           - name: OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EXCEPTION_LOG_ATTRIBUTES
@@ -45,24 +43,17 @@ properties:
           - name: GrpcResourceUrl
             value: http://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: GrpcIdentityUrl
-            value: http://identity-api:8080
+            value: http://identity-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: RabbitMq__Url
             value: {{ .Env.RABBITMQ_URL }}
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
-          - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8080 }}
+          # Remove conflicting port configurations - let Azure Container Apps handle port allocation
           # Single-port approach: Configure single Http endpoint for both HTTP/1.1 and HTTP/2 (gRPC)
           - name: Kestrel__Endpoints__Http__Protocols
             value: Http1AndHttp2
-          - name: Kestrel__Endpoints__Http__Url
-            value: http://+:{{ targetPortOrDefault 8080 }}
-          # Add environment variables to support dual protocol
-          - name: ASPNETCORE_HTTP_PORTS
-            value: '{{ targetPortOrDefault 8080 }}'
-          - name: ASPNETCORE_HTTPS_PORTS
-            value: ''
         # Add health probes to ensure proper startup order (within Azure limits)
+        # Use dynamic port allocation for health checks
         probes:
           - type: Startup
             httpGet:

@@ -30,27 +30,11 @@ public class Program
     !string.IsNullOrEmpty(containerAppsEnvId) &&
     !string.IsNullOrEmpty(containerAppsDomain))
         {
-            // Try both formats: with port 8080 (primary) and without port (fallback)
-            var usePortInUrls = Environment.GetEnvironmentVariable("AZURE_GRPC_USE_PORT") != "false";
-
-            string internalClassroomUrl, internalResourceUrl, internalIdentityUrl, internalNotificationUrl;
-
-            if (usePortInUrls)
-            {
-                internalClassroomUrl = $"http://classroom-api.{containerAppsDomain}:8080";
-                internalResourceUrl = $"http://resource-api.{containerAppsDomain}:8080";
-                internalIdentityUrl = $"http://identity-api.{containerAppsDomain}:8080";
-                internalNotificationUrl = $"http://notification-api.{containerAppsDomain}:8080";
-                Console.WriteLine("🔧 API Gateway - Using gRPC URLs with port 8080 (Azure Container Apps)");
-            }
-            else
-            {
-                internalClassroomUrl = $"http://classroom-api.{containerAppsDomain}";
-                internalResourceUrl = $"http://resource-api.{containerAppsDomain}";
-                internalIdentityUrl = $"http://identity-api.{containerAppsDomain}";
-                internalNotificationUrl = $"http://notification-api.{containerAppsDomain}";
-                Console.WriteLine("🔧 API Gateway - Using gRPC URLs without port (Azure Container Apps internal)");
-            }
+            // Use Azure Container Apps internal service discovery without hardcoded ports
+            var internalClassroomUrl = $"http://classroom-api.{containerAppsDomain}";
+            var internalResourceUrl = $"http://resource-api.{containerAppsDomain}";
+            var internalIdentityUrl = $"http://identity-api.{containerAppsDomain}";
+            var internalNotificationUrl = $"http://notification-api.{containerAppsDomain}";
 
             builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
@@ -58,19 +42,14 @@ public class Program
                 ["GrpcResourceUrl"] = internalResourceUrl,
                 ["GrpcIdentityUrl"] = internalIdentityUrl,
                 ["GrpcNotificationUrl"] = internalNotificationUrl,
-                // Backup URLs without port for automatic fallback
-                ["GrpcClassroomUrlNoPort"] = $"http://classroom-api.{containerAppsDomain}",
-                ["GrpcResourceUrlNoPort"] = $"http://resource-api.{containerAppsDomain}",
-                ["GrpcIdentityUrlNoPort"] = $"http://identity-api.{containerAppsDomain}",
-                ["GrpcNotificationUrlNoPort"] = $"http://notification-api.{containerAppsDomain}",
             });
 
-            Console.WriteLine($"🔧 API Gateway - Internal gRPC routing enabled (Domain: {containerAppsDomain}):");
+            Console.WriteLine($"🔧 API Gateway - Azure Container Apps internal service discovery enabled (Domain: {containerAppsDomain}):");
             Console.WriteLine($"   GrpcClassroomUrl → {internalClassroomUrl}");
             Console.WriteLine($"   GrpcResourceUrl → {internalResourceUrl}");
             Console.WriteLine($"   GrpcIdentityUrl → {internalIdentityUrl}");
             Console.WriteLine($"   GrpcNotificationUrl → {internalNotificationUrl}");
-            Console.WriteLine($"💡 Tip: Set AZURE_GRPC_USE_PORT=false to disable port in URLs if connection fails");
+            Console.WriteLine("✅ Using dynamic port allocation - Azure Container Apps handles internal routing");
         }
         else if (!builder.Environment.IsDevelopment())
         {

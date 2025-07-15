@@ -29,8 +29,6 @@ properties:
             value: {{ .Env.MANAGED_IDENTITY_CLIENT_ID }}
           - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
             value: "true"
-          # - name: HTTP_PORTS
-          #   value: '{{ targetPortOrDefault 0 }}'
           - name: OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES
             value: "true"
           - name: OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EXCEPTION_LOG_ATTRIBUTES
@@ -49,13 +47,14 @@ properties:
             value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: services__resource-api__https__0
             value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
-          # Use internal h2c URLs for gRPC communication (HTTP/2 over cleartext)
+          # Use internal Azure Container Apps service discovery for gRPC communication
+          # Remove hardcoded ports - Azure Container Apps handles internal routing
           - name: GrpcClassroomUrl
-            value: http://classroom-api:8080
+            value: http://classroom-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: GrpcResourceUrl
-            value: http://resource-api:8080
+            value: http://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: IdentityServiceUrl
-            value: http://identity:8080
+            value: http://identity-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ClientApp
             value: {{ if .Env.CLIENT_APP_URL }}{{ .Env.CLIENT_APP_URL }}{{ else }}https://localhost:3000{{ end }}
           - name: RedisConfig__Host
@@ -66,13 +65,37 @@ properties:
             value: {{ if .Env.REDIS_PASSWORD }}{{ .Env.REDIS_PASSWORD }}{{ else }}{{ end }}
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
-          - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8080 }}
-          # Add environment variables to support dual protocol
-          - name: ASPNETCORE_HTTP_PORTS
-            value: '{{ targetPortOrDefault 8080 }}'
-          - name: ASPNETCORE_HTTPS_PORTS
-            value: ''
+          # Remove conflicting port configurations - let Azure Container Apps handle port allocation
+        # Add health probes to ensure proper startup order (within Azure limits)
+        # Use dynamic port allocation for health checks
+        probes:
+          - type: Startup
+            httpGet:
+              path: "/health"
+              port: {{ targetPortOrDefault 8080 }}
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            timeoutSeconds: 10
+            failureThreshold: 20
+            successThreshold: 1
+          - type: Readiness
+            httpGet:
+              path: "/health"
+              port: {{ targetPortOrDefault 8080 }}
+            initialDelaySeconds: 45
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+            successThreshold: 1
+          - type: Liveness
+            httpGet:
+              path: "/health"
+              port: {{ targetPortOrDefault 8080 }}
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+            successThreshold: 1
     scale:
       minReplicas: 1
 tags:

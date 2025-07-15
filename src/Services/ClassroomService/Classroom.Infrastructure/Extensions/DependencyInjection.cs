@@ -108,7 +108,7 @@ namespace Classroom.Infrastructure.Extensions
             {
                 "GrpcResourceUrl" => "https://localhost:7003",
                 "GrpcIdentityUrl" => "https://localhost:7002",
-                _ => "http://localhost:8080",
+                _ => "https://localhost:7001", // Default to classroom service port for development
             };
 
             Console.WriteLine(

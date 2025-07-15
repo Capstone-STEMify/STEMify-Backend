@@ -39,51 +39,47 @@ properties:
           - name: OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY
             value: in_memory
           - name: services__identity__http__0
-            value: http://identity:8080
+            value: http://identity-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: services__identity__https__0
             value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ConnectionStrings__stemifyidentity
             secretRef: connectionstrings--stemifyidentity
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
-          - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8080 }}
+          # Remove conflicting port configurations - let Azure Container Apps handle port allocation
           # Single-port approach: Configure single Http endpoint for both HTTP/1.1 and HTTP/2 (gRPC)
           - name: Kestrel__Endpoints__Http__Protocols
             value: Http1AndHttp2
-          - name: Kestrel__Endpoints__Http__Url
-            value: http://+:{{ targetPortOrDefault 8080 }}
-          # Add environment variables to support dual protocol
-          - name: ASPNETCORE_HTTP_PORTS
-            value: '{{ targetPortOrDefault 8080 }}'
-          - name: ASPNETCORE_HTTPS_PORTS
-            value: ''
-        # Add health probes to ensure proper startup order
-        # probes:
-        #   - type: Startup
-        #     httpGet:
-        #       path: "/health/ready"
-        #       port: {{ targetPortOrDefault 8080 }}
-        #     initialDelaySeconds: 60
-        #     periodSeconds: 10
-        #     timeoutSeconds: 5
-        #     failureThreshold: 90
-        #   - type: Readiness
-        #     httpGet:
-        #       path: "/health/ready"
-        #       port: {{ targetPortOrDefault 8080 }}
-        #     initialDelaySeconds: 30
-        #     periodSeconds: 5
-        #     timeoutSeconds: 5
-        #     failureThreshold: 24
-        #   - type: Liveness
-        #     httpGet:
-        #       path: "/health"
-        #       port: {{ targetPortOrDefault 8080 }}
-        #     initialDelaySeconds: 60
-        #     periodSeconds: 30
-        #     timeoutSeconds: 5
-        #     failureThreshold: 3
+        # Add health probes to ensure proper startup order (within Azure limits)
+        # Use dynamic port allocation for health checks
+        probes:
+          - type: Startup
+            httpGet:
+              path: "/health"
+              port: {{ targetPortOrDefault 8080 }}
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            timeoutSeconds: 10
+            failureThreshold: 20
+            successThreshold: 1
+          - type: Readiness
+            httpGet:
+              path: "/health"
+              port: {{ targetPortOrDefault 8080 }}
+            initialDelaySeconds: 45
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+            successThreshold: 1
+          - type: Liveness
+            httpGet:
+              path: "/health"
+              port: {{ targetPortOrDefault 8080 }}
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+            successThreshold: 1
     scale:
       minReplicas: 1
 tags:
