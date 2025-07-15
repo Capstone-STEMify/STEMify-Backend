@@ -374,10 +374,24 @@ public class UserRepository : IUserRepository
             UniqueUserNameSpecification uniqueUserNameSpec => BuildUniqueUserNameQuery(
                 uniqueUserNameSpec
             ),
+            UserByEmailSpecification userByEmailSpec => BuildUserByEmailQuery(userByEmailSpec),
+            UserByUserNameSpecification userByUserNameSpec => BuildUserByUserNameQuery(
+                userByUserNameSpec
+            ),
             _ => throw new NotSupportedException(
                 $"Specification type {specification.GetType().Name} is not supported"
             ),
         };
+    }
+
+    private IQueryable<ApplicationUser> BuildUserByEmailQuery(UserByEmailSpecification spec)
+    {
+        return _context.Users.Where(u => u.Email == spec.Email.Value);
+    }
+
+    private IQueryable<ApplicationUser> BuildUserByUserNameQuery(UserByUserNameSpecification spec)
+    {
+        return _context.Users.Where(u => u.UserName == spec.UserName.Value);
     }
 
     private IQueryable<ApplicationUser> BuildStudentsWithProfilesQuery(
@@ -452,7 +466,7 @@ public class UserRepository : IUserRepository
 
     private IQueryable<ApplicationUser> BuildUserByIdQuery(UserByIdSpecification spec)
     {
-        var query = _context.Users.AsQueryable();
+        var query = _context.Users.Where(u => u.Id == spec.UserId);
         return query;
     }
 

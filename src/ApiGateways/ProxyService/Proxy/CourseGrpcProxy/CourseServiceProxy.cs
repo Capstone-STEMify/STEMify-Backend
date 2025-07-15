@@ -1,5 +1,4 @@
-﻿using System.Net.Http;
-using Google.Protobuf.WellKnownTypes;
+﻿using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.Base;
@@ -11,18 +10,15 @@ namespace ProxyService.Proxy.CourseGrpcProxy
     {
         private readonly CourseService.CourseServiceClient _courseClient;
         private readonly ILogger<CourseServiceProxy> _logger;
-        private readonly HttpClient _httpClient;
 
         public CourseServiceProxy(
             CourseService.CourseServiceClient courseClient,
-            ILogger<CourseServiceProxy> logger,
-            HttpClient httpClient
+            ILogger<CourseServiceProxy> logger
         )
             : base(typeof(CourseServiceProxy))
         {
             _courseClient = courseClient ?? throw new ArgumentNullException(nameof(courseClient));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         }
 
         public async Task<CourseResponse> GetCourseByIdAsync(int courseId)
