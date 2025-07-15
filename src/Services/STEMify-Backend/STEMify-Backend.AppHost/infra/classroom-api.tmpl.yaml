@@ -43,9 +43,9 @@ properties:
           - name: ConnectionStrings__stemifyclassroom
             secretRef: connectionstrings--stemifyclassroom
           - name: GrpcResourceUrl
-            value: http://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: http://resource-api:8080
           - name: GrpcIdentityUrl
-            value: http://identity-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: http://identity-api:8080
           # Add environment variables to support dual protocol
           - name: ASPNETCORE_HTTP_PORTS
             value: '{{ targetPortOrDefault 8080 }}'
@@ -57,14 +57,10 @@ properties:
             value: Production
           - name: ASPNETCORE_URLS
             value: http://+:{{ targetPortOrDefault 8080 }}
-          - name: Kestrel__Endpoints__WebApi__Protocols
-            value: Http1
-          - name: Kestrel__Endpoints__WebApi__Url
+          - name: Kestrel__Endpoints__Http__Protocols
+            value: Http1AndHttp2
+          - name: Kestrel__Endpoints__Http__Url
             value: http://+:{{ targetPortOrDefault 8080 }}
-          - name: Kestrel__Endpoints__Grpc__Protocols
-            value: Http2
-          - name: Kestrel__Endpoints__Grpc__Url
-            value: http://+:7777
         # Add health probes to ensure proper startup order (within Azure limits)
         # probes:
         #   - type: Startup
