@@ -47,7 +47,11 @@ namespace Identity.API.Services
             ServerCallContext context
         )
         {
-            var query = new GetAllUsersQuery();
+            var query = new GetAllUsersQuery()
+            {
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize,
+            };
             var result = await _mediator.Send(query);
 
             // Map result domain → gRPC

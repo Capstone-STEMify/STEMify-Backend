@@ -112,7 +112,8 @@ namespace Business.BusinessServices.UserBusiness
             try
             {
                 var cacheKey = $"{CacheKeys.Key_User_By_Id}{id}";
-                await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
+                //await _cache.SetAsync(cacheKey, response, TimeSpan.FromDays(1));
+                await _cache.ClearAsync(cacheKey);
                 _logger.LogInformation("Updated cache for user {UserId}.", id);
             }
             catch (Exception ex)
