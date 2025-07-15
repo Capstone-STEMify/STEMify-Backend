@@ -68,7 +68,7 @@ properties:
             httpGet:
               path: "/health"
               port: {{ targetPortOrDefault 8080 }}
-            initialDelaySeconds: 90
+            initialDelaySeconds: 60
             periodSeconds: 15
             timeoutSeconds: 10
             failureThreshold: 20
@@ -86,7 +86,7 @@ properties:
             httpGet:
               path: "/health"
               port: {{ targetPortOrDefault 8080 }}
-            initialDelaySeconds: 120
+            initialDelaySeconds: 60
             periodSeconds: 30
             timeoutSeconds: 10
             failureThreshold: 3
