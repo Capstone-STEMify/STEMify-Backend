@@ -27,12 +27,15 @@ public class Program
         if (!builder.Environment.IsDevelopment() &&
             !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_ID")))
         {
-            const string internalClassroomUrl = "http://classroom-api:8080";
+            const string internalClassroomUrl = "http://classroom-api:7777";
+            const string internalResourceUrl = "http://resource-api:7777";
             builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["GrpcClassroomUrl"] = internalClassroomUrl,
+                ["GrpcResourceUrl"] = internalResourceUrl,
             });
             Console.WriteLine($"🔧 API Gateway - Internal gRPC routing enabled. GrpcClassroomUrl → {internalClassroomUrl}");
+            Console.WriteLine($"🔧 API Gateway - Internal gRPC routing enabled. GrpcResourceUrl → {internalResourceUrl}");
         }
 
         // Add services to the container.

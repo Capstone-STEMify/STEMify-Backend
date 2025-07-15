@@ -50,9 +50,9 @@ properties:
           - name: services__resource-api__https__0
             value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: GrpcClassroomUrl
-            value: https://classroom-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: http://classroom-api:7777
           - name: GrpcResourceUrl
-            value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: http://resource-api:7777
           - name: IdentityServiceUrl
             value: http://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ClientApp
