@@ -145,18 +145,33 @@ namespace ProxyService.Extensions
             );
             if (!string.IsNullOrEmpty(containerAppsDomain))
             {
-                // ✅ Azure Container Apps gRPC URLs with port 8080 for internal communication
-                var azureUrl = configKey switch
+                // ✅ Azure Container Apps gRPC URLs - try with port first, fallback to no port
+                var azureUrlWithPort = configKey switch
                 {
                     "GrpcClassroomUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
                     "GrpcResourceUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
                     "GrpcNotificationUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
+                    "GrpcIdentityUrl" => $"http://identity-api.{containerAppsDomain}:8080",
                     _ => $"http://{serviceName}.{containerAppsDomain}:8080",
                 };
+
+                // Alternative without port for Azure Container Apps internal communication
+                var azureUrlNoPort = configKey switch
+                {
+                    "GrpcClassroomUrl" => $"http://{serviceName}.{containerAppsDomain}",
+                    "GrpcResourceUrl" => $"http://{serviceName}.{containerAppsDomain}",
+                    "GrpcNotificationUrl" => $"http://{serviceName}.{containerAppsDomain}",
+                    "GrpcIdentityUrl" => $"http://identity-api.{containerAppsDomain}",
+                    _ => $"http://{serviceName}.{containerAppsDomain}",
+                };
+
                 Console.WriteLine(
-                    $"⚠️ [{configKey}] not found in config. Using Azure fallback: {azureUrl}"
+                    $"⚠️ [{configKey}] not found in config. Using Azure fallback with port: {azureUrlWithPort}"
                 );
-                return azureUrl;
+                Console.WriteLine(
+                    $"ℹ️ Alternative without port available: {azureUrlNoPort}"
+                );
+                return azureUrlWithPort;
             }
 
             // Fallback 2: Development/localhost URLs

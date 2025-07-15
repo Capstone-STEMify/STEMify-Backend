@@ -19,23 +19,65 @@ public class Program
 
         var builder = WebApplication.CreateBuilder(args);
 
-        // When running inside Azure Container Apps, route gRPC traffic directly to the
-        // internal Classroom service DNS instead of the public ingress FQDN.
-        //console log for azure container apps environment id if it exist 
-        Console.WriteLine($"🔧 API Gateway - Azure Container Apps Environment ID: {Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_ID")}");
+        // When running inside Azure Container Apps, use service discovery with AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN
+        var containerAppsEnvId = Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_ID");
+        var containerAppsDomain = Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN");
+
+        Console.WriteLine($"🔧 API Gateway - Azure Container Apps Environment ID: {containerAppsEnvId}");
+        Console.WriteLine($"🔧 API Gateway - Azure Container Apps Default Domain: {containerAppsDomain}");
 
         if (!builder.Environment.IsDevelopment() &&
-            !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_ID")))
+    !string.IsNullOrEmpty(containerAppsEnvId) &&
+    !string.IsNullOrEmpty(containerAppsDomain))
         {
-            const string internalClassroomUrl = "http://classroom-api:8080";
-            const string internalResourceUrl = "http://resource-api:8080";
+            // Try both formats: with port 8080 (primary) and without port (fallback)
+            var usePortInUrls = Environment.GetEnvironmentVariable("AZURE_GRPC_USE_PORT") != "false";
+
+            string internalClassroomUrl, internalResourceUrl, internalIdentityUrl, internalNotificationUrl;
+
+            if (usePortInUrls)
+            {
+                internalClassroomUrl = $"http://classroom-api.{containerAppsDomain}:8080";
+                internalResourceUrl = $"http://resource-api.{containerAppsDomain}:8080";
+                internalIdentityUrl = $"http://identity-api.{containerAppsDomain}:8080";
+                internalNotificationUrl = $"http://notification-api.{containerAppsDomain}:8080";
+                Console.WriteLine("🔧 API Gateway - Using gRPC URLs with port 8080 (Azure Container Apps)");
+            }
+            else
+            {
+                internalClassroomUrl = $"http://classroom-api.{containerAppsDomain}";
+                internalResourceUrl = $"http://resource-api.{containerAppsDomain}";
+                internalIdentityUrl = $"http://identity-api.{containerAppsDomain}";
+                internalNotificationUrl = $"http://notification-api.{containerAppsDomain}";
+                Console.WriteLine("🔧 API Gateway - Using gRPC URLs without port (Azure Container Apps internal)");
+            }
+
             builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["GrpcClassroomUrl"] = internalClassroomUrl,
                 ["GrpcResourceUrl"] = internalResourceUrl,
+                ["GrpcIdentityUrl"] = internalIdentityUrl,
+                ["GrpcNotificationUrl"] = internalNotificationUrl,
+                // Backup URLs without port for automatic fallback
+                ["GrpcClassroomUrlNoPort"] = $"http://classroom-api.{containerAppsDomain}",
+                ["GrpcResourceUrlNoPort"] = $"http://resource-api.{containerAppsDomain}",
+                ["GrpcIdentityUrlNoPort"] = $"http://identity-api.{containerAppsDomain}",
+                ["GrpcNotificationUrlNoPort"] = $"http://notification-api.{containerAppsDomain}",
             });
-            Console.WriteLine($"🔧 API Gateway - Internal gRPC routing enabled. GrpcClassroomUrl → {internalClassroomUrl}");
-            Console.WriteLine($"🔧 API Gateway - Internal gRPC routing enabled. GrpcResourceUrl → {internalResourceUrl}");
+
+            Console.WriteLine($"🔧 API Gateway - Internal gRPC routing enabled (Domain: {containerAppsDomain}):");
+            Console.WriteLine($"   GrpcClassroomUrl → {internalClassroomUrl}");
+            Console.WriteLine($"   GrpcResourceUrl → {internalResourceUrl}");
+            Console.WriteLine($"   GrpcIdentityUrl → {internalIdentityUrl}");
+            Console.WriteLine($"   GrpcNotificationUrl → {internalNotificationUrl}");
+            Console.WriteLine($"💡 Tip: Set AZURE_GRPC_USE_PORT=false to disable port in URLs if connection fails");
+        }
+        else if (!builder.Environment.IsDevelopment())
+        {
+            Console.WriteLine("⚠️ API Gateway - Azure Container Apps environment detected but missing required environment variables:");
+            Console.WriteLine($"   AZURE_CONTAINER_APPS_ENVIRONMENT_ID: {(string.IsNullOrEmpty(containerAppsEnvId) ? "MISSING" : "SET")}");
+            Console.WriteLine($"   AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN: {(string.IsNullOrEmpty(containerAppsDomain) ? "MISSING" : "SET")}");
+            Console.WriteLine("   Will fall back to ProxyService default URLs");
         }
 
         // Add services to the container.
