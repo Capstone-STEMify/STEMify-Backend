@@ -8,8 +8,6 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    // ⚠️ TESTING: Temporarily commented out for Classroom-only testing
-    /*
     [Route("api/courses")]
     [ApiController]
     public class CourseController : ControllerBase
@@ -96,5 +94,4 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<CourseResponse>>(courses));
         }
     }
-    */
 }

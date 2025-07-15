@@ -17,6 +17,7 @@ COPY src/Services/Identity/Identity.Web/Identity.Web.csproj src/Services/Identit
 COPY src/Services/Identity/Identity.Application/Identity.Application.csproj src/Services/Identity/Identity.Application/Identity.Application.csproj
 COPY src/Services/Identity/Identity.Domain/Identity.Domain.csproj src/Services/Identity/Identity.Domain/Identity.Domain.csproj
 COPY src/Services/Identity/Identity.Infrastructure/Identity.Infrastructure.csproj src/Services/Identity/Identity.Infrastructure/Identity.Infrastructure.csproj
+COPY src/Services/Identity/Identity.API/Identity.API.csproj src/Services/Identity/Identity.API/Identity.API.csproj
 
 # Resource Service
 COPY src/Services/Resource/Resource.API/Resource.API.csproj src/Services/Resource/Resource.API/Resource.API.csproj
@@ -30,6 +31,12 @@ COPY src/ApiGateways/Business/Business.csproj src/ApiGateways/Business/Business.
 COPY src/ApiGateways/CacheRedis/CacheRedis.csproj src/ApiGateways/CacheRedis/CacheRedis.csproj
 COPY src/ApiGateways/Helper/Helper.csproj src/ApiGateways/Helper/Helper.csproj
 COPY src/ApiGateways/ProxyService/ProxyService.csproj src/ApiGateways/ProxyService/ProxyService.csproj
+
+# Notification Service
+COPY src/Services/Notification/Notification.API/Notification.API.csproj src/Services/Notification/Notification.API/Notification.API.csproj
+COPY src/Services/Notification/Notification.Application/Notification.Application.csproj src/Services/Notification/Notification.Application/Notification.Application.csproj
+COPY src/Services/Notification/Notification.Domain/Notification.Domain.csproj src/Services/Notification/Notification.Domain/Notification.Domain.csproj
+COPY src/Services/Notification/Notification.Infrastructure/Notification.Infrastructure.csproj src/Services/Notification/Notification.Infrastructure/Notification.Infrastructure.csproj
 
 # Building Blocks
 COPY src/BuildingBlocks/Caching/Caching.csproj src/BuildingBlocks/Caching/Caching.csproj
