@@ -20,7 +20,8 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         // When running inside Azure Container Apps, route gRPC traffic directly to the
-        // internal service DNS using port 8080 (where both HTTP/1.1 and gRPC are served)
+        // internal Classroom service DNS instead of the public ingress FQDN.
+        //console log for azure container apps environment id if it exist 
         Console.WriteLine($"🔧 API Gateway - Azure Container Apps Environment ID: {Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_ID")}");
 
         if (!builder.Environment.IsDevelopment() &&

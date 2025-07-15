@@ -49,12 +49,13 @@ properties:
             value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: services__resource-api__https__0
             value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          # Use internal h2c URLs for gRPC communication (HTTP/2 over cleartext)
           - name: GrpcClassroomUrl
             value: http://classroom-api:8080
           - name: GrpcResourceUrl
             value: http://resource-api:8080
           - name: IdentityServiceUrl
-            value: http://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: http://identity:8080
           - name: ClientApp
             value: {{ if .Env.CLIENT_APP_URL }}{{ .Env.CLIENT_APP_URL }}{{ else }}https://localhost:3000{{ end }}
           - name: RedisConfig__Host
