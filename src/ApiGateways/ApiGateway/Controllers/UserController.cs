@@ -35,7 +35,7 @@ namespace ApiGateway.Controllers
 
         [HttpPost]
         //[Authorize(Roles = "Admin")]
-        public async Task<IActionResult> CreateUser([FromForm] UserCreateRequest request)
+        public async Task<IActionResult> CreateUser([FromBody] UserCreateRequest request)
         {
             if (request == null)
             {
@@ -54,7 +54,7 @@ namespace ApiGateway.Controllers
         //[Authorize(Roles = "Admin")]
         public async Task<IActionResult> UpdateUser(
             string id,
-            [FromForm] UserUpdateRequest request
+            [FromBody] UserUpdateRequest request
         )
         {
             if (request == null)
