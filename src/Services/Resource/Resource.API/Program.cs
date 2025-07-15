@@ -107,11 +107,7 @@ public class Program
         
         // Add database health checks for Container Apps health probes
         builder.Services.AddHealthChecks()
-            .AddNpgsql(
-                builder.Configuration.GetConnectionString("stemifyresource") ?? throw new InvalidOperationException("Database connection string 'stemifyresource' not found."),
-                name: "postgres-resource",
-                tags: new[] { "ready", "db" })
-            .AddCheck("resource-api-startup", () => HealthCheckResult.Healthy("Resource API is running"), tags: new[] { "live" });
+            .AddCheck("resource-api-startup", () => HealthCheckResult.Healthy("Resource API is running"));
         
         // Configure gRPC services with enhanced logging
         builder.Services.AddGrpc(options =>

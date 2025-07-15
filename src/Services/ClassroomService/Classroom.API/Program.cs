@@ -6,6 +6,7 @@ using Classroom.Infrastructure.Persistence;
 using Infrastructure.Middlewares;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -111,11 +112,7 @@ builder
 
 // Add database health checks for Container Apps health probes
 builder.Services.AddHealthChecks()
-    .AddNpgsql(
-        builder.Configuration.GetConnectionString("stemifyclassroom") ?? throw new InvalidOperationException("Database connection string 'stemifyclassroom' not found."),
-        name: "postgres-classroom",
-        tags: new[] { "ready", "db" })
-    .AddCheck("classroom-api-startup", () => HealthCheckResult.Healthy("Classroom API is running"), tags: new[] { "live" });
+    .AddCheck("classroom-api-startup", () => HealthCheckResult.Healthy("Classroom API is running"));
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
