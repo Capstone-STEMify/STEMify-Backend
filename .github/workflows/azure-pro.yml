@@ -136,6 +136,59 @@ jobs:
        echo "🔍 RabbitMQ URL configured: ${RABBITMQ_URL:0:20}***"
        echo "✅ RabbitMQ environment configured"
 
+    - name: 🧹 Cleanup Previous Container Apps (Port Conflict Prevention)
+      run: |
+        echo "🧹 Cleaning up previous Container App revisions to prevent port conflicts..."
+        
+        # Get resource group and environment info
+        RG_NAME=$(azd env get-values --output json | jq -r '.AZURE_RESOURCE_GROUP_NAME // "rg-stemify"')
+        
+        echo "🔍 Cleaning up in resource group: $RG_NAME"
+        
+        # Stop and delete any inactive revisions for classroom-api
+        echo "🏫 Cleaning up Classroom API revisions..."
+        az containerapp revision list \
+          --name classroom-api \
+          --resource-group $RG_NAME \
+          --query "[?properties.active==\`false\`].name" \
+          --output tsv 2>/dev/null | while read -r revision; do
+          if [ -n "$revision" ]; then
+            echo "🗑️ Deleting inactive revision: $revision"
+            az containerapp revision delete \
+              --name classroom-api \
+              --resource-group $RG_NAME \
+              --revision $revision \
+              --yes 2>/dev/null || echo "⚠️ Failed to delete $revision (may not exist)"
+          fi
+        done
+        
+        # Stop and delete any inactive revisions for resource-api
+        echo "📚 Cleaning up Resource API revisions..."
+        az containerapp revision list \
+          --name resource-api \
+          --resource-group $RG_NAME \
+          --query "[?properties.active==\`false\`].name" \
+          --output tsv 2>/dev/null | while read -r revision; do
+          if [ -n "$revision" ]; then
+            echo "🗑️ Deleting inactive revision: $revision"
+            az containerapp revision delete \
+              --name resource-api \
+              --resource-group $RG_NAME \
+              --revision $revision \
+              --yes 2>/dev/null || echo "⚠️ Failed to delete $revision (may not exist)"
+          fi
+        done
+        
+        # Force restart active revisions to clear port bindings
+        echo "🔄 Restarting active Container Apps to clear port bindings..."
+        az containerapp restart --name classroom-api --resource-group $RG_NAME 2>/dev/null || echo "⚠️ Classroom API restart failed (may not exist yet)"
+        az containerapp restart --name resource-api --resource-group $RG_NAME 2>/dev/null || echo "⚠️ Resource API restart failed (may not exist yet)"
+        
+        echo "⏳ Waiting for cleanup to complete (30 seconds)..."
+        sleep 30
+        
+        echo "✅ Container Apps cleanup completed"
+
     - name: 📊 Deploy Application Services (Sequential to Prevent Port Conflicts)
       run: |
         echo "📊 Step 3: Deploy application services sequentially to prevent port conflicts..."
@@ -145,19 +198,71 @@ jobs:
           echo "🔄 Force redeploying application services to ensure password sync..."
         fi
         
+        # Get resource group for scaling operations
+        RG_NAME=$(azd env get-values --output json | jq -r '.AZURE_RESOURCE_GROUP_NAME // "rg-stemify"')
+        
+        # Scale down existing containers to 0 before deployment
+        echo "⬇️ Scaling down existing containers to prevent port conflicts..."
+        az containerapp update --name classroom-api --resource-group $RG_NAME --min-replicas 0 --max-replicas 0 2>/dev/null || echo "⚠️ Classroom API not found for scaling"
+        az containerapp update --name resource-api --resource-group $RG_NAME --min-replicas 0 --max-replicas 0 2>/dev/null || echo "⚠️ Resource API not found for scaling"
+        
+        echo "⏳ Waiting for scale down to complete (45 seconds)..."
+        sleep 45
+        
         # Deploy classroom-api first
         echo "🏫 Deploying Classroom API..."
-        azd deploy classroom-api --no-prompt
+        if ! azd deploy classroom-api --no-prompt; then
+          echo "❌ Classroom API deployment failed. Checking logs..."
+          az containerapp logs show --name classroom-api --resource-group $RG_NAME --lines 50 2>/dev/null || echo "No logs available"
+          echo "🔄 Retrying deployment with force restart..."
+          azd deploy classroom-api --no-prompt --force || {
+            echo "❌ Classroom API deployment failed after retry"
+            exit 1
+          }
+        fi
         
-        echo "⏳ Waiting for Classroom API readiness (60 seconds)..."
-        sleep 60
+        # Scale up classroom-api
+        echo "⬆️ Scaling up Classroom API..."
+        az containerapp update --name classroom-api --resource-group $RG_NAME --min-replicas 1 --max-replicas 3
+        
+        echo "⏳ Waiting for Classroom API readiness (90 seconds)..."
+        sleep 90
         
         # Deploy resource-api second
         echo "📚 Deploying Resource API..."
-        azd deploy resource-api --no-prompt
+        if ! azd deploy resource-api --no-prompt; then
+          echo "❌ Resource API deployment failed. Checking logs..."
+          az containerapp logs show --name resource-api --resource-group $RG_NAME --lines 50 2>/dev/null || echo "No logs available"
+          echo "🔄 Retrying deployment with force restart..."
+          azd deploy resource-api --no-prompt --force || {
+            echo "❌ Resource API deployment failed after retry"
+            exit 1
+          }
+        fi
         
-        echo "⏳ Waiting for Resource API readiness (45 seconds)..."
-        sleep 45
+        # Scale up resource-api
+        echo "⬆️ Scaling up Resource API..."
+        az containerapp update --name resource-api --resource-group $RG_NAME --min-replicas 1 --max-replicas 3
+        
+        echo "⏳ Waiting for Resource API readiness (60 seconds)..."
+        sleep 60
+        
+        # Verify both services are running
+        echo "🔍 Verifying service health..."
+        CLASSROOM_STATUS=$(az containerapp show --name classroom-api --resource-group $RG_NAME --query "properties.runningStatus" -o tsv 2>/dev/null || echo "Unknown")
+        RESOURCE_STATUS=$(az containerapp show --name resource-api --resource-group $RG_NAME --query "properties.runningStatus" -o tsv 2>/dev/null || echo "Unknown")
+        
+        echo "📊 Service Status:"
+        echo "   Classroom API: $CLASSROOM_STATUS"
+        echo "   Resource API: $RESOURCE_STATUS"
+        
+        if [ "$CLASSROOM_STATUS" != "Running" ] || [ "$RESOURCE_STATUS" != "Running" ]; then
+          echo "⚠️ Some services are not running properly. Check logs for details."
+          echo "📝 Classroom API logs:"
+          az containerapp logs show --name classroom-api --resource-group $RG_NAME --lines 20 2>/dev/null || echo "No logs available"
+          echo "📝 Resource API logs:"
+          az containerapp logs show --name resource-api --resource-group $RG_NAME --lines 20 2>/dev/null || echo "No logs available"
+        fi
         
         echo "✅ Application services deployed successfully"
 
