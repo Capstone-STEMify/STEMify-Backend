@@ -1,6 +1,7 @@
 using MassTransit;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Npgsql;
 using Resource.API.Extensions;
 using Resource.API.Services;
@@ -103,6 +104,15 @@ public class Program
         builder.Services.AddApiServices(builder.Configuration);
         builder.Logging.SetMinimumLevel(LogLevel.Information);
         builder.Logging.AddConsole();
+        
+        // Add database health checks for Container Apps health probes
+        builder.Services.AddHealthChecks()
+            .AddNpgsql(
+                builder.Configuration.GetConnectionString("stemifyresource") ?? throw new InvalidOperationException("Database connection string 'stemifyresource' not found."),
+                name: "postgres-resource",
+                tags: new[] { "ready", "db" })
+            .AddCheck("resource-api-startup", () => HealthCheckResult.Healthy("Resource API is running"), tags: new[] { "live" });
+        
         // Configure gRPC services with enhanced logging
         builder.Services.AddGrpc(options =>
         {

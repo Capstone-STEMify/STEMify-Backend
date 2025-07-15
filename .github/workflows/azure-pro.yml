@@ -136,24 +136,30 @@ jobs:
        echo "🔍 RabbitMQ URL configured: ${RABBITMQ_URL:0:20}***"
        echo "✅ RabbitMQ environment configured"
 
-    - name: 📊 Deploy Application Services (Force Redeploy)
+    - name: 📊 Deploy Application Services (Sequential to Prevent Port Conflicts)
       run: |
-        echo "📊 Step 3: Deploy application services with updated passwords..."
+        echo "📊 Step 3: Deploy application services sequentially to prevent port conflicts..."
         
         # Check if we need to force redeploy due to password change
         if [ "$POSTGRES_PASSWORD" != "admin" ]; then
           echo "🔄 Force redeploying application services to ensure password sync..."
         fi
         
-        # Deploy classroom and resource services in parallel since they don't depend on each other
-        azd deploy classroom-api --no-prompt &
-        azd deploy resource-api --no-prompt &
+        # Deploy classroom-api first
+        echo "🏫 Deploying Classroom API..."
+        azd deploy classroom-api --no-prompt
         
-        # Wait for both to complete
-        wait
+        echo "⏳ Waiting for Classroom API readiness (60 seconds)..."
+        sleep 60
         
-        echo "⏳ Waiting for application services readiness (30 seconds)..."
-        sleep 30
+        # Deploy resource-api second
+        echo "📚 Deploying Resource API..."
+        azd deploy resource-api --no-prompt
+        
+        echo "⏳ Waiting for Resource API readiness (45 seconds)..."
+        sleep 45
+        
+        echo "✅ Application services deployed successfully"
 
     - name: 🌐 Deploy Gateway and Supporting Services
       run: |

@@ -57,31 +57,34 @@ properties:
           - name: ASPNETCORE_HTTPS_PORTS
             value: ''
         # Add health probes to ensure proper startup order (within Azure limits)
-        # probes:
-        #   - type: Startup
-        #     httpGet:
-        #       path: "/health"
-        #       port: {{ targetPortOrDefault 8080 }}
-        #     initialDelaySeconds: 60
-        #     periodSeconds: 10
-        #     timeoutSeconds: 5
-        #     failureThreshold: 90
-        #   - type: Readiness
-        #     httpGet:
-        #       path: "/health"
-        #       port: {{ targetPortOrDefault 8080 }}
-        #     initialDelaySeconds: 30
-        #     periodSeconds: 5
-        #     timeoutSeconds: 5
-        #     failureThreshold: 24
-        #   - type: Liveness
-        #     httpGet:
-        #       path: "/health"
-        #       port: {{ targetPortOrDefault 8080 }}
-        #     initialDelaySeconds: 60
-        #     periodSeconds: 30
-        #     timeoutSeconds: 5
-        #     failureThreshold: 3
+        probes:
+          - type: Startup
+            httpGet:
+              path: "/health"
+              port: {{ targetPortOrDefault 8080 }}
+            initialDelaySeconds: 90
+            periodSeconds: 15
+            timeoutSeconds: 10
+            failureThreshold: 20
+            successThreshold: 1
+          - type: Readiness
+            httpGet:
+              path: "/health"
+              port: {{ targetPortOrDefault 8080 }}
+            initialDelaySeconds: 45
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+            successThreshold: 1
+          - type: Liveness
+            httpGet:
+              path: "/health"
+              port: {{ targetPortOrDefault 8080 }}
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+            successThreshold: 1
     scale:
       minReplicas: 1
 tags:
