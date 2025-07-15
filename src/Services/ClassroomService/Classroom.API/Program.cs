@@ -12,43 +12,52 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
-// Custom Kestrel configuration is only needed for local development.
-// In Production (Azure Container Apps), we rely on the defaults provided by
-// AddServiceDefaults() to avoid port binding conflicts.
-
-if (!builder.Environment.IsProduction())
+// 🔧 CRITICAL FIX: Configure Kestrel for both Development AND Production
+// to ensure classroom-api listens on port 8080 with HTTP/1.1 + HTTP/2 (h2c)
+builder.WebHost.ConfigureKestrel(options =>
 {
-    // Configure Kestrel for HTTP/2 without TLS in development.
-    builder.WebHost.ConfigureKestrel(options =>
+    var port = builder.Configuration.GetValue("PORT", 8080);
+    var aspnetcoreUrls = builder.Configuration.GetValue("ASPNETCORE_URLS", "");
+    var httpPorts = builder.Configuration.GetValue("ASPNETCORE_HTTP_PORTS", "8080");
+
+    Console.WriteLine($"🔧 Classroom API - Environment: {builder.Environment.EnvironmentName}");
+    Console.WriteLine($"🔧 Classroom API - PORT: {port}");
+    Console.WriteLine($"🔧 Classroom API - ASPNETCORE_URLS: {aspnetcoreUrls}");
+    Console.WriteLine($"🔧 Classroom API - ASPNETCORE_HTTP_PORTS: {httpPorts}");
+
+    // Configure single endpoint for both HTTP/1.1 and HTTP/2 (gRPC)
+    // This is REQUIRED for Azure Container Apps where only port 8080 is exposed
+    options.ListenAnyIP(port, listenOptions =>
     {
-        options.ConfigureEndpointDefaults(endpointOptions =>
-        {
-            endpointOptions.Protocols = Microsoft
-                .AspNetCore
-                .Server
-                .Kestrel
-                .Core
-                .HttpProtocols
-                .Http1AndHttp2;
-        });
+        listenOptions.Protocols = Microsoft
+            .AspNetCore
+            .Server
+            .Kestrel
+            .Core
+            .HttpProtocols
+            .Http1AndHttp2;
 
-        Console.WriteLine("🔧 Classroom API - Development mode: Custom Kestrel configuration");
+        listenOptions.UseConnectionLogging();
 
-        // HTTP endpoint for local testing (Swagger, REST, gRPC)
-        options.ListenAnyIP(5000, listenOptions =>
-        {
-            listenOptions.Protocols = Microsoft
-                .AspNetCore
-                .Server
-                .Kestrel
-                .Core
-                .HttpProtocols
-                .Http1AndHttp2;
-            listenOptions.UseConnectionLogging();
-            Console.WriteLine("✅ Classroom API - Development HTTP endpoint on port 5000");
-        });
+        Console.WriteLine($"✅ Classroom API - Configured endpoint on port {port} with protocols: {listenOptions.Protocols}");
+        Console.WriteLine($"🌐 Classroom API - Supporting both REST API and gRPC on single port");
     });
-}
+
+    if (builder.Environment.IsProduction())
+    {
+        // Production-specific settings for Azure Container Apps
+        options.Limits.MaxConcurrentConnections = 1000;
+        options.Limits.MaxConcurrentUpgradedConnections = 100;
+        options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
+        options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+
+        Console.WriteLine("🔧 Classroom API - Production limits configured");
+    }
+    else
+    {
+        Console.WriteLine("🔧 Classroom API - Development mode with default limits");
+    }
+});
 
 // Add security middleware for internal gRPC calls
 // builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
