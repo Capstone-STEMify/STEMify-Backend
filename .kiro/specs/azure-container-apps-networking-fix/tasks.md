@@ -30,6 +30,7 @@
 
 
 
+
   - Remove redundant environment variables from all service templates
   - Ensure consistent port configuration across all services
   - Update ingress configurations to use dynamic port allocation

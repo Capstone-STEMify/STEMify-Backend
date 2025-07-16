@@ -41,6 +41,8 @@ properties:
             value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
+          - name: ASPNETCORE_URLS
+            value: http://+:{{ targetPortOrDefault 8080 }}
           # Remove conflicting port configurations - let Azure Container Apps handle port allocation
         # Add health probes to ensure proper startup order (within Azure limits)
         # Use dynamic port allocation for health checks

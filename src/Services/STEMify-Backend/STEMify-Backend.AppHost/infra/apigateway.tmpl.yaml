@@ -65,6 +65,8 @@ properties:
             value: {{ if .Env.REDIS_PASSWORD }}{{ .Env.REDIS_PASSWORD }}{{ else }}{{ end }}
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
+          - name: ASPNETCORE_URLS
+            value: http://+:{{ targetPortOrDefault 8080 }}
           # Remove conflicting port configurations - let Azure Container Apps handle port allocation
         # Add health probes to ensure proper startup order (within Azure limits)
         # Use dynamic port allocation for health checks
