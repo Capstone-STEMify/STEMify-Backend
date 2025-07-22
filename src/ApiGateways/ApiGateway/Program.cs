@@ -13,7 +13,28 @@ public class Program
 {
     public static void Main(string[] args)
     {
+        // Enable unencrypted HTTP/2 (h2c) to allow internal gRPC calls over http://
+        AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
+
         var builder = WebApplication.CreateBuilder(args);
+
+        // When running inside Azure Container Apps, route gRPC traffic directly to the
+        // internal service DNS using port 8080 (where both HTTP/1.1 and gRPC are served)
+        Console.WriteLine($"🔧 API Gateway - Azure Container Apps Environment ID: {Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_ID")}");
+
+        if (!builder.Environment.IsDevelopment() &&
+            !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_ID")))
+        {
+            const string internalClassroomUrl = "http://classroom-api:8080";
+            const string internalResourceUrl = "http://resource-api:8080";
+            builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["GrpcClassroomUrl"] = internalClassroomUrl,
+                ["GrpcResourceUrl"] = internalResourceUrl,
+            });
+            Console.WriteLine($"🔧 API Gateway - Internal gRPC routing enabled. GrpcClassroomUrl → {internalClassroomUrl}");
+            Console.WriteLine($"🔧 API Gateway - Internal gRPC routing enabled. GrpcResourceUrl → {internalResourceUrl}");
+        }
 
         // Add services to the container.
         if (!builder.Environment.IsDevelopment())
