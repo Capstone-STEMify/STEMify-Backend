@@ -1,58 +1,120 @@
-@using Identity.Web.Controllers
+﻿@using Identity.Web.Controllers
 @model LoginViewModel
 @{
-	ViewData["Title"] = "Sign In";
+    ViewData["Title"] = "Sign In";
 }
-
-<div class="container min-vh-100 d-flex align-items-center justify-content-center">
-    <div class="row w-100">
-        <div class="col-md-6 col-lg-4 mx-auto">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white text-center">
-                    <h4 class="mb-0">
-                        <i class="fas fa-user-circle me-2"></i>
-                        STEMify Identity
-                    </h4>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <link href="~/css/stemify-login.css" rel="stylesheet" />
+}
+@section Styles {
+    <link href="~/css/stemify-login.css" rel="stylesheet" />
+}
+<div class="login-container">
+    <div class="login-wrapper">
+        <!-- Left side - Login Form -->
+        <div class="login-form-section">
+            <div class="brand-section">
+                <div class="brand-logo">
+                    <div class="logo-icon">
+                        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                            <path d="M20 0L30 10L35 5L40 10V30L30 40H10L0 30V10L5 5L10 10L20 0Z" fill="#FF6B35" />
+                            <path d="M20 8L25 13L30 8V25L25 30H15L10 25V8L15 13L20 8Z" fill="#FFA726" />
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <h1>STEMify</h1>
+                        <p>An Online Platform for studying STEM</p>
+                    </div>
                 </div>
-                <div class="card-body p-4">
-                    <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                        
-                        <div class="form-floating mb-3">
-                            <input asp-for="Email" class="form-control" placeholder="Email" required />
-                            <label asp-for="Email">Email</label>
-                            <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <form class="login-form" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="form-group">
+                    <label asp-for="Email">Username</label>
+                    <div class="input-wrapper">
+                        <i class="input-icon">👤</i>
+                        <input asp-for="Email" class="form-input" placeholder="Enter Username/Phone/Email" required />
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="input-icon">🔒</i>
+                        <input asp-for="Password" class="form-input" type="password" placeholder="Enter your password"
+                            required />
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Security code</label>
+                    <div class="security-code-wrapper">
+                        <div class="captcha-display">
+                            <span class="captcha-text">7fg5m12</span>
+                            <button type="button" class="refresh-captcha">🔄</button>
                         </div>
-                        
-                        <div class="form-floating mb-3">
-                            <input asp-for="Password" class="form-control" type="password" placeholder="Password" required />
-                            <label asp-for="Password">Password</label>
-                            <span asp-validation-for="Password" class="text-danger"></span>
-                        </div>
-                        
-                        <div class="form-check mb-3">
-                            <input asp-for="RememberMe" class="form-check-input" />
-                            <label asp-for="RememberMe" class="form-check-label">
-                                Remember me
-                            </label>
-                        </div>
-                        
-                        <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-primary btn-lg">
-                                <i class="fas fa-sign-in-alt me-2"></i>
-                                Sign In
-                            </button>
-                        </div>
-                    </form>
-                    
-                    <hr class="my-4">
-                    
-                    <div class="text-center">
-                        <p class="mb-2">Don't have an account?</p>
-                        <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="btn btn-outline-primary">
-                            <i class="fas fa-user-plus me-2"></i>
-                            Create Account
-                        </a>
+                    </div>
+                </div>
+
+                <div class="remember-me">
+                    <input asp-for="RememberMe" class="form-check-input" type="checkbox" />
+                    <label asp-for="RememberMe" class="form-check-label">Remember me ?</label>
+                </div>
+
+                <button type="submit" class="login-btn">Login</button>
+
+                <div class="signup-link">
+                    New to STEMify? <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]">create
+                        account</a>
+                </div>
+
+                <div class="divider">
+                    <span>OR</span>
+                </div>
+
+                <div class="social-login">
+                    <button type="button" class="social-btn facebook-btn">
+                        <i class="fab fa-facebook-f"></i>
+                        Continue with Facebook
+                    </button>
+                    <button type="button" class="social-btn google-btn">
+                        <i class="fab fa-google"></i>
+                        Continue with Google
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right side - Illustration -->
+        <div class="illustration-section">
+            <div class="hero-content">
+                <div class="floating-elements">
+                    <div class="heart heart-1">❤️</div>
+                    <div class="heart heart-2">💕</div>
+                    <div class="heart heart-3">💖</div>
+                    <div class="chat-bubble">💬</div>
+                    <div class="target">🎯</div>
+                </div>
+
+                <div class="main-illustration">
+                    <div class="person">
+                        <div class="megaphone">📢</div>
+                        <div class="person-body"></div>
+                    </div>
+                    <div class="rocket">🚀</div>
+                </div>
+
+                <div class="hero-text">
+                    <h2>Theory meets practice</h2>
+                    <h3>inspiring for future generations</h3>
+                    <p>interactive simulations, rich resources</p>
+                    <div class="about-link">
+                        <a href="#" class="about-us">About Us</a>
                     </div>
                 </div>
             </div>
@@ -61,50 +123,5 @@
 </div>
 
 @section Scripts {
-	    <partial name="_ValidationScriptsPartial" />
+    <partial name="_ValidationScriptsPartial" />
 }
-
-<style>
-    body {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    }
-    
-    .card {
-        border: none;
-        border-radius: 15px;
-    }
-    
-    .card-header {
-        border-radius: 15px 15px 0 0 !important;
-        padding: 1.5rem;
-    }
-    
-    .form-floating > .form-control {
-        border-radius: 10px;
-    }
-    
-    .btn {
-        border-radius: 10px;
-    }
-    
-    .btn-primary {
-        background: linear-gradient(45deg, #667eea, #764ba2);
-        border: none;
-    }
-    
-    .btn-primary:hover {
-        background: linear-gradient(45deg, #5a6fd8, #6a4190);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-    }
-    
-    .btn-outline-primary {
-        border-color: #667eea;
-        color: #667eea;
-    }
-    
-    .btn-outline-primary:hover {
-        background-color: #667eea;
-        border-color: #667eea;
-    }
-</style> 
