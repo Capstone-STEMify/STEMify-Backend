@@ -6,6 +6,6 @@ public record UserLoggedInEvent(
     Guid UserId,
     string Email,
     DateTime LoggedInAt,
-    string? IpAddress = null,
-    string? UserAgent = null
+    string? IpAddress,
+    string? UserAgent
 ) : DomainEvent;

@@ -6,5 +6,5 @@ public record UserActivatedEvent(
     Guid UserId,
     string Email,
     DateTime ActivatedAt,
-    string? ActivatedBy = null
+    string? ActivatedBy
 ) : DomainEvent;
