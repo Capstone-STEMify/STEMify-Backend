@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Identity.Application.Common.Interfaces;
-using Identity.Application.Common.Specifications;
+using Identity.Domain.Entities;
 using Identity.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -9,6 +9,8 @@ namespace Identity.Application.Users.Commands.CreateStudentProfile;
 
 /// <summary>
 /// Handler for CreateStudentProfileCommand
+/// Note: With TPT pattern, this handler updates an existing Student entity's profile
+/// rather than creating a separate profile entity
 /// </summary>
 public class CreateStudentProfileCommandHandler : IRequestHandler<CreateStudentProfileCommand, Guid>
 {
@@ -36,22 +38,13 @@ public class CreateStudentProfileCommandHandler : IRequestHandler<CreateStudentP
         if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out var userGuid))
             throw new UnauthorizedAccessException("User not authenticated");
 
-        // Get user from database
-        var userSpec = new UserByIdSpecification(userGuid);
-        var user = await _unitOfWork.Users.FirstOrDefaultAsync(userSpec, cancellationToken);
-        if (user == null)
-            throw new InvalidOperationException("User not found");
+        // Get student from database using TPT-aware repository
+        var student = await _unitOfWork.Users.GetStudentAsync(userGuid);
+        if (student == null)
+            throw new InvalidOperationException("Student not found or user is not a student");
 
-        // Verify user is a student
-        if (user.Role != UserRole.Student)
-            throw new InvalidOperationException("Only students can create student profiles");
-
-        // Check if student profile already exists
-        if (user.StudentProfile != null)
-            throw new InvalidOperationException("Student profile already exists");
-
-        // Create student profile
-        user.CreateStudentProfile(
+        // Update student profile using TPT entity methods
+        student.UpdateProfile(
             request.FirstName,
             request.LastName,
             request.DateOfBirth,
@@ -59,9 +52,12 @@ public class CreateStudentProfileCommandHandler : IRequestHandler<CreateStudentP
             request.Major
         );
 
-        // Save changes
+        // Update the student entity
+        await _unitOfWork.Users.UpdateAsync(student);
+
+        // Save changes to persist domain events
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return user.Id;
+        return student.Id;
     }
 }

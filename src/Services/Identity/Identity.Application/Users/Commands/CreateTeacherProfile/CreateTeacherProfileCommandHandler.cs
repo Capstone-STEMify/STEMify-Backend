@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Identity.Application.Common.Interfaces;
-using Identity.Application.Common.Specifications;
+using Identity.Domain.Entities;
 using Identity.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -9,6 +9,8 @@ namespace Identity.Application.Users.Commands.CreateTeacherProfile;
 
 /// <summary>
 /// Handler for CreateTeacherProfileCommand
+/// Note: With TPT pattern, this handler updates an existing Teacher entity's profile
+/// rather than creating a separate profile entity
 /// </summary>
 public class CreateTeacherProfileCommandHandler : IRequestHandler<CreateTeacherProfileCommand, Guid>
 {
@@ -36,31 +38,25 @@ public class CreateTeacherProfileCommandHandler : IRequestHandler<CreateTeacherP
         if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out var userGuid))
             throw new UnauthorizedAccessException("User not authenticated");
 
-        // Get user from database
-        var userSpec = new UserByIdSpecification(userGuid);
-        var user = await _unitOfWork.Users.FirstOrDefaultAsync(userSpec, cancellationToken);
-        if (user == null)
-            throw new InvalidOperationException("User not found");
+        // Get teacher from database using TPT-aware repository
+        var teacher = await _unitOfWork.Users.GetTeacherAsync(userGuid);
+        if (teacher == null)
+            throw new InvalidOperationException("Teacher not found or user is not a teacher");
 
-        // Verify user is a teacher
-        if (user.Role != UserRole.Teacher)
-            throw new InvalidOperationException("Only teachers can create teacher profiles");
-
-        // Check if teacher profile already exists
-        if (user.TeacherProfile != null)
-            throw new InvalidOperationException("Teacher profile already exists");
-
-        // Create teacher profile
-        user.CreateTeacherProfile(
+        // Update teacher profile using TPT entity methods
+        teacher.UpdateProfile(
             request.FirstName,
             request.LastName,
             request.Bio,
             request.Specialization
         );
 
-        // Save changes
+        // Update the teacher entity
+        await _unitOfWork.Users.UpdateAsync(teacher);
+
+        // Save changes to persist domain events
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return user.Id;
+        return teacher.Id;
     }
 }

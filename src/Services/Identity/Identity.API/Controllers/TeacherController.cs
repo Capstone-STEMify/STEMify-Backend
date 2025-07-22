@@ -1,46 +1,44 @@
+using Identity.API.Controllers.Models;
+using Identity.Application.Common.Models;
 using Identity.Application.Users.Commands.CreateTeacherProfile;
 using Identity.Application.Users.Commands.UpdateTeacherProfile;
+using Identity.Application.Users.Commands.UpdateTeacherSpecialization;
 using Identity.Application.Users.Queries.GetAllTeachers;
 using Identity.Application.Users.Queries.GetTeacherProfile;
+using Identity.Application.Users.Queries.GetTeacherProfileCompletion;
+using Identity.Application.Users.Queries.GetTeachersBySpecialization;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.SeedWork;
 
-namespace Identity.Web.Controllers;
+namespace Identity.API.Controllers;
 
-[ApiController]
 [Route("api/[controller]")]
-[Authorize]
-public class TeacherController : ControllerBase
+public class TeacherController(IMediator mediator) : BaseApiController
 {
-    private readonly IMediator _mediator;
-    private readonly ILogger<TeacherController> _logger;
-
-    public TeacherController(IMediator mediator, ILogger<TeacherController> logger)
-    {
-        _mediator = mediator;
-        _logger = logger;
-    }
-
     /// <summary>
     /// Create teacher profile for current user
     /// </summary>
     [HttpPost("profile")]
     public async Task<IActionResult> CreateProfile([FromBody] CreateTeacherProfileCommand command)
     {
-        var result = await _mediator.Send(command);
+        var result = await mediator.Send(command);
         return Ok(ApiResult<Guid>.Succeeded(result));
     }
 
     /// <summary>
-    /// Update teacher profile for current user
+    /// Update teacher profile for current user - TPT compatible
     /// </summary>
     [HttpPut("profile")]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateTeacherProfileCommand command)
     {
-        await _mediator.Send(command);
-        return Ok(ApiResult<string>.Succeeded("Profile updated successfully"));
+        var userIdResult = GetCurrentUserIdOrUnauthorized();
+        if (userIdResult.Result != null) return userIdResult.Result;
+
+        command.UserId = userIdResult.Value;
+        await mediator.Send(command);
+        return Success("Teacher profile updated successfully");
     }
 
     /// <summary>
@@ -50,7 +48,7 @@ public class TeacherController : ControllerBase
     public async Task<IActionResult> GetProfile(Guid userId)
     {
         var query = new GetTeacherProfileQuery { UserId = userId };
-        var result = await _mediator.Send(query);
+        var result = await mediator.Send(query);
         return Ok(ApiResult<GetTeacherProfileResponse>.Succeeded(result));
     }
 
@@ -60,9 +58,12 @@ public class TeacherController : ControllerBase
     [HttpGet("profile/me")]
     public async Task<IActionResult> GetMyProfile()
     {
-        var query = new GetMyTeacherProfileQuery();
-        var result = await _mediator.Send(query);
-        return Ok(ApiResult<GetTeacherProfileResponse>.Succeeded(result));
+        var userIdResult = GetCurrentUserIdOrUnauthorized();
+        if (userIdResult.Result != null) return userIdResult.Result;
+
+        var query = new GetTeacherProfileQuery { UserId = userIdResult.Value };
+        var result = await mediator.Send(query);
+        return Success(result);
     }
 
     /// <summary>
@@ -72,7 +73,7 @@ public class TeacherController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> GetAllTeachers([FromQuery] GetAllTeachersQuery query)
     {
-        var result = await _mediator.Send(query);
+        var result = await mediator.Send(query);
         return Ok(ApiResult<GetAllTeachersResponse>.Succeeded(result));
     }
 
@@ -81,9 +82,42 @@ public class TeacherController : ControllerBase
     /// </summary>
     [HttpGet("search")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> SearchTeachers([FromQuery] SearchTeachersQuery query)
+    public async Task<IActionResult> SearchTeachers([FromQuery] GetTeachersBySpecializationQuery query)
     {
-        var result = await _mediator.Send(query);
-        return Ok(ApiResult<GetAllTeachersResponse>.Succeeded(result));
+        var result = await mediator.Send(query);
+        return Ok(ApiResult<PagedResult<Identity.Application.Common.Models.Users.TeacherSummaryDto>>.Succeeded(result));
+    }
+
+    /// <summary>
+    /// Update teacher specialization
+    /// </summary>
+    [HttpPut("specialization")]
+    public async Task<IActionResult> UpdateSpecialization([FromBody] UpdateTeacherSpecializationRequest request)
+    {
+        var userIdResult = GetCurrentUserIdOrUnauthorized();
+        if (userIdResult.Result != null) return userIdResult.Result;
+
+        var command = new UpdateTeacherSpecializationCommand
+        {
+            UserId = userIdResult.Value,
+            Specialization = request.Specialization
+        };
+
+        await mediator.Send(command);
+        return Success("Specialization updated successfully");
+    }
+
+    /// <summary>
+    /// Get teacher profile completion status
+    /// </summary>
+    [HttpGet("profile/completion-status")]
+    public async Task<IActionResult> GetProfileCompletionStatus()
+    {
+        var userIdResult = GetCurrentUserIdOrUnauthorized();
+        if (userIdResult.Result != null) return userIdResult.Result;
+
+        var query = new GetTeacherProfileCompletionQuery { UserId = userIdResult.Value };
+        var result = await mediator.Send(query);
+        return Success(result);
     }
 }

@@ -1,6 +1,7 @@
+using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Models.Auth;
-using Identity.Application.Common.Specifications;
+using Identity.Domain.Entities;
 using MediatR;
 
 namespace Identity.Application.Users.Queries.GetUserInfo;
@@ -22,35 +23,34 @@ public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInf
         CancellationToken cancellationToken
     )
     {
-        // Use Specification with include
-        var spec = new UserWithProfileSpecification(request.UserId);
-        var user = await _unitOfWork.Users.FirstOrDefaultAsync(spec, cancellationToken);
+        // Use repository to get user with TPT inheritance
+        var user = await _unitOfWork.Users.GetByIdAsync(request.UserId);
         if (user == null)
-            throw new InvalidOperationException("User not found");
+            throw new NotFoundException($"User with ID {request.UserId} not found");
 
         var userInfo = new UserInfoDto
         {
             Sub = user.Id.ToString(),
-            Email = user.Email.Value,
+            Email = user.Email ?? string.Empty,
             EmailVerified = user.IsEmailConfirmed(),
+            Name = user.FullName,
+            GivenName = user.FirstName,
+            FamilyName = user.LastName,
+            UserType = user.Role.ToString().ToLowerInvariant()
         };
 
-        // Always include profile info for this query
-        if (user.TeacherProfile != null)
+        // Add type-specific information based on user type
+        switch (user)
         {
-            userInfo.Name = user.TeacherProfile.FullName;
-            userInfo.GivenName = user.TeacherProfile.FirstName;
-            userInfo.FamilyName = user.TeacherProfile.LastName;
-        }
-        else if (user.StudentProfile != null)
-        {
-            userInfo.Name = user.StudentProfile.FullName;
-            userInfo.GivenName = user.StudentProfile.FirstName;
-            userInfo.FamilyName = user.StudentProfile.LastName;
-        }
-        else
-        {
-            userInfo.Name = user.UserName.Value;
+            case Teacher teacher:
+                userInfo.Specialization = teacher.Specialization;
+                userInfo.Bio = teacher.Bio;
+                break;
+            case Student student:
+                userInfo.Major = student.Major;
+                userInfo.Bio = student.Bio;
+                userInfo.Age = student.GetAge();
+                break;
         }
 
         return userInfo;

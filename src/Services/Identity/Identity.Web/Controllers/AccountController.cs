@@ -1,4 +1,4 @@
-using Identity.Infrastructure.Identity;
+using Identity.Domain.Entities;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -115,36 +115,75 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var user = new ApplicationUser
+        // Create user based on user type using TPT inheritance
+        ApplicationUser user;
+        var userId = Guid.NewGuid();
+
+        try
         {
-            UserName = model.Email,
-            Email = model.Email,
-            // Full = model.FirstName,
-            // LastName = model.LastName
-        };
-
-        var result = await _userManager.CreateAsync(user, model.Password);
-
-        if (result.Succeeded)
-        {
-            _logger.LogInformation(
-                "User {Email} created a new account with password.",
-                model.Email
-            );
-
-            await _signInManager.SignInAsync(user, isPersistent: false);
-
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            switch (model.UserType.ToLowerInvariant())
             {
-                return Redirect(returnUrl);
+                case "teacher":
+                    user = Teacher.Create(
+                        userId,
+                        model.Email,
+                        model.Email, // Use email as username
+                        model.FirstName,
+                        model.LastName,
+                        model.Bio,
+                        model.Specialization
+                    );
+                    break;
+                case "student":
+                    if (!model.DateOfBirth.HasValue)
+                    {
+                        ModelState.AddModelError(nameof(model.DateOfBirth), "Date of birth is required for students");
+                        return View(model);
+                    }
+                    user = Student.Create(
+                        userId,
+                        model.Email,
+                        model.Email, // Use email as username
+                        model.FirstName,
+                        model.LastName,
+                        model.DateOfBirth.Value,
+                        model.Bio,
+                        model.Major
+                    );
+                    break;
+                default:
+                    ModelState.AddModelError(nameof(model.UserType), "Invalid user type");
+                    return View(model);
             }
 
-            return RedirectToAction("Index", "Home");
-        }
+            var result = await _userManager.CreateAsync(user, model.Password);
 
-        foreach (var error in result.Errors)
+            if (result.Succeeded)
+            {
+                _logger.LogInformation(
+                    "User {Email} created a new account with password as {UserType}.",
+                    model.Email,
+                    model.UserType
+                );
+
+                await _signInManager.SignInAsync(user, isPersistent: false);
+
+                if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                {
+                    return Redirect(returnUrl);
+                }
+
+                return RedirectToAction("Index", "Home");
+            }
+
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+        }
+        catch (ArgumentException ex)
         {
-            ModelState.AddModelError(string.Empty, error.Description);
+            ModelState.AddModelError(string.Empty, ex.Message);
         }
 
         return View(model);
@@ -259,6 +298,17 @@ public class RegisterViewModel
     public required string ConfirmPassword { get; set; }
     public required string FirstName { get; set; }
     public required string LastName { get; set; }
+    public required string UserType { get; set; } // "teacher" or "student"
+
+    // Optional fields for both types
+    public string? Bio { get; set; }
+
+    // Teacher-specific fields
+    public string? Specialization { get; set; }
+
+    // Student-specific fields
+    public DateTime? DateOfBirth { get; set; }
+    public string? Major { get; set; }
 }
 
 public class ConsentViewModel

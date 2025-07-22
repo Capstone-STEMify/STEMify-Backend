@@ -1,71 +1,75 @@
 using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces;
-using Identity.Application.Common.Specifications;
-using Identity.Domain.ValueObjects;
+using Identity.Domain.Entities;
 using MediatR;
+using Microsoft.AspNetCore.Identity;
 
 namespace Identity.Application.Users.Commands.UpdateUser;
 
 /// <summary>
-/// Handler for UpdateUserCommand using Identity UnitOfWork + Specification Pattern
+/// Handler for UpdateUserCommand using TPT pattern with UserManager
 /// </summary>
 public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, bool>
 {
     private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public UpdateUserCommandHandler(IIdentityUnitOfWork unitOfWork)
+    public UpdateUserCommandHandler(IIdentityUnitOfWork unitOfWork, UserManager<ApplicationUser> userManager)
     {
         _unitOfWork = unitOfWork;
+        _userManager = userManager;
     }
 
     public async Task<bool> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
         // Find user by ID
-        var userSpec = new UserByIdSpecification(request.UserId);
-        var user = await _unitOfWork.Users.FirstOrDefaultAsync(userSpec, cancellationToken);
-
+        var user = await _unitOfWork.Users.GetByIdAsync(request.UserId);
         if (user == null)
             throw new UserNotFoundException(request.UserId);
 
+        var updateRequired = false;
+
         // Update email if provided
-        if (!string.IsNullOrWhiteSpace(request.Email))
+        if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email)
         {
-            var newEmail = Email.Create(request.Email);
-
             // Check if email is already taken by another user
-            var emailSpec = new UserByEmailSpecification(newEmail);
-            var existingUser = await _unitOfWork.Users.FirstOrDefaultAsync(
-                emailSpec,
-                cancellationToken
-            );
-
-            if (existingUser != null && existingUser.Id != request.UserId)
+            if (!await _unitOfWork.Users.IsEmailUniqueAsync(request.Email, request.UserId))
                 throw new DuplicateUserException("email", request.Email);
 
-            user.UpdateEmail(newEmail);
+            var result = await _userManager.SetEmailAsync(user, request.Email);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"Failed to update email: {errors}");
+            }
+            updateRequired = true;
         }
 
         // Update username if provided
-        if (!string.IsNullOrWhiteSpace(request.UserName))
+        if (!string.IsNullOrWhiteSpace(request.UserName) && request.UserName != user.UserName)
         {
-            var newUserName = UserName.Create(request.UserName);
-
             // Check if username is already taken by another user
-            var userNameSpec = new UserByUserNameSpecification(newUserName);
-            var existingUser = await _unitOfWork.Users.FirstOrDefaultAsync(
-                userNameSpec,
-                cancellationToken
-            );
-
-            if (existingUser != null && existingUser.Id != request.UserId)
+            if (!await _unitOfWork.Users.IsUserNameUniqueAsync(request.UserName, request.UserId))
                 throw new DuplicateUserException("userName", request.UserName);
 
-            user.UpdateUserName(newUserName);
+            var result = await _userManager.SetUserNameAsync(user, request.UserName);
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"Failed to update username: {errors}");
+            }
+            updateRequired = true;
         }
 
-        // Update user in repository
-        await _unitOfWork.Users.UpdateAsync(user, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        if (updateRequired)
+        {
+            // Update the user entity to trigger UpdatedAt timestamp
+            user.UpdateTimestamp();
+
+            // Update user in repository
+            await _unitOfWork.Users.UpdateAsync(user);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
 
         return true;
     }

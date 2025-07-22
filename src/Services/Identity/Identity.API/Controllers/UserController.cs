@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using Identity.Application.Common.Models;
 using Identity.Application.Common.Models.Auth;
+using Identity.Application.Common.Models.Users;
 using Identity.Application.Users.Commands.ChangePassword;
 using Identity.Application.Users.Commands.CreateUser;
 using Identity.Application.Users.Commands.DeleteUser;
@@ -8,6 +10,10 @@ using Identity.Application.Users.Commands.UpdateUser;
 using Identity.Application.Users.Queries.GetActiveUsersQuery;
 using Identity.Application.Users.Queries.GetUserInfo;
 using Identity.Application.Users.Queries.GetUserInfoFromClaims;
+using Identity.Application.Users.Queries.GetUsersByType;
+using Identity.Application.Users.Queries.GetTeachersBySpecialization;
+using Identity.Application.Users.Queries.GetStudentsByMajor;
+using Identity.Application.Users.Queries.GetStudentsByAgeRange;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -94,13 +100,13 @@ public class UserController : ControllerBase
     }
 
     /// <summary>
-    /// Get all active users (Admin only)
+    /// Get all active users with TPT polymorphic data (Admin only)
     /// </summary>
     [HttpGet("active")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> GetActiveUsers()
+    public async Task<IActionResult> GetActiveUsers([FromQuery] string? userType = null)
     {
-        var query = new GetActiveUsersQuery();
+        var query = new GetActiveUsersQuery { UserType = userType };
         var result = await _mediator.Send(query);
         return Ok(ApiResult<IEnumerable<ActiveUserDto>>.Succeeded(result));
     }
@@ -201,6 +207,88 @@ public class UserController : ControllerBase
                 "User roles feature not yet implemented"
             )
         );
+    }
+
+    /// <summary>
+    /// Get users by type with filtering (Admin only)
+    /// </summary>
+    [HttpGet("by-type/{userType}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetUsersByType(
+        [FromRoute] string userType,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        var query = new GetUsersByTypeQuery
+        {
+            UserType = userType,
+            Page = page,
+            PageSize = pageSize
+        };
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<PagedResult<UserSummaryDto>>.Succeeded(result));
+    }
+
+    /// <summary>
+    /// Get teachers by specialization (Admin only)
+    /// </summary>
+    [HttpGet("teachers/by-specialization")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> GetTeachersBySpecialization(
+        [FromQuery] string specialization,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        var query = new GetTeachersBySpecializationQuery
+        {
+            Specialization = specialization,
+            Page = page,
+            PageSize = pageSize
+        };
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<PagedResult<TeacherSummaryDto>>.Succeeded(result));
+    }
+
+    /// <summary>
+    /// Get students by major (Admin/Teacher only)
+    /// </summary>
+    [HttpGet("students/by-major")]
+    [Authorize(Roles = "Admin,Teacher")]
+    public async Task<IActionResult> GetStudentsByMajor(
+        [FromQuery] string major,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        var query = new GetStudentsByMajorQuery
+        {
+            Major = major,
+            Page = page,
+            PageSize = pageSize
+        };
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<PagedResult<StudentSummaryDto>>.Succeeded(result));
+    }
+
+    /// <summary>
+    /// Get students by age range (Admin/Teacher only)
+    /// </summary>
+    [HttpGet("students/by-age-range")]
+    [Authorize(Roles = "Admin,Teacher")]
+    public async Task<IActionResult> GetStudentsByAgeRange(
+        [FromQuery] int minAge,
+        [FromQuery] int maxAge,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        var query = new GetStudentsByAgeRangeQuery
+        {
+            MinAge = minAge,
+            MaxAge = maxAge,
+            Page = page,
+            PageSize = pageSize
+        };
+        var result = await _mediator.Send(query);
+        return Ok(ApiResult<PagedResult<StudentSummaryDto>>.Succeeded(result));
     }
 }
 
