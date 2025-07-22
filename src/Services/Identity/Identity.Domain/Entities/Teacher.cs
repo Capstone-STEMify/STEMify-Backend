@@ -1,62 +1,54 @@
-﻿using Contracts.Domains;
+using Identity.Domain.Enums;
+using Identity.Domain.Events;
 
 namespace Identity.Domain.Entities;
 
-public class TeacherProfile : EntityBase<Guid>
+/// <summary>
+/// Teacher entity implementing TPT inheritance from ApplicationUser
+/// Contains teacher-specific properties and business logic
+/// </summary>
+public class Teacher : ApplicationUser
 {
-    private TeacherProfile() { } // For EF Core
+    private Teacher() { } // For EF Core
 
-    private TeacherProfile(
-        Guid id,
-        string firstName,
-        string lastName,
-        string? bio,
-        string? specialization
-    )
+    private Teacher(Guid id, string email, string userName,
+        string firstName, string lastName, string? bio, string? specialization)
+        : base(id, email, userName, UserRole.Teacher)
     {
-        Id = id;
         FirstName = firstName;
         LastName = lastName;
         Bio = bio;
         Specialization = specialization;
-        CreatedAt = DateTime.UtcNow;
-        UpdatedAt = DateTime.UtcNow;
     }
 
-    public string FirstName { get; private set; } = null!;
-    public string LastName { get; private set; } = null!;
+    // TPT required properties
+    public override string FirstName { get; protected set; } = null!;
+    public override string LastName { get; protected set; } = null!;
+
+    // Teacher-specific properties
     public string? Bio { get; private set; }
     public string? Specialization { get; private set; }
-    public DateTime CreatedAt { get; private set; }
-    public DateTime UpdatedAt { get; private set; }
+
+    // Computed properties
+    public override string FullName => $"{FirstName} {LastName}";
 
     // Factory method
-    public static TeacherProfile Create(
-        Guid userId,
-        string firstName,
-        string lastName,
-        string? bio = null,
-        string? specialization = null
-    )
+    public static Teacher Create(Guid id, string email, string userName,
+        string firstName, string lastName, string? bio = null, string? specialization = null)
     {
         if (string.IsNullOrWhiteSpace(firstName))
             throw new ArgumentException("First name cannot be null or empty", nameof(firstName));
         if (string.IsNullOrWhiteSpace(lastName))
             throw new ArgumentException("Last name cannot be null or empty", nameof(lastName));
 
-        var profile = new TeacherProfile(userId, firstName, lastName, bio, specialization);
-
-        // Domain events will be handled by the User aggregate root
-        return profile;
+        var teacher = new Teacher(id, email, userName, firstName, lastName, bio, specialization);
+        teacher.AddDomainEvent(new UserCreatedEvent(id, email, userName, UserRole.Teacher.ToString(), DateTime.UtcNow));
+        return teacher;
     }
 
     // Business methods
-    public void UpdateProfile(
-        string? firstName = null,
-        string? lastName = null,
-        string? bio = null,
-        string? specialization = null
-    )
+    public void UpdateProfile(string? firstName = null, string? lastName = null,
+        string? bio = null, string? specialization = null)
     {
         var updatedFields = new List<string>();
 
@@ -87,24 +79,19 @@ public class TeacherProfile : EntityBase<Guid>
         if (updatedFields.Count > 0)
         {
             UpdatedAt = DateTime.UtcNow;
-            // Domain events will be handled by the User aggregate root
         }
     }
 
-    public void UpdateSpecialization(string specialization)
+    public void UpdateSpecialization(string? specialization)
     {
         if (Specialization != specialization)
         {
             Specialization = specialization;
             UpdatedAt = DateTime.UtcNow;
-            // Domain events will be handled by the User aggregate root
         }
     }
 
-    // Computed properties
-    public string FullName => $"{FirstName} {LastName}";
-
+    // Business logic methods
     public bool HasSpecialization() => !string.IsNullOrWhiteSpace(Specialization);
-
     public bool IsProfileComplete() => HasSpecialization() && !string.IsNullOrWhiteSpace(Bio);
 }
