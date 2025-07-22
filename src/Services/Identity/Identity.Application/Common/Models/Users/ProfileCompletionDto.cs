@@ -5,8 +5,9 @@ namespace Identity.Application.Common.Models.Users;
 /// </summary>
 public class ProfileCompletionDto
 {
-    public bool IsComplete { get; set; }
+    public int CompletionPercentage { get; set; }
+    public int TotalFields { get; set; }
+    public int CompletedFields { get; set; }
     public List<string> MissingFields { get; set; } = new();
-    public double CompletionPercentage { get; set; }
-    public string UserType { get; set; } = string.Empty;
+    public bool IsComplete => CompletionPercentage == 100;
 }
