@@ -25,36 +25,30 @@ public class GetStudentProfileQueryHandler
         CancellationToken cancellationToken
     )
     {
-        var userSpec = new UserByIdWithStudentProfileSpecification(request.UserId);
-        var user = await _unitOfWork.Users.FirstOrDefaultAsync(userSpec, cancellationToken);
+        // Get the student using TPT-aware repository
+        var student = await _unitOfWork.Users.GetStudentAsync(request.UserId);
 
-        if (user == null)
-            throw new InvalidOperationException("User not found");
-
-        if (user.Role != UserRole.Student)
-            throw new InvalidOperationException("User is not a student");
-
-        if (user.StudentProfile == null)
-            throw new InvalidOperationException("Student profile not found");
+        if (student == null)
+            throw new InvalidOperationException("Student not found");
 
         return new GetStudentProfileResponse
         {
-            UserId = user.Id,
-            Email = user.Email.Value,
-            UserName = user.UserName.Value,
-            FirstName = user.StudentProfile.FirstName,
-            LastName = user.StudentProfile.LastName,
-            FullName = user.StudentProfile.FullName,
-            DateOfBirth = user.StudentProfile.DateOfBirth,
-            Age = user.StudentProfile.GetAge(),
-            Bio = user.StudentProfile.Bio,
-            Major = user.StudentProfile.Major,
-            CreatedAt = user.StudentProfile.CreatedAt,
-            UpdatedAt = user.StudentProfile.UpdatedAt,
-            LastLoginAt = user.LastLoginAt,
-            IsProfileComplete = user.StudentProfile.IsProfileComplete(),
-            HasMajor = user.StudentProfile.HasMajor(),
-            IsAdult = user.StudentProfile.IsAdult(),
+            UserId = student.Id,
+            Email = student.Email ?? string.Empty,
+            UserName = student.UserName ?? string.Empty,
+            FirstName = student.FirstName,
+            LastName = student.LastName,
+            FullName = student.FullName,
+            DateOfBirth = student.DateOfBirth,
+            Age = student.GetAge(),
+            Bio = student.Bio,
+            Major = student.Major,
+            CreatedAt = student.CreatedAt,
+            UpdatedAt = student.UpdatedAt,
+            LastLoginAt = student.LastLoginAt,
+            IsProfileComplete = student.IsProfileComplete(),
+            HasMajor = student.HasMajor(),
+            IsAdult = student.IsAdult(),
         };
     }
 }
