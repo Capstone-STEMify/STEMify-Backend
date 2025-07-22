@@ -1,12 +1,11 @@
 using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces;
-using Identity.Application.Common.Specifications;
 using MediatR;
 
 namespace Identity.Application.Users.Commands.DeleteUser;
 
 /// <summary>
-/// Handler for DeleteUserCommand using Identity UnitOfWork + Specification Pattern
+/// Handler for DeleteUserCommand - Updated for TPT pattern
 /// </summary>
 public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, bool>
 {
@@ -19,18 +18,16 @@ public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, bool>
 
     public async Task<bool> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
     {
-        // Find user by ID
-        var userSpec = new UserByIdSpecification(request.UserId);
-        var user = await _unitOfWork.Users.FirstOrDefaultAsync(userSpec, cancellationToken);
-
+        // Find user by ID using TPT-aware repository
+        var user = await _unitOfWork.Users.GetByIdAsync(request.UserId);
         if (user == null)
             throw new UserNotFoundException(request.UserId);
 
-        // Soft delete: Change status to Inactive instead of hard delete
+        // Soft delete: Change status to Disabled using base class method
         user.DeactivateUser();
 
         // Update user in repository
-        await _unitOfWork.Users.UpdateAsync(user, cancellationToken);
+        await _unitOfWork.Users.UpdateAsync(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

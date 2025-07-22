@@ -9,6 +9,10 @@ public class UpdateTeacherProfileCommandValidator : AbstractValidator<UpdateTeac
 {
     public UpdateTeacherProfileCommandValidator()
     {
+        RuleFor(x => x.UserId)
+            .NotEmpty()
+            .WithMessage("User ID is required");
+
         RuleFor(x => x.FirstName)
             .MaximumLength(50)
             .WithMessage("First name must not exceed 50 characters")
