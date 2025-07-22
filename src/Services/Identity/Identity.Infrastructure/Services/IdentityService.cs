@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Identity.Application.Common.Interfaces;
-using Identity.Infrastructure.Identity;
+using Identity.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 
@@ -54,10 +54,12 @@ public class IdentityService : IIdentityService
         string password
     )
     {
-        var user = new ApplicationUser { UserName = userName, Email = userName };
+        // TODO: Update for TPT inheritance in next task
+        throw new NotImplementedException("Will be implemented in next task with proper TPT inheritance");
 
-        var result = await _userManager.CreateAsync(user, password);
-        return (result.Succeeded, user.Id.ToString());
+        // var user = new ApplicationUser { UserName = userName, Email = userName };
+        // var result = await _userManager.CreateAsync(user, password);
+        // return (result.Succeeded, user.Id.ToString());
     }
 
     public async Task<bool> DeleteUserAsync(string userId)

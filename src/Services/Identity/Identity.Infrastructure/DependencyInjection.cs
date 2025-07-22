@@ -1,9 +1,9 @@
 using Identity.Application.Common.Interfaces;
-using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Extensions;
+using Identity.Domain.Entities;
+using Identity.Domain.Repositories;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Data.Seeders;
-using Identity.Infrastructure.Identity;
 using Identity.Infrastructure.Repositories;
 using Identity.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
@@ -12,6 +12,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Sieve.Services;
 using static OpenIddict.Abstractions.OpenIddictConstants;
+using DomainUserRepository = Identity.Domain.Repositories.IUserRepository;
 
 namespace Identity.Infrastructure;
 
@@ -59,9 +60,10 @@ public static class DependencyInjection
         // services.AddScoped<IEfUnitOfWork<ApplicationDbContext>, EfUnitOfWork<ApplicationDbContext>>();
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
 
-        // Identity Framework Configuration
+        // Identity Framework Configuration with TPT ApplicationUser hierarchy
+        // This configuration supports Teacher and Student entities through TPT inheritance
         services
-            .AddIdentity<ApplicationUser, ApplicationRole>(options =>
+            .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
             {
                 options.Password.RequiredLength = 6;
                 options.Password.RequireDigit = true;
@@ -142,9 +144,14 @@ public static class DependencyInjection
         services.AddScoped<IOpenIddictService, OpenIddictService>();
         services.AddScoped<IAuthorizationProcessingService, AuthorizationProcessingService>();
         services.AddScoped<ITokenExchangeService, TokenExchangeService>();
-        services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
-        services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();
+        // Repository Pattern - Clean Architecture with TPT support
+        services.AddScoped<DomainUserRepository, UserRepository>();
+
+        // TPT Repository Pattern - Generic and Specialized Repositories
+        services.AddScoped(typeof(IUserRepositoryBase<>), typeof(UserRepositoryBase<>));
+        services.AddScoped<ITeacherRepository, TeacherRepository>();
+        services.AddScoped<IStudentRepository, StudentRepository>();
+
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
         services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
 
