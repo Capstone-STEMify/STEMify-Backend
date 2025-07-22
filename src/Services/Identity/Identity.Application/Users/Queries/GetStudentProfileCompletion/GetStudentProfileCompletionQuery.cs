@@ -5,5 +5,5 @@ namespace Identity.Application.Users.Queries.GetStudentProfileCompletion;
 
 public class GetStudentProfileCompletionQuery : IRequest<ProfileCompletionDto>
 {
-    public Guid UserId { get; set; }
+    public Guid UserId { get; init; }
 }

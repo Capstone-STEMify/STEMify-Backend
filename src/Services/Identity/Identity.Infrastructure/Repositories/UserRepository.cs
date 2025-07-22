@@ -1,8 +1,8 @@
 using Ardalis.Specification;
 using Ardalis.Specification.EntityFrameworkCore;
+using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
-using Identity.Domain.Repositories;
 using Identity.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -24,36 +24,36 @@ public class UserRepository : IUserRepository
         _userManager = userManager;
     }
 
-    public async Task<ApplicationUser?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<ApplicationUser?> GetByIdAsync(Guid id)
     {
         return await _userManager.FindByIdAsync(id.ToString());
     }
 
-    public async Task<ApplicationUser?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
+    public async Task<ApplicationUser?> GetByEmailAsync(string email)
     {
         return await _userManager.FindByEmailAsync(email);
     }
 
-    public async Task<ApplicationUser?> GetByUserNameAsync(string userName, CancellationToken cancellationToken = default)
+    public async Task<ApplicationUser?> GetByUserNameAsync(string userName)
     {
         return await _userManager.FindByNameAsync(userName);
     }
 
-    public async Task<IEnumerable<ApplicationUser>> GetByRoleAsync(UserRole role, CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<ApplicationUser>> GetUsersByRoleAsync(UserRole role)
     {
         return role switch
         {
-            UserRole.Teacher => await _context.Set<Teacher>().ToListAsync(cancellationToken),
-            UserRole.Student => await _context.Set<Student>().ToListAsync(cancellationToken),
-            _ => await _context.Set<ApplicationUser>().Where(u => u.Role == role).ToListAsync(cancellationToken)
+            UserRole.Teacher => await _context.Set<Teacher>().ToListAsync(),
+            UserRole.Student => await _context.Set<Student>().ToListAsync(),
+            _ => await _context.Set<ApplicationUser>().Where(u => u.Role == role).ToListAsync()
         };
     }
 
-    public async Task<IEnumerable<ApplicationUser>> GetActiveUsersAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<ApplicationUser>> GetActiveUsersAsync()
     {
         return await _context.Set<ApplicationUser>()
             .Where(u => u.Status == UserStatus.Active)
-            .ToListAsync(cancellationToken);
+            .ToListAsync();
     }
 
     public async Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
@@ -74,7 +74,7 @@ public class UserRepository : IUserRepository
         return user != null;
     }
 
-    public async Task<ApplicationUser> AddAsync(ApplicationUser user, CancellationToken cancellationToken = default)
+    public async Task<ApplicationUser> AddAsync(ApplicationUser user)
     {
         var result = await _userManager.CreateAsync(user);
         if (!result.Succeeded)
@@ -85,18 +85,23 @@ public class UserRepository : IUserRepository
         return user;
     }
 
-    public async Task UpdateAsync(ApplicationUser user, CancellationToken cancellationToken = default)
+    public async Task<ApplicationUser> UpdateAsync(ApplicationUser user)
     {
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)
         {
             throw new InvalidOperationException($"Failed to update user: {string.Join(", ", result.Errors.Select(e => e.Description))}");
         }
+        return user;
     }
 
-    public async Task DeleteAsync(ApplicationUser user, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(ApplicationUser user)
     {
-        await DeleteAsync(user.Id, cancellationToken);
+        var result = await _userManager.DeleteAsync(user);
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException($"Failed to delete user: {string.Join(", ", result.Errors.Select(e => e.Description))}");
+        }
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
@@ -114,26 +119,26 @@ public class UserRepository : IUserRepository
         }
     }
 
-    public async Task<Teacher?> GetTeacherByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Teacher?> GetTeacherAsync(Guid userId)
     {
         return await _context.Set<Teacher>()
-            .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(t => t.Id == userId);
     }
 
-    public async Task<Student?> GetStudentByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<Student?> GetStudentAsync(Guid userId)
     {
         return await _context.Set<Student>()
-            .FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(s => s.Id == userId);
     }
 
-    public async Task<IEnumerable<Teacher>> GetTeachersAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<Teacher>> GetTeachersAsync()
     {
-        return await _context.Set<Teacher>().ToListAsync(cancellationToken);
+        return await _context.Set<Teacher>().ToListAsync();
     }
 
-    public async Task<IEnumerable<Student>> GetStudentsAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<Student>> GetStudentsAsync()
     {
-        return await _context.Set<Student>().ToListAsync(cancellationToken);
+        return await _context.Set<Student>().ToListAsync();
     }
 
     // Specification pattern support
@@ -159,7 +164,7 @@ public class UserRepository : IUserRepository
     }
 
     // Validation methods
-    public async Task<bool> IsEmailUniqueAsync(string email, Guid? excludeUserId = null, CancellationToken cancellationToken = default)
+    public async Task<bool> IsEmailUniqueAsync(string email, Guid? excludeUserId = null)
     {
         var query = _context.Set<ApplicationUser>().Where(u => u.Email == email);
 
@@ -168,10 +173,10 @@ public class UserRepository : IUserRepository
             query = query.Where(u => u.Id != excludeUserId.Value);
         }
 
-        return !await query.AnyAsync(cancellationToken);
+        return !await query.AnyAsync();
     }
 
-    public async Task<bool> IsUserNameUniqueAsync(string userName, Guid? excludeUserId = null, CancellationToken cancellationToken = default)
+    public async Task<bool> IsUserNameUniqueAsync(string userName, Guid? excludeUserId = null)
     {
         var query = _context.Set<ApplicationUser>().Where(u => u.UserName == userName);
 
@@ -180,7 +185,7 @@ public class UserRepository : IUserRepository
             query = query.Where(u => u.Id != excludeUserId.Value);
         }
 
-        return !await query.AnyAsync(cancellationToken);
+        return !await query.AnyAsync();
     }
 
     // TPT-specific operations for Teacher
@@ -212,4 +217,28 @@ public class UserRepository : IUserRepository
             .WithSpecification(specification)
             .ToListAsync(cancellationToken);
     }
+
+    // Application interface implementations
+    public async Task<ApplicationUser?> FirstOrDefaultAsync(ISpecification<ApplicationUser> specification, CancellationToken cancellationToken = default)
+    {
+        return await GetBySpecAsync(specification, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<ApplicationUser>> GetAllAsync(ISpecification<ApplicationUser> specification, CancellationToken cancellationToken = default)
+    {
+        var result = await ListBySpecAsync(specification, cancellationToken);
+        return result.ToList();
+    }
+
+    public async Task<int> CountAsync(ISpecification<ApplicationUser> specification, CancellationToken cancellationToken = default)
+    {
+        return await CountBySpecAsync(specification, cancellationToken);
+    }
+
+    public async Task<int> CountAsync(CancellationToken cancellationToken = default)
+    {
+        return await _context.Set<ApplicationUser>().CountAsync(cancellationToken);
+    }
+
+
 }

@@ -1,18 +1,24 @@
+using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces;
+using Identity.Domain.Repositories;
 using MediatR;
 
 namespace Identity.Application.Users.Commands.UpdateTeacherProfile;
 
 /// <summary>
 /// Handler for UpdateTeacherProfileCommand
-/// Updated for TPT pattern - works directly with Teacher entity
+/// Updated for TPT pattern - works directly with Teacher entity using ITeacherRepository
 /// </summary>
 public class UpdateTeacherProfileCommandHandler : IRequestHandler<UpdateTeacherProfileCommand>
 {
+    private readonly ITeacherRepository _teacherRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
 
-    public UpdateTeacherProfileCommandHandler(IIdentityUnitOfWork unitOfWork)
+    public UpdateTeacherProfileCommandHandler(
+        ITeacherRepository teacherRepository,
+        IIdentityUnitOfWork unitOfWork)
     {
+        _teacherRepository = teacherRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -21,10 +27,10 @@ public class UpdateTeacherProfileCommandHandler : IRequestHandler<UpdateTeacherP
         CancellationToken cancellationToken
     )
     {
-        // Get teacher from database using TPT-aware repository
-        var teacher = await _unitOfWork.Users.GetTeacherAsync(request.UserId);
+        // Get teacher from database using TPT-specific repository
+        var teacher = await _teacherRepository.GetByIdAsync(request.UserId, cancellationToken);
         if (teacher == null)
-            throw new InvalidOperationException("Teacher not found or user is not a teacher");
+            throw new NotFoundException("Teacher", request.UserId);
 
         // Update teacher profile using TPT entity methods
         teacher.UpdateProfile(
@@ -34,8 +40,8 @@ public class UpdateTeacherProfileCommandHandler : IRequestHandler<UpdateTeacherP
             request.Specialization
         );
 
-        // Update the teacher entity
-        await _unitOfWork.Users.UpdateAsync(teacher);
+        // Update the teacher entity using the repository
+        await _teacherRepository.UpdateAsync(teacher, cancellationToken);
 
         // Save changes to persist domain events
         await _unitOfWork.SaveChangesAsync(cancellationToken);

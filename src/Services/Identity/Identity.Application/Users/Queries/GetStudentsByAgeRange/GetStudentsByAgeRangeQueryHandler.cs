@@ -8,39 +8,31 @@ namespace Identity.Application.Users.Queries.GetStudentsByAgeRange;
 /// <summary>
 /// Handler for GetStudentsByAgeRangeQuery
 /// </summary>
-public class GetStudentsByAgeRangeQueryHandler : IRequestHandler<GetStudentsByAgeRangeQuery, PagedResult<StudentSummaryDto>>
+public class GetStudentsByAgeRangeQueryHandler(IIdentityUnitOfWork unitOfWork)
+    : IRequestHandler<GetStudentsByAgeRangeQuery, PagedResult<StudentSummaryDto>>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
-
-    public GetStudentsByAgeRangeQueryHandler(IIdentityUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<PagedResult<StudentSummaryDto>> Handle(
         GetStudentsByAgeRangeQuery request,
         CancellationToken cancellationToken)
     {
-        // Validate age range
-        if (request.MinAge < 0 || request.MaxAge < 0 || request.MinAge > request.MaxAge)
+        // Get all students using TPT-aware repository
+        var allStudents = await unitOfWork.Users.GetStudentsAsync();
+
+        // Apply age range filter
+        var filteredStudents = allStudents.Where(s =>
         {
-            throw new ArgumentException("Invalid age range");
-        }
+            var age = s.GetAge();
+            return age >= request.MinAge && age <= request.MaxAge;
+        });
 
-        // Get students by age range with pagination
-        var students = await _unitOfWork.Students.GetByAgeRangeAsync(
-            request.MinAge,
-            request.MaxAge,
-            request.Page,
-            request.PageSize,
-            cancellationToken);
+        var totalCount = filteredStudents.Count();
 
-        var totalCount = await _unitOfWork.Students.CountByAgeRangeAsync(
-            request.MinAge,
-            request.MaxAge,
-            cancellationToken);
+        // Apply pagination
+        var pagedStudents = filteredStudents
+            .Skip((request.Page - 1) * request.PageSize)
+            .Take(request.PageSize);
 
-        var studentDtos = students.Select(student => new StudentSummaryDto
+        var studentDtos = pagedStudents.Select(student => new StudentSummaryDto
         {
             Id = student.Id,
             Email = student.Email ?? string.Empty,

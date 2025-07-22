@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Identity.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250722152026_MigrateProfileDataToTPT")]
+    [Migration("20250722210151_MigrateProfileDataToTPT")]
     partial class MigrateProfileDataToTPT
     {
         /// <inheritdoc />

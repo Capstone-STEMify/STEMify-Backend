@@ -36,7 +36,7 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
 
         // Validate current password using IdentityService
         var isCurrentPasswordValid = await _identityService.ValidateCredentialsAsync(
-            user.UserName.value,
+            user.UserName ?? user.Email ?? string.Empty,
             request.CurrentPassword
         );
 

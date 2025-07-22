@@ -7,6 +7,9 @@ namespace Identity.API.Controllers.Models;
 /// </summary>
 public class UpdateTeacherSpecializationRequest
 {
-    [StringLength(200, ErrorMessage = "Specialization cannot be more than 200 characters")]
-    public string? Specialization { get; set; }
+    /// <summary>
+    /// The new specialization for the teacher
+    /// </summary>
+    [MaxLength(200, ErrorMessage = "Specialization must not exceed 200 characters")]
+    public string? Specialization { get; init; }
 }

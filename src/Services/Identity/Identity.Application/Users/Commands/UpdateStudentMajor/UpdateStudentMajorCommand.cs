@@ -7,6 +7,6 @@ namespace Identity.Application.Users.Commands.UpdateStudentMajor;
 /// </summary>
 public class UpdateStudentMajorCommand : IRequest
 {
-    public Guid UserId { get; set; }
+    public Guid UserId { get; init; }
     public string? Major { get; init; }
 }

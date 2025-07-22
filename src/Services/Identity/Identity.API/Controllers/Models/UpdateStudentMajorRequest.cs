@@ -7,6 +7,9 @@ namespace Identity.API.Controllers.Models;
 /// </summary>
 public class UpdateStudentMajorRequest
 {
-    [StringLength(100, ErrorMessage = "Major cannot be more than 100 characters")]
-    public string? Major { get; set; }
+    /// <summary>
+    /// The new major for the student
+    /// </summary>
+    [MaxLength(200, ErrorMessage = "Major must not exceed 200 characters")]
+    public string? Major { get; init; }
 }

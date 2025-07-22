@@ -1,4 +1,5 @@
 using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Extensions;
 using Identity.Domain.Entities;
 using Identity.Domain.Repositories;
@@ -12,7 +13,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Sieve.Services;
 using static OpenIddict.Abstractions.OpenIddictConstants;
-using DomainUserRepository = Identity.Domain.Repositories.IUserRepository;
 
 namespace Identity.Infrastructure;
 
@@ -145,12 +145,13 @@ public static class DependencyInjection
         services.AddScoped<IAuthorizationProcessingService, AuthorizationProcessingService>();
         services.AddScoped<ITokenExchangeService, TokenExchangeService>();
         // Repository Pattern - Clean Architecture with TPT support
-        services.AddScoped<DomainUserRepository, UserRepository>();
+        // Application repository interfaces (Clean Architecture principle)
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ITeacherRepository, TeacherRepository>();
+        services.AddScoped<IStudentRepository, StudentRepository>();
 
         // TPT Repository Pattern - Generic and Specialized Repositories
         services.AddScoped(typeof(IUserRepositoryBase<>), typeof(UserRepositoryBase<>));
-        services.AddScoped<ITeacherRepository, TeacherRepository>();
-        services.AddScoped<IStudentRepository, StudentRepository>();
 
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
         services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();

@@ -1,7 +1,6 @@
 using System.Security.Claims;
+using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces;
-using Identity.Application.Common.Specifications;
-using Identity.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 
@@ -29,7 +28,7 @@ public class GetStudentProfileQueryHandler
         var student = await _unitOfWork.Users.GetStudentAsync(request.UserId);
 
         if (student == null)
-            throw new InvalidOperationException("Student not found");
+            throw new NotFoundException($"Student with ID {request.UserId} not found");
 
         return new GetStudentProfileResponse
         {

@@ -1,7 +1,7 @@
 namespace Identity.Application.Users.Queries.GetStudentProfile;
 
 /// <summary>
-/// Response model for student profile data
+/// Response model for student profile queries
 /// </summary>
 public class GetStudentProfileResponse
 {
@@ -16,7 +16,7 @@ public class GetStudentProfileResponse
     public string? Bio { get; init; }
     public string? Major { get; init; }
     public DateTime CreatedAt { get; init; }
-    public DateTime UpdatedAt { get; init; }
+    public DateTime? UpdatedAt { get; init; }
     public DateTime? LastLoginAt { get; init; }
     public bool IsProfileComplete { get; init; }
     public bool HasMajor { get; init; }
