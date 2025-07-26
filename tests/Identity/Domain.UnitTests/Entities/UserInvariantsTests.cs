@@ -366,7 +366,7 @@ public class UserInvariantsTests
     }
 
     [Test]
-    public void User_Login_ShouldGenerateUserLoggedInEvent()
+    public void User_Login_ShouldNotGenerateDomainEvent()
     {
         // Arrange
         var user = User.CreateAdmin(Guid.NewGuid(), TestEmail, TestUserName);
@@ -377,15 +377,8 @@ public class UserInvariantsTests
         user.Login("192.168.1.1", "Mozilla/5.0");
 
         // Assert
-        user.DomainEvents.Should().HaveCount(1);
-        var domainEvent = user.DomainEvents.First();
-        domainEvent.Should().BeOfType<UserLoggedInEvent>();
-
-        var userLoggedInEvent = (UserLoggedInEvent)domainEvent;
-        userLoggedInEvent.UserId.Should().Be(user.Id);
-        userLoggedInEvent.Email.Should().Be(TestEmail.Value);
-        userLoggedInEvent.IpAddress.Should().Be("192.168.1.1");
-        userLoggedInEvent.UserAgent.Should().Be("Mozilla/5.0");
+        // Login should not add domain events (UserLoggedInEvent is application concern)
+        user.DomainEvents.Should().HaveCount(0);
     }
 
     [Test]
@@ -399,10 +392,9 @@ public class UserInvariantsTests
         user.Login("192.168.1.1", "Mozilla/5.0");
 
         // Assert
-        user.DomainEvents.Should().HaveCount(3); // Created + Activated + LoggedIn
+        user.DomainEvents.Should().HaveCount(2); // Created + Activated (Login doesn't add domain events)
         user.DomainEvents.Should().Contain(e => e is UserCreatedEvent);
         user.DomainEvents.Should().Contain(e => e is UserActivatedEvent);
-        user.DomainEvents.Should().Contain(e => e is UserLoggedInEvent);
     }
 
     #endregion

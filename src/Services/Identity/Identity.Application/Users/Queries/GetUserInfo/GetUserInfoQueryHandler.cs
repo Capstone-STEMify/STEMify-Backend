@@ -1,5 +1,5 @@
 using Identity.Application.Common.Exceptions;
-using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models.Auth;
 using Identity.Domain.Entities;
 using MediatR;
@@ -7,15 +7,15 @@ using MediatR;
 namespace Identity.Application.Users.Queries.GetUserInfo;
 
 /// <summary>
-/// Handler for GetUserInfoQuery using Identity UnitOfWork + Specification Pattern
+/// Handler for GetUserInfoQuery using new Application repository interfaces
 /// </summary>
 public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInfoDto>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IUserRepository _userRepository;
 
-    public GetUserInfoQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetUserInfoQueryHandler(IUserRepository userRepository)
     {
-        _unitOfWork = unitOfWork;
+        _userRepository = userRepository;
     }
 
     public async Task<UserInfoDto> Handle(
@@ -24,7 +24,7 @@ public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInf
     )
     {
         // Use repository to get user with TPT inheritance
-        var user = await _unitOfWork.Users.GetByIdAsync(request.UserId);
+        var user = await _userRepository.GetByIdAsync(request.UserId);
         if (user == null)
             throw new NotFoundException($"User with ID {request.UserId} not found");
 

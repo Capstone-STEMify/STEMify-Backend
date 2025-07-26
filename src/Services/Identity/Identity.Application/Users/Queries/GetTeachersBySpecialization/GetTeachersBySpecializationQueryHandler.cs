@@ -1,4 +1,4 @@
-using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models;
 using Identity.Application.Common.Models.Users;
 using MediatR;
@@ -10,19 +10,19 @@ namespace Identity.Application.Users.Queries.GetTeachersBySpecialization;
 /// </summary>
 public class GetTeachersBySpecializationQueryHandler : IRequestHandler<GetTeachersBySpecializationQuery, PagedResult<TeacherSummaryDto>>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly ITeacherRepository _teacherRepository;
 
-    public GetTeachersBySpecializationQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetTeachersBySpecializationQueryHandler(ITeacherRepository teacherRepository)
     {
-        _unitOfWork = unitOfWork;
+        _teacherRepository = teacherRepository;
     }
 
     public async Task<PagedResult<TeacherSummaryDto>> Handle(
         GetTeachersBySpecializationQuery request,
         CancellationToken cancellationToken)
     {
-        // Get all teachers using TPT-aware repository
-        var allTeachers = await _unitOfWork.Users.GetTeachersAsync();
+        // Get all teachers using new Application repository interface
+        var allTeachers = await _teacherRepository.GetAllAsync();
 
         // Filter by specialization
         var filteredTeachers = allTeachers.AsEnumerable();

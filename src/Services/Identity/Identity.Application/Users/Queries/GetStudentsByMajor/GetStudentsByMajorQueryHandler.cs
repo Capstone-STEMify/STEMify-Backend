@@ -1,6 +1,6 @@
 using Identity.Application.Common.Models;
 using Identity.Application.Common.Models.Users;
-using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
 
 namespace Identity.Application.Users.Queries.GetStudentsByMajor;
@@ -10,19 +10,19 @@ namespace Identity.Application.Users.Queries.GetStudentsByMajor;
 /// </summary>
 public class GetStudentsByMajorQueryHandler : IRequestHandler<GetStudentsByMajorQuery, PagedResult<StudentSummaryDto>>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IStudentRepository _studentRepository;
 
-    public GetStudentsByMajorQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetStudentsByMajorQueryHandler(IStudentRepository studentRepository)
     {
-        _unitOfWork = unitOfWork;
+        _studentRepository = studentRepository;
     }
 
     public async Task<PagedResult<StudentSummaryDto>> Handle(
         GetStudentsByMajorQuery request,
         CancellationToken cancellationToken)
     {
-        // Get all students using TPT-aware repository
-        var allStudents = await _unitOfWork.Users.GetStudentsAsync();
+        // Get all students using new Application repository interface
+        var allStudents = await _studentRepository.GetAllAsync();
 
         // Filter by major
         var filteredStudents = allStudents.AsEnumerable();

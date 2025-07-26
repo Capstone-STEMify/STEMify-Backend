@@ -1,4 +1,4 @@
-using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models;
 using Identity.Application.Common.Models.Users;
 using Identity.Domain.Entities;
@@ -12,11 +12,11 @@ namespace Identity.Application.Users.Queries.GetUsersByType;
 /// </summary>
 public class GetUsersByTypeQueryHandler : IRequestHandler<GetUsersByTypeQuery, PagedResult<UserSummaryDto>>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IUserRepository _userRepository;
 
-    public GetUsersByTypeQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetUsersByTypeQueryHandler(IUserRepository userRepository)
     {
-        _unitOfWork = unitOfWork;
+        _userRepository = userRepository;
     }
 
     public async Task<PagedResult<UserSummaryDto>> Handle(
@@ -27,7 +27,7 @@ public class GetUsersByTypeQueryHandler : IRequestHandler<GetUsersByTypeQuery, P
         Enum.TryParse<UserRole>(request.UserType, true, out var userRole);
 
         // Get all users by role
-        var allUsers = await _unitOfWork.Users.GetUsersByRoleAsync(userRole);
+        var allUsers = await _userRepository.GetUsersByRoleAsync(userRole);
 
         var totalCount = allUsers.Count();
 

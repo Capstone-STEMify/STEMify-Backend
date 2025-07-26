@@ -1,8 +1,8 @@
 using Identity.Application.Common.Exceptions;
+using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Users.Queries.GetTeacherProfileCompletion;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
-using Identity.Domain.Repositories;
 using Moq;
 using Xunit;
 
@@ -35,7 +35,7 @@ public class GetTeacherProfileCompletionQueryHandlerTests
         );
 
         _mockTeacherRepository
-            .Setup(x => x.GetByIdAsync(teacherId, It.IsAny<CancellationToken>()))
+            .Setup(x => x.FindByIdAsync(teacherId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(teacher);
 
         var query = new GetTeacherProfileCompletionQuery { UserId = teacherId };
@@ -67,7 +67,7 @@ public class GetTeacherProfileCompletionQueryHandlerTests
         );
 
         _mockTeacherRepository
-            .Setup(x => x.GetByIdAsync(teacherId, It.IsAny<CancellationToken>()))
+            .Setup(x => x.FindByIdAsync(teacherId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(teacher);
 
         var query = new GetTeacherProfileCompletionQuery { UserId = teacherId };
@@ -91,7 +91,7 @@ public class GetTeacherProfileCompletionQueryHandlerTests
         // Arrange
         var teacherId = Guid.NewGuid();
         _mockTeacherRepository
-            .Setup(x => x.GetByIdAsync(teacherId, It.IsAny<CancellationToken>()))
+            .Setup(x => x.FindByIdAsync(teacherId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Teacher?)null);
 
         var query = new GetTeacherProfileCompletionQuery { UserId = teacherId };

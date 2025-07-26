@@ -2,7 +2,6 @@ using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Extensions;
 using Identity.Domain.Entities;
-using Identity.Domain.Repositories;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Data.Seeders;
 using Identity.Infrastructure.Repositories;
@@ -63,7 +62,7 @@ public static class DependencyInjection
         // Identity Framework Configuration with TPT ApplicationUser hierarchy
         // This configuration supports Teacher and Student entities through TPT inheritance
         services
-            .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
+            .AddIdentity<ApplicationUser, Identity.ApplicationRole>(options =>
             {
                 options.Password.RequiredLength = 6;
                 options.Password.RequireDigit = true;
@@ -150,8 +149,7 @@ public static class DependencyInjection
         services.AddScoped<ITeacherRepository, TeacherRepository>();
         services.AddScoped<IStudentRepository, StudentRepository>();
 
-        // TPT Repository Pattern - Generic and Specialized Repositories
-        services.AddScoped(typeof(IUserRepositoryBase<>), typeof(UserRepositoryBase<>));
+        // Base repository implementation is now handled through inheritance
 
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
         services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();

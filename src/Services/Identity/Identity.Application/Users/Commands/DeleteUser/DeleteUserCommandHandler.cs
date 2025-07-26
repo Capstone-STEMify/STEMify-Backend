@@ -1,5 +1,6 @@
 using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
 
 namespace Identity.Application.Users.Commands.DeleteUser;
@@ -9,17 +10,21 @@ namespace Identity.Application.Users.Commands.DeleteUser;
 /// </summary>
 public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, bool>
 {
+    private readonly IUserRepository _userRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
 
-    public DeleteUserCommandHandler(IIdentityUnitOfWork unitOfWork)
+    public DeleteUserCommandHandler(
+        IUserRepository userRepository,
+        IIdentityUnitOfWork unitOfWork)
     {
+        _userRepository = userRepository;
         _unitOfWork = unitOfWork;
     }
 
     public async Task<bool> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
     {
-        // Find user by ID using TPT-aware repository
-        var user = await _unitOfWork.Users.GetByIdAsync(request.UserId);
+        // Find user by ID using new Application repository interface
+        var user = await _userRepository.GetByIdAsync(request.UserId);
         if (user == null)
             throw new UserNotFoundException(request.UserId);
 
@@ -27,7 +32,7 @@ public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, bool>
         user.DeactivateUser();
 
         // Update user in repository
-        await _unitOfWork.Users.UpdateAsync(user);
+        await _userRepository.UpdateAsync(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return true;

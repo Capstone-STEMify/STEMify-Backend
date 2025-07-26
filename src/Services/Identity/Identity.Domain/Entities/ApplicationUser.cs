@@ -78,7 +78,7 @@ public abstract class ApplicationUser : IdentityUser<Guid>, IAggregateRoot<Guid>
 
         LastLoginAt = DateTime.UtcNow;
         SetUpdatedAt();
-        AddDomainEvent(new UserLoggedInEvent(Id, Email ?? string.Empty, DateTime.UtcNow, ipAddress, userAgent));
+        // Note: UserLoggedInEvent is now handled at Application layer
     }
 
     public virtual void DeactivateUser()

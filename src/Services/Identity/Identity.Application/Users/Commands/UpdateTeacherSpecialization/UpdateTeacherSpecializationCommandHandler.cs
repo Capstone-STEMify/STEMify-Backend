@@ -1,4 +1,5 @@
 using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
 
 namespace Identity.Application.Users.Commands.UpdateTeacherSpecialization;
@@ -6,17 +7,26 @@ namespace Identity.Application.Users.Commands.UpdateTeacherSpecialization;
 /// <summary>
 /// Handler for UpdateTeacherSpecializationCommand
 /// </summary>
-public class UpdateTeacherSpecializationCommandHandler(
-    IIdentityUnitOfWork unitOfWork
-) : IRequestHandler<UpdateTeacherSpecializationCommand>
+public class UpdateTeacherSpecializationCommandHandler : IRequestHandler<UpdateTeacherSpecializationCommand>
 {
+    private readonly ITeacherRepository _teacherRepository;
+    private readonly IIdentityUnitOfWork _unitOfWork;
+
+    public UpdateTeacherSpecializationCommandHandler(
+        ITeacherRepository teacherRepository,
+        IIdentityUnitOfWork unitOfWork)
+    {
+        _teacherRepository = teacherRepository;
+        _unitOfWork = unitOfWork;
+    }
+
     public async Task Handle(
         UpdateTeacherSpecializationCommand request,
         CancellationToken cancellationToken
     )
     {
-        // Get teacher from database using TPT-aware repository
-        var teacher = await unitOfWork.Users.GetTeacherAsync(request.UserId);
+        // Get teacher from database using new Application repository interface
+        var teacher = await _teacherRepository.FindByIdAsync(request.UserId, cancellationToken);
         if (teacher == null)
             throw new InvalidOperationException("Teacher not found or user is not a teacher");
 
@@ -24,9 +34,9 @@ public class UpdateTeacherSpecializationCommandHandler(
         teacher.UpdateSpecialization(request.Specialization);
 
         // Update the teacher entity
-        await unitOfWork.Users.UpdateAsync(teacher);
+        await _teacherRepository.UpdateAsync(teacher, cancellationToken);
 
         // Save changes to persist domain events
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

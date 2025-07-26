@@ -1,6 +1,5 @@
 using Identity.Application.Common.Interfaces;
-using Identity.Domain.Entities;
-using Identity.Domain.Enums;
+using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
 
 namespace Identity.Application.Users.Queries.GetAllStudents;
@@ -11,11 +10,11 @@ namespace Identity.Application.Users.Queries.GetAllStudents;
 public class GetAllStudentsQueryHandler
     : IRequestHandler<GetAllStudentsQuery, GetAllStudentsResponse>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IStudentRepository _studentRepository;
 
-    public GetAllStudentsQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetAllStudentsQueryHandler(IStudentRepository studentRepository)
     {
-        _unitOfWork = unitOfWork;
+        _studentRepository = studentRepository;
     }
 
     public async Task<GetAllStudentsResponse> Handle(
@@ -23,8 +22,8 @@ public class GetAllStudentsQueryHandler
         CancellationToken cancellationToken
     )
     {
-        // Get all students using TPT-aware repository
-        var allStudents = await _unitOfWork.Users.GetStudentsAsync();
+        // Get all students using new Application repository interface
+        var allStudents = await _studentRepository.GetAllAsync();
 
         // Apply filters based on request parameters
         var filteredStudents = allStudents.AsEnumerable();
@@ -82,11 +81,11 @@ public class GetAllStudentsQueryHandler
 public class SearchStudentsQueryHandler
     : IRequestHandler<SearchStudentsQuery, GetAllStudentsResponse>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IStudentRepository _studentRepository;
 
-    public SearchStudentsQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public SearchStudentsQueryHandler(IStudentRepository studentRepository)
     {
-        _unitOfWork = unitOfWork;
+        _studentRepository = studentRepository;
     }
 
     public async Task<GetAllStudentsResponse> Handle(
@@ -94,8 +93,8 @@ public class SearchStudentsQueryHandler
         CancellationToken cancellationToken
     )
     {
-        // Get all students using TPT-aware repository
-        var allStudents = await _unitOfWork.Users.GetStudentsAsync();
+        // Get all students using new Application repository interface
+        var allStudents = await _studentRepository.GetAllAsync();
 
         // Apply search filters
         var filteredStudents = allStudents.AsEnumerable();
@@ -153,11 +152,11 @@ public class SearchStudentsQueryHandler
 public class GetStudentsByAgeRangeQueryHandler
     : IRequestHandler<GetStudentsByAgeRangeQuery, GetAllStudentsResponse>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IStudentRepository _studentRepository;
 
-    public GetStudentsByAgeRangeQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetStudentsByAgeRangeQueryHandler(IStudentRepository studentRepository)
     {
-        _unitOfWork = unitOfWork;
+        _studentRepository = studentRepository;
     }
 
     public async Task<GetAllStudentsResponse> Handle(
@@ -165,8 +164,8 @@ public class GetStudentsByAgeRangeQueryHandler
         CancellationToken cancellationToken
     )
     {
-        // Get all students using TPT-aware repository
-        var allStudents = await _unitOfWork.Users.GetStudentsAsync();
+        // Get all students using new Application repository interface
+        var allStudents = await _studentRepository.GetAllAsync();
 
         // Apply age range filter
         var filteredStudents = allStudents.Where(s =>

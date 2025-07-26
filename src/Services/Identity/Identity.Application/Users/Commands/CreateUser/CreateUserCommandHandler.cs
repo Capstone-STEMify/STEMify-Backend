@@ -1,4 +1,5 @@
 using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
 using MediatR;
@@ -8,11 +9,16 @@ namespace Identity.Application.Users.Commands.CreateUser;
 
 public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, CreateUserResponse>
 {
+    private readonly IUserRepository _userRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public CreateUserCommandHandler(IIdentityUnitOfWork unitOfWork, UserManager<ApplicationUser> userManager)
+    public CreateUserCommandHandler(
+        IUserRepository userRepository,
+        IIdentityUnitOfWork unitOfWork,
+        UserManager<ApplicationUser> userManager)
     {
+        _userRepository = userRepository;
         _unitOfWork = unitOfWork;
         _userManager = userManager;
     }
@@ -20,13 +26,13 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Creat
     public async Task<CreateUserResponse> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
         // Check if email already exists
-        if (!await _unitOfWork.Users.IsEmailUniqueAsync(request.Email))
+        if (!await _userRepository.IsEmailUniqueAsync(request.Email))
         {
             throw new InvalidOperationException($"Email {request.Email} is already in use");
         }
 
         // Check if username already exists
-        if (!await _unitOfWork.Users.IsUserNameUniqueAsync(request.UserName))
+        if (!await _userRepository.IsUserNameUniqueAsync(request.UserName))
         {
             throw new InvalidOperationException($"Username {request.UserName} is already in use");
         }

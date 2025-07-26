@@ -1,6 +1,5 @@
 using Identity.Application.Common.Interfaces;
-using Identity.Domain.Entities;
-using Identity.Domain.Enums;
+using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
 
 namespace Identity.Application.Users.Queries.GetAllTeachers;
@@ -11,11 +10,11 @@ namespace Identity.Application.Users.Queries.GetAllTeachers;
 public class GetAllTeachersQueryHandler
     : IRequestHandler<GetAllTeachersQuery, GetAllTeachersResponse>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly ITeacherRepository _teacherRepository;
 
-    public GetAllTeachersQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetAllTeachersQueryHandler(ITeacherRepository teacherRepository)
     {
-        _unitOfWork = unitOfWork;
+        _teacherRepository = teacherRepository;
     }
 
     public async Task<GetAllTeachersResponse> Handle(
@@ -23,8 +22,8 @@ public class GetAllTeachersQueryHandler
         CancellationToken cancellationToken
     )
     {
-        // Get all teachers using TPT-aware repository
-        var allTeachers = await _unitOfWork.Users.GetTeachersAsync();
+        // Get all teachers using new Application repository interface
+        var allTeachers = await _teacherRepository.GetAllAsync();
 
         // Apply filters based on request parameters
         var filteredTeachers = allTeachers.AsEnumerable();
@@ -74,11 +73,11 @@ public class GetAllTeachersQueryHandler
 public class SearchTeachersQueryHandler
     : IRequestHandler<SearchTeachersQuery, GetAllTeachersResponse>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly ITeacherRepository _teacherRepository;
 
-    public SearchTeachersQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public SearchTeachersQueryHandler(ITeacherRepository teacherRepository)
     {
-        _unitOfWork = unitOfWork;
+        _teacherRepository = teacherRepository;
     }
 
     public async Task<GetAllTeachersResponse> Handle(
@@ -86,8 +85,8 @@ public class SearchTeachersQueryHandler
         CancellationToken cancellationToken
     )
     {
-        // Get all teachers using TPT-aware repository
-        var allTeachers = await _unitOfWork.Users.GetTeachersAsync();
+        // Get all teachers using new Application repository interface
+        var allTeachers = await _teacherRepository.GetAllAsync();
 
         // Apply search filters
         var filteredTeachers = allTeachers.AsEnumerable();

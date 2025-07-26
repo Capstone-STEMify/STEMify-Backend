@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Identity.Application.Common.Exceptions;
-using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 
@@ -12,11 +12,11 @@ namespace Identity.Application.Users.Queries.GetStudentProfile;
 public class GetStudentProfileQueryHandler
     : IRequestHandler<GetStudentProfileQuery, GetStudentProfileResponse>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IStudentRepository _studentRepository;
 
-    public GetStudentProfileQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetStudentProfileQueryHandler(IStudentRepository studentRepository)
     {
-        _unitOfWork = unitOfWork;
+        _studentRepository = studentRepository;
     }
 
     public async Task<GetStudentProfileResponse> Handle(
@@ -24,8 +24,8 @@ public class GetStudentProfileQueryHandler
         CancellationToken cancellationToken
     )
     {
-        // Get the student using TPT-aware repository
-        var student = await _unitOfWork.Users.GetStudentAsync(request.UserId);
+        // Get the student using new Application repository interface
+        var student = await _studentRepository.FindByIdAsync(request.UserId);
 
         if (student == null)
             throw new NotFoundException($"Student with ID {request.UserId} not found");

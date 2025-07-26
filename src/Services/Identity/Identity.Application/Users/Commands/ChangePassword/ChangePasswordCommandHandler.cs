@@ -1,5 +1,6 @@
 using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Specifications;
 using MediatR;
 
@@ -10,15 +11,15 @@ namespace Identity.Application.Users.Commands.ChangePassword;
 /// </summary>
 public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordCommand, bool>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IUserRepository _userRepository;
     private readonly IIdentityService _identityService;
 
     public ChangePasswordCommandHandler(
-        IIdentityUnitOfWork unitOfWork,
+        IUserRepository userRepository,
         IIdentityService identityService
     )
     {
-        _unitOfWork = unitOfWork;
+        _userRepository = userRepository;
         _identityService = identityService;
     }
 
@@ -29,7 +30,7 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
     {
         // Find user by ID
         var userSpec = new UserByIdSpecification(request.UserId);
-        var user = await _unitOfWork.Users.FirstOrDefaultAsync(userSpec, cancellationToken);
+        var user = await _userRepository.FirstOrDefaultAsync(userSpec, cancellationToken);
 
         if (user == null)
             throw new UserNotFoundException(request.UserId);

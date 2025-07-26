@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using Identity.Application.Common.Interfaces;
-using Identity.Domain.Entities;
-using Identity.Domain.Enums;
+using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 
@@ -14,14 +13,17 @@ namespace Identity.Application.Users.Commands.CreateStudentProfile;
 /// </summary>
 public class CreateStudentProfileCommandHandler : IRequestHandler<CreateStudentProfileCommand, Guid>
 {
+    private readonly IStudentRepository _studentRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
     private readonly IHttpContextAccessor _httpContextAccessor;
 
     public CreateStudentProfileCommandHandler(
+        IStudentRepository studentRepository,
         IIdentityUnitOfWork unitOfWork,
         IHttpContextAccessor httpContextAccessor
     )
     {
+        _studentRepository = studentRepository;
         _unitOfWork = unitOfWork;
         _httpContextAccessor = httpContextAccessor;
     }
@@ -38,8 +40,8 @@ public class CreateStudentProfileCommandHandler : IRequestHandler<CreateStudentP
         if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out var userGuid))
             throw new UnauthorizedAccessException("User not authenticated");
 
-        // Get student from database using TPT-aware repository
-        var student = await _unitOfWork.Users.GetStudentAsync(userGuid);
+        // Get student from database using new Application repository interface
+        var student = await _studentRepository.FindByIdAsync(userGuid);
         if (student == null)
             throw new InvalidOperationException("Student not found or user is not a student");
 
@@ -53,7 +55,7 @@ public class CreateStudentProfileCommandHandler : IRequestHandler<CreateStudentP
         );
 
         // Update the student entity
-        await _unitOfWork.Users.UpdateAsync(student);
+        await _studentRepository.UpdateAsync(student);
 
         // Save changes to persist domain events
         await _unitOfWork.SaveChangesAsync(cancellationToken);

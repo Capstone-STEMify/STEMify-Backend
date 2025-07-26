@@ -1,6 +1,6 @@
 using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces;
-using Identity.Domain.Repositories;
+using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
 
 namespace Identity.Application.Users.Commands.UpdateStudentProfile;
@@ -27,8 +27,8 @@ public class UpdateStudentProfileCommandHandler : IRequestHandler<UpdateStudentP
         CancellationToken cancellationToken
     )
     {
-        // Get student from database using TPT-specific repository
-        var student = await _studentRepository.GetByIdAsync(request.UserId, cancellationToken);
+        // Get student from database using new Application repository interface
+        var student = await _studentRepository.FindByIdAsync(request.UserId, cancellationToken);
         if (student == null)
             throw new NotFoundException("Student", request.UserId);
 

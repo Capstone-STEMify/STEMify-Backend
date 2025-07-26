@@ -1,6 +1,6 @@
 using Identity.Domain.Enums;
 
-namespace Identity.Domain.Services;
+namespace Identity.Application.Services;
 
 public interface IUserDomainService
 {

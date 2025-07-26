@@ -6,21 +6,19 @@ using Identity.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Moq;
-using NUnit.Framework;
+using Xunit;
 
 namespace Identity.Application.UnitTests.Users.Queries;
 
-[TestFixture]
 public class GetMyTeacherProfileQueryHandlerTests
 {
-    private Mock<IMediator> _mediatorMock;
-    private Mock<IHttpContextAccessor> _httpContextAccessorMock;
-    private Mock<HttpContext> _httpContextMock;
-    private Mock<ClaimsPrincipal> _userMock;
-    private GetMyTeacherProfileQueryHandler _handler;
+    private readonly Mock<IMediator> _mediatorMock;
+    private readonly Mock<IHttpContextAccessor> _httpContextAccessorMock;
+    private readonly Mock<HttpContext> _httpContextMock;
+    private readonly Mock<ClaimsPrincipal> _userMock;
+    private readonly GetMyTeacherProfileQueryHandler _handler;
 
-    [SetUp]
-    public void SetUp()
+    public GetMyTeacherProfileQueryHandlerTests()
     {
         _mediatorMock = new Mock<IMediator>();
         _httpContextAccessorMock = new Mock<IHttpContextAccessor>();
@@ -30,7 +28,7 @@ public class GetMyTeacherProfileQueryHandlerTests
         _handler = new GetMyTeacherProfileQueryHandler(_mediatorMock.Object, _httpContextAccessorMock.Object);
     }
 
-    [Test]
+    [Fact]
     public async Task Handle_ShouldReturnTeacherProfile_WhenUserIsAuthenticated()
     {
         // Arrange
@@ -68,30 +66,30 @@ public class GetMyTeacherProfileQueryHandlerTests
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        Assert.That(result, Is.Not.Null);
-        Assert.That(result.UserId, Is.EqualTo(userId));
-        Assert.That(result.Email, Is.EqualTo("teacher@test.com"));
-        Assert.That(result.Specialization, Is.EqualTo("Mathematics"));
+        Assert.NotNull(result);
+        Assert.Equal(userId, result.UserId);
+        Assert.Equal("teacher@test.com", result.Email);
+        Assert.Equal("Mathematics", result.Specialization);
 
         _mediatorMock.Verify(x => x.Send(
             It.Is<GetTeacherProfileQuery>(q => q.UserId == userId),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    [Test]
-    public void Handle_ShouldThrowUnauthorizedAccessException_WhenUserNotAuthenticated()
+    [Fact]
+    public async Task Handle_ShouldThrowUnauthorizedAccessException_WhenUserNotAuthenticated()
     {
         // Arrange
         _httpContextAccessorMock.Setup(x => x.HttpContext).Returns((HttpContext?)null);
         var query = new GetMyTeacherProfileQuery();
 
         // Act & Assert
-        Assert.ThrowsAsync<UnauthorizedAccessException>(
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () => await _handler.Handle(query, CancellationToken.None));
     }
 
-    [Test]
-    public void Handle_ShouldThrowUnauthorizedAccessException_WhenUserIdClaimMissing()
+    [Fact]
+    public async Task Handle_ShouldThrowUnauthorizedAccessException_WhenUserIdClaimMissing()
     {
         // Arrange
         _userMock.Setup(x => x.FindFirst(ClaimTypes.NameIdentifier))
@@ -103,7 +101,7 @@ public class GetMyTeacherProfileQueryHandlerTests
         var query = new GetMyTeacherProfileQuery();
 
         // Act & Assert
-        Assert.ThrowsAsync<UnauthorizedAccessException>(
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
             async () => await _handler.Handle(query, CancellationToken.None));
     }
 }

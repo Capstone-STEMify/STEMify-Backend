@@ -8,24 +8,18 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="UnitOfWork\**" />
-    <Compile Remove="Services\**" />
     <Compile Remove="Events\**" />
     <Compile Remove="ValueObjects\**" />
-    <Compile Remove="DomainServices\**" />
     <Compile Remove="Entities\UserTests.cs" />
     <Compile Remove="Entities\TeacherProfileTests.cs" />
     <Compile Remove="Entities\UserInvariantsTests.cs" />
 
     <EmbeddedResource Remove="UnitOfWork\**" />
-    <EmbeddedResource Remove="Services\**" />
     <EmbeddedResource Remove="Events\**" />
     <EmbeddedResource Remove="ValueObjects\**" />
-    <EmbeddedResource Remove="DomainServices\**" />
     <None Remove="UnitOfWork\**" />
-    <None Remove="Services\**" />
     <None Remove="Events\**" />
     <None Remove="ValueObjects\**" />
-    <None Remove="DomainServices\**" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.0" />

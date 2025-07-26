@@ -1,7 +1,5 @@
-using System.Security.Claims;
 using Identity.API.Controllers.Models;
 using Identity.Application.Common.Models;
-using Identity.Application.Common.Models.Users;
 using Identity.Application.Users.Commands.CreateStudentProfile;
 using Identity.Application.Users.Commands.UpdateStudentProfile;
 using Identity.Application.Users.Commands.UpdateStudentMajor;
@@ -150,5 +148,5 @@ public class StudentController(IMediator mediator) : BaseApiController
         return Success(result);
     }
 }
- 
+
 

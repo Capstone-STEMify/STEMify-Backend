@@ -1,7 +1,7 @@
 using Identity.Domain.Enums;
 using Identity.Domain.ValueObjects;
 
-namespace Identity.Domain.Services;
+namespace Identity.Application.Services;
 
 public class UserDomainService : IUserDomainService
 {

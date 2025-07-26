@@ -1,7 +1,7 @@
 using Identity.Application.Common.Exceptions;
+using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models.Users;
 using Identity.Domain.Entities;
-using Identity.Domain.Repositories;
 using MediatR;
 
 namespace Identity.Application.Users.Queries.GetTeacherProfileCompletion;
@@ -17,7 +17,7 @@ public class GetTeacherProfileCompletionQueryHandler : IRequestHandler<GetTeache
 
     public async Task<ProfileCompletionDto> Handle(GetTeacherProfileCompletionQuery request, CancellationToken cancellationToken)
     {
-        var teacher = await _teacherRepository.GetByIdAsync(request.UserId, cancellationToken);
+        var teacher = await _teacherRepository.FindByIdAsync(request.UserId, cancellationToken);
         if (teacher == null)
             throw new NotFoundException($"Teacher with ID {request.UserId} not found");
 

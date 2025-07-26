@@ -121,7 +121,7 @@ public class ApplicationUserTests
     }
 
     [Test]
-    public void Login_ShouldAddUserLoggedInEvent()
+    public void Login_ShouldNotAddDomainEvent()
     {
         // Arrange
         var teacher = Teacher.Create(
@@ -134,16 +134,14 @@ public class ApplicationUserTests
         teacher.Activate();
         var ipAddress = "192.168.1.1";
         var userAgent = "Mozilla/5.0";
+        var initialEventCount = teacher.DomainEvents.Count;
 
         // Act
         teacher.Login(ipAddress, userAgent);
 
         // Assert
-        var loginEvent = teacher.DomainEvents.OfType<UserLoggedInEvent>().First();
-        loginEvent.UserId.Should().Be(teacher.Id);
-        loginEvent.Email.Should().Be("teacher@test.com");
-        loginEvent.IpAddress.Should().Be(ipAddress);
-        loginEvent.UserAgent.Should().Be(userAgent);
+        // Login should not add domain events (UserLoggedInEvent is application concern)
+        teacher.DomainEvents.Count.Should().Be(initialEventCount);
     }
 
     [Test]

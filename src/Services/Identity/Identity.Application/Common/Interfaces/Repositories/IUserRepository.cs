@@ -1,32 +1,86 @@
-using Ardalis.Specification;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
 
 namespace Identity.Application.Common.Interfaces.Repositories;
 
-public interface IUserRepository
+/// <summary>
+/// Repository interface for ApplicationUser entity following Clean Architecture pattern.
+/// Extends Identity-specific base interface for consistent CRUD operations and Specification pattern support.
+/// Contains only truly user-specific methods that cannot be handled by base interface.
+/// </summary>
+public interface IUserRepository : IIdentityRepositoryBase<ApplicationUser, Guid>
 {
-    // Basic CRUD operations
-    Task<ApplicationUser?> GetByIdAsync(Guid id);
-    Task<ApplicationUser?> GetByEmailAsync(string email);
-    Task<ApplicationUser?> GetByUserNameAsync(string userName);
-    Task<bool> IsEmailUniqueAsync(string email, Guid? excludeUserId = null);
-    Task<bool> IsUserNameUniqueAsync(string userName, Guid? excludeUserId = null);
-    Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken = default);
-    Task<bool> UserNameExistsAsync(string userName, CancellationToken cancellationToken = default);
-    Task<IEnumerable<ApplicationUser>> GetActiveUsersAsync();
-    Task<IEnumerable<ApplicationUser>> GetUsersByRoleAsync(UserRole role);
-    Task<Teacher?> GetTeacherAsync(Guid userId);
-    Task<Student?> GetStudentAsync(Guid userId);
-    Task<IEnumerable<Teacher>> GetTeachersAsync();
-    Task<IEnumerable<Student>> GetStudentsAsync();
-    Task<ApplicationUser> AddAsync(ApplicationUser user);
-    Task<ApplicationUser> UpdateAsync(ApplicationUser user);
-    Task DeleteAsync(ApplicationUser user);
+    // Inherits all standard operations from IIdentityRepositoryBase<ApplicationUser, Guid>:
+    // - FindByIdAsync, FindOneAsync, FindAsync
+    // - GetAllAsync, FirstOrDefaultAsync
+    // - AddAsync, UpdateAsync, DeleteAsync, DeleteByIdAsync
+    // - CountAsync, AnyAsync
+    // - Specification pattern support
 
-    // Specification pattern methods (temporary compatibility)
-    Task<ApplicationUser?> FirstOrDefaultAsync(ISpecification<ApplicationUser> specification, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<ApplicationUser>> GetAllAsync(ISpecification<ApplicationUser> specification, CancellationToken cancellationToken = default);
-    Task<int> CountAsync(ISpecification<ApplicationUser> specification, CancellationToken cancellationToken = default);
-    Task<int> CountAsync(CancellationToken cancellationToken = default);
+    // User-specific methods that cannot be handled by base interface + Specifications
+
+    /// <summary>
+    /// Gets a user by their ID (alias for FindByIdAsync for compatibility)
+    /// </summary>
+    Task<ApplicationUser?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets a user by their email address (Identity-specific field)
+    /// </summary>
+    Task<ApplicationUser?> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets a user by their username (Identity-specific field)
+    /// </summary>
+    Task<ApplicationUser?> GetByUserNameAsync(string userName, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets users by their role (TPT-specific query)
+    /// </summary>
+    Task<IEnumerable<ApplicationUser>> GetUsersByRoleAsync(UserRole role, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets all active users
+    /// </summary>
+    Task<IEnumerable<ApplicationUser>> GetActiveUsersAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets all students (TPT-specific query)
+    /// </summary>
+    Task<IEnumerable<Student>> GetStudentsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets all teachers (TPT-specific query)
+    /// </summary>
+    Task<IEnumerable<Teacher>> GetTeachersAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Checks if an email is unique, optionally excluding a specific user
+    /// </summary>
+    Task<bool> IsEmailUniqueAsync(string email, Guid? excludeUserId = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Checks if a username is unique, optionally excluding a specific user
+    /// </summary>
+    Task<bool> IsUserNameUniqueAsync(string userName, Guid? excludeUserId = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Checks if an email exists in the system
+    /// </summary>
+    Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Checks if a username exists in the system
+    /// </summary>
+    Task<bool> UserNameExistsAsync(string userName, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets a specific student by user ID (polymorphic query)
+    /// </summary>
+    Task<Student?> GetStudentAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets a specific teacher by user ID (polymorphic query)
+    /// </summary>
+    Task<Teacher?> GetTeacherAsync(Guid userId, CancellationToken cancellationToken = default);
 }

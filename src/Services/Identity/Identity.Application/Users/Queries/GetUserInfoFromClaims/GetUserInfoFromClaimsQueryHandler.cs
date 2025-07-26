@@ -1,5 +1,5 @@
 using Identity.Application.Common.Exceptions;
-using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models.Auth;
 using Identity.Domain.Entities;
 using MediatR;
@@ -7,16 +7,16 @@ using MediatR;
 namespace Identity.Application.Users.Queries.GetUserInfoFromClaims;
 
 /// <summary>
-/// Handler for GetUserInfoFromClaimsQuery using Identity UnitOfWork + Specification Pattern
+/// Handler for GetUserInfoFromClaimsQuery using new Application repository interfaces
 /// </summary>
 public class GetUserInfoFromClaimsQueryHandler
     : IRequestHandler<GetUserInfoFromClaimsQuery, UserInfoResponseDto>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IUserRepository _userRepository;
 
-    public GetUserInfoFromClaimsQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetUserInfoFromClaimsQueryHandler(IUserRepository userRepository)
     {
-        _unitOfWork = unitOfWork;
+        _userRepository = userRepository;
     }
 
     public async Task<UserInfoResponseDto> Handle(
@@ -31,7 +31,7 @@ public class GetUserInfoFromClaimsQueryHandler
             throw new ArgumentException("Invalid subject claim format");
 
         // Use repository to get user with TPT inheritance
-        var user = await _unitOfWork.Users.GetByIdAsync(userId);
+        var user = await _userRepository.GetByIdAsync(userId);
         if (user == null)
             throw new NotFoundException($"User with ID {userId} not found");
 

@@ -4,19 +4,17 @@ using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Users.Queries.GetStudentAge;
 using Identity.Domain.Entities;
 using Moq;
-using NUnit.Framework;
+using Xunit;
 
 namespace Identity.Application.UnitTests.Users.Queries;
 
-[TestFixture]
 public class GetStudentAgeQueryHandlerTests
 {
-    private Mock<IIdentityUnitOfWork> _mockUnitOfWork;
-    private Mock<IUserRepository> _mockUserRepository;
-    private GetStudentAgeQueryHandler _handler;
+    private readonly Mock<IIdentityUnitOfWork> _mockUnitOfWork;
+    private readonly Mock<IUserRepository> _mockUserRepository;
+    private readonly GetStudentAgeQueryHandler _handler;
 
-    [SetUp]
-    public void SetUp()
+    public GetStudentAgeQueryHandlerTests()
     {
         _mockUnitOfWork = new Mock<IIdentityUnitOfWork>();
         _mockUserRepository = new Mock<IUserRepository>();
@@ -24,7 +22,7 @@ public class GetStudentAgeQueryHandlerTests
         _handler = new GetStudentAgeQueryHandler(_mockUnitOfWork.Object);
     }
 
-    [Test]
+    [Fact]
     public async Task Handle_ShouldReturnStudentAge_WhenStudentExists()
     {
         // Arrange
@@ -42,7 +40,7 @@ public class GetStudentAgeQueryHandlerTests
         );
 
         _mockUserRepository
-            .Setup(x => x.GetStudentAsync(studentId))
+            .Setup(x => x.GetStudentAsync(studentId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(student);
 
         var query = new GetStudentAgeQuery { UserId = studentId };
@@ -51,17 +49,17 @@ public class GetStudentAgeQueryHandlerTests
         var result = await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        Assert.That(result, Is.EqualTo(student.GetAge()));
-        Assert.That(result, Is.GreaterThan(0));
+        Assert.Equal(student.GetAge(), result);
+        Assert.True(result > 0);
     }
 
-    [Test]
+    [Fact]
     public async Task Handle_ShouldThrowNotFoundException_WhenStudentNotFound()
     {
         // Arrange
         var studentId = Guid.NewGuid();
         _mockUserRepository
-            .Setup(x => x.GetStudentAsync(studentId))
+            .Setup(x => x.GetStudentAsync(studentId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Student?)null);
 
         var query = new GetStudentAgeQuery { UserId = studentId };
@@ -71,10 +69,10 @@ public class GetStudentAgeQueryHandlerTests
             () => _handler.Handle(query, CancellationToken.None)
         );
 
-        Assert.That(exception.Message, Is.EqualTo($"Student with ID {studentId} not found"));
+        Assert.Equal($"Student with ID {studentId} not found", exception.Message);
     }
 
-    [Test]
+    [Fact]
     public async Task Handle_ShouldUseStudentGetAgeMethod()
     {
         // Arrange
@@ -92,7 +90,7 @@ public class GetStudentAgeQueryHandlerTests
         );
 
         _mockUserRepository
-            .Setup(x => x.GetStudentAsync(studentId))
+            .Setup(x => x.GetStudentAsync(studentId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(student);
 
         var query = new GetStudentAgeQuery { UserId = studentId };
@@ -103,9 +101,9 @@ public class GetStudentAgeQueryHandlerTests
         // Assert
         // Verify that the result matches what Student.GetAge() would return
         var expectedAge = student.GetAge();
-        Assert.That(result, Is.EqualTo(expectedAge));
+        Assert.Equal(expectedAge, result);
 
         // Verify the repository was called correctly
-        _mockUserRepository.Verify(x => x.GetStudentAsync(studentId), Times.Once);
+        _mockUserRepository.Verify(x => x.GetStudentAsync(studentId, It.IsAny<CancellationToken>()), Times.Once);
     }
 }
