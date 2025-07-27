@@ -57,7 +57,7 @@ public abstract class ApplicationUser : IdentityUser<Guid>, IAggregateRoot<Guid>
     // Abstract properties for TPT - must be implemented by derived classes
     public abstract string FirstName { get; protected set; }
     public abstract string LastName { get; protected set; }
-    public abstract string FullName { get; }
+    public abstract string FullName { get; protected set; }
 
     // Common business methods
     public virtual void Activate(string? activatedBy = null)

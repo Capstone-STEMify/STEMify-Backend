@@ -17,6 +17,7 @@ public class Teacher : ApplicationUser
     {
         FirstName = firstName;
         LastName = lastName;
+        UpdateFullName();
         Bio = bio;
         Specialization = specialization;
     }
@@ -30,7 +31,12 @@ public class Teacher : ApplicationUser
     public string? Specialization { get; private set; }
 
     // Computed properties
-    public override string FullName => $"{FirstName} {LastName}";
+    public override string FullName { get; protected set; } = string.Empty;
+
+    private void UpdateFullName()
+    {
+        FullName = $"{FirstName} {LastName}".Trim();
+    }
 
     // Factory method
     public static Teacher Create(Guid id, string email, string userName,
@@ -52,16 +58,25 @@ public class Teacher : ApplicationUser
     {
         var updatedFields = new List<string>();
 
+        bool nameChanged = false;
+
         if (!string.IsNullOrEmpty(firstName) && firstName != FirstName)
         {
             FirstName = firstName;
             updatedFields.Add(nameof(FirstName));
+            nameChanged = true;
         }
 
         if (!string.IsNullOrEmpty(lastName) && lastName != LastName)
         {
             LastName = lastName;
             updatedFields.Add(nameof(LastName));
+            nameChanged = true;
+        }
+
+        if (nameChanged)
+        {
+            UpdateFullName();
         }
 
         if (bio != Bio)
