@@ -10,7 +10,7 @@
 ## Code Context
 This guide addresses the resolution of critical deployment issues with Azure Developer CLI (azd) based CI/CD pipelines, specifically:
 1. The **survey.Password panic crash** in no-prompt environments
-2. **Parameter naming conflicts** between Aspire and azd 
+2. **Parameter naming conflicts** between Aspire and azd
 3. **Environment variable vs parameter** handling in CI/CD contexts
 
 The solution involves deploying a .NET Aspire application to Azure Container Apps through GitHub Actions, where PostgreSQL password configuration was causing azd to crash with goroutine panics.
@@ -248,8 +248,8 @@ env:
 steps:
   - name: 🏗️ Provision Infrastructure
     run: azd provision --no-prompt --debug
-  
-  - name: 🚀 Deploy Application  
+
+  - name: 🚀 Deploy Application
     run: azd deploy --no-prompt
 ```
 
@@ -264,7 +264,7 @@ The survey.Password crash represents a common challenge when bridging interactiv
 
 By using environment variables instead of parameter systems for secrets, you can maintain the developer experience benefits of azd while ensuring reliable CI/CD deployments.
 
-Remember: **The best debugging approach is understanding the underlying systems and their intended use cases.** This knowledge helps you make informed decisions about when to use which features and how to adapt them for your specific deployment scenarios. 
+Remember: **The best debugging approach is understanding the underlying systems and their intended use cases.** This knowledge helps you make informed decisions about when to use which features and how to adapt them for your specific deployment scenarios.
 
 ## 🔧 Common Issues and Solutions
 
@@ -308,7 +308,7 @@ Remember: **The best debugging approach is understanding the underlying systems 
 
 **Test Results** (Local & CI/CD Ready):
 - ✅ `azd provision` completes in ~1 minute 19 seconds
-- ✅ `azd deploy` completes in ~5 minutes 47 seconds  
+- ✅ `azd deploy` completes in ~5 minutes 47 seconds
 - ✅ All services deployed successfully:
   - resource-api
   - saga-orchestrator
@@ -353,7 +353,7 @@ azd show --output table
 
 **Services Deployed**:
 - **resource-api**: External endpoint, connects to PostgreSQL
-- **saga-orchestrator**: Internal endpoint, orchestrates workflows  
+- **saga-orchestrator**: Internal endpoint, orchestrates workflows
 - **stemify-postgres**: Internal database, PostgreSQL 17.0
 - **Aspire Dashboard**: Monitoring and observability
 
@@ -424,4 +424,4 @@ on:
 ---
 
 ✅ **Status**: All major issues resolved and tested successfully.
-🚀 **Ready for Production**: CI/CD pipeline is stable and reliable. 
+🚀 **Ready for Production**: CI/CD pipeline is stable and reliable.

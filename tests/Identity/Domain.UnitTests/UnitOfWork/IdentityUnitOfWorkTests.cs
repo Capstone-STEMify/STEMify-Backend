@@ -118,7 +118,7 @@ public class LegacyUnitOfWorkExample
     public class OldIdentityUnitOfWork : UnitOfWork<ApplicationDbContext>
     {
         public IUserRepository Users => _users ??= new UserRepository(Context, this);
-        
+
         // Problem: Cannot mock UserRepository in unit tests
         // Problem: Tight coupling to concrete implementation
         // Problem: Violates Dependency Inversion Principle

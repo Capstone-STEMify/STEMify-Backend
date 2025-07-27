@@ -167,4 +167,4 @@ tests/YourNewService.Tests/
 - Docker containerization
 - Multi-environment testing
 - Security scanning
-- Dependency vulnerability checks 
+- Dependency vulnerability checks

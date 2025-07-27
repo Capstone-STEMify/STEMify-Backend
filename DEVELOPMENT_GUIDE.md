@@ -123,7 +123,7 @@ mkdir src/BuildingBlocks/Shared/DTOs/{ServiceName}
 ### Bước 3: Tạo các DTOs cần thiết
 Trong `src/BuildingBlocks/Shared/DTOs/{ServiceName}/`:
 - `Create{Entity}Dto.cs` - Cho create operations
-- `Update{Entity}Dto.cs` - Cho update operations  
+- `Update{Entity}Dto.cs` - Cho update operations
 - `{Entity}ResponseDto.cs` - Cho response data
 - `Get{Entity}QueryDto.cs` - Cho query parameters
 
@@ -138,7 +138,7 @@ Tạo cấu trúc Clean Architecture trong service folder
 
 ### DTOs:
 - **Create**: `CreateProductDto`, `CreateUserDto`
-- **Update**: `UpdateProductDto`, `UpdateUserDto`  
+- **Update**: `UpdateProductDto`, `UpdateUserDto`
 - **Response**: `ProductResponseDto`, `UserResponseDto`
 - **Query**: `GetProductsQueryDto`, `SearchUsersQueryDto`
 
@@ -267,4 +267,4 @@ dotnet add src/Services/{ServiceName} package {PackageName}
 
 **Lưu ý**: Document này sẽ được cập nhật theo tiến độ dự án. Vui lòng check regularly để có thông tin mới nhất.
 
-**Liên hệ**: Nếu có thắc mắc về cấu trúc dự án, vui lòng tạo issue trong repository hoặc liên hệ team lead. 
+**Liên hệ**: Nếu có thắc mắc về cấu trúc dự án, vui lòng tạo issue trong repository hoặc liên hệ team lead.

@@ -32,12 +32,12 @@
 #             # Nếu có thay đổi trong BuildingBlocks, build lại tất cả service
 #             build_all:
 #               - 'src/BuildingBlocks/**'
-            
+
 #             # Tracking các thay đổi trong services
 #             services:
 #               - 'src/Saga.Orchestrator/**'
 #               - 'src/Services/Hangfire.API/**'
-            
+
 #             # Identity service có cấu trúc riêng
 #             identity:
 #               - 'src/Services/Identity/**'
@@ -49,7 +49,7 @@
 #     # Chỉ chạy nếu có thay đổi trong Saga.Orchestrator hoặc building blocks
 #     if: contains(needs.changes.outputs.services, 'src/Saga.Orchestrator') || needs.changes.outputs.build_all == 'true'
 #     runs-on: ubuntu-latest
-    
+
 #     steps:
 #       - uses: actions/checkout@v4
 #       - name: Setup .NET
@@ -69,7 +69,7 @@
 #     # Chỉ chạy nếu có thay đổi trong Hangfire.API hoặc building blocks
 #     if: contains(needs.changes.outputs.services, 'src/Services/Hangfire.API') || needs.changes.outputs.build_all == 'true'
 #     runs-on: ubuntu-latest
-    
+
 #     steps:
 #       - uses: actions/checkout@v4
 #       - name: Setup .NET
@@ -89,7 +89,7 @@
 #     # Chỉ chạy khi có thay đổi trong Identity hoặc build_all
 #     if: needs.changes.outputs.identity == 'true' || needs.changes.outputs.build_all == 'true'
 #     runs-on: ubuntu-latest
-    
+
 #     steps:
 #       - uses: actions/checkout@v4
 #       - name: Setup .NET
@@ -100,7 +100,7 @@
 #       - name: Restore dependencies for Identity Domain
 #         run: dotnet restore ./src/Services/Identity/Identity.Domain
 
-#       - name: Restore dependencies for Identity Application  
+#       - name: Restore dependencies for Identity Application
 #         run: dotnet restore ./src/Services/Identity/Identity.Application
 
 #       - name: Restore dependencies for Identity Infrastructure
@@ -115,7 +115,7 @@
 #       - name: Build Identity Application
 #         run: dotnet build ./src/Services/Identity/Identity.Application --configuration Release --no-restore
 
-#       - name: Build Identity Infrastructure  
+#       - name: Build Identity Infrastructure
 #         run: dotnet build ./src/Services/Identity/Identity.Infrastructure --configuration Release --no-restore
 
 #       - name: Build Identity Web
@@ -143,13 +143,13 @@
 #     needs: [saga_build, hangfire_build, identity_build_and_test]
 #     runs-on: ubuntu-latest
 #     if: always()
-    
+
 #     steps:
 #       - name: Test Summary
 #         run: |
 #           echo "## 🧪 Build Results Summary" >> $GITHUB_STEP_SUMMARY
 #           echo "" >> $GITHUB_STEP_SUMMARY
-          
+
 #           if [ "${{ needs.saga_build.result }}" == "success" ]; then
 #             echo "✅ **Saga.Orchestrator Build**: PASSED" >> $GITHUB_STEP_SUMMARY
 #           elif [ "${{ needs.saga_build.result }}" == "failure" ]; then
@@ -157,7 +157,7 @@
 #           else
 #             echo "⏭️ **Saga.Orchestrator Build**: SKIPPED" >> $GITHUB_STEP_SUMMARY
 #           fi
-          
+
 #           if [ "${{ needs.hangfire_build.result }}" == "success" ]; then
 #             echo "✅ **Hangfire.API Build**: PASSED" >> $GITHUB_STEP_SUMMARY
 #           elif [ "${{ needs.hangfire_build.result }}" == "failure" ]; then
@@ -165,7 +165,7 @@
 #           else
 #             echo "⏭️ **Hangfire.API Build**: SKIPPED" >> $GITHUB_STEP_SUMMARY
 #           fi
-          
+
 #           if [ "${{ needs.identity_build_and_test.result }}" == "success" ]; then
 #             echo "✅ **Identity Domain Tests**: PASSED" >> $GITHUB_STEP_SUMMARY
 #           elif [ "${{ needs.identity_build_and_test.result }}" == "failure" ]; then
@@ -173,7 +173,7 @@
 #           else
 #             echo "⏭️ **Identity Domain Tests**: SKIPPED" >> $GITHUB_STEP_SUMMARY
 #           fi
-          
+
 #           echo "" >> $GITHUB_STEP_SUMMARY
 #           echo "📊 **Total Tests Run**: ~${{ steps.test_count.outputs.total_tests }} Domain Unit Tests" >> $GITHUB_STEP_SUMMARY
 #           echo "" >> $GITHUB_STEP_SUMMARY

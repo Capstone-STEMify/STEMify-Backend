@@ -93,5 +93,5 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<AgeRangeResponse>>(ageRanges));
         }
     }
-    
+
 }

@@ -7,7 +7,7 @@
 .DESCRIPTION
     This script deploys pgAdmin container to Azure Container Apps environment,
     allowing secure web-based access to PostgreSQL databases in production.
-    
+
     Features:
     - Secure password configuration via environment variables
     - External HTTPS access with Azure-managed certificates
@@ -51,7 +51,7 @@ try {
     $env:PGADMIN_PASSWORD = $Password
     $env:POSTGRES_PASSWORD = $PostgresPassword
     Write-Success "Environment variables configured"
-    
+
     # Step 2: Verify Azure authentication
     Write-Info "🔐 Verifying Azure authentication..."
     $azdAuth = azd auth login --check-status 2>&1
@@ -63,13 +63,13 @@ try {
         }
     }
     Write-Success "Azure authentication verified"
-    
+
     # Step 3: Set azd environment variables
     Write-Info "🔧 Configuring azd environment..."
     azd env set PGADMIN_PASSWORD $Password
     azd env set POSTGRES_PASSWORD $PostgresPassword
     Write-Success "azd environment configured"
-    
+
     # Step 4: Deploy pgAdmin
     Write-Info "🚀 Deploying pgAdmin container..."
     azd deploy pgadmin --no-prompt
@@ -77,15 +77,15 @@ try {
         throw "Failed to deploy pgAdmin service"
     }
     Write-Success "pgAdmin deployed successfully"
-    
+
     # Step 5: Wait for service to be ready
     Write-Info "⏳ Waiting for pgAdmin to be ready..."
     Start-Sleep -Seconds 30
-    
+
     # Step 6: Get deployment info
     Write-Info "📊 Retrieving deployment information..."
     $deploymentInfo = azd show --output json | ConvertFrom-Json
-    
+
     # Step 7: Display access information
     Write-Success "🎉 pgAdmin deployment completed successfully!"
     Write-Info ""
@@ -114,20 +114,20 @@ try {
     Write-Warning "   - Strong passwords"
     Write-Warning "   - IP restrictions"
     Write-Warning "   - Azure AD authentication if needed"
-    
+
 } catch {
     Write-Error "pgAdmin deployment failed: $($_.Exception.Message)"
     Write-Error "Please check the logs above for more details"
-    
+
     Write-Info ""
     Write-Info "🔧 Troubleshooting Steps:"
     Write-Info "   1. Verify Azure credentials: azd auth login"
     Write-Info "   2. Check environment: azd env list"
     Write-Info "   3. Verify PostgreSQL is running: azd show"
     Write-Info "   4. Check container logs if deployment succeeds but service fails"
-    
+
     exit 1
 }
 
 Write-Info ""
-Write-Info "🏁 pgAdmin deployment script completed" 
+Write-Info "🏁 pgAdmin deployment script completed"

@@ -41,7 +41,7 @@ try {
     Write-Info "🔑 Setting POSTGRES_PASSWORD environment variable..."
     $env:POSTGRES_PASSWORD = $Password
     Write-Success "Environment variable set successfully"
-    
+
     # Step 2: Verify azd is logged in
     Write-Info "🔐 Checking Azure authentication..."
     $azdAuth = azd auth login --check-status 2>&1
@@ -53,7 +53,7 @@ try {
         }
     }
     Write-Success "Azure authentication verified"
-    
+
     # Step 3: Set environment variable in azd as well
     Write-Info "🔧 Setting azd environment variable..."
     azd env set POSTGRES_PASSWORD $Password
@@ -62,21 +62,21 @@ try {
     } else {
         Write-Warning "Failed to set azd environment variable, but continuing..."
     }
-    
+
     # Step 4: Force PostgreSQL redeployment first
     Write-Warning "🗄️  Force redeploying PostgreSQL to reset authentication data..."
     Write-Info "This will recreate the PostgreSQL container and data volume"
-    
+
     azd deploy stemify-postgres --no-prompt
     if ($LASTEXITCODE -ne 0) {
         throw "Failed to deploy PostgreSQL service"
     }
     Write-Success "PostgreSQL redeployed successfully"
-    
+
     # Step 5: Wait for PostgreSQL to be ready
     Write-Info "⏳ Waiting for PostgreSQL to be ready..."
     Start-Sleep -Seconds 30
-    
+
     # Step 6: Deploy all dependent services
     Write-Info "🚀 Deploying all services with synchronized passwords..."
     azd deploy --no-prompt
@@ -84,11 +84,11 @@ try {
         throw "Failed to deploy all services"
     }
     Write-Success "All services deployed successfully"
-    
+
     # Step 7: Verify deployment
     Write-Info "📊 Checking deployment status..."
     azd show --output table
-    
+
     Write-Success "🎉 PostgreSQL authentication fix completed successfully!"
     Write-Info "🔗 Access your deployed services:"
     try {
@@ -97,9 +97,9 @@ try {
     } catch {
         Write-Warning "Could not retrieve service endpoints, but deployment may still be successful"
     }
-    
+
 } catch {
     Write-Error "Fix failed: $($_.Exception.Message)"
     Write-Error "Please check the logs above for more details"
     exit 1
-} 
+}

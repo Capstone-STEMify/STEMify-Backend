@@ -148,5 +148,3 @@ public class StudentController(IMediator mediator) : BaseApiController
         return Success(result);
     }
 }
-
-

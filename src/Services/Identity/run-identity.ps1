@@ -19,7 +19,7 @@ param(
     [Parameter(Mandatory = $true)]
     [ValidateSet("aspire", "standalone", "production")]
     [string]$Mode,
-    
+
     [Parameter(Mandatory = $true)]
     [ValidateSet("start", "stop", "restart", "logs", "status")]
     [string]$Action
@@ -49,9 +49,9 @@ Action: $Action
 function Start-AspireMode {
     Write-ColorOutput "🚀 Starting Aspire Development Mode..." -Color $Green
     Write-ColorOutput "Features: Auto PostgreSQL, Service Discovery, Monitoring" -Color $Yellow
-    
+
     Set-Location "src/Services/STEMify-Backend/STEMify-Backend.AppHost"
-    
+
     Write-ColorOutput "Starting Aspire AppHost..." -Color $Green
     dotnet run
 }
@@ -59,49 +59,49 @@ function Start-AspireMode {
 function Start-StandaloneMode {
     Write-ColorOutput "🔧 Starting Standalone Development Mode..." -Color $Green
     Write-ColorOutput "Features: Isolated Development, Direct DB Access" -Color $Yellow
-    
+
     # Start PostgreSQL container
     Write-ColorOutput "Starting PostgreSQL container..." -Color $Green
     Set-Location "src/Services/Identity"
     docker-compose -f docker-compose.dev.yml up -d
-    
+
     # Wait for PostgreSQL to be ready
     Write-ColorOutput "Waiting for PostgreSQL to be ready..." -Color $Yellow
     do {
         Start-Sleep -Seconds 2
         $ready = docker-compose -f docker-compose.dev.yml exec -T stemify-identity-postgres pg_isready -U postgres -d stemifyidentity
     } while ($LASTEXITCODE -ne 0)
-    
+
     Write-ColorOutput "✅ PostgreSQL is ready!" -Color $Green
-    
+
     # Start Identity service
     Write-ColorOutput "Starting Identity service..." -Color $Green
     Set-Location "Identity.Web"
-    
+
     Write-ColorOutput @"
 🌐 Access URLs:
 - Identity Service: https://localhost:7001
 - PostgreSQL: localhost:5432
 - pgAdmin: http://localhost:8080 (admin@stemify.local / admin)
 "@ -Color $Blue
-    
+
     dotnet run
 }
 
 function Start-ProductionMode {
     Write-ColorOutput "🏭 Starting Production Mode..." -Color $Green
     Write-ColorOutput "Features: External Database, Environment Variables" -Color $Yellow
-    
+
     # Check required environment variables
     $requiredVars = @("POSTGRES_CONNECTION_STRING", "OPENIDDICT_SIGNING_KEY", "OPENIDDICT_ENCRYPTION_KEY")
     $missingVars = @()
-    
+
     foreach ($var in $requiredVars) {
         if (-not (Test-Path "env:$var")) {
             $missingVars += $var
         }
     }
-    
+
     if ($missingVars.Count -gt 0) {
         Write-ColorOutput "❌ Missing required environment variables:" -Color $Red
         foreach ($var in $missingVars) {
@@ -116,19 +116,19 @@ Set them like this:
 "@ -Color $Yellow
         exit 1
     }
-    
+
     Set-Location "src/Services/Identity/Identity.Web"
-    
+
     Write-ColorOutput "Starting Identity service in Production mode..." -Color $Green
     dotnet run --environment Production
 }
 
 function Stop-StandaloneMode {
     Write-ColorOutput "🛑 Stopping Standalone Mode..." -Color $Yellow
-    
+
     Set-Location "src/Services/Identity"
     docker-compose -f docker-compose.dev.yml down
-    
+
     Write-ColorOutput "✅ Standalone services stopped" -Color $Green
 }
 
@@ -199,4 +199,4 @@ try {
 catch {
     Write-ColorOutput "❌ Error: $($_.Exception.Message)" -Color $Red
     exit 1
-} 
+}

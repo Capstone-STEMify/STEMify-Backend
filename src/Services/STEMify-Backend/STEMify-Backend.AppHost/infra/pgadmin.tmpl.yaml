@@ -40,4 +40,4 @@ properties:
       maxReplicas: 1
 tags:
   azd-service-name: pgadmin
-  aspire-resource-name: pgadmin 
+  aspire-resource-name: pgadmin

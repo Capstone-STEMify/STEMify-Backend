@@ -142,7 +142,7 @@ export class PKCEAuthService {
    * 🎫 Step 6-8: Handle callback và exchange code for tokens
    */
   async handleCallback(
-    code: string, 
+    code: string,
     state: string
   ): Promise<TokenResponse> {
     // Verify state parameter
@@ -230,7 +230,7 @@ export class PKCEAuthService {
     localStorage.removeItem('access_token')
     localStorage.removeItem('id_token')
     localStorage.removeItem('refresh_token')
-    
+
     // Redirect to Identity Server logout
     const logoutUrl = new URL('https://localhost:5001/connect/endsession')
     logoutUrl.searchParams.set('post_logout_redirect_uri', 'http://localhost:3000')
@@ -347,7 +347,7 @@ export default function LoginPage() {
           </div>
 
           <div className="login-form">
-            <button 
+            <button
               onClick={handleLogin}
               className="btn-login"
             >
@@ -376,7 +376,7 @@ export default function LoginPage() {
             <h2>STEMify</h2>
             <h3>Platform</h3>
             <p>Theory meets practice inspiring<br/>for future generations</p>
-            
+
             {/* Security badges */}
             <div className="security-badges">
               <div className="badge">🔒 OAuth 2.1</div>
@@ -422,7 +422,7 @@ export default function AuthCallback() {
 
       // Exchange code for tokens
       await authService.handleCallback(
-        code as string, 
+        code as string,
         state as string
       )
 
@@ -647,4 +647,4 @@ NEXT_PUBLIC_REDIRECT_URI=https://app.stemify.com/auth/callback
 
 ---
 
-**💡 Kết luận:** Authorization Code Flow + PKCE là **industry standard** và **cách chuẩn nhất** cho SPA applications. Flow này đảm bảo security cao nhất và được recommend bởi OAuth 2.1 specification! 🔥 
+**💡 Kết luận:** Authorization Code Flow + PKCE là **industry standard** và **cách chuẩn nhất** cho SPA applications. Flow này đảm bảo security cao nhất và được recommend bởi OAuth 2.1 specification! 🔥

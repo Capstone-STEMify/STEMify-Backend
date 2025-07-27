@@ -34,7 +34,7 @@ builder.Services.AddClassroomBusinessServices(builder.Configuration);
 
 Added new method `AddClassroomBusinessServices()` that only registers:
 - `IClassroomBusiness`
-- `IEnrollmentBusiness` 
+- `IEnrollmentBusiness`
 - `IClassroomResourceBusiness`
 - `IStudentProgressBusiness`
 - Redis cache services
@@ -162,4 +162,4 @@ Remove the testing configuration logging from `Program.cs`:
 4. **Easy Restoration:** Clear documentation for reverting changes
 
 ---
-**⚠️ Remember:** This is a temporary testing configuration. Restore full functionality before production deployment! 
+**⚠️ Remember:** This is a temporary testing configuration. Restore full functionality before production deployment!

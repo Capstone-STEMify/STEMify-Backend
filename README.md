@@ -46,7 +46,7 @@ STEMify is a modern educational platform designed to enhance STEM (Science, Tech
 - **Pattern**: Application-centric repositories with Specification pattern
 - **Tests**: 262 comprehensive unit tests
 
-#### 📚 Classroom Service  
+#### 📚 Classroom Service
 - Virtual classroom management
 - Course and lesson organization
 - Student enrollment and progress tracking
@@ -101,7 +101,7 @@ STEMify is a modern educational platform designed to enhance STEM (Science, Tech
    # Identity Service
    cd src/Services/Identity/Identity.Web
    dotnet ef database update
-   
+
    # Classroom Service (if applicable)
    cd src/Services/ClassroomService/Classroom.Infrastructure
    dotnet ef database update
@@ -112,15 +112,15 @@ STEMify is a modern educational platform designed to enhance STEM (Science, Tech
    # Identity Service
    cd src/Services/Identity/Identity.Web
    dotnet run
-   
+
    # Classroom Service
    cd src/Services/ClassroomService/Classroom.API
    dotnet run
-   
+
    # Saga Orchestrator
    cd src/Saga.Orchestrator/Saga.Orchestrator
    dotnet run
-   
+
    # Hangfire API
    cd src/Services/Hangfire.API
    dotnet run
@@ -154,7 +154,7 @@ dotnet test --logger trx --results-directory ./test-results
 
 ### Pipeline Features
 - ✅ **Build validation** for all services
-- ✅ **Unit test execution** with coverage reporting  
+- ✅ **Unit test execution** with coverage reporting
 - ✅ **Artifact management** for test results
 - ✅ **Summary reports** with emoji status indicators
 

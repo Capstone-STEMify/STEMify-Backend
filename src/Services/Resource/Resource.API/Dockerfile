@@ -2,7 +2,7 @@
 WORKDIR /app
 EXPOSE 80
 
-# Copy all .csproj files and restore dependencies in separate layers. 
+# Copy all .csproj files and restore dependencies in separate layers.
 # Use the same COPY command across all Dockerfiles in the project to maximize Docker cache efficiency.
 COPY STEMify-Backend.sln STEMify-Backend.sln
 
@@ -57,7 +57,7 @@ COPY src/Services/Hangfire.API/Hangfire.API.csproj src/Services/Hangfire.API/Han
 # Test
 COPY tests/Identity/Domain.UnitTests/Domain.UnitTests.csproj tests/Identity/Domain.UnitTests/Domain.UnitTests.csproj
 
-# Saga 
+# Saga
 COPY src/Saga.Orchestrator/Saga.Orchestrator/Saga.Orchestrator.csproj src/Saga.Orchestrator/Saga.Orchestrator/Saga.Orchestrator.csproj
 
 # Restore package deps

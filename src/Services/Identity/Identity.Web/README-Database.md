@@ -46,7 +46,7 @@
    cd src/Services/STEMify-Backend/STEMify-Backend.AppHost
    dotnet run
    ```
-   
+
    Aspire will automatically:
    - Start PostgreSQL container
    - Create database
@@ -72,7 +72,7 @@ dotnet run
 After successful migration and seeding:
 
 - **Admin**: admin@stemify.com / Admin123!
-- **Teacher**: teacher@stemify.com / Teacher123!  
+- **Teacher**: teacher@stemify.com / Teacher123!
 - **Student**: student@stemify.com / Student123!
 
 ## Troubleshooting
@@ -99,4 +99,4 @@ DROP DATABASE IF EXISTS "STEMifyIdentity";
 CREATE DATABASE "STEMifyIdentity";
 ```
 
-Then restart the application to re-run migrations and seeding. 
+Then restart the application to re-run migrations and seeding.

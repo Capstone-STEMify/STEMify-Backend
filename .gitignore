@@ -417,3 +417,110 @@ docs/*
 .env.*
 !.env.example
 /.kiro
+# AI/ML specific ignores
+# Virtual environments
+ai-teaching-assistant-env/
+venv/
+env/
+ENV/
+
+# Python cache and compiled files
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyTorch models and checkpoints
+*.pth
+*.pt
+*.ckpt
+checkpoints/
+models/
+saved_models/
+
+# Hugging Face cache
+.cache/
+transformers_cache/
+huggingface_hub/
+
+# Vector databases
+chroma_db/
+*.db
+*.sqlite
+*.sqlite3
+
+# ML experiment tracking
+mlruns/
+.mlflow/
+wandb/
+tensorboard_logs/
+logs/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Dataset files
+data/
+datasets/
+*.csv
+*.json
+*.jsonl
+*.parquet
+*.h5
+*.hdf5
+
+# Large files
+*.bin
+*.safetensors
+*.model
+*.pkl
+*.pickle
+
+# Environment variables for AI services
+.env.ai
+.env.local
+.env.production
+
+# IDE specific
+.idea/
+*.swp
+*.swo
+*~
+
+# OS specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Testing
+.coverage
+.pytest_cache/
+.tox/
+htmlcov/
+.nox/
+
+# MyPy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+/documents/pdf

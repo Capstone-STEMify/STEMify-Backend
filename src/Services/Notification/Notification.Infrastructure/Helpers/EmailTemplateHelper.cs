@@ -127,8 +127,8 @@
                               </h2>
                               <p>Hi {studentName},</p>
                               <p>
-                                Completing an online course is no simple endeavor. 
-                                It requires time, dedication, and commitment, so when we say ""Congratulations"" - we mean it! 
+                                Completing an online course is no simple endeavor.
+                                It requires time, dedication, and commitment, so when we say ""Congratulations"" - we mean it!
                                 Take a moment to reflect on your hard work and enjoy your completion of {title}. You’ve earned it.
                               </p>
                               <p>Once again, congratulations on your achievement.</p>

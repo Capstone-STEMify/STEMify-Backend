@@ -184,7 +184,7 @@ Consistent error handling through `GlobalExceptionMiddleware`:
 ### 4. Specification Pattern
 Uses the Repository + Specification pattern for data access:
 - `UserByIdSpecification`
-- `UserByEmailSpecification`  
+- `UserByEmailSpecification`
 - `UserByUserNameSpecification`
 - `ActiveUsersSpecification`
 
@@ -259,4 +259,4 @@ The UserController is designed to be used by:
 2. **Role-based Authorization** - Admin functions protected by role checks
 3. **Input Validation** - MediatR pipeline includes validation behaviors
 4. **Soft Delete** - Users are deactivated rather than permanently deleted
-5. **Password Security** - Integrated with ASP.NET Identity password policies 
+5. **Password Security** - Integrated with ASP.NET Identity password policies
