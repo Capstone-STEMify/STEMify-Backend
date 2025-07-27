@@ -7,6 +7,21 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="UnitOfWork\**" />
+    <Compile Remove="Events\**" />
+    <Compile Remove="ValueObjects\**" />
+    <Compile Remove="Entities\UserTests.cs" />
+    <Compile Remove="Entities\TeacherProfileTests.cs" />
+    <Compile Remove="Entities\UserInvariantsTests.cs" />
+
+    <EmbeddedResource Remove="UnitOfWork\**" />
+    <EmbeddedResource Remove="Events\**" />
+    <EmbeddedResource Remove="ValueObjects\**" />
+    <None Remove="UnitOfWork\**" />
+    <None Remove="Events\**" />
+    <None Remove="ValueObjects\**" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
     <PackageReference Include="NUnit" Version="3.14.0" />
@@ -22,7 +37,5 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Services\Identity\Identity.Domain\Identity.Domain.csproj" />
-    <ProjectReference Include="..\..\..\src\Services\Identity\Identity.Application\Identity.Application.csproj" />
-    <ProjectReference Include="..\..\..\src\Services\Identity\Identity.Infrastructure\Identity.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

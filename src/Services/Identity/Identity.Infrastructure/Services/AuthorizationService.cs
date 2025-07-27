@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Identity.Application.Auth.Commands.ProcessAuthorization;
 using Identity.Application.Common.Interfaces;
-using Identity.Infrastructure.Identity;
+using Identity.Domain.Entities;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;

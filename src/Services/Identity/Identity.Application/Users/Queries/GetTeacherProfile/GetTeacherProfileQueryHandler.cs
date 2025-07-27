@@ -1,7 +1,6 @@
 using System.Security.Claims;
-using Identity.Application.Common.Interfaces;
-using Identity.Application.Common.Specifications;
-using Identity.Domain.Enums;
+using Identity.Application.Common.Exceptions;
+using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 
@@ -13,11 +12,11 @@ namespace Identity.Application.Users.Queries.GetTeacherProfile;
 public class GetTeacherProfileQueryHandler
     : IRequestHandler<GetTeacherProfileQuery, GetTeacherProfileResponse>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly ITeacherRepository _teacherRepository;
 
-    public GetTeacherProfileQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetTeacherProfileQueryHandler(ITeacherRepository teacherRepository)
     {
-        _unitOfWork = unitOfWork;
+        _teacherRepository = teacherRepository;
     }
 
     public async Task<GetTeacherProfileResponse> Handle(
@@ -25,33 +24,28 @@ public class GetTeacherProfileQueryHandler
         CancellationToken cancellationToken
     )
     {
-        var userSpec = new UserByIdWithTeacherProfileSpecification(request.UserId);
-        var user = await _unitOfWork.Users.FirstOrDefaultAsync(userSpec, cancellationToken);
+        // Get the teacher using new Application repository interface
+        var teacher = await _teacherRepository.FindByIdAsync(request.UserId);
 
-        if (user == null)
-            throw new InvalidOperationException("User not found");
-
-        if (user.Role != UserRole.Teacher)
-            throw new InvalidOperationException("User is not a teacher");
-
-        if (user.TeacherProfile == null)
-            throw new InvalidOperationException("Teacher profile not found");
+        if (teacher == null)
+            throw new NotFoundException($"Teacher with ID {request.UserId} not found");
 
         return new GetTeacherProfileResponse
         {
-            UserId = user.Id,
-            Email = user.Email.Value,
-            UserName = user.UserName.Value,
-            FirstName = user.TeacherProfile.FirstName,
-            LastName = user.TeacherProfile.LastName,
-            FullName = user.TeacherProfile.FullName,
-            Bio = user.TeacherProfile.Bio,
-            Specialization = user.TeacherProfile.Specialization,
-            CreatedAt = user.TeacherProfile.CreatedAt,
-            UpdatedAt = user.TeacherProfile.UpdatedAt,
-            LastLoginAt = user.LastLoginAt,
-            IsProfileComplete = user.TeacherProfile.IsProfileComplete(),
-            HasSpecialization = user.TeacherProfile.HasSpecialization(),
+            Id = teacher.Id,
+            UserId = teacher.Id,
+            Email = teacher.Email ?? string.Empty,
+            UserName = teacher.UserName ?? string.Empty,
+            FirstName = teacher.FirstName,
+            LastName = teacher.LastName,
+            FullName = teacher.FullName,
+            Bio = teacher.Bio,
+            Specialization = teacher.Specialization,
+            CreatedAt = teacher.CreatedAt,
+            UpdatedAt = teacher.UpdatedAt,
+            LastLoginAt = teacher.LastLoginAt,
+            IsProfileComplete = teacher.IsProfileComplete(),
+            HasSpecialization = teacher.HasSpecialization(),
         };
     }
 }

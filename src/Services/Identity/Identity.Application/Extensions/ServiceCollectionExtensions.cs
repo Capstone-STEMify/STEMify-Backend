@@ -4,7 +4,6 @@ using FluentValidation;
 using Identity.Application.Common.Behaviours;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Services;
-using Identity.Domain.Services;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 

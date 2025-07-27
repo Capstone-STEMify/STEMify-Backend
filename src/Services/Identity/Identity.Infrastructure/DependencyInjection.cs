@@ -1,6 +1,7 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Extensions;
+using Identity.Domain.Entities;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Data.Seeders;
 using Identity.Infrastructure.Identity;
@@ -59,7 +60,8 @@ public static class DependencyInjection
         // services.AddScoped<IEfUnitOfWork<ApplicationDbContext>, EfUnitOfWork<ApplicationDbContext>>();
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
 
-        // Identity Framework Configuration
+        // Identity Framework Configuration with TPT ApplicationUser hierarchy
+        // This configuration supports Teacher and Student entities through TPT inheritance
         services
             .AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {
@@ -142,9 +144,14 @@ public static class DependencyInjection
         services.AddScoped<IOpenIddictService, OpenIddictService>();
         services.AddScoped<IAuthorizationProcessingService, AuthorizationProcessingService>();
         services.AddScoped<ITokenExchangeService, TokenExchangeService>();
+        // Repository Pattern - Clean Architecture with TPT support
+        // Application repository interfaces (Clean Architecture principle)
         services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IStudentProfileRepository, StudentProfileRepository>();
-        services.AddScoped<ITeacherProfileRepository, TeacherProfileRepository>();
+        services.AddScoped<ITeacherRepository, TeacherRepository>();
+        services.AddScoped<IStudentRepository, StudentRepository>();
+
+        // Base repository implementation is now handled through inheritance
+
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
         services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
 

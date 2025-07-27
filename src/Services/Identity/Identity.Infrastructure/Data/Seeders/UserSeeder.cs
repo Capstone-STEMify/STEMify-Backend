@@ -1,7 +1,7 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Domain.Constants;
+using Identity.Domain.Entities;
 using Identity.Domain.Enums;
-using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 
@@ -106,19 +106,19 @@ public class UserSeeder : IUserSeeder
 
     private static ApplicationUser CreateApplicationUser(UserSeedData userData)
     {
-        return new ApplicationUser
+        var id = Guid.NewGuid();
+        var email = userData.Email;
+        var userName = GenerateValidUserName(userData.Email, userData.Role);
+        var role = ConvertRoleStringToEnum(userData.Role);
+
+        return role switch
         {
-            Id = Guid.NewGuid(),
-            UserName = GenerateValidUserName(userData.Email, userData.Role),
-            Email = userData.Email,
-            EmailConfirmed = true,
-            PhoneNumber = GetDefaultPhoneNumber(userData.Role),
-            Role = ConvertRoleStringToEnum(userData.Role),
-            Status = UserStatus.Active,
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow,
-            LastLoginAt = DateTime.UtcNow,
-            EmailConfirmedAt = DateTime.UtcNow,
+            UserRole.Admin => User.Create(id, email, userName, "System", "Administrator", role),
+            UserRole.Staff => User.Create(id, email, userName, "System", "Staff", role),
+            UserRole.Teacher => Teacher.Create(id, email, userName, "Default", "Teacher", "System generated teacher", "General"),
+            UserRole.Student => Student.Create(id, email, userName, "Default", "Student", DateTime.UtcNow.AddYears(-20), "System generated student", "Computer Science"),
+            UserRole.Guest => User.Create(id, email, userName, "Guest", "User", role),
+            _ => throw new NotSupportedException($"User role {role} is not supported for seeding yet")
         };
     }
 

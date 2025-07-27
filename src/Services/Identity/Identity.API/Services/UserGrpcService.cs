@@ -73,7 +73,7 @@ namespace Identity.API.Services
             return response;
         }
 
-        public override async Task<CreateUserResponse> CreateUser(
+        public override async Task<Shared.Protos.User.CreateUserResponse> CreateUser(
             CreateUserRequest request,
             ServerCallContext context
         )
@@ -84,12 +84,11 @@ namespace Identity.API.Services
                 UserName = request.UserName,
                 Password = request.Password,
                 Role = (Domain.Enums.UserRole)request.Role,
-                FullName = request.FullName
             };
             var result = await _mediator.Send(query);
 
             // Map result domain → gRPC
-            var response = new CreateUserResponse
+            var response = new Shared.Protos.User.CreateUserResponse
             {
                 UserId = result.ToString(),
             };

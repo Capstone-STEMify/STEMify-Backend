@@ -1,6 +1,6 @@
 using Identity.Application.Auth.Commands.ProcessTokenExchange;
 using Identity.Application.Common.Interfaces;
-using Identity.Infrastructure.Identity;
+using Identity.Domain.Entities;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;

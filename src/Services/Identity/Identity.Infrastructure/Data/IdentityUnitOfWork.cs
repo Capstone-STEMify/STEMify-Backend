@@ -6,47 +6,31 @@ using Microsoft.EntityFrameworkCore;
 namespace Identity.Infrastructure.Data;
 
 /// <summary>
-/// Identity Unit of Work implementation with dependency injection for repositories
+/// Identity Unit of Work implementation with simplified repository pattern for TPT
 /// </summary>
 public class IdentityUnitOfWork : IEfUnitOfWork<ApplicationDbContext>, IIdentityUnitOfWork
 {
     private readonly ApplicationDbContext _context;
 
     /// <summary>
-    /// User repository - injected via DI
+    /// User repository - handles all user types via TPT inheritance
     /// </summary>
     public IUserRepository Users { get; }
-
-    /// <summary>
-    /// Student profile repository - injected via DI
-    /// </summary>
-    public IStudentProfileRepository StudentProfiles { get; }
-
-    /// <summary>
-    /// Teacher profile repository - injected via DI
-    /// </summary>
-    public ITeacherProfileRepository TeacherProfiles { get; }
 
     public ApplicationDbContext DbContext => _context;
 
     /// <summary>
-    /// Constructor with dependency injection for all repositories
+    /// Constructor with dependency injection for user repository
     /// </summary>
     /// <param name="context">Database context</param>
-    /// <param name="userRepository">User repository</param>
-    /// <param name="studentProfileRepository">Student profile repository</param>
-    /// <param name="teacherProfileRepository">Teacher profile repository</param>
+    /// <param name="userRepository">User repository handling TPT inheritance</param>
     public IdentityUnitOfWork(
         ApplicationDbContext context,
-        IUserRepository userRepository,
-        IStudentProfileRepository studentProfileRepository,
-        ITeacherProfileRepository teacherProfileRepository
+        IUserRepository userRepository
     )
     {
         _context = context;
         Users = userRepository;
-        StudentProfiles = studentProfileRepository;
-        TeacherProfiles = teacherProfileRepository;
     }
 
     public DbSet<TEntity> Set<TEntity>()

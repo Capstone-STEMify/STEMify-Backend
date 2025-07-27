@@ -64,45 +64,7 @@ public class DomainEventsTests
         domainEvent.ActivatedAt.Should().Be(activatedAt);
     }
 
-    [Test]
-    public void UserLoggedInEvent_Create_ShouldSetCorrectProperties()
-    {
-        // Arrange
-        var userId = Guid.NewGuid();
-        var email = "test@example.com";
-        var loggedInAt = DateTime.UtcNow;
-        var ipAddress = "192.168.1.1";
-        var userAgent = "Mozilla/5.0";
 
-        // Act
-        var domainEvent = new UserLoggedInEvent(userId, email, loggedInAt, ipAddress, userAgent);
-
-        // Assert
-        domainEvent.UserId.Should().Be(userId);
-        domainEvent.Email.Should().Be(email);
-        domainEvent.IpAddress.Should().Be(ipAddress);
-        domainEvent.UserAgent.Should().Be(userAgent);
-        domainEvent.LoggedInAt.Should().Be(loggedInAt);
-    }
-
-    [Test]
-    public void UserLoggedInEvent_CreateWithoutOptionalFields_ShouldUseNull()
-    {
-        // Arrange
-        var userId = Guid.NewGuid();
-        var email = "test@example.com";
-        var loggedInAt = DateTime.UtcNow;
-
-        // Act
-        var domainEvent = new UserLoggedInEvent(userId, email, loggedInAt);
-
-        // Assert
-        domainEvent.UserId.Should().Be(userId);
-        domainEvent.Email.Should().Be(email);
-        domainEvent.IpAddress.Should().BeNull();
-        domainEvent.UserAgent.Should().BeNull();
-        domainEvent.LoggedInAt.Should().Be(loggedInAt);
-    }
 
     [Test]
     public void UserProfileUpdatedEvent_Create_ShouldSetCorrectProperties()
@@ -233,19 +195,7 @@ public class DomainEventsTests
         domainEvent.Should().BeAssignableTo<MediatR.INotification>();
     }
 
-    [Test]
-    public void UserLoggedInEvent_ShouldImplementINotification()
-    {
-        // Arrange & Act
-        var domainEvent = new UserLoggedInEvent(
-            Guid.NewGuid(),
-            "test@example.com",
-            DateTime.UtcNow
-        );
 
-        // Assert
-        domainEvent.Should().BeAssignableTo<MediatR.INotification>();
-    }
 
     [Test]
     public void UserProfileUpdatedEvent_ShouldImplementINotification()
