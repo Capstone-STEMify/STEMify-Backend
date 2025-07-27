@@ -1,72 +1,233 @@
 [
   {
-    "Description": "Brainstorm vehicle ideas together.",
+    "Description": "Overview and Objectives",
     "Duration": 10,
     "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 1
   },
   {
-    "Description": "Build your prototype vehicle.",
+    "Description": "Materials",
     "Duration": 40,
     "OrderIndex": 2,
-    "Status": "Draft",
+    "Status": "Published",
     "LessonId": 1
   },
   {
-    "Description": "Present your vehicle and get feedback.",
+    "Description": "Facilitation and Collaboration Work",
     "Duration": 10,
     "OrderIndex": 3,
     "Status": "Published",
     "LessonId": 1
   },
   {
-    "Description": "Brainstorm creature features.",
+    "Description": "Preparation",
+    "Duration": 10,
+    "OrderIndex": 4,
+    "Status": "Published",
+    "LessonId": 1
+  },
+  {
+    "Description": "Build",
+    "Duration": 30,
+    "OrderIndex": 5,
+    "Status": "Published",
+    "LessonId": 1
+  },
+  {
+    "Description": "Overview and Objectives",
     "Duration": 10,
     "OrderIndex": 1,
-    "Status": "Draft",
+    "Status": "Published",
     "LessonId": 2
   },
   {
-    "Description": "Build a moving mechanism.",
-    "Duration": 30,
+    "Description": "Materials",
+    "Duration": 40,
     "OrderIndex": 2,
-    "Status": "Archived",
+    "Status": "Published",
+    "LessonId": 2
+  },
+  {
+    "Description": "Facilitation and Collaboration Work",
+    "Duration": 10,
+    "OrderIndex": 3,
+    "Status": "Published",
+    "LessonId": 2
+  },
+  {
+    "Description": "Preparation",
+    "Duration": 10,
+    "OrderIndex": 4,
+    "Status": "Published",
+    "LessonId": 2
+  },
+  {
+    "Description": "Build",
+    "Duration": 30,
+    "OrderIndex": 5,
+    "Status": "Published",
     "LessonId": 2
   },
   {
     "Description": "Test and share your moving creature.",
     "Duration": 10,
     "OrderIndex": 3,
-    "Status": "Archived",
+    "Status": "Published",
     "LessonId": 2
   },
   {
     "Description": "Introduction to micro:bit interface.",
     "Duration": 20,
     "OrderIndex": 1,
-    "Status": "Archived",
+    "Status": "Published",
     "LessonId": 3
   },
   {
     "Description": "Write your first micro:bit program.",
     "Duration": 40,
     "OrderIndex": 2,
-    "Status": "Draft",
+    "Status": "Published",
     "LessonId": 3
+  },
+  {
+    "Description": "Overview and Objectives",
+    "Duration": 10,
+    "OrderIndex": 1,
+    "Status": "Published",
+    "LessonId": 4
+  },
+  {
+    "Description": "Materials",
+    "Duration": 40,
+    "OrderIndex": 2,
+    "Status": "Published",
+    "LessonId": 4
   },
   {
     "Description": "Plan your city layout.",
     "Duration": 15,
     "OrderIndex": 1,
-    "Status": "Deleted",
+    "Status": "Published",
     "LessonId": 5
   },
   {
     "Description": "Build and decorate the city model.",
     "Duration": 60,
     "OrderIndex": 2,
-    "Status": "Draft",
+    "Status": "Published",
     "LessonId": 5
+  },
+  {
+    "Description": "Overview and Objectives",
+    "Duration": 10,
+    "OrderIndex": 1,
+    "Status": "Published",
+    "LessonId": 6
+  },
+  {
+    "Description": "Materials",
+    "Duration": 40,
+    "OrderIndex": 2,
+    "Status": "Published",
+    "LessonId": 6
+  },
+  {
+    "Description": "Overview and Objectives",
+    "Duration": 10,
+    "OrderIndex": 1,
+    "Status": "Published",
+    "LessonId": 13
+  },
+  {
+    "Description": "Materials",
+    "Duration": 40,
+    "OrderIndex": 2,
+    "Status": "Published",
+    "LessonId": 13
+  },
+  {
+    "Description": "Overview and Objectives",
+    "Duration": 10,
+    "OrderIndex": 1,
+    "Status": "Published",
+    "LessonId": 14
+  },
+  {
+    "Description": "Materials",
+    "Duration": 40,
+    "OrderIndex": 2,
+    "Status": "Published",
+    "LessonId": 14
+  },
+  {
+    "Description": "Materials",
+    "Duration": 40,
+    "OrderIndex": 2,
+    "Status": "Published",
+    "LessonId": 15
+  },
+  {
+    "Description": "Overview and Objectives",
+    "Duration": 10,
+    "OrderIndex": 1,
+    "Status": "Published",
+    "LessonId": 15
+  },
+  {
+    "Description": "Materials",
+    "Duration": 40,
+    "OrderIndex": 2,
+    "Status": "Published",
+    "LessonId": 16
+  },
+  {
+    "Description": "Materials",
+    "Duration": 40,
+    "OrderIndex": 2,
+    "Status": "Published",
+    "LessonId": 16
+  },
+  {
+    "Description": "Overview and Objectives",
+    "Duration": 10,
+    "OrderIndex": 1,
+    "Status": "Published",
+    "LessonId": 17
+  },
+  {
+    "Description": "Materials",
+    "Duration": 40,
+    "OrderIndex": 2,
+    "Status": "Published",
+    "LessonId": 17
+  },
+  {
+    "Description": "Overview and Objectives",
+    "Duration": 10,
+    "OrderIndex": 1,
+    "Status": "Published",
+    "LessonId": 18
+  },
+  {
+    "Description": "Materials",
+    "Duration": 40,
+    "OrderIndex": 2,
+    "Status": "Published",
+    "LessonId": 18
+  },
+  {
+    "Description": "Overview and Objectives",
+    "Duration": 10,
+    "OrderIndex": 1,
+    "Status": "Published",
+    "LessonId": 19
+  },
+  {
+    "Description": "Materials",
+    "Duration": 40,
+    "OrderIndex": 2,
+    "Status": "Published",
+    "LessonId": 19
   }
 ]

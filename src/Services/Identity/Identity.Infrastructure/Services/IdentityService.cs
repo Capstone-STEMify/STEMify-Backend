@@ -50,6 +50,7 @@ public class IdentityService : IIdentityService
     }
 
     public async Task<(bool Result, string UserId)> CreateUserAsync(
+        string email,
         string userName,
         string password
     )

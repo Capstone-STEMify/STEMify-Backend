@@ -1,9 +1,9 @@
 [
   {
-    "Title": "Adventures for Little Inventors",
-    "Slug": "adventures-for-little-inventors",
-    "ImageUrl": "",
-    "Description": "Collection of 12 themes to engage in storytelling, play, and inventing with friends.",
+    "Title": "City Building",
+    "Slug": "city-building",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fcou_city-building_cover.jpg&w=1920&q=75",
+    "Description": "City development involves creating an environment with an understanding of how urban spaces can shape residents’ lives. It requires careful planning and consideration of various elements. Designing a city involves envisioning areas for housing, transportation, parks, schools, hospitals, and other essential amenities and promoting sustainability, accessibility, and community engagement.",
     "Duration": 360,
     "IsPublic": true,
     "DownloadCount": 0,
@@ -12,9 +12,9 @@
     "AgeRangeId": 1
   },
   {
-    "Title": "micro:bit Coding Cards",
-    "Slug": "microbit-coding-cards",
-    "ImageUrl": "",
+    "Title": "Biome Builders",
+    "Slug": "biome-builders",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fcou_biome-builders_cover.jpg&w=1920&q=75",
     "Description": "Kickstart program expression for interactive and captivating experiences.",
     "Duration": 985,
     "IsPublic": true,
@@ -24,10 +24,10 @@
     "AgeRangeId": 2
   },
   {
-    "Title": "City Building",
-    "Slug": "city-building",
-    "ImageUrl": "",
-    "Description": "Understand how urban spaces can shape residents’ lives.",
+    "Title": "Renewable Energy",
+    "Slug": "renewable-energy",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fcou_renewable-resources_cover.jpg&w=1920&q=75",
+    "Description": "Our world is bountiful with wind, water, sunlight, and geothermal heat sources. Inventions made from this course are representations of energy collected from renewable resources through simulated reproduction while consuming responsibly.",
     "Duration": 1385,
     "IsPublic": true,
     "DownloadCount": 0,
@@ -36,10 +36,10 @@
     "AgeRangeId": 2
   },
   {
-    "Title": "Biome Builders",
-    "Slug": "biome-builders",
-    "ImageUrl": "",
-    "Description": "Explore the characteristics between each biome and their inhabitants.",
+    "Title": "Geometry to Engineering Design",
+    "Slug": "geometry-to-engineering-design",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fcou_geometry-to-engineering-design_cover.jpg&w=1920&q=75",
+    "Description": "Explore the merger of geometric design into functional engineered prototypes. Geometry involves the study of relationships among shapes. Engineers use geometry for drawing on blueprints and visualizing models in three-dimensions. Product engineers design inventions with all corners and parts accounted for, then sending to be manufactured into a viable product. Civic engineers assemble shapes to construct buildings, bridges, highway systems, and other living necessities for a city environment.",
     "Duration": 645,
     "IsPublic": true,
     "DownloadCount": 0,
@@ -50,8 +50,8 @@
   {
     "Title": "Plant and Animal Behaviors",
     "Slug": "plant-and-animal-behaviors",
-    "ImageUrl": "",
-    "Description": "Explore the living organisms necessary for Earth.",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fcou_plant-and-animal-behaviors_cover.jpg&w=1920&q=75",
+    "Description": "Plants and animals have behaviors that help them survive and thrive in their environments. Create a series of living organisms with stimuli! Make animals blend in with their surroundings while avoiding predators, adapt to extreme climate temperatures, and search for their young. Program plants to move their leaves to follow the sun throughout the day. Engage these course resources about how they interact, adapt, and survive in the world.",
     "Duration": 1355,
     "IsPublic": true,
     "DownloadCount": 0,
@@ -62,8 +62,8 @@
   {
     "Title": "Phenomenal Forces",
     "Slug": "phenomenal-forces",
-    "ImageUrl": "",
-    "Description": "Play with forces that affect objects in a variety of ways.",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fcou_phenomenal-forces_cover.jpg&w=1920&q=75",
+    "Description": "Play with forces affecting objects in a variety of ways. Experiment with numerous ways from dropping, tossing up, throwing, pushing, and beyond. Engineer powerful machines propelling objects further than throwing by your arm. Or make lightweight objects float, navigating winds.",
     "Duration": 1150,
     "IsPublic": true,
     "DownloadCount": 0,
@@ -74,8 +74,8 @@
   {
     "Title": "Inventor's Imagination",
     "Slug": "inventors-imagination",
-    "ImageUrl": "",
-    "Description": "Your imagination can take shape through the eyes of an inventor.",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fcou_inventors-imagination_cover.jpg&w=1920&q=75",
+    "Description": "Your imagination can take shape through the eyes of an inventor. Write, draw, and/or build a prototype to practice storytelling and problem-solving in the form you like.",
     "Duration": 185,
     "IsPublic": true,
     "DownloadCount": 0,
@@ -86,8 +86,8 @@
   {
     "Title": "Supreme Simple Machines",
     "Slug": "supreme-simple-machines",
-    "ImageUrl": "",
-    "Description": "Make a series of machines with supreme outcomes.",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fcou_supreme-simple-machines_cover.jpg&w=1920&q=75",
+    "Description": "Have you seen or used tools at home? Chances are you have used a simple machine more than once! Simple machines begin with six basic instruments that help humans work more efficiently and provide mechanical advantage to performing tasks. While many simple machines operate work with moving components, some machines perform tasks by remaining stationary. Learn about Newton's three laws of motion and how they apply to the forces at work!",
     "Duration": 600,
     "IsPublic": true,
     "DownloadCount": 0,

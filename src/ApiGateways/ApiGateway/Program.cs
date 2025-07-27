@@ -128,13 +128,11 @@ public class Program
 
         builder.Services.AddApiServices(builder.Configuration);
 
-        // ⚠️ TESTING: Only register Classroom-related gRPC clients
-        // builder.Services.AddGrpcClients(builder.Configuration);
-        builder.Services.AddClassroomGrpcClients(builder.Configuration);
+        builder.Services.AddGrpcClients(builder.Configuration);
+        //builder.Services.AddClassroomGrpcClients(builder.Configuration);
 
-        // ⚠️ TESTING: Only register Classroom-related business services
-        // builder.Services.AddBusinessServices(builder.Configuration);
-        builder.Services.AddClassroomBusinessServices(builder.Configuration);
+        builder.Services.AddBusinessServices(builder.Configuration);
+        //builder.Services.AddClassroomBusinessServices(builder.Configuration);
 
         builder.Services.AddHealthChecks();
 
