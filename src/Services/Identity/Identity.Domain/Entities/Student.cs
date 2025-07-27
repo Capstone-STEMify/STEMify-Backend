@@ -38,8 +38,7 @@ public class Student : ApplicationUser
             throw new ArgumentException("First name cannot be null or empty", nameof(firstName));
         if (string.IsNullOrWhiteSpace(lastName))
             throw new ArgumentException("Last name cannot be null or empty", nameof(lastName));
-        if (CalculateAge(dateOfBirth) < 16)
-            throw new ArgumentException("Student must be at least 16 years old", nameof(dateOfBirth));
+        if (dateOfBirth > DateTime.Today)
         if (dateOfBirth > DateTime.Today)
             throw new ArgumentException("Date of birth cannot be in the future", nameof(dateOfBirth));
 
