@@ -19,12 +19,9 @@ namespace Identity.Infrastructure.Data
             : base(options) { }
 
         // TPT inheritance DbSets for domain entities
-        public DbSet<User> Users { get; set; } = null!;
+        public new DbSet<User> Users { get; set; } = null!;
         public DbSet<Teacher> Teachers { get; set; } = null!;
         public DbSet<Student> Students { get; set; } = null!;
-
-        // Identity DbSets
-        public DbSet<ApplicationRole> ApplicationRoles { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

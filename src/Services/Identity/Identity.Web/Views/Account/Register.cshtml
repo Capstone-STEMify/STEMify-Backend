@@ -1,7 +1,7 @@
 @using Identity.Web.Controllers
 @model RegisterViewModel
 @{
-	ViewData["Title"] = "Create Account";
+    ViewData["Title"] = "Create Account";
 }
 
 <div class="container min-vh-100 d-flex align-items-center justify-content-center">
@@ -17,7 +17,7 @@
                 <div class="card-body p-4">
                     <form asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                        
+
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <div class="form-floating">
@@ -34,32 +34,85 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="form-floating mb-3">
                             <input asp-for="Email" class="form-control" placeholder="Email" required />
                             <label asp-for="Email">Email</label>
                             <span asp-validation-for="Email" class="text-danger"></span>
                         </div>
-                        
+
                         <div class="form-floating mb-3">
                             <input asp-for="Password" class="form-control" type="password" placeholder="Password" required />
                             <label asp-for="Password">Password</label>
                             <span asp-validation-for="Password" class="text-danger"></span>
                         </div>
-                        
+
                         <div class="form-floating mb-3">
                             <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="Confirm Password" required />
                             <label asp-for="ConfirmPassword">Confirm Password</label>
                             <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
                         </div>
-                        
+
+                        <div class="mb-3">
+                            <label class="form-label">Account Type</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input asp-for="UserType" class="form-check-input" type="radio" value="student" id="userTypeStudent" required />
+                                        <label class="form-check-label" for="userTypeStudent">
+                                            <i class="fas fa-graduation-cap me-2"></i>Student
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-check">
+                                        <input asp-for="UserType" class="form-check-input" type="radio" value="teacher" id="userTypeTeacher" required />
+                                        <label class="form-check-label" for="userTypeTeacher">
+                                            <i class="fas fa-chalkboard-teacher me-2"></i>Teacher
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <span asp-validation-for="UserType" class="text-danger"></span>
+                        </div>
+
+                        <!-- Student-specific fields -->
+                        <div id="studentFields" style="display: none;">
+                            <div class="form-floating mb-3">
+                                <input asp-for="DateOfBirth" class="form-control" type="date" placeholder="Date of Birth" />
+                                <label asp-for="DateOfBirth">Date of Birth</label>
+                                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                            </div>
+                            <div class="form-floating mb-3">
+                                <input asp-for="Major" class="form-control" placeholder="Major" />
+                                <label asp-for="Major">Major</label>
+                                <span asp-validation-for="Major" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Teacher-specific fields -->
+                        <div id="teacherFields" style="display: none;">
+                            <div class="form-floating mb-3">
+                                <input asp-for="Specialization" class="form-control" placeholder="Specialization" />
+                                <label asp-for="Specialization">Specialization</label>
+                                <span asp-validation-for="Specialization" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Common optional field -->
+                        <div class="form-floating mb-3">
+                            <textarea asp-for="Bio" class="form-control" placeholder="Bio" style="height: 100px"></textarea>
+                            <label asp-for="Bio">Bio (Optional)</label>
+                            <span asp-validation-for="Bio" class="text-danger"></span>
+                        </div>
+
                         <div class="mb-3">
                             <small class="text-muted">
                                 <i class="fas fa-info-circle me-1"></i>
                                 Password must be at least 6 characters with uppercase, lowercase, and numbers.
                             </small>
                         </div>
-                        
+
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-success btn-lg">
                                 <i class="fas fa-user-plus me-2"></i>
@@ -67,9 +120,9 @@
                             </button>
                         </div>
                     </form>
-                    
+
                     <hr class="my-4">
-                    
+
                     <div class="text-center">
                         <p class="mb-2">Already have an account?</p>
                         <a asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="btn btn-outline-success">
@@ -84,48 +137,83 @@
 </div>
 
 @section Scripts {
-	    <partial name="_ValidationScriptsPartial" />
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const studentRadio = document.getElementById('userTypeStudent');
+            const teacherRadio = document.getElementById('userTypeTeacher');
+            const studentFields = document.getElementById('studentFields');
+            const teacherFields = document.getElementById('teacherFields');
+            
+            function toggleFields() {
+                if (studentRadio.checked) {
+                    studentFields.style.display = 'block';
+                    teacherFields.style.display = 'none';
+                    // Make student fields required
+                    document.querySelector('input[name="DateOfBirth"]').required = true;
+                    document.querySelector('input[name="Major"]').required = true;
+                    document.querySelector('input[name="Specialization"]').required = false;
+                } else if (teacherRadio.checked) {
+                    studentFields.style.display = 'none';
+                    teacherFields.style.display = 'block';
+                    // Make teacher fields required
+                    document.querySelector('input[name="DateOfBirth"]').required = false;
+                    document.querySelector('input[name="Major"]').required = false;
+                    document.querySelector('input[name="Specialization"]').required = true;
+                } else {
+                    studentFields.style.display = 'none';
+                    teacherFields.style.display = 'none';
+                }
+            }
+            
+            studentRadio.addEventListener('change', toggleFields);
+            teacherRadio.addEventListener('change', toggleFields);
+            
+            // Initialize on page load
+            toggleFields();
+        });
+    </script>
 }
 
 <style>
     body {
         background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
     }
-    
+
     .card {
         border: none;
         border-radius: 15px;
     }
-    
+
     .card-header {
         border-radius: 15px 15px 0 0 !important;
         padding: 1.5rem;
     }
-    
+
     .form-floating > .form-control {
         border-radius: 10px;
     }
-    
+
     .btn {
         border-radius: 10px;
     }
-    
+
     .btn-success {
         background: linear-gradient(45deg, #00b894, #00a085);
         border: none;
     }
-    
+
     .btn-success:hover {
         background: linear-gradient(45deg, #00a085, #008f75);
         transform: translateY(-2px);
         box-shadow: 0 4px 8px rgba(0,0,0,0.2);
     }
-    
+
     .btn-outline-success {
         border-color: #00b894;
         color: #00b894;
     }
-    
+
     .btn-outline-success:hover {
         background-color: #00b894;
         border-color: #00b894;

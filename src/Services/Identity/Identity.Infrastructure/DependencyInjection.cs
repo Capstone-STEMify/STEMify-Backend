@@ -4,6 +4,7 @@ using Identity.Application.Extensions;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Data.Seeders;
+using Identity.Infrastructure.Identity;
 using Identity.Infrastructure.Repositories;
 using Identity.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
@@ -62,7 +63,7 @@ public static class DependencyInjection
         // Identity Framework Configuration with TPT ApplicationUser hierarchy
         // This configuration supports Teacher and Student entities through TPT inheritance
         services
-            .AddIdentity<ApplicationUser, Identity.ApplicationRole>(options =>
+            .AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {
                 options.Password.RequiredLength = 6;
                 options.Password.RequireDigit = true;
