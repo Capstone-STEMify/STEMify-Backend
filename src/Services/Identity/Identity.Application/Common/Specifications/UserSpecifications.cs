@@ -8,7 +8,6 @@ namespace Identity.Application.Common.Specifications
     {
         public UserByEmailSpecification(string email)
         {
-            Email = email;
             Query.Where(u => u.Email == email);
         }
     }
@@ -17,7 +16,6 @@ namespace Identity.Application.Common.Specifications
     {
         public UserByUserNameSpecification(string userName)
         {
-            UserName = userName;
             Query.Where(u => u.UserName == userName);
         }
     }
