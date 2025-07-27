@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Identity.Domain.Entities;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -293,21 +294,41 @@ public class LoginViewModel
 
 public class RegisterViewModel
 {
+    [Required(ErrorMessage = "Email is required")]
+    [EmailAddress(ErrorMessage = "Invalid email format")]
     public required string Email { get; set; }
+
+    [Required(ErrorMessage = "Password is required")]
+    [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters")]
     public required string Password { get; set; }
+
+    [Required(ErrorMessage = "Password confirmation is required")]
+    [Compare(nameof(Password), ErrorMessage = "Password confirmation does not match")]
     public required string ConfirmPassword { get; set; }
+
+    [Required(ErrorMessage = "First name is required")]
+    [StringLength(50, ErrorMessage = "First name cannot be more than 50 characters")]
     public required string FirstName { get; set; }
+
+    [Required(ErrorMessage = "Last name is required")]
+    [StringLength(50, ErrorMessage = "Last name cannot be more than 50 characters")]
     public required string LastName { get; set; }
+
+    [Required(ErrorMessage = "User type is required")]
     public required string UserType { get; set; } // "teacher" or "student"
 
     // Optional fields for both types
+    [StringLength(500, ErrorMessage = "Bio cannot be more than 500 characters")]
     public string? Bio { get; set; }
 
     // Teacher-specific fields
+    [StringLength(100, ErrorMessage = "Specialization cannot be more than 100 characters")]
     public string? Specialization { get; set; }
 
     // Student-specific fields
     public DateTime? DateOfBirth { get; set; }
+
+    [StringLength(100, ErrorMessage = "Major cannot be more than 100 characters")]
     public string? Major { get; set; }
 }
 

@@ -113,8 +113,11 @@ public class UserSeeder : IUserSeeder
 
         return role switch
         {
+            UserRole.Admin => User.Create(id, email, userName, "System", "Administrator", role),
+            UserRole.Staff => User.Create(id, email, userName, "System", "Staff", role),
             UserRole.Teacher => Teacher.Create(id, email, userName, "Default", "Teacher", "System generated teacher", "General"),
-            UserRole.Student => Student.Create(id, email, userName, "Default", "Student", DateTime.Today.AddYears(-20), "System generated student", "Computer Science"),
+            UserRole.Student => Student.Create(id, email, userName, "Default", "Student", DateTime.UtcNow.AddYears(-20), "System generated student", "Computer Science"),
+            UserRole.Guest => User.Create(id, email, userName, "Guest", "User", role),
             _ => throw new NotSupportedException($"User role {role} is not supported for seeding yet")
         };
     }

@@ -2,6 +2,7 @@
 using Contracts.Domains;
 using Identity.Domain.Common;
 using Identity.Domain.Entities;
+using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -12,18 +13,22 @@ namespace Identity.Infrastructure.Data
     /// Application database context supporting TPT inheritance pattern
     /// Uses domain entities directly with ASP.NET Identity integration via TPT strategy
     /// </summary>
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options) { }
 
         // TPT inheritance DbSets for domain entities
+        public new DbSet<User> Users { get; set; } = null!;
         public DbSet<Teacher> Teachers { get; set; } = null!;
         public DbSet<Student> Students { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            // Configure OpenIddict entities
+            builder.UseOpenIddict<Guid>();
 
             // Apply all configurations from the Configurations folder
             // This includes TPT inheritance configurations

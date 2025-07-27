@@ -46,8 +46,15 @@ public static class SeedDataConstants
             IsSystem: true
         );
 
+        public static readonly UserSeedData DefaultStaff = new(
+            Email: "staff@stemify.com",
+            Password: "Staff123!",
+            Role: "Staff",
+            IsSystem: true
+        );
+
         public static IEnumerable<UserSeedData> All =>
-            new[] { Administrator, DefaultTeacher, DefaultStudent };
+            new[] { Administrator, DefaultTeacher, DefaultStudent, DefaultStaff };
     }
 
     /// <summary>
@@ -79,6 +86,13 @@ public static class SeedDataConstants
                 Type: "public",
                 RedirectUris: new[] { "stemify://auth/callback" },
                 PostLogoutRedirectUris: new[] { "stemify://logout" }
+            ),
+            new(
+                Name: "STEMify API Client",
+                ClientId: "stemify-api",
+                Type: "confidential",
+                RedirectUris: new[] { "https://localhost:7002/signin-oidc" },
+                PostLogoutRedirectUris: new[] { "https://localhost:7002/signout-oidc" }
             ),
         };
     }

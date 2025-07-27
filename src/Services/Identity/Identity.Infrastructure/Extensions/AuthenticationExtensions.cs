@@ -1,5 +1,6 @@
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Data;
+using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -16,7 +17,7 @@ public static class AuthenticationExtensions
     {
         // Identity Framework Configuration with TPT ApplicationUser hierarchy
         services
-            .AddIdentity<ApplicationUser, Identity.ApplicationRole>(options =>
+            .AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {
                 options.Password.RequiredLength = 6;
                 options.Password.RequireDigit = true;

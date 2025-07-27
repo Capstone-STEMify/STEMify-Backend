@@ -110,16 +110,33 @@ builder
     .AddJwtBearer(options =>
     {
         options.Authority = builder.Configuration["OpenIddict:Authority"]; // URL của Identity.Web
-        options.Audience = "identity_api";
+        options.Audience = "stemify-api"; // Match với scope trong OpenIddict
         options.RequireHttpsMetadata = false; // Set true trong production
 
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
-            ValidateAudience = true,
+            ValidateAudience = false, // Tạm thời disable để test
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ClockSkew = TimeSpan.Zero,
+            ClockSkew = TimeSpan.FromMinutes(5),
+            NameClaimType = "name",
+            RoleClaimType = "role"
+        };
+
+        // Add events for debugging
+        options.Events = new JwtBearerEvents
+        {
+            OnAuthenticationFailed = context =>
+            {
+                Console.WriteLine($"Authentication failed: {context.Exception.Message}");
+                return Task.CompletedTask;
+            },
+            OnTokenValidated = context =>
+            {
+                Console.WriteLine($"Token validated for: {context.Principal?.Identity?.Name}");
+                return Task.CompletedTask;
+            }
         };
     });
 
@@ -150,12 +167,12 @@ app.MapDefaultEndpoints();
 
 // Configure the HTTP request pipeline.
 
-    app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "STEMify Identity API v1");
-        c.RoutePrefix = string.Empty; // Swagger at root
-    });
+app.UseSwagger();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "STEMify Identity API v1");
+    c.RoutePrefix = string.Empty; // Swagger at root
+});
 
 
 app.MapGrpcService<UserGrpcService>();

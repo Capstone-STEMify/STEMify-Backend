@@ -13,6 +13,7 @@ public class Student : ApplicationUser
     {
         FirstName = firstName;
         LastName = lastName;
+        UpdateFullName();
         DateOfBirth = dateOfBirth;
         Bio = bio;
         Major = major;
@@ -23,7 +24,12 @@ public class Student : ApplicationUser
     public DateTime DateOfBirth { get; private set; }
     public string? Bio { get; private set; }
     public string? Major { get; private set; }
-    public override string FullName => $"{FirstName} {LastName}";
+    public override string FullName { get; protected set; } = string.Empty;
+
+    private void UpdateFullName()
+    {
+        FullName = $"{FirstName} {LastName}".Trim();
+    }
 
     public static Student Create(Guid id, string email, string userName,
         string firstName, string lastName, DateTime dateOfBirth, string? bio = null, string? major = null)
@@ -47,16 +53,25 @@ public class Student : ApplicationUser
     {
         var updatedFields = new List<string>();
 
+        bool nameChanged = false;
+
         if (!string.IsNullOrEmpty(firstName) && firstName != FirstName)
         {
             FirstName = firstName;
             updatedFields.Add(nameof(FirstName));
+            nameChanged = true;
         }
 
         if (!string.IsNullOrEmpty(lastName) && lastName != LastName)
         {
             LastName = lastName;
             updatedFields.Add(nameof(LastName));
+            nameChanged = true;
+        }
+
+        if (nameChanged)
+        {
+            UpdateFullName();
         }
 
         if (dateOfBirth.HasValue && dateOfBirth != DateOfBirth)
