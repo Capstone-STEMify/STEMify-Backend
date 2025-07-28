@@ -5,6 +5,11 @@ sentence-transformers>=2.2.2
 langchain>=0.0.350
 langchain-community>=0.0.10
 
+# Model optimization and quantization
+bitsandbytes>=0.41.0
+accelerate>=0.24.0
+optimum>=1.14.0
+
 # Web framework and API
 fastapi>=0.104.0
 uvicorn[standard]>=0.24.0
@@ -56,11 +61,15 @@ isort>=5.12.0
 pre-commit>=3.6.0
 
 # ML utilities
-numpy>=1.24.4
+numpy<2.0.0,>=1.24.4
 pandas>=2.1.4
 scikit-learn>=1.3.2
 matplotlib>=3.8.2
 seaborn>=0.13.0
+
+# RAG and retrieval utilities
+rank-bm25>=0.2.2
+sentence-transformers>=2.2.2
 
 # Async utilities
 aiofiles>=23.2.1

@@ -1,0 +1,9 @@
+# Database dependencies for AI Teaching Assistant
+sqlalchemy[asyncio]==2.0.23
+asyncpg==0.29.0
+alembic==1.13.1
+psycopg2-binary==2.9.9
+
+# Additional database utilities
+redis==5.0.1
+python-dateutil==2.8.2
