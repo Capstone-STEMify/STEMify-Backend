@@ -7,7 +7,8 @@ namespace Business.Models.User
         public string Email { get; init; } = string.Empty;
         public string UserName { get; init; } = string.Empty;
         public string Password { get; init; } = string.Empty;
-        public UserRole Role { get; init; }
-        public string? FullName { get; init; }
+        public UserRole Role { get; init; } = UserRole.Student;
+        public string? FirstName { get; init; }
+        public string? LastName { get; init; }
     }
 }

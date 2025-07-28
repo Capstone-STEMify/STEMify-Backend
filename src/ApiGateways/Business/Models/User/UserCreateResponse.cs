@@ -2,6 +2,6 @@
 {
     public class UserCreateResponse
     {
-        public Guid UserId { get; set; }
+        public string UserId { get; set; }
     }
 }

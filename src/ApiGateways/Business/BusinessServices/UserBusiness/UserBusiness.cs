@@ -84,7 +84,7 @@ namespace Business.BusinessServices.UserBusiness
 
                 var response = new UserCreateResponse
                 {
-                    UserId = Guid.Parse(result.UserId),
+                    UserId = result.UserId,
                 };
 
                 return response;

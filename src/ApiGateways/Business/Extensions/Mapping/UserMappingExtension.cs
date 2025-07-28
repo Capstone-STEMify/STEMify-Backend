@@ -65,7 +65,8 @@ namespace Business.Extensions.Mapping
                 UserName = userCreate.UserName,
                 Password = userCreate.Password,
                 Role = (UserRole)userCreate.Role,
-                FullName = userCreate.FullName ?? string.Empty,
+                FirstName = userCreate.FirstName ?? string.Empty,
+                LastName = userCreate.LastName ?? string.Empty,
             };
         }
 
