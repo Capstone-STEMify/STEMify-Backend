@@ -63,16 +63,13 @@ message UpdateCourseRequest {
     int32 id = 1;
     string title = 2;
     google.protobuf.BytesValue image = 3;
-    string slug = 4;
-    string description = 5;
-    int32 numberOfSection = 6;
-    int32 duration = 7;
-    CourseStatus status = 8;
-    bool isPublic = 9;
-    int32 ageRangeId = 10;
-    repeated int32 categoryIds = 11;
-    repeated int32 skillIds = 12;
-    repeated int32 standardIds = 13;
+    google.protobuf.StringValue slug = 4;
+    google.protobuf.StringValue description = 5;
+    CourseStatus status = 6;
+    google.protobuf.Int32Value ageRangeId = 7;
+    repeated int32 categoryIds = 8;
+    repeated int32 skillIds = 9;
+    repeated int32 standardIds = 10;
 }
 
 message GetCourseRequest {

@@ -85,7 +85,6 @@ namespace Resource.API.Services
                     Title = request.Title,
                     ImageBytes = request.Image?.ToByteArray(),
                     Description = request.Description,
-                    Duration = request.Duration,
                     Status = request.Status,
                     OrderIndex = request.OrderIndex,
                 };

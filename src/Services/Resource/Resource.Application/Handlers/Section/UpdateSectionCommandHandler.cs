@@ -29,10 +29,14 @@ namespace Resource.Application.Handlers.Section
                 if (section == null)
                     return null;
 
-                section.Description = request.Description;
-                section.Duration = request.Duration;
+                if(request.Description != null) 
+                    section.Description = request.Description;
+                if (request.Duration.HasValue)
+                    section.Duration = request.Duration.Value;
+                if (request.OrderIndex.HasValue)
+                    section.OrderIndex = request.OrderIndex.Value;
+
                 section.Status = (Domain.Enums.SectionStatus)(int)request.Status;
-                section.OrderIndex = request.OrderIndex;
 
                 await _unitOfWork.Sections.UpdateAsync(section, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);

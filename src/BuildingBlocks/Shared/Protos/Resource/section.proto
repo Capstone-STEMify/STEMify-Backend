@@ -42,9 +42,9 @@ message CreateSectionRequest {
 
 message UpdateSectionRequest {
     int32 id = 1;
-    string description = 2;
-    int32 duration = 3;
-    int32 orderIndex = 4;
+    google.protobuf.StringValue description = 2;
+    google.protobuf.Int32Value duration = 3;
+    google.protobuf.Int32Value orderIndex = 4;
     SectionStatus status = 5;
 }
 

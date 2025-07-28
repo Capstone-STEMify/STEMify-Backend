@@ -8,9 +8,9 @@ namespace Resource.Application.Commands.Content
     {
         public int Id { get; set; }
         public ContentType ContentType { get; set; }
-        public string ContentName { get; set; }
-        public string FileName { get; set; }
-        public byte[] FileBytes { get; set; }
+        public string? ContentName { get; set; }
+        public string? FileName { get; set; }
+        public byte[]? FileBytes { get; set; }
         public ContentStatus Status { get; set; }
     }
 

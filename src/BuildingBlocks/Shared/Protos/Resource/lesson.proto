@@ -53,12 +53,11 @@ message CreateLessonRequest {
 
 message UpdateLessonRequest {
     int32 id = 1;
-    string title = 2;
+    google.protobuf.StringValue title = 2;
     google.protobuf.BytesValue image = 3;
-    string description = 4;
-    int32 duration = 5;
-    int32 orderIndex = 6;
-    LessonStatus status = 7;
+    google.protobuf.StringValue description = 4;
+    google.protobuf.Int32Value orderIndex = 5;
+    LessonStatus status = 6;
 }
 
 message GetLessonRequest {

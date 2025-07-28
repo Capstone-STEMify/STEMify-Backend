@@ -46,14 +46,15 @@ namespace Resource.Application.Handlers.Course
                     imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
                 }
 
-                course.Title = request.Title;
                 course.ImageUrl = imageUrl;
-                course.Slug = request.Slug;
-                course.Description = request.Description;
-                course.NumberOfSection = request.NumberOfSection;
-                course.Duration = request.Duration;
-                course.Status = (Domain.Enums.CourseStatus)(int)request.Status;
-                course.IsPublic = request.IsPublic;
+                if (!string.IsNullOrEmpty(request.Title))
+                    course.Title = request.Title;
+                if (!string.IsNullOrEmpty(request.Slug))
+                    course.Slug = request.Slug;
+                if (!string.IsNullOrEmpty(request.Description))
+                    course.Description = request.Description;
+                if (request.Status.HasValue)
+                    course.Status = (Domain.Enums.CourseStatus)(int)request.Status;
                 course.LastModifiedDate = DateTimeOffset.UtcNow;
 
                 var skillsToRemove = course

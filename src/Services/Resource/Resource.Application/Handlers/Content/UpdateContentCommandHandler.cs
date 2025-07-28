@@ -74,8 +74,10 @@ namespace Resource.Application.Handlers.Content
 
                 content.Status = (Domain.Enums.ContentStatus)(int)request.Status;
                 content.ContentType = (Domain.Enums.ContentType)(int)request.ContentType;
-                content.ContentName = request.ContentName;
-                content.FileName = request.FileName ?? string.Empty;
+                if(!string.IsNullOrEmpty(request.ContentName))
+                    content.ContentName = request.ContentName;
+                if (!string.IsNullOrEmpty(request.FileName))
+                    content.FileName = request.FileName ?? string.Empty;
                 content.FileUrl = fileUrl;
 
                 await _unitOfWork.Contents.UpdateAsync(content, cancellationToken);

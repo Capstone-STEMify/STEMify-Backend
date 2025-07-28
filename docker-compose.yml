@@ -19,7 +19,7 @@ services:
     image: redis:latest
     ports:
       - 6379:6379
-    command: ['redis-server', '--appendonly', 'yes']
+    command: [ 'redis-server', '--appendonly', 'yes' ]
     volumes:
       - redis-data:/data
   redis-commander:
@@ -118,6 +118,7 @@ services:
       - GrpcClassroomUrl=http://classroom-service:5001
       - GrpcResourceUrl=http://resource-service:5003
       - GrpcNotificationUrl=http://notification-service:5004
+      - GrpcUserUrl=http://identity-api-service:5002
       - IdentityServiceUrl=http://identity-service
       - Issuer=http://localhost:5000/
       - RedisConfig__Host=redis

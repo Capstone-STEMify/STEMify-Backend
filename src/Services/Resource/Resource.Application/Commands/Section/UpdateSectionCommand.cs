@@ -7,9 +7,9 @@ namespace Resource.Application.Commands.Section
     public class UpdateSectionCommand : IRequest<SectionResponse>
     {
         public int Id { get; set; }
-        public string Description { get; set; }
-        public int Duration { get; set; }
-        public int OrderIndex { get; set; }
+        public string? Description { get; set; }
+        public int? Duration { get; set; }
+        public int? OrderIndex { get; set; }
         public SectionStatus Status { get; set; }
     }
 

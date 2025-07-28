@@ -5,11 +5,10 @@ namespace Business.Models.Lesson
 {
     public class LessonUpdateRequest
     {
-        public string Title { get; set; }
+        public string? Title { get; set; }
         public IFormFile? Image { get; set; }
-        public string Description { get; set; }
-        public int Duration { get; set; }
-        public int OrderIndex { get; set; }
-        public LessonStatus Status { get; set; }
+        public string? Description { get; set; }
+        public int? OrderIndex { get; set; }
+        public LessonStatus? Status { get; set; }
     }
 }
