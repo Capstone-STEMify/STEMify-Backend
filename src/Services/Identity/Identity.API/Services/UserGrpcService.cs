@@ -83,6 +83,8 @@ namespace Identity.API.Services
                 Email = request.Email,
                 UserName = request.UserName,
                 Password = request.Password,
+                FirstName = request.FirstName,
+                LastName = request.LastName,
                 Role = (Domain.Enums.UserRole)request.Role,
             };
             var result = await _mediator.Send(query);

@@ -55,7 +55,8 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Creat
                 request.UserName,
                 request.FirstName,
                 request.LastName,
-                request.DateOfBirth ?? DateTime.Today.AddYears(-18),
+                //request.DateOfBirth ?? DateTime.Today.AddYears(-18),
+                request.DateOfBirth?.ToUniversalTime() ?? DateTime.UtcNow.Date.AddYears(-18),
                 request.Bio,
                 request.Major
             ),
