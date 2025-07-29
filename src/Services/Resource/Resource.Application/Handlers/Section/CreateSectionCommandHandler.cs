@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Section;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Specifications.Lessons;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Section
@@ -32,6 +33,14 @@ namespace Resource.Application.Handlers.Section
                 };
 
                 await _unitOfWork.Sections.AddAsync(section, cancellationToken);
+                // Update the lesson's total duration after adding the section
+                var spec = new LessonByIdSpecification(request.LessonId);
+                var lesson = await _unitOfWork.Lessons.FirstOrDefaultAsync(spec, cancellationToken);
+                if (lesson != null)
+                {
+                    lesson.Duration = lesson.Sections?.Sum(s => s.Duration) ?? 0;
+                    await _unitOfWork.Lessons.UpdateAsync(lesson);
+                }
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 var response = new SectionResponse

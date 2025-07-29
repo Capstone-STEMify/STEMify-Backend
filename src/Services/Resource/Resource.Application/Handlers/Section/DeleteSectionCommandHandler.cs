@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Section;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Specifications.Lessons;
 
 namespace Resource.Application.Handlers.Section
 {
@@ -25,6 +26,13 @@ namespace Resource.Application.Handlers.Section
                     throw new KeyNotFoundException($"Section with ID {request.Id} not found.");
 
                 await _unitOfWork.Sections.DeleteAsync(section, cancellationToken);
+                // Update the lesson's total duration after deleting the section
+                var lesson = await _unitOfWork.Lessons.FindByIdAsync(section.LessonId, cancellationToken);
+                if (lesson != null)
+                {
+                    lesson.Duration -= section.Duration;
+                    await _unitOfWork.Lessons.UpdateAsync(lesson);
+                }
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
