@@ -31,6 +31,9 @@ class AIAssistantException(Exception):
         super().__init__(message)
 
 
+AIAssistantError = AIAssistantException
+
+
 class AuthenticationError(AIAssistantException):
     """Authentication related errors."""
 
