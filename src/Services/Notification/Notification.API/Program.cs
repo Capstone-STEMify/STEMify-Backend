@@ -2,6 +2,7 @@ using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Notification.API.Extensions;
 using Notification.API.Services;
+using Notification.Application.Common.Hubs;
 using Notification.Application.Extensions;
 using Notification.Infrastructure.Extensions;
 using Notification.Infrastructure.Persistence;
@@ -98,6 +99,12 @@ public class Program
 
         app.MapGrpcService<NotificationGrpcService>();
 
+        app.MapHub<NotificationHub>("/api/notifications");
+        app.UseCors("customPolicy");
+
+        app.UseAuthentication();
+        app.UseAuthorization();
+
         // Configure the HTTP request pipeline.
         app.MapGet(
             "/",
@@ -123,7 +130,6 @@ public class Program
                 logger.LogError(ex, "A message occurred during migration");
             }
         }
-
         await app.RunAsync();
     }
 }

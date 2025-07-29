@@ -1,9 +1,11 @@
 ﻿using EventBus.Messages;
 using MassTransit;
 using MediatR;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
 using Notification.Application.Commands;
 using Notification.Application.Common.Configurations;
+using Notification.Application.Common.Hubs;
 using Notification.Application.Common.Interfaces.Services;
 using Notification.Infrastructure.Helpers;
 
@@ -15,18 +17,21 @@ namespace Notification.API.Consumers
         private readonly ILogger<EnrollmentCreatedConsumer> _logger;
         private readonly IEmailService _emailService;
         private readonly ClientAppSettings _clientAppSettings;
+        private readonly IHubContext<NotificationHub> _hubContext;
 
         public EnrollmentCreatedConsumer(
             IMediator mediator,
             ILogger<EnrollmentCreatedConsumer> logger,
             IEmailService emailService,
-            IOptions<ClientAppSettings> clientAppSettings
+            IOptions<ClientAppSettings> clientAppSettings,
+            IHubContext<NotificationHub> hubContext
         )
         {
             _mediator = mediator;
             _logger = logger;
             _emailService = emailService;
             _clientAppSettings = clientAppSettings.Value;
+            _hubContext = hubContext;
         }
 
         public async Task Consume(ConsumeContext<EnrollmentCreatedEvent> context)
@@ -44,9 +49,13 @@ namespace Notification.API.Consumers
                 Message =
                     $"Welcome to **{request.CourseTitle}**. \n"
                     + $"Start your learning journey now!",
-                ClickUrl = $"api/courses/{request.CourseId}",
+                ClickUrl = $"/resource/course/{request.CourseId}",
             };
             await _mediator.Send(command);
+
+            // Send notification to SignalR clients
+            await _hubContext.Clients.User(request.StudentId)
+                .SendAsync("ReceiveNotification", command);
 
             // Send email
             if (!string.IsNullOrEmpty(request.StudentEmail))
