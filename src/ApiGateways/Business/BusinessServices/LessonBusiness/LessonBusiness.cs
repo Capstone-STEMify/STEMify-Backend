@@ -107,6 +107,11 @@ namespace Business.BusinessServices.LessonBusiness
                 _logger.LogInformation("Created lesson {LessonId}.", result.Id);
 
                 var response = result.ToLessonResponse();
+                
+                // Cleared cache for course
+                var cacheKey = $"{CacheKeys.Key_Course_By_Id}{request.CourseId}";
+                await _cache.ClearAsync(cacheKey);
+                _logger.LogInformation("Cleared cache for course {CourseId}.", request.CourseId);
 
                 return response;
             }

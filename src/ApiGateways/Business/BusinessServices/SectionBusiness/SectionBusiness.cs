@@ -114,6 +114,11 @@ namespace Business.BusinessServices.SectionBusiness
 
                 var response = result.ToSectionResponse();
 
+                // Cleared cache for course, lesson
+                var cacheKey = $"{CacheKeys.Key_Lesson_By_Id}{request.LessonId}";
+                await _cache.ClearAsync(cacheKey);
+                _logger.LogInformation("Cleared cache for lesson {LessonId}.", request.LessonId);
+
                 return response;
             }
             catch (Exception ex)
