@@ -156,7 +156,14 @@ def create_error_response(
         correlation_id=get_correlation_id(),
     )
 
-    return JSONResponse(status_code=status_code, content=error_response.model_dump())
+    # Convert to dict and ensure JSON serializable
+    response_data = error_response.model_dump()
+    
+    # Ensure timestamp is string
+    if isinstance(response_data.get('timestamp'), datetime):
+        response_data['timestamp'] = response_data['timestamp'].isoformat()
+
+    return JSONResponse(status_code=status_code, content=response_data)
 
 
 async def ai_assistant_exception_handler(

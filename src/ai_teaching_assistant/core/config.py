@@ -52,7 +52,7 @@ class Settings(BaseSettings):
             return [i.strip() for i in v.split(",")]
         return v
 
-    model_config = {"env_file": ".env", "case_sensitive": False}
+    model_config = {"env_file": ".env.fastapi", "case_sensitive": False}
 
 
 # Global settings instance
