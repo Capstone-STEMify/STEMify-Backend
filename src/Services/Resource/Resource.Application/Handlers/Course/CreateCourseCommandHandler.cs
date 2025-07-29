@@ -66,7 +66,7 @@ namespace Resource.Application.Handlers.Course
                     Description = request.Description,
                     NumberOfSection = request.NumberOfSection,
                     Duration = request.Duration,
-                    Status = (Domain.Enums.CourseStatus)(int)request.Status,
+                    Status = Domain.Enums.CourseStatus.Draft,
                     IsPublic = request.IsPublic,
                     CreatedByUserId = request.CreatedByUserId,
                     AgeRangeId = request.AgeRangeId,
