@@ -20,7 +20,7 @@ namespace ApiGateway.Controllers
                 lessonBusiness ?? throw new ArgumentNullException(nameof(lessonBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetLessonById(int id)
         {

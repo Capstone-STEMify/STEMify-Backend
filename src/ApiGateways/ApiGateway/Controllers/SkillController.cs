@@ -19,7 +19,7 @@ namespace ApiGateway.Controllers
                 skillBusiness ?? throw new ArgumentNullException(nameof(skillBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetSkillById(int id)
         {

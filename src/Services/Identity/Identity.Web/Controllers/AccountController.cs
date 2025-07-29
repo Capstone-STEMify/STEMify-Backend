@@ -147,7 +147,7 @@ public class AccountController : Controller
                         model.Email, // Use email as username
                         model.FirstName,
                         model.LastName,
-                        model.DateOfBirth.Value,
+                        model.DateOfBirth.Value.ToUniversalTime(),
                         model.Bio,
                         model.Major
                     );

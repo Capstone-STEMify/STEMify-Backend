@@ -19,7 +19,7 @@ namespace ApiGateway.Controllers
                 ageRangeBusiness ?? throw new ArgumentNullException(nameof(ageRangeBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetAgeRangeById(int id)
         {

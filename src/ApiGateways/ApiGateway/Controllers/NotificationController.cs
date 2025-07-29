@@ -22,7 +22,7 @@ namespace ApiGateway.Controllers
                 ?? throw new ArgumentNullException(nameof(notificationBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetNotificationById(int id)
         {

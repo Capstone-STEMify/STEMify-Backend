@@ -18,7 +18,7 @@ namespace ApiGateway.Controllers
             _classroomBusiness = classroomBusiness;
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetClassroomById(int id)
         {
