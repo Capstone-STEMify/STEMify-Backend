@@ -21,7 +21,7 @@ namespace ApiGateway.Controllers
                 contentBusiness ?? throw new ArgumentNullException(nameof(contentBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetContentById(int id)
         {

@@ -21,7 +21,7 @@ namespace ApiGateway.Controllers
                 userBusiness ?? throw new ArgumentNullException(nameof(userBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetUserById(string id)
         {

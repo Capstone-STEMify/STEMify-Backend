@@ -21,7 +21,7 @@ namespace ApiGateway.Controllers
                 sectionBusiness ?? throw new ArgumentNullException(nameof(sectionBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetSectionById(int id)
         {

@@ -20,7 +20,7 @@ namespace ApiGateway.Controllers
             _quizBusiness = quizBusiness ?? throw new ArgumentNullException(nameof(quizBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetQuizById(int id)
         {

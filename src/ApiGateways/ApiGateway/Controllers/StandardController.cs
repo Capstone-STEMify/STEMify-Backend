@@ -19,7 +19,7 @@ namespace ApiGateway.Controllers
                 standardBusiness ?? throw new ArgumentNullException(nameof(standardBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetStandardById(int id)
         {
