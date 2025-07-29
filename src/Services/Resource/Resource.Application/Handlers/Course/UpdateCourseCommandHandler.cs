@@ -1,4 +1,7 @@
 ﻿using Contracts.Abstractions.Services;
+using EventBus.Messages;
+using EventBus.Messages.Resource;
+using MassTransit;
 using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Common.Interfaces;
@@ -12,14 +15,17 @@ namespace Resource.Application.Handlers.Course
     {
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly ICloudinaryService _cloudinaryService;
+        private readonly IPublishEndpoint _publishEndpoint;
 
         public UpdateCourseCommandHandler(
             IResourceUnitOfWork unitOfWork,
-            ICloudinaryService cloudinaryService
+            ICloudinaryService cloudinaryService,
+            IPublishEndpoint publishEndpoint
         )
         {
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
+            _publishEndpoint = publishEndpoint;
         }
 
         public async Task<CourseResponse> Handle(
@@ -33,6 +39,7 @@ namespace Resource.Application.Handlers.Course
                 var course = await _unitOfWork.Courses.FirstOrDefaultAsync(spec, cancellationToken);
                 if (course == null)
                     return null;
+                var currentStatus = course.Status;
 
                 string imageUrl = course.ImageUrl;
                 if (request.ImageBytes != null && request.ImageBytes.Length > 0)
@@ -115,6 +122,21 @@ namespace Resource.Application.Handlers.Course
                 }    
                     
                 await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
+
+                if(request.Status.HasValue && currentStatus == Domain.Enums.CourseStatus.InReview)
+                {
+                    // publish event to message queue
+                    var courseUpdated = new CourseUpdatedEvent
+                    {
+                        Id = course.Id,
+                        Title = course.Title,
+                        Status = course.Status.ToString(),
+                        CreatedByUserId = course.CreatedByUserId.ToString(),
+                    };
+                    await _publishEndpoint.Publish(courseUpdated);
+                }
+                
+                // Save changes to the database
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 var updatedCourse = await _unitOfWork.Courses.FirstOrDefaultAsync(
