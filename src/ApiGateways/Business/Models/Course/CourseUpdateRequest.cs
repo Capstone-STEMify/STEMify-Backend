@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Shared.Enums;
 
 namespace Business.Models.Course
 {
@@ -12,5 +13,6 @@ namespace Business.Models.Course
         public List<int> SkillIds { get; set; } = new List<int>();
         public List<int> CategoryIds { get; set; } = new List<int>();
         public List<int> StandardIds { get; set; } = new List<int>();
+        public CourseStatus? Status { get; set; }
     }
 }

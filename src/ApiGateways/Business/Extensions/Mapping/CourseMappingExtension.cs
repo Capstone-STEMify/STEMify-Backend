@@ -151,8 +151,7 @@ namespace Business.Extensions.Mapping
                     imageValue = ByteString.CopyFrom(ms.ToArray());
                 }
             }
-
-            return new UpdateCourseRequest
+            var grpcUpdateCourseRequest = new UpdateCourseRequest
             {
                 Title = courseUpdate.Title,
                 Image = imageValue,
@@ -163,6 +162,11 @@ namespace Business.Extensions.Mapping
                 SkillIds = { courseUpdate.SkillIds },
                 StandardIds = { courseUpdate.StandardIds },
             };
+            if (courseUpdate.Status.HasValue)
+            {
+                grpcUpdateCourseRequest.Status = (CourseStatus)courseUpdate.Status.Value;
+            }
+            return grpcUpdateCourseRequest;
         }
     }
 }

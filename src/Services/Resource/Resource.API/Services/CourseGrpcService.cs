@@ -94,7 +94,7 @@ namespace Resource.API.Services
                     ImageBytes = request.Image?.ToByteArray(),
                     Slug = request.Slug,
                     Description = request.Description,
-                    Status = request.Status,
+                    Status = request.Status == CourseStatus.Unknown ? null : request.Status,
                     SkillIds = request.SkillIds.ToList(),
                     CategoryIds = request.CategoryIds.ToList(),
                     StandardIds = request.StandardIds.ToList(),
