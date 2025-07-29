@@ -24,8 +24,6 @@ namespace Resource.Application.Commands.Content
                 .IsInEnum()
                 .WithMessage("ContentType must be a valid enum value.");
 
-            RuleFor(x => x.ContentName).NotEmpty().WithMessage("ContentName is required.");
-
             RuleFor(x => x.Status).IsInEnum().WithMessage("Status must be a valid enum value.");
 
             RuleFor(x => x)

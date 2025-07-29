@@ -22,8 +22,8 @@ enum CourseStatus {
     PUBLISHED = 1;
     ARCHIVED = 2;
     DELETED = 3;
-    IN_REVIEW = 5;
-    REJECTED = 6;
+    IN_REVIEW = 4;
+    REJECTED = 5;
 }
 
 message Course {
@@ -61,7 +61,7 @@ message CreateCourseRequest {
 
 message UpdateCourseRequest {
     int32 id = 1;
-    string title = 2;
+    google.protobuf.StringValue title = 2;
     google.protobuf.BytesValue image = 3;
     google.protobuf.StringValue slug = 4;
     google.protobuf.StringValue description = 5;
