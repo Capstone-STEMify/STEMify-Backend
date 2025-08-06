@@ -23,6 +23,7 @@ public static class ProgramExtensions
     /// </summary>
     public static WebApplicationBuilder ConfigureServices(this WebApplicationBuilder builder)
     {
+
         // Configure Serilog as early as possible
         builder.AddCustomSerilog();
 
@@ -31,7 +32,11 @@ public static class ProgramExtensions
 
         // Configure database
         builder.ConfigureDatabase();
-
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+   
+});
         // Configure application services
         builder.Services.AddApplicationServices().AddInfrastructureServices(builder.Configuration);
 
@@ -114,6 +119,8 @@ public static class ProgramExtensions
     /// </summary>
     public static WebApplication ConfigurePipeline(this WebApplication app)
     {
+        app.UseForwardedHeaders();
+
         // Map default endpoints
         app.MapDefaultEndpoints();
 
@@ -132,10 +139,7 @@ public static class ProgramExtensions
         });
 
         // Forward headers
-        app.UseForwardedHeaders(new ForwardedHeadersOptions
-        {
-            ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor
-        });
+       
 
         // Configure middleware
         app.UseMiddleware<RevokeAccessTokenMiddleware>();
