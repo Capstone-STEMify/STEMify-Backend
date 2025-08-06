@@ -130,6 +130,12 @@ public static class ProgramExtensions
             options.EnrichDiagnosticContext = LogEnricher.EnrichFromRequest;
         });
 
+        if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Docker"))
+        {
+            // Forward headers
+            app.UseForwardedHeaders();
+        }
+
         // Configure middleware
         app.UseMiddleware<RevokeAccessTokenMiddleware>();
         app.UseRevokeAccessTokenMiddleware();
