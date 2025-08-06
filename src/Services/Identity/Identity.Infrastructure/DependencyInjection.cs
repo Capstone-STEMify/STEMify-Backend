@@ -26,7 +26,6 @@ public static class DependencyInjection
         IConfiguration configuration
     )
     {
-        var issuer = configuration["OpenIddict:Issuer"];
         // Ensure DbContext is registered before Infrastructure services
         // This is critical for IdentityUnitOfWork dependency injection
         EnsureDbContextRegistered(services, configuration);
@@ -90,13 +89,11 @@ public static class DependencyInjection
             .AddServer(options =>
             {
                 options
-                    .SetAuthorizationEndpointUris($"{issuer}/connect/authorize")
-                    .SetTokenEndpointUris($"{issuer}/connect/token")
-                    .SetUserInfoEndpointUris($"{issuer}/connect/userinfo")
-                    .SetEndSessionEndpointUris($"{issuer}/connect/logout")
-                    .SetIntrospectionEndpointUris($"{issuer}/connect/introspect");
-
-                options.SetIssuer($"{issuer}/");
+                    .SetAuthorizationEndpointUris("/connect/authorize")
+                    .SetTokenEndpointUris("/connect/token")
+                    .SetUserInfoEndpointUris("/connect/userinfo")
+                    .SetEndSessionEndpointUris("/connect/logout")
+                    .SetIntrospectionEndpointUris("/connect/introspect");
 
                 options
                     .AllowAuthorizationCodeFlow()
