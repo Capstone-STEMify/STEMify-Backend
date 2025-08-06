@@ -6,6 +6,7 @@ using Identity.Infrastructure.Data;
 using Identity.Web.Middlewares;
 using Identity.Web.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serilog;
@@ -131,7 +132,10 @@ public static class ProgramExtensions
         });
 
         // Forward headers
-        app.UseForwardedHeaders();
+        app.UseForwardedHeaders(new ForwardedHeadersOptions
+        {
+            ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor
+        });
 
         // Configure middleware
         app.UseMiddleware<RevokeAccessTokenMiddleware>();
