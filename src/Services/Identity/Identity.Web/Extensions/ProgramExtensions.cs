@@ -35,7 +35,6 @@ public static class ProgramExtensions
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-     options.KnownProxies.Add(IPAddress.Parse("222.255.214.180"));
    
 });
         // Configure application services
