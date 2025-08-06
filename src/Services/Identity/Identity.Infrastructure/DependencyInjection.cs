@@ -88,6 +88,7 @@ public static class DependencyInjection
             })
             .AddServer(options =>
             {
+                options.SetIssuer(new Uri(configuration["OpenIddict:Issuer"]));
                 options
                     .SetAuthorizationEndpointUris("/connect/authorize")
                     .SetTokenEndpointUris("/connect/token")
