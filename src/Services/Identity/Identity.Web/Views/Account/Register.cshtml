@@ -18,15 +18,9 @@
                 if (studentRadio?.checked) {
                     studentFields.style.display = 'block';
                     teacherFields.style.display = 'none';
-                    document.querySelector('input[name="DateOfBirth"]').required = true;
-                    document.querySelector('input[name="Major"]').required = true;
-                    document.querySelector('input[name="Specialization"]').required = false;
                 } else if (teacherRadio?.checked) {
                     studentFields.style.display = 'none';
                     teacherFields.style.display = 'block';
-                    document.querySelector('input[name="DateOfBirth"]').required = false;
-                    document.querySelector('input[name="Major"]').required = false;
-                    document.querySelector('input[name="Specialization"]').required = true;
                 } else {
                     studentFields.style.display = 'none';
                     teacherFields.style.display = 'none';
@@ -40,142 +34,6 @@
     </script>
 }
 
-<div class="register-container">
-    <!-- Left side - Register Form -->
-    <div class="register-form-section">
-        <div class="register-content">
-            <div class="brand-section">
-                <div class="brand-logo">
-                    <div class="logo-icon">
-                        <img src="~/images/logoLogin.png" alt="STEMify Logo" />
-                    </div>
-                    <div class="brand-text">
-                        <h1>STEMify</h1>
-                    </div>
-                </div>
-               
-                    <div class="brand-subtitle">
-                        <p>An Online Platform for studying STEM</p>
-                    </div>
-                </div>
-            </div>
-
-            <form class="register-form" asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
-                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label asp-for="FirstName"></label>
-                        <input asp-for="FirstName" class="form-input" placeholder="Enter your first name" required />
-                        <span asp-validation-for="FirstName" class="text-danger"></span>
-                    </div>
-                    <div class="form-group">
-                        <label asp-for="LastName"></label>
-                        <input asp-for="LastName" class="form-input" placeholder="Enter your last name" required />
-                        <span asp-validation-for="LastName" class="text-danger"></span>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label asp-for="Email"></label>
-                    <input asp-for="Email" class="form-input" placeholder="Enter your email" required />
-                    <span asp-validation-for="Email" class="text-danger"></span>
-                </div>
-
-                <div class="form-group">
-                    <label asp-for="Password"></label>
-                    <input asp-for="Password" class="form-input" type="password" placeholder="Enter your password" required />
-                    <span asp-validation-for="Password" class="text-danger"></span>
-                    <div class="password-requirements">
-                        Password must be at least 6 characters with uppercase, lowercase, and numbers.
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label asp-for="ConfirmPassword"></label>
-                    <input asp-for="ConfirmPassword" class="form-input" type="password" placeholder="Confirm your password" required />
-                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-                </div>
-
-                <div class="form-group">
-                    <label>Account Type</label>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <input asp-for="UserType" type="radio" value="student" id="userTypeStudent" required />
-                            <label for="userTypeStudent">👨‍🎓 Student</label>
-                        </div>
-                        <div class="form-group">
-                            <input asp-for="UserType" type="radio" value="teacher" id="userTypeTeacher" required />
-                            <label for="userTypeTeacher">👩‍🏫 Teacher</label>
-                        </div>
-                    </div>
-                    <span asp-validation-for="UserType" class="text-danger"></span>
-                </div>
-
-                <!-- Student Fields -->
-                <div id="studentFields" style="display: none;">
-                    <div class="form-group">
-                        <label asp-for="DateOfBirth"></label>
-                        <input asp-for="DateOfBirth" class="form-input" type="date" />
-                        <span asp-validation-for="DateOfBirth" class="text-danger"></span>
-                    </div>
-
-                    <div class="form-group">
-                        <label asp-for="Major"></label>
-                        <input asp-for="Major" class="form-input" placeholder="Your major" />
-                        <span asp-validation-for="Major" class="text-danger"></span>
-                    </div>
-                </div>
-
-                <!-- Teacher Fields -->
-                <div id="teacherFields" style="display: none;">
-                    <div class="form-group">
-                        <label asp-for="Specialization"></label>
-                        <input asp-for="Specialization" class="form-input" placeholder="Your specialization" />
-                        <span asp-validation-for="Specialization" class="text-danger"></span>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label asp-for="Bio">Bio (Optional)</label>
-                    <textarea asp-for="Bio" class="form-input" style="height: 100px;"></textarea>
-                    <span asp-validation-for="Bio" class="text-danger"></span>
-                </div>
-
-                <button type="submit" class="register-btn">Create Account</button>
-
-                <div class="signin-link">
-                    Already have an account? <a asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]">Sign In</a>
-                </div>
-
-                <div class="divider"><span>OR</span></div>
-
-                <div class="social-login">
-                    <button type="button" class="social-btn facebook-btn">
-                        <i class="fab fa-facebook-f"></i> Continue with Facebook
-                    </button>
-                    <button type="button" class="social-btn google-btn">
-                        <i class="fab fa-google"></i> Continue with Google
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Right side - Image -->
-    <div class="illustration-section">
-        <img src="~/images/login.png" alt="STEMify Register" class="register-image" />
-        <div class="overlay-text">
-            <h2>Join the future</h2>
-            <h3>of STEM education</h3>
-            <p>Start your learning journey today</p>
-            <div class="about-link">
-                <a href="#" class="about-us">About Us</a>
-            </div>
-        </div>
-    </div>
-</div>
-
 @section Styles {
     <style>
         * {
@@ -185,408 +43,275 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-family: 'Reem Kufi', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f9f9f9;
+            height: 100vh;
             overflow: hidden;
-            margin: 0;
-            padding: 0;
         }
 
-        .register-container {
-            width: 100vw;
-            height: 100vh;
-            position: relative;
-            background: #f8f9fa;
+        .login-container {
             display: flex;
-        }
-
-        /* Left side - Register Form */
-        .register-form-section {
-            width: 40%;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
             align-items: center;
+            justify-content: center;
+            gap: 80px;
+            height: 100vh;
             padding: 40px;
-            background: #f8f9fa;
-            position: relative;
-            z-index: 10;
         }
 
-        .register-content {
+        .login-form-section {
+            max-width: 480px;
             width: 100%;
-            max-width: 400px;
-            position: relative;
-            z-index: 10;
         }
 
-        /* Brand Section */
         .brand-section {
-            text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
         }
 
-        .brand-logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 8px;
-        }
-
-        .logo-icon {
-            width: 48px;
-            height: 48px;
-        }
-
-            .logo-icon img {
-                width: 100%;
-                height: 100%;
-                object-fit: contain;
+            .brand-section h1 {
+                font-size: 32px;
+                font-weight: bold;
+                margin-bottom: 10px;
             }
 
-        .brand-text h1 {
-            font-size: 32px;
-            font-weight: 700;
-            color: #333;
-            margin: 0;
-        }
-
-        .brand-subtitle p {
-            color: #666;
-            font-size: 14px;
-            margin: 0;
-        }
-
-        .brand-subtitle {
-            text-align: center;
-            margin-top: 4px;
-        }
-
-
-        /* Form Styles */
-        .register-form {
-            width: 100%;
-            z-index: 11;
-        }
+            .brand-section p {
+                font-size: 14px;
+                color: #666;
+            }
 
         .form-group {
-            margin-bottom: 15px;
+            margin-bottom: 16px;
         }
 
-        .form-row {
-            display: flex;
-            gap: 10px;
-        }
-
-            .form-row .form-group {
-                flex: 1;
-            }
-
-        .form-group label {
+        label {
             display: block;
-            margin-bottom: 6px;
-            color: #333;
             font-size: 13px;
+            margin-bottom: 6px;
             font-weight: 500;
+            color: #333;
         }
 
         .form-input {
             width: 100%;
-            padding: 10px 14px;
+            padding: 10px 12px;
             border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            font-size: 13px;
-            transition: all 0.3s ease;
-            outline: none;
+            border-radius: 8px;
+            font-size: 14px;
         }
 
-            .form-input:focus {
-                border-color: #FFA500;
-                box-shadow: 0 0 0 3px rgba(255, 165, 0, 0.1);
-            }
+        .form-check-input {
+            margin-right: 6px;
+        }
 
-        /* Register Button */
-        .register-btn {
+        .login-btn {
             width: 100%;
             padding: 12px;
-            background: #FFA500;
-            color: white;
+            background-color: #7DD3FC;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
             border: none;
-            border-radius: 6px;
-            font-size: 15px;
-            font-weight: 600;
+            border-radius: 8px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 10px;
+            margin-bottom: 10px;
         }
 
-            .register-btn:hover {
-                background: #FF8C00;
-                transform: translateY(-1px);
-                box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3);
-            }
-
-        /* Sign In Link */
-        .signin-link {
-            text-align: center;
-            margin-top: 15px;
-            font-size: 13px;
-            color: #666;
-        }
-
-            .signin-link a {
-                color: #FFA500;
-                text-decoration: none;
-                font-weight: 500;
-            }
-
-                .signin-link a:hover {
-                    text-decoration: underline;
-                }
-
-        /* Divider */
         .divider {
-            position: relative;
             text-align: center;
-            margin: 18px 0;
+            margin: 16px 0;
+            position: relative;
         }
 
             .divider::before {
-                content: '';
+                content: "";
                 position: absolute;
                 top: 50%;
                 left: 0;
-                right: 0;
+                width: 100%;
                 height: 1px;
-                background: #e0e0e0;
+                background: #ddd;
+                z-index: 0;
             }
 
             .divider span {
                 position: relative;
-                background: #f8f9fa;
                 padding: 0 12px;
+                background: #f9f9f9;
+                z-index: 1;
+                font-size: 12px;
                 color: #999;
-                font-size: 11px;
-                text-transform: uppercase;
             }
-
-        /* Social Login */
-        .social-login {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
 
         .social-btn {
             width: 100%;
             padding: 10px;
             border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            background: white;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 500;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            margin-bottom: 10px;
             display: flex;
             align-items: center;
+            gap: 8px;
             justify-content: center;
-            gap: 6px;
-            transition: all 0.3s ease;
         }
 
-            .social-btn:hover {
-                background: #f5f5f5;
-                transform: translateY(-1px);
-            }
-
-        .facebook-btn {
-            color: #1877f2;
-        }
-
-        .google-btn {
+        .google-btn span {
             color: #4285f4;
         }
 
-        /* Right side - Image */
+        .facebook-btn span {
+            color: #1877f2;
+        }
+
+        .signup-link {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+            .signup-link a {
+                color: #FFA500;
+                text-decoration: none;
+                font-weight: 500;
+            }
+
+                .signup-link a:hover {
+                    text-decoration: underline;
+                }
+
         .illustration-section {
-            width: 60%;
-            height: 100vh;
-            position: relative;
+            max-width: 600px;
+            width: 100%;
             overflow: hidden;
-            background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 25%, #EC4899 75%, #F97316 100%);
+            border-radius: 24px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #fff;
         }
 
-        .image-wrapper {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-        }
-
-        .register-image {
-            width: 100%;
-            height: 98%;
-            object-fit: inherit;
-            object-position: center;
-            position: absolute;
-            top: 0;
-            left: 0;
-            border-radius: 0;
-            border: none;
-            outline: none;
-        }
-
-        /* Overlay Text */
-        .overlay-text {
-            position: absolute;
-            top: 35%;
-            left: 8%;
-            transform: translateY(-50%);
-            text-align: left;
-            color: #1f2937;
-            z-index: 10;
-            max-width: 45%;
-            background: rgba(255, 255, 255, 0.9);
-            padding: 20px;
-            border-radius: 12px;
-            backdrop-filter: blur(10px);
-        }
-
-            .overlay-text h2 {
-                font-size: 24px;
-                font-weight: 700;
-                margin-bottom: 4px;
-                line-height: 1.3;
-                color: #1f2937;
+            .illustration-section img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: 24px;
             }
 
-            .overlay-text h3 {
-                font-size: 22px;
-                font-weight: 600;
-                margin-bottom: 4px;
-                line-height: 1.3;
-                color: #374151;
-            }
-
-            .overlay-text p {
-                font-size: 18px;
-                font-weight: 400;
-                margin-bottom: 20px;
-                line-height: 1.4;
-                color: #4b5563;
-            }
-
-        .about-link {
-            margin-top: 15px;
-        }
-
-        .about-us {
-            color: #FFA500;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 14px;
-            padding: 0;
-            border: none;
-            background: none;
-            transition: all 0.3s ease;
-        }
-
-            .about-us:hover {
-                color: #FF8C00;
-                text-decoration: underline;
-            }
-
-        /* Password Requirements */
-        .password-requirements {
-            font-size: 11px;
-            color: #666;
-            margin-top: 5px;
-            line-height: 1.3;
-        }
-
-        /* Responsive */
-        @@media(max - width:1024px) {
-            .register-container
+        @@media (max-width: 960px) {
+            .login-container
 
         {
             flex-direction: column;
+            padding: 20px;
         }
 
         .illustration-section {
-            display: none;
+            order: -1;
+            max-width: 100%;
+            border-radius: 16px;
+            margin-bottom: 30px;
         }
 
-        .register-form-section {
-            width: 100%;
-            background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 100%);
+        .role-option {
+            display:flex;
         }
 
-        }
-
-        /* Validation Styles */
-        .text-danger {
-            color: #dc3545;
-            font-size: 12px;
-            margin-top: 4px;
-            display: block;
-        }
-
-        .validation-summary-errors {
-            background: #fee;
-            border: 1px solid #fcc;
-            border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 20px;
-            color: #dc3545;
-            font-size: 14px;
         }
     </style>
 }
 
-<style>
-    body {
-        background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
-    }
+<div class="login-container">
+    <div class="login-form-section">
+        <div class="brand-section">
+            <h1>Sign up to <span style="color: #FFBA03">STEMify</span></h1>
+        </div>
 
-    .card {
-        border: none;
-        border-radius: 15px;
-    }
+        <form asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-    .card-header {
-        border-radius: 15px 15px 0 0 !important;
-        padding: 1.5rem;
-    }
+            <div class="form-group" style="display: flex; gap: 16px;">
+                <div style="flex: 1;">
+                    <label asp-for="FirstName">First Name</label>
+                    <input asp-for="FirstName" class="form-input" placeholder="First name" required />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
+                </div>
 
-    .form-floating > .form-control {
-        border-radius: 10px;
-    }
+                <div style="flex: 1;">
+                    <label asp-for="LastName">Last Name</label>
+                    <input asp-for="LastName" class="form-input" placeholder="Last name" required />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
+                </div>
+            </div>
 
-    .btn {
-        border-radius: 10px;
-    }
+            <div class="form-group">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" class="form-input" placeholder="Email" required />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
 
-    .btn-success {
-        background: linear-gradient(45deg, #00b894, #00a085);
-        border: none;
-    }
+            <div class="form-group">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" class="form-input" type="password" placeholder="Password" required />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
 
-        .btn-success:hover {
-            background: linear-gradient(45deg, #00a085, #008f75);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-        }
+            <div class="form-group">
+                <label asp-for="ConfirmPassword">Confirm Password</label>
+                <input asp-for="ConfirmPassword" class="form-input" type="password" placeholder="Confirm password" required />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
 
-    .btn-outline-success {
-        border-color: #00b894;
-        color: #00b894;
-    }
+            <div class="form-group">
+                <label>Account Type</label>
+                <div class="form-group" style="display: flex; align-items: center; gap: 16px;">
+                    <input asp-for="UserType" type="radio" value="student" id="userTypeStudent" required />
+                    <label for="userTypeStudent">Student</label>
+                    <input asp-for="UserType" type="radio" value="teacher" id="userTypeTeacher" required style="margin-left: 10px;" />
+                    <label for="userTypeTeacher">Teacher</label>
+                </div>
+            </div>
 
-        .btn-outline-success:hover {
-            background-color: #00b894;
-            border-color: #00b894;
-        }
-</style>
+            @* <div id="studentFields" style="display:none"> *@
+            @*     <div class="form-group"> *@
+            @*         <label asp-for="DateOfBirth"></label> *@
+            @*         <input asp-for="DateOfBirth" class="form-input" type="date" /> *@
+            @*     </div> *@
+
+            @*     <div class="form-group"> *@
+            @*         <label asp-for="Major"></label> *@
+            @*         <input asp-for="Major" class="form-input" placeholder="Your major" /> *@
+            @*     </div> *@
+            @* </div> *@
+
+            @* <div id="teacherFields" style="display:none"> *@
+            @*     <div class="form-group"> *@
+            @*         <label asp-for="Specialization"></label> *@
+            @*         <input asp-for="Specialization" class="form-input" placeholder="Your specialization" /> *@
+            @*     </div> *@
+            @* </div> *@
+
+            @* <div class="form-group"> *@
+            @*     <label asp-for="Bio"></label> *@
+            @*     <textarea asp-for="Bio" class="form-input" style="height:100px" placeholder="Tell us about yourself (optional)"></textarea> *@
+            @* </div> *@
+
+            <button type="submit" class="login-btn">Create Account</button>
+
+            <div class="signup-link">
+                Already have an account? <a asp-action="Login">Sign in</a>
+            </div>
+
+            <div class="divider"><span>OR</span></div>
+
+            <button type="button" class="social-btn google-btn">
+                <img src="~/images/google-icon.png" width="18" />
+                <span>Sign up with Google</span>
+            </button>
+        </form>
+    </div>
+
+    <div class="illustration-section">
+        <img src="~/images/login.jpg" alt="Register Illustration" />
+    </div>
+</div>

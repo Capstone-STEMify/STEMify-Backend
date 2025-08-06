@@ -173,8 +173,8 @@ public class AccountController : Controller
                 {
                     return Redirect(returnUrl);
                 }
-
-                return RedirectToAction("Index", "Home");
+                
+                return RedirectToAction("Login", "Account");
             }
 
             foreach (var error in result.Errors)
@@ -319,17 +319,17 @@ public class RegisterViewModel
 
     // Optional fields for both types
     [StringLength(500, ErrorMessage = "Bio cannot be more than 500 characters")]
-    public string? Bio { get; set; }
+    public string? Bio { get; set; } = "Tell us a bit about yourself...";
 
     // Teacher-specific fields
     [StringLength(100, ErrorMessage = "Specialization cannot be more than 100 characters")]
-    public string? Specialization { get; set; }
+    public string? Specialization { get; set; } = "General Education";
 
     // Student-specific fields
-    public DateTime? DateOfBirth { get; set; }
+    public DateTime? DateOfBirth { get; set; } = new DateTime(2000, 1, 1);
 
     [StringLength(100, ErrorMessage = "Major cannot be more than 100 characters")]
-    public string? Major { get; set; }
+    public string? Major { get; set; } = "STEM";
 }
 
 public class ConsentViewModel

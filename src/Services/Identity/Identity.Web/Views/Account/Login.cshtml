@@ -15,584 +15,234 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-family: 'Reem Kufi', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f9f9f9;
+            height: 100vh;
             overflow: hidden;
-            margin: 0;
-            padding: 0;
         }
-
 
         .login-container {
-            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 80px;
             height: 100vh;
-            position: relative;
-            background: #f8f9fa;
-            display: flex;
-        }
-
-        /* Left side - Login Form */
-        .login-form-section {
-            width: 40%;
-            height: 93vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
             padding: 40px;
-            background: #f8f9fa;
-            position: relative;
-            z-index: 10;
         }
 
-        .login-content {
+        .login-form-section {
+            max-width: 480px;
             width: 100%;
-            max-width: 400px;
-            position: relative;
-            z-index: 10;
         }
 
-        /* Brand Section */
         .brand-section {
-            text-align: center;
-            margin-bottom: 40px;
+            margin-bottom: 32px;
         }
 
-        .brand-logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 8px;
-        }
+            .brand-section h1 {
+                font-size: 32px;
+                font-weight: bold;
+                margin-bottom: 10px;
+            }
 
-        .logo-icon {
-            width: 48px;
-            height: 48px;
-        }
-
-        .logo-icon img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .brand-text h1 {
-            font-size: 32px;
-            font-weight: 700;
-            color: #333;
-            margin: 0;
-        }
-
-        .brand-subtitle {
-            text-align: center;
-            margin-top: 4px;
-        }
-
-        .brand-subtitle p {
-            color: #666;
-            font-size: 14px;
-            margin: 0;
-        }
-
-        /* Form Styles */
-        .login-form {
-            width: 100%;
-            z-index: 11;
-        }
+            .brand-section p {
+                font-size: 14px;
+                color: #666;
+            }
 
         .form-group {
-            margin-bottom: 15px;
-            /* Reduced from 20px */
+            margin-bottom: 16px;
         }
 
-
-
-        .form-group label {
+        label {
             display: block;
-            margin-bottom: 6px;
-            /* Reduced from 8px */
-            color: #333;
             font-size: 13px;
-            /* Reduced from 14px */
+            margin-bottom: 6px;
             font-weight: 500;
+            color: #333;
         }
 
         .form-input {
             width: 100%;
-            padding: 10px 14px 10px 40px;
-            /* Reduced padding */
+            padding: 10px 12px;
             border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            /* Reduced from 8px */
-            font-size: 13px;
-            /* Reduced from 14px */
-            transition: all 0.3s ease;
-            outline: none;
-        }
-
-
-        .input-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .input-icon {
-            position: absolute;
-            left: 14px;
-            font-size: 16px;
-            color: #999;
-        }
-
-
-        .form-input:focus {
-            border-color: #FFA500;
-            box-shadow: 0 0 0 3px rgba(255, 165, 0, 0.1);
-        }
-
-        /* Security Code Section */
-        .security-code-wrapper {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            /* Reduced from 12px */
-        }
-
-        .captcha-display {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            /* Reduced from 8px */
-            padding: 6px 12px;
-            /* Reduced padding */
-            background: #f5f5f5;
-            border-radius: 6px;
-            /* Reduced from 8px */
-            border: 1px solid #e0e0e0;
-        }
-
-        .captcha-text {
-            font-family: monospace;
-            font-size: 16px;
-            /* Reduced from 18px */
-            font-weight: bold;
-            letter-spacing: 1.5px;
-            /* Reduced from 2px */
-            color: #333;
-        }
-
-        /* Remember Me - More compact */
-        .remember-me {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            /* Reduced from 8px */
-            margin-bottom: 18px;
-            /* Reduced from 24px */
+            border-radius: 8px;
+            font-size: 14px;
         }
 
         .form-check-input {
-            width: 14px;
-            /* Reduced from 16px */
-            height: 14px;
-            /* Reduced from 16px */
-            cursor: pointer;
+            margin-right: 6px;
         }
 
-
-        .refresh-captcha {
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 16px;
-            padding: 4px;
-            transition: transform 0.3s ease;
-        }
-
-        .refresh-captcha:hover {
-            transform: rotate(180deg);
-        }
-
-        /* Remember Me */
-
-
-        .form-check-label {
+        .remember-me {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
             font-size: 13px;
-            /* Reduced from 14px */
-            color: #666;
-            cursor: pointer;
+            color: #555;
         }
 
-        /* Login Button - More compact */
         .login-btn {
             width: 100%;
             padding: 12px;
-            /* Reduced from 14px */
-            background: #FFA500;
-            color: white;
+            background-color: #7DD3FC;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
             border: none;
-            border-radius: 6px;
-            /* Reduced from 8px */
-            font-size: 15px;
-            /* Reduced from 16px */
-            font-weight: 600;
+            border-radius: 8px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            margin-bottom: 16px;
         }
 
-
-        .login-btn:hover {
-            background: #FF8C00;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(255, 165, 0, 0.3);
-        }
-
-        /* Sign Up Link */
-        .signup-link {
-            text-align: center;
-            margin-top: 15px;
-            /* Reduced from 20px */
-            font-size: 13px;
-            /* Reduced from 14px */
-            color: #666;
-        }
-
-        /* Divider - More compact */
         .divider {
-            position: relative;
             text-align: center;
-            margin: 18px 0;
-            /* Reduced from 24px */
-        }
-
-
-        .signup-link a {
-            color: #FFA500;
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .signup-link a:hover {
-            text-decoration: underline;
-        }
-
-
-
-        .divider::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: #e0e0e0;
-        }
-
-        .divider span {
+            margin: 16px 0;
             position: relative;
-            background: #f8f9fa;
-            padding: 0 12px;
-            /* Reduced from 16px */
-            color: #999;
-            font-size: 11px;
-            /* Reduced from 12px */
-            text-transform: uppercase;
         }
 
-        /* Social Login - More compact */
-        .social-login {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            /* Reduced from 12px */
-        }
+            .divider::before {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 0;
+                width: 100%;
+                height: 1px;
+                background: #ddd;
+                z-index: 0;
+            }
+
+            .divider span {
+                position: relative;
+                padding: 0 12px;
+                background: #f9f9f9;
+                z-index: 1;
+                font-size: 12px;
+                color: #999;
+            }
 
         .social-btn {
             width: 100%;
             padding: 10px;
-            /* Reduced from 12px */
             border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            /* Reduced from 8px */
-            background: white;
-            cursor: pointer;
-            font-size: 13px;
-            /* Reduced from 14px */
-            font-weight: 500;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            margin-bottom: 10px;
             display: flex;
             align-items: center;
+            gap: 8px;
             justify-content: center;
-            gap: 6px;
-            /* Reduced from 8px */
-            transition: all 0.3s ease;
         }
 
-
-        .social-btn:hover {
-            background: #f5f5f5;
-            transform: translateY(-1px);
-        }
-
-        .facebook-btn {
-            color: #1877f2;
-        }
-
-        .google-btn {
+        .google-btn span {
             color: #4285f4;
         }
 
-        /* Right side - Image */
+        .facebook-btn span {
+            color: #1877f2;
+        }
+
+        .signup-link {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+            .signup-link a {
+                color: #FFA500;
+                text-decoration: none;
+                font-weight: 500;
+            }
+
+                .signup-link a:hover {
+                    text-decoration: underline;
+                }
+
         .illustration-section {
-            width: 60%;
-            height: 100vh;
-            position: relative;
-            overflow: hidden;
-            background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 25%, #EC4899 75%, #F97316 100%);
-        }
-
-        .image-wrapper {
+            max-width: 600px;
             width: 100%;
-            height: 100%;
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-        }
-
-        .login-image {
-            width: 100%;
-            height: 98%;
-            object-fit: inherit;
-            object-position: center;
-            position: absolute;
-            top: 0;
-            left: 0;
-            border-radius: 0;
-            border: none;
-            outline: none;
-        }
-
-        /* Overlay Text */
-        .overlay-text {
-            position: absolute;
-            top: 35%;
-            left: 8%;
-            transform: translateY(-50%);
-            text-align: left;
-            color: #1f2937;
-            z-index: 10;
-            max-width: 45%;
-            background: rgba(255, 255, 255, 0.9);
-            padding: 20px;
-            border-radius: 12px;
-            backdrop-filter: blur(10px);
-        }
-
-        .overlay-text h2 {
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 4px;
-            line-height: 1.3;
-            color: #1f2937;
-        }
-
-        .overlay-text h3 {
-            font-size: 22px;
-            font-weight: 600;
-            margin-bottom: 4px;
-            line-height: 1.3;
-            color: #374151;
-        }
-
-        .overlay-text p {
-            font-size: 18px;
-            font-weight: 400;
-            margin-bottom: 20px;
-            line-height: 1.4;
-            color: #4b5563;
-        }
-
-        .about-link {
-            margin-top: 15px;
-        }
-
-        .about-us {
-            color: #FFA500;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 14px;
-            padding: 0;
-            border: none;
-            background: none;
-            transition: all 0.3s ease;
-        }
-
-        .about-us:hover {
-            color: #FF8C00;
-            text-decoration: underline;
-        }
-
-        /* Remove any potential container styling that might cause rounded corners */
-        .illustration-section * {
-            border-radius: 0 !important;
-            border: none !important;
-        }
-
-        /* Alternative approach - if the above doesn't work, try this background image method */
-        .illustration-section-bg {
-            width: 60%;
-            height: 100vh;
-            position: relative;
+            /* aspect-ratio: 3 / 4; */
             overflow: hidden;
-            background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 25%, #EC4899 75%, #F97316 100%);
-            background-image: url('~/images/login.png');
-            background-size: cover;
-            background-repeat: no-repeat;
-            background-position: center;
-            background-blend-mode: overlay;
+            border-radius: 24px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #fff;
         }
 
-        /* Responsive */
-        @@media(max-width: 1024px) {
-            .login-container {
-                flex-direction: column;
-            }
-
-            .illustration-section {
-                display: none;
-            }
-
-            .login-form-section {
+            .illustration-section img {
                 width: 100%;
-                background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 100%);
+                height: 100%;
+                object-fit: cover;
+                border-radius: 24px;
             }
+
+        @@media (max-width: 960px) {
+            .login-container
+
+        {
+            flex-direction: column;
+            padding: 20px;
         }
 
-        /* Validation Styles */
-        .text-danger {
-            color: #dc3545;
-            font-size: 12px;
-            margin-top: 4px;
-            display: block;
+        .illustration-section {
+            order: -1;
+            max-width: 100%;
+            border-radius: 16px;
+            margin-bottom: 30px;
         }
 
-        .validation-summary-errors {
-            background: #fee;
-            border: 1px solid #fcc;
-            border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 20px;
-            color: #dc3545;
-            font-size: 14px;
         }
     </style>
 }
 
 <div class="login-container">
-    <!-- Left side - Login Form -->
     <div class="login-form-section">
-        <div class="login-content">
-            <div class="brand-section">
-                <div class="brand-logo">
-                    <div class="logo-icon">
-                        <img src="~/images/logoLogin.png" alt="STEMify Logo" />
-                    </div>
-                    <div class="brand-text">
-                        <h1>STEMify</h1>
-                    </div>
-                </div>
-                <div class="brand-subtitle">
-                    <p>An Online Platform for studying STEM</p>
-                </div>
+        <div class="brand-section">
+            <h1>Sign in to <span style="color: #FFBA03">STEMify</span></h1>
+            <p>Today is a new day. It’s your day. You shape it.<br />Sign in to start managing your projects.</p>
+        </div>
+
+        <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Email">Email</label>
+                <input asp-for="Email" class="form-input" placeholder="Example@email.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
             </div>
 
-            <form class="login-form" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password" type="password" class="form-input" placeholder="At least 8 characters" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
 
-                <div class="form-group">
-                    <label asp-for="Email">Username</label>
-                    <div class="input-wrapper">
-                        <i class="input-icon">👤</i>
-                        <input asp-for="Email" class="form-input" placeholder="Enter Username/Phone/Email" required />
-                    </div>
-                    <span asp-validation-for="Email" class="text-danger"></span>
-                </div>
+            <div class="remember-me">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe">Remember me ?</label>
+            </div>
 
-                <div class="form-group">
-                    <label asp-for="Password">Password</label>
-                    <div class="input-wrapper">
-                        <i class="input-icon">🔒</i>
-                        <input asp-for="Password" class="form-input" type="password" placeholder="Enter your password"
-                            required />
-                    </div>
-                    <span asp-validation-for="Password" class="text-danger"></span>
-                </div>
+            <button type="submit" class="login-btn">Sign in</button>
 
-                <div class="form-group">
-                    <label>Security code</label>
-                    <div class="security-code-wrapper">
-                        <div class="captcha-display">
-                            <span class="captcha-text" id="captchaText">7fg5m12</span>
-                            <button type="button" class="refresh-captcha" onclick="refreshCaptcha()">🔄</button>
-                        </div>
-                    </div>
-                </div>
+            <div class="signup-link">
+                Don't you have an account? <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]">Sign up</a>
+            </div>
 
-                <div class="remember-me">
-                    <input asp-for="RememberMe" class="form-check-input" type="checkbox" />
-                    <label asp-for="RememberMe" class="form-check-label">Remember me ?</label>
-                </div>
+            <div class="divider">
+                <span>OR</span>
+            </div>
 
-                <button type="submit" class="login-btn">Login</button>
-
-                <div class="signup-link">
-                    New to STEMify? <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]">
-                        create
-                        account
-                    </a>
-                </div>
-
-                <div class="divider">
-                    <span>OR</span>
-                </div>
-
-                <div class="social-login">
-                    <button type="button" class="social-btn facebook-btn">
-                        <i class="fab fa-facebook-f"></i>
-                        Continue with Facebook
-                    </button>
-                    <button type="button" class="social-btn google-btn">
-                        <i class="fab fa-google"></i>
-                        Continue with Google
-                    </button>
-                </div>
-            </form>
-        </div>
+            <button type="button" class="social-btn google-btn">
+                <img src="~/images/google-icon.png" width="18" />
+                <span>Sign in with Google</span>
+            </button>
+        </form>
     </div>
 
-    <!-- Right side - Image -->
     <div class="illustration-section">
-        <img src="~/images/login.png" alt="STEMify Login" class="login-image" />
-        <div class="overlay-text">
-            <h2>Theory meets practice</h2>
-            <h3>inspiring for future generations</h3>
-            <p>interactive simulations, rich resources</p>
-            <div class="about-link">
-                <a href="#" class="about-us">About Us</a>
-            </div>
-        </div>
+        <img src="~/images/login.jpg" alt="Login Illustration" />
     </div>
 </div>
-
-<script>
-    function refreshCaptcha() {
-        const captchaElement = document.getElementById('captchaText');
-        const chars = '0123456789abcdefghijklmnopqrstuvwxyz';
-        let newCaptcha = '';
-        for (let i = 0; i < 7; i++) {
-            newCaptcha += chars.charAt(Math.floor(Math.random() * chars.length));
-        }
-        captchaElement.textContent = newCaptcha;
-    }
-</script>
