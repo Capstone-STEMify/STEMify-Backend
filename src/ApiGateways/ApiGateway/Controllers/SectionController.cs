@@ -10,7 +10,7 @@ namespace ApiGateway.Controllers
 {
     [Route("api/sections")]
     [ApiController]
-    [Authorize]
+    //[Authorize]
     public class SectionController : ControllerBase
     {
         private readonly ISectionBusiness _sectionBusiness;
