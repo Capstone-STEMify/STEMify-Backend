@@ -84,8 +84,8 @@ public static class SeedDataConstants
                 Name: "STEMify Web Client Production",
                 ClientId: "stemify-web-production",
                 Type: "public",
-                RedirectUris: new[] { "https://stemify.eduweb.workers.dev/api/auth/callback/oidc" },
-                PostLogoutRedirectUris: new[] { "https://stemify.eduweb.workers.dev/" }
+                RedirectUris: new[] { "https://stemify-deploy.vercel.app/api/auth/callback/oidc" },
+                PostLogoutRedirectUris: new[] { "https://stemify-deploy.vercel.app/" }
             ),
             new(
                 Name: "STEMify Mobile App",
