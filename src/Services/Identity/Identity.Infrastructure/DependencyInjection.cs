@@ -7,6 +7,7 @@ using Identity.Infrastructure.Data.Seeders;
 using Identity.Infrastructure.Identity;
 using Identity.Infrastructure.Repositories;
 using Identity.Infrastructure.Services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -137,6 +138,12 @@ public static class DependencyInjection
                 options.LogoutPath = "/Account/Logout";
                 options.AccessDeniedPath = "/Account/AccessDenied";
                 options.ReturnUrlParameter = "returnUrl";
+
+                options.Cookie.HttpOnly = true;
+
+                options.Cookie.SameSite = SameSiteMode.None;
+
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
             });
         services.AddAuthorization();
 

@@ -85,18 +85,32 @@ public class AccountController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Logout(string? returnUrl = null)
+    public async Task<IActionResult> Logout(string? returnUrl = null, string? mode = null)
     {
         await _signInManager.SignOutAsync();
-        _logger.LogInformation("User logged out.");
 
-        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        Response.Cookies.Append(".AspNetCore.Identity.Application", "", new CookieOptions
         {
-            return Redirect(returnUrl);
+            Expires = DateTimeOffset.UnixEpoch,
+            SameSite = SameSiteMode.None,
+            Secure = true,
+            HttpOnly = true,
+            Path = "/"
+        });
+
+        if (mode == "redirect")
+        {
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
+            return RedirectToAction("Index", "Home");
         }
 
-        return RedirectToAction("Index", "Home");
+        return Ok(new { message = "Logged out" });
     }
+
 
     [HttpGet]
     public IActionResult Register(string? returnUrl = null)
