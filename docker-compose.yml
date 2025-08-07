@@ -173,6 +173,7 @@ services:
       - OpenIddict__DisableHttpsRequirement=true
       # CORS for Docker environment (adjust if needed)
       - Cors__Origins=https://localhost:3000
+      - ClientApp=https://localhost:3000
     ports:
       - 5000:80
     depends_on:
