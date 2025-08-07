@@ -101,6 +101,20 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
         builder.Services.AddSingleton<DatabaseInitializationService>();
         builder.Services.AddSingleton<DatabaseInitializationHealthCheck>();
         builder.Services.AddHostedService<DatabaseInitializationHostedService>();
+
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy(
+                "customPolicy",
+                b =>
+                {
+                    b.AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials()
+                        .WithOrigins(builder.Configuration["ClientApp"]!);
+                }
+            );
+        });
     }
 
     /// <summary>
@@ -139,8 +153,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
         });
 
         // Forward headers
-       
 
+        app.UseCors("customPolicy");
         // Configure middleware
         app.UseMiddleware<RevokeAccessTokenMiddleware>();
         app.UseRevokeAccessTokenMiddleware();
