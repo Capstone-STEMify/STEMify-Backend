@@ -207,16 +207,6 @@ namespace Business.BusinessServices.SectionBusiness
             await _sectionServiceProxy.UpdateSectionsOrderAsync(
                 sectionsOrderUpdateRequest
             );
-            try
-            {
-                var cacheKey = $"{CacheKeys.Key_Lesson_By_Id}{lessonId}";
-                await _cache.ClearAsync(cacheKey);
-                _logger.LogInformation("Cleared cache for lesson {LessonId}.", lessonId);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to clear cache for lesson {LessonId}.", lessonId);
-            }
             _logger.LogInformation("Updated sections order of lesson with ID {id} via gRPC.", lessonId);
         }
     }

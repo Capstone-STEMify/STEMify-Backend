@@ -37,7 +37,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
-        //[Authorize]
+        [Authorize]
         public async Task<IActionResult> CreateLesson([FromForm] LessonCreateRequest request)
         {
             if (request == null)
@@ -54,7 +54,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPatch("{id}")]
-        //[Authorize]
+        [Authorize]
         public async Task<IActionResult> UpdateLesson(
             int id,
             [FromForm] LessonUpdateRequest request
@@ -95,7 +95,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpDelete("{id}")]
-        //[Authorize]
+        [Authorize]
         public async Task<IActionResult> DeleteLesson(int id)
         {
             await _lessonBusiness.DeleteLessonAsync(id);

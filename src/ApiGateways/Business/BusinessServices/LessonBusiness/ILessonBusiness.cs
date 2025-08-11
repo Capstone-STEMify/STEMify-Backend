@@ -11,5 +11,6 @@ namespace Business.BusinessServices.LessonBusiness
         Task<LessonResponse> UpdateLessonAsync(int id, LessonUpdateRequest request);
         Task DeleteLessonAsync(int id);
         Task<PageList<LessonResponse>> GetPagedLessonListAsync(LessonParams request);
+        Task UpdateLessonsOrderAsync(int courseId, IReadOnlyList<int> orderedLessonIds);
     }
 }

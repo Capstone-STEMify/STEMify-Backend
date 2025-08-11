@@ -14,5 +14,6 @@ namespace Business.Models.Course
         public List<int> CategoryIds { get; set; } = new List<int>();
         public List<int> StandardIds { get; set; } = new List<int>();
         public CourseStatus? Status { get; set; }
+        public List<int>? OrderedLessonIds { get; set; }
     }
 }
