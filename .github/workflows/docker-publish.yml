@@ -33,16 +33,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       # Step 2: Check for changes
       - name: Check for changes in service path
         run: |
-          if git diff --quiet HEAD^ HEAD -- ${{matrix.service.path}}; then
-            echo "No changes in ${{matrix.service.path}}. Skipping build"
+          RANGE=""
+          if [ -n "${{ github.event.before }}" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            RANGE="${{ github.event.before }}..${{ github.sha }}"
+          else
+            RANGE="HEAD~1..HEAD"
+          fi
+
+          echo "Diff range: $RANGE"
+          if git diff --quiet $RANGE -- "${{ matrix.service.path }}/"; then
+            echo "No changes in ${{ matrix.service.path }}. Skipping build"
             echo "continue=false" >> $GITHUB_ENV
           else
-            echo "Changes detected in ${{matrix.service.path}}. Proceeding with build"
+            echo "Changes detected in ${{ matrix.service.path }}. Proceeding with build"
             echo "continue=true" >> $GITHUB_ENV
           fi
 
