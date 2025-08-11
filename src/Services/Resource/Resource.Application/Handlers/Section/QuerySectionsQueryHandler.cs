@@ -77,6 +77,7 @@ namespace Resource.Application.Handlers.Section
                                         : new List<int>(),
                             }),
                     sortExpression: sortExpression,
+                    descending: false,
                     predicate: predicate,
                     cancellationToken: cancellationToken
                 );
