@@ -138,6 +138,7 @@ public static class DependencyInjection
                 options.LogoutPath = "/Account/Logout";
                 options.AccessDeniedPath = "/Account/AccessDenied";
                 options.ReturnUrlParameter = "returnUrl";
+
                 options.Cookie.HttpOnly = true;
 
                 options.Cookie.SameSite = SameSiteMode.None;
