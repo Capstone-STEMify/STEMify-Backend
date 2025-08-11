@@ -11,5 +11,6 @@ namespace Business.BusinessServices.SectionBusiness
         Task<SectionResponse> UpdateSectionAsync(int id, SectionUpdateRequest request);
         Task DeleteSectionAsync(int id);
         Task<PageList<SectionResponse>> GetPagedSectionListAsync(SectionParams request);
+        Task UpdateSectionsOrderAsync(int lessonId, IReadOnlyList<int> orderedSectionIds);
     }
 }

@@ -14,6 +14,7 @@ service SectionService {
     rpc DeleteSection (DeleteSectionRequest) returns (google.protobuf.Empty);
     rpc ListSections (google.protobuf.Empty) returns (SectionList);
     rpc QuerySections (QuerySectionsRequest) returns (PagedSectionList);
+    rpc UpdateSectionsOrder (UpdateSectionsOrderRequest) returns (google.protobuf.Empty);
 }
 
 enum SectionStatus {
@@ -86,4 +87,9 @@ message PagedSectionList {
     int32 pageNumber = 3;
     int32 pageSize = 4;
     int32 totalPages = 5;
+}
+
+message UpdateSectionsOrderRequest {
+    int32 lessonId = 1;
+    repeated int32 orderedSectionIds = 2;
 }

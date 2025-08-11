@@ -4,6 +4,8 @@ using Caching.Cache;
 using Infrastructure.Abstractions.Paging;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.SectionGrpcProxy;
+using Shared.Protos.Resource;
+using SectionResponse = Business.Models.Section.SectionResponse;
 
 namespace Business.BusinessServices.SectionBusiness
 {
@@ -192,6 +194,30 @@ namespace Business.BusinessServices.SectionBusiness
                 _logger.LogError(ex, "Error in GetPagedSectionList");
                 throw;
             }
+        }
+
+        public async Task UpdateSectionsOrderAsync(int lessonId, IReadOnlyList<int> orderedSectionIds)
+        {
+            var sectionsOrderUpdateRequest = new UpdateSectionsOrderRequest
+            {
+                LessonId = lessonId,
+                OrderedSectionIds = { orderedSectionIds }
+            };
+
+            await _sectionServiceProxy.UpdateSectionsOrderAsync(
+                sectionsOrderUpdateRequest
+            );
+            try
+            {
+                var cacheKey = $"{CacheKeys.Key_Lesson_By_Id}{lessonId}";
+                await _cache.ClearAsync(cacheKey);
+                _logger.LogInformation("Cleared cache for lesson {LessonId}.", lessonId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to clear cache for lesson {LessonId}.", lessonId);
+            }
+            _logger.LogInformation("Updated sections order of lesson with ID {id} via gRPC.", lessonId);
         }
     }
 }

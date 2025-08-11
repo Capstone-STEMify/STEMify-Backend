@@ -1,4 +1,4 @@
-using Identity.Application.Common.Interfaces;
+﻿using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Extensions;
 using Identity.Domain.Entities;
@@ -7,6 +7,7 @@ using Identity.Infrastructure.Data.Seeders;
 using Identity.Infrastructure.Identity;
 using Identity.Infrastructure.Repositories;
 using Identity.Infrastructure.Services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -88,7 +89,7 @@ public static class DependencyInjection
             })
             .AddServer(options =>
             {
-                options.SetIssuer(new Uri(configuration["OpenIddict:Issuer"]));
+                options.SetIssuer(new Uri(configuration["OpenIddict:Issuer"] ?? "https://localhost:7131"));
                 options
                     .SetAuthorizationEndpointUris("/connect/authorize")
                     .SetTokenEndpointUris("/connect/token")
@@ -137,6 +138,11 @@ public static class DependencyInjection
                 options.LogoutPath = "/Account/Logout";
                 options.AccessDeniedPath = "/Account/AccessDenied";
                 options.ReturnUrlParameter = "returnUrl";
+                options.Cookie.HttpOnly = true;
+
+                options.Cookie.SameSite = SameSiteMode.None;
+
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
             });
         services.AddAuthorization();
 
