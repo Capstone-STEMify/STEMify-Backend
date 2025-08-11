@@ -79,6 +79,7 @@ namespace Notification.Application.Handlers
                         Message = notification.Message,
                         UserId = notification.UserId,
                         IsRead = notification.IsRead,
+                        ClickUrl = notification.ClickUrl,
                         CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                             notification.CreatedDate
                         ),

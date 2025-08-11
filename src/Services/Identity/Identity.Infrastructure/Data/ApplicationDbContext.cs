@@ -1,80 +1,62 @@
 ﻿using System.Reflection;
 using Contracts.Domains;
+using Identity.Domain.Common;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Identity.Infrastructure.Data
 {
+    /// <summary>
+    /// Application database context supporting TPT inheritance pattern
+    /// Uses domain entities directly with ASP.NET Identity integration via TPT strategy
+    /// </summary>
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options) { }
 
-        public DbSet<TeacherProfile> TeacherProfiles { get; set; }
-        public DbSet<StudentProfile> StudentProfiles { get; set; }
+        // TPT inheritance DbSets for domain entities
+        public new DbSet<User> Users { get; set; } = null!;
+        public DbSet<Teacher> Teachers { get; set; } = null!;
+        public DbSet<Student> Students { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
+            // Configure OpenIddict entities
+            builder.UseOpenIddict<Guid>();
+
             // Apply all configurations from the Configurations folder
-            // This follows the Clean Architecture pattern used in Classroom service
+            // This includes TPT inheritance configurations
             builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
-            // Ignore DomainEvents collection in all aggregate roots
-            builder.Ignore<DomainEvent>();
-            builder
-                .Model.GetEntityTypes()
-                .Where(e => IsAssignableFromGenericType(e.ClrType, typeof(AggregateRoot<>)))
-                .ToList()
-                .ForEach(e =>
-                    builder.Entity(e.ClrType).Ignore(nameof(AggregateRoot<Guid>.DomainEvents))
-                );
+            // Configure domain events handling
+            ConfigureDomainEvents(builder);
 
-            // Legacy ASP.NET Identity relationships (if needed for existing data)
-            ConfigureLegacyRelationships(builder);
         }
 
         /// <summary>
-        /// Configure legacy ASP.NET Identity relationships for backward compatibility
-        /// This ensures existing data relationships are maintained during migration
+        /// Configure domain events handling for aggregate roots
         /// </summary>
-        private static void ConfigureLegacyRelationships(ModelBuilder builder)
+        private static void ConfigureDomainEvents(ModelBuilder builder)
         {
-            builder
-                .Entity<ApplicationUser>()
-                .HasOne<TeacherProfile>()
-                .WithOne()
-                .HasForeignKey<TeacherProfile>(p => p.Id);
+            // Ignore DomainEvents collection in all aggregate roots
+            builder.Ignore<DomainEvent>();
 
-            builder
-                .Entity<ApplicationUser>()
-                .HasOne<StudentProfile>()
-                .WithOne()
-                .HasForeignKey<StudentProfile>(p => p.Id);
-        }
+            // Find all entity types that implement IAggregateRoot and ignore DomainEvents
+            var aggregateRootTypes = builder.Model.GetEntityTypes()
+                .Where(e => e.ClrType.GetInterfaces()
+                    .Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IAggregateRoot<>)))
+                .ToList();
 
-        // Helper method to check if a type is assignable to a generic type
-        private static bool IsAssignableFromGenericType(Type givenType, Type genericType)
-        {
-            if (givenType.IsGenericType && givenType.GetGenericTypeDefinition() == genericType)
-                return true;
-
-            foreach (var interfaceType in givenType.GetInterfaces())
+            foreach (var entityType in aggregateRootTypes)
             {
-                if (
-                    interfaceType.IsGenericType
-                    && interfaceType.GetGenericTypeDefinition() == genericType
-                )
-                    return true;
+                builder.Entity(entityType.ClrType).Ignore("DomainEvents");
             }
-
-            if (givenType.BaseType == null)
-                return false;
-
-            return IsAssignableFromGenericType(givenType.BaseType, genericType);
         }
     }
 }

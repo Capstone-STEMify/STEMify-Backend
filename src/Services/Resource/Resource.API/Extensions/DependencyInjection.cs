@@ -1,4 +1,6 @@
-﻿namespace Resource.API.Extensions
+﻿using MassTransit;
+
+namespace Resource.API.Extensions
 {
     public static class DependencyInjection
     {
@@ -10,6 +12,24 @@
             services.AddDataProtection();
 
             services.AddRouting(opt => opt.LowercaseUrls = true);
+
+            // Configure MassTransit
+            services.AddMassTransit(x =>
+            {
+                // Set endpoint for the exchange
+                x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("classroom", false));
+
+                x.UsingRabbitMq(
+                    (context, cfg) =>
+                    {
+                        cfg.Host(
+                            new Uri(config["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672")
+                        );
+
+                        cfg.ConfigureEndpoints(context);
+                    }
+                );
+            });
 
             return services;
         }

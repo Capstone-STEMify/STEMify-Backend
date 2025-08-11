@@ -152,7 +152,6 @@ namespace Business.Extensions.Mapping
                 Title = lessonUpdate.Title,
                 Image = imageValue,
                 Description = lessonUpdate.Description,
-                Duration = lessonUpdate.Duration,
                 OrderIndex = lessonUpdate.OrderIndex,
                 Status = (Shared.Protos.Resource.LessonStatus)lessonUpdate.Status,
             };

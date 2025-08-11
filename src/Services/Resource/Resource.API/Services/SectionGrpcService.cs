@@ -175,5 +175,29 @@ namespace Resource.API.Services
                 );
             }
         }
+
+        public override async Task<Empty> UpdateSectionsOrder(
+            UpdateSectionsOrderRequest request,
+            ServerCallContext context
+        )
+        {
+            try
+            {
+                var command = new UpdateSectionsOrderCommand
+                {
+                    LessonId = request.LessonId,
+                    OrderedSectionIds = request.OrderedSectionIds.ToList(),
+                };
+
+                await _mediator.Send(command);
+                return new Empty();
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateSectionsOrder failed: {ex.Message}")
+                );
+            }
+        }
     }
 }

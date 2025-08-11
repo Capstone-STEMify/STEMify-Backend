@@ -7,8 +7,6 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    // ⚠️ TESTING: Temporarily commented out for Classroom-only testing
-    /*
     [Route("api/skills")]
     [ApiController]
     public class SkillController : ControllerBase
@@ -21,7 +19,7 @@ namespace ApiGateway.Controllers
                 skillBusiness ?? throw new ArgumentNullException(nameof(skillBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetSkillById(int id)
         {
@@ -89,5 +87,4 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<SkillResponse>>(skills));
         }
     }
-    */
 }

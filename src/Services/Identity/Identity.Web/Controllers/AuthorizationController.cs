@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Identity.Application.Common.Interfaces;
-using Identity.Infrastructure.Identity;
+using Identity.Domain.Entities;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -319,8 +319,11 @@ public class AuthorizationController : ControllerBase
             identity
                 .SetClaim(Claims.Subject, await _userManager.GetUserIdAsync(user))
                 .SetClaim(Claims.Email, await _userManager.GetEmailAsync(user))
-                .SetClaim(Claims.Name, await _userManager.GetUserNameAsync(user))
-                .SetClaim(Claims.PreferredUsername, await _userManager.GetUserNameAsync(user));
+                .SetClaim(Claims.Name, user.FullName)
+                .SetClaim(Claims.PreferredUsername, await _userManager.GetUserNameAsync(user))
+                .SetClaim(Claims.GivenName, user.FirstName)
+                .SetClaim(Claims.FamilyName, user.LastName)
+                .SetClaim("user_type", user.Role.ToString().ToLowerInvariant());
 
             // Set destinations for the claims
             var newPrincipal = new ClaimsPrincipal(identity);
@@ -408,6 +411,7 @@ public class AuthorizationController : ControllerBase
 
     /// <summary>
     /// OpenID Connect UserInfo Endpoint
+    /// Updated for TPT inheritance pattern
     /// </summary>
     [HttpGet("userinfo")]
     [HttpPost("userinfo")]
@@ -441,9 +445,32 @@ public class AuthorizationController : ControllerBase
 
         if (User.HasScope(Scopes.Profile))
         {
-            claims[Claims.Name] = await _userManager.GetUserNameAsync(user) ?? string.Empty;
-            claims[Claims.PreferredUsername] =
-                await _userManager.GetUserNameAsync(user) ?? string.Empty;
+            // Use TPT inheritance to get user-specific information
+            claims[Claims.Name] = user.FullName;
+            claims[Claims.PreferredUsername] = await _userManager.GetUserNameAsync(user) ?? string.Empty;
+            claims[Claims.GivenName] = user.FirstName;
+            claims[Claims.FamilyName] = user.LastName;
+
+            // Add user type information
+            claims["user_type"] = user.Role.ToString().ToLowerInvariant();
+
+            // Add type-specific information based on user type
+            switch (user)
+            {
+                case Teacher teacher:
+                    if (!string.IsNullOrEmpty(teacher.Specialization))
+                        claims["specialization"] = teacher.Specialization;
+                    if (!string.IsNullOrEmpty(teacher.Bio))
+                        claims["bio"] = teacher.Bio;
+                    break;
+                case Student student:
+                    if (!string.IsNullOrEmpty(student.Major))
+                        claims["major"] = student.Major;
+                    if (!string.IsNullOrEmpty(student.Bio))
+                        claims["bio"] = student.Bio;
+                    claims["age"] = student.GetAge();
+                    break;
+            }
         }
 
         if (User.HasScope(Scopes.Roles))

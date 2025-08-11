@@ -7,8 +7,6 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    // ⚠️ TESTING: Temporarily commented out for Classroom-only testing
-    /*
     [Route("api/categories")]
     [ApiController]
     public class CategoryController : ControllerBase
@@ -21,7 +19,7 @@ namespace ApiGateway.Controllers
                 courseBusiness ?? throw new ArgumentNullException(nameof(courseBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetCategoryById(int id)
         {
@@ -95,5 +93,4 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<CategoryResponse>>(categories));
         }
     }
-    */
 }

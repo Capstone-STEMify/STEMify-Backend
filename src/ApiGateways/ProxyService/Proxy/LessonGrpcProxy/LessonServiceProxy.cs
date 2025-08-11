@@ -57,5 +57,10 @@ namespace ProxyService.Proxy.LessonGrpcProxy
 
             return response;
         }
+
+        public async Task UpdateLessonsOrderAsync(UpdateLessonsOrderRequest request)
+        {
+            await _lessonClient.UpdateLessonsOrderAsync(request);
+        }
     }
 }

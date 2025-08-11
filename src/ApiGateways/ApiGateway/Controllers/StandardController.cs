@@ -7,8 +7,6 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    // ⚠️ TESTING: Temporarily commented out for Classroom-only testing
-    /*
     [Route("api/standards")]
     [ApiController]
     public class StandardController : ControllerBase
@@ -21,7 +19,7 @@ namespace ApiGateway.Controllers
                 standardBusiness ?? throw new ArgumentNullException(nameof(standardBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetStandardById(int id)
         {
@@ -95,5 +93,4 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<StandardResponse>>(standards));
         }
     }
-    */
 }

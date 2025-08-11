@@ -41,8 +41,10 @@ STEMify is a modern educational platform designed to enhance STEM (Science, Tech
 - User authentication and authorization
 - Teacher and Student profile management
 - Role-based access control
+- **Architecture**: Clean Architecture compliant (recently refactored)
 - **Layers**: Domain, Application, Infrastructure, Web
-- **Tests**: 51 comprehensive unit tests
+- **Pattern**: Application-centric repositories with Specification pattern
+- **Tests**: 262 comprehensive unit tests
 
 #### 📚 Classroom Service  
 - Virtual classroom management

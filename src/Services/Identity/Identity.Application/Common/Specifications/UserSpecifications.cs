@@ -1,35 +1,34 @@
 using Ardalis.Specification;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
-using Identity.Domain.ValueObjects;
 
 namespace Identity.Application.Common.Specifications
 {
-    public class UserByEmailSpecification : Specification<User>
+    public class UserByEmailSpecification : Specification<ApplicationUser>
     {
-        public UserByEmailSpecification(Email email)
+        public UserByEmailSpecification(string email)
         {
             Query.Where(u => u.Email == email);
         }
     }
 
-    public class UserByUserNameSpecification : Specification<User>
+    public class UserByUserNameSpecification : Specification<ApplicationUser>
     {
-        public UserByUserNameSpecification(UserName userName)
+        public UserByUserNameSpecification(string userName)
         {
             Query.Where(u => u.UserName == userName);
         }
     }
 
-    public class ActiveUsersSpecification : Specification<User>
+    public class ActiveUsersSpecification : Specification<ApplicationUser>
     {
         public ActiveUsersSpecification()
         {
-            Query.Where(u => u.Status == UserStatus.Active).OrderBy(u => u.UserName.Value);
+            Query.Where(u => u.Status == UserStatus.Active).OrderBy(u => u.UserName);
         }
     }
 
-    public class UsersByRoleSpecification : Specification<User>
+    public class UsersByRoleSpecification : Specification<ApplicationUser>
     {
         public UsersByRoleSpecification(UserRole role)
         {
@@ -37,9 +36,9 @@ namespace Identity.Application.Common.Specifications
         }
     }
 
-    public class UniqueEmailSpecification : Specification<User>
+    public class UniqueEmailSpecification : Specification<ApplicationUser>
     {
-        public UniqueEmailSpecification(Email email, Guid? excludeUserId = null)
+        public UniqueEmailSpecification(string email, Guid? excludeUserId = null)
         {
             if (excludeUserId.HasValue)
             {
@@ -52,9 +51,9 @@ namespace Identity.Application.Common.Specifications
         }
     }
 
-    public class UniqueUserNameSpecification : Specification<User>
+    public class UniqueUserNameSpecification : Specification<ApplicationUser>
     {
-        public UniqueUserNameSpecification(UserName userName, Guid? excludeUserId = null)
+        public UniqueUserNameSpecification(string userName, Guid? excludeUserId = null)
         {
             if (excludeUserId.HasValue)
             {
@@ -67,72 +66,67 @@ namespace Identity.Application.Common.Specifications
         }
     }
 
-    public class UserWithProfileSpecification : Specification<User>
+    public class UserWithProfileSpecification : Specification<ApplicationUser>
     {
         public Guid UserId { get; }
 
         public UserWithProfileSpecification(Guid userId)
         {
             UserId = userId;
-            Query
-                .Where(u => u.Id == userId)
-                .Include(u => u.TeacherProfile)
-                .Include(u => u.StudentProfile);
+            Query.Where(u => u.Id == userId);
         }
     }
 
-    public class UserByIdSpecification : Specification<User>
+    public class UserByIdSpecification : Specification<ApplicationUser>
     {
+        public Guid UserId { get; }
+
         public UserByIdSpecification(Guid userId)
+        {
+            UserId = userId;
+            Query.Where(u => u.Id == userId);
+        }
+    }
+
+    public class TeacherByIdSpecification : Specification<Teacher>
+    {
+        public TeacherByIdSpecification(Guid userId)
         {
             Query.Where(u => u.Id == userId);
         }
     }
 
-    public class UserByIdWithTeacherProfileSpecification : Specification<User>
+    public class StudentByIdSpecification : Specification<Student>
     {
-        public UserByIdWithTeacherProfileSpecification(Guid userId)
+        public StudentByIdSpecification(Guid userId)
         {
-            Query.Where(u => u.Id == userId).Include(u => u.TeacherProfile);
+            Query.Where(u => u.Id == userId);
         }
     }
 
-    public class UserByIdWithStudentProfileSpecification : Specification<User>
-    {
-        public UserByIdWithStudentProfileSpecification(Guid userId)
-        {
-            Query.Where(u => u.Id == userId).Include(u => u.StudentProfile);
-        }
-    }
-
-    public class TeachersWithProfilesSpecification : Specification<User>
+    public class TeachersWithProfilesSpecification : Specification<Teacher>
     {
         public TeachersWithProfilesSpecification(
             bool? isProfileComplete = null,
             bool? hasSpecialization = null
         )
         {
-            Query
-                .Where(u => u.Role == UserRole.Teacher && u.TeacherProfile != null)
-                .Include(u => u.TeacherProfile)
-                .OrderBy(u => u.CreatedAt);
+            Query.OrderBy(u => u.CreatedAt);
 
             if (isProfileComplete.HasValue)
             {
                 if (isProfileComplete.Value)
                 {
                     Query.Where(u =>
-                        u.TeacherProfile != null
-                        && !string.IsNullOrEmpty(u.TeacherProfile.Bio)
-                        && !string.IsNullOrEmpty(u.TeacherProfile.Specialization)
+                        !string.IsNullOrEmpty(u.Bio)
+                        && !string.IsNullOrEmpty(u.Specialization)
                     );
                 }
                 else
                 {
                     Query.Where(u =>
-                        u.TeacherProfile == null
-                        || string.IsNullOrEmpty(u.TeacherProfile.Bio)
-                        || string.IsNullOrEmpty(u.TeacherProfile.Specialization)
+                        string.IsNullOrEmpty(u.Bio)
+                        || string.IsNullOrEmpty(u.Specialization)
                     );
                 }
             }
@@ -141,23 +135,17 @@ namespace Identity.Application.Common.Specifications
             {
                 if (hasSpecialization.Value)
                 {
-                    Query.Where(u =>
-                        u.TeacherProfile != null
-                        && !string.IsNullOrEmpty(u.TeacherProfile.Specialization)
-                    );
+                    Query.Where(u => !string.IsNullOrEmpty(u.Specialization));
                 }
                 else
                 {
-                    Query.Where(u =>
-                        u.TeacherProfile == null
-                        || string.IsNullOrEmpty(u.TeacherProfile.Specialization)
-                    );
+                    Query.Where(u => string.IsNullOrEmpty(u.Specialization));
                 }
             }
         }
     }
 
-    public class StudentsWithProfilesSpecification : Specification<User>
+    public class StudentsWithProfilesSpecification : Specification<Student>
     {
         public StudentsWithProfilesSpecification(
             bool? isProfileComplete = null,
@@ -165,27 +153,22 @@ namespace Identity.Application.Common.Specifications
             bool? isAdult = null
         )
         {
-            Query
-                .Where(u => u.Role == UserRole.Student && u.StudentProfile != null)
-                .Include(u => u.StudentProfile)
-                .OrderBy(u => u.CreatedAt);
+            Query.OrderBy(u => u.CreatedAt);
 
             if (isProfileComplete.HasValue)
             {
                 if (isProfileComplete.Value)
                 {
                     Query.Where(u =>
-                        u.StudentProfile != null
-                        && !string.IsNullOrEmpty(u.StudentProfile.Bio)
-                        && !string.IsNullOrEmpty(u.StudentProfile.Major)
+                        !string.IsNullOrEmpty(u.Bio)
+                        && !string.IsNullOrEmpty(u.Major)
                     );
                 }
                 else
                 {
                     Query.Where(u =>
-                        u.StudentProfile == null
-                        || string.IsNullOrEmpty(u.StudentProfile.Bio)
-                        || string.IsNullOrEmpty(u.StudentProfile.Major)
+                        string.IsNullOrEmpty(u.Bio)
+                        || string.IsNullOrEmpty(u.Major)
                     );
                 }
             }
@@ -194,15 +177,11 @@ namespace Identity.Application.Common.Specifications
             {
                 if (hasMajor.Value)
                 {
-                    Query.Where(u =>
-                        u.StudentProfile != null && !string.IsNullOrEmpty(u.StudentProfile.Major)
-                    );
+                    Query.Where(u => !string.IsNullOrEmpty(u.Major));
                 }
                 else
                 {
-                    Query.Where(u =>
-                        u.StudentProfile == null || string.IsNullOrEmpty(u.StudentProfile.Major)
-                    );
+                    Query.Where(u => string.IsNullOrEmpty(u.Major));
                 }
             }
 
@@ -211,122 +190,101 @@ namespace Identity.Application.Common.Specifications
                 var cutoffDate = DateTime.Today.AddYears(-18);
                 if (isAdult.Value)
                 {
-                    Query.Where(u =>
-                        u.StudentProfile != null && u.StudentProfile.DateOfBirth <= cutoffDate
-                    );
+                    Query.Where(u => u.DateOfBirth <= cutoffDate);
                 }
                 else
                 {
-                    Query.Where(u =>
-                        u.StudentProfile != null && u.StudentProfile.DateOfBirth > cutoffDate
-                    );
+                    Query.Where(u => u.DateOfBirth > cutoffDate);
                 }
             }
         }
     }
 
-    public class SearchTeachersSpecification : Specification<User>
+    public class SearchTeachersSpecification : Specification<Teacher>
     {
         public SearchTeachersSpecification(string? specialization = null, string? searchTerm = null)
         {
-            Query
-                .Where(u => u.Role == UserRole.Teacher && u.TeacherProfile != null)
-                .Include(u => u.TeacherProfile)
-                .OrderBy(u => u.CreatedAt);
+            Query.OrderBy(u => u.CreatedAt);
 
             if (!string.IsNullOrEmpty(specialization))
             {
                 Query.Where(u =>
-                    u.TeacherProfile != null
-                    && u.TeacherProfile.Specialization != null
-                    && u.TeacherProfile.Specialization.Contains(specialization)
+                    u.Specialization != null
+                    && u.Specialization.Contains(specialization)
                 );
             }
 
             if (!string.IsNullOrEmpty(searchTerm))
             {
                 Query.Where(u =>
-                    u.TeacherProfile != null
-                    && (
-                        u.TeacherProfile.FirstName.Contains(searchTerm)
-                        || u.TeacherProfile.LastName.Contains(searchTerm)
-                        || (
-                            u.TeacherProfile.Bio != null
-                            && u.TeacherProfile.Bio.Contains(searchTerm)
-                        )
-                        || (
-                            u.TeacherProfile.Specialization != null
-                            && u.TeacherProfile.Specialization.Contains(searchTerm)
-                        )
-                    )
+                    u.FirstName.Contains(searchTerm)
+                    || u.LastName.Contains(searchTerm)
+                    || (u.Bio != null && u.Bio.Contains(searchTerm))
+                    || (u.Specialization != null && u.Specialization.Contains(searchTerm))
                 );
             }
         }
     }
 
-    public class SearchStudentsSpecification : Specification<User>
+    public class SearchStudentsSpecification : Specification<Student>
     {
         public SearchStudentsSpecification(string? major = null, string? searchTerm = null)
         {
-            Query
-                .Where(u => u.Role == UserRole.Student && u.StudentProfile != null)
-                .Include(u => u.StudentProfile)
-                .OrderBy(u => u.CreatedAt);
+            Query.OrderBy(u => u.CreatedAt);
 
             if (!string.IsNullOrEmpty(major))
             {
                 Query.Where(u =>
-                    u.StudentProfile != null
-                    && u.StudentProfile.Major != null
-                    && u.StudentProfile.Major.Contains(major)
+                    u.Major != null && u.Major.Contains(major)
                 );
             }
 
             if (!string.IsNullOrEmpty(searchTerm))
             {
                 Query.Where(u =>
-                    u.StudentProfile != null
-                    && (
-                        u.StudentProfile.FirstName.Contains(searchTerm)
-                        || u.StudentProfile.LastName.Contains(searchTerm)
-                        || (
-                            u.StudentProfile.Bio != null
-                            && u.StudentProfile.Bio.Contains(searchTerm)
-                        )
-                        || (
-                            u.StudentProfile.Major != null
-                            && u.StudentProfile.Major.Contains(searchTerm)
-                        )
-                    )
+                    u.FirstName.Contains(searchTerm)
+                    || u.LastName.Contains(searchTerm)
+                    || (u.Bio != null && u.Bio.Contains(searchTerm))
+                    || (u.Major != null && u.Major.Contains(searchTerm))
                 );
             }
         }
     }
 
-    public class StudentsByAgeRangeSpecification : Specification<User>
+    public class StudentsByAgeRangeSpecification : Specification<Student>
     {
         public StudentsByAgeRangeSpecification(int? minAge = null, int? maxAge = null)
         {
-            Query
-                .Where(u => u.Role == UserRole.Student && u.StudentProfile != null)
-                .Include(u => u.StudentProfile)
-                .OrderBy(u => u.StudentProfile.DateOfBirth);
+            Query.OrderBy(u => u.DateOfBirth);
 
             if (minAge.HasValue)
             {
                 var maxBirthDate = DateTime.Today.AddYears(-minAge.Value);
-                Query.Where(u =>
-                    u.StudentProfile != null && u.StudentProfile.DateOfBirth <= maxBirthDate
-                );
+                Query.Where(u => u.DateOfBirth <= maxBirthDate);
             }
 
             if (maxAge.HasValue)
             {
                 var minBirthDate = DateTime.Today.AddYears(-maxAge.Value - 1);
-                Query.Where(u =>
-                    u.StudentProfile != null && u.StudentProfile.DateOfBirth > minBirthDate
-                );
+                Query.Where(u => u.DateOfBirth > minBirthDate);
             }
+        }
+    }
+
+    // Legacy compatibility specifications (temporary)
+    public class UserByIdWithTeacherProfileSpecification : Specification<ApplicationUser>
+    {
+        public UserByIdWithTeacherProfileSpecification(Guid userId)
+        {
+            Query.Where(u => u.Id == userId && u.Role == UserRole.Teacher);
+        }
+    }
+
+    public class UserByIdWithStudentProfileSpecification : Specification<ApplicationUser>
+    {
+        public UserByIdWithStudentProfileSpecification(Guid userId)
+        {
+            Query.Where(u => u.Id == userId && u.Role == UserRole.Student);
         }
     }
 }

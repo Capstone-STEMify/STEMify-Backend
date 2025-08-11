@@ -6,6 +6,7 @@ using Identity.Infrastructure.Data;
 using Identity.Web.Middlewares;
 using Identity.Web.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serilog;
@@ -22,6 +23,7 @@ public static class ProgramExtensions
     /// </summary>
     public static WebApplicationBuilder ConfigureServices(this WebApplicationBuilder builder)
     {
+
         // Configure Serilog as early as possible
         builder.AddCustomSerilog();
 
@@ -30,7 +32,12 @@ public static class ProgramExtensions
 
         // Configure database
         builder.ConfigureDatabase();
-
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear(); 
+    options.KnownProxies.Clear();
+});
         // Configure application services
         builder.Services.AddApplicationServices().AddInfrastructureServices(builder.Configuration);
 
@@ -95,6 +102,20 @@ public static class ProgramExtensions
         builder.Services.AddSingleton<DatabaseInitializationService>();
         builder.Services.AddSingleton<DatabaseInitializationHealthCheck>();
         builder.Services.AddHostedService<DatabaseInitializationHostedService>();
+
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy(
+                "customPolicy",
+                b =>
+                {
+                    b.AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials()
+                        .WithOrigins(builder.Configuration["ClientApp"]!);
+                }
+            );
+        });
     }
 
     /// <summary>
@@ -113,6 +134,25 @@ public static class ProgramExtensions
     /// </summary>
     public static WebApplication ConfigurePipeline(this WebApplication app)
     {
+        app.UseForwardedHeaders();
+
+app.Use(async (context, next) =>
+{
+    var scheme = context.Request.Scheme;
+    var host = context.Request.Host;
+    var pathBase = context.Request.PathBase;
+    var headers = context.Request.Headers;
+
+    Console.WriteLine("======== Incoming Request Info ========");
+    Console.WriteLine($"Scheme: {scheme}");
+    Console.WriteLine($"Host: {host}");
+    Console.WriteLine($"PathBase: {pathBase}");
+    Console.WriteLine($"X-Forwarded-Proto: {headers["X-Forwarded-Proto"]}");
+    Console.WriteLine($"X-Forwarded-For: {headers["X-Forwarded-For"]}");
+    Console.WriteLine("=======================================");
+
+    await next();
+});
         // Map default endpoints
         app.MapDefaultEndpoints();
 
@@ -130,6 +170,9 @@ public static class ProgramExtensions
             options.EnrichDiagnosticContext = LogEnricher.EnrichFromRequest;
         });
 
+        // Forward headers
+
+        app.UseCors("customPolicy");
         // Configure middleware
         app.UseMiddleware<RevokeAccessTokenMiddleware>();
         app.UseRevokeAccessTokenMiddleware();

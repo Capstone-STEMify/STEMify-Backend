@@ -14,6 +14,7 @@ using Business.BusinessServices.SectionBusiness;
 using Business.BusinessServices.SkillBusiness;
 using Business.BusinessServices.StandardBusiness;
 using Business.BusinessServices.StudentProgressBusiness;
+using Business.BusinessServices.UserBusiness;
 using Caching.Cache;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,6 +44,7 @@ namespace Business.Extensions
             services.AddScoped<INotificationBusiness, NotificationBusiness>();
             services.AddScoped<IClassroomResourceBusiness, ClassroomResourceBusiness>();
             services.AddScoped<IStudentProgressBusiness, StudentProgressBusiness>();
+            services.AddScoped<IUserBusiness, UserBusiness>();
 
             var redisHost = configuration["RedisConfig:Host"];
             var redisPort = configuration["RedisConfig:Port"];

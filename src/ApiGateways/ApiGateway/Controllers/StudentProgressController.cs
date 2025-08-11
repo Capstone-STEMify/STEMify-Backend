@@ -9,7 +9,7 @@ namespace ApiGateway.Controllers
 {
     [Route("api/student-progress")]
     [ApiController]
-    //[Authorize]
+    [Authorize]
     public class StudentProgressController : ControllerBase
     {
         private readonly IStudentProgressBusiness _studentProgressBusiness;
@@ -19,15 +19,15 @@ namespace ApiGateway.Controllers
             _studentProgressBusiness = studentProgressBusiness;
         }
 
-        [HttpPatch]
-        public async Task<IActionResult> UpdateStudentProgressAsync(
+        [HttpPatch("{enrollmentId}")]
+        public async Task<IActionResult> UpdateStudentProgressAsync(int enrollmentId,
             [FromBody] UpdateStudentProgressRequest request
         )
         {
             if (request.SectionId.HasValue)
             {
                 var sectionResult = await _studentProgressBusiness.UpdateSectionProgressAsync(
-                    request.EnrollmentId,
+                    enrollmentId,
                     request.LessonId,
                     request.SectionId.Value
                 );
@@ -37,7 +37,7 @@ namespace ApiGateway.Controllers
             else
             {
                 var lessonResult = await _studentProgressBusiness.UpdateLessonProgressAsync(
-                    request.EnrollmentId,
+                    enrollmentId,
                     request.LessonId
                 );
 

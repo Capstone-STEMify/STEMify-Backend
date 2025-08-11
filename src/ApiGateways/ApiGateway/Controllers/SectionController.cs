@@ -8,11 +8,9 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    // ⚠️ TESTING: Temporarily commented out for Classroom-only testing
-    /*
     [Route("api/sections")]
     [ApiController]
-    [Authorize]
+    //[Authorize]
     public class SectionController : ControllerBase
     {
         private readonly ISectionBusiness _sectionBusiness;
@@ -23,7 +21,7 @@ namespace ApiGateway.Controllers
                 sectionBusiness ?? throw new ArgumentNullException(nameof(sectionBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetSectionById(int id)
         {
@@ -36,6 +34,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> CreateSection([FromBody] SectionCreateRequest request)
         {
             if (request == null)
@@ -55,6 +54,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize]
         public async Task<IActionResult> UpdateSection(
             int id,
             [FromBody] SectionUpdateRequest request
@@ -82,6 +82,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> DeleteSection(int id)
         {
             await _sectionBusiness.DeleteSectionAsync(id);
@@ -97,5 +98,4 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<SectionResponse>>(sections));
         }
     }
-    */
 }

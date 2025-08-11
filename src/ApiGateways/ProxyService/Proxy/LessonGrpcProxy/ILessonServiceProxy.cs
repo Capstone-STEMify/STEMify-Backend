@@ -10,5 +10,6 @@ namespace ProxyService.Proxy.LessonGrpcProxy
         Task DeleteLessonAsync(int lessonId);
         Task<LessonList> GetAllLessonsAsync();
         Task<PagedLessonList> GetPagedLessonList(QueryLessonsRequest request);
+        Task UpdateLessonsOrderAsync(UpdateLessonsOrderRequest request);
     }
 }

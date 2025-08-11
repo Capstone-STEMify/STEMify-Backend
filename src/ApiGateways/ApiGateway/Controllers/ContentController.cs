@@ -8,11 +8,9 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    // ⚠️ TESTING: Temporarily commented out for Classroom-only testing
-    /*
     [Route("api/contents")]
     [ApiController]
-    [Authorize]
+    //[Authorize]
     public class ContentController : ControllerBase
     {
         private readonly IContentBusiness _contentBusiness;
@@ -23,7 +21,7 @@ namespace ApiGateway.Controllers
                 contentBusiness ?? throw new ArgumentNullException(nameof(contentBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetContentById(int id)
         {
@@ -36,6 +34,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> CreateContent([FromForm] ContentCreateRequest request)
         {
             if (request == null)
@@ -55,6 +54,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize]
         public async Task<IActionResult> UpdateContent(
             int id,
             [FromForm] ContentUpdateRequest request
@@ -82,6 +82,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> DeleteContent(int id)
         {
             await _contentBusiness.DeleteContentAsync(id);
@@ -97,5 +98,4 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<ContentResponse>>(contents));
         }
     }
-    */
 }

@@ -8,8 +8,6 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    // ⚠️ TESTING: Temporarily commented out for Classroom-only testing
-    /*
     [Route("api/quizzes")]
     [ApiController]
     [Authorize]
@@ -22,7 +20,7 @@ namespace ApiGateway.Controllers
             _quizBusiness = quizBusiness ?? throw new ArgumentNullException(nameof(quizBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetQuizById(int id)
         {
@@ -87,5 +85,4 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<QuizResponse>>(quizzes));
         }
     }
-    */
 }

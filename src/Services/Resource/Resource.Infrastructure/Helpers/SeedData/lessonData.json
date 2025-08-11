@@ -1,92 +1,191 @@
 [
   {
-    "Title": "Invent a Fantastic Vehicle",
-    "ImageUrl": "",
-    "Description": "Design and build your own creative vehicle using simple materials.",
+    "Title": "Urban Planning",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_urban-planning_cover.jpg&w=1920&q=75",
+    "Description": "Discover the complexities of urban planning including housing, transportation, energy consumption and production, readiness for natural hazards, and sustainable development concepts. Prototype a solar panel for a sustainable city, integrating this design into their own city sketches. In doing so, students will create their own unique urban layout. Upon completion, students will next have the opportunity to expand their city designs while addressing the Sustainable Development Goals.",
     "Duration": 60,
-    "Status": "Draft",
+    "Status": "Published",
     "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
     "CourseId": 1
   },
   {
-    "Title": "Create a Moving Creature",
-    "ImageUrl": "",
-    "Description": "Bring your animal invention to life with moving parts.",
+    "Title": "Intro: Hydroelectricity",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-hydroelectricity-energy_cover.jpg&w=1920&q=75",
+    "Description": "Explore the different types of energy behind hydroelectric energy, a primary source of renewable energy. Build a spinning water turbine with a vertical axle to model how this mechanism turns as water swirls by.",
     "Duration": 50,
     "Status": "Published",
     "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
     "CourseId": 1
   },
   {
-    "Title": "Intro to micro:bit",
-    "ImageUrl": "",
-    "Description": "Learn the basics of micro:bit coding.",
-    "Duration": 60,
-    "Status": "Archived",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
-    "CourseId": 2
-  },
-  {
-    "Title": "micro:bit Interactive Game",
-    "ImageUrl": "",
-    "Description": "Code your own simple interactive game.",
-    "Duration": 90,
-    "Status": "Deleted",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
-    "CourseId": 2
-  },
-  {
-    "Title": "Building a City Model",
-    "ImageUrl": "",
-    "Description": "Create a city from scratch, planning roads and parks.",
-    "Duration": 75,
-    "Status": "InReview",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
-    "CourseId": 3
-  },
-  {
-    "Title": "City Traffic Simulation",
-    "ImageUrl": "",
-    "Description": "Simulate traffic patterns in your model city.",
-    "Duration": 65,
-    "Status": "Rejected",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
-    "CourseId": 3
-  },
-  {
-    "Title": "Rainforest Biome Build",
-    "ImageUrl": "",
-    "Description": "Construct a rainforest biome and learn about its inhabitants.",
-    "Duration": 55,
-    "Status": "Draft",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
-    "CourseId": 4
-  },
-  {
-    "Title": "Desert Biome Exploration",
-    "ImageUrl": "",
-    "Description": "Create a desert biome model and discuss survival.",
-    "Duration": 45,
-    "Status": "Draft",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
-    "CourseId": 4
-  },
-  {
-    "Title": "Animal Behaviors",
-    "ImageUrl": "",
-    "Description": "Observe and model different animal behaviors.",
-    "Duration": 60,
-    "Status": "Draft",
-    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
-    "CourseId": 5
-  },
-  {
-    "Title": "Plant Growth Experiment",
-    "ImageUrl": "",
-    "Description": "Explore what plants need to grow.",
+    "Title": "Hydropower Inventions",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_hydropower-inventions_cover.jpg&w=1920&q=75",
+    "Description": "Learn about what causes the wind in this introduction to wind energy. Discover ways to describe and measure wind speed, and build a model of a wind turbine.",
     "Duration": 50,
-    "Status": "Draft",
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 1
+  },
+  {
+    "Title": "Intro: Wind Energy",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-wind-energy_cover.jpg&w=1920&q=75",
+    "Description": "Explore the different types of energy behind hydroelectric energy, a primary source of renewable energy. Build a spinning water turbine with a vertical axle to model how this mechanism turns as water swirls by.",
+    "Duration": 50,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 1
+  },
+  {
+    "Title": "Harnessing Wind Energy",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_harnessing-wind-energy_cover.jpg&w=1920&q=75",
+    "Description": "Challenge students to learn about sustainable development in wind power, as they discover where strong winds blow on earth and the history and future of wind power. Students will also make wind turbine prototypes and further their learning with extension activities.",
+    "Duration": 50,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 1
+  },
+  {
+    "Title": "Crane Automation (micro:bit)",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_crane-automation_cover.jpg&w=1920&q=75",
+    "Description": "Explore in this lesson the reasons for automation and improvements to the quality of human life with the Sustainable Development Goals of infrastructure, industry, innovation with good health. In many robotic and automated creations, the movement of the motor matches the expected result will not be perfect the first time. Explore how to get different results of the crane’s automated movement by changing the motor, the code controlling the motor, and adjust the movement of the mechanical structure.",
+    "Duration": 50,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 1
+  },
+  {
+    "Title": "Intro: Freshwater Biome",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-freshwater-biome_cover.jpg&w=1920&q=75",
+    "Description": "From the gentle trickle of streams to large lakes, the freshwater biome encompasses all bodies of water with low salt concentration. Create a fish swimming throughout these aquatic environments.",
+    "Duration": 60,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 2
+  },
+  {
+    "Title": "Intro: Marine Aquatic Biome",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-marine-aquatic-biome_cover.jpg&w=1920&q=75",
+    "Description": "Get acquainted with the largest biome on Earth, the marine biome. Discover the characteristics of oceans and the organisms that live in this biome. Learn out about challenges that face the marine biome and build a model of a marine organism, the oyster.",
+    "Duration": 90,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 2
+  },
+  {
+    "Title": "Intro: Desert Biome",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-desert-biome_cover.jpg&w=1920&q=75",
+    "Description": "Start your exploration of the desert biome and learn about the challenging conditions that render it an extreme and inhospitable environment for most plants and animals. Create a model of the sidewinder snake, a reptile that has evolved to survive in this hostile climate.",
+    "Duration": 75,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 2
+  },
+  {
+    "Title": "Intro: Tropical Rainforest Biome",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-tropical-rainforest-biome_cover.jpg&w=1920&q=75",
+    "Description": "The tropical rainforest biome is home to luscious vegetation and animal biodiversity in this forested region, often found near the Earth's equator. This tropical biome receives a significant amount of rainfall throughout the year, creating a humid environment, fostering the growth of a wide variety of plant and animal species.",
+    "Duration": 65,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 2
+  },
+  {
+    "Title": "Intro: Savanna Biome",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-savanna-biome_cover.jpg&w=1920&q=75",
+    "Description": "The savanna is a type of grassland biome found in 6 continents. It's known for tall grasses and scattered trees with lack of precipitation. This biome is home to many different animals, like zebras, giraffes, and hippopotamuses.",
+    "Duration": 55,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 2
+  },
+  {
+    "Title": "Intro: Temperate Forest Biome",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-temperate-rainforest-biome_cover.jpg&w=1920&q=75",
+    "Description": "The temperate forest biome is a region that experiences a moderate climate with four distinct seasons, including spring, summer, fall, and winter. This biome is characterized by a mix of deciduous and coniferous trees that provide habitat for a diverse range of wildlife species, such as foxes. The cyclical pattern of seasonal changes affects the behavior and adaptations of the plants and animals that live within.",
+    "Duration": 45,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 2
+  },
+  {
+    "Title": "Intro: Hydroelectricity",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-hydroelectricity-energy_cover.jpg&w=1920&q=75",
+    "Description": "Explore the different types of energy behind hydroelectric energy, a primary source of renewable energy. Build a spinning water turbine with a vertical axle to model how this mechanism turns as water swirls by.",
+    "Duration": 60,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 3
+  },
+  {
+    "Title": "Hydropower Inventions",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_hydropower-inventions_cover.jpg&w=1920&q=75",
+    "Description": "Learn about the various mechanical inventions for laborious tasks eventually turning to utilize running water sources as renewable hydropower for a community. Create a mill and pour water over the wheel in a place where water can be collected and reused to power the movement to simulate a historical invention for grinding wheat and grains.",
+    "Duration": 50,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 3
+  },
+  {
+    "Title": "Intro: Octahedron Platonic Solid",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-octahedron-platonic-solid_cover.jpg&w=1920&q=75",
+    "Description": "Discover the octahedron, 1 of the 5 Platonic solids that have intrigued mathematicians, architects, and philosophers for thousands of years. Model and build this symmetrical, 3D shape with 8 triangular faces, and find out about real-life examples and uses of this shape.",
+    "Duration": 50,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 4
+  },
+  {
+    "Title": "Intro: Hexahedron Platonic Solid",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-hexahedron-platonic-solid_cover.jpg&w=1920&q=75",
+    "Description": "Get to know the hexahedron, also known as a cube. This shape is 1 of the 5 Platonic solids that have intrigued mathematicians, architects, and philosophers for thousands of years. This three-dimensional shape is formed by 6 squares. Learn to build this basic 3D shape as a building block for many projects and find out about how it's used in real-life examples.",
+    "Duration": 50,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 4
+  },
+  {
+    "Title": "Intro: Icosahedron Platonic Solid",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-icosahedron-platonic-solid_cover.jpg&w=1920&q=75",
+    "Description": "Model the icosahedron, 1 of the 5 Platonic solids that have intrigued mathematicians, architects, and philosophers for thousands of years. Learn to build this symmetrical, 3D shape that features 20 triangular faces. Discover how the icosahedron is found in nature and ways it has been used by people.",
+    "Duration": 50,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 4
+  },
+  {
+    "Title": "Intro: Desert Biome",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-desert-biome_cover.jpg&w=1920&q=75",
+    "Description": "Start your exploration of the desert biome and learn about the challenging conditions that render it an extreme and inhospitable environment for most plants and animals. Create a model of the sidewinder snake, a reptile that has evolved to survive in this hostile climate.",
+    "Duration": 50,
+    "Status": "Published",
     "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
     "CourseId": 5
+  },
+  {
+    "Title": "Plant Physiology (micro:bit)",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_plant-physiology_cover.jpg&w=1920&q=75",
+    "Description": "Learn about the essential role plants offer for sustaining life on earth. Covered in the lesson is going through the parts, processes, and full life cycle of plants. Students will create a flower which senses light and responds to the stimuli in its environment, opening and closing with light.",
+    "Duration": 50,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 5
+  },
+  {
+    "Title": "Intro: Newton’s Three Laws of Motion",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-newtons-3-laws-of-motion_cover.jpg&w=1920&q=75",
+    "Description": "Discover how to use Strawbees to model and test Isaac Newton’s three laws of motion. Construct a mini ramp to observe a ball traveling along a track through three experiments. Collaborate with classmates to identify and describe the ways that this object traveling over a short chute demonstrates Newton’s laws in action.",
+    "Duration": 50,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 6
+  },
+  {
+    "Title": "Intro: Inclined Planes",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-inclined-planes_cover.jpg&w=1920&q=75",
+    "Description": "Construct ramps with varying slopes and explore the science of inclined planes. Discover the many uses of an inclined plane raised from different heights by exchanging straw sizes. Build then test multiple ramps rolling a ball down to learn more about this simple machine.",
+    "Duration": 50,
+    "Status": "Published",
+    "CreatedByUserId": "b7e2c7e2-8c1a-4e2e-9b2a-2e7c8e2a1b3c",
+    "CourseId": 6
   }
 ]

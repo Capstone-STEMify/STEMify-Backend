@@ -1,4 +1,5 @@
-using Identity.Infrastructure.Identity;
+using System.ComponentModel.DataAnnotations;
+using Identity.Domain.Entities;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -84,18 +85,32 @@ public class AccountController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Logout(string? returnUrl = null)
+    public async Task<IActionResult> Logout(string? returnUrl = null, string? mode = null)
     {
         await _signInManager.SignOutAsync();
-        _logger.LogInformation("User logged out.");
 
-        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        Response.Cookies.Append(".AspNetCore.Identity.Application", "", new CookieOptions
         {
-            return Redirect(returnUrl);
+            Expires = DateTimeOffset.UnixEpoch,
+            SameSite = SameSiteMode.None,
+            Secure = true,
+            HttpOnly = true,
+            Path = "/"
+        });
+
+        if (mode == "redirect")
+        {
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
+            return RedirectToAction("Index", "Home");
         }
 
-        return RedirectToAction("Index", "Home");
+        return Ok(new { message = "Logged out" });
     }
+
 
     [HttpGet]
     public IActionResult Register(string? returnUrl = null)
@@ -115,36 +130,75 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var user = new ApplicationUser
+        // Create user based on user type using TPT inheritance
+        ApplicationUser user;
+        var userId = Guid.NewGuid();
+
+        try
         {
-            UserName = model.Email,
-            Email = model.Email,
-            // Full = model.FirstName,
-            // LastName = model.LastName
-        };
-
-        var result = await _userManager.CreateAsync(user, model.Password);
-
-        if (result.Succeeded)
-        {
-            _logger.LogInformation(
-                "User {Email} created a new account with password.",
-                model.Email
-            );
-
-            await _signInManager.SignInAsync(user, isPersistent: false);
-
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            switch (model.UserType.ToLowerInvariant())
             {
-                return Redirect(returnUrl);
+                case "teacher":
+                    user = Teacher.Create(
+                        userId,
+                        model.Email,
+                        model.Email, // Use email as username
+                        model.FirstName,
+                        model.LastName,
+                        model.Bio,
+                        model.Specialization
+                    );
+                    break;
+                case "student":
+                    if (!model.DateOfBirth.HasValue)
+                    {
+                        ModelState.AddModelError(nameof(model.DateOfBirth), "Date of birth is required for students");
+                        return View(model);
+                    }
+                    user = Student.Create(
+                        userId,
+                        model.Email,
+                        model.Email, // Use email as username
+                        model.FirstName,
+                        model.LastName,
+                        model.DateOfBirth.Value.ToUniversalTime(),
+                        model.Bio,
+                        model.Major
+                    );
+                    break;
+                default:
+                    ModelState.AddModelError(nameof(model.UserType), "Invalid user type");
+                    return View(model);
             }
 
-            return RedirectToAction("Index", "Home");
-        }
+            var result = await _userManager.CreateAsync(user, model.Password);
 
-        foreach (var error in result.Errors)
+            if (result.Succeeded)
+            {
+                _logger.LogInformation(
+                    "User {Email} created a new account with password as {UserType}.",
+                    model.Email,
+                    model.UserType
+                );
+
+                await _signInManager.SignInAsync(user, isPersistent: false);
+
+                if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                {
+                    return Redirect(returnUrl);
+                }
+                
+                return RedirectToAction("Login", "Account");
+            }
+
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+        }
+        catch (ArgumentException ex)
         {
-            ModelState.AddModelError(string.Empty, error.Description);
+            ModelState.AddModelError(string.Empty, ex.Message);
         }
 
         return View(model);
@@ -254,11 +308,42 @@ public class LoginViewModel
 
 public class RegisterViewModel
 {
+    [Required(ErrorMessage = "Email is required")]
+    [EmailAddress(ErrorMessage = "Invalid email format")]
     public required string Email { get; set; }
+
+    [Required(ErrorMessage = "Password is required")]
+    [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters")]
     public required string Password { get; set; }
+
+    [Required(ErrorMessage = "Password confirmation is required")]
+    [Compare(nameof(Password), ErrorMessage = "Password confirmation does not match")]
     public required string ConfirmPassword { get; set; }
+
+    [Required(ErrorMessage = "First name is required")]
+    [StringLength(50, ErrorMessage = "First name cannot be more than 50 characters")]
     public required string FirstName { get; set; }
+
+    [Required(ErrorMessage = "Last name is required")]
+    [StringLength(50, ErrorMessage = "Last name cannot be more than 50 characters")]
     public required string LastName { get; set; }
+
+    [Required(ErrorMessage = "User type is required")]
+    public required string UserType { get; set; } // "teacher" or "student"
+
+    // Optional fields for both types
+    [StringLength(500, ErrorMessage = "Bio cannot be more than 500 characters")]
+    public string? Bio { get; set; } = "Tell us a bit about yourself...";
+
+    // Teacher-specific fields
+    [StringLength(100, ErrorMessage = "Specialization cannot be more than 100 characters")]
+    public string? Specialization { get; set; } = "General Education";
+
+    // Student-specific fields
+    public DateTime? DateOfBirth { get; set; } = new DateTime(2000, 1, 1);
+
+    [StringLength(100, ErrorMessage = "Major cannot be more than 100 characters")]
+    public string? Major { get; set; } = "STEM";
 }
 
 public class ConsentViewModel

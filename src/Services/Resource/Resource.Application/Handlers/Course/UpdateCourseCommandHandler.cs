@@ -1,4 +1,7 @@
 ﻿using Contracts.Abstractions.Services;
+using EventBus.Messages;
+using EventBus.Messages.Resource;
+using MassTransit;
 using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Common.Interfaces;
@@ -12,14 +15,17 @@ namespace Resource.Application.Handlers.Course
     {
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly ICloudinaryService _cloudinaryService;
+        private readonly IPublishEndpoint _publishEndpoint;
 
         public UpdateCourseCommandHandler(
             IResourceUnitOfWork unitOfWork,
-            ICloudinaryService cloudinaryService
+            ICloudinaryService cloudinaryService,
+            IPublishEndpoint publishEndpoint
         )
         {
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
+            _publishEndpoint = publishEndpoint;
         }
 
         public async Task<CourseResponse> Handle(
@@ -33,6 +39,7 @@ namespace Resource.Application.Handlers.Course
                 var course = await _unitOfWork.Courses.FirstOrDefaultAsync(spec, cancellationToken);
                 if (course == null)
                     return null;
+                var currentStatus = course.Status;
 
                 string imageUrl = course.ImageUrl;
                 if (request.ImageBytes != null && request.ImageBytes.Length > 0)
@@ -46,64 +53,90 @@ namespace Resource.Application.Handlers.Course
                     imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
                 }
 
-                course.Title = request.Title;
                 course.ImageUrl = imageUrl;
-                course.Slug = request.Slug;
-                course.Description = request.Description;
-                course.NumberOfSection = request.NumberOfSection;
-                course.Duration = request.Duration;
-                course.Status = (Domain.Enums.CourseStatus)(int)request.Status;
-                course.IsPublic = request.IsPublic;
+                if (!string.IsNullOrEmpty(request.Title))
+                    course.Title = request.Title;
+                if (!string.IsNullOrEmpty(request.Slug))
+                    course.Slug = request.Slug;
+                if (!string.IsNullOrEmpty(request.Description))
+                    course.Description = request.Description;
+                if (request.Status.HasValue)
+                    course.Status = (Domain.Enums.CourseStatus)(int)request.Status;
                 course.LastModifiedDate = DateTimeOffset.UtcNow;
 
-                var skillsToRemove = course
+                // Update Course Skills
+                if (request.SkillIds != null && request.SkillIds.Any())
+                {
+                    var skillsToRemove = course
                     .CourseSkills.Where(cs => !request.SkillIds.Contains(cs.SkillId))
                     .ToList();
 
-                foreach (var skill in skillsToRemove)
-                    course.CourseSkills.Remove(skill);
+                    foreach (var skill in skillsToRemove)
+                        course.CourseSkills.Remove(skill);
 
-                foreach (var skillId in request.SkillIds)
-                {
-                    if (!course.CourseSkills.Any(cs => cs.SkillId == skillId))
-                        course.CourseSkills.Add(
-                            new Domain.Entities.CourseSkill { SkillId = skillId }
-                        );
+                    foreach (var skillId in request.SkillIds)
+                    {
+                        if (!course.CourseSkills.Any(cs => cs.SkillId == skillId))
+                            course.CourseSkills.Add(
+                                new Domain.Entities.CourseSkill { SkillId = skillId }
+                            );
+                    }
                 }
 
                 // --- Update CourseCategories ---
-                var categoriesToRemove = course
+                if (request.CategoryIds != null && request.CategoryIds.Any())
+                {
+                    var categoriesToRemove = course
                     .CourseCategories.Where(cc => !request.CategoryIds.Contains(cc.CategoryId))
                     .ToList();
 
-                foreach (var category in categoriesToRemove)
-                    course.CourseCategories.Remove(category);
+                    foreach (var category in categoriesToRemove)
+                        course.CourseCategories.Remove(category);
 
-                foreach (var categoryId in request.CategoryIds)
-                {
-                    if (!course.CourseCategories.Any(cc => cc.CategoryId == categoryId))
-                        course.CourseCategories.Add(
-                            new Domain.Entities.CourseCategory { CategoryId = categoryId }
-                        );
+                    foreach (var categoryId in request.CategoryIds)
+                    {
+                        if (!course.CourseCategories.Any(cc => cc.CategoryId == categoryId))
+                            course.CourseCategories.Add(
+                                new Domain.Entities.CourseCategory { CategoryId = categoryId }
+                            );
+                    }
                 }
 
                 // --- Update CourseStandards ---
-                var standardsToRemove = course
+                if (request.StandardIds != null && request.StandardIds.Any())
+                {
+                    var standardsToRemove = course
                     .CourseStandards.Where(cs => !request.StandardIds.Contains(cs.StandardId))
                     .ToList();
 
-                foreach (var standard in standardsToRemove)
-                    course.CourseStandards.Remove(standard);
+                    foreach (var standard in standardsToRemove)
+                        course.CourseStandards.Remove(standard);
 
-                foreach (var standardId in request.StandardIds)
-                {
-                    if (!course.CourseStandards.Any(cs => cs.StandardId == standardId))
-                        course.CourseStandards.Add(
-                            new Domain.Entities.CourseStandard { StandardId = standardId }
-                        );
-                }
-
+                    foreach (var standardId in request.StandardIds)
+                    {
+                        if (!course.CourseStandards.Any(cs => cs.StandardId == standardId))
+                            course.CourseStandards.Add(
+                                new Domain.Entities.CourseStandard { StandardId = standardId }
+                            );
+                    }
+                }    
+                    
                 await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
+
+                if(request.Status.HasValue && currentStatus == Domain.Enums.CourseStatus.InReview)
+                {
+                    // publish event to message queue
+                    var courseUpdated = new CourseUpdatedEvent
+                    {
+                        Id = course.Id,
+                        Title = course.Title,
+                        Status = course.Status.ToString(),
+                        CreatedByUserId = course.CreatedByUserId.ToString(),
+                    };
+                    await _publishEndpoint.Publish(courseUpdated);
+                }
+                
+                // Save changes to the database
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 var updatedCourse = await _unitOfWork.Courses.FirstOrDefaultAsync(

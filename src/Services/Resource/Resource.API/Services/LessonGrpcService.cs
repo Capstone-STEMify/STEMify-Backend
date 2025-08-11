@@ -2,6 +2,7 @@
 using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Lesson;
+using Resource.Application.Commands.Section;
 using Resource.Application.Queries.Lesson;
 using Shared.Protos.Resource;
 using static System.Net.Mime.MediaTypeNames;
@@ -85,7 +86,6 @@ namespace Resource.API.Services
                     Title = request.Title,
                     ImageBytes = request.Image?.ToByteArray(),
                     Description = request.Description,
-                    Duration = request.Duration,
                     Status = request.Status,
                     OrderIndex = request.OrderIndex,
                 };
@@ -197,6 +197,30 @@ namespace Resource.API.Services
             {
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"QueryLessons failed: {ex.Message}")
+                );
+            }
+        }
+
+        public override async Task<Empty> UpdateLessonsOrder(
+            UpdateLessonsOrderRequest request,
+            ServerCallContext context
+        )
+        {
+            try
+            {
+                var command = new UpdateLessonsOrderCommand
+                {
+                    CourseId = request.CourseId,
+                    OrderedLessonIds = request.OrderedLessonIds.ToList(),
+                };
+
+                await _mediator.Send(command);
+                return new Empty();
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateLessonsOrder failed: {ex.Message}")
                 );
             }
         }

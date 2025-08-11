@@ -1,75 +1,88 @@
-using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces;
-using Identity.Application.Common.Specifications;
+using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
-using Identity.Domain.ValueObjects;
 using MediatR;
+using Microsoft.AspNetCore.Identity;
 
 namespace Identity.Application.Users.Commands.CreateUser;
 
-/// <summary>
-/// Handler for CreateUserCommand using Identity UnitOfWork + Specification Pattern
-/// </summary>
-public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Guid>
+public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, CreateUserResponse>
 {
+    private readonly IUserRepository _userRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
-    private readonly IIdentityService _identityService;
+    private readonly UserManager<ApplicationUser> _userManager;
 
     public CreateUserCommandHandler(
+        IUserRepository userRepository,
         IIdentityUnitOfWork unitOfWork,
-        IIdentityService identityService
-    )
+        UserManager<ApplicationUser> userManager)
     {
+        _userRepository = userRepository;
         _unitOfWork = unitOfWork;
-        _identityService = identityService;
+        _userManager = userManager;
     }
 
-    public async Task<Guid> Handle(CreateUserCommand request, CancellationToken cancellationToken)
+    public async Task<CreateUserResponse> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
-        // Create value objects
-        var email = Email.Create(request.Email);
-        var userName = UserName.Create(request.UserName);
-
-        // Check uniqueness using Specification Pattern
-        var emailSpec = new UserByEmailSpecification(email);
-        var existingUserByEmail = await _unitOfWork.Users.FirstOrDefaultAsync(
-            emailSpec,
-            cancellationToken
-        );
-        if (existingUserByEmail != null)
-            throw new DuplicateUserException("email", request.Email);
-
-        var userNameSpec = new UserByUserNameSpecification(userName);
-        var existingUserByUserName = await _unitOfWork.Users.FirstOrDefaultAsync(
-            userNameSpec,
-            cancellationToken
-        );
-        if (existingUserByUserName != null)
-            throw new DuplicateUserException("userName", request.UserName);
-
-        // Create ASP.NET Identity user with password
-        var (result, identityUserId) = await _identityService.CreateUserAsync(
-            request.Email,
-            request.Password
-        );
-        if (!result)
-            throw new InvalidOperationException("Failed to create ASP.NET Identity user");
-
-        // Create domain entity
-        var user = request.Role switch
+        // Check if email already exists
+        if (!await _userRepository.IsEmailUniqueAsync(request.Email))
         {
-            UserRole.Teacher => User.CreateTeacher(Guid.Parse(identityUserId), email, userName),
-            UserRole.Student => User.CreateStudent(Guid.Parse(identityUserId), email, userName),
-            UserRole.Admin => User.CreateAdmin(Guid.Parse(identityUserId), email, userName),
-            UserRole.Staff => User.CreateStaff(Guid.Parse(identityUserId), email, userName),
-            _ => throw new ArgumentException($"Invalid role: {request.Role}"),
+            throw new InvalidOperationException($"Email {request.Email} is already in use");
+        }
+
+        // Check if username already exists
+        if (!await _userRepository.IsUserNameUniqueAsync(request.UserName))
+        {
+            throw new InvalidOperationException($"Username {request.UserName} is already in use");
+        }
+
+        // Create the appropriate TPT entity using factory methods
+        ApplicationUser user = request.Role switch
+        {
+            UserRole.Teacher => Teacher.Create(
+                Guid.NewGuid(),
+                request.Email,
+                request.UserName,
+                request.FirstName,
+                request.LastName,
+                request.Bio,
+                request.Specialization
+            ),
+            UserRole.Student => Student.Create(
+                Guid.NewGuid(),
+                request.Email,
+                request.UserName,
+                request.FirstName,
+                request.LastName,
+                //request.DateOfBirth ?? DateTime.Today.AddYears(-18),
+                request.DateOfBirth?.ToUniversalTime() ?? DateTime.UtcNow.Date.AddYears(-18),
+                request.Bio,
+                request.Major
+            ),
+            _ => throw new ArgumentException($"Unsupported user role: {request.Role}")
         };
 
-        // Save to database
-        await _unitOfWork.Users.AddAsync(user, cancellationToken);
+        // Create user with password using UserManager for proper Identity integration
+        var result = await _userManager.CreateAsync(user, request.Password);
+
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+            throw new InvalidOperationException($"Failed to create user: {errors}");
+        }
+
+        // Save changes to persist domain events
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return user.Id;
+        return new CreateUserResponse
+        {
+            Id = user.Id,
+            Email = user.Email ?? string.Empty,
+            UserName = user.UserName ?? string.Empty,
+            FullName = user.FullName,
+            Role = user.Role.ToString(),
+            CreatedAt = user.CreatedAt
+        };
     }
 }

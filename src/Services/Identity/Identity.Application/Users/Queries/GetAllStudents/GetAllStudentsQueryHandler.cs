@@ -1,20 +1,20 @@
 using Identity.Application.Common.Interfaces;
-using Identity.Application.Common.Specifications;
+using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
 
 namespace Identity.Application.Users.Queries.GetAllStudents;
 
 /// <summary>
-/// Handler for GetAllStudentsQuery
+/// Handler for GetAllStudentsQuery - Updated for TPT pattern
 /// </summary>
 public class GetAllStudentsQueryHandler
     : IRequestHandler<GetAllStudentsQuery, GetAllStudentsResponse>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IStudentRepository _studentRepository;
 
-    public GetAllStudentsQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetAllStudentsQueryHandler(IStudentRepository studentRepository)
     {
-        _unitOfWork = unitOfWork;
+        _studentRepository = studentRepository;
     }
 
     public async Task<GetAllStudentsResponse> Handle(
@@ -22,32 +22,46 @@ public class GetAllStudentsQueryHandler
         CancellationToken cancellationToken
     )
     {
-        var spec = new StudentsWithProfilesSpecification(
-            request.IsProfileComplete,
-            request.HasMajor,
-            request.IsAdult
-        );
+        // Get all students using new Application repository interface
+        var allStudents = await _studentRepository.GetAllAsync();
 
-        var totalCount = await _unitOfWork.Users.CountAsync(spec, cancellationToken);
-        var allStudents = await _unitOfWork.Users.GetAllAsync(spec, cancellationToken);
+        // Apply filters based on request parameters
+        var filteredStudents = allStudents.AsEnumerable();
+
+        if (request.IsProfileComplete.HasValue)
+        {
+            filteredStudents = filteredStudents.Where(s => s.IsProfileComplete() == request.IsProfileComplete.Value);
+        }
+
+        if (request.HasMajor.HasValue)
+        {
+            filteredStudents = filteredStudents.Where(s => s.HasMajor() == request.HasMajor.Value);
+        }
+
+        if (request.IsAdult.HasValue)
+        {
+            filteredStudents = filteredStudents.Where(s => s.IsAdult() == request.IsAdult.Value);
+        }
+
+        var totalCount = filteredStudents.Count();
 
         // Manual pagination
-        var pagedStudents = allStudents
+        var pagedStudents = filteredStudents
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize);
 
         var studentDtos = pagedStudents.Select(student => new StudentSummaryDto
         {
             UserId = student.Id,
-            Email = student.Email.Value,
-            UserName = student.UserName.Value,
-            FullName = student.StudentProfile?.FullName ?? string.Empty,
-            DateOfBirth = student.StudentProfile?.DateOfBirth ?? default,
-            Age = student.StudentProfile?.GetAge() ?? 0,
-            Major = student.StudentProfile?.Major,
-            IsProfileComplete = student.StudentProfile?.IsProfileComplete() ?? false,
-            HasMajor = student.StudentProfile?.HasMajor() ?? false,
-            IsAdult = student.StudentProfile?.IsAdult() ?? false,
+            Email = student.Email ?? string.Empty,
+            UserName = student.UserName ?? string.Empty,
+            FullName = student.FullName,
+            DateOfBirth = student.DateOfBirth,
+            Age = student.GetAge(),
+            Major = student.Major,
+            IsProfileComplete = student.IsProfileComplete(),
+            HasMajor = student.HasMajor(),
+            IsAdult = student.IsAdult(),
             CreatedAt = student.CreatedAt,
             LastLoginAt = student.LastLoginAt,
         });
@@ -62,16 +76,16 @@ public class GetAllStudentsQueryHandler
 }
 
 /// <summary>
-/// Handler for SearchStudentsQuery
+/// Handler for SearchStudentsQuery - Updated for TPT pattern
 /// </summary>
 public class SearchStudentsQueryHandler
     : IRequestHandler<SearchStudentsQuery, GetAllStudentsResponse>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IStudentRepository _studentRepository;
 
-    public SearchStudentsQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public SearchStudentsQueryHandler(IStudentRepository studentRepository)
     {
-        _unitOfWork = unitOfWork;
+        _studentRepository = studentRepository;
     }
 
     public async Task<GetAllStudentsResponse> Handle(
@@ -79,28 +93,46 @@ public class SearchStudentsQueryHandler
         CancellationToken cancellationToken
     )
     {
-        var spec = new SearchStudentsSpecification(request.Major, request.SearchTerm);
+        // Get all students using new Application repository interface
+        var allStudents = await _studentRepository.GetAllAsync();
 
-        var totalCount = await _unitOfWork.Users.CountAsync(spec, cancellationToken);
-        var allStudents = await _unitOfWork.Users.GetAllAsync(spec, cancellationToken);
+        // Apply search filters
+        var filteredStudents = allStudents.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(request.Major))
+        {
+            filteredStudents = filteredStudents.Where(s =>
+                s.Major != null &&
+                s.Major.Contains(request.Major, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.SearchTerm))
+        {
+            filteredStudents = filteredStudents.Where(s =>
+                s.FullName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+                (s.Email != null && s.Email.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)) ||
+                (s.UserName != null && s.UserName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        var totalCount = filteredStudents.Count();
 
         // Manual pagination
-        var pagedStudents = allStudents
+        var pagedStudents = filteredStudents
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize);
 
         var studentDtos = pagedStudents.Select(student => new StudentSummaryDto
         {
             UserId = student.Id,
-            Email = student.Email.Value,
-            UserName = student.UserName.Value,
-            FullName = student.StudentProfile?.FullName ?? string.Empty,
-            DateOfBirth = student.StudentProfile?.DateOfBirth ?? default,
-            Age = student.StudentProfile?.GetAge() ?? 0,
-            Major = student.StudentProfile?.Major,
-            IsProfileComplete = student.StudentProfile?.IsProfileComplete() ?? false,
-            HasMajor = student.StudentProfile?.HasMajor() ?? false,
-            IsAdult = student.StudentProfile?.IsAdult() ?? false,
+            Email = student.Email ?? string.Empty,
+            UserName = student.UserName ?? string.Empty,
+            FullName = student.FullName,
+            DateOfBirth = student.DateOfBirth,
+            Age = student.GetAge(),
+            Major = student.Major,
+            IsProfileComplete = student.IsProfileComplete(),
+            HasMajor = student.HasMajor(),
+            IsAdult = student.IsAdult(),
             CreatedAt = student.CreatedAt,
             LastLoginAt = student.LastLoginAt,
         });
@@ -115,16 +147,16 @@ public class SearchStudentsQueryHandler
 }
 
 /// <summary>
-/// Handler for GetStudentsByAgeRangeQuery
+/// Handler for GetStudentsByAgeRangeQuery - Updated for TPT pattern
 /// </summary>
 public class GetStudentsByAgeRangeQueryHandler
     : IRequestHandler<GetStudentsByAgeRangeQuery, GetAllStudentsResponse>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IStudentRepository _studentRepository;
 
-    public GetStudentsByAgeRangeQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetStudentsByAgeRangeQueryHandler(IStudentRepository studentRepository)
     {
-        _unitOfWork = unitOfWork;
+        _studentRepository = studentRepository;
     }
 
     public async Task<GetAllStudentsResponse> Handle(
@@ -132,28 +164,35 @@ public class GetStudentsByAgeRangeQueryHandler
         CancellationToken cancellationToken
     )
     {
-        var spec = new StudentsByAgeRangeSpecification(request.MinAge, request.MaxAge);
+        // Get all students using new Application repository interface
+        var allStudents = await _studentRepository.GetAllAsync();
 
-        var totalCount = await _unitOfWork.Users.CountAsync(spec, cancellationToken);
-        var allStudents = await _unitOfWork.Users.GetAllAsync(spec, cancellationToken);
+        // Apply age range filter
+        var filteredStudents = allStudents.Where(s =>
+        {
+            var age = s.GetAge();
+            return age >= request.MinAge && age <= request.MaxAge;
+        });
+
+        var totalCount = filteredStudents.Count();
 
         // Manual pagination
-        var pagedStudents = allStudents
+        var pagedStudents = filteredStudents
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize);
 
         var studentDtos = pagedStudents.Select(student => new StudentSummaryDto
         {
             UserId = student.Id,
-            Email = student.Email.Value,
-            UserName = student.UserName.Value,
-            FullName = student.StudentProfile?.FullName ?? string.Empty,
-            DateOfBirth = student.StudentProfile?.DateOfBirth ?? default,
-            Age = student.StudentProfile?.GetAge() ?? 0,
-            Major = student.StudentProfile?.Major,
-            IsProfileComplete = student.StudentProfile?.IsProfileComplete() ?? false,
-            HasMajor = student.StudentProfile?.HasMajor() ?? false,
-            IsAdult = student.StudentProfile?.IsAdult() ?? false,
+            Email = student.Email ?? string.Empty,
+            UserName = student.UserName ?? string.Empty,
+            FullName = student.FullName,
+            DateOfBirth = student.DateOfBirth,
+            Age = student.GetAge(),
+            Major = student.Major,
+            IsProfileComplete = student.IsProfileComplete(),
+            HasMajor = student.HasMajor(),
+            IsAdult = student.IsAdult(),
             CreatedAt = student.CreatedAt,
             LastLoginAt = student.LastLoginAt,
         });

@@ -1,27 +1,25 @@
-using System.Security.Claims;
+using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces;
-using Identity.Application.Common.Specifications;
-using Identity.Domain.Enums;
+using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
-using Microsoft.AspNetCore.Http;
 
 namespace Identity.Application.Users.Commands.UpdateStudentProfile;
 
 /// <summary>
 /// Handler for UpdateStudentProfileCommand
+/// Updated for TPT pattern - works directly with Student entity using IStudentRepository
 /// </summary>
 public class UpdateStudentProfileCommandHandler : IRequestHandler<UpdateStudentProfileCommand>
 {
+    private readonly IStudentRepository _studentRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
-    private readonly IHttpContextAccessor _httpContextAccessor;
 
     public UpdateStudentProfileCommandHandler(
-        IIdentityUnitOfWork unitOfWork,
-        IHttpContextAccessor httpContextAccessor
-    )
+        IStudentRepository studentRepository,
+        IIdentityUnitOfWork unitOfWork)
     {
+        _studentRepository = studentRepository;
         _unitOfWork = unitOfWork;
-        _httpContextAccessor = httpContextAccessor;
     }
 
     public async Task Handle(
@@ -29,31 +27,13 @@ public class UpdateStudentProfileCommandHandler : IRequestHandler<UpdateStudentP
         CancellationToken cancellationToken
     )
     {
-        // Get current user ID from claims
-        var userId = _httpContextAccessor
-            .HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)
-            ?.Value;
-        if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out var userGuid))
-            throw new UnauthorizedAccessException("User not authenticated");
+        // Get student from database using new Application repository interface
+        var student = await _studentRepository.FindByIdAsync(request.UserId, cancellationToken);
+        if (student == null)
+            throw new NotFoundException("Student", request.UserId);
 
-        // Get user from database with student profile
-        var userSpec = new UserByIdWithStudentProfileSpecification(userGuid);
-        var user = await _unitOfWork.Users.FirstOrDefaultAsync(userSpec, cancellationToken);
-        if (user == null)
-            throw new InvalidOperationException("User not found");
-
-        // Verify user is a student
-        if (user.Role != UserRole.Student)
-            throw new InvalidOperationException("Only students can update student profiles");
-
-        // Check if student profile exists
-        if (user.StudentProfile == null)
-            throw new InvalidOperationException(
-                "Student profile does not exist. Create profile first."
-            );
-
-        // Update profile
-        user.StudentProfile.UpdateProfile(
+        // Update student profile using TPT entity methods
+        student.UpdateProfile(
             request.FirstName,
             request.LastName,
             request.DateOfBirth,
@@ -61,7 +41,10 @@ public class UpdateStudentProfileCommandHandler : IRequestHandler<UpdateStudentP
             request.Major
         );
 
-        // Save changes
+        // Update the student entity using the repository
+        await _studentRepository.UpdateAsync(student, cancellationToken);
+
+        // Save changes to persist domain events
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

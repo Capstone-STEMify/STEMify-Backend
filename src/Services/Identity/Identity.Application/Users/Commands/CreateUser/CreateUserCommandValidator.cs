@@ -35,11 +35,55 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
             .Matches(@"\d")
             .WithMessage("Password must contain at least one digit");
 
+        RuleFor(x => x.FirstName)
+            .NotEmpty()
+            .WithMessage("First name is required")
+            .MaximumLength(50)
+            .WithMessage("First name must not exceed 50 characters");
+
+        RuleFor(x => x.LastName)
+            .NotEmpty()
+            .WithMessage("Last name is required")
+            .MaximumLength(50)
+            .WithMessage("Last name must not exceed 50 characters");
+
         RuleFor(x => x.Role).IsInEnum().WithMessage("Role must be a valid user role");
 
-        RuleFor(x => x.FullName)
+        // Role-specific validations
+        RuleFor(x => x.Bio)
+            .MaximumLength(500)
+            .WithMessage("Bio must not exceed 500 characters")
+            .When(x => !string.IsNullOrEmpty(x.Bio));
+
+        RuleFor(x => x.Specialization)
+            .MaximumLength(200)
+            .WithMessage("Specialization must not exceed 200 characters")
+            .When(x => !string.IsNullOrEmpty(x.Specialization));
+
+        RuleFor(x => x.Major)
             .MaximumLength(100)
-            .WithMessage("Full name must not exceed 100 characters")
-            .When(x => !string.IsNullOrEmpty(x.FullName));
+            .WithMessage("Major must not exceed 100 characters")
+            .When(x => !string.IsNullOrEmpty(x.Major));
+
+        RuleFor(x => x.DateOfBirth)
+            .LessThan(DateTime.Today)
+            .WithMessage("Date of birth must be in the past")
+            .GreaterThan(DateTime.Today.AddYears(-120))
+            .WithMessage("Date of birth cannot be more than 120 years ago")
+            .When(x => x.DateOfBirth.HasValue);
+
+        // Student age validation
+        RuleFor(x => x.DateOfBirth)
+            .Must(dob => dob.HasValue && CalculateAge(dob.Value) >= 16)
+            .WithMessage("Student must be at least 16 years old")
+            .When(x => x.Role == Identity.Domain.Enums.UserRole.Student && x.DateOfBirth.HasValue);
+    }
+
+    private static int CalculateAge(DateTime dateOfBirth)
+    {
+        var today = DateTime.Today;
+        var age = today.Year - dateOfBirth.Year;
+        if (dateOfBirth.Date > today.AddYears(-age)) age--;
+        return age;
     }
 }

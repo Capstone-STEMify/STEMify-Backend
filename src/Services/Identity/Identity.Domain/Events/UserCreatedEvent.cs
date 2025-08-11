@@ -6,6 +6,6 @@ public record UserCreatedEvent(
     Guid UserId,
     string Email,
     string UserName,
-    string Role,
+    string UserType,
     DateTime CreatedAt
 ) : DomainEvent;

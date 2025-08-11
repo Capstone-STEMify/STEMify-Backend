@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Caching\Caching.csproj" />
     <ProjectReference Include="..\Resource.Application\Resource.Application.csproj" />
     <ProjectReference Include="..\Resource.Domain\Resource.Domain.csproj" />
   </ItemGroup>

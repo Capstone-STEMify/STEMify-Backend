@@ -4,6 +4,7 @@ using MassTransit;
 using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Common.Interfaces.Cache;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 
@@ -13,17 +14,20 @@ namespace Resource.Application.Handlers.Course
     {
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly IPublishEndpoint _publishEndpoint;
+        //private readonly IUserCacheService _userCache;
         private readonly ICloudinaryService _cloudinaryService;
 
         public CreateCourseCommandHandler(
             IResourceUnitOfWork unitOfWork,
             IPublishEndpoint publishEndpoint,
             ICloudinaryService cloudinaryService
+            //IUserCacheService userCache
         )
         {
             _unitOfWork = unitOfWork;
             _publishEndpoint = publishEndpoint;
             _cloudinaryService = cloudinaryService;
+            //_userCache = userCache;
         }
 
         public async Task<CourseResponse> Handle(
@@ -38,6 +42,10 @@ namespace Resource.Application.Handlers.Course
                 //{
                 //    throw new UnauthorizedAccessException("User is not a teacher or does not exist.");
                 //}
+
+                // Validate the student exists
+               //await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
+
                 string imageUrl = "";
                 if (request.ImageBytes != null && request.ImageBytes.Length > 0)
                 {
@@ -58,7 +66,7 @@ namespace Resource.Application.Handlers.Course
                     Description = request.Description,
                     NumberOfSection = request.NumberOfSection,
                     Duration = request.Duration,
-                    Status = (Domain.Enums.CourseStatus)(int)request.Status,
+                    Status = Domain.Enums.CourseStatus.Draft,
                     IsPublic = request.IsPublic,
                     CreatedByUserId = request.CreatedByUserId,
                     AgeRangeId = request.AgeRangeId,

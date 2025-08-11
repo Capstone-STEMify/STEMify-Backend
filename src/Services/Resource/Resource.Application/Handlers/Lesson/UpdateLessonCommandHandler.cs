@@ -47,12 +47,14 @@ namespace Resource.Application.Handlers.Lesson
                     imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
                 }
 
-                lesson.Description = request.Description;
-                lesson.Duration = request.Duration;
+                if(!string.IsNullOrEmpty(request.Description))
+                    lesson.Description = request.Description;
                 lesson.Status = (Domain.Enums.LessonStatus)(int)request.Status;
-                lesson.Title = request.Title;
+                if (!string.IsNullOrEmpty(request.Title))
+                    lesson.Title = request.Title;
+                if (request.OrderIndex.HasValue)
+                    lesson.OrderIndex = request.OrderIndex.Value;
                 lesson.ImageUrl = imageUrl;
-                lesson.OrderIndex = request.OrderIndex;
                 lesson.LastModifiedDate = DateTimeOffset.UtcNow;
 
                 await _unitOfWork.Lessons.UpdateAsync(lesson, cancellationToken);

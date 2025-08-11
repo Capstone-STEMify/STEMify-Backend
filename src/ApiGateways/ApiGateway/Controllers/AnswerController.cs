@@ -8,8 +8,6 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    // ⚠️ TESTING: Temporarily commented out for Classroom-only testing
-    /*
     [Route("api/answers")]
     [ApiController]
     [Authorize]
@@ -23,7 +21,7 @@ namespace ApiGateway.Controllers
                 answerBusiness ?? throw new ArgumentNullException(nameof(answerBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetAnswerById(int id)
         {
@@ -94,5 +92,4 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<AnswerResponse>>(answers));
         }
     }
-    */
 }

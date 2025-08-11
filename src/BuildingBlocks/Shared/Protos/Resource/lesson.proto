@@ -1,4 +1,4 @@
-syntax = "proto3";
+﻿syntax = "proto3";
 
 option csharp_namespace = "Shared.Protos.Resource";
 
@@ -15,6 +15,7 @@ service LessonService {
     rpc DeleteLesson (DeleteLessonRequest) returns (google.protobuf.Empty);
     rpc ListLessons (google.protobuf.Empty) returns (LessonList);
     rpc QueryLessons (QueryLessonsRequest) returns (PagedLessonList);
+    rpc UpdateLessonsOrder (UpdateLessonsOrderRequest) returns (google.protobuf.Empty);
 }
 
 enum LessonStatus {
@@ -53,12 +54,11 @@ message CreateLessonRequest {
 
 message UpdateLessonRequest {
     int32 id = 1;
-    string title = 2;
+    google.protobuf.StringValue title = 2;
     google.protobuf.BytesValue image = 3;
-    string description = 4;
-    int32 duration = 5;
-    int32 orderIndex = 6;
-    LessonStatus status = 7;
+    google.protobuf.StringValue description = 4;
+    google.protobuf.Int32Value orderIndex = 5;
+    LessonStatus status = 6;
 }
 
 message GetLessonRequest {
@@ -114,4 +114,8 @@ message PagedLessonList {
     int32 pageNumber = 3;
     int32 pageSize = 4;
     int32 totalPages = 5;
+}
+message UpdateLessonsOrderRequest {
+    int32 courseId = 1;
+    repeated int32 orderedLessonIds = 2;
 }

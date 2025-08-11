@@ -137,7 +137,7 @@ namespace Business.Extensions.Mapping
             {
                 ContentType = (Shared.Protos.Resource.ContentType)contentUpdate.ContentType,
                 ContentName = contentUpdate.ContentName,
-                FileName = contentUpdate.FileName,
+                FileName = contentUpdate.File == null ? "" : contentUpdate.File.FileName,
                 File = fileValue,
                 Status = (Shared.Protos.Resource.ContentStatus)contentUpdate.Status,
             };

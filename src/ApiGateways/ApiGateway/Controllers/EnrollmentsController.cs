@@ -9,7 +9,7 @@ namespace ApiGateway.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    //[Authorize]
+    [Authorize]
     public class EnrollmentsController : ControllerBase
     {
         private readonly IEnrollmentBusiness _enrollmentBusiness;

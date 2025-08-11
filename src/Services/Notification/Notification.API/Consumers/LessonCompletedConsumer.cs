@@ -1,7 +1,9 @@
 ﻿using EventBus.Messages;
 using MassTransit;
 using MediatR;
+using Microsoft.AspNetCore.SignalR;
 using Notification.Application.Commands;
+using Notification.Application.Common.Hubs;
 using Notification.Application.Common.Interfaces.Services;
 using Notification.Infrastructure.Helpers;
 
@@ -12,16 +14,19 @@ namespace Notification.API.Consumers
         private readonly IMediator _mediator;
         private readonly ILogger<LessonCompletedConsumer> _logger;
         private readonly IEmailService _emailService;
+        private readonly IHubContext<NotificationHub> _hubContext;
 
         public LessonCompletedConsumer(
             IMediator mediator,
             ILogger<LessonCompletedConsumer> logger,
-            IEmailService emailService
+            IEmailService emailService,
+            IHubContext<NotificationHub> hubContext
         )
         {
             _mediator = mediator;
             _logger = logger;
             _emailService = emailService;
+            _hubContext = hubContext;
         }
 
         public async Task Consume(ConsumeContext<LessonCompletedEvent> context)
@@ -39,10 +44,14 @@ namespace Notification.API.Consumers
                 Message =
                     $"You've just completed the lesson **{request.LessonName}**! \n"
                     + $"Keep up the great work and continue your learning journey.",
-                ClickUrl = $"/api/lessons/{request.LessonId}",
+                ClickUrl = $"/resource/lesson/{request.LessonId}",
             };
 
             await _mediator.Send(command);
+
+            // Send notification to SignalR clients
+            await _hubContext.Clients.User(request.StudentId)
+                .SendAsync("ReceiveNotification", command);
 
             // Send email
             if (!string.IsNullOrEmpty(request.StudentEmail))

@@ -1,4 +1,5 @@
 ﻿using Business.BusinessServices.LessonBusiness;
+using Business.BusinessServices.SectionBusiness;
 using Business.Models.Lesson;
 using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Authorization;
@@ -8,22 +9,22 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    // ⚠️ TESTING: Temporarily commented out for Classroom-only testing
-    /*
     [Route("api/lessons")]
     [ApiController]
-    [Authorize]
     public class LessonController : ControllerBase
     {
         private readonly ILessonBusiness _lessonBusiness;
+        private readonly ISectionBusiness _sectionBusiness;
 
-        public LessonController(ILessonBusiness lessonBusiness)
+        public LessonController(ILessonBusiness lessonBusiness, ISectionBusiness sectionBusiness)
         {
             _lessonBusiness =
                 lessonBusiness ?? throw new ArgumentNullException(nameof(lessonBusiness));
+            _sectionBusiness =
+                sectionBusiness ?? throw new ArgumentNullException(nameof(sectionBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetLessonById(int id)
         {
@@ -36,6 +37,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> CreateLesson([FromForm] LessonCreateRequest request)
         {
             if (request == null)
@@ -52,6 +54,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize]
         public async Task<IActionResult> UpdateLesson(
             int id,
             [FromForm] LessonUpdateRequest request
@@ -64,21 +67,35 @@ namespace ApiGateway.Controllers
                 );
             }
 
-            var updatedLesson = await _lessonBusiness.UpdateLessonAsync(id, request);
-            if (updatedLesson == null)
+            if (request.OrderedSectionIds != null && request.OrderedSectionIds.Count() > 0)
             {
-                return NotFound($"Lesson with ID {id} not found.");
+                await _sectionBusiness.UpdateSectionsOrderAsync(
+                    id,
+                    request.OrderedSectionIds.ToList()
+                );
+                return Ok(
+                    new ApiSuccessResult<string?>(
+                        null, message: "Successfully update sections order"
+                    )
+                );
+            } else
+            {
+                var updatedLesson = await _lessonBusiness.UpdateLessonAsync(id, request);
+                if (updatedLesson == null)
+                {
+                    return NotFound($"Lesson with ID {id} not found.");
+                }
+                return Ok(
+                    new ApiSuccessResult<LessonResponse>(
+                        updatedLesson,
+                        message: "Successfully update lesson"
+                    )
+                );
             }
-
-            return Ok(
-                new ApiSuccessResult<LessonResponse>(
-                    updatedLesson,
-                    message: "Successfully update lesson"
-                )
-            );
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> DeleteLesson(int id)
         {
             await _lessonBusiness.DeleteLessonAsync(id);
@@ -94,5 +111,4 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<LessonResponse>>(lessons));
         }
     }
-    */
 }

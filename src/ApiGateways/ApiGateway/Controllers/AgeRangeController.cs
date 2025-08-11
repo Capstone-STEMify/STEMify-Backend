@@ -7,8 +7,6 @@ using Shared.SeedWork;
 
 namespace ApiGateway.Controllers
 {
-    // ⚠️ TESTING: Temporarily commented out for Classroom-only testing
-    /*
     [Route("api/ageranges")]
     [ApiController]
     public class AgeRangeController : ControllerBase
@@ -21,7 +19,7 @@ namespace ApiGateway.Controllers
                 ageRangeBusiness ?? throw new ArgumentNullException(nameof(ageRangeBusiness));
         }
 
-        [EnableRateLimiting("Fixed")]
+        //[EnableRateLimiting("Fixed")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetAgeRangeById(int id)
         {
@@ -95,5 +93,5 @@ namespace ApiGateway.Controllers
             return Ok(new ApiSuccessResult<PageList<AgeRangeResponse>>(ageRanges));
         }
     }
-    */
+    
 }

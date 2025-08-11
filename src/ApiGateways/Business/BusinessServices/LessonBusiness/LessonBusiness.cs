@@ -4,6 +4,8 @@ using Caching.Cache;
 using Infrastructure.Abstractions.Paging;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.LessonGrpcProxy;
+using Shared.Protos.Resource;
+using LessonResponse = Business.Models.Lesson.LessonResponse;
 
 namespace Business.BusinessServices.LessonBusiness
 {
@@ -107,6 +109,11 @@ namespace Business.BusinessServices.LessonBusiness
                 _logger.LogInformation("Created lesson {LessonId}.", result.Id);
 
                 var response = result.ToLessonResponse();
+                
+                // Cleared cache for course
+                var cacheKey = $"{CacheKeys.Key_Course_By_Id}{request.CourseId}";
+                await _cache.ClearAsync(cacheKey);
+                _logger.LogInformation("Cleared cache for course {CourseId}.", request.CourseId);
 
                 return response;
             }
@@ -179,6 +186,20 @@ namespace Business.BusinessServices.LessonBusiness
                 _logger.LogError(ex, "Error in GetPagedLessonList");
                 throw;
             }
+        }
+
+        public async Task UpdateLessonsOrderAsync(int courseId, IReadOnlyList<int> orderedLessonIds)
+        {
+            var lessonsOrderUpdateRequest = new UpdateLessonsOrderRequest
+            {
+                CourseId = courseId,
+                OrderedLessonIds = { orderedLessonIds }
+            };
+
+            await _lessonServiceProxy.UpdateLessonsOrderAsync(
+                lessonsOrderUpdateRequest
+            );
+            _logger.LogInformation("Updated lessons order of course with ID {id} via gRPC.", courseId);
         }
     }
 }

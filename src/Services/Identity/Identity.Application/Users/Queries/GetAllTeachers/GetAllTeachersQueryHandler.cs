@@ -1,20 +1,20 @@
 using Identity.Application.Common.Interfaces;
-using Identity.Application.Common.Specifications;
+using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
 
 namespace Identity.Application.Users.Queries.GetAllTeachers;
 
 /// <summary>
-/// Handler for GetAllTeachersQuery
+/// Handler for GetAllTeachersQuery - Updated for TPT pattern
 /// </summary>
 public class GetAllTeachersQueryHandler
     : IRequestHandler<GetAllTeachersQuery, GetAllTeachersResponse>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly ITeacherRepository _teacherRepository;
 
-    public GetAllTeachersQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public GetAllTeachersQueryHandler(ITeacherRepository teacherRepository)
     {
-        _unitOfWork = unitOfWork;
+        _teacherRepository = teacherRepository;
     }
 
     public async Task<GetAllTeachersResponse> Handle(
@@ -22,28 +22,38 @@ public class GetAllTeachersQueryHandler
         CancellationToken cancellationToken
     )
     {
-        var spec = new TeachersWithProfilesSpecification(
-            request.IsProfileComplete,
-            request.HasSpecialization
-        );
+        // Get all teachers using new Application repository interface
+        var allTeachers = await _teacherRepository.GetAllAsync();
 
-        var totalCount = await _unitOfWork.Users.CountAsync(spec, cancellationToken);
-        var allTeachers = await _unitOfWork.Users.GetAllAsync(spec, cancellationToken);
+        // Apply filters based on request parameters
+        var filteredTeachers = allTeachers.AsEnumerable();
+
+        if (request.IsProfileComplete.HasValue)
+        {
+            filteredTeachers = filteredTeachers.Where(t => t.IsProfileComplete() == request.IsProfileComplete.Value);
+        }
+
+        if (request.HasSpecialization.HasValue)
+        {
+            filteredTeachers = filteredTeachers.Where(t => t.HasSpecialization() == request.HasSpecialization.Value);
+        }
+
+        var totalCount = filteredTeachers.Count();
 
         // Manual pagination
-        var pagedTeachers = allTeachers
+        var pagedTeachers = filteredTeachers
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize);
 
         var teacherDtos = pagedTeachers.Select(teacher => new TeacherSummaryDto
         {
             UserId = teacher.Id,
-            Email = teacher.Email.Value,
-            UserName = teacher.UserName.Value,
-            FullName = teacher.TeacherProfile?.FullName ?? string.Empty,
-            Specialization = teacher.TeacherProfile?.Specialization,
-            IsProfileComplete = teacher.TeacherProfile?.IsProfileComplete() ?? false,
-            HasSpecialization = teacher.TeacherProfile?.HasSpecialization() ?? false,
+            Email = teacher.Email ?? string.Empty,
+            UserName = teacher.UserName ?? string.Empty,
+            FullName = teacher.FullName,
+            Specialization = teacher.Specialization,
+            IsProfileComplete = teacher.IsProfileComplete(),
+            HasSpecialization = teacher.HasSpecialization(),
             CreatedAt = teacher.CreatedAt,
             LastLoginAt = teacher.LastLoginAt,
         });
@@ -58,16 +68,16 @@ public class GetAllTeachersQueryHandler
 }
 
 /// <summary>
-/// Handler for SearchTeachersQuery
+/// Handler for SearchTeachersQuery - Updated for TPT pattern
 /// </summary>
 public class SearchTeachersQueryHandler
     : IRequestHandler<SearchTeachersQuery, GetAllTeachersResponse>
 {
-    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly ITeacherRepository _teacherRepository;
 
-    public SearchTeachersQueryHandler(IIdentityUnitOfWork unitOfWork)
+    public SearchTeachersQueryHandler(ITeacherRepository teacherRepository)
     {
-        _unitOfWork = unitOfWork;
+        _teacherRepository = teacherRepository;
     }
 
     public async Task<GetAllTeachersResponse> Handle(
@@ -75,25 +85,43 @@ public class SearchTeachersQueryHandler
         CancellationToken cancellationToken
     )
     {
-        var spec = new SearchTeachersSpecification(request.Specialization, request.SearchTerm);
+        // Get all teachers using new Application repository interface
+        var allTeachers = await _teacherRepository.GetAllAsync();
 
-        var totalCount = await _unitOfWork.Users.CountAsync(spec, cancellationToken);
-        var allTeachers = await _unitOfWork.Users.GetAllAsync(spec, cancellationToken);
+        // Apply search filters
+        var filteredTeachers = allTeachers.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(request.Specialization))
+        {
+            filteredTeachers = filteredTeachers.Where(t =>
+                t.Specialization != null &&
+                t.Specialization.Contains(request.Specialization, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.SearchTerm))
+        {
+            filteredTeachers = filteredTeachers.Where(t =>
+                t.FullName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase) ||
+                (t.Email != null && t.Email.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)) ||
+                (t.UserName != null && t.UserName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        var totalCount = filteredTeachers.Count();
 
         // Manual pagination
-        var pagedTeachers = allTeachers
+        var pagedTeachers = filteredTeachers
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize);
 
         var teacherDtos = pagedTeachers.Select(teacher => new TeacherSummaryDto
         {
             UserId = teacher.Id,
-            Email = teacher.Email.Value,
-            UserName = teacher.UserName.Value,
-            FullName = teacher.TeacherProfile?.FullName ?? string.Empty,
-            Specialization = teacher.TeacherProfile?.Specialization,
-            IsProfileComplete = teacher.TeacherProfile?.IsProfileComplete() ?? false,
-            HasSpecialization = teacher.TeacherProfile?.HasSpecialization() ?? false,
+            Email = teacher.Email ?? string.Empty,
+            UserName = teacher.UserName ?? string.Empty,
+            FullName = teacher.FullName,
+            Specialization = teacher.Specialization,
+            IsProfileComplete = teacher.IsProfileComplete(),
+            HasSpecialization = teacher.HasSpecialization(),
             CreatedAt = teacher.CreatedAt,
             LastLoginAt = teacher.LastLoginAt,
         });

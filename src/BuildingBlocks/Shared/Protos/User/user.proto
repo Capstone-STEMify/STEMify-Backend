@@ -9,6 +9,10 @@ package user;
 
 service GrpcUser{
 	rpc GetUserById (GetUserRequest) returns (GrpcUserResponse);
+    rpc CreateUser (CreateUserRequest) returns (CreateUserResponse);
+    rpc UpdateUser (UpdateUserRequest) returns (UpdateUserResponse);
+    rpc DeleteUser (DeleteUserRequest) returns (DeleteUserResponse);
+    rpc QueryUsers (QueryUsersRequest) returns (PagedUserList);
 }
 
 message GrpcUserResponse {
@@ -24,4 +28,60 @@ message GrpcUserModel {
 
 message GetUserRequest {
 	string id = 1;
+}
+
+message UpdateUserRequest {
+    string id = 1;
+    string email = 2;
+    string userName = 3;
+    string fullName = 4;
+}
+
+message UpdateUserResponse {
+    bool isSuccess = 1;
+}
+
+message DeleteUserRequest {
+    string id = 1;
+}
+
+message DeleteUserResponse {
+    bool isSuccess = 1;
+}
+
+message CreateUserRequest {
+    string email = 1;
+    string userName = 2;
+    string password = 3;
+    UserRole role = 4;
+    string firstName = 5;
+    string lastName = 6;
+}
+
+message CreateUserResponse {
+	string userId = 1;
+}
+
+message QueryUsersRequest {
+    int32 pageNumber = 1;
+    int32 pageSize = 2;
+    //string search = 3;
+    //string orderBy = 4;
+    //string sortDirection = 5;
+}
+
+message PagedUserList {
+    repeated GrpcUserModel users = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}
+
+enum UserRole {
+    GUEST = 0;
+    STUDENT = 1;
+    TEACHER = 2;
+    STAFF = 3;
+    ADMIN = 4;
 }

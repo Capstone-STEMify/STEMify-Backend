@@ -36,7 +36,7 @@ namespace Resource.Application.Handlers.Course
                         Slug = course.Slug,
                         Description = course.Description,
                         NumberOfSection = course.NumberOfSection,
-                        Duration = course.Duration,
+                        Duration = course.Lessons?.Sum(c => c.Duration) ?? 0,
                         Status = (CourseStatus)course.Status,
                         IsPublic = course.IsPublic,
                         CreatedByUserId = course.CreatedByUserId.ToString(),

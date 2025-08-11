@@ -177,23 +177,21 @@ public class UserTests
     }
 
     [Test]
-    public void Login_ShouldAddUserLoggedInEvent()
+    public void Login_ShouldNotAddDomainEvent()
     {
         // Arrange
         var user = User.CreateTeacher(Guid.NewGuid(), TestEmail, TestUserName);
         user.Activate();
         var ipAddress = "192.168.1.1";
         var userAgent = "Mozilla/5.0";
+        var initialEventCount = user.DomainEvents.Count;
 
         // Act
         user.Login(ipAddress, userAgent);
 
         // Assert
-        var loginEvent = user.DomainEvents.OfType<UserLoggedInEvent>().First();
-        loginEvent.UserId.Should().Be(user.Id);
-        loginEvent.Email.Should().Be(TestEmail.Value);
-        loginEvent.IpAddress.Should().Be(ipAddress);
-        loginEvent.UserAgent.Should().Be(userAgent);
+        // Login should not add domain events (UserLoggedInEvent is application concern)
+        user.DomainEvents.Count.Should().Be(initialEventCount);
     }
 
     [Test]
