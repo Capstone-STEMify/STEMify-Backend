@@ -1,4 +1,5 @@
 ﻿using Business.BusinessServices.CourseBusiness;
+using Business.BusinessServices.LessonBusiness;
 using Business.Models.Course;
 using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Authorization;
@@ -13,11 +14,13 @@ namespace ApiGateway.Controllers
     public class CourseController : ControllerBase
     {
         private readonly ICourseBusiness _courseBusiness;
+        private readonly ILessonBusiness _lessonBusiness;
 
-        public CourseController(ICourseBusiness courseBusiness)
+        public CourseController(ICourseBusiness courseBusiness, ILessonBusiness lessonBusiness)
         {
             _courseBusiness =
                 courseBusiness ?? throw new ArgumentNullException(nameof(courseBusiness));
+            _lessonBusiness = lessonBusiness ?? throw new ArgumentNullException(nameof(lessonBusiness));
         }
 
         //[EnableRateLimiting("Fixed")]
@@ -63,18 +66,30 @@ namespace ApiGateway.Controllers
                 );
             }
 
-            var updatedCourse = await _courseBusiness.UpdateCourseAsync(id, request);
-            if (updatedCourse == null)
+            if (request.OrderedLessonIds != null && request.OrderedLessonIds.Count > 0)
             {
-                return NotFound($"Course with ID {id} not found.");
+                await _lessonBusiness.UpdateLessonsOrderAsync(id, request.OrderedLessonIds);
+                return Ok(
+                    new ApiSuccessResult<string?>(
+                        null, message: "Successfully update lessons order"
+                    )
+                );
             }
+            else
+            {
+                var updatedCourse = await _courseBusiness.UpdateCourseAsync(id, request);
+                if (updatedCourse == null)
+                {
+                    return NotFound($"Course with ID {id} not found.");
+                }
 
-            return Ok(
-                new ApiSuccessResult<CourseResponse>(
-                    updatedCourse,
-                    message: "Successfully update course"
-                )
-            );
+                return Ok(
+                    new ApiSuccessResult<CourseResponse>(
+                        updatedCourse,
+                        message: "Successfully update course"
+                    )
+                );
+            }
         }
 
         [HttpDelete("{id}")]

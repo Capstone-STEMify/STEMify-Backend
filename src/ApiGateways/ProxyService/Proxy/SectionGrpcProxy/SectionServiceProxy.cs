@@ -58,5 +58,10 @@ namespace ProxyService.Proxy.SectionGrpcProxy
 
             return response;
         }
+
+        public async Task UpdateSectionsOrderAsync(UpdateSectionsOrderRequest request)
+        {
+            await _sectionClient.UpdateSectionsOrderAsync(request);
+        }
     }
 }

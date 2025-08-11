@@ -1,4 +1,4 @@
-using Identity.Application.Common.Interfaces;
+﻿using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Extensions;
 using Identity.Domain.Entities;
@@ -89,7 +89,7 @@ public static class DependencyInjection
             })
             .AddServer(options =>
             {
-                options.SetIssuer(new Uri(configuration["OpenIddict:Issuer"]));
+                options.SetIssuer(new Uri(configuration["OpenIddict:Issuer"] ?? "https://localhost:7131"));
                 options
                     .SetAuthorizationEndpointUris("/connect/authorize")
                     .SetTokenEndpointUris("/connect/token")

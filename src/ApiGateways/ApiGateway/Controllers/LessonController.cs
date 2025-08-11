@@ -1,4 +1,5 @@
 ﻿using Business.BusinessServices.LessonBusiness;
+using Business.BusinessServices.SectionBusiness;
 using Business.Models.Lesson;
 using Infrastructure.Abstractions.Paging;
 using Microsoft.AspNetCore.Authorization;
@@ -13,11 +14,14 @@ namespace ApiGateway.Controllers
     public class LessonController : ControllerBase
     {
         private readonly ILessonBusiness _lessonBusiness;
+        private readonly ISectionBusiness _sectionBusiness;
 
-        public LessonController(ILessonBusiness lessonBusiness)
+        public LessonController(ILessonBusiness lessonBusiness, ISectionBusiness sectionBusiness)
         {
             _lessonBusiness =
                 lessonBusiness ?? throw new ArgumentNullException(nameof(lessonBusiness));
+            _sectionBusiness =
+                sectionBusiness ?? throw new ArgumentNullException(nameof(sectionBusiness));
         }
 
         //[EnableRateLimiting("Fixed")]
@@ -63,18 +67,31 @@ namespace ApiGateway.Controllers
                 );
             }
 
-            var updatedLesson = await _lessonBusiness.UpdateLessonAsync(id, request);
-            if (updatedLesson == null)
+            if (request.OrderedSectionIds != null && request.OrderedSectionIds.Count() > 0)
             {
-                return NotFound($"Lesson with ID {id} not found.");
+                await _sectionBusiness.UpdateSectionsOrderAsync(
+                    id,
+                    request.OrderedSectionIds.ToList()
+                );
+                return Ok(
+                    new ApiSuccessResult<string?>(
+                        null, message: "Successfully update sections order"
+                    )
+                );
+            } else
+            {
+                var updatedLesson = await _lessonBusiness.UpdateLessonAsync(id, request);
+                if (updatedLesson == null)
+                {
+                    return NotFound($"Lesson with ID {id} not found.");
+                }
+                return Ok(
+                    new ApiSuccessResult<LessonResponse>(
+                        updatedLesson,
+                        message: "Successfully update lesson"
+                    )
+                );
             }
-
-            return Ok(
-                new ApiSuccessResult<LessonResponse>(
-                    updatedLesson,
-                    message: "Successfully update lesson"
-                )
-            );
         }
 
         [HttpDelete("{id}")]

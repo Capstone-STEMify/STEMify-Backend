@@ -4,6 +4,8 @@ using Caching.Cache;
 using Infrastructure.Abstractions.Paging;
 using Microsoft.Extensions.Logging;
 using ProxyService.Proxy.SectionGrpcProxy;
+using Shared.Protos.Resource;
+using SectionResponse = Business.Models.Section.SectionResponse;
 
 namespace Business.BusinessServices.SectionBusiness
 {
@@ -192,6 +194,20 @@ namespace Business.BusinessServices.SectionBusiness
                 _logger.LogError(ex, "Error in GetPagedSectionList");
                 throw;
             }
+        }
+
+        public async Task UpdateSectionsOrderAsync(int lessonId, IReadOnlyList<int> orderedSectionIds)
+        {
+            var sectionsOrderUpdateRequest = new UpdateSectionsOrderRequest
+            {
+                LessonId = lessonId,
+                OrderedSectionIds = { orderedSectionIds }
+            };
+
+            await _sectionServiceProxy.UpdateSectionsOrderAsync(
+                sectionsOrderUpdateRequest
+            );
+            _logger.LogInformation("Updated sections order of lesson with ID {id} via gRPC.", lessonId);
         }
     }
 }

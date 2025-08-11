@@ -10,5 +10,6 @@ namespace Business.Models.Lesson
         public string? Description { get; set; }
         public int? OrderIndex { get; set; }
         public LessonStatus? Status { get; set; }
+        public IReadOnlyList<int>? OrderedSectionIds { get; set; }
     }
 }

@@ -10,5 +10,6 @@ namespace ProxyService.Proxy.SectionGrpcProxy
         Task DeleteSectionAsync(int sectionId);
         Task<SectionList> GetAllSectionsAsync();
         Task<PagedSectionList> GetPagedSectionList(QuerySectionsRequest request);
+        Task UpdateSectionsOrderAsync(UpdateSectionsOrderRequest request);
     }
 }

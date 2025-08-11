@@ -34,6 +34,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> CreateSection([FromBody] SectionCreateRequest request)
         {
             if (request == null)
@@ -53,6 +54,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize]
         public async Task<IActionResult> UpdateSection(
             int id,
             [FromBody] SectionUpdateRequest request
@@ -80,6 +82,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> DeleteSection(int id)
         {
             await _sectionBusiness.DeleteSectionAsync(id);

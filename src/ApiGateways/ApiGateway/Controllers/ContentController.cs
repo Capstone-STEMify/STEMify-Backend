@@ -34,6 +34,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> CreateContent([FromForm] ContentCreateRequest request)
         {
             if (request == null)
@@ -53,6 +54,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPatch("{id}")]
+        [Authorize]
         public async Task<IActionResult> UpdateContent(
             int id,
             [FromForm] ContentUpdateRequest request
@@ -80,6 +82,7 @@ namespace ApiGateway.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> DeleteContent(int id)
         {
             await _contentBusiness.DeleteContentAsync(id);
