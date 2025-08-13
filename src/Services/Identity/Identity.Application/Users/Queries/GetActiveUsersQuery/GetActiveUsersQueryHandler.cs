@@ -47,7 +47,8 @@ public class GetActiveUsersQueryHandler(IIdentityUnitOfWork unitOfWork)
         if (!string.IsNullOrWhiteSpace(request.UserType))
         {
             activeUsers = activeUsers.Where(u =>
-                u.Role.ToString().Equals(request.UserType, StringComparison.OrdinalIgnoreCase));
+                u.Role.ToString().Equals(request.UserType, StringComparison.OrdinalIgnoreCase)
+            );
         }
 
         return activeUsers.Select(user => new ActiveUserDto
@@ -65,32 +66,36 @@ public class GetActiveUsersQueryHandler(IIdentityUnitOfWork unitOfWork)
             Bio = GetBio(user),
             Specialization = GetSpecialization(user),
             Major = GetMajor(user),
-            Age = GetAge(user)
+            Age = GetAge(user),
         });
     }
 
-    private static string? GetBio(ApplicationUser user) => user switch
-    {
-        Teacher teacher => teacher.Bio,
-        Student student => student.Bio,
-        _ => null
-    };
+    private static string? GetBio(ApplicationUser user) =>
+        user switch
+        {
+            Teacher teacher => teacher.Bio,
+            Student student => student.Bio,
+            _ => null,
+        };
 
-    private static string? GetSpecialization(ApplicationUser user) => user switch
-    {
-        Teacher teacher => teacher.Specialization,
-        _ => null
-    };
+    private static string? GetSpecialization(ApplicationUser user) =>
+        user switch
+        {
+            Teacher teacher => teacher.Specialization,
+            _ => null,
+        };
 
-    private static string? GetMajor(ApplicationUser user) => user switch
-    {
-        Student student => student.Major,
-        _ => null
-    };
+    private static string? GetMajor(ApplicationUser user) =>
+        user switch
+        {
+            Student student => student.Major,
+            _ => null,
+        };
 
-    private static int? GetAge(ApplicationUser user) => user switch
-    {
-        Student student => student.GetAge(),
-        _ => null
-    };
+    private static int? GetAge(ApplicationUser user) =>
+        user switch
+        {
+            Student student => student.GetAge(),
+            _ => null,
+        };
 }

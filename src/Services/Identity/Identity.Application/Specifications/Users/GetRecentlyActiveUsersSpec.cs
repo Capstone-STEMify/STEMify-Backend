@@ -13,9 +13,12 @@ public class GetRecentlyActiveUsersSpec : Specification<ApplicationUser>
     {
         var cutoffDate = DateTime.UtcNow.AddDays(-days);
 
-        Query.Where(u => u.LastLoginAt.HasValue &&
-                        u.LastLoginAt >= cutoffDate &&
-                        u.Status == UserStatus.Active)
-             .OrderByDescending(u => u.LastLoginAt);
+        Query
+            .Where(u =>
+                u.LastLoginAt.HasValue
+                && u.LastLoginAt >= cutoffDate
+                && u.Status == UserStatus.Active
+            )
+            .OrderByDescending(u => u.LastLoginAt);
     }
 }

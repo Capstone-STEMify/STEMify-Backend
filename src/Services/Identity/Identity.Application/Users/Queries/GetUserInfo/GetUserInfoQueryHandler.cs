@@ -36,7 +36,7 @@ public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInf
             Name = user.FullName,
             GivenName = user.FirstName,
             FamilyName = user.LastName,
-            UserType = user.Role.ToString().ToLowerInvariant()
+            UserType = user.Role.ToString().ToLowerInvariant(),
         };
 
         // Add type-specific information based on user type

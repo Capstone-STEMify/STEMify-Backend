@@ -16,8 +16,10 @@ public class CountStudentsByAgeRangeSpec : Specification<Student>
         var maxBirthDate = today.AddYears(-minAge);
         var minBirthDate = today.AddYears(-maxAge - 1);
 
-        Query.Where(s => s.DateOfBirth >= minBirthDate &&
-                        s.DateOfBirth <= maxBirthDate &&
-                        s.Status == UserStatus.Active);
+        Query.Where(s =>
+            s.DateOfBirth >= minBirthDate
+            && s.DateOfBirth <= maxBirthDate
+            && s.Status == UserStatus.Active
+        );
     }
 }

@@ -9,9 +9,7 @@ public class UpdateStudentMajorCommandValidator : AbstractValidator<UpdateStuden
 {
     public UpdateStudentMajorCommandValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty()
-            .WithMessage("User ID is required");
+        RuleFor(x => x.UserId).NotEmpty().WithMessage("User ID is required");
 
         RuleFor(x => x.Major)
             .MaximumLength(200)

@@ -34,7 +34,8 @@ public class TeacherController(IMediator mediator) : BaseApiController
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateTeacherProfileCommand command)
     {
         var userIdResult = GetCurrentUserIdOrUnauthorized();
-        if (userIdResult.Result != null) return userIdResult.Result;
+        if (userIdResult.Result != null)
+            return userIdResult.Result;
 
         command.UserId = userIdResult.Value;
         await mediator.Send(command);
@@ -59,7 +60,8 @@ public class TeacherController(IMediator mediator) : BaseApiController
     public async Task<IActionResult> GetMyProfile()
     {
         var userIdResult = GetCurrentUserIdOrUnauthorized();
-        if (userIdResult.Result != null) return userIdResult.Result;
+        if (userIdResult.Result != null)
+            return userIdResult.Result;
 
         var query = new GetTeacherProfileQuery { UserId = userIdResult.Value };
         var result = await mediator.Send(query);
@@ -82,25 +84,34 @@ public class TeacherController(IMediator mediator) : BaseApiController
     /// </summary>
     [HttpGet("search")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> SearchTeachers([FromQuery] GetTeachersBySpecializationQuery query)
+    public async Task<IActionResult> SearchTeachers(
+        [FromQuery] GetTeachersBySpecializationQuery query
+    )
     {
         var result = await mediator.Send(query);
-        return Ok(ApiResult<PagedResult<Identity.Application.Common.Models.Users.TeacherSummaryDto>>.Succeeded(result));
+        return Ok(
+            ApiResult<
+                PagedResult<Identity.Application.Common.Models.Users.TeacherSummaryDto>
+            >.Succeeded(result)
+        );
     }
 
     /// <summary>
     /// Update teacher specialization
     /// </summary>
     [HttpPut("specialization")]
-    public async Task<IActionResult> UpdateSpecialization([FromBody] UpdateTeacherSpecializationRequest request)
+    public async Task<IActionResult> UpdateSpecialization(
+        [FromBody] UpdateTeacherSpecializationRequest request
+    )
     {
         var userIdResult = GetCurrentUserIdOrUnauthorized();
-        if (userIdResult.Result != null) return userIdResult.Result;
+        if (userIdResult.Result != null)
+            return userIdResult.Result;
 
         var command = new UpdateTeacherSpecializationCommand
         {
             UserId = userIdResult.Value,
-            Specialization = request.Specialization
+            Specialization = request.Specialization,
         };
 
         await mediator.Send(command);
@@ -114,7 +125,8 @@ public class TeacherController(IMediator mediator) : BaseApiController
     public async Task<IActionResult> GetProfileCompletionStatus()
     {
         var userIdResult = GetCurrentUserIdOrUnauthorized();
-        if (userIdResult.Result != null) return userIdResult.Result;
+        if (userIdResult.Result != null)
+            return userIdResult.Result;
 
         var query = new GetTeacherProfileCompletionQuery { UserId = userIdResult.Value };
         var result = await mediator.Send(query);

@@ -1,0 +1,188 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: stemify-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespw
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: stemify-pgadmin-local
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@stemify.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8080:80"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - 5672:5672
+      - 15672:15672
+    restart: unless-stopped
+
+  redis:
+    image: redis:latest
+    ports:
+      - 6379:6379
+    command: [ 'redis-server', '--appendonly', 'yes' ]
+    volumes:
+      - redis-data:/data
+
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+      - HTTP_USER=root
+      - HTTP_PASSWORD=secret
+    ports:
+      - 8082:8082
+    depends_on:
+      - redis
+
+  classroom-service:
+    image: ${DOCKERHUB_USERNAME}/stemify:classroom-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
+      - Kestrel__Endpoints__WebApi__Protocols=Http1
+      - Kestrel__Endpoints__WebApi__Url=http://+:80
+      - Kestrel__Endpoints__Grpc__Protocols=Http2
+      - Kestrel__Endpoints__Grpc__Url=http://+:5001
+      - RedisConfig__Host=redis
+      - RedisConfig__Port=6379
+      - RedisConfig__Password=secret
+      - RedisConfig__Ssl=false
+      - GrpcResourceUrl=http://resource-service:5003
+      - GrpcIdentityUrl=http://identity-api-service:5002
+      - ConnectionStrings__stemifyclassroom=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_classroom
+    ports:
+      - 7001:80
+      - 5001:5001
+    depends_on:
+      - postgres
+      - rabbitmq
+    restart: unless-stopped
+
+  resource-service:
+    image: ${DOCKERHUB_USERNAME}/stemify:resource-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
+      - Kestrel__Endpoints__WebApi__Protocols=Http1
+      - Kestrel__Endpoints__WebApi__Url=http://+:80
+      - Kestrel__Endpoints__Grpc__Protocols=Http2
+      - Kestrel__Endpoints__Grpc__Url=http://+:5003
+      - ConnectionStrings__stemifyresource=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_resource
+      - Cloudinary__CloudName=${CLOUDINARY_CLOUD_NAME}
+      - Cloudinary__ApiKey=${CLOUDINARY_API_KEY}
+      - Cloudinary__ApiSecret=${CLOUDINARY_API_SECRET}
+      - RedisConfig__Host=redis
+      - RedisConfig__Port=6379
+      - RedisConfig__Password=secret
+      - RedisConfig__Ssl=false
+      - GrpcIdentityUrl=http://identity-api-service:5002
+    ports:
+      - 7003:80
+      - 5003:5003
+    depends_on:
+      - postgres
+      - rabbitmq
+    restart: unless-stopped
+
+  notification-service:
+    image: ${DOCKERHUB_USERNAME}/stemify:notification-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
+      - Kestrel__Endpoints__WebApi__Protocols=Http1
+      - Kestrel__Endpoints__WebApi__Url=http://+:80
+      - Kestrel__Endpoints__Grpc__Protocols=Http2
+      - Kestrel__Endpoints__Grpc__Url=http://+:5004
+      - ConnectionStrings__stemifynotification=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_notification
+      - SendGridSettings__ApiKey=${SENDGRID_API_KEY}
+      - SendGridSettings__FromEmail=stemify30062025@gmail.com
+      - SendGridSettings__FromName=STEMify
+      - ClientApp__BaseUrl=https://stemify-deploy.vercel.app
+      - ClientApp=https://stemify-deploy.vercel.app
+      - IdentityServiceUrl=http://identity-service
+    ports:
+      - 7004:80
+      - 5004:5004
+    depends_on:
+      - postgres
+      - rabbitmq
+    restart: unless-stopped
+
+  gateway-service:
+    image: ${DOCKERHUB_USERNAME}/stemify:gateway-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - GrpcClassroomUrl=http://classroom-service:5001
+      - GrpcResourceUrl=http://resource-service:5003
+      - GrpcNotificationUrl=http://notification-service:5004
+      - GrpcUserUrl=http://identity-api-service:5002
+      - IdentityServiceUrl=http://identity-service
+      - RedisConfig__Host=redis
+      - RedisConfig__Port=6379
+      - RedisConfig__Password=secret
+      - RedisConfig__Ssl=false
+      - ClientApp=https://stemify-deploy.vercel.app
+    ports:
+      - 6001:80
+    restart: unless-stopped
+
+  identity-api-service:
+    image: ${DOCKERHUB_USERNAME}/stemify:identity-api-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - Kestrel__Endpoints__WebApi__Protocols=Http1
+      - Kestrel__Endpoints__WebApi__Url=http://+:80
+      - Kestrel__Endpoints__Grpc__Protocols=Http2
+      - Kestrel__Endpoints__Grpc__Url=http://+:5002
+      - ConnectionStrings__stemifyidentity=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_identity
+    ports:
+      - 7002:80
+      - 5002:5002
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  identity-service:
+    image: ${DOCKERHUB_USERNAME}/stemify:identity-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__stemifyidentity=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_identity
+      - OpenIddict__SigningKey=your-development-signing-key-32-chars
+      - OpenIddict__EncryptionKey=your-development-encryption-key-32
+      - OpenIddict__ApiClientSecret=stemify-api-secret-key-2024-dev
+      - OpenIddict__ForceRecreateClients=true
+      - OpenIddict__DisableHttpsRequirement=true
+      - ClientApp=https://stemify-deploy.vercel.app
+      - OpenIddict__Issuer=https://stemify.hopto.org
+      - Cors__Origins=https://stemify-deploy.vercel.app
+    ports:
+      - 5000:80
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis-data:
+
+

@@ -2,7 +2,6 @@
 using Grpc.Net.Client.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-
 namespace Resource.Infrastructure.Extensions
 {
     public static class GrpcClientRegistrationExtension

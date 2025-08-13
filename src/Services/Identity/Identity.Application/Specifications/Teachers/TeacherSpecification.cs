@@ -15,10 +15,12 @@ public class TeacherSpecification : Specification<Teacher>
         // Apply filters
         if (!string.IsNullOrEmpty(teacherParams.Search))
         {
-            Query.Where(t => t.FirstName.Contains(teacherParams.Search) ||
-                           t.LastName.Contains(teacherParams.Search) ||
-                           t.Email!.Contains(teacherParams.Search) ||
-                           (t.Specialization != null && t.Specialization.Contains(teacherParams.Search)));
+            Query.Where(t =>
+                t.FirstName.Contains(teacherParams.Search)
+                || t.LastName.Contains(teacherParams.Search)
+                || t.Email!.Contains(teacherParams.Search)
+                || (t.Specialization != null && t.Specialization.Contains(teacherParams.Search))
+            );
         }
 
         if (!string.IsNullOrEmpty(teacherParams.Specialization))

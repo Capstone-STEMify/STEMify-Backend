@@ -75,10 +75,12 @@ namespace ApiGateway.Controllers
                 );
                 return Ok(
                     new ApiSuccessResult<string?>(
-                        null, message: "Successfully update sections order"
+                        null,
+                        message: "Successfully update sections order"
                     )
                 );
-            } else
+            }
+            else
             {
                 var updatedLesson = await _lessonBusiness.UpdateLessonAsync(id, request);
                 if (updatedLesson == null)

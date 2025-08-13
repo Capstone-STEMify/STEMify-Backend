@@ -13,7 +13,6 @@
     <Compile Remove="Entities\UserTests.cs" />
     <Compile Remove="Entities\TeacherProfileTests.cs" />
     <Compile Remove="Entities\UserInvariantsTests.cs" />
-
     <EmbeddedResource Remove="UnitOfWork\**" />
     <EmbeddedResource Remove="Events\**" />
     <EmbeddedResource Remove="ValueObjects\**" />

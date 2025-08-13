@@ -24,21 +24,23 @@ public abstract class RepositoryTestBase
 
         // Configure in-memory database
         services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString()));
+            options.UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+        );
 
         // Configure Identity
-        services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
-        {
-            // Disable password requirements for testing
-            options.Password.RequireDigit = false;
-            options.Password.RequiredLength = 1;
-            options.Password.RequireNonAlphanumeric = false;
-            options.Password.RequireUppercase = false;
-            options.Password.RequireLowercase = false;
-            options.User.RequireUniqueEmail = true;
-        })
-        .AddEntityFrameworkStores<ApplicationDbContext>()
-        .AddDefaultTokenProviders();
+        services
+            .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
+            {
+                // Disable password requirements for testing
+                options.Password.RequireDigit = false;
+                options.Password.RequiredLength = 1;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireLowercase = false;
+                options.User.RequireUniqueEmail = true;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
 
         // Add logging
         services.AddLogging(builder => builder.AddConsole());
@@ -69,7 +71,8 @@ public abstract class RepositoryTestBase
         string firstName = "John",
         string lastName = "Doe",
         string? bio = null,
-        string? specialization = null)
+        string? specialization = null
+    )
     {
         return Teacher.Create(
             Guid.NewGuid(),
@@ -92,7 +95,8 @@ public abstract class RepositoryTestBase
         string lastName = "Smith",
         DateTime? dateOfBirth = null,
         string? bio = null,
-        string? major = null)
+        string? major = null
+    )
     {
         return Student.Create(
             Guid.NewGuid(),

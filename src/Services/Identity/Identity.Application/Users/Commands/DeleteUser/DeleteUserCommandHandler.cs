@@ -13,9 +13,7 @@ public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, bool>
     private readonly IUserRepository _userRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
 
-    public DeleteUserCommandHandler(
-        IUserRepository userRepository,
-        IIdentityUnitOfWork unitOfWork)
+    public DeleteUserCommandHandler(IUserRepository userRepository, IIdentityUnitOfWork unitOfWork)
     {
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;

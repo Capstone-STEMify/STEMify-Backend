@@ -1,0 +1,93 @@
+name: Deploy to Ubuntu Server
+
+# This workflow deploys to Ubuntu server using pre-built images from docker-publish.yml
+on:
+  push:
+    branches: [ "STEM-Fixing-Identity" ]
+  workflow_dispatch:
+
+concurrency:
+  group: selfhosted-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy on Ubuntu via SSH
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Upload docker-compose to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          source: "deploy/docker-compose.yml"
+          target: "${{ secrets.REMOTE_APP_DIR }}"
+          strip_components: 1
+
+      - name: Upload db-init directory
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          source: "deploy/db-init/*"
+          target: "${{ secrets.REMOTE_APP_DIR }}/db-init"
+
+      - name: Remote deploy using SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script_stop: true
+          script: |
+            set -e
+            mkdir -p ${{ secrets.REMOTE_APP_DIR }}
+            cd ${{ secrets.REMOTE_APP_DIR }}
+            
+            echo "=== Starting deployment process ==="
+            
+            # Check Docker Compose version
+            COMPOSE_CMD="docker compose"
+            $COMPOSE_CMD version >/dev/null 2>&1 || COMPOSE_CMD="docker-compose"
+            echo "Using: $COMPOSE_CMD"
+            
+            # Stop and remove existing containers to avoid conflicts
+            echo "Stopping existing containers..."
+            $COMPOSE_CMD down --remove-orphans || true
+            
+            # Clean up any dangling containers and volumes
+            echo "Cleaning up Docker resources..."
+            docker container prune -f || true
+            docker volume prune -f || true
+            docker image prune -f || true
+            
+            # Remove any existing containers that might have volume issues
+            echo "Force removing any stuck containers..."
+            docker ps -aq | xargs -r docker rm -f || true
+            
+            # Pull latest images
+            echo "Pulling latest images..."
+            $COMPOSE_CMD pull
+            
+            # Start services with fresh state
+            echo "Starting services..."
+            $COMPOSE_CMD up -d --remove-orphans
+            
+            # Wait for services to be healthy
+            echo "Waiting for services to be ready..."
+            sleep 30
+            
+            # Check service status
+            echo "Checking service status..."
+            $COMPOSE_CMD ps
+            
+            echo "=== Deployment completed successfully ==="
+

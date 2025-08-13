@@ -109,7 +109,7 @@ namespace Business.BusinessServices.LessonBusiness
                 _logger.LogInformation("Created lesson {LessonId}.", result.Id);
 
                 var response = result.ToLessonResponse();
-                
+
                 // Cleared cache for course
                 var cacheKey = $"{CacheKeys.Key_Course_By_Id}{request.CourseId}";
                 await _cache.ClearAsync(cacheKey);
@@ -193,13 +193,14 @@ namespace Business.BusinessServices.LessonBusiness
             var lessonsOrderUpdateRequest = new UpdateLessonsOrderRequest
             {
                 CourseId = courseId,
-                OrderedLessonIds = { orderedLessonIds }
+                OrderedLessonIds = { orderedLessonIds },
             };
 
-            await _lessonServiceProxy.UpdateLessonsOrderAsync(
-                lessonsOrderUpdateRequest
+            await _lessonServiceProxy.UpdateLessonsOrderAsync(lessonsOrderUpdateRequest);
+            _logger.LogInformation(
+                "Updated lessons order of course with ID {id} via gRPC.",
+                courseId
             );
-            _logger.LogInformation("Updated lessons order of course with ID {id} via gRPC.", courseId);
         }
     }
 }

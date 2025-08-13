@@ -14,6 +14,7 @@ namespace Resource.Application.Handlers.Course
     {
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly IPublishEndpoint _publishEndpoint;
+
         //private readonly IUserCacheService _userCache;
         private readonly ICloudinaryService _cloudinaryService;
 
@@ -21,7 +22,7 @@ namespace Resource.Application.Handlers.Course
             IResourceUnitOfWork unitOfWork,
             IPublishEndpoint publishEndpoint,
             ICloudinaryService cloudinaryService
-            //IUserCacheService userCache
+        //IUserCacheService userCache
         )
         {
             _unitOfWork = unitOfWork;
@@ -44,7 +45,7 @@ namespace Resource.Application.Handlers.Course
                 //}
 
                 // Validate the student exists
-               //await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
+                //await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
 
                 string imageUrl = "";
                 if (request.ImageBytes != null && request.ImageBytes.Length > 0)

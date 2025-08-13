@@ -56,10 +56,11 @@ namespace Classroom.Application.Extensions.Mapping
                     : Guid.TryParse(request.StudentId, out var guid) ? guid
                     : throw new FormatException("StudentId is not a valid GUID"),
                 CourseId = request.CourseId,
-                Status = request.Status != 0 && Enum.IsDefined(typeof(Shared.Enums.EnrollmentStatus), (int)request.Status)
-                ? (Shared.Enums.EnrollmentStatus?)request.Status
-                : null,
-
+                Status =
+                    request.Status != 0
+                    && Enum.IsDefined(typeof(Shared.Enums.EnrollmentStatus), (int)request.Status)
+                        ? (Shared.Enums.EnrollmentStatus?)request.Status
+                        : null,
             };
         }
 

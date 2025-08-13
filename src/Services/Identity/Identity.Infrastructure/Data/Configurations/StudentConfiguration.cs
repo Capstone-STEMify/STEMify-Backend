@@ -33,24 +33,28 @@ namespace Identity.Infrastructure.Data.Configurations
         /// </summary>
         private static void ConfigureStringProperties(EntityTypeBuilder<Student> builder)
         {
-            builder.Property(s => s.FirstName)
+            builder
+                .Property(s => s.FirstName)
                 .HasColumnName("FirstName")
                 .HasMaxLength(50)
                 .IsRequired()
                 .HasComment("Student first name");
 
-            builder.Property(s => s.LastName)
+            builder
+                .Property(s => s.LastName)
                 .HasColumnName("LastName")
                 .HasMaxLength(50)
                 .IsRequired()
                 .HasComment("Student last name");
 
-            builder.Property(s => s.Bio)
+            builder
+                .Property(s => s.Bio)
                 .HasMaxLength(500)
                 .HasColumnType("varchar(500)")
                 .HasComment("Student biography/description");
 
-            builder.Property(s => s.Major)
+            builder
+                .Property(s => s.Major)
                 .HasMaxLength(100)
                 .HasColumnType("varchar(100)")
                 .HasComment("Student major/field of study");
@@ -61,9 +65,7 @@ namespace Identity.Infrastructure.Data.Configurations
         /// </summary>
         private static void ConfigureDateProperties(EntityTypeBuilder<Student> builder)
         {
-            builder.Property(s => s.DateOfBirth)
-                .IsRequired()
-                .HasComment("Student date of birth");
+            builder.Property(s => s.DateOfBirth).IsRequired().HasComment("Student date of birth");
         }
 
         /// <summary>
@@ -72,15 +74,14 @@ namespace Identity.Infrastructure.Data.Configurations
         private static void ConfigureIndexes(EntityTypeBuilder<Student> builder)
         {
             // Index on major for filtering students by field of study
-            builder.HasIndex(s => s.Major)
-                .HasDatabaseName("IX_Students_Major");
+            builder.HasIndex(s => s.Major).HasDatabaseName("IX_Students_Major");
 
             // Index on date of birth for age-based queries
-            builder.HasIndex(s => s.DateOfBirth)
-                .HasDatabaseName("IX_Students_DateOfBirth");
+            builder.HasIndex(s => s.DateOfBirth).HasDatabaseName("IX_Students_DateOfBirth");
 
             // Index on full name for searching
-            builder.HasIndex(s => new { s.FirstName, s.LastName })
+            builder
+                .HasIndex(s => new { s.FirstName, s.LastName })
                 .HasDatabaseName("IX_Students_FullName");
         }
 

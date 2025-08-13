@@ -9,9 +9,7 @@ public class SearchStudentsQueryValidator : AbstractValidator<SearchStudentsQuer
 {
     public SearchStudentsQueryValidator()
     {
-        RuleFor(x => x.Page)
-            .GreaterThan(0)
-            .WithMessage("Page must be greater than 0");
+        RuleFor(x => x.Page).GreaterThan(0).WithMessage("Page must be greater than 0");
 
         RuleFor(x => x.PageSize)
             .GreaterThan(0)

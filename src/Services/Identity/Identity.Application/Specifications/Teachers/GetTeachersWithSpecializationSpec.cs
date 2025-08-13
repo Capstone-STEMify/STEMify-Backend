@@ -12,6 +12,8 @@ public class GetTeachersWithSpecializationSpec : Specification<Teacher>
 {
     public GetTeachersWithSpecializationSpec()
     {
-        Query.Where(t => !string.IsNullOrWhiteSpace(t.Specialization) && t.Status == UserStatus.Active);
+        Query.Where(t =>
+            !string.IsNullOrWhiteSpace(t.Specialization) && t.Status == UserStatus.Active
+        );
     }
 }

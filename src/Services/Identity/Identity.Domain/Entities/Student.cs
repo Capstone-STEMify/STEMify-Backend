@@ -7,8 +7,16 @@ public class Student : ApplicationUser
 {
     private Student() { }
 
-    private Student(Guid id, string email, string userName,
-        string firstName, string lastName, DateTime dateOfBirth, string? bio, string? major)
+    private Student(
+        Guid id,
+        string email,
+        string userName,
+        string firstName,
+        string lastName,
+        DateTime dateOfBirth,
+        string? bio,
+        string? major
+    )
         : base(id, email, userName, UserRole.Student)
     {
         FirstName = firstName;
@@ -31,24 +39,51 @@ public class Student : ApplicationUser
         FullName = $"{FirstName} {LastName}".Trim();
     }
 
-    public static Student Create(Guid id, string email, string userName,
-        string firstName, string lastName, DateTime dateOfBirth, string? bio = null, string? major = null)
+    public static Student Create(
+        Guid id,
+        string email,
+        string userName,
+        string firstName,
+        string lastName,
+        DateTime dateOfBirth,
+        string? bio = null,
+        string? major = null
+    )
     {
         if (string.IsNullOrWhiteSpace(firstName))
             throw new ArgumentException("First name cannot be null or empty", nameof(firstName));
         if (string.IsNullOrWhiteSpace(lastName))
             throw new ArgumentException("Last name cannot be null or empty", nameof(lastName));
         if (dateOfBirth > DateTime.Today)
-        if (dateOfBirth > DateTime.Today)
-            throw new ArgumentException("Date of birth cannot be in the future", nameof(dateOfBirth));
+            if (dateOfBirth > DateTime.Today)
+                throw new ArgumentException(
+                    "Date of birth cannot be in the future",
+                    nameof(dateOfBirth)
+                );
 
-        var student = new Student(id, email, userName, firstName, lastName, dateOfBirth, bio, major);
-        student.AddDomainEvent(new UserCreatedEvent(id, email, userName, UserRole.Student.ToString(), DateTime.UtcNow));
+        var student = new Student(
+            id,
+            email,
+            userName,
+            firstName,
+            lastName,
+            dateOfBirth,
+            bio,
+            major
+        );
+        student.AddDomainEvent(
+            new UserCreatedEvent(id, email, userName, UserRole.Student.ToString(), DateTime.UtcNow)
+        );
         return student;
     }
 
-    public void UpdateProfile(string? firstName = null, string? lastName = null,
-        DateTime? dateOfBirth = null, string? bio = null, string? major = null)
+    public void UpdateProfile(
+        string? firstName = null,
+        string? lastName = null,
+        DateTime? dateOfBirth = null,
+        string? bio = null,
+        string? major = null
+    )
     {
         var updatedFields = new List<string>();
 
@@ -76,9 +111,15 @@ public class Student : ApplicationUser
         if (dateOfBirth.HasValue && dateOfBirth != DateOfBirth)
         {
             if (CalculateAge(dateOfBirth.Value) < 16)
-                throw new ArgumentException("Student must be at least 16 years old", nameof(dateOfBirth));
+                throw new ArgumentException(
+                    "Student must be at least 16 years old",
+                    nameof(dateOfBirth)
+                );
             if (dateOfBirth > DateTime.Today)
-                throw new ArgumentException("Date of birth cannot be in the future", nameof(dateOfBirth));
+                throw new ArgumentException(
+                    "Date of birth cannot be in the future",
+                    nameof(dateOfBirth)
+                );
 
             DateOfBirth = dateOfBirth.Value;
             updatedFields.Add(nameof(DateOfBirth));
@@ -114,14 +155,17 @@ public class Student : ApplicationUser
     }
 
     public bool HasMajor() => !string.IsNullOrWhiteSpace(Major);
+
     public bool IsProfileComplete() => HasMajor() && !string.IsNullOrWhiteSpace(Bio);
+
     public bool IsAdult() => GetAge() >= 18;
 
     private static int CalculateAge(DateTime dateOfBirth)
     {
         var today = DateTime.Today;
         var age = today.Year - dateOfBirth.Year;
-        if (dateOfBirth.Date > today.AddYears(-age)) age--;
+        if (dateOfBirth.Date > today.AddYears(-age))
+            age--;
         return age;
     }
 }

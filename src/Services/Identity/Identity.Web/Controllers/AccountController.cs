@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Identity.Infrastructure.Identity;
 
 namespace Identity.Web.Controllers;
 
@@ -11,16 +12,19 @@ public class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly RoleManager<ApplicationRole> _roleManager;
     private readonly ILogger<AccountController> _logger;
 
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
+        RoleManager<ApplicationRole> roleManager,
         ILogger<AccountController> logger
     )
     {
         _signInManager = signInManager;
         _userManager = userManager;
+        _roleManager = roleManager;
         _logger = logger;
     }
 
@@ -175,11 +179,49 @@ public class AccountController : Controller
 
             if (result.Succeeded)
             {
-                _logger.LogInformation(
-                    "User {Email} created a new account with password as {UserType}.",
-                    model.Email,
-                    model.UserType
-                );
+                // Normalize role name from user type
+                var roleName = model.UserType.Equals("teacher", StringComparison.OrdinalIgnoreCase)
+                    ? "Teacher"
+                    : model.UserType.Equals("student", StringComparison.OrdinalIgnoreCase)
+                        ? "Student"
+                        : string.Empty;
+
+                if (string.IsNullOrEmpty(roleName))
+                {
+                    ModelState.AddModelError(string.Empty, "Invalid user type for role assignment.");
+                    await _userManager.DeleteAsync(user);
+                    return View(model);
+                }
+
+                // Ensure role exists
+                if (!await _roleManager.RoleExistsAsync(roleName))
+                {
+                    var createRole = await _roleManager.CreateAsync(new ApplicationRole
+                    {
+                        Id = Guid.NewGuid(),
+                        Name = roleName,
+                        NormalizedName = roleName.ToUpper(),
+                    });
+                    if (!createRole.Succeeded)
+                    {
+                        _logger.LogError("Failed to create role {Role}: {Errors}", roleName, string.Join(", ", createRole.Errors.Select(e => e.Description)));
+                        await _userManager.DeleteAsync(user);
+                        ModelState.AddModelError(string.Empty, "Failed to prepare role. Please try again.");
+                        return View(model);
+                    }
+                }
+
+                // Add user to role (creates AspNetUserRoles row)
+                var roleResult = await _userManager.AddToRoleAsync(user, roleName);
+                if (!roleResult.Succeeded)
+                {
+                    _logger.LogError("Failed to add user {Email} to role {Role}: {Errors}", model.Email, roleName, string.Join(", ", roleResult.Errors.Select(e => e.Description)));
+                    await _userManager.DeleteAsync(user);
+                    ModelState.AddModelError(string.Empty, "Failed to assign role. Please try again.");
+                    return View(model);
+                }
+
+                _logger.LogInformation("User {Email} created with role {Role}.", model.Email, roleName);
 
                 await _signInManager.SignInAsync(user, isPersistent: false);
 
@@ -187,7 +229,7 @@ public class AccountController : Controller
                 {
                     return Redirect(returnUrl);
                 }
-                
+
                 return RedirectToAction("Login", "Account");
             }
 

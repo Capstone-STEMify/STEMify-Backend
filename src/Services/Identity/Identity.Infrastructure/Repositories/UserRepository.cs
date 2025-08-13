@@ -16,51 +16,73 @@ namespace Identity.Infrastructure.Repositories;
 public class UserRepository : IdentityRepositoryBase<ApplicationUser, Guid>, IUserRepository
 {
     public UserRepository(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
-        : base(context, userManager)
-    {
-    }
+        : base(context, userManager) { }
 
     // User-specific methods that cannot be handled by base interface + Specifications
 
-    public async Task<ApplicationUser?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<ApplicationUser?> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default
+    )
     {
         return await _userManager.FindByIdAsync(id.ToString());
     }
 
-    public async Task<ApplicationUser?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
+    public async Task<ApplicationUser?> GetByEmailAsync(
+        string email,
+        CancellationToken cancellationToken = default
+    )
     {
         return await _userManager.FindByEmailAsync(email);
     }
 
-    public async Task<ApplicationUser?> GetByUserNameAsync(string userName, CancellationToken cancellationToken = default)
+    public async Task<ApplicationUser?> GetByUserNameAsync(
+        string userName,
+        CancellationToken cancellationToken = default
+    )
     {
         return await _userManager.FindByNameAsync(userName);
     }
 
-    public async Task<IEnumerable<ApplicationUser>> GetUsersByRoleAsync(UserRole role, CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<ApplicationUser>> GetUsersByRoleAsync(
+        UserRole role,
+        CancellationToken cancellationToken = default
+    )
     {
         return role switch
         {
             UserRole.Teacher => await _context.Set<Teacher>().ToListAsync(cancellationToken),
             UserRole.Student => await _context.Set<Student>().ToListAsync(cancellationToken),
-            _ => await _context.Set<ApplicationUser>().Where(u => u.Role == role).ToListAsync(cancellationToken)
+            _ => await _context
+                .Set<ApplicationUser>()
+                .Where(u => u.Role == role)
+                .ToListAsync(cancellationToken),
         };
     }
 
-    public async Task<IEnumerable<ApplicationUser>> GetActiveUsersAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<ApplicationUser>> GetActiveUsersAsync(
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _context.Set<ApplicationUser>()
+        return await _context
+            .Set<ApplicationUser>()
             .Where(u => u.Status == UserStatus.Active)
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken = default)
+    public async Task<bool> EmailExistsAsync(
+        string email,
+        CancellationToken cancellationToken = default
+    )
     {
         var user = await _userManager.FindByEmailAsync(email);
         return user != null;
     }
 
-    public async Task<bool> UserNameExistsAsync(string userName, CancellationToken cancellationToken = default)
+    public async Task<bool> UserNameExistsAsync(
+        string userName,
+        CancellationToken cancellationToken = default
+    )
     {
         var user = await _userManager.FindByNameAsync(userName);
         return user != null;
@@ -68,24 +90,36 @@ public class UserRepository : IdentityRepositoryBase<ApplicationUser, Guid>, IUs
 
     // CRUD operations are inherited from IdentityRepositoryBase
 
-    public async Task<Teacher?> GetTeacherAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<Teacher?> GetTeacherAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _context.Set<Teacher>()
+        return await _context
+            .Set<Teacher>()
             .FirstOrDefaultAsync(t => t.Id == userId, cancellationToken);
     }
 
-    public async Task<Student?> GetStudentAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<Student?> GetStudentAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default
+    )
     {
-        return await _context.Set<Student>()
+        return await _context
+            .Set<Student>()
             .FirstOrDefaultAsync(s => s.Id == userId, cancellationToken);
     }
 
-    public async Task<IEnumerable<Teacher>> GetTeachersAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<Teacher>> GetTeachersAsync(
+        CancellationToken cancellationToken = default
+    )
     {
         return await _context.Set<Teacher>().ToListAsync(cancellationToken);
     }
 
-    public async Task<IEnumerable<Student>> GetStudentsAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<Student>> GetStudentsAsync(
+        CancellationToken cancellationToken = default
+    )
     {
         return await _context.Set<Student>().ToListAsync(cancellationToken);
     }
@@ -93,7 +127,11 @@ public class UserRepository : IdentityRepositoryBase<ApplicationUser, Guid>, IUs
     // Specification pattern support is inherited from IdentityRepositoryBase
 
     // Validation methods
-    public async Task<bool> IsEmailUniqueAsync(string email, Guid? excludeUserId = null, CancellationToken cancellationToken = default)
+    public async Task<bool> IsEmailUniqueAsync(
+        string email,
+        Guid? excludeUserId = null,
+        CancellationToken cancellationToken = default
+    )
     {
         var query = _context.Set<ApplicationUser>().Where(u => u.Email == email);
 
@@ -105,7 +143,11 @@ public class UserRepository : IdentityRepositoryBase<ApplicationUser, Guid>, IUs
         return !await query.AnyAsync(cancellationToken);
     }
 
-    public async Task<bool> IsUserNameUniqueAsync(string userName, Guid? excludeUserId = null, CancellationToken cancellationToken = default)
+    public async Task<bool> IsUserNameUniqueAsync(
+        string userName,
+        Guid? excludeUserId = null,
+        CancellationToken cancellationToken = default
+    )
     {
         var query = _context.Set<ApplicationUser>().Where(u => u.UserName == userName);
 
@@ -119,6 +161,4 @@ public class UserRepository : IdentityRepositoryBase<ApplicationUser, Guid>, IUs
 
     // TPT-specific operations for Teacher and Student can be handled through separate repositories
     // or through Specifications on the base ApplicationUser entity
-
-
 }

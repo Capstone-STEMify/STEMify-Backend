@@ -13,7 +13,8 @@ public class GetRecentlyCreatedUsersSpec : Specification<ApplicationUser>
     {
         var cutoffDate = DateTime.UtcNow.AddDays(-days);
 
-        Query.Where(u => u.CreatedAt >= cutoffDate && u.Status == UserStatus.Active)
-             .OrderByDescending(u => u.CreatedAt);
+        Query
+            .Where(u => u.CreatedAt >= cutoffDate && u.Status == UserStatus.Active)
+            .OrderByDescending(u => u.CreatedAt);
     }
 }

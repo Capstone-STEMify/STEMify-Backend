@@ -157,7 +157,6 @@ namespace Resource.API.Services
         {
             try
             {
-
                 Domain.Enums.CourseStatus? status = null;
                 if (!string.IsNullOrWhiteSpace(request.Status))
                 {

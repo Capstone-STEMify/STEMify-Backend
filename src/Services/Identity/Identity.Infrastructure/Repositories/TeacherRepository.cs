@@ -13,9 +13,7 @@ namespace Identity.Infrastructure.Repositories;
 public class TeacherRepository : IdentityRepositoryBase<Teacher, Guid>, ITeacherRepository
 {
     public TeacherRepository(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
-        : base(context, userManager)
-    {
-    }
+        : base(context, userManager) { }
 
     // All CRUD operations and Specification pattern support are inherited from IdentityRepositoryBase
     // Complex queries should be handled through Specifications rather than custom repository methods

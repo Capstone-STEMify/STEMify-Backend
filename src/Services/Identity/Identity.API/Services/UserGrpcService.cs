@@ -61,13 +61,16 @@ namespace Identity.API.Services
                 PageSize = result.PageSize,
                 TotalCount = result.TotalCount,
                 TotalPages = result.TotalPages,
-                Users = { result.Data.Select(user => new GrpcUserModel
+                Users =
                 {
-                    UserId = user.Sub,
-                    Name = user.Name,
-                    Email = user.Email,
-                    ImageUrl = user.Picture
-                }) }
+                    result.Data.Select(user => new GrpcUserModel
+                    {
+                        UserId = user.Sub,
+                        Name = user.Name,
+                        Email = user.Email,
+                        ImageUrl = user.Picture,
+                    }),
+                },
             };
 
             return response;
@@ -90,10 +93,7 @@ namespace Identity.API.Services
             var result = await _mediator.Send(query);
 
             // Map result domain → gRPC
-            var response = new Shared.Protos.User.CreateUserResponse
-            {
-                UserId = result.ToString(),
-            };
+            var response = new Shared.Protos.User.CreateUserResponse { UserId = result.ToString() };
 
             return response;
         }
@@ -108,15 +108,12 @@ namespace Identity.API.Services
                 UserId = Guid.Parse(request.Id),
                 Email = request.Email,
                 UserName = request.UserName,
-                FullName = request.FullName
+                FullName = request.FullName,
             };
             var result = await _mediator.Send(query);
 
             // Map result domain → gRPC
-            var response = new UpdateUserResponse
-            {
-                IsSuccess = result,
-            };
+            var response = new UpdateUserResponse { IsSuccess = result };
 
             return response;
         }
@@ -130,10 +127,7 @@ namespace Identity.API.Services
             var result = await _mediator.Send(query);
 
             // Map result domain → gRPC
-            var response = new DeleteUserResponse
-            {
-                IsSuccess = result,
-            };
+            var response = new DeleteUserResponse { IsSuccess = result };
 
             return response;
         }

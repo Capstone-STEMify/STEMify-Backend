@@ -14,9 +14,7 @@ public class GetStudentsByMajorQueryValidator : AbstractValidator<GetStudentsByM
             .WithMessage("Major must not exceed 200 characters")
             .When(x => !string.IsNullOrEmpty(x.Major));
 
-        RuleFor(x => x.Page)
-            .GreaterThan(0)
-            .WithMessage("Page must be greater than 0");
+        RuleFor(x => x.Page).GreaterThan(0).WithMessage("Page must be greater than 0");
 
         RuleFor(x => x.PageSize)
             .GreaterThan(0)

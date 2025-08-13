@@ -98,22 +98,8 @@ public class TeacherRepositoryTests : RepositoryTestBase
         await SeedTestDataAsync();
 
         // Add teachers without specialization
-        var teacher1 = CreateTestTeacher(
-            "nospec1@test.com",
-            "nospec1",
-            "No",
-            "Spec1",
-            "Bio",
-            null
-        );
-        var teacher2 = CreateTestTeacher(
-            "nospec2@test.com",
-            "nospec2",
-            "No",
-            "Spec2",
-            "Bio",
-            ""
-        );
+        var teacher1 = CreateTestTeacher("nospec1@test.com", "nospec1", "No", "Spec1", "Bio", null);
+        var teacher2 = CreateTestTeacher("nospec2@test.com", "nospec2", "No", "Spec2", "Bio", "");
         var teacher3 = CreateTestTeacher(
             "nospec3@test.com",
             "nospec3",
@@ -131,8 +117,9 @@ public class TeacherRepositoryTests : RepositoryTestBase
 
         // Assert
         result.Should().HaveCount(3);
-        result.Should().AllSatisfy(t =>
-            string.IsNullOrWhiteSpace(t.Specialization).Should().BeTrue());
+        result
+            .Should()
+            .AllSatisfy(t => string.IsNullOrWhiteSpace(t.Specialization).Should().BeTrue());
         result.Should().Contain(t => t.Id == teacher1.Id);
         result.Should().Contain(t => t.Id == teacher2.Id);
         result.Should().Contain(t => t.Id == teacher3.Id);
@@ -159,8 +146,8 @@ public class TeacherRepositoryTests : RepositoryTestBase
         );
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _repository.AddAsync(duplicateEmailTeacher)
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _repository.AddAsync(duplicateEmailTeacher)
         );
         exception.Message.Should().Contain("email");
     }
@@ -182,8 +169,8 @@ public class TeacherRepositoryTests : RepositoryTestBase
         );
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _repository.AddAsync(duplicateUserNameTeacher)
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _repository.AddAsync(duplicateUserNameTeacher)
         );
         exception.Message.Should().Contain("username");
     }
@@ -236,14 +223,16 @@ public class TeacherRepositoryTests : RepositoryTestBase
 
         for (int i = 0; i < 100; i++)
         {
-            teachers.Add(CreateTestTeacher(
-                $"perftest{i}@test.com",
-                $"perftest{i}",
-                $"Teacher{i}",
-                "Performance",
-                $"Bio {i}",
-                specialization
-            ));
+            teachers.Add(
+                CreateTestTeacher(
+                    $"perftest{i}@test.com",
+                    $"perftest{i}",
+                    $"Teacher{i}",
+                    "Performance",
+                    $"Bio {i}",
+                    specialization
+                )
+            );
         }
 
         Context.Teachers.AddRange(teachers);
@@ -328,11 +317,13 @@ public class TeacherRepositoryTests : RepositoryTestBase
 
         // Assert
         teachersFromAllUsers.Should().HaveCount(expectedTeacherCount);
-        teachersFromAllUsers.Should().AllSatisfy(t =>
-        {
-            t.Role.Should().Be(UserRole.Teacher);
-            t.Specialization.Should().NotBeNull();
-        });
+        teachersFromAllUsers
+            .Should()
+            .AllSatisfy(t =>
+            {
+                t.Role.Should().Be(UserRole.Teacher);
+                t.Specialization.Should().NotBeNull();
+            });
     }
 
     [Test]
@@ -342,8 +333,8 @@ public class TeacherRepositoryTests : RepositoryTestBase
         await SeedTestDataAsync();
 
         // Act - Complex query that joins base and derived tables
-        var teacherSummary = await Context.Users
-            .OfType<Teacher>()
+        var teacherSummary = await Context
+            .Users.OfType<Teacher>()
             .Where(t => t.Status == UserStatus.Active)
             .Where(t => !string.IsNullOrEmpty(t.Specialization))
             .GroupBy(t => t.Specialization)
@@ -351,23 +342,33 @@ public class TeacherRepositoryTests : RepositoryTestBase
             {
                 Specialization = g.Key,
                 Count = g.Count(),
-                Teachers = g.Select(t => new { t.Id, t.FullName, t.Email }).ToList()
+                Teachers = g.Select(t => new
+                    {
+                        t.Id,
+                        t.FullName,
+                        t.Email,
+                    })
+                    .ToList(),
             })
             .ToListAsync();
 
         // Assert
         teacherSummary.Should().NotBeEmpty();
-        teacherSummary.Should().AllSatisfy(summary =>
-        {
-            summary.Specialization.Should().NotBeNullOrEmpty();
-            summary.Count.Should().BeGreaterThan(0);
-            summary.Teachers.Should().NotBeEmpty();
-            summary.Teachers.Should().AllSatisfy(t =>
+        teacherSummary
+            .Should()
+            .AllSatisfy(summary =>
             {
-                t.FullName.Should().NotBeNullOrEmpty();
-                t.Email.Should().NotBeNullOrEmpty();
+                summary.Specialization.Should().NotBeNullOrEmpty();
+                summary.Count.Should().BeGreaterThan(0);
+                summary.Teachers.Should().NotBeEmpty();
+                summary
+                    .Teachers.Should()
+                    .AllSatisfy(t =>
+                    {
+                        t.FullName.Should().NotBeNullOrEmpty();
+                        t.Email.Should().NotBeNullOrEmpty();
+                    });
             });
-        });
     }
 
     #endregion

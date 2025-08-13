@@ -24,10 +24,7 @@ public class IdentityUnitOfWork : IEfUnitOfWork<ApplicationDbContext>, IIdentity
     /// </summary>
     /// <param name="context">Database context</param>
     /// <param name="userRepository">User repository handling TPT inheritance</param>
-    public IdentityUnitOfWork(
-        ApplicationDbContext context,
-        IUserRepository userRepository
-    )
+    public IdentityUnitOfWork(ApplicationDbContext context, IUserRepository userRepository)
     {
         _context = context;
         Users = userRepository;

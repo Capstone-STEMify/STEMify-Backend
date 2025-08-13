@@ -77,12 +77,14 @@ public class StudentRepositoryTests : RepositoryTestBase
 
         // Assert
         result.Should().NotBeEmpty();
-        result.Should().AllSatisfy(s =>
-        {
-            var age = s.GetAge();
-            age.Should().BeGreaterOrEqualTo(minAge);
-            age.Should().BeLessOrEqualTo(maxAge);
-        });
+        result
+            .Should()
+            .AllSatisfy(s =>
+            {
+                var age = s.GetAge();
+                age.Should().BeGreaterOrEqualTo(minAge);
+                age.Should().BeLessOrEqualTo(maxAge);
+            });
     }
 
     [Test]
@@ -171,8 +173,7 @@ public class StudentRepositoryTests : RepositoryTestBase
 
         // Assert
         result.Should().HaveCount(4); // 3 new + 1 from seed data
-        result.Should().AllSatisfy(s =>
-            string.IsNullOrWhiteSpace(s.Major).Should().BeTrue());
+        result.Should().AllSatisfy(s => string.IsNullOrWhiteSpace(s.Major).Should().BeTrue());
         result.Should().Contain(s => s.Id == student1.Id);
         result.Should().Contain(s => s.Id == student2.Id);
         result.Should().Contain(s => s.Id == student3.Id);
@@ -237,8 +238,8 @@ public class StudentRepositoryTests : RepositoryTestBase
         );
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _repository.AddAsync(duplicateEmailStudent)
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _repository.AddAsync(duplicateEmailStudent)
         );
         exception.Message.Should().Contain("email");
     }
@@ -261,8 +262,8 @@ public class StudentRepositoryTests : RepositoryTestBase
         );
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _repository.AddAsync(duplicateUserNameStudent)
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _repository.AddAsync(duplicateUserNameStudent)
         );
         exception.Message.Should().Contain("username");
     }
@@ -336,15 +337,17 @@ public class StudentRepositoryTests : RepositoryTestBase
 
         for (int i = 0; i < 100; i++)
         {
-            students.Add(CreateTestStudent(
-                $"perftest{i}@test.com",
-                $"perftest{i}",
-                $"Student{i}",
-                "Performance",
-                DateTime.Today.AddYears(-20),
-                $"Bio {i}",
-                major
-            ));
+            students.Add(
+                CreateTestStudent(
+                    $"perftest{i}@test.com",
+                    $"perftest{i}",
+                    $"Student{i}",
+                    "Performance",
+                    DateTime.Today.AddYears(-20),
+                    $"Bio {i}",
+                    major
+                )
+            );
         }
 
         Context.Students.AddRange(students);
@@ -369,15 +372,17 @@ public class StudentRepositoryTests : RepositoryTestBase
         for (int i = 0; i < 100; i++)
         {
             var age = 18 + (i % 10); // Ages from 18 to 27
-            students.Add(CreateTestStudent(
-                $"age{i}@test.com",
-                $"age{i}",
-                $"Age{i}",
-                "Student",
-                DateTime.Today.AddYears(-age),
-                $"Bio {i}",
-                $"Major {i % 5}" // 5 different majors
-            ));
+            students.Add(
+                CreateTestStudent(
+                    $"age{i}@test.com",
+                    $"age{i}",
+                    $"Age{i}",
+                    "Student",
+                    DateTime.Today.AddYears(-age),
+                    $"Bio {i}",
+                    $"Major {i % 5}" // 5 different majors
+                )
+            );
         }
 
         Context.Students.AddRange(students);
@@ -430,12 +435,14 @@ public class StudentRepositoryTests : RepositoryTestBase
 
         // Assert
         studentsFromAllUsers.Should().HaveCount(expectedStudentCount);
-        studentsFromAllUsers.Should().AllSatisfy(s =>
-        {
-            s.Role.Should().Be(UserRole.Student);
-            s.DateOfBirth.Should().BeBefore(DateTime.Today);
-            s.GetAge().Should().BeGreaterThan(0);
-        });
+        studentsFromAllUsers
+            .Should()
+            .AllSatisfy(s =>
+            {
+                s.Role.Should().Be(UserRole.Student);
+                s.DateOfBirth.Should().BeBefore(DateTime.Today);
+                s.GetAge().Should().BeGreaterThan(0);
+            });
     }
 
     [Test]
@@ -445,8 +452,8 @@ public class StudentRepositoryTests : RepositoryTestBase
         await SeedTestDataAsync();
 
         // Act - Complex query that joins base and derived tables
-        var studentSummary = await Context.Users
-            .OfType<Student>()
+        var studentSummary = await Context
+            .Users.OfType<Student>()
             .Where(s => s.Status == UserStatus.Active)
             .Where(s => !string.IsNullOrEmpty(s.Major))
             .GroupBy(s => s.Major)
@@ -454,26 +461,39 @@ public class StudentRepositoryTests : RepositoryTestBase
             {
                 Major = g.Key,
                 Count = g.Count(),
-                AverageAge = g.Average(s => EF.Functions.DateDiffYear(s.DateOfBirth, DateTime.Today)),
-                Students = g.Select(s => new { s.Id, s.FullName, s.Email, Age = s.GetAge() }).ToList()
+                AverageAge = g.Average(s =>
+                    EF.Functions.DateDiffYear(s.DateOfBirth, DateTime.Today)
+                ),
+                Students = g.Select(s => new
+                    {
+                        s.Id,
+                        s.FullName,
+                        s.Email,
+                        Age = s.GetAge(),
+                    })
+                    .ToList(),
             })
             .ToListAsync();
 
         // Assert
         studentSummary.Should().NotBeEmpty();
-        studentSummary.Should().AllSatisfy(summary =>
-        {
-            summary.Major.Should().NotBeNullOrEmpty();
-            summary.Count.Should().BeGreaterThan(0);
-            summary.AverageAge.Should().BeGreaterThan(0);
-            summary.Students.Should().NotBeEmpty();
-            summary.Students.Should().AllSatisfy(s =>
+        studentSummary
+            .Should()
+            .AllSatisfy(summary =>
             {
-                s.FullName.Should().NotBeNullOrEmpty();
-                s.Email.Should().NotBeNullOrEmpty();
-                s.Age.Should().BeGreaterThan(0);
+                summary.Major.Should().NotBeNullOrEmpty();
+                summary.Count.Should().BeGreaterThan(0);
+                summary.AverageAge.Should().BeGreaterThan(0);
+                summary.Students.Should().NotBeEmpty();
+                summary
+                    .Students.Should()
+                    .AllSatisfy(s =>
+                    {
+                        s.FullName.Should().NotBeNullOrEmpty();
+                        s.Email.Should().NotBeNullOrEmpty();
+                        s.Age.Should().BeGreaterThan(0);
+                    });
             });
-        });
     }
 
     [Test]
@@ -483,20 +503,23 @@ public class StudentRepositoryTests : RepositoryTestBase
         await SeedTestDataAsync();
 
         // Act - Query that should return both students and teachers
-        var usersByType = await Context.Users
-            .Where(u => u.Status == UserStatus.Active)
+        var usersByType = await Context
+            .Users.Where(u => u.Status == UserStatus.Active)
             .GroupBy(u => u.Role)
             .Select(g => new
             {
                 UserType = g.Key,
                 Count = g.Count(),
                 Users = g.Select(u => new
-                {
-                    u.Id,
-                    u.Email,
-                    u.FullName,
-                    TypeSpecificInfo = u is Teacher ? ((Teacher)u).Specialization : ((Student)u).Major
-                }).ToList()
+                    {
+                        u.Id,
+                        u.Email,
+                        u.FullName,
+                        TypeSpecificInfo = u is Teacher
+                            ? ((Teacher)u).Specialization
+                            : ((Student)u).Major,
+                    })
+                    .ToList(),
             })
             .ToListAsync();
 

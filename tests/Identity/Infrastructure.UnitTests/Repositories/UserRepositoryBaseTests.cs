@@ -221,8 +221,8 @@ public class UserRepositoryBaseTests : RepositoryTestBase
         var nonExistentId = Guid.NewGuid();
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _teacherRepository.DeleteAsync(nonExistentId)
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _teacherRepository.DeleteAsync(nonExistentId)
         );
         exception.Message.Should().Contain($"User with ID {nonExistentId} not found");
     }
@@ -505,8 +505,8 @@ public class UserRepositoryBaseTests : RepositoryTestBase
         await SeedTestDataAsync();
 
         // Act - Complex query joining base and derived tables
-        var activeUsersWithDetails = await Context.Users
-            .Where(u => u.Status == UserStatus.Active)
+        var activeUsersWithDetails = await Context
+            .Users.Where(u => u.Status == UserStatus.Active)
             .Select(u => new
             {
                 u.Id,
@@ -514,19 +514,19 @@ public class UserRepositoryBaseTests : RepositoryTestBase
                 u.Role,
                 u.Status,
                 FullName = u is Teacher ? ((Teacher)u).FullName : ((Student)u).FullName,
-                TypeSpecificInfo = u is Teacher
-                    ? ((Teacher)u).Specialization
-                    : ((Student)u).Major
+                TypeSpecificInfo = u is Teacher ? ((Teacher)u).Specialization : ((Student)u).Major,
             })
             .ToListAsync();
 
         // Assert
         activeUsersWithDetails.Should().NotBeEmpty();
-        activeUsersWithDetails.Should().AllSatisfy(u =>
-        {
-            u.Status.Should().Be(UserStatus.Active);
-            u.FullName.Should().NotBeNullOrEmpty();
-        });
+        activeUsersWithDetails
+            .Should()
+            .AllSatisfy(u =>
+            {
+                u.Status.Should().Be(UserStatus.Active);
+                u.FullName.Should().NotBeNullOrEmpty();
+            });
 
         var teacherDetails = activeUsersWithDetails.Where(u => u.Role == UserRole.Teacher);
         var studentDetails = activeUsersWithDetails.Where(u => u.Role == UserRole.Student);
