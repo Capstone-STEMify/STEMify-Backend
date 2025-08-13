@@ -3,16 +3,39 @@ syntax = "proto3";
 option csharp_namespace = "Shared.Protos.Resource";
 
 import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
 
 package resource;
 
 service StandardService {
-    rpc CreateStandard (CreateStandardRequest) returns (StandardResponse);
-    rpc GetStandard (GetStandardRequest) returns (StandardResponse);
-    rpc UpdateStandard (UpdateStandardRequest) returns (StandardResponse);
-    rpc DeleteStandard (DeleteStandardRequest) returns (google.protobuf.Empty);
+    rpc CreateStandard (CreateStandardRequest) returns (StandardResponse) {
+        option (google.api.http) = {
+            post: "/api/standards"
+            body: "*"
+        };
+    }
+    rpc GetStandard (GetStandardRequest) returns (StandardResponse) {
+        option (google.api.http) = {
+            get: "/api/standards/{id}"
+        };
+    }
+    rpc UpdateStandard (UpdateStandardRequest) returns (StandardResponse) {
+        option (google.api.http) = {
+            put: "/api/standards/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteStandard (DeleteStandardRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/standards/{id}"
+        };
+    }
     rpc ListStandards (google.protobuf.Empty) returns (StandardList);
-    rpc QueryStandards (QueryStandardsRequest) returns (PagedStandardList);
+    rpc QueryStandards (QueryStandardsRequest) returns (PagedStandardList) {
+        option (google.api.http) = {
+            get: "/api/standards"
+        };
+    }
 }
 
 message Standard {

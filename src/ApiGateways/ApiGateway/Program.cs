@@ -25,6 +25,7 @@ namespace ApiGateway
             app.UseCors("customPolicy");
 
             app.UseMiddleware<ErrorWrappingApiMiddleware>();
+            app.UseMiddleware<ApiResultWrappingMiddleware>();
 
             app.UseHttpsRedirection();
 

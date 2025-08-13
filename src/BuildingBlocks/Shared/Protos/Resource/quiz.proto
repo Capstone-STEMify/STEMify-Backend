@@ -5,16 +5,39 @@ option csharp_namespace = "Shared.Protos.Resource";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
 
 package resource;
 
 service QuizService {
-    rpc CreateQuiz (CreateQuizRequest) returns (QuizResponse);
-    rpc GetQuiz (GetQuizRequest) returns (QuizResponse);
-    rpc UpdateQuiz (UpdateQuizRequest) returns (QuizResponse);
-    rpc DeleteQuiz (DeleteQuizRequest) returns (google.protobuf.Empty);
+    rpc CreateQuiz (CreateQuizRequest) returns (QuizResponse) {
+        option (google.api.http) = {
+            post: "/api/quizzes"
+            body: "*"
+        };
+    }
+    rpc GetQuiz (GetQuizRequest) returns (QuizResponse) {
+        option (google.api.http) = {
+            get: "/api/quizzes/{id}"
+        };
+    }
+    rpc UpdateQuiz (UpdateQuizRequest) returns (QuizResponse) {
+        option (google.api.http) = {
+            put: "/api/quizzes/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteQuiz (DeleteQuizRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/quizzes/{id}"
+        };
+    }
     rpc ListQuizzes (google.protobuf.Empty) returns (QuizList);
-    rpc QueryQuizzes (QueryQuizzesRequest) returns (PagedQuizList);
+    rpc QueryQuizzes (QueryQuizzesRequest) returns (PagedQuizList) {
+        option (google.api.http) = {
+            get: "/api/quizzes"
+        };
+    }
 }
 
 enum QuizStatus {

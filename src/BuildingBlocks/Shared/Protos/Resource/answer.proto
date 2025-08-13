@@ -4,16 +4,39 @@ option csharp_namespace = "Shared.Protos.Resource";
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
 
 package resource;
 
 service AnswerService {
-    rpc CreateAnswer (CreateAnswerRequest) returns (AnswerResponse);
-    rpc GetAnswer (GetAnswerRequest) returns (AnswerResponse);
-    rpc UpdateAnswer (UpdateAnswerRequest) returns (AnswerResponse);
-    rpc DeleteAnswer (DeleteAnswerRequest) returns (google.protobuf.Empty);
+    rpc CreateAnswer (CreateAnswerRequest) returns (AnswerResponse) {
+        option (google.api.http) = {
+            post: "/api/answers"
+            body: "*"
+        };
+    }
+    rpc GetAnswer (GetAnswerRequest) returns (AnswerResponse) {
+        option (google.api.http) = {
+            get: "/api/answers/{id}"
+        };
+    }
+    rpc UpdateAnswer (UpdateAnswerRequest) returns (AnswerResponse) {
+        option (google.api.http) = {
+            put: "/api/answers/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteAnswer (DeleteAnswerRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/answers/{id}"
+        };
+    }
     rpc ListAnswers (google.protobuf.Empty) returns (AnswerList);
-    rpc QueryAnswers (QueryAnswersRequest) returns (PagedAnswerList);
+    rpc QueryAnswers (QueryAnswersRequest) returns (PagedAnswerList) {
+        option (google.api.http) = {
+            get: "/api/answers"
+        };
+    }
 }
 
 message Answer {
