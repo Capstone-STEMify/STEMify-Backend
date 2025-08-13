@@ -524,3 +524,5 @@ htmlcov/
 .dmypy.json
 dmypy.json
 /documents/pdf
+
+.early.coverage

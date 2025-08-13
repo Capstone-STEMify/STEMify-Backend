@@ -6,9 +6,11 @@ using Identity.Infrastructure.Data;
 using Identity.Web.Middlewares;
 using Identity.Web.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serilog;
+using System.Net;
 
 namespace Identity.Web.Extensions;
 
@@ -90,7 +92,12 @@ public static class ProgramExtensions
         builder.Services.TryAddSingleton<RevokeAccessTokenMiddleware>();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddControllersWithViews();
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.KnownProxies.Add(IPAddress.Parse("222.255.214.180"));
 
+        });
         // Register database initialization services first
         builder.Services.AddSingleton<DatabaseInitializationService>();
         builder.Services.AddSingleton<DatabaseInitializationHealthCheck>();

@@ -1,0 +1,191 @@
+groups:
+  - name: stemify.infrastructure
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "Service {{ $labels.job }} on {{ $labels.instance }} has been down for more than 1 minute."
+          runbook_url: "https://wiki.stemify.com/runbooks/service-down"
+
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "High CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is above 80% for more than 5 minutes on {{ $labels.instance }}"
+
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "High memory usage on {{ $labels.instance }}"
+          description: "Memory usage is above 85% for more than 5 minutes on {{ $labels.instance }}"
+
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_avail_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"}) * 100 < 10
+        for: 5m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Disk space is below 10% on {{ $labels.instance }} {{ $labels.mountpoint }}"
+
+  - name: stemify.application
+    rules:
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) * 100 > 5
+        for: 2m
+        labels:
+          severity: critical
+          team: backend
+        annotations:
+          summary: "High error rate on {{ $labels.job }}"
+          description: "Error rate is above 5% for {{ $labels.job }} service"
+
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 1
+        for: 3m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "High latency on {{ $labels.job }}"
+          description: "95th percentile latency is above 1 second for {{ $labels.job }}"
+
+      - alert: DatabaseConnectionsHigh
+        expr: pg_stat_activity_count > 80
+        for: 2m
+        labels:
+          severity: warning
+          team: database
+        annotations:
+          summary: "High database connections"
+          description: "PostgreSQL has more than 80 active connections"
+
+      - alert: RedisMemoryHigh
+        expr: redis_memory_used_bytes / redis_memory_max_bytes * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+          team: cache
+        annotations:
+          summary: "Redis memory usage high"
+          description: "Redis memory usage is above 90%"
+
+  - name: stemify.ai-service
+    rules:
+      - alert: AIModelResponseSlow
+        expr: histogram_quantile(0.95, rate(ai_response_time_seconds_bucket[5m])) > 10
+        for: 3m
+        labels:
+          severity: warning
+          team: ai
+        annotations:
+          summary: "AI model response time is slow"
+          description: "95th percentile AI response time is above 10 seconds"
+
+      - alert: AIModelAccuracyLow
+        expr: ai_model_accuracy < 0.8
+        for: 5m
+        labels:
+          severity: critical
+          team: ai
+        annotations:
+          summary: "AI model accuracy is low"
+          description: "AI model accuracy has dropped below 80%"
+
+      - alert: VectorDatabaseQuerySlow
+        expr: histogram_quantile(0.95, rate(vector_db_query_duration_seconds_bucket[5m])) > 2
+        for: 3m
+        labels:
+          severity: warning
+          team: ai
+        annotations:
+          summary: "Vector database queries are slow"
+          description: "95th percentile vector database query time is above 2 seconds"
+
+      - alert: RAGRetrievalFailureHigh
+        expr: rate(rag_retrieval_failures_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: critical
+          team: ai
+        annotations:
+          summary: "High RAG retrieval failure rate"
+          description: "RAG retrieval failure rate is above 10%"
+
+  - name: stemify.business
+    rules:
+      - alert: LowUserEngagement
+        expr: rate(user_interactions_total[1h]) < 10
+        for: 10m
+        labels:
+          severity: info
+          team: product
+        annotations:
+          summary: "Low user engagement detected"
+          description: "User interaction rate has dropped below 10 per hour"
+
+      - alert: HighUserRegistrationFailure
+        expr: rate(user_registration_failures_total[5m]) / rate(user_registration_attempts_total[5m]) * 100 > 20
+        for: 5m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "High user registration failure rate"
+          description: "User registration failure rate is above 20%"
+
+      - alert: PaymentProcessingIssues
+        expr: rate(payment_failures_total[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+          team: payments
+        annotations:
+          summary: "Payment processing issues detected"
+          description: "Payment failure rate is above 5%"
+
+  - name: stemify.security
+    rules:
+      - alert: SuspiciousLoginAttempts
+        expr: rate(failed_login_attempts_total[5m]) > 10
+        for: 1m
+        labels:
+          severity: critical
+          team: security
+        annotations:
+          summary: "Suspicious login attempts detected"
+          description: "Failed login attempt rate is above 10 per 5 minutes"
+
+      - alert: UnauthorizedAPIAccess
+        expr: rate(http_requests_total{status="401"}[5m]) > 5
+        for: 2m
+        labels:
+          severity: warning
+          team: security
+        annotations:
+          summary: "High unauthorized API access attempts"
+          description: "401 error rate is above 5 per 5 minutes"
+
+      - alert: RateLimitExceeded
+        expr: rate(http_requests_total{status="429"}[5m]) > 20
+        for: 1m
+        labels:
+          severity: info
+          team: platform
+        annotations:
+          summary: "Rate limit frequently exceeded"
+          description: "429 error rate is above 20 per 5 minutes"

@@ -1,4 +1,6 @@
 using Identity.Web.Extensions;
+using Microsoft.AspNetCore.HttpOverrides;
+using System.Net;
 
 namespace Identity.Web;
 
@@ -10,7 +12,10 @@ public class Program
 
         // Configure all services using extension methods
         builder.ConfigureServices();
-
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        });
         var app = builder.Build();
 
         // Configure middleware pipeline using extension methods
