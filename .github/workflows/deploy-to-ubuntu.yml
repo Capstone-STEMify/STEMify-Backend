@@ -25,7 +25,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           port: ${{ secrets.SSH_PORT || 22 }}
-          source: "docker-compose.yml"
+          source: "deploy/docker-compose.yml"
           target: "${{ secrets.REMOTE_APP_DIR }}"
 
       - name: Upload db-init directory
