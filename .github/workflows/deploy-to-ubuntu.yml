@@ -26,7 +26,8 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           port: ${{ secrets.SSH_PORT || 22 }}
           source: "deploy/docker-compose.yml"
-          target: "${{ secrets.REMOTE_APP_DIR }}/docker-compose.yml"
+          target: "${{ secrets.REMOTE_APP_DIR }}"
+          strip_components: 1
 
       - name: Upload db-init directory
         uses: appleboy/scp-action@v0.1.7
