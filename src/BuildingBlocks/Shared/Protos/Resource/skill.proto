@@ -3,16 +3,39 @@ syntax = "proto3";
 option csharp_namespace = "Shared.Protos.Resource";
 
 import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
 
 package resource;
 
 service SkillService {
-    rpc CreateSkill (CreateSkillRequest) returns (SkillResponse);
-    rpc GetSkill (GetSkillRequest) returns (SkillResponse);
-    rpc UpdateSkill (UpdateSkillRequest) returns (SkillResponse);
-    rpc DeleteSkill (DeleteSkillRequest) returns (google.protobuf.Empty);
+    rpc CreateSkill (CreateSkillRequest) returns (SkillResponse) {
+        option (google.api.http) = {
+            post: "/api/skills"
+            body: "*"
+        };
+    }
+    rpc GetSkill (GetSkillRequest) returns (SkillResponse) {
+        option (google.api.http) = {
+            get: "/api/skills/{id}"
+        };
+    }
+    rpc UpdateSkill (UpdateSkillRequest) returns (SkillResponse) {
+        option (google.api.http) = {
+            put: "/api/skills/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteSkill (DeleteSkillRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/skills/{id}"
+        };
+    }
     rpc ListSkills (google.protobuf.Empty) returns (SkillList);
-    rpc QuerySkills (QuerySkillsRequest) returns (PagedSkillList);
+    rpc QuerySkills (QuerySkillsRequest) returns (PagedSkillList) {
+        option (google.api.http) = {
+            get: "/api/skills"
+        };
+    }
 }
 
 message Skill {
