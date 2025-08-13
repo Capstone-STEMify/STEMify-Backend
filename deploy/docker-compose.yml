@@ -54,7 +54,7 @@ services:
       - redis
 
   classroom-service:
-    image: ${DOCKERHUB_USERNAME}/stemify:dev
+    image: ${secrets.DOCKERHUB_USERNAME}/stemify:dev
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
@@ -78,7 +78,7 @@ services:
     restart: unless-stopped
 
   resource-service:
-    image: ${DOCKERHUB_USERNAME}/stemify:dev
+    image: ${secrets.DOCKERHUB_USERNAME}/stemify:dev
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
@@ -104,7 +104,7 @@ services:
     restart: unless-stopped
 
   notification-service:
-    image: ${DOCKERHUB_USERNAME}/stemify:dev
+    image: ${secrets.DOCKERHUB_USERNAME}/stemify:dev
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
@@ -128,7 +128,7 @@ services:
     restart: unless-stopped
 
   gateway-service:
-    image: ${DOCKERHUB_USERNAME}/stemify:dev
+    image: ${secrets.DOCKERHUB_USERNAME}/stemify:dev
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
@@ -147,7 +147,7 @@ services:
     restart: unless-stopped
 
   identity-api-service:
-    image: ${DOCKERHUB_USERNAME}/stemify:dev
+    image: ${secrets.DOCKERHUB_USERNAME}/stemify:dev
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - Kestrel__Endpoints__WebApi__Protocols=Http1
@@ -163,7 +163,7 @@ services:
     restart: unless-stopped
 
   identity-service:
-    image: ${DOCKERHUB_USERNAME}/stemify:dev
+    image: ${secrets.DOCKERHUB_USERNAME}/stemify:dev
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
