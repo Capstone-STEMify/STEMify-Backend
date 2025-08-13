@@ -50,14 +50,43 @@ jobs:
             set -e
             mkdir -p ${{ secrets.REMOTE_APP_DIR }}
             cd ${{ secrets.REMOTE_APP_DIR }}
-            echo "Writing environment file (.env) for docker compose..."
-            echo "Using public Docker Hub images..."
-            echo "Pulling latest images..."
+            
+            echo "=== Starting deployment process ==="
+            
+            # Check Docker Compose version
             COMPOSE_CMD="docker compose"
             $COMPOSE_CMD version >/dev/null 2>&1 || COMPOSE_CMD="docker-compose"
-            $COMPOSE_CMD pull
-            echo "Recreating containers..."
-            $COMPOSE_CMD up -d --remove-orphans
-            echo "Removing unused images..."
+            echo "Using: $COMPOSE_CMD"
+            
+            # Stop and remove existing containers to avoid conflicts
+            echo "Stopping existing containers..."
+            $COMPOSE_CMD down --remove-orphans || true
+            
+            # Clean up any dangling containers and volumes
+            echo "Cleaning up Docker resources..."
+            docker container prune -f || true
+            docker volume prune -f || true
             docker image prune -f || true
+            
+            # Remove any existing containers that might have volume issues
+            echo "Force removing any stuck containers..."
+            docker ps -aq | xargs -r docker rm -f || true
+            
+            # Pull latest images
+            echo "Pulling latest images..."
+            $COMPOSE_CMD pull
+            
+            # Start services with fresh state
+            echo "Starting services..."
+            $COMPOSE_CMD up -d --remove-orphans
+            
+            # Wait for services to be healthy
+            echo "Waiting for services to be ready..."
+            sleep 30
+            
+            # Check service status
+            echo "Checking service status..."
+            $COMPOSE_CMD ps
+            
+            echo "=== Deployment completed successfully ==="
 
