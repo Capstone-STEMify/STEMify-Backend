@@ -1,0 +1,63 @@
+name: Deploy to Ubuntu Server
+
+# This workflow deploys to Ubuntu server using pre-built images from docker-publish.yml
+on:
+  push:
+    branches: [ "*" ]
+  workflow_dispatch:
+
+concurrency:
+  group: selfhosted-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy on Ubuntu via SSH
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Upload docker-compose to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          source: "deploy/docker-compose.yml"
+          target: "${{ secrets.REMOTE_APP_DIR }}"
+
+      - name: Upload db-init directory
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          source: "deploy/db-init/*"
+          target: "${{ secrets.REMOTE_APP_DIR }}/db-init"
+
+      - name: Remote deploy using SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script_stop: true
+          script: |
+            set -e
+            mkdir -p ${{ secrets.REMOTE_APP_DIR }}
+            cd ${{ secrets.REMOTE_APP_DIR }}
+            echo "Writing environment file (.env) for docker compose..."
+            echo "Using public Docker Hub images..."
+            echo "Pulling latest images..."
+            COMPOSE_CMD="docker compose"
+            $COMPOSE_CMD version >/dev/null 2>&1 || COMPOSE_CMD="docker-compose"
+            $COMPOSE_CMD pull
+            echo "Recreating containers..."
+            $COMPOSE_CMD up -d --remove-orphans
+            echo "Removing unused images..."
+            docker image prune -f || true
+
