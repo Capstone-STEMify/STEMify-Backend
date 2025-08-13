@@ -3,7 +3,7 @@ name: Deploy to Ubuntu Server
 # This workflow deploys to Ubuntu server using pre-built images from docker-publish.yml
 on:
   push:
-    branches: [ "STEM-Fixing-Identity" ]
+    branches: [ "main" ]
   workflow_dispatch:
 
 concurrency:
