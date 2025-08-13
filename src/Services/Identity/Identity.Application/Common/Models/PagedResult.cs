@@ -14,9 +14,7 @@ public class PagedResult<T>
     public bool HasNextPage => Page < TotalPages;
     public bool HasPreviousPage => Page > 1;
 
-    public PagedResult()
-    {
-    }
+    public PagedResult() { }
 
     public PagedResult(IEnumerable<T> items, int totalCount, int page, int pageSize)
     {

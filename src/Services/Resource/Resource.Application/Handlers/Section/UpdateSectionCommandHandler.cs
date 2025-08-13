@@ -30,7 +30,7 @@ namespace Resource.Application.Handlers.Section
                 if (section == null)
                     return null;
 
-                if(request.Description != null) 
+                if (request.Description != null)
                     section.Description = request.Description;
                 if (request.Duration.HasValue)
                     section.Duration = request.Duration.Value;

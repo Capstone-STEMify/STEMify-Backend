@@ -20,7 +20,8 @@ namespace ApiGateway.Controllers
         {
             _courseBusiness =
                 courseBusiness ?? throw new ArgumentNullException(nameof(courseBusiness));
-            _lessonBusiness = lessonBusiness ?? throw new ArgumentNullException(nameof(lessonBusiness));
+            _lessonBusiness =
+                lessonBusiness ?? throw new ArgumentNullException(nameof(lessonBusiness));
         }
 
         //[EnableRateLimiting("Fixed")]
@@ -71,7 +72,8 @@ namespace ApiGateway.Controllers
                 await _lessonBusiness.UpdateLessonsOrderAsync(id, request.OrderedLessonIds);
                 return Ok(
                     new ApiSuccessResult<string?>(
-                        null, message: "Successfully update lessons order"
+                        null,
+                        message: "Successfully update lessons order"
                     )
                 );
             }

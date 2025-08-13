@@ -15,10 +15,12 @@ public class StudentSpecification : Specification<Student>
         // Apply filters
         if (!string.IsNullOrEmpty(studentParams.Search))
         {
-            Query.Where(s => s.FirstName.Contains(studentParams.Search) ||
-                           s.LastName.Contains(studentParams.Search) ||
-                           s.Email!.Contains(studentParams.Search) ||
-                           (s.Major != null && s.Major.Contains(studentParams.Search)));
+            Query.Where(s =>
+                s.FirstName.Contains(studentParams.Search)
+                || s.LastName.Contains(studentParams.Search)
+                || s.Email!.Contains(studentParams.Search)
+                || (s.Major != null && s.Major.Contains(studentParams.Search))
+            );
         }
 
         if (!string.IsNullOrEmpty(studentParams.Major))

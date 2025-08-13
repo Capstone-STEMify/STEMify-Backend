@@ -82,10 +82,7 @@ namespace Business.BusinessServices.UserBusiness
                 var result = await _userServiceProxy.CreateUserAsync(userCreateRequest);
                 _logger.LogInformation("Created user {UserId}.", result.UserId);
 
-                var response = new UserCreateResponse
-                {
-                    UserId = result.UserId,
-                };
+                var response = new UserCreateResponse { UserId = result.UserId };
 
                 return response;
             }
@@ -104,10 +101,7 @@ namespace Business.BusinessServices.UserBusiness
             var updatedUser = await _userServiceProxy.UpdateUserAsync(userUpdateRequest);
             _logger.LogInformation("Updated user {UserId} via gRPC.", id);
 
-            var response = new UserUpdateResponse()
-            {
-                IsSuccess = updatedUser.IsSuccess,
-            };
+            var response = new UserUpdateResponse() { IsSuccess = updatedUser.IsSuccess };
 
             try
             {
@@ -118,11 +112,7 @@ namespace Business.BusinessServices.UserBusiness
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(
-                    ex,
-                    "Failed to update cache for user {UserId}.",
-                    id
-                );
+                _logger.LogWarning(ex, "Failed to update cache for user {UserId}.", id);
             }
 
             return response;
@@ -132,10 +122,7 @@ namespace Business.BusinessServices.UserBusiness
         {
             var result = await _userServiceProxy.DeleteUserAsync(id);
             _logger.LogInformation("Deleted user {UserId} via gRPC.", id);
-            var response = new UserDeleteResponse
-            {
-                IsSuccess = result.IsSuccess,
-            };
+            var response = new UserDeleteResponse { IsSuccess = result.IsSuccess };
             if (!result.IsSuccess)
             {
                 _logger.LogWarning("Failed to delete user {UserId}.", id);

@@ -1,4 +1,3 @@
-
 using Identity.Domain.Entities;
 using Identity.Domain.ValueObjects;
 using Identity.Infrastructure.Identity;
@@ -16,16 +15,23 @@ public static class ApplicationUserExtensions
     /// </summary>
     public static ApplicationUser ToDomainUser(this ApplicationUser applicationUser)
     {
-        throw new NotImplementedException("Will be implemented in next task with proper TPT inheritance");
+        throw new NotImplementedException(
+            "Will be implemented in next task with proper TPT inheritance"
+        );
     }
 
     /// <summary>
     /// Update ApplicationUser from Domain User entity
     /// TODO: Update for TPT inheritance in next task
     /// </summary>
-    public static void UpdateFromDomainUser(this ApplicationUser applicationUser, ApplicationUser domainUser)
+    public static void UpdateFromDomainUser(
+        this ApplicationUser applicationUser,
+        ApplicationUser domainUser
+    )
     {
-        throw new NotImplementedException("Will be implemented in next task with proper TPT inheritance");
+        throw new NotImplementedException(
+            "Will be implemented in next task with proper TPT inheritance"
+        );
     }
 
     /// <summary>
@@ -34,6 +40,8 @@ public static class ApplicationUserExtensions
     /// </summary>
     public static ApplicationUser ToApplicationUser(this ApplicationUser domainUser)
     {
-        throw new NotImplementedException("Will be implemented in next task with proper TPT inheritance");
+        throw new NotImplementedException(
+            "Will be implemented in next task with proper TPT inheritance"
+        );
     }
 }

@@ -15,10 +15,12 @@ public class UserSpecification : Specification<ApplicationUser>
         // Apply filters
         if (!string.IsNullOrEmpty(userParams.Search))
         {
-            Query.Where(u => u.FirstName.Contains(userParams.Search) ||
-                           u.LastName.Contains(userParams.Search) ||
-                           u.Email!.Contains(userParams.Search) ||
-                           u.UserName!.Contains(userParams.Search));
+            Query.Where(u =>
+                u.FirstName.Contains(userParams.Search)
+                || u.LastName.Contains(userParams.Search)
+                || u.Email!.Contains(userParams.Search)
+                || u.UserName!.Contains(userParams.Search)
+            );
         }
 
         if (!string.IsNullOrEmpty(userParams.Email))
@@ -66,12 +68,16 @@ public class UserSpecification : Specification<ApplicationUser>
 
         if (userParams.LastLoginAfter.HasValue)
         {
-            Query.Where(u => u.LastLoginAt.HasValue && u.LastLoginAt >= userParams.LastLoginAfter.Value);
+            Query.Where(u =>
+                u.LastLoginAt.HasValue && u.LastLoginAt >= userParams.LastLoginAfter.Value
+            );
         }
 
         if (userParams.LastLoginBefore.HasValue)
         {
-            Query.Where(u => u.LastLoginAt.HasValue && u.LastLoginAt <= userParams.LastLoginBefore.Value);
+            Query.Where(u =>
+                u.LastLoginAt.HasValue && u.LastLoginAt <= userParams.LastLoginBefore.Value
+            );
         }
 
         // Apply sorting
@@ -138,9 +144,7 @@ public class UserSpecification : Specification<ApplicationUser>
         }
 
         // Apply pagination
-        Query
-            .Skip((userParams.PageNumber - 1) * userParams.PageSize)
-            .Take(userParams.PageSize);
+        Query.Skip((userParams.PageNumber - 1) * userParams.PageSize).Take(userParams.PageSize);
     }
 }
 

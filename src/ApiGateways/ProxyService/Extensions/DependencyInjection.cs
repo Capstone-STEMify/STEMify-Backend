@@ -74,9 +74,7 @@ namespace ProxyService.Extensions
                 grpcNotificationUrl
             );
 
-            services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(
-                grpcUserUrl
-            );
+            services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcUserUrl);
 
             // Register proxy services
             services.AddScoped<ICourseServiceProxy, CourseServiceProxy>();
@@ -160,7 +158,7 @@ namespace ProxyService.Extensions
                     "GrpcResourceUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
                     "GrpcNotificationUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
                     "GrpcUserUrl" => $"http://{serviceName}.{containerAppsDomain}:8080",
-                    _ => $"http://{serviceName}.{containerAppsDomain}:8080"
+                    _ => $"http://{serviceName}.{containerAppsDomain}:8080",
                 };
                 Console.WriteLine(
                     $"⚠️ [{configKey}] not found in config. Using Azure fallback: {azureUrl}"

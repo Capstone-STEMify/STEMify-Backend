@@ -196,18 +196,22 @@ namespace Business.BusinessServices.SectionBusiness
             }
         }
 
-        public async Task UpdateSectionsOrderAsync(int lessonId, IReadOnlyList<int> orderedSectionIds)
+        public async Task UpdateSectionsOrderAsync(
+            int lessonId,
+            IReadOnlyList<int> orderedSectionIds
+        )
         {
             var sectionsOrderUpdateRequest = new UpdateSectionsOrderRequest
             {
                 LessonId = lessonId,
-                OrderedSectionIds = { orderedSectionIds }
+                OrderedSectionIds = { orderedSectionIds },
             };
 
-            await _sectionServiceProxy.UpdateSectionsOrderAsync(
-                sectionsOrderUpdateRequest
+            await _sectionServiceProxy.UpdateSectionsOrderAsync(sectionsOrderUpdateRequest);
+            _logger.LogInformation(
+                "Updated sections order of lesson with ID {id} via gRPC.",
+                lessonId
             );
-            _logger.LogInformation("Updated sections order of lesson with ID {id} via gRPC.", lessonId);
         }
     }
 }

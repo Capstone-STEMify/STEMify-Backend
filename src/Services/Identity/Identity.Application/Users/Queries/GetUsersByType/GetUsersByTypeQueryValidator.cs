@@ -15,9 +15,7 @@ public class GetUsersByTypeQueryValidator : AbstractValidator<GetUsersByTypeQuer
             .Must(BeValidUserType)
             .WithMessage("User type must be 'student' or 'teacher'");
 
-        RuleFor(x => x.Page)
-            .GreaterThan(0)
-            .WithMessage("Page must be greater than 0");
+        RuleFor(x => x.Page).GreaterThan(0).WithMessage("Page must be greater than 0");
 
         RuleFor(x => x.PageSize)
             .GreaterThan(0)

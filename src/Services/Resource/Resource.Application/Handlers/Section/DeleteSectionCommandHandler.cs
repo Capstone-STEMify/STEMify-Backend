@@ -27,7 +27,10 @@ namespace Resource.Application.Handlers.Section
 
                 await _unitOfWork.Sections.DeleteAsync(section, cancellationToken);
                 // Update the lesson's total duration after deleting the section
-                var lesson = await _unitOfWork.Lessons.FindByIdAsync(section.LessonId, cancellationToken);
+                var lesson = await _unitOfWork.Lessons.FindByIdAsync(
+                    section.LessonId,
+                    cancellationToken
+                );
                 if (lesson != null)
                 {
                     lesson.Duration -= section.Duration;

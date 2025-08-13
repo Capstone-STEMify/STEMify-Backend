@@ -12,21 +12,48 @@ public interface IIdentityRepositoryBase<TEntity, TId>
 {
     // Basic CRUD operations
     Task<TEntity?> FindByIdAsync(TId id, CancellationToken cancellationToken = default);
-    Task<TEntity?> FindOneAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<TEntity>> FindAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
+    Task<TEntity?> FindOneAsync(
+        Expression<Func<TEntity, bool>> predicate,
+        CancellationToken cancellationToken = default
+    );
+    Task<IReadOnlyList<TEntity>> FindAsync(
+        Expression<Func<TEntity, bool>> predicate,
+        CancellationToken cancellationToken = default
+    );
     Task<IReadOnlyList<TEntity>> GetAllAsync(CancellationToken cancellationToken = default);
 
     // Specification pattern support
-    Task<TEntity?> FirstOrDefaultAsync(ISpecification<TEntity> specification, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<TEntity>> GetAllAsync(ISpecification<TEntity> specification, CancellationToken cancellationToken = default);
-    Task<TResult?> FirstOrDefaultAsync<TResult>(ISpecification<TEntity, TResult> specification, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<TResult>> GetAllAsync<TResult>(ISpecification<TEntity, TResult> specification, CancellationToken cancellationToken = default);
+    Task<TEntity?> FirstOrDefaultAsync(
+        ISpecification<TEntity> specification,
+        CancellationToken cancellationToken = default
+    );
+    Task<IReadOnlyList<TEntity>> GetAllAsync(
+        ISpecification<TEntity> specification,
+        CancellationToken cancellationToken = default
+    );
+    Task<TResult?> FirstOrDefaultAsync<TResult>(
+        ISpecification<TEntity, TResult> specification,
+        CancellationToken cancellationToken = default
+    );
+    Task<IReadOnlyList<TResult>> GetAllAsync<TResult>(
+        ISpecification<TEntity, TResult> specification,
+        CancellationToken cancellationToken = default
+    );
 
     // Count and existence checks
     Task<int> CountAsync(CancellationToken cancellationToken = default);
-    Task<int> CountAsync(ISpecification<TEntity> specification, CancellationToken cancellationToken = default);
-    Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
-    Task<bool> AnyAsync(ISpecification<TEntity> specification, CancellationToken cancellationToken = default);
+    Task<int> CountAsync(
+        ISpecification<TEntity> specification,
+        CancellationToken cancellationToken = default
+    );
+    Task<bool> AnyAsync(
+        Expression<Func<TEntity, bool>> predicate,
+        CancellationToken cancellationToken = default
+    );
+    Task<bool> AnyAsync(
+        ISpecification<TEntity> specification,
+        CancellationToken cancellationToken = default
+    );
 
     // Write operations
     Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default);

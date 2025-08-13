@@ -36,7 +36,6 @@ namespace Identity.Infrastructure.Data
 
             // Configure domain events handling
             ConfigureDomainEvents(builder);
-
         }
 
         /// <summary>
@@ -48,9 +47,15 @@ namespace Identity.Infrastructure.Data
             builder.Ignore<DomainEvent>();
 
             // Find all entity types that implement IAggregateRoot and ignore DomainEvents
-            var aggregateRootTypes = builder.Model.GetEntityTypes()
-                .Where(e => e.ClrType.GetInterfaces()
-                    .Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IAggregateRoot<>)))
+            var aggregateRootTypes = builder
+                .Model.GetEntityTypes()
+                .Where(e =>
+                    e.ClrType.GetInterfaces()
+                        .Any(i =>
+                            i.IsGenericType
+                            && i.GetGenericTypeDefinition() == typeof(IAggregateRoot<>)
+                        )
+                )
                 .ToList();
 
             foreach (var entityType in aggregateRootTypes)

@@ -47,7 +47,7 @@ namespace Resource.Application.Handlers.Lesson
                     imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
                 }
 
-                if(!string.IsNullOrEmpty(request.Description))
+                if (!string.IsNullOrEmpty(request.Description))
                     lesson.Description = request.Description;
                 lesson.Status = (Domain.Enums.LessonStatus)(int)request.Status;
                 if (!string.IsNullOrEmpty(request.Title))

@@ -17,8 +17,7 @@ namespace ApiGateway.Controllers
 
         public UserController(IUserBusiness userBusiness)
         {
-            _userBusiness =
-                userBusiness ?? throw new ArgumentNullException(nameof(userBusiness));
+            _userBusiness = userBusiness ?? throw new ArgumentNullException(nameof(userBusiness));
         }
 
         //[EnableRateLimiting("Fixed")]
@@ -52,10 +51,7 @@ namespace ApiGateway.Controllers
 
         [HttpPatch("{id}")]
         //[Authorize(Roles = "Admin")]
-        public async Task<IActionResult> UpdateUser(
-            string id,
-            [FromBody] UserUpdateRequest request
-        )
+        public async Task<IActionResult> UpdateUser(string id, [FromBody] UserUpdateRequest request)
         {
             if (request == null)
             {

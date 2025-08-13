@@ -11,8 +11,15 @@ public class Teacher : ApplicationUser
 {
     private Teacher() { } // For EF Core
 
-    private Teacher(Guid id, string email, string userName,
-        string firstName, string lastName, string? bio, string? specialization)
+    private Teacher(
+        Guid id,
+        string email,
+        string userName,
+        string firstName,
+        string lastName,
+        string? bio,
+        string? specialization
+    )
         : base(id, email, userName, UserRole.Teacher)
     {
         FirstName = firstName;
@@ -39,8 +46,15 @@ public class Teacher : ApplicationUser
     }
 
     // Factory method
-    public static Teacher Create(Guid id, string email, string userName,
-        string firstName, string lastName, string? bio = null, string? specialization = null)
+    public static Teacher Create(
+        Guid id,
+        string email,
+        string userName,
+        string firstName,
+        string lastName,
+        string? bio = null,
+        string? specialization = null
+    )
     {
         if (string.IsNullOrWhiteSpace(firstName))
             throw new ArgumentException("First name cannot be null or empty", nameof(firstName));
@@ -48,13 +62,19 @@ public class Teacher : ApplicationUser
             throw new ArgumentException("Last name cannot be null or empty", nameof(lastName));
 
         var teacher = new Teacher(id, email, userName, firstName, lastName, bio, specialization);
-        teacher.AddDomainEvent(new UserCreatedEvent(id, email, userName, UserRole.Teacher.ToString(), DateTime.UtcNow));
+        teacher.AddDomainEvent(
+            new UserCreatedEvent(id, email, userName, UserRole.Teacher.ToString(), DateTime.UtcNow)
+        );
         return teacher;
     }
 
     // Business methods
-    public void UpdateProfile(string? firstName = null, string? lastName = null,
-        string? bio = null, string? specialization = null)
+    public void UpdateProfile(
+        string? firstName = null,
+        string? lastName = null,
+        string? bio = null,
+        string? specialization = null
+    )
     {
         var updatedFields = new List<string>();
 
@@ -108,5 +128,6 @@ public class Teacher : ApplicationUser
 
     // Business logic methods
     public bool HasSpecialization() => !string.IsNullOrWhiteSpace(Specialization);
+
     public bool IsProfileComplete() => HasSpecialization() && !string.IsNullOrWhiteSpace(Bio);
 }

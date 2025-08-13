@@ -47,14 +47,16 @@ namespace Notification.API.Extensions
                             var path = context.HttpContext.Request.Path;
 
                             // Chỉ áp dụng cho kết nối đến SignalR hub
-                            if (!string.IsNullOrEmpty(accessToken) &&
-                                path.StartsWithSegments("/api/notifications"))
+                            if (
+                                !string.IsNullOrEmpty(accessToken)
+                                && path.StartsWithSegments("/api/notifications")
+                            )
                             {
                                 context.Token = accessToken;
                             }
 
                             return Task.CompletedTask;
-                        }
+                        },
                     };
                 });
             services.AddSingleton<IUserIdProvider, CustomUserIdProvider>();

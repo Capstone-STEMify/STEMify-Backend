@@ -10,7 +10,8 @@ namespace Identity.Application.Users.Queries.GetUsersByType;
 /// <summary>
 /// Handler for GetUsersByTypeQuery using TPT inheritance
 /// </summary>
-public class GetUsersByTypeQueryHandler : IRequestHandler<GetUsersByTypeQuery, PagedResult<UserSummaryDto>>
+public class GetUsersByTypeQueryHandler
+    : IRequestHandler<GetUsersByTypeQuery, PagedResult<UserSummaryDto>>
 {
     private readonly IUserRepository _userRepository;
 
@@ -21,7 +22,8 @@ public class GetUsersByTypeQueryHandler : IRequestHandler<GetUsersByTypeQuery, P
 
     public async Task<PagedResult<UserSummaryDto>> Handle(
         GetUsersByTypeQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         // Parse user type (validation handled by FluentValidation)
         Enum.TryParse<UserRole>(request.UserType, true, out var userRole);
@@ -32,9 +34,7 @@ public class GetUsersByTypeQueryHandler : IRequestHandler<GetUsersByTypeQuery, P
         var totalCount = allUsers.Count();
 
         // Apply pagination manually
-        var users = allUsers
-            .Skip((request.Page - 1) * request.PageSize)
-            .Take(request.PageSize);
+        var users = allUsers.Skip((request.Page - 1) * request.PageSize).Take(request.PageSize);
 
         var userDtos = users.Select(user => new UserSummaryDto
         {
@@ -51,34 +51,43 @@ public class GetUsersByTypeQueryHandler : IRequestHandler<GetUsersByTypeQuery, P
             Bio = GetBio(user),
             Specialization = GetSpecialization(user),
             Major = GetMajor(user),
-            Age = GetAge(user)
+            Age = GetAge(user),
         });
 
-        return new PagedResult<UserSummaryDto>(userDtos, totalCount, request.Page, request.PageSize);
+        return new PagedResult<UserSummaryDto>(
+            userDtos,
+            totalCount,
+            request.Page,
+            request.PageSize
+        );
     }
 
-    private static string? GetBio(ApplicationUser user) => user switch
-    {
-        Teacher teacher => teacher.Bio,
-        Student student => student.Bio,
-        _ => null
-    };
+    private static string? GetBio(ApplicationUser user) =>
+        user switch
+        {
+            Teacher teacher => teacher.Bio,
+            Student student => student.Bio,
+            _ => null,
+        };
 
-    private static string? GetSpecialization(ApplicationUser user) => user switch
-    {
-        Teacher teacher => teacher.Specialization,
-        _ => null
-    };
+    private static string? GetSpecialization(ApplicationUser user) =>
+        user switch
+        {
+            Teacher teacher => teacher.Specialization,
+            _ => null,
+        };
 
-    private static string? GetMajor(ApplicationUser user) => user switch
-    {
-        Student student => student.Major,
-        _ => null
-    };
+    private static string? GetMajor(ApplicationUser user) =>
+        user switch
+        {
+            Student student => student.Major,
+            _ => null,
+        };
 
-    private static int? GetAge(ApplicationUser user) => user switch
-    {
-        Student student => student.GetAge(),
-        _ => null
-    };
+    private static int? GetAge(ApplicationUser user) =>
+        user switch
+        {
+            Student student => student.GetAge(),
+            _ => null,
+        };
 }

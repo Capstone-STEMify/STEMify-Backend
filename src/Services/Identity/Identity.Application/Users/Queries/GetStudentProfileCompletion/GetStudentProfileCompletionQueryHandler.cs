@@ -6,7 +6,8 @@ using MediatR;
 
 namespace Identity.Application.Users.Queries.GetStudentProfileCompletion;
 
-public class GetStudentProfileCompletionQueryHandler : IRequestHandler<GetStudentProfileCompletionQuery, ProfileCompletionDto>
+public class GetStudentProfileCompletionQueryHandler
+    : IRequestHandler<GetStudentProfileCompletionQuery, ProfileCompletionDto>
 {
     private readonly IStudentRepository _studentRepository;
 
@@ -15,7 +16,10 @@ public class GetStudentProfileCompletionQueryHandler : IRequestHandler<GetStuden
         _studentRepository = studentRepository;
     }
 
-    public async Task<ProfileCompletionDto> Handle(GetStudentProfileCompletionQuery request, CancellationToken cancellationToken)
+    public async Task<ProfileCompletionDto> Handle(
+        GetStudentProfileCompletionQuery request,
+        CancellationToken cancellationToken
+    )
     {
         var student = await _studentRepository.FindByIdAsync(request.UserId, cancellationToken);
         if (student == null)
@@ -67,7 +71,7 @@ public class GetStudentProfileCompletionQueryHandler : IRequestHandler<GetStuden
             CompletionPercentage = percentage,
             TotalFields = totalFields,
             CompletedFields = completedFields,
-            MissingFields = missingFields
+            MissingFields = missingFields,
         };
     }
 }

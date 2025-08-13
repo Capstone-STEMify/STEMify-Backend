@@ -56,7 +56,9 @@ public class IdentityService : IIdentityService
     )
     {
         // TODO: Update for TPT inheritance in next task
-        throw new NotImplementedException("Will be implemented in next task with proper TPT inheritance");
+        throw new NotImplementedException(
+            "Will be implemented in next task with proper TPT inheritance"
+        );
 
         // var user = new ApplicationUser { UserName = userName, Email = userName };
         // var result = await _userManager.CreateAsync(user, password);

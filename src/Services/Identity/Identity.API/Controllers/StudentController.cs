@@ -1,12 +1,12 @@
 using Identity.API.Controllers.Models;
 using Identity.Application.Common.Models;
 using Identity.Application.Users.Commands.CreateStudentProfile;
-using Identity.Application.Users.Commands.UpdateStudentProfile;
 using Identity.Application.Users.Commands.UpdateStudentMajor;
+using Identity.Application.Users.Commands.UpdateStudentProfile;
 using Identity.Application.Users.Queries.GetAllStudents;
+using Identity.Application.Users.Queries.GetStudentAge;
 using Identity.Application.Users.Queries.GetStudentProfile;
 using Identity.Application.Users.Queries.GetStudentProfileCompletion;
-using Identity.Application.Users.Queries.GetStudentAge;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -34,7 +34,8 @@ public class StudentController(IMediator mediator) : BaseApiController
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateStudentProfileCommand command)
     {
         var userIdResult = GetCurrentUserIdOrUnauthorized();
-        if (userIdResult.Result != null) return userIdResult.Result;
+        if (userIdResult.Result != null)
+            return userIdResult.Result;
 
         command.UserId = userIdResult.Value;
         await mediator.Send(command);
@@ -59,7 +60,8 @@ public class StudentController(IMediator mediator) : BaseApiController
     public async Task<IActionResult> GetMyProfile()
     {
         var userIdResult = GetCurrentUserIdOrUnauthorized();
-        if (userIdResult.Result != null) return userIdResult.Result;
+        if (userIdResult.Result != null)
+            return userIdResult.Result;
 
         var query = new GetStudentProfileQuery { UserId = userIdResult.Value };
         var result = await mediator.Send(query);
@@ -82,10 +84,16 @@ public class StudentController(IMediator mediator) : BaseApiController
     /// </summary>
     [HttpGet("search")]
     [Authorize(Roles = "Admin,Teacher")]
-    public async Task<IActionResult> SearchStudents([FromQuery] Identity.Application.Users.Queries.SearchStudents.SearchStudentsQuery query)
+    public async Task<IActionResult> SearchStudents(
+        [FromQuery] Identity.Application.Users.Queries.SearchStudents.SearchStudentsQuery query
+    )
     {
         var result = await mediator.Send(query);
-        return Ok(ApiResult<PagedResult<Identity.Application.Common.Models.Users.StudentSummaryDto>>.Succeeded(result));
+        return Ok(
+            ApiResult<
+                PagedResult<Identity.Application.Common.Models.Users.StudentSummaryDto>
+            >.Succeeded(result)
+        );
     }
 
     /// <summary>
@@ -94,11 +102,16 @@ public class StudentController(IMediator mediator) : BaseApiController
     [HttpGet("age-range")]
     [Authorize(Roles = "Admin,Teacher")]
     public async Task<IActionResult> GetStudentsByAgeRange(
-        [FromQuery] Identity.Application.Users.Queries.GetStudentsByAgeRange.GetStudentsByAgeRangeQuery query
+        [FromQuery]
+            Identity.Application.Users.Queries.GetStudentsByAgeRange.GetStudentsByAgeRangeQuery query
     )
     {
         var result = await mediator.Send(query);
-        return Ok(ApiResult<PagedResult<Identity.Application.Common.Models.Users.StudentSummaryDto>>.Succeeded(result));
+        return Ok(
+            ApiResult<
+                PagedResult<Identity.Application.Common.Models.Users.StudentSummaryDto>
+            >.Succeeded(result)
+        );
     }
 
     /// <summary>
@@ -108,12 +121,13 @@ public class StudentController(IMediator mediator) : BaseApiController
     public async Task<IActionResult> UpdateMajor([FromBody] UpdateStudentMajorRequest request)
     {
         var userIdResult = GetCurrentUserIdOrUnauthorized();
-        if (userIdResult.Result != null) return userIdResult.Result;
+        if (userIdResult.Result != null)
+            return userIdResult.Result;
 
         var command = new UpdateStudentMajorCommand
         {
             UserId = userIdResult.Value,
-            Major = request.Major
+            Major = request.Major,
         };
 
         await mediator.Send(command);
@@ -127,7 +141,8 @@ public class StudentController(IMediator mediator) : BaseApiController
     public async Task<IActionResult> GetProfileCompletionStatus()
     {
         var userIdResult = GetCurrentUserIdOrUnauthorized();
-        if (userIdResult.Result != null) return userIdResult.Result;
+        if (userIdResult.Result != null)
+            return userIdResult.Result;
 
         var query = new GetStudentProfileCompletionQuery { UserId = userIdResult.Value };
         var result = await mediator.Send(query);
@@ -141,12 +156,11 @@ public class StudentController(IMediator mediator) : BaseApiController
     public async Task<IActionResult> GetAge()
     {
         var userIdResult = GetCurrentUserIdOrUnauthorized();
-        if (userIdResult.Result != null) return userIdResult.Result;
+        if (userIdResult.Result != null)
+            return userIdResult.Result;
 
         var query = new GetStudentAgeQuery { UserId = userIdResult.Value };
         var result = await mediator.Send(query);
         return Success(result);
     }
 }
-
-

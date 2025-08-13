@@ -19,7 +19,8 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, bool>
     public UpdateUserCommandHandler(
         IUserRepository userRepository,
         IIdentityUnitOfWork unitOfWork,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager
+    )
     {
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;

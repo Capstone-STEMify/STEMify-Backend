@@ -68,8 +68,8 @@ namespace Resource.Application.Handlers.Course
                 if (request.SkillIds != null && request.SkillIds.Any())
                 {
                     var skillsToRemove = course
-                    .CourseSkills.Where(cs => !request.SkillIds.Contains(cs.SkillId))
-                    .ToList();
+                        .CourseSkills.Where(cs => !request.SkillIds.Contains(cs.SkillId))
+                        .ToList();
 
                     foreach (var skill in skillsToRemove)
                         course.CourseSkills.Remove(skill);
@@ -87,8 +87,8 @@ namespace Resource.Application.Handlers.Course
                 if (request.CategoryIds != null && request.CategoryIds.Any())
                 {
                     var categoriesToRemove = course
-                    .CourseCategories.Where(cc => !request.CategoryIds.Contains(cc.CategoryId))
-                    .ToList();
+                        .CourseCategories.Where(cc => !request.CategoryIds.Contains(cc.CategoryId))
+                        .ToList();
 
                     foreach (var category in categoriesToRemove)
                         course.CourseCategories.Remove(category);
@@ -106,8 +106,8 @@ namespace Resource.Application.Handlers.Course
                 if (request.StandardIds != null && request.StandardIds.Any())
                 {
                     var standardsToRemove = course
-                    .CourseStandards.Where(cs => !request.StandardIds.Contains(cs.StandardId))
-                    .ToList();
+                        .CourseStandards.Where(cs => !request.StandardIds.Contains(cs.StandardId))
+                        .ToList();
 
                     foreach (var standard in standardsToRemove)
                         course.CourseStandards.Remove(standard);
@@ -119,11 +119,11 @@ namespace Resource.Application.Handlers.Course
                                 new Domain.Entities.CourseStandard { StandardId = standardId }
                             );
                     }
-                }    
-                    
+                }
+
                 await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
 
-                if(request.Status.HasValue && currentStatus == Domain.Enums.CourseStatus.InReview)
+                if (request.Status.HasValue && currentStatus == Domain.Enums.CourseStatus.InReview)
                 {
                     // publish event to message queue
                     var courseUpdated = new CourseUpdatedEvent
@@ -135,7 +135,7 @@ namespace Resource.Application.Handlers.Course
                     };
                     await _publishEndpoint.Publish(courseUpdated);
                 }
-                
+
                 // Save changes to the database
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 

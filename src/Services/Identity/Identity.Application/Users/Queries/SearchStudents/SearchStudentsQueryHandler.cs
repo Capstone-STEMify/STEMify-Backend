@@ -13,7 +13,8 @@ public class SearchStudentsQueryHandler(IIdentityUnitOfWork unitOfWork)
 {
     public async Task<PagedResult<StudentSummaryDto>> Handle(
         SearchStudentsQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         // Get all students using TPT-aware repository
         var allStudents = await unitOfWork.Users.GetStudentsAsync();
@@ -24,17 +25,25 @@ public class SearchStudentsQueryHandler(IIdentityUnitOfWork unitOfWork)
         if (!string.IsNullOrWhiteSpace(request.Major))
         {
             filteredStudents = filteredStudents.Where(s =>
-                s.Major != null &&
-                s.Major.Contains(request.Major, StringComparison.OrdinalIgnoreCase));
+                s.Major != null
+                && s.Major.Contains(request.Major, StringComparison.OrdinalIgnoreCase)
+            );
         }
 
         if (!string.IsNullOrWhiteSpace(request.SearchTerm))
         {
             filteredStudents = filteredStudents.Where(s =>
-                s.FirstName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                s.LastName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                (s.Email != null && s.Email.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)) ||
-                (s.UserName != null && s.UserName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)));
+                s.FirstName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)
+                || s.LastName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)
+                || (
+                    s.Email != null
+                    && s.Email.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)
+                )
+                || (
+                    s.UserName != null
+                    && s.UserName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)
+                )
+            );
         }
 
         var totalCount = filteredStudents.Count();
@@ -60,9 +69,14 @@ public class SearchStudentsQueryHandler(IIdentityUnitOfWork unitOfWork)
             DateOfBirth = student.DateOfBirth,
             Age = student.GetAge(),
             IsAdult = student.IsAdult(),
-            IsProfileComplete = student.IsProfileComplete()
+            IsProfileComplete = student.IsProfileComplete(),
         });
 
-        return new PagedResult<StudentSummaryDto>(studentDtos, totalCount, request.Page, request.PageSize);
+        return new PagedResult<StudentSummaryDto>(
+            studentDtos,
+            totalCount,
+            request.Page,
+            request.PageSize
+        );
     }
 }

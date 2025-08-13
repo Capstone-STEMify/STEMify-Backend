@@ -121,7 +121,7 @@ builder
             ValidateIssuerSigningKey = true,
             ClockSkew = TimeSpan.FromMinutes(5),
             NameClaimType = "name",
-            RoleClaimType = "role"
+            RoleClaimType = "role",
         };
 
         // Add events for debugging
@@ -136,7 +136,7 @@ builder
             {
                 Console.WriteLine($"Token validated for: {context.Principal?.Identity?.Name}");
                 return Task.CompletedTask;
-            }
+            },
         };
     });
 
@@ -173,7 +173,6 @@ app.UseSwaggerUI(c =>
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "STEMify Identity API v1");
     c.RoutePrefix = string.Empty; // Swagger at root
 });
-
 
 app.MapGrpcService<UserGrpcService>();
 

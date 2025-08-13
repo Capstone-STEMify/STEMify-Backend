@@ -30,12 +30,16 @@ public class GetAllTeachersQueryHandler
 
         if (request.IsProfileComplete.HasValue)
         {
-            filteredTeachers = filteredTeachers.Where(t => t.IsProfileComplete() == request.IsProfileComplete.Value);
+            filteredTeachers = filteredTeachers.Where(t =>
+                t.IsProfileComplete() == request.IsProfileComplete.Value
+            );
         }
 
         if (request.HasSpecialization.HasValue)
         {
-            filteredTeachers = filteredTeachers.Where(t => t.HasSpecialization() == request.HasSpecialization.Value);
+            filteredTeachers = filteredTeachers.Where(t =>
+                t.HasSpecialization() == request.HasSpecialization.Value
+            );
         }
 
         var totalCount = filteredTeachers.Count();
@@ -94,16 +98,27 @@ public class SearchTeachersQueryHandler
         if (!string.IsNullOrWhiteSpace(request.Specialization))
         {
             filteredTeachers = filteredTeachers.Where(t =>
-                t.Specialization != null &&
-                t.Specialization.Contains(request.Specialization, StringComparison.OrdinalIgnoreCase));
+                t.Specialization != null
+                && t.Specialization.Contains(
+                    request.Specialization,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
         }
 
         if (!string.IsNullOrWhiteSpace(request.SearchTerm))
         {
             filteredTeachers = filteredTeachers.Where(t =>
-                t.FullName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                (t.Email != null && t.Email.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)) ||
-                (t.UserName != null && t.UserName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)));
+                t.FullName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)
+                || (
+                    t.Email != null
+                    && t.Email.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)
+                )
+                || (
+                    t.UserName != null
+                    && t.UserName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)
+                )
+            );
         }
 
         var totalCount = filteredTeachers.Count();

@@ -16,7 +16,8 @@ public class UpdateStudentMajorCommandHandler : IRequestHandler<UpdateStudentMaj
 
     public UpdateStudentMajorCommandHandler(
         IStudentRepository studentRepository,
-        IIdentityUnitOfWork unitOfWork)
+        IIdentityUnitOfWork unitOfWork
+    )
     {
         _studentRepository = studentRepository;
         _unitOfWork = unitOfWork;

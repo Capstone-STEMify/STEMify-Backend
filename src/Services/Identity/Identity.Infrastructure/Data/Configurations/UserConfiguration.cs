@@ -16,20 +16,15 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.ToTable("Users");
 
         // Properties
-        builder.Property(u => u.FirstName)
-            .HasMaxLength(100)
-            .IsRequired();
+        builder.Property(u => u.FirstName).HasMaxLength(100).IsRequired();
 
-        builder.Property(u => u.LastName)
-            .HasMaxLength(100)
-            .IsRequired();
+        builder.Property(u => u.LastName).HasMaxLength(100).IsRequired();
 
-        builder.Property(u => u.FullName)
-            .HasMaxLength(200)
-            .IsRequired();
+        builder.Property(u => u.FullName).HasMaxLength(200).IsRequired();
 
         // Indexes
-        builder.HasIndex(u => new { u.FirstName, u.LastName })
+        builder
+            .HasIndex(u => new { u.FirstName, u.LastName })
             .HasDatabaseName("IX_Users_FullName");
     }
 }

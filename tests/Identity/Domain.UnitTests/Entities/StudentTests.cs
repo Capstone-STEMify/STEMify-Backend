@@ -22,7 +22,16 @@ public class StudentTests
         var major = "Computer Science";
 
         // Act
-        var student = Student.Create(userId, email, userName, firstName, lastName, dateOfBirth, bio, major);
+        var student = Student.Create(
+            userId,
+            email,
+            userName,
+            firstName,
+            lastName,
+            dateOfBirth,
+            bio,
+            major
+        );
 
         // Assert
         student.Id.Should().Be(userId);
@@ -178,7 +187,14 @@ public class StudentTests
         var dateOfBirth = DateTime.Today.AddYears(-16);
 
         // Act
-        var student = Student.Create(userId, "student@test.com", "student1", "Jane", "Doe", dateOfBirth);
+        var student = Student.Create(
+            userId,
+            "student@test.com",
+            "student1",
+            "Jane",
+            "Doe",
+            dateOfBirth
+        );
 
         // Assert
         student.Should().NotBeNull();
@@ -631,7 +647,13 @@ public class StudentTests
         var originalCreatedAt = student.CreatedAt;
 
         // Act
-        student.UpdateProfile("John", "Smith", DateTime.Today.AddYears(-21), "New Bio", "New Major");
+        student.UpdateProfile(
+            "John",
+            "Smith",
+            DateTime.Today.AddYears(-21),
+            "New Bio",
+            "New Major"
+        );
 
         // Assert
         student.CreatedAt.Should().Be(originalCreatedAt);

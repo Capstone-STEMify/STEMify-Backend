@@ -88,7 +88,9 @@ public static class AuthenticationExtensions
         return services;
     }
 
-    public static IServiceCollection AddAuthenticationAndAuthorization(this IServiceCollection services)
+    public static IServiceCollection AddAuthenticationAndAuthorization(
+        this IServiceCollection services
+    )
     {
         services
             .AddAuthentication()

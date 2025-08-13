@@ -15,7 +15,7 @@ namespace Notification.API.Consumers
         private readonly IHubContext<NotificationHub> _hubContext;
 
         public CourseUpdatedConsumer(
-            IMediator mediator, 
+            IMediator mediator,
             ILogger<CourseCreatedConsumer> logger,
             IHubContext<NotificationHub> hubContext
         )
@@ -24,6 +24,7 @@ namespace Notification.API.Consumers
             _logger = logger;
             _hubContext = hubContext;
         }
+
         public async Task Consume(ConsumeContext<CourseUpdatedEvent> context)
         {
             _logger.LogInformation(
@@ -54,7 +55,6 @@ namespace Notification.API.Consumers
 
             var command = new CreateNotificationCommand
             {
-
                 Title = title,
                 UserId = request.CreatedByUserId,
                 Message = message,
@@ -63,7 +63,8 @@ namespace Notification.API.Consumers
             await _mediator.Send(command);
 
             // Send notification to SignalR clients
-            await _hubContext.Clients.User(request.CreatedByUserId)
+            await _hubContext
+                .Clients.User(request.CreatedByUserId)
                 .SendAsync("ReceiveNotification", command);
         }
     }

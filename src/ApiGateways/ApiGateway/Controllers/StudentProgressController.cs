@@ -20,7 +20,8 @@ namespace ApiGateway.Controllers
         }
 
         [HttpPatch("{enrollmentId}")]
-        public async Task<IActionResult> UpdateStudentProgressAsync(int enrollmentId,
+        public async Task<IActionResult> UpdateStudentProgressAsync(
+            int enrollmentId,
             [FromBody] UpdateStudentProgressRequest request
         )
         {

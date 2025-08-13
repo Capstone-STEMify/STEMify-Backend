@@ -9,13 +9,15 @@ namespace Identity.Infrastructure.Data;
 /// </summary>
 public class ApplicationDbContextFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
 {
-	public ApplicationDbContext CreateDbContext(string[] args)
-	{
-		var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
+    public ApplicationDbContext CreateDbContext(string[] args)
+    {
+        var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
 
-		// Use a default connection string for design-time operations
-		optionsBuilder.UseNpgsql("Host=localhost;Database=STEMifyIdentity;Username=postgres;Password=12345;Include Error Detail=true;");
+        // Use a default connection string for design-time operations
+        optionsBuilder.UseNpgsql(
+            "Host=localhost;Database=STEMifyIdentity;Username=postgres;Password=12345;Include Error Detail=true;"
+        );
 
-		return new ApplicationDbContext(optionsBuilder.Options);
-	}
+        return new ApplicationDbContext(optionsBuilder.Options);
+    }
 }

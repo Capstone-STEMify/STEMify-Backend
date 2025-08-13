@@ -21,7 +21,15 @@ public class TeacherTests
         var specialization = "Mathematics";
 
         // Act
-        var teacher = Teacher.Create(userId, email, userName, firstName, lastName, bio, specialization);
+        var teacher = Teacher.Create(
+            userId,
+            email,
+            userName,
+            firstName,
+            lastName,
+            bio,
+            specialization
+        );
 
         // Assert
         teacher.Id.Should().Be(userId);
@@ -161,13 +169,7 @@ public class TeacherTests
     public void UpdateProfile_WithValidData_ShouldUpdateSuccessfully()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         var newFirstName = "Jane";
         var newLastName = "Smith";
         var newBio = "Updated bio";
@@ -353,13 +355,7 @@ public class TeacherTests
     public void HasSpecialization_WithoutSpecialization_ShouldReturnFalse()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
 
         // Act & Assert
         teacher.HasSpecialization().Should().BeFalse();
@@ -495,13 +491,7 @@ public class TeacherTests
     public void Teacher_ShouldMaintainCreatedAtImmutable()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         var originalCreatedAt = teacher.CreatedAt;
 
         // Act
@@ -515,7 +505,8 @@ public class TeacherTests
     public void Teacher_WithComplexSpecializations_ShouldHandleCorrectly()
     {
         // Arrange
-        var complexSpecialization = "Machine Learning, Artificial Intelligence, Data Science & Computer Vision";
+        var complexSpecialization =
+            "Machine Learning, Artificial Intelligence, Data Science & Computer Vision";
         var teacher = Teacher.Create(
             Guid.NewGuid(),
             "teacher@test.com",
@@ -557,13 +548,7 @@ public class TeacherTests
     public void UpdateProfile_WithMultipleConsecutiveUpdates_ShouldMaintainConsistency()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
 
         // Act
         teacher.UpdateProfile(bio: "Bio 1");
@@ -582,13 +567,7 @@ public class TeacherTests
     public void Teacher_InheritanceHierarchy_ShouldWorkCorrectly()
     {
         // Arrange & Act
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
 
         // Assert
         teacher.Should().BeAssignableTo<ApplicationUser>();
