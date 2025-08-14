@@ -78,6 +78,23 @@ jobs:
             echo "Stopping existing containers for project: $PROJECT_NAME"
             $COMPOSE_CMD -p "$PROJECT_NAME" down --remove-orphans || true
 
+            # Clean up any containers that might be using our ports
+            echo "Cleaning up any conflicting containers..."
+            docker ps -q --filter "publish=8081" | xargs -r docker stop || true
+            docker ps -q --filter "publish=6001" | xargs -r docker stop || true
+            docker ps -q --filter "publish=7001" | xargs -r docker stop || true
+            docker ps -q --filter "publish=7002" | xargs -r docker stop || true
+            docker ps -q --filter "publish=7003" | xargs -r docker stop || true
+            docker ps -q --filter "publish=7004" | xargs -r docker stop || true
+            docker ps -q --filter "publish=5000" | xargs -r docker stop || true
+            docker ps -q --filter "publish=5001" | xargs -r docker stop || true
+            docker ps -q --filter "publish=5002" | xargs -r docker stop || true
+            docker ps -q --filter "publish=5003" | xargs -r docker stop || true
+            docker ps -q --filter "publish=5004" | xargs -r docker stop || true
+
+            # Remove any stopped containers
+            docker container prune -f || true
+
             # Pull latest images
             echo "Pulling latest images..."
             $COMPOSE_CMD -p $PROJECT_NAME pull
