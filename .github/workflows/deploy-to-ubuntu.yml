@@ -68,14 +68,7 @@ jobs:
               if grep -qE '^[[:space:]]*name:[[:space:]]*' docker-compose.yml; then
                 echo "Legacy docker-compose detected -> stripping 'name:' to avoid error"
                 sed -i '/^[[:space:]]*name:[[:space:]]*/d' docker-compose.yml
-                cp docker-compose.yml docker-compose.yml.bak
-                awk '
-                  /^[[:space:]]*name:[[:space:]]*/ && indent==0 { next }
-                  {
-                    match($0,/^([[:space:]]*)/,m); indent=length(m[1]);
-                    print
-                  }
-                ' docker-compose.yml.bak > docker-compose.yml
+                echo "Successfully removed top-level 'name:' field"
               fi
             fi
             

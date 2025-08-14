@@ -23,7 +23,6 @@ public static class ProgramExtensions
     /// </summary>
     public static WebApplicationBuilder ConfigureServices(this WebApplicationBuilder builder)
     {
-
         // Configure Serilog
         builder.AddCustomSerilog();
 
@@ -34,7 +33,8 @@ public static class ProgramExtensions
         builder.ConfigureDatabase();
         builder.Services.Configure<ForwardedHeadersOptions>(options =>
         {
-            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardedHeaders =
+                ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
             options.KnownNetworks.Clear();
             options.KnownProxies.Clear();
         });
@@ -136,15 +136,17 @@ public static class ProgramExtensions
     {
         app.UseForwardedHeaders();
 
-        app.Use(async (context, next) =>
-        {
-            var scheme = context.Request.Scheme;
-            var host = context.Request.Host;
-            var pathBase = context.Request.PathBase;
-            var headers = context.Request.Headers;
+        app.Use(
+            async (context, next) =>
+            {
+                var scheme = context.Request.Scheme;
+                var host = context.Request.Host;
+                var pathBase = context.Request.PathBase;
+                var headers = context.Request.Headers;
 
-            await next();
-        });
+                await next();
+            }
+        );
         // Map default endpoints
         app.MapDefaultEndpoints();
 

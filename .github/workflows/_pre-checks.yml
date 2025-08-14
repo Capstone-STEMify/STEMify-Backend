@@ -75,11 +75,11 @@ jobs:
           echo "🧹 Checking format in folder: ${{ inputs.tests-path }}"
           csharpier check ${{ inputs.tests-path }}
 
-      - name: Auto-commit formatted files
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: "chore(format): apply CSharpier formatting"
-          branch: ${{ github.head_ref || github.ref_name }}
+      # - name: Auto-commit formatted files
+      #   uses: stefanzweifel/git-auto-commit-action@v5
+      #   with:
+      #     commit_message: "chore(format): apply CSharpier formatting"
+      #     branch: ${{ github.head_ref || github.ref_name }}
 
 
       - name: Run Style Task
