@@ -3,6 +3,7 @@ using ApiGateway.Middleware;
 using Microsoft.AspNetCore.RateLimiting;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Yarp.ReverseProxy.Transforms;
 
@@ -26,15 +27,102 @@ namespace ApiGateway
             // Memory caching
             builder.Services.AddMemoryCache();
 
+            builder.Services.AddAuthorization(options =>
+            {
+                // Single role policies
+                options.AddPolicy("AdminOnly", policy =>
+                    policy.RequireRole("Admin"));
+
+                options.AddPolicy("TeacherOnly", policy =>
+                    policy.RequireRole("Teacher"));
+
+                options.AddPolicy("StaffOnly", policy =>
+                    policy.RequireRole("Staff"));
+
+                options.AddPolicy("StudentOnly", policy =>
+                    policy.RequireRole("Student"));
+
+                // Multiple role policies
+                options.AddPolicy("AdminOrTeacher", policy =>
+                    policy.RequireRole("Admin", "Teacher"));
+
+                options.AddPolicy("AdminOrStaff", policy =>
+                    policy.RequireRole("Admin", "Staff"));
+
+                options.AddPolicy("TeacherOrStaff", policy =>
+                    policy.RequireRole("Teacher", "Staff"));
+
+                options.AddPolicy("StaffOrStudent", policy =>
+                    policy.RequireRole("Staff", "Student"));
+
+                options.AddPolicy("TeacherOrStudent", policy =>
+                    policy.RequireRole("Teacher", "Student"));
+
+                // Hierarchical policies (Admin can access everything)
+                options.AddPolicy("AdminOrTeacherOrStaff", policy =>
+                    policy.RequireRole("Admin", "Teacher", "Staff"));
+
+                options.AddPolicy("AdminOrTeacherOrStudent", policy =>
+                    policy.RequireRole("Admin", "Teacher", "Student"));
+
+                options.AddPolicy("AdminOrStaffOrStudent", policy =>
+                    policy.RequireRole("Admin", "Staff", "Student"));
+
+                options.AddPolicy("TeacherOrStaffOrStudent", policy =>
+                    policy.RequireRole("Teacher", "Staff", "Student"));
+
+                // All authenticated users
+                options.AddPolicy("AllRoles", policy =>
+                    policy.RequireRole("Admin", "Teacher", "Staff", "Student"));
+
+                // Educational staff (Admin, Teacher, Staff - excluding Students)
+                options.AddPolicy("EducationalStaff", policy =>
+                    policy.RequireRole("Admin", "Teacher", "Staff"));
+
+                // Management roles (Admin, Staff)
+                options.AddPolicy("Management", policy =>
+                    policy.RequireRole("Admin", "Staff"));
+
+                // Academic roles (Admin, Teacher)
+                options.AddPolicy("Academic", policy =>
+                    policy.RequireRole("Admin", "Teacher"));
+            });
+
             // YARP with caching, retries, failover
             builder.Services.AddReverseProxy()
                 .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
                 .AddTransforms(builderContext =>
                 {
-                    // Optional: add custom headers for observability
+                    // Pass through authentication headers
                     builderContext.AddRequestTransform(async transformContext =>
                     {
                         transformContext.ProxyRequest.Headers.Add("X-Gateway", "YARP");
+
+                        // Pass through the original Authorization header
+                        if (transformContext.HttpContext.Request.Headers.ContainsKey("Authorization"))
+                        {
+                            var authHeader = transformContext.HttpContext.Request.Headers["Authorization"].ToString();
+                            transformContext.ProxyRequest.Headers.Add("Authorization", authHeader);
+                        }
+
+                        // Add user context headers
+                        if (transformContext.HttpContext.User.Identity?.IsAuthenticated == true)
+                        {
+                            var userId = transformContext.HttpContext.User.FindFirst("sub")?.Value ??
+                                         transformContext.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                            var userRole = transformContext.HttpContext.User.FindFirst(ClaimTypes.Role)?.Value;
+                            var userName = transformContext.HttpContext.User.FindFirst(ClaimTypes.Name)?.Value;
+
+                            if (!string.IsNullOrEmpty(userId))
+                                transformContext.ProxyRequest.Headers.Add("X-User-Id", userId);
+
+                            if (!string.IsNullOrEmpty(userRole))
+                                transformContext.ProxyRequest.Headers.Add("X-User-Role", userRole);
+
+                            if (!string.IsNullOrEmpty(userName))
+                                transformContext.ProxyRequest.Headers.Add("X-User-Name", userName);
+                        }
+
                         await Task.CompletedTask;
                     });
                 });
