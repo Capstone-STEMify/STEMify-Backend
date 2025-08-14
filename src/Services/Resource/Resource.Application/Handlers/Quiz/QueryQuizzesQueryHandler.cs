@@ -98,7 +98,7 @@ namespace Resource.Application.Handlers.Quiz
                         quiz.Questions?.Select(x => x.Id) ?? Enumerable.Empty<int>()
                     );
 
-                    response.Quizzes.Add(quizResponse);
+                    response.Items.Add(quizResponse);
                 }
 
                 return response;

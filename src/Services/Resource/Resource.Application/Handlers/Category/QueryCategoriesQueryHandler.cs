@@ -71,7 +71,7 @@ namespace Resource.Application.Handlers.Category
                         CategoryName = Category.Name,
                     };
 
-                    response.Categories.Add(CategoryResponse);
+                    response.Items.Add(CategoryResponse);
                 }
 
                 return response;

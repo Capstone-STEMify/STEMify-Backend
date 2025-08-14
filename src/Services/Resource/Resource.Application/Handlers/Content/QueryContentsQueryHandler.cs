@@ -86,7 +86,7 @@ namespace Resource.Application.Handlers.Content
                         SectionId = content.SectionId,
                     };
 
-                    response.Contents.Add(contentResponse);
+                    response.Items.Add(contentResponse);
                 }
 
                 return response;

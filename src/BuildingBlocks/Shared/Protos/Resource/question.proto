@@ -96,7 +96,7 @@ message QuestionResponse {
 }
 
 message PagedQuestionList {
-    repeated QuestionResponse questions = 1;
+    repeated QuestionResponse items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;

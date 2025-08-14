@@ -71,7 +71,7 @@ namespace Resource.Application.Handlers.Standard
                         StandardName = Standard.Name,
                     };
 
-                    response.Standards.Add(StandardResponse);
+                    response.Items.Add(StandardResponse);
                 }
 
                 return response;

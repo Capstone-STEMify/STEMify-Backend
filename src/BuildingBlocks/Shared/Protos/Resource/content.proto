@@ -116,7 +116,7 @@ message ContentResponse {
 }
 
 message PagedContentList {
-    repeated ContentResponse contents = 1;
+    repeated ContentResponse items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;

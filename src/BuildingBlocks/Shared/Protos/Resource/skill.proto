@@ -71,7 +71,7 @@ message SkillList {
 }
 
 message PagedSkillList {
-    repeated SkillResponse skills = 1;
+    repeated SkillResponse items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;

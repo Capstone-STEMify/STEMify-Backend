@@ -73,7 +73,7 @@ namespace Resource.Application.Handlers.Skill
                         IconUrl = Skill.IconUrl,
                     };
 
-                    response.Skills.Add(SkillResponse);
+                    response.Items.Add(SkillResponse);
                 }
 
                 return response;
