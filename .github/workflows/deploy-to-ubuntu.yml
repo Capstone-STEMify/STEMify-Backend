@@ -60,28 +60,28 @@ jobs:
             echo "Using: $COMPOSE_CMD"
             
             # Set project name for isolation
-            export COMPOSE_PROJECT_NAME="stemify"
+            PROJECT_NAME="stemify"
 
             # Stop and remove existing containers to avoid conflicts
-            echo "Stopping existing containers for project: $COMPOSE_PROJECT_NAME"
-            $COMPOSE_CMD down --remove-orphans || true
+            echo "Stopping existing containers for project: $PROJECT_NAME"
+            $COMPOSE_CMD -p $PROJECT_NAME down --remove-orphans || true
             
             # Clean up resources for PROJECT ONLY
-            echo "Cleaning up Docker resources for project: $COMPOSE_PROJECT_NAME"
+            echo "Cleaning up Docker resources for project: $PROJECT_NAME"
             
             # Remove containers for this project only
-            $COMPOSE_CMD down --remove-orphans --volumes || true
+            $COMPOSE_CMD -p $PROJECT_NAME down --remove-orphans --volumes || true
   
             # Remove images for this project only (safer)
-            docker images --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" --format "{{.ID}}" | xargs -r docker rmi -f || true
+            docker images --filter "label=com.docker.compose.project=$PROJECT_NAME" --format "{{.ID}}" | xargs -r docker rmi -f || true
   
              # Pull latest images
             echo "Pulling latest images..."
-            $COMPOSE_CMD pull
+            $COMPOSE_CMD -p $PROJECT_NAME pull
   
             # Start services with fresh state
             echo "Starting services..."
-            $COMPOSE_CMD up -d --remove-orphans
+            $COMPOSE_CMD -p $PROJECT_NAME up -d --remove-orphans
   
             # Wait for services to be healthy
             echo "Waiting for services to be ready..."
@@ -89,7 +89,7 @@ jobs:
             
             # Check service status
             echo "Checking service status..."
-            $COMPOSE_CMD ps
+            $COMPOSE_CMD -p $PROJECT_NAME ps
             
             echo "=== Deployment completed successfully ==="
 
