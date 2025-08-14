@@ -5,15 +5,38 @@ option csharp_namespace = "Shared.Protos.Classroom";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
 
 package classroom;
 
 service GrpcClassroom {
-	rpc CreateClassroom (CreateClassroomRequest) returns (GrpcClassroomResponse);
-	rpc UpdateClassroom (UpdateClassroomRequest) returns (GrpcClassroomResponse);
-	rpc DeleteClassroom (DeleteClassroomRequest) returns (DeleteClassroomResponse);
-	rpc GetClassroomById (GetClassroomRequest) returns (GrpcClassroomResponse);
-	rpc GetPagedClassrooms (GetClassroomsRequest) returns (GrpcPagedClassroomsResponse);
+	rpc CreateClassroom (CreateClassroomRequest) returns (GrpcClassroomResponse) {
+		option (google.api.http) = {
+			post: "/api/classrooms"
+			body: "*"
+		};
+	}
+	rpc UpdateClassroom (UpdateClassroomRequest) returns (GrpcClassroomResponse) {
+		option (google.api.http) = {
+			patch: "/api/classrooms/{id}"
+			body: "*"
+		};
+	}
+	rpc DeleteClassroom (DeleteClassroomRequest) returns (DeleteClassroomResponse) {
+		option (google.api.http) = {
+			delete: "/api/classrooms/{id}"
+		};
+	}
+	rpc GetClassroomById (GetClassroomRequest) returns (GrpcClassroomResponse) {
+		option (google.api.http) = {
+			get: "/api/classrooms/{id}"
+		};
+	}
+	rpc GetPagedClassrooms (GetClassroomsRequest) returns (GrpcPagedClassroomsResponse) {
+		option (google.api.http) = {
+			get: "/api/classrooms"
+		};
+	}
 }
 
 message CreateClassroomRequest {

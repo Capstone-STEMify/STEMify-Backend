@@ -6,14 +6,32 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "Protos/Classroom/classrooms.proto";
+import "google/api/annotations.proto";
 
 package classroom;
 
 service GrpcClassroomResource {
-	rpc CreateClassroomResource (CreateClassroomResourceRequest) returns (GrpcClassroomResourceResponse);
-	rpc DeleteClassroomResource (DeleteClassroomResourceRequest) returns (DeleteClassroomResourceResponse);
-	rpc GetClassroomResourceById (GetClassroomResourceRequest) returns (GrpcClassroomResourceResponse);
-	rpc GetClassroomResources (GetClassroomResourcesRequest) returns (GrpcPagedClassroomResourcesResponse);
+    rpc CreateClassroomResource (CreateClassroomResourceRequest) returns (GrpcClassroomResourceResponse) {
+        option (google.api.http) = {
+            post: "/api/classroom-resources"
+            body: "*"
+        };
+    }
+    rpc DeleteClassroomResource (DeleteClassroomResourceRequest) returns (DeleteClassroomResourceResponse) {
+        option (google.api.http) = {
+            delete: "/api/classroom-resources/{id}"
+        };
+    }
+    rpc GetClassroomResourceById (GetClassroomResourceRequest) returns (GrpcClassroomResourceResponse) {
+        option (google.api.http) = {
+            get: "/api/classroom-resources/{id}"
+        };
+    }
+    rpc GetClassroomResources (GetClassroomResourcesRequest) returns (GrpcPagedClassroomResourcesResponse) {
+        option (google.api.http) = {
+            get: "/api/classroom-resources"
+        };
+    }
 }
 
 message CreateClassroomResourceRequest {

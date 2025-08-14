@@ -1,191 +1,194 @@
-using System.Text.Json.Serialization;
-using System.Threading.RateLimiting;
 using ApiGateway.Extensions;
 using ApiGateway.Middleware;
-using Business.Extensions;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.AspNetCore.Server.Kestrel.Core;
-using ProxyService.Extensions;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
+using Yarp.ReverseProxy.Configuration;
+using Yarp.ReverseProxy.Transforms;
 
-namespace ApiGateway;
-
-public class Program
+namespace ApiGateway
 {
-    public static void Main(string[] args)
+    public class Program
     {
-        // Enable unencrypted HTTP/2 (h2c) to allow internal gRPC calls over http://
-        AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
-
-        var builder = WebApplication.CreateBuilder(args);
-
-        // When running inside Azure Container Apps, route gRPC traffic directly to the
-        // internal service DNS using port 8080 (where both HTTP/1.1 and gRPC are served)
-        Console.WriteLine(
-            $"🔧 API Gateway - Azure Container Apps Environment ID: {Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_ID")}"
-        );
-
-        if (
-            !builder.Environment.IsDevelopment()
-            && !string.IsNullOrEmpty(
-                Environment.GetEnvironmentVariable("AZURE_CONTAINER_APPS_ENVIRONMENT_ID")
-            )
-        )
+        public static void Main(string[] args)
         {
-            const string internalClassroomUrl = "http://classroom-api:8080";
-            const string internalResourceUrl = "http://resource-api:8080";
-            builder.Configuration.AddInMemoryCollection(
-                new Dictionary<string, string?>
-                {
-                    ["GrpcClassroomUrl"] = internalClassroomUrl,
-                    ["GrpcResourceUrl"] = internalResourceUrl,
-                }
-            );
-            Console.WriteLine(
-                $"🔧 API Gateway - Internal gRPC routing enabled. GrpcClassroomUrl → {internalClassroomUrl}"
-            );
-            Console.WriteLine(
-                $"🔧 API Gateway - Internal gRPC routing enabled. GrpcResourceUrl → {internalResourceUrl}"
-            );
-        }
+            var builder = WebApplication.CreateBuilder(args);
 
-        // Add services to the container.
-        if (!builder.Environment.IsDevelopment())
-        {
-            builder.WebHost.ConfigureKestrel(options =>
+            // Observability - logging + metrics
+            builder.Logging.ClearProviders();
+            builder.Logging.AddConsole();
+            builder.Services.AddLogging();
+            builder.Services.AddHttpLogging(o => { }); // Request/response logging
+            builder.Services.AddOpenTelemetry()
+                .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddRuntimeInstrumentation())
+                .WithTracing(t => t.AddAspNetCoreInstrumentation());
+
+            // Memory caching
+            builder.Services.AddMemoryCache();
+
+            builder.Services.AddApiServices(builder.Configuration);
+
+            builder.Services.AddAuthorization(options =>
             {
-                var port = builder.Configuration.GetValue("PORT", 8080);
-                var httpPorts = builder.Configuration.GetValue("ASPNETCORE_HTTP_PORTS", "8080");
-                var httpsPorts = builder.Configuration.GetValue("ASPNETCORE_HTTPS_PORTS", "");
+                // Single role policies
+                options.AddPolicy("AdminOnly", policy =>
+                    policy.RequireRole("Admin"));
 
-                Console.WriteLine($"🔧 API Gateway - Port configuration:");
-                Console.WriteLine($"  PORT: {port}");
-                Console.WriteLine($"  ASPNETCORE_HTTP_PORTS: {httpPorts}");
-                Console.WriteLine($"  ASPNETCORE_HTTPS_PORTS: {httpsPorts}");
+                options.AddPolicy("TeacherOnly", policy =>
+                    policy.RequireRole("Teacher"));
 
-                // Configure endpoint to support both HTTP/1.1 and HTTP/2
-                options.ListenAnyIP(
-                    port,
-                    listenOptions =>
+                options.AddPolicy("StaffOnly", policy =>
+                    policy.RequireRole("Staff"));
+
+                options.AddPolicy("StudentOnly", policy =>
+                    policy.RequireRole("Student"));
+
+                // Multiple role policies
+                options.AddPolicy("AdminOrTeacher", policy =>
+                    policy.RequireRole("Admin", "Teacher"));
+
+                options.AddPolicy("AdminOrStaff", policy =>
+                    policy.RequireRole("Admin", "Staff"));
+
+                options.AddPolicy("TeacherOrStaff", policy =>
+                    policy.RequireRole("Teacher", "Staff"));
+
+                options.AddPolicy("StaffOrStudent", policy =>
+                    policy.RequireRole("Staff", "Student"));
+
+                options.AddPolicy("TeacherOrStudent", policy =>
+                    policy.RequireRole("Teacher", "Student"));
+
+                // Hierarchical policies (Admin can access everything)
+                options.AddPolicy("AdminOrTeacherOrStaff", policy =>
+                    policy.RequireRole("Admin", "Teacher", "Staff"));
+
+                options.AddPolicy("AdminOrTeacherOrStudent", policy =>
+                    policy.RequireRole("Admin", "Teacher", "Student"));
+
+                options.AddPolicy("AdminOrStaffOrStudent", policy =>
+                    policy.RequireRole("Admin", "Staff", "Student"));
+
+                options.AddPolicy("TeacherOrStaffOrStudent", policy =>
+                    policy.RequireRole("Teacher", "Staff", "Student"));
+
+                // All authenticated users
+                options.AddPolicy("AllRoles", policy =>
+                    policy.RequireRole("Admin", "Teacher", "Staff", "Student"));
+
+                // Educational staff (Admin, Teacher, Staff - excluding Students)
+                options.AddPolicy("EducationalStaff", policy =>
+                    policy.RequireRole("Admin", "Teacher", "Staff"));
+
+                // Management roles (Admin, Staff)
+                options.AddPolicy("Management", policy =>
+                    policy.RequireRole("Admin", "Staff"));
+
+                // Academic roles (Admin, Teacher)
+                options.AddPolicy("Academic", policy =>
+                    policy.RequireRole("Admin", "Teacher"));
+            });
+
+            // YARP with caching, retries, failover
+            builder.Services.AddReverseProxy()
+                .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
+                .AddTransforms(builderContext =>
+                {
+                    // Pass through authentication headers
+                    builderContext.AddRequestTransform(async transformContext =>
                     {
-                        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+                        transformContext.ProxyRequest.Headers.Add("X-Gateway", "YARP");
 
-                        // Enable HTTP/2 without TLS for Azure Container Apps
-                        // This is required for gRPC in Azure Container Apps environment
-                        listenOptions.UseConnectionLogging();
+                        // Pass through the original Authorization header
+                        if (transformContext.HttpContext.Request.Headers.ContainsKey("Authorization"))
+                        {
+                            var authHeader = transformContext.HttpContext.Request.Headers["Authorization"].ToString();
+                            transformContext.ProxyRequest.Headers.Add("Authorization", authHeader);
+                        }
 
-                        Console.WriteLine(
-                            $"🔧 API Gateway - Configured endpoint on port {port} with protocols: {listenOptions.Protocols}"
-                        );
-                    }
-                );
+                        // Add user context headers
+                        if (transformContext.HttpContext.User.Identity?.IsAuthenticated == true)
+                        {
+                            var userId = transformContext.HttpContext.User.FindFirst("sub")?.Value ??
+                                         transformContext.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                            var userRole = transformContext.HttpContext.User.FindFirst(ClaimTypes.Role)?.Value;
+                            var userName = transformContext.HttpContext.User.FindFirst(ClaimTypes.Name)?.Value;
 
-                // Additional configuration for production environment
-                // Configure limits for production
-                options.Limits.MaxConcurrentConnections = 1000;
-                options.Limits.MaxConcurrentUpgradedConnections = 100;
-                options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
-                options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+                            if (!string.IsNullOrEmpty(userId))
+                                transformContext.ProxyRequest.Headers.Add("X-User-Id", userId);
 
-                Console.WriteLine("🔧 API Gateway - Kestrel limits configured for production");
-            });
-        }
-        else
-        {
-            Console.WriteLine(
-                "🔧 API Gateway - Development mode: Using default Kestrel configuration"
-            );
-        }
+                            if (!string.IsNullOrEmpty(userRole))
+                                transformContext.ProxyRequest.Headers.Add("X-User-Role", userRole);
 
-        // 🔧 Enhanced logging configuration for API Gateway
-        builder.Logging.ClearProviders();
-        builder.Logging.AddConsole();
+                            if (!string.IsNullOrEmpty(userName))
+                                transformContext.ProxyRequest.Headers.Add("X-User-Name", userName);
+                        }
 
-        // Enable detailed logging for gRPC clients and HTTP
-        builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting", LogLevel.Information);
-        builder.Logging.AddFilter("Microsoft.AspNetCore.Mvc", LogLevel.Information);
-        builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Information);
-        builder.Logging.AddFilter("Grpc.Net.Client", LogLevel.Debug);
-        builder.Logging.AddFilter("Business.BusinessServices", LogLevel.Information);
-        builder.Logging.AddFilter("ProxyService.Proxy", LogLevel.Information);
+                        await Task.CompletedTask;
+                    });
+                })
+                .AddConfigFilter<AuthorizationPolicyConfigFilter>();
 
-        Console.WriteLine(
-            $"🔧 API Gateway - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}"
-        );
-        Console.WriteLine(
-            $"🔧 API Gateway - Kestrel dual protocol: {(!builder.Environment.IsDevelopment() ? "ENABLED" : "DISABLED (Development)")}"
-        );
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen();
 
-        // 🧪 TESTING CONFIGURATION
-        Console.WriteLine("🧪 ===== TESTING MODE: CLASSROOM ONLY =====");
-        Console.WriteLine("📝 Controllers commented out for testing:");
-        Console.WriteLine("   - CourseController, CategoryController, AgeRangeController");
-        Console.WriteLine("   - SkillController, StandardController, LessonController");
-        Console.WriteLine("   - SectionController, ContentController, QuizController");
-        Console.WriteLine("   - QuestionController, AnswerController, NotificationController");
-        Console.WriteLine("✅ Active Controllers:");
-        Console.WriteLine("   - ClassroomController, ClassroomResourcesController");
-        Console.WriteLine("   - EnrollmentsController, StudentProgressController");
-        Console.WriteLine("🔧 Using AddClassroomBusinessServices() & AddClassroomGrpcClients()");
-        Console.WriteLine("🧪 ==========================================");
-
-        builder
-            .Services.AddControllers()
-            .AddJsonOptions(opts =>
+            // Rate limiting
+            builder.Services.AddRateLimiter(options =>
             {
-                opts.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+                options.AddFixedWindowLimiter("fixed", opt =>
+                {
+                    opt.PermitLimit = 100;
+                    opt.Window = TimeSpan.FromMinutes(1);
+                    opt.QueueLimit = 0;
+                });
             });
 
-        builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen();
+            // Health checks
+            builder.Services.AddHealthChecks();
 
-        builder.Services.AddApiServices(builder.Configuration);
+            var app = builder.Build();
 
-        builder.Services.AddGrpcClients(builder.Configuration);
-        //builder.Services.AddClassroomGrpcClients(builder.Configuration);
+            app.UseCors("customPolicy");
 
-        builder.Services.AddBusinessServices(builder.Configuration);
-        //builder.Services.AddClassroomBusinessServices(builder.Configuration);
+            // Observability
+            app.UseHttpLogging();
 
-        builder.Services.AddHealthChecks();
+            app.UseMiddleware<ErrorWrappingApiMiddleware>();
+            app.UseMiddleware<ApiResultWrappingMiddleware>();
 
-        builder.Services.AddRateLimiter(options =>
-        {
-            options.AddFixedWindowLimiter(
-                "Fixed",
-                opt =>
-                {
-                    opt.Window = TimeSpan.FromMinutes(1);
-                    opt.PermitLimit = 5; // Allow 5 requests per minute
-                    opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-                    opt.QueueLimit = 0; // No queueing
-                }
-            );
-        });
+            app.UseHttpsRedirection();
 
-        var app = builder.Build();
+            app.UseAuthentication();
+            app.UseAuthorization();
 
-        app.MapDefaultEndpoints();
+            app.UseRateLimiter(new RateLimiterOptions
+            {
+                GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey: "global",
+                        factory: _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 100,
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueLimit = 0
+                        })),
+                RejectionStatusCode = 429
+            });
 
-        // Configure the HTTP request pipeline.
-        if (app.Environment.IsDevelopment())
-        {
-            app.UseSwagger();
-            app.UseSwaggerUI();
+            // API Gateway
+            app.MapReverseProxy(proxyPipeline =>
+            {
+                proxyPipeline.UseAuthentication();
+                proxyPipeline.UseAuthorization();
+            });
+
+            app.MapHealthChecks("/health");
+
+            app.MapGet("/", () => "API Gateway is running");
+
+            app.Run();
         }
-
-        app.UseCors("customPolicy");
-
-        app.UseMiddleware<ErrorWrappingApiMiddleware>();
-
-        app.UseHttpsRedirection();
-
-        app.UseAuthentication();
-        app.UseAuthorization();
-
-        app.UseRateLimiter();
-
-        app.MapControllers();
-
-        app.Run();
     }
 }

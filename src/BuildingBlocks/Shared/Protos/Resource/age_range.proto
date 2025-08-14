@@ -4,16 +4,39 @@ option csharp_namespace = "Shared.Protos.Resource";
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
 
 package resource;
 
 service AgeRangeService {
-    rpc CreateAgeRange (CreateAgeRangeRequest) returns (AgeRangeResponse);
-    rpc GetAgeRange (GetAgeRangeRequest) returns (AgeRangeResponse);
-    rpc UpdateAgeRange (UpdateAgeRangeRequest) returns (AgeRangeResponse);
-    rpc DeleteAgeRange (DeleteAgeRangeRequest) returns (google.protobuf.Empty);
+    rpc CreateAgeRange (CreateAgeRangeRequest) returns (AgeRangeResponse) {
+        option (google.api.http) = {
+            post: "/api/ageranges"
+            body: "*"
+        };
+    }
+    rpc GetAgeRange (GetAgeRangeRequest) returns (AgeRangeResponse) {
+        option (google.api.http) = {
+            get: "/api/ageranges/{id}"
+        };
+    }
+    rpc UpdateAgeRange (UpdateAgeRangeRequest) returns (AgeRangeResponse) {
+        option (google.api.http) = {
+            patch: "/api/ageranges/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteAgeRange (DeleteAgeRangeRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/ageranges/{id}"
+        };
+    }
     rpc ListAgeRanges (google.protobuf.Empty) returns (AgeRangeList);
-    rpc QueryAgeRanges (QueryAgeRangesRequest) returns (PagedAgeRangeList);
+    rpc QueryAgeRanges (QueryAgeRangesRequest) returns (PagedAgeRangeList) {
+        option (google.api.http) = {
+            get: "/api/ageranges"
+        };
+    }
 }
 
 message AgeRange {

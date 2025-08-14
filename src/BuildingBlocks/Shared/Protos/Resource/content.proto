@@ -5,16 +5,39 @@ option csharp_namespace = "Shared.Protos.Resource";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
 
 package resource;
 
 service ContentService {
-    rpc CreateContent (CreateContentRequest) returns (ContentResponse);
-    rpc GetContent (GetContentRequest) returns (ContentResponse);
-    rpc UpdateContent (UpdateContentRequest) returns (ContentResponse);
-    rpc DeleteContent (DeleteContentRequest) returns (google.protobuf.Empty);
+    rpc CreateContent (CreateContentRequest) returns (ContentResponse) {
+        option (google.api.http) = {
+            post: "/api/contents"
+            body: "*"
+        };
+    }
+    rpc GetContent (GetContentRequest) returns (ContentResponse) {
+        option (google.api.http) = {
+            get: "/api/contents/{id}"
+        };
+    }
+    rpc UpdateContent (UpdateContentRequest) returns (ContentResponse) {
+        option (google.api.http) = {
+            patch: "/api/contents/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteContent (DeleteContentRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/contents/{id}"
+        };
+    }
     rpc ListContents (google.protobuf.Empty) returns (ContentList);
-    rpc QueryContents (QueryContentsRequest) returns (PagedContentList);
+    rpc QueryContents (QueryContentsRequest) returns (PagedContentList) {
+        option (google.api.http) = {
+            get: "/api/contents"
+        };
+    }
 }
 
 enum ContentStatus {

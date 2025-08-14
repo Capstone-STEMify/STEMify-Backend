@@ -4,7 +4,6 @@ using Classroom.Application.Extensions;
 using Classroom.Infrastructure.Extensions;
 using Classroom.Infrastructure.Persistence;
 using Infrastructure.Middlewares;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -87,6 +86,9 @@ builder.WebHost.ConfigureKestrel(options =>
 
 // Add services to the container.
 
+builder.Services
+        .AddGrpc()
+        .AddJsonTranscoding();
 builder.Services.AddControllers();
 
 builder.AddNpgsqlDbContext<ClassroomDbContext>(

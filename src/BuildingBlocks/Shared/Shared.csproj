@@ -9,11 +9,14 @@
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.0.0" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.57.0" />
     <PackageReference Include="MediatR" Version="12.5.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Grpc.JsonTranscoding" Version="8.0.19" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Services\Email\" />
   </ItemGroup>
   <ItemGroup>
+	<Protobuf Include="google\api\*.proto" GrpcServices="None" />
+	  
     <Protobuf Include="Protos\Resource\age_range.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\category.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\answer.proto" GrpcServices="Both" />
