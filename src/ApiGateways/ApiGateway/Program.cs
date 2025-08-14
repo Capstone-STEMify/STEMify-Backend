@@ -5,6 +5,7 @@ using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
+using Yarp.ReverseProxy.Configuration;
 using Yarp.ReverseProxy.Transforms;
 
 namespace ApiGateway
@@ -26,6 +27,8 @@ namespace ApiGateway
 
             // Memory caching
             builder.Services.AddMemoryCache();
+
+            builder.Services.AddApiServices(builder.Configuration);
 
             builder.Services.AddAuthorization(options =>
             {
@@ -125,12 +128,11 @@ namespace ApiGateway
 
                         await Task.CompletedTask;
                     });
-                });
+                })
+                .AddConfigFilter<AuthorizationPolicyConfigFilter>();
 
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
-
-            builder.Services.AddApiServices(builder.Configuration);
 
             // Rate limiting
             builder.Services.AddRateLimiter(options =>
@@ -176,7 +178,11 @@ namespace ApiGateway
             });
 
             // API Gateway
-            app.MapReverseProxy();
+            app.MapReverseProxy(proxyPipeline =>
+            {
+                proxyPipeline.UseAuthentication();
+                proxyPipeline.UseAuthorization();
+            });
 
             app.MapHealthChecks("/health");
 
