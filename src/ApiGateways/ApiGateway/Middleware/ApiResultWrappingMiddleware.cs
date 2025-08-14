@@ -15,6 +15,20 @@ namespace ApiGateway.Middleware
 
         public async Task InvokeAsync(HttpContext context)
         {
+            var path = context.Request.Path.Value?.ToLower();
+            if (path != null && (
+                path.StartsWith("/swagger") ||
+                path.StartsWith("/swagger-ui") ||
+                path.StartsWith("/favicon") ||
+                path.EndsWith(".css") ||
+                path.EndsWith(".js") ||
+                path.EndsWith(".png") ||
+                path.EndsWith(".html")
+            ))
+            {
+                await _next(context);
+                return;
+            }
             var originalBodyStream = context.Response.Body;
             using var memoryStream = new MemoryStream();
             context.Response.Body = memoryStream;
