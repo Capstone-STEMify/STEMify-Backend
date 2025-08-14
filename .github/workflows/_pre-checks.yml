@@ -67,17 +67,20 @@ jobs:
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
 
-      - name: Run Format Task
-        if: success()
+      - name: Format code with CSharpier
         shell: bash
-        id: format
         run: |
           echo "🧹 Checking format in folder: ${{ inputs.project-path }}"
-          # use the `check` subcommand, not a --check flag:
           csharpier check ${{ inputs.project-path }}
-
           echo "🧹 Checking format in folder: ${{ inputs.tests-path }}"
           csharpier check ${{ inputs.tests-path }}
+
+      - name: Auto-commit formatted files
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(format): apply CSharpier formatting"
+          branch: ${{ github.head_ref || github.ref_name }}
+
 
       - name: Run Style Task
         if: success()

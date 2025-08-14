@@ -48,9 +48,10 @@ jobs:
           port: ${{ secrets.SSH_PORT || 22 }}
           script_stop: true
           script: |
-            set -e
-            mkdir -p ${{ secrets.REMOTE_APP_DIR }}
-            cd ${{ secrets.REMOTE_APP_DIR }}
+            set -euo pipefail
+            APP_DIR="${{ secrets.REMOTE_APP_DIR }}"
+            mkdir -p "$APP_DIR"
+            cd "$APP_DIR"
             
             echo "=== Starting deployment process ==="
             
@@ -59,23 +60,32 @@ jobs:
             $COMPOSE_CMD version >/dev/null 2>&1 || COMPOSE_CMD="docker-compose"
             echo "Using: $COMPOSE_CMD"
             
-            # Set project name for isolation
             PROJECT_NAME="stemify"
 
-            # Stop and remove existing containers to avoid conflicts
+            echo "Checking docker-compose.yml top-level 'name:' compatibility..."
+            if [ "$COMPOSE_CMD" = "docker-compose" ]; then
+              # Legacy compose không hỗ trợ top-level `name:`
+              if grep -qE '^[[:space:]]*name:[[:space:]]*' docker-compose.yml; then
+                echo "Legacy docker-compose detected -> stripping 'name:' to avoid error"
+                sed -i '/^[[:space:]]*name:[[:space:]]*/d' docker-compose.yml
+                cp docker-compose.yml docker-compose.yml.bak
+                awk '
+                  /^[[:space:]]*name:[[:space:]]*/ && indent==0 { next }
+                  {
+                    match($0,/^([[:space:]]*)/,m); indent=length(m[1]);
+                    print
+                  }
+                ' docker-compose.yml.bak > docker-compose.yml
+              fi
+            fi
+            
+            echo "Validating compose file..."
+            $COMPOSE_CMD config >/dev/null
+            
             echo "Stopping existing containers for project: $PROJECT_NAME"
-            $COMPOSE_CMD -p $PROJECT_NAME down --remove-orphans || true
-            
-            # Clean up resources for PROJECT ONLY
-            echo "Cleaning up Docker resources for project: $PROJECT_NAME"
-            
-            # Remove containers for this project only
-            $COMPOSE_CMD -p $PROJECT_NAME down --remove-orphans --volumes || true
-  
-            # Remove images for this project only (safer)
-            docker images --filter "label=com.docker.compose.project=$PROJECT_NAME" --format "{{.ID}}" | xargs -r docker rmi -f || true
-  
-             # Pull latest images
+            $COMPOSE_CMD -p "$PROJECT_NAME" down --remove-orphans || true
+
+            # Pull latest images
             echo "Pulling latest images..."
             $COMPOSE_CMD -p $PROJECT_NAME pull
   
