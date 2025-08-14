@@ -27,10 +27,6 @@ COPY src/Services/Resource/Resource.Infrastructure/Resource.Infrastructure.cspro
 
 # Gateway Service
 COPY src/ApiGateways/ApiGateway/ApiGateway.csproj src/ApiGateways/ApiGateway/ApiGateway.csproj
-COPY src/ApiGateways/Business/Business.csproj src/ApiGateways/Business/Business.csproj
-COPY src/ApiGateways/CacheRedis/CacheRedis.csproj src/ApiGateways/CacheRedis/CacheRedis.csproj
-COPY src/ApiGateways/Helper/Helper.csproj src/ApiGateways/Helper/Helper.csproj
-COPY src/ApiGateways/ProxyService/ProxyService.csproj src/ApiGateways/ProxyService/ProxyService.csproj
 
 # Notification Service
 COPY src/Services/Notification/Notification.API/Notification.API.csproj src/Services/Notification/Notification.API/Notification.API.csproj
@@ -64,10 +60,6 @@ RUN dotnet restore STEMify-Backend.sln
 
 # Copy the app folders over
 COPY src/ApiGateways/ApiGateway src/ApiGateways/ApiGateway
-COPY src/ApiGateways/Business src/ApiGateways/Business
-COPY src/ApiGateways/CacheRedis src/ApiGateways/CacheRedis
-COPY src/ApiGateways/Helper src/ApiGateways/Helper
-COPY src/ApiGateways/ProxyService src/ApiGateways/ProxyService
 
 COPY src/BuildingBlocks/Caching src/BuildingBlocks/Caching
 COPY src/BuildingBlocks/Contracts src/BuildingBlocks/Contracts
