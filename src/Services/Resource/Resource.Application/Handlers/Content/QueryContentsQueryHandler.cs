@@ -40,7 +40,7 @@ namespace Resource.Application.Handlers.Content
                 Expression<Func<Domain.Entities.Content, bool>> predicate = c =>
                     (
                         string.IsNullOrEmpty(filter.Search)
-                        || c.ContentName.ToLower().Contains(filter.Search)
+                        || c.ContentBody.ToLower().Contains(filter.Search)
                     )
                     && (!filter.Status.HasValue || c.Status == filter.Status.Value)
                     && (!filter.ContentType.HasValue || c.ContentType == filter.ContentType.Value)
@@ -49,8 +49,8 @@ namespace Resource.Application.Handlers.Content
                 Expression<Func<Domain.Entities.Content, object>>? sortExpression =
                     request.OrderBy?.ToLower() switch
                     {
-                        "name" => c => c.ContentName,
-                        _ => c => c.ContentName,
+                        "name" => c => c.ContentBody,
+                        _ => c => c.ContentBody,
                     };
 
                 var paged = await _unitOfWork.Contents.GetByPageFilter(
@@ -74,7 +74,7 @@ namespace Resource.Application.Handlers.Content
                     {
                         Id = content.Id,
                         Status = (ContentStatus)content.Status,
-                        ContentName = content.ContentName,
+                        ContentName = content.ContentBody,
                         ContentType = (ContentType)content.ContentType,
                         FileName = content.FileName,
                         FileUrl = content.FileUrl,

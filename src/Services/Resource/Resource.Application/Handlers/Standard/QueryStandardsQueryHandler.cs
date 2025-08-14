@@ -38,14 +38,14 @@ namespace Resource.Application.Handlers.Standard
                 Expression<Func<Domain.Entities.Standard, bool>> predicate = c =>
                     (
                         string.IsNullOrEmpty(filter.Search)
-                        || c.StandardName.ToLower().Contains(filter.Search)
+                        || c.Name.ToLower().Contains(filter.Search)
                     );
 
                 Expression<Func<Domain.Entities.Standard, object>>? sortExpression =
                     request.OrderBy?.ToLower() switch
                     {
-                        "name" => c => c.StandardName,
-                        _ => c => c.StandardName,
+                        "name" => c => c.Name,
+                        _ => c => c.Name,
                     };
 
                 var paged = await _unitOfWork.Standards.GetByPageFilter(
@@ -68,7 +68,7 @@ namespace Resource.Application.Handlers.Standard
                     var StandardResponse = new StandardResponse
                     {
                         Id = Standard.Id,
-                        StandardName = Standard.StandardName,
+                        StandardName = Standard.Name,
                     };
 
                     response.Standards.Add(StandardResponse);

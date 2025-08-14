@@ -43,11 +43,12 @@ service CourseService {
 enum CourseStatus {
     UNKNOWN = 0;
     DRAFT = 1;
-    PUBLISHED = 2;
-    ARCHIVED = 3;
-    DELETED = 4;
-    IN_REVIEW = 5;
+    PENDING = 2;
+    APPROVED = 3;
+    PUBLISHED = 4;
+    ARCHIVED = 5;
     REJECTED = 6;
+    DELETED = 7;
 }
 
 message Course {

@@ -69,7 +69,7 @@ namespace Resource.Application.Handlers.Content
                 {
                     Status = (Domain.Enums.ContentStatus)(int)request.Status,
                     ContentType = (Domain.Enums.ContentType)(int)request.ContentType,
-                    ContentName = request.ContentName,
+                    ContentBody = request.ContentName,
                     FileName = request.FileName ?? string.Empty,
                     FileUrl = fileUrl,
                     UploadDate = DateTimeOffset.UtcNow,
@@ -84,7 +84,7 @@ namespace Resource.Application.Handlers.Content
                     Id = content.Id,
                     ContentType = (ContentType)content.ContentType,
                     Status = (ContentStatus)content.Status,
-                    ContentName = content.ContentName,
+                    ContentName = content.ContentBody,
                     FileName = content.FileName,
                     FileUrl = content.FileUrl,
                     UploadDate = content.UploadDate.HasValue

@@ -22,7 +22,7 @@ namespace Resource.Application.Handlers.Standard
         {
             try
             {
-                var standard = new Domain.Entities.Standard { StandardName = request.StandardName };
+                var standard = new Domain.Entities.Standard { Name = request.StandardName };
 
                 await _unitOfWork.Standards.AddAsync(standard, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -30,7 +30,7 @@ namespace Resource.Application.Handlers.Standard
                 return new StandardResponse()
                 {
                     Id = standard.Id,
-                    StandardName = standard.StandardName,
+                    StandardName = standard.Name,
                 };
             }
             catch (Exception ex)

@@ -29,7 +29,7 @@ namespace Resource.Application.Handlers.Content
                     var response = new ContentResponse
                     {
                         Id = content.Id,
-                        ContentName = content.ContentName,
+                        ContentName = content.ContentBody,
                         ContentType = (ContentType)content.ContentType,
                         FileName = content.FileName,
                         FileUrl = content.FileUrl,

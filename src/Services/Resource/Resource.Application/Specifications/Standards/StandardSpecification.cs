@@ -7,7 +7,7 @@ namespace Resource.Application.Specifications.Standards
     {
         public StandardByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id).Include(c => c.CourseStandards);
+            Query.Where(c => c.Id == id).Include(c => c.LessonStandards);
         }
     }
 
@@ -15,7 +15,7 @@ namespace Resource.Application.Specifications.Standards
     {
         public StandardWithIncludesSpecification()
         {
-            Query.Include(x => x.CourseStandards);
+            Query.Include(x => x.LessonStandards);
         }
     }
 }

@@ -4,27 +4,20 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Commands.Category
 {
-    public class CreateCategoryCommand : IRequest<CategoryResponse>
+    public class CreateTopicCommand : IRequest<CategoryResponse>
     {
-        public string CategoryName { get; set; }
-        public string Slug { get; set; }
+        public string Name { get; set; } = string.Empty;
     }
 
-    public class CreateCategoryCommandValidator : AbstractValidator<CreateCategoryCommand>
+    public class CreateTopicCommandValidator : AbstractValidator<CreateTopicCommand>
     {
-        public CreateCategoryCommandValidator()
+        public CreateTopicCommandValidator()
         {
-            RuleFor(x => x.CategoryName)
+            RuleFor(x => x.Name)
                 .NotEmpty()
-                .WithMessage("Category name is required.")
+                .WithMessage("Name is required.")
                 .MaximumLength(100)
-                .WithMessage("Category name must not exceed 100 characters.");
-
-            RuleFor(x => x.Slug)
-                .NotEmpty()
-                .WithMessage("Slug is required.")
-                .MaximumLength(100)
-                .WithMessage("Slug must not exceed 100 characters.");
+                .WithMessage("Name must not exceed 100 characters.");
         }
     }
 }

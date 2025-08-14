@@ -35,11 +35,8 @@ namespace Resource.Application.Handlers.Standard
                 var response = new StandardResponse()
                 {
                     Id = standard.Id,
-                    StandardName = standard.StandardName,
+                    StandardName = standard.Name,
                 };
-                response.CourseIds.AddRange(
-                    standard.CourseStandards?.Select(x => x.CourseId) ?? Enumerable.Empty<int>()
-                );
 
                 return response;
             }

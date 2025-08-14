@@ -13,15 +13,15 @@ public partial class ResourceDbContext : DbContext
 
     public virtual DbSet<AgeRange> AgeRanges { get; set; }
 
-    public virtual DbSet<Category> Categories { get; set; }
+    public virtual DbSet<Topic> Topics { get; set; }
 
     public virtual DbSet<Course> Courses { get; set; }
 
-    public virtual DbSet<CourseCategory> CourseCategories { get; set; }
+    public virtual DbSet<LessonTopic> LessonTopics { get; set; }
 
-    public virtual DbSet<CourseSkill> CourseSkills { get; set; }
+    public virtual DbSet<LessonSkill> LessonSkills { get; set; }
 
-    public virtual DbSet<CourseStandard> CourseStandards { get; set; }
+    public virtual DbSet<LessonStandard> LessonStandards { get; set; }
 
     public virtual DbSet<Skill> Skills { get; set; }
 
@@ -68,18 +68,16 @@ public partial class ResourceDbContext : DbContext
                 .Property(e => e.LastModifiedDate)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
 
-            entity.Property(e => e.NumberOfSection).HasDefaultValue(0);
-
             entity.Property(e => e.Duration).HasDefaultValue(0);
 
             entity
                 .Property(e => e.Status)
                 .HasDefaultValue(Resource.Domain.Enums.CourseStatus.Draft)
                 .HasConversion<string>();
-
-            entity.Property(e => e.DownloadCount).HasDefaultValue(0);
-
-            entity.Property(e => e.IsPublic).HasDefaultValue(false);
+            entity
+                .Property(e => e.Level)
+                .HasDefaultValue(Resource.Domain.Enums.CourseLevel.Beginner)
+                .HasConversion<string>();
         });
 
         modelBuilder.Entity<AgeRange>(entity =>
@@ -89,7 +87,7 @@ public partial class ResourceDbContext : DbContext
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
         });
 
-        modelBuilder.Entity<Category>(entity =>
+        modelBuilder.Entity<Topic>(entity =>
         {
             entity.HasKey(e => e.Id);
 
@@ -110,53 +108,53 @@ public partial class ResourceDbContext : DbContext
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
         });
 
-        modelBuilder.Entity<CourseCategory>(entity =>
+        modelBuilder.Entity<LessonTopic>(entity =>
         {
-            entity.HasKey(e => new { e.CourseId, e.CategoryId });
+            entity.HasKey(e => new { e.LessonId, e.TopicId });
 
             entity
-                .HasOne(e => e.Course)
-                .WithMany(c => c.CourseCategories)
-                .HasForeignKey(e => e.CourseId)
+                .HasOne(e => e.Lesson)
+                .WithMany(c => c.LessonTopics)
+                .HasForeignKey(e => e.LessonId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity
-                .HasOne(e => e.Category)
-                .WithMany(a => a.CourseCategories)
-                .HasForeignKey(e => e.CategoryId)
+                .HasOne(e => e.Topic)
+                .WithMany(a => a.LessonTopics)
+                .HasForeignKey(e => e.TopicId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
-        modelBuilder.Entity<CourseSkill>(entity =>
+        modelBuilder.Entity<LessonSkill>(entity =>
         {
-            entity.HasKey(e => new { e.CourseId, e.SkillId });
+            entity.HasKey(e => new { e.LessonId, e.SkillId });
 
             entity
-                .HasOne(e => e.Course)
-                .WithMany(c => c.CourseSkills)
-                .HasForeignKey(e => e.CourseId)
+                .HasOne(e => e.Lesson)
+                .WithMany(c => c.LessonSkills)
+                .HasForeignKey(e => e.LessonId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity
                 .HasOne(e => e.Skill)
-                .WithMany(a => a.CourseSkills)
+                .WithMany(a => a.LessonSkills)
                 .HasForeignKey(e => e.SkillId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
-        modelBuilder.Entity<CourseStandard>(entity =>
+        modelBuilder.Entity<LessonStandard>(entity =>
         {
-            entity.HasKey(e => new { e.CourseId, e.StandardId });
+            entity.HasKey(e => new { e.LessonId, e.StandardId });
 
             entity
-                .HasOne(e => e.Course)
-                .WithMany(c => c.CourseStandards)
-                .HasForeignKey(e => e.CourseId)
+                .HasOne(e => e.Lesson)
+                .WithMany(c => c.LessonStandards)
+                .HasForeignKey(e => e.LessonId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             entity
                 .HasOne(e => e.Standard)
-                .WithMany(a => a.CourseStandards)
+                .WithMany(a => a.LessonStandards)
                 .HasForeignKey(e => e.StandardId)
                 .OnDelete(DeleteBehavior.Cascade);
         });

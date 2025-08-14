@@ -65,30 +65,10 @@ namespace Resource.Application.Handlers.Course
                     ImageUrl = imageUrl,
                     Slug = request.Slug,
                     Description = request.Description,
-                    NumberOfSection = request.NumberOfSection,
                     Duration = request.Duration,
                     Status = Domain.Enums.CourseStatus.Draft,
-                    IsPublic = request.IsPublic,
                     CreatedByUserId = request.CreatedByUserId,
-                    AgeRangeId = request.AgeRangeId,
-                    CourseSkills = request
-                        .SkillIds.Select(skillId => new Domain.Entities.CourseSkill
-                        {
-                            SkillId = skillId,
-                        })
-                        .ToList(),
-                    CourseCategories = request
-                        .CategoryIds.Select(categoryId => new Domain.Entities.CourseCategory
-                        {
-                            CategoryId = categoryId,
-                        })
-                        .ToList(),
-                    CourseStandards = request
-                        .StandardIds.Select(standardId => new Domain.Entities.CourseStandard
-                        {
-                            StandardId = standardId,
-                        })
-                        .ToList(),
+                    AgeRangeId = request.AgeRangeId
                 };
 
                 await _unitOfWork.Courses.AddAsync(course, cancellationToken);
@@ -111,10 +91,8 @@ namespace Resource.Application.Handlers.Course
                     ImageUrl = course.ImageUrl,
                     Slug = course.Slug,
                     Description = course.Description,
-                    NumberOfSection = course.NumberOfSection,
                     Duration = course.Duration,
                     Status = (CourseStatus)course.Status,
-                    IsPublic = course.IsPublic,
                     CreatedByUserId = course.CreatedByUserId.ToString(),
                     CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                         course.CreatedDate

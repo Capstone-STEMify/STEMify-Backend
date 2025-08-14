@@ -24,28 +24,23 @@ namespace Resource.Application.Handlers.Category
             try
             {
                 var spec = new CategoryByIdSpecification(request.Id);
-                var category = await _unitOfWork.Categories.FirstOrDefaultAsync(
+                var category = await _unitOfWork.Topics.FirstOrDefaultAsync(
                     spec,
                     cancellationToken
                 );
                 if (category == null)
                     return null;
 
-                category.CategoryName = request.CategoryName;
-                category.Slug = request.Slug;
+                category.Name = request.CategoryName;
 
-                await _unitOfWork.Categories.UpdateAsync(category, cancellationToken);
+                await _unitOfWork.Topics.UpdateAsync(category, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 var response = new CategoryResponse()
                 {
                     Id = category.Id,
-                    CategoryName = category.CategoryName,
-                    Slug = category.Slug,
+                    CategoryName = category.Name,
                 };
-                response.CourseIds.AddRange(
-                    category.CourseCategories?.Select(x => x.CourseId) ?? Enumerable.Empty<int>()
-                );
 
                 return response;
             }

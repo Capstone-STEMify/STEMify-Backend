@@ -2,11 +2,12 @@
 {
     public enum LessonStatus
     {
-        Draft = 0, // In progress.
-        Published = 1, // Live and available for learners.
-        Archived = 2, // No longer available to new learners, but record kept.
-        Deleted = 3, // Permanently removed from the system, no record kept.
-        InReview = 5, // Submitted for admin/moderator review.
+        Draft = 1, // Course is being developed, not visible to learners.
+        Pending = 2, // Submitted for admin/moderator review.
+        Approved = 3, // Approved by admin/moderator, ready for publication.
+        Published = 4, // Live and available for learners.
+        Archived = 5, // Archived, no longer actively maintained but still accessible.
         Rejected = 6, // Rejected during review process.
+        Deleted = 7 // Course is deleted, no longer available.
     }
 }

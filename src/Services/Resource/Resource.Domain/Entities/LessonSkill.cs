@@ -1,11 +1,11 @@
 ﻿namespace Resource.Domain.Entities
 {
-    public class CourseSkill
+    public class LessonSkill
     {
-        public int CourseId { get; set; }
+        public int LessonId { get; set; }
         public int SkillId { get; set; }
 
-        public virtual Course Course { get; set; }
+        public virtual Lesson Lesson { get; set; }
         public virtual Skill Skill { get; set; }
     }
 }

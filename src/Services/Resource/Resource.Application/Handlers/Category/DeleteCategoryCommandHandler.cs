@@ -17,14 +17,14 @@ namespace Resource.Application.Handlers.Category
         {
             try
             {
-                var category = await _unitOfWork.Categories.FindByIdAsync(
+                var category = await _unitOfWork.Topics.FindByIdAsync(
                     request.Id,
                     cancellationToken
                 );
                 if (category == null)
                     throw new KeyNotFoundException($"Category with ID {request.Id} not found.");
 
-                await _unitOfWork.Categories.DeleteAsync(category, cancellationToken);
+                await _unitOfWork.Topics.DeleteAsync(category, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
