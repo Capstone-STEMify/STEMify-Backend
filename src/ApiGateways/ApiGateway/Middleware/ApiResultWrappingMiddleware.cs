@@ -60,7 +60,11 @@ namespace ApiGateway.Middleware
                     }
 
                     var wrapped = JsonSerializer.Serialize(
-                        new ApiSuccessResult<object>(result, context.Response.StatusCode)
+                        new ApiSuccessResult<object>(result, context.Response.StatusCode),
+                        new JsonSerializerOptions
+                        {
+                            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                        }
                     );
                     await context.Response.WriteAsync(wrapped, Encoding.UTF8);
                 }
@@ -80,7 +84,11 @@ namespace ApiGateway.Middleware
                                 message: "An error occurred, Please try later",
                                 statusCode: context.Response.StatusCode,
                                 details: errors.FirstOrDefault()
-                            )
+                            ),
+                        new JsonSerializerOptions
+                        {
+                            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                        }
                     );
                     await context.Response.WriteAsync(wrapped, Encoding.UTF8);
                 }
@@ -94,7 +102,11 @@ namespace ApiGateway.Middleware
                         message: "An error occurred, Please try later",
                         statusCode: 500,
                         details: ex.Message
-                    )
+                    ),
+                    new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                    }
                 );
                 await context.Response.WriteAsync(error, Encoding.UTF8);
             }

@@ -102,15 +102,18 @@ namespace ApiGateway
                         transformContext.ProxyRequest.Headers.Add("X-Gateway", "YARP");
 
                         // Pass through the original Authorization header
-                        if (transformContext.HttpContext.Request.Headers.ContainsKey("Authorization"))
-                        {
-                            var authHeader = transformContext.HttpContext.Request.Headers["Authorization"].ToString();
-                            transformContext.ProxyRequest.Headers.Add("Authorization", authHeader);
-                        }
+                        //if (transformContext.HttpContext.Request.Headers.ContainsKey("Authorization"))
+                        //{
+                        //    var authHeader = transformContext.HttpContext.Request.Headers["Authorization"].ToString();
+                        //    transformContext.ProxyRequest.Headers.Add("Authorization", authHeader);
+                        //}
 
                         // Add user context headers
                         if (transformContext.HttpContext.User.Identity?.IsAuthenticated == true)
                         {
+                            var authHeader = transformContext.HttpContext.Request.Headers["Authorization"].ToString();
+                            transformContext.ProxyRequest.Headers.Add("Authorization", authHeader);
+
                             var userId = transformContext.HttpContext.User.FindFirst("sub")?.Value ??
                                          transformContext.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                             var userRole = transformContext.HttpContext.User.FindFirst(ClaimTypes.Role)?.Value;

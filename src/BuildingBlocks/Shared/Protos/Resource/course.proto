@@ -67,7 +67,7 @@ message Course {
     string StudentTasks = 6;
     int32 duration = 7;
     CourseStatus status = 8;
-    google.protobuf.StringValue Prerequisites = 9;
+    google.protobuf.StringValue prerequisites = 9;
     CourseLevel level = 10;
     string createdByUserId = 11;
     int32 ageRangeId = 12;
@@ -84,7 +84,7 @@ message CreateCourseRequest {
     string slug = 4;
     string description = 5;
     string StudentTasks = 6;
-    google.protobuf.StringValue Prerequisites = 7;
+    google.protobuf.StringValue prerequisites = 7;
     CourseLevel level = 8;
     string createdByUserId = 9;
     int32 ageRangeId = 10;
@@ -97,8 +97,8 @@ message UpdateCourseRequest {
     google.protobuf.BytesValue image = 4;
     google.protobuf.StringValue slug = 5;
     google.protobuf.StringValue description = 6;
-    google.protobuf.StringValue StudentTasks = 7;
-    google.protobuf.StringValue Prerequisites = 8;
+    google.protobuf.StringValue studentTasks = 7;
+    google.protobuf.StringValue prerequisites = 8;
     CourseLevel level = 9;
     CourseStatus status = 10;
     google.protobuf.Int32Value ageRangeId = 11;
@@ -137,8 +137,8 @@ message CourseResponse {
     string imageUrl = 3;
     string slug = 4;
     string description = 5;
-    string StudentTasks = 6;
-    google.protobuf.StringValue Prerequisites = 7;
+    string studentTasks = 6;
+    google.protobuf.StringValue prerequisites = 7;
     int32 duration = 8;
     CourseStatus status = 9;
     CourseLevel level = 10;
