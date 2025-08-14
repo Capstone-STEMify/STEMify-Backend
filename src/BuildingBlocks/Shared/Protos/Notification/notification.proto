@@ -23,7 +23,7 @@ service NotificationService {
     }
     rpc UpdateNotification (UpdateNotificationRequest) returns (NotificationResponse) {
         option (google.api.http) = {
-            put: "/api/notifications/{id}"
+            patch: "/api/notifications/{id}"
             body: "*"
         };
     }

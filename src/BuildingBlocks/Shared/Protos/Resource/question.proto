@@ -22,7 +22,7 @@ service QuestionService {
     }
     rpc UpdateQuestion (UpdateQuestionRequest) returns (QuestionResponse) {
         option (google.api.http) = {
-            put: "/api/questions/{id}"
+            patch: "/api/questions/{id}"
             body: "*"
         };
     }

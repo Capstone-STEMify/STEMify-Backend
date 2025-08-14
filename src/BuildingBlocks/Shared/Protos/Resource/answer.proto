@@ -22,7 +22,7 @@ service AnswerService {
     }
     rpc UpdateAnswer (UpdateAnswerRequest) returns (AnswerResponse) {
         option (google.api.http) = {
-            put: "/api/answers/{id}"
+            patch: "/api/answers/{id}"
             body: "*"
         };
     }

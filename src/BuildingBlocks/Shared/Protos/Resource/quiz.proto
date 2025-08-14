@@ -23,7 +23,7 @@ service QuizService {
     }
     rpc UpdateQuiz (UpdateQuizRequest) returns (QuizResponse) {
         option (google.api.http) = {
-            put: "/api/quizzes/{id}"
+            patch: "/api/quizzes/{id}"
             body: "*"
         };
     }

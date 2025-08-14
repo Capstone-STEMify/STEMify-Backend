@@ -22,7 +22,7 @@ service GrpcUser{
     }
     rpc UpdateUser (UpdateUserRequest) returns (UpdateUserResponse) {
         option (google.api.http) = {
-            put: "/api/users/{id}"
+            patch: "/api/users/{id}"
             body: "*"
         };
     }

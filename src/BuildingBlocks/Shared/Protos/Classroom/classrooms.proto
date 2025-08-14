@@ -18,7 +18,7 @@ service GrpcClassroom {
 	}
 	rpc UpdateClassroom (UpdateClassroomRequest) returns (GrpcClassroomResponse) {
 		option (google.api.http) = {
-			put: "/api/classrooms/{id}"
+			patch: "/api/classrooms/{id}"
 			body: "*"
 		};
 	}

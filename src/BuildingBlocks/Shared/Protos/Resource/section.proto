@@ -22,7 +22,7 @@ service SectionService {
     }
     rpc UpdateSection (UpdateSectionRequest) returns (SectionResponse) {
         option (google.api.http) = {
-            put: "/api/sections/{id}"
+            patch: "/api/sections/{id}"
             body: "*"
         };
     }

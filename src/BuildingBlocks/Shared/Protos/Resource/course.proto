@@ -23,7 +23,7 @@ service CourseService {
     }
     rpc UpdateCourse (UpdateCourseRequest) returns (CourseResponse) {
         option (google.api.http) = {
-            put: "/api/courses/{id}"
+            patch: "/api/courses/{id}"
             body: "*"
         };
     }

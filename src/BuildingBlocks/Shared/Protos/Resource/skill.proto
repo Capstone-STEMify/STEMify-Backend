@@ -21,7 +21,7 @@ service SkillService {
     }
     rpc UpdateSkill (UpdateSkillRequest) returns (SkillResponse) {
         option (google.api.http) = {
-            put: "/api/skills/{id}"
+            patch: "/api/skills/{id}"
             body: "*"
         };
     }

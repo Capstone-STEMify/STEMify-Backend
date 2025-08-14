@@ -21,7 +21,7 @@ service CategoryService {
     }
     rpc UpdateCategory (UpdateCategoryRequest) returns (CategoryResponse) {
         option (google.api.http) = {
-            put: "/api/categories/{id}"
+            patch: "/api/categories/{id}"
             body: "*"
         };
     }

@@ -22,7 +22,7 @@ service AgeRangeService {
     }
     rpc UpdateAgeRange (UpdateAgeRangeRequest) returns (AgeRangeResponse) {
         option (google.api.http) = {
-            put: "/api/ageranges/{id}"
+            patch: "/api/ageranges/{id}"
             body: "*"
         };
     }

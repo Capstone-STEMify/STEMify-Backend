@@ -23,7 +23,7 @@ service ContentService {
     }
     rpc UpdateContent (UpdateContentRequest) returns (ContentResponse) {
         option (google.api.http) = {
-            put: "/api/contents/{id}"
+            patch: "/api/contents/{id}"
             body: "*"
         };
     }

@@ -23,7 +23,7 @@ service LessonService {
     }
     rpc UpdateLesson (UpdateLessonRequest) returns (LessonResponse) {
         option (google.api.http) = {
-            put: "/api/lessons/{id}"
+            patch: "/api/lessons/{id}"
             body: "*"
         };
     }

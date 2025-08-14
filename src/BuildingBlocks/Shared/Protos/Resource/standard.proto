@@ -21,7 +21,7 @@ service StandardService {
     }
     rpc UpdateStandard (UpdateStandardRequest) returns (StandardResponse) {
         option (google.api.http) = {
-            put: "/api/standards/{id}"
+            patch: "/api/standards/{id}"
             body: "*"
         };
     }
