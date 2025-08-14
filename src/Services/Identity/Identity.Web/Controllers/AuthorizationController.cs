@@ -447,7 +447,8 @@ public class AuthorizationController : ControllerBase
         {
             // Use TPT inheritance to get user-specific information
             claims[Claims.Name] = user.FullName;
-            claims[Claims.PreferredUsername] = await _userManager.GetUserNameAsync(user) ?? string.Empty;
+            claims[Claims.PreferredUsername] =
+                await _userManager.GetUserNameAsync(user) ?? string.Empty;
             claims[Claims.GivenName] = user.FirstName;
             claims[Claims.FamilyName] = user.LastName;
 

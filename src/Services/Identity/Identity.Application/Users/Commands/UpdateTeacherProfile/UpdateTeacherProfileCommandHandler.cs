@@ -16,7 +16,8 @@ public class UpdateTeacherProfileCommandHandler : IRequestHandler<UpdateTeacherP
 
     public UpdateTeacherProfileCommandHandler(
         ITeacherRepository teacherRepository,
-        IIdentityUnitOfWork unitOfWork)
+        IIdentityUnitOfWork unitOfWork
+    )
     {
         _teacherRepository = teacherRepository;
         _unitOfWork = unitOfWork;

@@ -30,7 +30,9 @@ public class GetAllStudentsQueryHandler
 
         if (request.IsProfileComplete.HasValue)
         {
-            filteredStudents = filteredStudents.Where(s => s.IsProfileComplete() == request.IsProfileComplete.Value);
+            filteredStudents = filteredStudents.Where(s =>
+                s.IsProfileComplete() == request.IsProfileComplete.Value
+            );
         }
 
         if (request.HasMajor.HasValue)
@@ -102,16 +104,24 @@ public class SearchStudentsQueryHandler
         if (!string.IsNullOrWhiteSpace(request.Major))
         {
             filteredStudents = filteredStudents.Where(s =>
-                s.Major != null &&
-                s.Major.Contains(request.Major, StringComparison.OrdinalIgnoreCase));
+                s.Major != null
+                && s.Major.Contains(request.Major, StringComparison.OrdinalIgnoreCase)
+            );
         }
 
         if (!string.IsNullOrWhiteSpace(request.SearchTerm))
         {
             filteredStudents = filteredStudents.Where(s =>
-                s.FullName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                (s.Email != null && s.Email.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)) ||
-                (s.UserName != null && s.UserName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)));
+                s.FullName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)
+                || (
+                    s.Email != null
+                    && s.Email.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)
+                )
+                || (
+                    s.UserName != null
+                    && s.UserName.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)
+                )
+            );
         }
 
         var totalCount = filteredStudents.Count();

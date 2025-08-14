@@ -74,7 +74,7 @@ namespace Resource.Application.Handlers.Content
 
                 content.Status = (Domain.Enums.ContentStatus)(int)request.Status;
                 content.ContentType = (Domain.Enums.ContentType)(int)request.ContentType;
-                if(!string.IsNullOrEmpty(request.ContentName))
+                if (!string.IsNullOrEmpty(request.ContentName))
                     content.ContentName = request.ContentName;
                 if (!string.IsNullOrEmpty(request.FileName))
                     content.FileName = request.FileName ?? string.Empty;

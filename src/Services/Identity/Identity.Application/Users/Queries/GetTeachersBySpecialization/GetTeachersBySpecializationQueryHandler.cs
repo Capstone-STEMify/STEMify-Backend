@@ -8,7 +8,8 @@ namespace Identity.Application.Users.Queries.GetTeachersBySpecialization;
 /// <summary>
 /// Handler for GetTeachersBySpecializationQuery
 /// </summary>
-public class GetTeachersBySpecializationQueryHandler : IRequestHandler<GetTeachersBySpecializationQuery, PagedResult<TeacherSummaryDto>>
+public class GetTeachersBySpecializationQueryHandler
+    : IRequestHandler<GetTeachersBySpecializationQuery, PagedResult<TeacherSummaryDto>>
 {
     private readonly ITeacherRepository _teacherRepository;
 
@@ -19,7 +20,8 @@ public class GetTeachersBySpecializationQueryHandler : IRequestHandler<GetTeache
 
     public async Task<PagedResult<TeacherSummaryDto>> Handle(
         GetTeachersBySpecializationQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         // Get all teachers using new Application repository interface
         var allTeachers = await _teacherRepository.GetAllAsync();
@@ -29,8 +31,12 @@ public class GetTeachersBySpecializationQueryHandler : IRequestHandler<GetTeache
         if (!string.IsNullOrWhiteSpace(request.Specialization))
         {
             filteredTeachers = filteredTeachers.Where(t =>
-                t.Specialization != null &&
-                t.Specialization.Contains(request.Specialization, StringComparison.OrdinalIgnoreCase));
+                t.Specialization != null
+                && t.Specialization.Contains(
+                    request.Specialization,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
         }
 
         var totalCount = filteredTeachers.Count();
@@ -53,9 +59,14 @@ public class GetTeachersBySpecializationQueryHandler : IRequestHandler<GetTeache
             LastLoginAt = teacher.LastLoginAt,
             Bio = teacher.Bio,
             Specialization = teacher.Specialization,
-            IsProfileComplete = teacher.IsProfileComplete()
+            IsProfileComplete = teacher.IsProfileComplete(),
         });
 
-        return new PagedResult<TeacherSummaryDto>(teacherDtos, totalCount, request.Page, request.PageSize);
+        return new PagedResult<TeacherSummaryDto>(
+            teacherDtos,
+            totalCount,
+            request.Page,
+            request.PageSize
+        );
     }
 }

@@ -16,14 +16,18 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Creat
     public CreateUserCommandHandler(
         IUserRepository userRepository,
         IIdentityUnitOfWork unitOfWork,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager
+    )
     {
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;
         _userManager = userManager;
     }
 
-    public async Task<CreateUserResponse> Handle(CreateUserCommand request, CancellationToken cancellationToken)
+    public async Task<CreateUserResponse> Handle(
+        CreateUserCommand request,
+        CancellationToken cancellationToken
+    )
     {
         // Check if email already exists
         if (!await _userRepository.IsEmailUniqueAsync(request.Email))
@@ -60,7 +64,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Creat
                 request.Bio,
                 request.Major
             ),
-            _ => throw new ArgumentException($"Unsupported user role: {request.Role}")
+            _ => throw new ArgumentException($"Unsupported user role: {request.Role}"),
         };
 
         // Create user with password using UserManager for proper Identity integration
@@ -70,6 +74,14 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Creat
         {
             var errors = string.Join(", ", result.Errors.Select(e => e.Description));
             throw new InvalidOperationException($"Failed to create user: {errors}");
+        }
+
+        // Add user to the appropriate role
+        var roleResult = await _userManager.AddToRoleAsync(user, request.Role.ToString());
+        if (!roleResult.Succeeded)
+        {
+            var errors = string.Join(", ", roleResult.Errors.Select(e => e.Description));
+            throw new InvalidOperationException($"Failed to assign user role: {errors}");
         }
 
         // Save changes to persist domain events
@@ -82,7 +94,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Creat
             UserName = user.UserName ?? string.Empty,
             FullName = user.FullName,
             Role = user.Role.ToString(),
-            CreatedAt = user.CreatedAt
+            CreatedAt = user.CreatedAt,
         };
     }
 }

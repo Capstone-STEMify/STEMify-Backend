@@ -1,6 +1,7 @@
 ﻿using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Extensions;
+using Identity.Application.Services;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Data.Seeders;
@@ -50,6 +51,9 @@ public static class DependencyInjection
             provider.GetRequiredService<IOAuthSeeder>()
         );
 
+        // Register the main data seeder service
+        services.AddScoped<IDataSeeder, DataSeederService>();
+
         // Sieve for filtering, sorting, and pagination
         services.AddScoped<ISieveProcessor, SieveProcessor>();
 
@@ -89,7 +93,9 @@ public static class DependencyInjection
             })
             .AddServer(options =>
             {
-                options.SetIssuer(new Uri(configuration["OpenIddict:Issuer"] ?? "https://localhost:7131"));
+                options.SetIssuer(
+                    new Uri(configuration["OpenIddict:Issuer"] ?? "https://localhost:7131")
+                );
                 options
                     .SetAuthorizationEndpointUris("/connect/authorize")
                     .SetTokenEndpointUris("/connect/token")

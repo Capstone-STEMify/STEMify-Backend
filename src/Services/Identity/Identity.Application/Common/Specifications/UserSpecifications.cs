@@ -118,15 +118,13 @@ namespace Identity.Application.Common.Specifications
                 if (isProfileComplete.Value)
                 {
                     Query.Where(u =>
-                        !string.IsNullOrEmpty(u.Bio)
-                        && !string.IsNullOrEmpty(u.Specialization)
+                        !string.IsNullOrEmpty(u.Bio) && !string.IsNullOrEmpty(u.Specialization)
                     );
                 }
                 else
                 {
                     Query.Where(u =>
-                        string.IsNullOrEmpty(u.Bio)
-                        || string.IsNullOrEmpty(u.Specialization)
+                        string.IsNullOrEmpty(u.Bio) || string.IsNullOrEmpty(u.Specialization)
                     );
                 }
             }
@@ -160,16 +158,12 @@ namespace Identity.Application.Common.Specifications
                 if (isProfileComplete.Value)
                 {
                     Query.Where(u =>
-                        !string.IsNullOrEmpty(u.Bio)
-                        && !string.IsNullOrEmpty(u.Major)
+                        !string.IsNullOrEmpty(u.Bio) && !string.IsNullOrEmpty(u.Major)
                     );
                 }
                 else
                 {
-                    Query.Where(u =>
-                        string.IsNullOrEmpty(u.Bio)
-                        || string.IsNullOrEmpty(u.Major)
-                    );
+                    Query.Where(u => string.IsNullOrEmpty(u.Bio) || string.IsNullOrEmpty(u.Major));
                 }
             }
 
@@ -209,8 +203,7 @@ namespace Identity.Application.Common.Specifications
             if (!string.IsNullOrEmpty(specialization))
             {
                 Query.Where(u =>
-                    u.Specialization != null
-                    && u.Specialization.Contains(specialization)
+                    u.Specialization != null && u.Specialization.Contains(specialization)
                 );
             }
 
@@ -234,9 +227,7 @@ namespace Identity.Application.Common.Specifications
 
             if (!string.IsNullOrEmpty(major))
             {
-                Query.Where(u =>
-                    u.Major != null && u.Major.Contains(major)
-                );
+                Query.Where(u => u.Major != null && u.Major.Contains(major));
             }
 
             if (!string.IsNullOrEmpty(searchTerm))

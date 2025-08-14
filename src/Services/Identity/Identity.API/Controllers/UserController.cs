@@ -8,12 +8,12 @@ using Identity.Application.Users.Commands.CreateUser;
 using Identity.Application.Users.Commands.DeleteUser;
 using Identity.Application.Users.Commands.UpdateUser;
 using Identity.Application.Users.Queries.GetActiveUsersQuery;
+using Identity.Application.Users.Queries.GetStudentsByAgeRange;
+using Identity.Application.Users.Queries.GetStudentsByMajor;
+using Identity.Application.Users.Queries.GetTeachersBySpecialization;
 using Identity.Application.Users.Queries.GetUserInfo;
 using Identity.Application.Users.Queries.GetUserInfoFromClaims;
 using Identity.Application.Users.Queries.GetUsersByType;
-using Identity.Application.Users.Queries.GetTeachersBySpecialization;
-using Identity.Application.Users.Queries.GetStudentsByMajor;
-using Identity.Application.Users.Queries.GetStudentsByAgeRange;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -217,13 +217,14 @@ public class UserController : ControllerBase
     public async Task<IActionResult> GetUsersByType(
         [FromRoute] string userType,
         [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10)
+        [FromQuery] int pageSize = 10
+    )
     {
         var query = new GetUsersByTypeQuery
         {
             UserType = userType,
             Page = page,
-            PageSize = pageSize
+            PageSize = pageSize,
         };
         var result = await _mediator.Send(query);
         return Ok(ApiResult<PagedResult<UserSummaryDto>>.Succeeded(result));
@@ -237,13 +238,14 @@ public class UserController : ControllerBase
     public async Task<IActionResult> GetTeachersBySpecialization(
         [FromQuery] string specialization,
         [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10)
+        [FromQuery] int pageSize = 10
+    )
     {
         var query = new GetTeachersBySpecializationQuery
         {
             Specialization = specialization,
             Page = page,
-            PageSize = pageSize
+            PageSize = pageSize,
         };
         var result = await _mediator.Send(query);
         return Ok(ApiResult<PagedResult<TeacherSummaryDto>>.Succeeded(result));
@@ -257,13 +259,14 @@ public class UserController : ControllerBase
     public async Task<IActionResult> GetStudentsByMajor(
         [FromQuery] string major,
         [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10)
+        [FromQuery] int pageSize = 10
+    )
     {
         var query = new GetStudentsByMajorQuery
         {
             Major = major,
             Page = page,
-            PageSize = pageSize
+            PageSize = pageSize,
         };
         var result = await _mediator.Send(query);
         return Ok(ApiResult<PagedResult<StudentSummaryDto>>.Succeeded(result));
@@ -278,14 +281,15 @@ public class UserController : ControllerBase
         [FromQuery] int minAge,
         [FromQuery] int maxAge,
         [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10)
+        [FromQuery] int pageSize = 10
+    )
     {
         var query = new GetStudentsByAgeRangeQuery
         {
             MinAge = minAge,
             MaxAge = maxAge,
             Page = page,
-            PageSize = pageSize
+            PageSize = pageSize,
         };
         var result = await _mediator.Send(query);
         return Ok(ApiResult<PagedResult<StudentSummaryDto>>.Succeeded(result));

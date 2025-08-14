@@ -1,8 +1,8 @@
+using Contracts.Domains;
 using Identity.Domain.Common;
 using Identity.Domain.Enums;
 using Identity.Domain.Events;
 using Microsoft.AspNetCore.Identity;
-using Contracts.Domains;
 
 namespace Identity.Domain.Entities;
 
@@ -62,13 +62,16 @@ public abstract class ApplicationUser : IdentityUser<Guid>, IAggregateRoot<Guid>
     // Common business methods
     public virtual void Activate(string? activatedBy = null)
     {
-        if (Status == UserStatus.Active) return;
+        if (Status == UserStatus.Active)
+            return;
         if (Status == UserStatus.Deleted)
             throw new InvalidOperationException("Cannot activate deleted user");
 
         Status = UserStatus.Active;
         SetUpdatedAt();
-        AddDomainEvent(new UserActivatedEvent(Id, Email ?? string.Empty, DateTime.UtcNow, activatedBy));
+        AddDomainEvent(
+            new UserActivatedEvent(Id, Email ?? string.Empty, DateTime.UtcNow, activatedBy)
+        );
     }
 
     public virtual void Login(string? ipAddress = null, string? userAgent = null)
@@ -83,7 +86,8 @@ public abstract class ApplicationUser : IdentityUser<Guid>, IAggregateRoot<Guid>
 
     public virtual void DeactivateUser()
     {
-        if (Status == UserStatus.Disabled) return;
+        if (Status == UserStatus.Disabled)
+            return;
 
         Status = UserStatus.Disabled;
         SetUpdatedAt();
@@ -91,7 +95,8 @@ public abstract class ApplicationUser : IdentityUser<Guid>, IAggregateRoot<Guid>
 
     public virtual void ConfirmEmail()
     {
-        if (EmailConfirmedAt.HasValue) return;
+        if (EmailConfirmedAt.HasValue)
+            return;
 
         EmailConfirmedAt = DateTime.UtcNow;
         SetUpdatedAt();
@@ -109,6 +114,8 @@ public abstract class ApplicationUser : IdentityUser<Guid>, IAggregateRoot<Guid>
 
     // Business logic methods
     public bool IsActive() => Status == UserStatus.Active;
+
     public bool IsEmailConfirmed() => EmailConfirmedAt.HasValue;
+
     public bool CanLogin() => Status == UserStatus.Active && IsEmailConfirmed();
 }

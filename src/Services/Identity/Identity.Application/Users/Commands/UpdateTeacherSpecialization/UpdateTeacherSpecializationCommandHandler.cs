@@ -7,14 +7,16 @@ namespace Identity.Application.Users.Commands.UpdateTeacherSpecialization;
 /// <summary>
 /// Handler for UpdateTeacherSpecializationCommand
 /// </summary>
-public class UpdateTeacherSpecializationCommandHandler : IRequestHandler<UpdateTeacherSpecializationCommand>
+public class UpdateTeacherSpecializationCommandHandler
+    : IRequestHandler<UpdateTeacherSpecializationCommand>
 {
     private readonly ITeacherRepository _teacherRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
 
     public UpdateTeacherSpecializationCommandHandler(
         ITeacherRepository teacherRepository,
-        IIdentityUnitOfWork unitOfWork)
+        IIdentityUnitOfWork unitOfWork
+    )
     {
         _teacherRepository = teacherRepository;
         _unitOfWork = unitOfWork;

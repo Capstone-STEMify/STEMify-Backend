@@ -9,14 +9,20 @@ namespace Resource.Application.Handlers.Lesson
     public class UpdateLessonsOrderCommandHandler : IRequestHandler<UpdateLessonsOrderCommand, Unit>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+
         public UpdateLessonsOrderCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
-        public async Task<Unit> Handle(UpdateLessonsOrderCommand request, CancellationToken cancellationToken)
+
+        public async Task<Unit> Handle(
+            UpdateLessonsOrderCommand request,
+            CancellationToken cancellationToken
+        )
         {
             var spec = new CourseByIdSpecification(request.CourseId);
-            var course = await _unitOfWork.Courses.FirstOrDefaultAsync(spec, cancellationToken)
+            var course =
+                await _unitOfWork.Courses.FirstOrDefaultAsync(spec, cancellationToken)
                 ?? throw new NotFoundException($"Course with {request.CourseId} not found");
 
             var lessonIds = course.Lessons.Select(s => s.Id).ToHashSet();
@@ -30,11 +36,10 @@ namespace Resource.Application.Handlers.Lesson
                 if (s != null && s.OrderIndex != i)
                 {
                     s.OrderIndex = i;
-                    s.LastModifiedDate = DateTime.UtcNow;   
+                    s.LastModifiedDate = DateTime.UtcNow;
                 }
 
                 course.LastModifiedDate = DateTime.UtcNow;
-
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);

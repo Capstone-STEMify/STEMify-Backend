@@ -9,9 +9,17 @@ namespace Identity.Domain.Entities;
 /// </summary>
 public class User : ApplicationUser
 {
-    private User() : base() { } // For EF Core
+    private User()
+        : base() { } // For EF Core
 
-    private User(Guid id, string email, string userName, string firstName, string lastName, UserRole role)
+    private User(
+        Guid id,
+        string email,
+        string userName,
+        string firstName,
+        string lastName,
+        UserRole role
+    )
         : base(id, email, userName, role)
     {
         FirstName = firstName;
@@ -33,7 +41,14 @@ public class User : ApplicationUser
     /// <summary>
     /// Factory method to create a new User
     /// </summary>
-    public static User Create(Guid id, string email, string userName, string firstName, string lastName, UserRole role)
+    public static User Create(
+        Guid id,
+        string email,
+        string userName,
+        string firstName,
+        string lastName,
+        UserRole role
+    )
     {
         if (role == UserRole.Teacher || role == UserRole.Student)
             throw new ArgumentException($"Use {role} class for {role} role", nameof(role));
@@ -51,6 +66,8 @@ public class User : ApplicationUser
         UpdateFullName();
         SetUpdatedAt();
 
-        AddDomainEvent(new UserProfileUpdatedEvent(Id, "User", $"FirstName,LastName", DateTime.UtcNow));
+        AddDomainEvent(
+            new UserProfileUpdatedEvent(Id, "User", $"FirstName,LastName", DateTime.UtcNow)
+        );
     }
 }

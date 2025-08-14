@@ -6,17 +6,24 @@ using Shared.Exceptions;
 
 namespace Resource.Application.Handlers.Section
 {
-    public class UpdateSectionsOrderCommandHandler : IRequestHandler<UpdateSectionsOrderCommand, Unit>
+    public class UpdateSectionsOrderCommandHandler
+        : IRequestHandler<UpdateSectionsOrderCommand, Unit>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+
         public UpdateSectionsOrderCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
-        public async Task<Unit> Handle(UpdateSectionsOrderCommand request, CancellationToken cancellationToken)
+
+        public async Task<Unit> Handle(
+            UpdateSectionsOrderCommand request,
+            CancellationToken cancellationToken
+        )
         {
             var spec = new LessonByIdSpecification(request.LessonId);
-            var lesson = await _unitOfWork.Lessons.FirstOrDefaultAsync(spec, cancellationToken)
+            var lesson =
+                await _unitOfWork.Lessons.FirstOrDefaultAsync(spec, cancellationToken)
                 ?? throw new NotFoundException($"Lesson with {request.LessonId} not found");
 
             var sectionIds = lesson.Sections.Select(s => s.Id).ToHashSet();
@@ -33,7 +40,6 @@ namespace Resource.Application.Handlers.Section
                 }
 
                 lesson.LastModifiedDate = DateTime.UtcNow;
-
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);

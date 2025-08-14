@@ -34,34 +34,36 @@ namespace Identity.Infrastructure.Data.Configurations
         /// </summary>
         private static void ConfigureDomainProperties(EntityTypeBuilder<ApplicationUser> builder)
         {
-            builder.Property(u => u.Role)
+            builder
+                .Property(u => u.Role)
                 .HasConversion<string>()
                 .HasMaxLength(20)
                 .IsRequired()
                 .HasComment("User role (Teacher, Student, etc.)");
 
-            builder.Property(u => u.Status)
+            builder
+                .Property(u => u.Status)
                 .HasConversion<string>()
                 .HasMaxLength(20)
                 .IsRequired()
                 .HasComment("User status (Active, Pending, Disabled, etc.)");
 
             // Configure timestamps
-            builder.Property(u => u.CreatedAt)
+            builder
+                .Property(u => u.CreatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .IsRequired()
                 .HasComment("User creation timestamp");
 
-            builder.Property(u => u.UpdatedAt)
+            builder
+                .Property(u => u.UpdatedAt)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .IsRequired()
                 .HasComment("User last update timestamp");
 
-            builder.Property(u => u.LastLoginAt)
-                .HasComment("User last login timestamp");
+            builder.Property(u => u.LastLoginAt).HasComment("User last login timestamp");
 
-            builder.Property(u => u.EmailConfirmedAt)
-                .HasComment("Email confirmation timestamp");
+            builder.Property(u => u.EmailConfirmedAt).HasComment("Email confirmation timestamp");
         }
 
         /// <summary>
@@ -70,20 +72,18 @@ namespace Identity.Infrastructure.Data.Configurations
         private static void ConfigureIndexes(EntityTypeBuilder<ApplicationUser> builder)
         {
             // Index on role for filtering users by type
-            builder.HasIndex(u => u.Role)
-                .HasDatabaseName("IX_AspNetUsers_Role");
+            builder.HasIndex(u => u.Role).HasDatabaseName("IX_AspNetUsers_Role");
 
             // Index on status for filtering active users
-            builder.HasIndex(u => u.Status)
-                .HasDatabaseName("IX_AspNetUsers_Status");
+            builder.HasIndex(u => u.Status).HasDatabaseName("IX_AspNetUsers_Status");
 
             // Composite index for role and status queries
-            builder.HasIndex(u => new { u.Role, u.Status })
+            builder
+                .HasIndex(u => new { u.Role, u.Status })
                 .HasDatabaseName("IX_AspNetUsers_Role_Status");
 
             // Index on creation date for sorting
-            builder.HasIndex(u => u.CreatedAt)
-                .HasDatabaseName("IX_AspNetUsers_CreatedAt");
+            builder.HasIndex(u => u.CreatedAt).HasDatabaseName("IX_AspNetUsers_CreatedAt");
         }
 
         /// <summary>

@@ -1,188 +1,188 @@
-# name: Dynamic CI for Services
-# on:
-#   push:
-#     branches: [ develop, main ]
-#   pull_request:
-#     branches: [ develop, main ]
+name: Dynamic CI for Services
+on:
+  push:
+    branches: [ "v" ]
+  pull_request:
+    branches: [ "fw" ]
 
-# # Add permissions to fix "Resource not accessible by integration" error
-# permissions:
-#   contents: read
-#   pull-requests: read
+# Add permissions to fix "Resource not accessible by integration" error
+permissions:
+  contents: read
+  pull-requests: read
 
-# jobs:
-#   # Job xác định service, building blocks nào thay đổi
-#   changes:
-#     runs-on: ubuntu-latest
-#     permissions:
-#       contents: read
-#       pull-requests: read
-#     outputs:
-#       services: ${{ steps.filter.outputs.services }}
-#       identity: ${{ steps.filter.outputs.identity }}
-#       build_all: ${{ steps.filter.outputs.build_all }}
-#     steps:
-#       - uses: actions/checkout@v4
-#       - uses: dorny/paths-filter@v3
-#         id: filter
-#         with:
-#           # Add token explicitly for PR access
-#           token: ${{ secrets.GITHUB_TOKEN }}
-#           filters: |
-#             # Nếu có thay đổi trong BuildingBlocks, build lại tất cả service
-#             build_all:
-#               - 'src/BuildingBlocks/**'
+jobs:
+  # Job xác định service, building blocks nào thay đổi
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      services: ${{ steps.filter.outputs.services }}
+      identity: ${{ steps.filter.outputs.identity }}
+      build_all: ${{ steps.filter.outputs.build_all }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          # Add token explicitly for PR access
+          token: ${{ secrets.GITHUB_TOKEN }}
+          filters: |
+            # Nếu có thay đổi trong BuildingBlocks, build lại tất cả service
+            build_all:
+              - 'src/BuildingBlocks/**'
             
-#             # Tracking các thay đổi trong services
-#             services:
-#               - 'src/Saga.Orchestrator/**'
-#               - 'src/Services/Hangfire.API/**'
+            # Tracking các thay đổi trong services
+            services:
+              - 'src/Saga.Orchestrator/**'
+              - 'src/Services/Hangfire.API/**'
             
-#             # Identity service có cấu trúc riêng
-#             identity:
-#               - 'src/Services/Identity/**'
-#               - 'tests/Identity/**'
+            # Identity service có cấu trúc riêng
+            identity:
+              - 'src/Services/Identity/**'
+              - 'tests/Identity/**'
 
-#   # Job build Saga.Orchestrator
-#   saga_build:
-#     needs: changes
-#     # Chỉ chạy nếu có thay đổi trong Saga.Orchestrator hoặc building blocks
-#     if: contains(needs.changes.outputs.services, 'src/Saga.Orchestrator') || needs.changes.outputs.build_all == 'true'
-#     runs-on: ubuntu-latest
+  # Job build Saga.Orchestrator
+  saga_build:
+    needs: changes
+    # Chỉ chạy nếu có thay đổi trong Saga.Orchestrator hoặc building blocks
+    if: contains(needs.changes.outputs.services, 'src/Saga.Orchestrator') || needs.changes.outputs.build_all == 'true'
+    runs-on: ubuntu-latest
     
-#     steps:
-#       - uses: actions/checkout@v4
-#       - name: Setup .NET
-#         uses: actions/setup-dotnet@v4
-#         with:
-#           dotnet-version: '8.0.x' # global.json
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x' # global.json
 
-#       - name: Restore dependencies for Saga.Orchestrator
-#         run: dotnet restore ./src/Saga.Orchestrator/Saga.Orchestrator
+      - name: Restore dependencies for Saga.Orchestrator
+        run: dotnet restore ./src/Saga.Orchestrator/Saga.Orchestrator
 
-#       - name: Build Saga.Orchestrator
-#         run: dotnet build ./src/Saga.Orchestrator/Saga.Orchestrator --configuration Release --no-restore
+      - name: Build Saga.Orchestrator
+        run: dotnet build ./src/Saga.Orchestrator/Saga.Orchestrator --configuration Release --no-restore
 
-#   # Job build Hangfire.API
-#   hangfire_build:
-#     needs: changes
-#     # Chỉ chạy nếu có thay đổi trong Hangfire.API hoặc building blocks
-#     if: contains(needs.changes.outputs.services, 'src/Services/Hangfire.API') || needs.changes.outputs.build_all == 'true'
-#     runs-on: ubuntu-latest
+  # Job build Hangfire.API
+  hangfire_build:
+    needs: changes
+    # Chỉ chạy nếu có thay đổi trong Hangfire.API hoặc building blocks
+    if: contains(needs.changes.outputs.services, 'src/Services/Hangfire.API') || needs.changes.outputs.build_all == 'true'
+    runs-on: ubuntu-latest
     
-#     steps:
-#       - uses: actions/checkout@v4
-#       - name: Setup .NET
-#         uses: actions/setup-dotnet@v4
-#         with:
-#           dotnet-version: '8.0.x' # global.json
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x' # global.json
 
-#       - name: Restore dependencies for Hangfire.API
-#         run: dotnet restore ./src/Services/Hangfire.API
+      - name: Restore dependencies for Hangfire.API
+        run: dotnet restore ./src/Services/Hangfire.API
 
-#       - name: Build Hangfire.API
-#         run: dotnet build ./src/Services/Hangfire.API --configuration Release --no-restore
+      - name: Build Hangfire.API
+        run: dotnet build ./src/Services/Hangfire.API --configuration Release --no-restore
 
-#   # Job riêng cho Identity service với domain tests
-#   identity_build_and_test:
-#     needs: changes
-#     # Chỉ chạy khi có thay đổi trong Identity hoặc build_all
-#     if: needs.changes.outputs.identity == 'true' || needs.changes.outputs.build_all == 'true'
-#     runs-on: ubuntu-latest
+  # Job riêng cho Identity service với domain tests
+  identity_build_and_test:
+    needs: changes
+    # Chỉ chạy khi có thay đổi trong Identity hoặc build_all
+    if: needs.changes.outputs.identity == 'true' || needs.changes.outputs.build_all == 'true'
+    runs-on: ubuntu-latest
     
-#     steps:
-#       - uses: actions/checkout@v4
-#       - name: Setup .NET
-#         uses: actions/setup-dotnet@v4
-#         with:
-#           dotnet-version: '8.0.x' # global.json
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x' # global.json
 
-#       - name: Restore dependencies for Identity Domain
-#         run: dotnet restore ./src/Services/Identity/Identity.Domain
+      - name: Restore dependencies for Identity Domain
+        run: dotnet restore ./src/Services/Identity/Identity.Domain
 
-#       - name: Restore dependencies for Identity Application  
-#         run: dotnet restore ./src/Services/Identity/Identity.Application
+      - name: Restore dependencies for Identity Application  
+        run: dotnet restore ./src/Services/Identity/Identity.Application
 
-#       - name: Restore dependencies for Identity Infrastructure
-#         run: dotnet restore ./src/Services/Identity/Identity.Infrastructure
+      - name: Restore dependencies for Identity Infrastructure
+        run: dotnet restore ./src/Services/Identity/Identity.Infrastructure
 
-#       - name: Restore dependencies for Identity Web
-#         run: dotnet restore ./src/Services/Identity/Identity.Web
+      - name: Restore dependencies for Identity Web
+        run: dotnet restore ./src/Services/Identity/Identity.Web
 
-#       - name: Build Identity Domain
-#         run: dotnet build ./src/Services/Identity/Identity.Domain --configuration Release --no-restore
+      - name: Build Identity Domain
+        run: dotnet build ./src/Services/Identity/Identity.Domain --configuration Release --no-restore
 
-#       - name: Build Identity Application
-#         run: dotnet build ./src/Services/Identity/Identity.Application --configuration Release --no-restore
+      - name: Build Identity Application
+        run: dotnet build ./src/Services/Identity/Identity.Application --configuration Release --no-restore
 
-#       - name: Build Identity Infrastructure  
-#         run: dotnet build ./src/Services/Identity/Identity.Infrastructure --configuration Release --no-restore
+      - name: Build Identity Infrastructure  
+        run: dotnet build ./src/Services/Identity/Identity.Infrastructure --configuration Release --no-restore
 
-#       - name: Build Identity Web
-#         run: dotnet build ./src/Services/Identity/Identity.Web --configuration Release --no-restore
+      - name: Build Identity Web
+        run: dotnet build ./src/Services/Identity/Identity.Web --configuration Release --no-restore
 
-#       - name: Restore dependencies for Identity Domain Tests
-#         run: dotnet restore ./tests/Identity/Domain.UnitTests
+      - name: Restore dependencies for Identity Domain Tests
+        run: dotnet restore ./tests/Identity/Domain.UnitTests
 
-#       - name: Build Identity Domain Tests
-#         run: dotnet build ./tests/Identity/Domain.UnitTests --configuration Release --no-restore
+      - name: Build Identity Domain Tests
+        run: dotnet build ./tests/Identity/Domain.UnitTests --configuration Release --no-restore
 
-#       - name: Run Identity Domain Unit Tests
-#         run: dotnet test ./tests/Identity/Domain.UnitTests --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx" --results-directory ./test-results
+      - name: Run Identity Domain Unit Tests
+        run: dotnet test ./tests/Identity/Domain.UnitTests --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx" --results-directory ./test-results
 
-#       - name: Upload test results
-#         uses: actions/upload-artifact@v4
-#         if: always()
-#         with:
-#           name: identity-domain-test-results
-#           path: ./test-results/*.trx
-#           retention-days: 30
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: identity-domain-test-results
+          path: ./test-results/*.trx
+          retention-days: 30
 
-#   # Job tổng hợp kết quả
-#   test_summary:
-#     needs: [saga_build, hangfire_build, identity_build_and_test]
-#     runs-on: ubuntu-latest
-#     if: always()
+  # Job tổng hợp kết quả
+  test_summary:
+    needs: [saga_build, hangfire_build, identity_build_and_test]
+    runs-on: ubuntu-latest
+    if: always()
     
-#     steps:
-#       - name: Test Summary
-#         run: |
-#           echo "## 🧪 Build Results Summary" >> $GITHUB_STEP_SUMMARY
-#           echo "" >> $GITHUB_STEP_SUMMARY
+    steps:
+      - name: Test Summary
+        run: |
+          echo "## 🧪 Build Results Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
           
-#           if [ "${{ needs.saga_build.result }}" == "success" ]; then
-#             echo "✅ **Saga.Orchestrator Build**: PASSED" >> $GITHUB_STEP_SUMMARY
-#           elif [ "${{ needs.saga_build.result }}" == "failure" ]; then
-#             echo "❌ **Saga.Orchestrator Build**: FAILED" >> $GITHUB_STEP_SUMMARY
-#           else
-#             echo "⏭️ **Saga.Orchestrator Build**: SKIPPED" >> $GITHUB_STEP_SUMMARY
-#           fi
+          if [ "${{ needs.saga_build.result }}" == "success" ]; then
+            echo "✅ **Saga.Orchestrator Build**: PASSED" >> $GITHUB_STEP_SUMMARY
+          elif [ "${{ needs.saga_build.result }}" == "failure" ]; then
+            echo "❌ **Saga.Orchestrator Build**: FAILED" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⏭️ **Saga.Orchestrator Build**: SKIPPED" >> $GITHUB_STEP_SUMMARY
+          fi
           
-#           if [ "${{ needs.hangfire_build.result }}" == "success" ]; then
-#             echo "✅ **Hangfire.API Build**: PASSED" >> $GITHUB_STEP_SUMMARY
-#           elif [ "${{ needs.hangfire_build.result }}" == "failure" ]; then
-#             echo "❌ **Hangfire.API Build**: FAILED" >> $GITHUB_STEP_SUMMARY
-#           else
-#             echo "⏭️ **Hangfire.API Build**: SKIPPED" >> $GITHUB_STEP_SUMMARY
-#           fi
+          if [ "${{ needs.hangfire_build.result }}" == "success" ]; then
+            echo "✅ **Hangfire.API Build**: PASSED" >> $GITHUB_STEP_SUMMARY
+          elif [ "${{ needs.hangfire_build.result }}" == "failure" ]; then
+            echo "❌ **Hangfire.API Build**: FAILED" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⏭️ **Hangfire.API Build**: SKIPPED" >> $GITHUB_STEP_SUMMARY
+          fi
           
-#           if [ "${{ needs.identity_build_and_test.result }}" == "success" ]; then
-#             echo "✅ **Identity Domain Tests**: PASSED" >> $GITHUB_STEP_SUMMARY
-#           elif [ "${{ needs.identity_build_and_test.result }}" == "failure" ]; then
-#             echo "❌ **Identity Domain Tests**: FAILED" >> $GITHUB_STEP_SUMMARY
-#           else
-#             echo "⏭️ **Identity Domain Tests**: SKIPPED" >> $GITHUB_STEP_SUMMARY
-#           fi
+          if [ "${{ needs.identity_build_and_test.result }}" == "success" ]; then
+            echo "✅ **Identity Domain Tests**: PASSED" >> $GITHUB_STEP_SUMMARY
+          elif [ "${{ needs.identity_build_and_test.result }}" == "failure" ]; then
+            echo "❌ **Identity Domain Tests**: FAILED" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⏭️ **Identity Domain Tests**: SKIPPED" >> $GITHUB_STEP_SUMMARY
+          fi
           
-#           echo "" >> $GITHUB_STEP_SUMMARY
-#           echo "📊 **Total Tests Run**: ~${{ steps.test_count.outputs.total_tests }} Domain Unit Tests" >> $GITHUB_STEP_SUMMARY
-#           echo "" >> $GITHUB_STEP_SUMMARY
-#           echo "🧪 **Test Categories**:" >> $GITHUB_STEP_SUMMARY
-#           echo "- **Value Objects**: Email, UserName, FullName (~70 tests)" >> $GITHUB_STEP_SUMMARY
-#           echo "- **Entities**: User, StudentProfile, TeacherProfile (~120 tests)" >> $GITHUB_STEP_SUMMARY
-#           echo "- **Domain Services**: UserDomainService, UserBusinessRules (~35 tests)" >> $GITHUB_STEP_SUMMARY
-#           echo "- **Domain Events**: UserCreated, UserActivated, UserLoggedIn (~15 tests)" >> $GITHUB_STEP_SUMMARY
-#           echo "- **Domain Invariants**: Business rules validation (~30 tests)" >> $GITHUB_STEP_SUMMARY
-#           echo "- **Unit of Work**: Repository patterns (~5 tests)" >> $GITHUB_STEP_SUMMARY
-#           echo "" >> $GITHUB_STEP_SUMMARY
-#           echo "🎯 **Coverage includes**: Happy path, Edge cases, Business rules, Error handling" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "📊 **Total Tests Run**: ~${{ steps.test_count.outputs.total_tests }} Domain Unit Tests" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "🧪 **Test Categories**:" >> $GITHUB_STEP_SUMMARY
+          echo "- **Value Objects**: Email, UserName, FullName (~70 tests)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Entities**: User, StudentProfile, TeacherProfile (~120 tests)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Domain Services**: UserDomainService, UserBusinessRules (~35 tests)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Domain Events**: UserCreated, UserActivated, UserLoggedIn (~15 tests)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Domain Invariants**: Business rules validation (~30 tests)" >> $GITHUB_STEP_SUMMARY
+          echo "- **Unit of Work**: Repository patterns (~5 tests)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "🎯 **Coverage includes**: Happy path, Edge cases, Business rules, Error handling" >> $GITHUB_STEP_SUMMARY

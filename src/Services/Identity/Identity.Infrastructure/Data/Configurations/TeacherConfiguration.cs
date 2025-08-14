@@ -30,24 +30,28 @@ namespace Identity.Infrastructure.Data.Configurations
         /// </summary>
         private static void ConfigureStringProperties(EntityTypeBuilder<Teacher> builder)
         {
-            builder.Property(t => t.FirstName)
+            builder
+                .Property(t => t.FirstName)
                 .HasColumnName("FirstName")
                 .HasMaxLength(50)
                 .IsRequired()
                 .HasComment("Teacher first name");
 
-            builder.Property(t => t.LastName)
+            builder
+                .Property(t => t.LastName)
                 .HasColumnName("LastName")
                 .HasMaxLength(50)
                 .IsRequired()
                 .HasComment("Teacher last name");
 
-            builder.Property(t => t.Bio)
+            builder
+                .Property(t => t.Bio)
                 .HasMaxLength(500)
                 .HasColumnType("varchar(500)")
                 .HasComment("Teacher biography/description");
 
-            builder.Property(t => t.Specialization)
+            builder
+                .Property(t => t.Specialization)
                 .HasMaxLength(200)
                 .HasColumnType("varchar(200)")
                 .HasComment("Teacher specialization/subject area");
@@ -59,11 +63,11 @@ namespace Identity.Infrastructure.Data.Configurations
         private static void ConfigureIndexes(EntityTypeBuilder<Teacher> builder)
         {
             // Index on specialization for searching teachers by subject
-            builder.HasIndex(t => t.Specialization)
-                .HasDatabaseName("IX_Teachers_Specialization");
+            builder.HasIndex(t => t.Specialization).HasDatabaseName("IX_Teachers_Specialization");
 
             // Index on full name for searching
-            builder.HasIndex(t => new { t.FirstName, t.LastName })
+            builder
+                .HasIndex(t => new { t.FirstName, t.LastName })
                 .HasDatabaseName("IX_Teachers_FullName");
         }
 

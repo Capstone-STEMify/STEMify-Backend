@@ -34,9 +34,15 @@ public class TPTInheritanceTests : RepositoryTestBase
         await SeedTestDataAsync();
 
         // Assert - Verify that data is stored in separate tables
-        var usersCount = await Context.Database.SqlQueryRaw<int>("SELECT COUNT(*) as Value FROM AspNetUsers").FirstAsync();
-        var teachersCount = await Context.Database.SqlQueryRaw<int>("SELECT COUNT(*) as Value FROM Teachers").FirstAsync();
-        var studentsCount = await Context.Database.SqlQueryRaw<int>("SELECT COUNT(*) as Value FROM Students").FirstAsync();
+        var usersCount = await Context
+            .Database.SqlQueryRaw<int>("SELECT COUNT(*) as Value FROM AspNetUsers")
+            .FirstAsync();
+        var teachersCount = await Context
+            .Database.SqlQueryRaw<int>("SELECT COUNT(*) as Value FROM Teachers")
+            .FirstAsync();
+        var studentsCount = await Context
+            .Database.SqlQueryRaw<int>("SELECT COUNT(*) as Value FROM Students")
+            .FirstAsync();
 
         usersCount.Should().Be(teachersCount + studentsCount);
         teachersCount.Should().BeGreaterThan(0);
@@ -88,17 +94,21 @@ public class TPTInheritanceTests : RepositoryTestBase
         teacherUsers.Should().NotBeEmpty();
         studentUsers.Should().NotBeEmpty();
 
-        teacherUsers.Should().AllSatisfy(t =>
-        {
-            t.Role.Should().Be(UserRole.Teacher);
-            t.Should().BeOfType<Teacher>();
-        });
+        teacherUsers
+            .Should()
+            .AllSatisfy(t =>
+            {
+                t.Role.Should().Be(UserRole.Teacher);
+                t.Should().BeOfType<Teacher>();
+            });
 
-        studentUsers.Should().AllSatisfy(s =>
-        {
-            s.Role.Should().Be(UserRole.Student);
-            s.Should().BeOfType<Student>();
-        });
+        studentUsers
+            .Should()
+            .AllSatisfy(s =>
+            {
+                s.Role.Should().Be(UserRole.Student);
+                s.Should().BeOfType<Student>();
+            });
     }
 
     [Test]
@@ -108,30 +118,31 @@ public class TPTInheritanceTests : RepositoryTestBase
         await SeedTestDataAsync();
 
         // Act - Complex polymorphic query
-        var activeUsersWithDetails = await Context.Users
-            .Where(u => u.Status == UserStatus.Active)
+        var activeUsersWithDetails = await Context
+            .Users.Where(u => u.Status == UserStatus.Active)
             .Select(u => new
             {
                 u.Id,
                 u.Email,
                 u.Role,
                 u.FullName,
-                TypeSpecificData = u is Teacher
-                    ? $"Teacher: {((Teacher)u).Specialization}"
-                    : u is Student
-                        ? $"Student: {((Student)u).Major} (Age: {EF.Functions.DateDiffYear(((Student)u).DateOfBirth, DateTime.Today)})"
-                        : "Unknown"
+                TypeSpecificData = u is Teacher ? $"Teacher: {((Teacher)u).Specialization}"
+                : u is Student
+                    ? $"Student: {((Student)u).Major} (Age: {EF.Functions.DateDiffYear(((Student)u).DateOfBirth, DateTime.Today)})"
+                : "Unknown",
             })
             .ToListAsync();
 
         // Assert
         activeUsersWithDetails.Should().NotBeEmpty();
-        activeUsersWithDetails.Should().AllSatisfy(u =>
-        {
-            u.FullName.Should().NotBeNullOrEmpty();
-            u.TypeSpecificData.Should().NotBe("Unknown");
-            u.TypeSpecificData.Should().StartWithAny("Teacher:", "Student:");
-        });
+        activeUsersWithDetails
+            .Should()
+            .AllSatisfy(u =>
+            {
+                u.FullName.Should().NotBeNullOrEmpty();
+                u.TypeSpecificData.Should().NotBe("Unknown");
+                u.TypeSpecificData.Should().StartWithAny("Teacher:", "Student:");
+            });
     }
 
     [Test]
@@ -141,21 +152,25 @@ public class TPTInheritanceTests : RepositoryTestBase
         await SeedTestDataAsync();
 
         // Act - Query with joins that should preserve type information
-        var userTypeStatistics = await Context.Users
-            .GroupBy(u => u.Role)
+        var userTypeStatistics = await Context
+            .Users.GroupBy(u => u.Role)
             .Select(g => new
             {
                 UserType = g.Key,
                 TotalCount = g.Count(),
                 ActiveCount = g.Count(u => u.Status == UserStatus.Active),
                 InactiveCount = g.Count(u => u.Status != UserStatus.Active),
-                SampleUsers = g.Take(2).Select(u => new
-                {
-                    u.Id,
-                    u.Email,
-                    u.FullName,
-                    SpecificInfo = u is Teacher ? ((Teacher)u).Specialization : ((Student)u).Major
-                }).ToList()
+                SampleUsers = g.Take(2)
+                    .Select(u => new
+                    {
+                        u.Id,
+                        u.Email,
+                        u.FullName,
+                        SpecificInfo = u is Teacher
+                            ? ((Teacher)u).Specialization
+                            : ((Student)u).Major,
+                    })
+                    .ToList(),
             })
             .ToListAsync();
 
@@ -183,8 +198,8 @@ public class TPTInheritanceTests : RepositoryTestBase
         await SeedTestDataAsync();
 
         // Act - Query that compares teachers and students
-        var userComparison = await Context.Users
-            .Where(u => u.Status == UserStatus.Active)
+        var userComparison = await Context
+            .Users.Where(u => u.Status == UserStatus.Active)
             .Select(u => new
             {
                 u.Id,
@@ -193,20 +208,25 @@ public class TPTInheritanceTests : RepositoryTestBase
                 u.CreatedAt,
                 IsTeacher = u is Teacher,
                 IsStudent = u is Student,
-                HasSpecialization = u is Teacher && !string.IsNullOrEmpty(((Teacher)u).Specialization),
+                HasSpecialization = u is Teacher
+                    && !string.IsNullOrEmpty(((Teacher)u).Specialization),
                 HasMajor = u is Student && !string.IsNullOrEmpty(((Student)u).Major),
-                Age = u is Student ? EF.Functions.DateDiffYear(((Student)u).DateOfBirth, DateTime.Today) : (int?)null
+                Age = u is Student
+                    ? EF.Functions.DateDiffYear(((Student)u).DateOfBirth, DateTime.Today)
+                    : (int?)null,
             })
             .OrderBy(u => u.CreatedAt)
             .ToListAsync();
 
         // Assert
         userComparison.Should().NotBeEmpty();
-        userComparison.Should().AllSatisfy(u =>
-        {
-            (u.IsTeacher || u.IsStudent).Should().BeTrue();
-            (u.IsTeacher && u.IsStudent).Should().BeFalse(); // Can't be both
-        });
+        userComparison
+            .Should()
+            .AllSatisfy(u =>
+            {
+                (u.IsTeacher || u.IsStudent).Should().BeTrue();
+                (u.IsTeacher && u.IsStudent).Should().BeFalse(); // Can't be both
+            });
 
         var teachers = userComparison.Where(u => u.IsTeacher).ToList();
         var students = userComparison.Where(u => u.IsStudent).ToList();
@@ -263,24 +283,28 @@ public class TPTInheritanceTests : RepositoryTestBase
 
         for (int i = 0; i < 50; i++)
         {
-            teachers.Add(CreateTestTeacher(
-                $"perf_teacher_{i}@test.com",
-                $"perf_teacher_{i}",
-                $"Teacher{i}",
-                "Performance",
-                $"Bio {i}",
-                $"Subject {i % 10}"
-            ));
+            teachers.Add(
+                CreateTestTeacher(
+                    $"perf_teacher_{i}@test.com",
+                    $"perf_teacher_{i}",
+                    $"Teacher{i}",
+                    "Performance",
+                    $"Bio {i}",
+                    $"Subject {i % 10}"
+                )
+            );
 
-            students.Add(CreateTestStudent(
-                $"perf_student_{i}@test.com",
-                $"perf_student_{i}",
-                $"Student{i}",
-                "Performance",
-                DateTime.Today.AddYears(-(18 + i % 10)),
-                $"Bio {i}",
-                $"Major {i % 5}"
-            ));
+            students.Add(
+                CreateTestStudent(
+                    $"perf_student_{i}@test.com",
+                    $"perf_student_{i}",
+                    $"Student{i}",
+                    "Performance",
+                    DateTime.Today.AddYears(-(18 + i % 10)),
+                    $"Bio {i}",
+                    $"Major {i % 5}"
+                )
+            );
         }
 
         Context.Teachers.AddRange(teachers);
@@ -297,16 +321,16 @@ public class TPTInheritanceTests : RepositoryTestBase
         stopwatch.Restart();
 
         // Specific type queries
-        var teachersBySpec = await Context.Teachers
-            .Where(t => t.Specialization!.Contains("Subject"))
+        var teachersBySpec = await Context
+            .Teachers.Where(t => t.Specialization!.Contains("Subject"))
             .ToListAsync();
         var specificQueryTime = stopwatch.ElapsedMilliseconds;
 
         stopwatch.Restart();
 
         // Complex join query
-        var complexQuery = await Context.Users
-            .Where(u => u.Status == UserStatus.Pending)
+        var complexQuery = await Context
+            .Users.Where(u => u.Status == UserStatus.Pending)
             .GroupBy(u => u.Role)
             .Select(g => new { Role = g.Key, Count = g.Count() })
             .ToListAsync();
@@ -340,8 +364,8 @@ public class TPTInheritanceTests : RepositoryTestBase
             "Subject"
         );
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _teacherRepository.AddAsync(duplicateTeacher)
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            _teacherRepository.AddAsync(duplicateTeacher)
         );
         exception.Message.Should().Contain("email");
     }

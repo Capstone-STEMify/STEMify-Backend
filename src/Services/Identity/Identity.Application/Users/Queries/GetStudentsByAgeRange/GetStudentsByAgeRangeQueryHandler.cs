@@ -13,7 +13,8 @@ public class GetStudentsByAgeRangeQueryHandler(IIdentityUnitOfWork unitOfWork)
 {
     public async Task<PagedResult<StudentSummaryDto>> Handle(
         GetStudentsByAgeRangeQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         // Get all students using TPT-aware repository
         var allStudents = await unitOfWork.Users.GetStudentsAsync();
@@ -48,9 +49,14 @@ public class GetStudentsByAgeRangeQueryHandler(IIdentityUnitOfWork unitOfWork)
             DateOfBirth = student.DateOfBirth,
             Age = student.GetAge(),
             IsAdult = student.IsAdult(),
-            IsProfileComplete = student.IsProfileComplete()
+            IsProfileComplete = student.IsProfileComplete(),
         });
 
-        return new PagedResult<StudentSummaryDto>(studentDtos, totalCount, request.Page, request.PageSize);
+        return new PagedResult<StudentSummaryDto>(
+            studentDtos,
+            totalCount,
+            request.Page,
+            request.PageSize
+        );
     }
 }

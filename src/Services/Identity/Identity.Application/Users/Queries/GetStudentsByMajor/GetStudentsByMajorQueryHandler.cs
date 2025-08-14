@@ -1,6 +1,6 @@
+using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models;
 using Identity.Application.Common.Models.Users;
-using Identity.Application.Common.Interfaces.Repositories;
 using MediatR;
 
 namespace Identity.Application.Users.Queries.GetStudentsByMajor;
@@ -8,7 +8,8 @@ namespace Identity.Application.Users.Queries.GetStudentsByMajor;
 /// <summary>
 /// Handler for GetStudentsByMajorQuery
 /// </summary>
-public class GetStudentsByMajorQueryHandler : IRequestHandler<GetStudentsByMajorQuery, PagedResult<StudentSummaryDto>>
+public class GetStudentsByMajorQueryHandler
+    : IRequestHandler<GetStudentsByMajorQuery, PagedResult<StudentSummaryDto>>
 {
     private readonly IStudentRepository _studentRepository;
 
@@ -19,7 +20,8 @@ public class GetStudentsByMajorQueryHandler : IRequestHandler<GetStudentsByMajor
 
     public async Task<PagedResult<StudentSummaryDto>> Handle(
         GetStudentsByMajorQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         // Get all students using new Application repository interface
         var allStudents = await _studentRepository.GetAllAsync();
@@ -29,8 +31,9 @@ public class GetStudentsByMajorQueryHandler : IRequestHandler<GetStudentsByMajor
         if (!string.IsNullOrWhiteSpace(request.Major))
         {
             filteredStudents = filteredStudents.Where(s =>
-                s.Major != null &&
-                s.Major.Contains(request.Major, StringComparison.OrdinalIgnoreCase));
+                s.Major != null
+                && s.Major.Contains(request.Major, StringComparison.OrdinalIgnoreCase)
+            );
         }
 
         var totalCount = filteredStudents.Count();
@@ -56,9 +59,14 @@ public class GetStudentsByMajorQueryHandler : IRequestHandler<GetStudentsByMajor
             DateOfBirth = student.DateOfBirth,
             Age = student.GetAge(),
             IsAdult = student.IsAdult(),
-            IsProfileComplete = student.IsProfileComplete()
+            IsProfileComplete = student.IsProfileComplete(),
         });
 
-        return new PagedResult<StudentSummaryDto>(studentDtos, totalCount, request.Page, request.PageSize);
+        return new PagedResult<StudentSummaryDto>(
+            studentDtos,
+            totalCount,
+            request.Page,
+            request.PageSize
+        );
     }
 }

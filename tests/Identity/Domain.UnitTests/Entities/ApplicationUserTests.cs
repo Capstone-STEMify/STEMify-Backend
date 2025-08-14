@@ -12,13 +12,7 @@ public class ApplicationUserTests
     public void Activate_FromPendingStatus_ShouldActivateUser()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         var activatedBy = "admin123";
 
         // Act
@@ -33,13 +27,7 @@ public class ApplicationUserTests
     public void Activate_ShouldAddUserActivatedEvent()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         var activatedBy = "admin123";
 
         // Act
@@ -57,13 +45,7 @@ public class ApplicationUserTests
     public void Activate_WhenAlreadyActive_ShouldBeIdempotent()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         teacher.Activate();
         var originalUpdateTime = teacher.UpdatedAt;
         Thread.Sleep(10); // Ensure time difference
@@ -81,13 +63,7 @@ public class ApplicationUserTests
     public void Activate_WhenDeleted_ShouldThrowInvalidOperationException()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         // Simulate deleted status using reflection
         var statusProperty = typeof(ApplicationUser).GetProperty("Status");
         statusProperty!.SetValue(teacher, UserStatus.Deleted);
@@ -101,13 +77,7 @@ public class ApplicationUserTests
     public void Login_WhenActive_ShouldUpdateLastLoginTime()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         teacher.Activate();
         var ipAddress = "192.168.1.1";
         var userAgent = "Mozilla/5.0";
@@ -124,13 +94,7 @@ public class ApplicationUserTests
     public void Login_ShouldNotAddDomainEvent()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         teacher.Activate();
         var ipAddress = "192.168.1.1";
         var userAgent = "Mozilla/5.0";
@@ -148,13 +112,7 @@ public class ApplicationUserTests
     public void Login_WhenNotActive_ShouldThrowInvalidOperationException()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         // User is Pending by default
 
         // Act & Assert
@@ -166,13 +124,7 @@ public class ApplicationUserTests
     public void DeactivateUser_WhenActive_ShouldDeactivateUser()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         teacher.Activate();
 
         // Act
@@ -187,13 +139,7 @@ public class ApplicationUserTests
     public void DeactivateUser_WhenAlreadyDisabled_ShouldBeIdempotent()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         teacher.DeactivateUser();
         var originalUpdateTime = teacher.UpdatedAt;
         Thread.Sleep(10);
@@ -210,13 +156,7 @@ public class ApplicationUserTests
     public void ConfirmEmail_WhenNotConfirmed_ShouldConfirmEmail()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
 
         // Act
         teacher.ConfirmEmail();
@@ -230,13 +170,7 @@ public class ApplicationUserTests
     public void ConfirmEmail_WhenAlreadyConfirmed_ShouldBeIdempotent()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         teacher.ConfirmEmail();
         var originalConfirmedAt = teacher.EmailConfirmedAt;
         var originalUpdateTime = teacher.UpdatedAt;
@@ -254,13 +188,7 @@ public class ApplicationUserTests
     public void IsActive_WhenStatusActive_ShouldReturnTrue()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         teacher.Activate();
 
         // Act & Assert
@@ -271,13 +199,7 @@ public class ApplicationUserTests
     public void IsActive_WhenStatusNotActive_ShouldReturnFalse()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         // Status is Pending by default
 
         // Act & Assert
@@ -288,13 +210,7 @@ public class ApplicationUserTests
     public void IsEmailConfirmed_WhenEmailConfirmedAtIsNull_ShouldReturnFalse()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
 
         // Act & Assert
         teacher.IsEmailConfirmed().Should().BeFalse();
@@ -304,13 +220,7 @@ public class ApplicationUserTests
     public void IsEmailConfirmed_WhenEmailConfirmedAtHasValue_ShouldReturnTrue()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         teacher.ConfirmEmail();
 
         // Act & Assert
@@ -321,13 +231,7 @@ public class ApplicationUserTests
     public void CanLogin_WhenActiveAndEmailConfirmed_ShouldReturnTrue()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         teacher.Activate();
         teacher.ConfirmEmail();
 
@@ -339,13 +243,7 @@ public class ApplicationUserTests
     public void CanLogin_WhenNotActive_ShouldReturnFalse()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         teacher.ConfirmEmail();
 
         // Act & Assert
@@ -356,13 +254,7 @@ public class ApplicationUserTests
     public void CanLogin_WhenEmailNotConfirmed_ShouldReturnFalse()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         teacher.Activate();
 
         // Act & Assert
@@ -373,13 +265,7 @@ public class ApplicationUserTests
     public void UpdateTimestamp_ShouldUpdateUpdatedAt()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         var originalUpdateTime = teacher.UpdatedAt;
         Thread.Sleep(10);
 
@@ -394,13 +280,7 @@ public class ApplicationUserTests
     public void ClearDomainEvents_ShouldRemoveAllEvents()
     {
         // Arrange
-        var teacher = Teacher.Create(
-            Guid.NewGuid(),
-            "teacher@test.com",
-            "teacher1",
-            "John",
-            "Doe"
-        );
+        var teacher = Teacher.Create(Guid.NewGuid(), "teacher@test.com", "teacher1", "John", "Doe");
         teacher.Activate();
         teacher.DomainEvents.Should().HaveCount(2);
 

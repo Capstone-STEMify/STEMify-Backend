@@ -54,7 +54,8 @@ namespace Notification.API.Consumers
             await _mediator.Send(command);
 
             // Send notification to SignalR clients
-            await _hubContext.Clients.User(request.StudentId)
+            await _hubContext
+                .Clients.User(request.StudentId)
                 .SendAsync("ReceiveNotification", command);
 
             // Send email

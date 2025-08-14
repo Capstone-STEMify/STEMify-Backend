@@ -7,7 +7,8 @@ namespace Identity.Application.Users.Queries.GetStudentAge;
 /// <summary>
 /// Handler for GetStudentAgeQuery using Student.GetAge() method
 /// </summary>
-public class GetStudentAgeQueryHandler(IIdentityUnitOfWork unitOfWork) : IRequestHandler<GetStudentAgeQuery, int>
+public class GetStudentAgeQueryHandler(IIdentityUnitOfWork unitOfWork)
+    : IRequestHandler<GetStudentAgeQuery, int>
 {
     public async Task<int> Handle(GetStudentAgeQuery request, CancellationToken cancellationToken)
     {

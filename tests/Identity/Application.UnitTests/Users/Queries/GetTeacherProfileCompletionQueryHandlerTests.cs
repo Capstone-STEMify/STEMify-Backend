@@ -98,6 +98,7 @@ public class GetTeacherProfileCompletionQueryHandlerTests
 
         // Act & Assert
         await Assert.ThrowsAsync<NotFoundException>(() =>
-            _handler.Handle(query, CancellationToken.None));
+            _handler.Handle(query, CancellationToken.None)
+        );
     }
 }

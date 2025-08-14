@@ -64,8 +64,6 @@ public class DomainEventsTests
         domainEvent.ActivatedAt.Should().Be(activatedAt);
     }
 
-
-
     [Test]
     public void UserProfileUpdatedEvent_Create_ShouldSetCorrectProperties()
     {
@@ -194,8 +192,6 @@ public class DomainEventsTests
         // Assert
         domainEvent.Should().BeAssignableTo<MediatR.INotification>();
     }
-
-
 
     [Test]
     public void UserProfileUpdatedEvent_ShouldImplementINotification()

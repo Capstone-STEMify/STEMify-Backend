@@ -27,22 +27,33 @@ public interface IUserRepository : IIdentityRepositoryBase<ApplicationUser, Guid
     /// <summary>
     /// Gets a user by their email address (Identity-specific field)
     /// </summary>
-    Task<ApplicationUser?> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
+    Task<ApplicationUser?> GetByEmailAsync(
+        string email,
+        CancellationToken cancellationToken = default
+    );
 
     /// <summary>
     /// Gets a user by their username (Identity-specific field)
     /// </summary>
-    Task<ApplicationUser?> GetByUserNameAsync(string userName, CancellationToken cancellationToken = default);
+    Task<ApplicationUser?> GetByUserNameAsync(
+        string userName,
+        CancellationToken cancellationToken = default
+    );
 
     /// <summary>
     /// Gets users by their role (TPT-specific query)
     /// </summary>
-    Task<IEnumerable<ApplicationUser>> GetUsersByRoleAsync(UserRole role, CancellationToken cancellationToken = default);
+    Task<IEnumerable<ApplicationUser>> GetUsersByRoleAsync(
+        UserRole role,
+        CancellationToken cancellationToken = default
+    );
 
     /// <summary>
     /// Gets all active users
     /// </summary>
-    Task<IEnumerable<ApplicationUser>> GetActiveUsersAsync(CancellationToken cancellationToken = default);
+    Task<IEnumerable<ApplicationUser>> GetActiveUsersAsync(
+        CancellationToken cancellationToken = default
+    );
 
     /// <summary>
     /// Gets all students (TPT-specific query)
@@ -57,12 +68,20 @@ public interface IUserRepository : IIdentityRepositoryBase<ApplicationUser, Guid
     /// <summary>
     /// Checks if an email is unique, optionally excluding a specific user
     /// </summary>
-    Task<bool> IsEmailUniqueAsync(string email, Guid? excludeUserId = null, CancellationToken cancellationToken = default);
+    Task<bool> IsEmailUniqueAsync(
+        string email,
+        Guid? excludeUserId = null,
+        CancellationToken cancellationToken = default
+    );
 
     /// <summary>
     /// Checks if a username is unique, optionally excluding a specific user
     /// </summary>
-    Task<bool> IsUserNameUniqueAsync(string userName, Guid? excludeUserId = null, CancellationToken cancellationToken = default);
+    Task<bool> IsUserNameUniqueAsync(
+        string userName,
+        Guid? excludeUserId = null,
+        CancellationToken cancellationToken = default
+    );
 
     /// <summary>
     /// Checks if an email exists in the system

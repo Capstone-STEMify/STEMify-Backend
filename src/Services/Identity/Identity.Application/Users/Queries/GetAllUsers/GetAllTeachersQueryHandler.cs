@@ -7,8 +7,7 @@ namespace Identity.Application.Users.Queries.GetAllUsers;
 /// <summary>
 /// Handler for GetAllUsersQuery
 /// </summary>
-public class GetAllUsersQueryHandler
-    : IRequestHandler<GetAllUsersQuery, GetAllUsersResponse>
+public class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery, GetAllUsersResponse>
 {
     private readonly IIdentityUnitOfWork _unitOfWork;
 
@@ -38,24 +37,21 @@ public class GetAllUsersQueryHandler
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize);
 
-        var userDtos = pagedUsers.Select(user =>
-        {
-            var userInfo = new UserInfoDto
+        var userDtos = pagedUsers
+            .Select(user =>
             {
-                Sub = user.Id.ToString(),
-                Email = user.Email,
-                EmailVerified = user.IsEmailConfirmed(),
-                Name = user.UserName,
-            };
+                var userInfo = new UserInfoDto
+                {
+                    Sub = user.Id.ToString(),
+                    Email = user.Email,
+                    EmailVerified = user.IsEmailConfirmed(),
+                    Name = user.UserName,
+                };
 
-            return userInfo;
-        }).ToList();
+                return userInfo;
+            })
+            .ToList();
 
-        return new GetAllUsersResponse(
-            userDtos,
-            request.PageNumber,
-            request.PageSize,
-            totalCount
-        );
+        return new GetAllUsersResponse(userDtos, request.PageNumber, request.PageSize, totalCount);
     }
 }

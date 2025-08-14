@@ -65,8 +65,8 @@ public class GetStudentAgeQueryHandlerTests
         var query = new GetStudentAgeQuery { UserId = studentId };
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<NotFoundException>(
-            () => _handler.Handle(query, CancellationToken.None)
+        var exception = await Assert.ThrowsAsync<NotFoundException>(() =>
+            _handler.Handle(query, CancellationToken.None)
         );
 
         Assert.Equal($"Student with ID {studentId} not found", exception.Message);
@@ -104,6 +104,9 @@ public class GetStudentAgeQueryHandlerTests
         Assert.Equal(expectedAge, result);
 
         // Verify the repository was called correctly
-        _mockUserRepository.Verify(x => x.GetStudentAsync(studentId, It.IsAny<CancellationToken>()), Times.Once);
+        _mockUserRepository.Verify(
+            x => x.GetStudentAsync(studentId, It.IsAny<CancellationToken>()),
+            Times.Once
+        );
     }
 }

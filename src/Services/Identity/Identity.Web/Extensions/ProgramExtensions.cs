@@ -24,7 +24,7 @@ public static class ProgramExtensions
     public static WebApplicationBuilder ConfigureServices(this WebApplicationBuilder builder)
     {
 
-        // Configure Serilog as early as possible
+        // Configure Serilog
         builder.AddCustomSerilog();
 
         // Add service defaults
@@ -32,12 +32,12 @@ public static class ProgramExtensions
 
         // Configure database
         builder.ConfigureDatabase();
-builder.Services.Configure<ForwardedHeadersOptions>(options =>
-{
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    options.KnownNetworks.Clear(); 
-    options.KnownProxies.Clear();
-});
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.KnownNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
         // Configure application services
         builder.Services.AddApplicationServices().AddInfrastructureServices(builder.Configuration);
 
@@ -136,23 +136,15 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     {
         app.UseForwardedHeaders();
 
-app.Use(async (context, next) =>
-{
-    var scheme = context.Request.Scheme;
-    var host = context.Request.Host;
-    var pathBase = context.Request.PathBase;
-    var headers = context.Request.Headers;
+        app.Use(async (context, next) =>
+        {
+            var scheme = context.Request.Scheme;
+            var host = context.Request.Host;
+            var pathBase = context.Request.PathBase;
+            var headers = context.Request.Headers;
 
-    Console.WriteLine("======== Incoming Request Info ========");
-    Console.WriteLine($"Scheme: {scheme}");
-    Console.WriteLine($"Host: {host}");
-    Console.WriteLine($"PathBase: {pathBase}");
-    Console.WriteLine($"X-Forwarded-Proto: {headers["X-Forwarded-Proto"]}");
-    Console.WriteLine($"X-Forwarded-For: {headers["X-Forwarded-For"]}");
-    Console.WriteLine("=======================================");
-
-    await next();
-});
+            await next();
+        });
         // Map default endpoints
         app.MapDefaultEndpoints();
 

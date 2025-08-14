@@ -23,7 +23,10 @@ public class IdentityRepositoryBase<TEntity, TId> : IIdentityRepositoryBase<TEnt
     protected readonly UserManager<ApplicationUser> _userManager;
     protected readonly DbSet<TEntity> _dbSet;
 
-    public IdentityRepositoryBase(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+    public IdentityRepositoryBase(
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager
+    )
     {
         _context = context;
         _userManager = userManager;
@@ -31,46 +34,69 @@ public class IdentityRepositoryBase<TEntity, TId> : IIdentityRepositoryBase<TEnt
     }
 
     // Basic CRUD operations
-    public virtual async Task<TEntity?> FindByIdAsync(TId id, CancellationToken cancellationToken = default)
+    public virtual async Task<TEntity?> FindByIdAsync(
+        TId id,
+        CancellationToken cancellationToken = default
+    )
     {
         return await _dbSet.FindAsync([id], cancellationToken);
     }
 
-    public virtual async Task<TEntity?> FindOneAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+    public virtual async Task<TEntity?> FindOneAsync(
+        Expression<Func<TEntity, bool>> predicate,
+        CancellationToken cancellationToken = default
+    )
     {
         return await _dbSet.FirstOrDefaultAsync(predicate, cancellationToken);
     }
 
-    public virtual async Task<IReadOnlyList<TEntity>> FindAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+    public virtual async Task<IReadOnlyList<TEntity>> FindAsync(
+        Expression<Func<TEntity, bool>> predicate,
+        CancellationToken cancellationToken = default
+    )
     {
         var result = await _dbSet.Where(predicate).ToListAsync(cancellationToken);
         return result.AsReadOnly();
     }
 
-    public virtual async Task<IReadOnlyList<TEntity>> GetAllAsync(CancellationToken cancellationToken = default)
+    public virtual async Task<IReadOnlyList<TEntity>> GetAllAsync(
+        CancellationToken cancellationToken = default
+    )
     {
         var result = await _dbSet.ToListAsync(cancellationToken);
         return result.AsReadOnly();
     }
 
     // Specification pattern support
-    public virtual async Task<TEntity?> FirstOrDefaultAsync(ISpecification<TEntity> specification, CancellationToken cancellationToken = default)
+    public virtual async Task<TEntity?> FirstOrDefaultAsync(
+        ISpecification<TEntity> specification,
+        CancellationToken cancellationToken = default
+    )
     {
         return await _dbSet.WithSpecification(specification).FirstOrDefaultAsync(cancellationToken);
     }
 
-    public virtual async Task<IReadOnlyList<TEntity>> GetAllAsync(ISpecification<TEntity> specification, CancellationToken cancellationToken = default)
+    public virtual async Task<IReadOnlyList<TEntity>> GetAllAsync(
+        ISpecification<TEntity> specification,
+        CancellationToken cancellationToken = default
+    )
     {
         var result = await _dbSet.WithSpecification(specification).ToListAsync(cancellationToken);
         return result.AsReadOnly();
     }
 
-    public virtual async Task<TResult?> FirstOrDefaultAsync<TResult>(ISpecification<TEntity, TResult> specification, CancellationToken cancellationToken = default)
+    public virtual async Task<TResult?> FirstOrDefaultAsync<TResult>(
+        ISpecification<TEntity, TResult> specification,
+        CancellationToken cancellationToken = default
+    )
     {
         return await _dbSet.WithSpecification(specification).FirstOrDefaultAsync(cancellationToken);
     }
 
-    public virtual async Task<IReadOnlyList<TResult>> GetAllAsync<TResult>(ISpecification<TEntity, TResult> specification, CancellationToken cancellationToken = default)
+    public virtual async Task<IReadOnlyList<TResult>> GetAllAsync<TResult>(
+        ISpecification<TEntity, TResult> specification,
+        CancellationToken cancellationToken = default
+    )
     {
         var result = await _dbSet.WithSpecification(specification).ToListAsync(cancellationToken);
         return result.AsReadOnly();
@@ -82,23 +108,35 @@ public class IdentityRepositoryBase<TEntity, TId> : IIdentityRepositoryBase<TEnt
         return await _dbSet.CountAsync(cancellationToken);
     }
 
-    public virtual async Task<int> CountAsync(ISpecification<TEntity> specification, CancellationToken cancellationToken = default)
+    public virtual async Task<int> CountAsync(
+        ISpecification<TEntity> specification,
+        CancellationToken cancellationToken = default
+    )
     {
         return await _dbSet.WithSpecification(specification).CountAsync(cancellationToken);
     }
 
-    public virtual async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+    public virtual async Task<bool> AnyAsync(
+        Expression<Func<TEntity, bool>> predicate,
+        CancellationToken cancellationToken = default
+    )
     {
         return await _dbSet.AnyAsync(predicate, cancellationToken);
     }
 
-    public virtual async Task<bool> AnyAsync(ISpecification<TEntity> specification, CancellationToken cancellationToken = default)
+    public virtual async Task<bool> AnyAsync(
+        ISpecification<TEntity> specification,
+        CancellationToken cancellationToken = default
+    )
     {
         return await _dbSet.WithSpecification(specification).AnyAsync(cancellationToken);
     }
 
     // Write operations
-    public virtual async Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default)
+    public virtual async Task<TEntity> AddAsync(
+        TEntity entity,
+        CancellationToken cancellationToken = default
+    )
     {
         // For Identity entities, use UserManager for proper Identity integration
         var result = await _userManager.CreateAsync(entity);
@@ -111,7 +149,10 @@ public class IdentityRepositoryBase<TEntity, TId> : IIdentityRepositoryBase<TEnt
         return entity;
     }
 
-    public virtual async Task<TEntity> UpdateAsync(TEntity entity, CancellationToken cancellationToken = default)
+    public virtual async Task<TEntity> UpdateAsync(
+        TEntity entity,
+        CancellationToken cancellationToken = default
+    )
     {
         // Update using UserManager for proper Identity integration
         var result = await _userManager.UpdateAsync(entity);
@@ -123,7 +164,10 @@ public class IdentityRepositoryBase<TEntity, TId> : IIdentityRepositoryBase<TEnt
         return entity;
     }
 
-    public virtual async Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default)
+    public virtual async Task DeleteAsync(
+        TEntity entity,
+        CancellationToken cancellationToken = default
+    )
     {
         var result = await _userManager.DeleteAsync(entity);
         if (!result.Succeeded)

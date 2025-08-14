@@ -16,7 +16,8 @@ public class UpdateStudentProfileCommandHandler : IRequestHandler<UpdateStudentP
 
     public UpdateStudentProfileCommandHandler(
         IStudentRepository studentRepository,
-        IIdentityUnitOfWork unitOfWork)
+        IIdentityUnitOfWork unitOfWork
+    )
     {
         _studentRepository = studentRepository;
         _unitOfWork = unitOfWork;
