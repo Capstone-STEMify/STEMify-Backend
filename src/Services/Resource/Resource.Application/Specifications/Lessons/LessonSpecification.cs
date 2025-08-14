@@ -11,7 +11,13 @@ namespace Resource.Application.Specifications.Lessons
                 .Where(c => c.Id == id)
                 .Include(c => c.Sections)
                 .Include(c => c.Course)
-                .ThenInclude(c => c.AgeRange);
+                .ThenInclude(c => c.AgeRange)
+                .Include(c => c.LessonStandards)
+                .ThenInclude(c => c.Standard)
+                .Include(c => c.LessonSkills)
+                .ThenInclude(c => c.Skill)
+                .Include(c => c.LessonTopics)
+                .ThenInclude(c => c.Topic);
         }
     }
 

@@ -81,9 +81,13 @@ namespace Resource.Application.Handlers.Course
                             {
                                 Id = course.Id,
                                 Title = course.Title,
+                                Code = course.Code,
                                 ImageUrl = course.ImageUrl,
                                 Slug = course.Slug,
                                 Description = course.Description,
+                                Prerequisites = course.Prerequisites,
+                                StudentTasks = course.StudentTasks,
+                                Level = course.Level,
                                 Duration = course.Duration,
                                 Status = course.Status,
                                 CreatedByUserId = course.CreatedByUserId,

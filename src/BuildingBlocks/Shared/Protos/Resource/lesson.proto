@@ -47,12 +47,14 @@ service LessonService {
 }
 
 enum LessonStatus {
-    DRAFT = 0;
-    PUBLISHED = 1;
-    ARCHIVED = 2;
-    DELETED = 3;
-    IN_REVIEW = 5;
+    UNKNOWN = 0;
+    DRAFT = 1;
+    PENDING = 2;
+    APPROVED = 3;
+    PUBLISHED = 4;
+    ARCHIVED = 5;
     REJECTED = 6;
+    DELETED = 7;
 }
 
 message Lesson {
@@ -73,11 +75,14 @@ message CreateLessonRequest {
     string title = 1;
     google.protobuf.BytesValue image = 2;
     string description = 3;
-    int32 duration = 4;
-    int32 orderIndex = 5;
-    LessonStatus status = 6;
+    string learningOutcome = 4;
+    google.protobuf.StringValue requirement = 5;
+    int32 orderIndex = 6;
     string createdByUserId = 7;
     int32 courseId = 8;
+    repeated int32 topicIds = 9;
+    repeated int32 skillIds = 10;
+    repeated int32 standardIds = 11;
 }
 
 message UpdateLessonRequest {
@@ -85,8 +90,13 @@ message UpdateLessonRequest {
     google.protobuf.StringValue title = 2;
     google.protobuf.BytesValue image = 3;
     google.protobuf.StringValue description = 4;
-    google.protobuf.Int32Value orderIndex = 5;
-    LessonStatus status = 6;
+    google.protobuf.StringValue learningOutcome = 5;
+    google.protobuf.StringValue requirements = 6;
+    google.protobuf.Int32Value orderIndex = 7;
+    repeated int32 topicIds = 8;
+    repeated int32 skillIds = 9;
+    repeated int32 standardIds = 10;
+    LessonStatus status = 11;
 }
 
 message GetLessonRequest {
@@ -108,7 +118,7 @@ message QueryLessonsRequest {
     google.protobuf.Int32Value duration = 8;
     google.protobuf.Int32Value ageRangeId = 9;
     google.protobuf.Int32Value skillId = 10;
-    google.protobuf.Int32Value categoryId = 11;
+    google.protobuf.Int32Value topicId = 11;
     google.protobuf.Int32Value standardId = 12;
     string sortDirection = 13;
 }
@@ -122,22 +132,24 @@ message LessonResponse {
     string title = 2;
     string imageUrl = 3;
     string description = 4;
-    int32 duration = 5;
-    int32 orderIndex = 6;
-    LessonStatus status = 7;
-    string createdByUserId = 8;
-    int32 courseId = 9;
-    google.protobuf.Timestamp createdDate = 10;
-    google.protobuf.Timestamp lastModifiedDate = 11;
-    repeated int32 sectionIds = 12;
-    repeated string categoryNames = 13;
-    repeated string skillNames = 14;
-    repeated string standardNames = 15;
-    string ageRangeLabel = 16;
+    string learningOutcome = 5;
+    google.protobuf.StringValue requirements = 6;
+    int32 duration = 7;
+    int32 orderIndex = 8;
+    LessonStatus status = 9;
+    string createdByUserId = 10;
+    int32 courseId = 11;
+    google.protobuf.Timestamp createdDate = 12;
+    google.protobuf.Timestamp lastModifiedDate = 13;
+    repeated int32 sectionIds = 14;
+    repeated string topicNames = 15;
+    repeated string skillNames = 16;
+    repeated string standardNames = 17;
+    string ageRangeLabel = 18;
 }
 
 message PagedLessonList {
-    repeated LessonResponse lessons = 1;
+    repeated LessonResponse items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;

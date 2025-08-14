@@ -37,7 +37,7 @@ namespace Resource.Application.Handlers.Lesson
                     CreatedByUserId = request.CreatedByUserId,
                     Duration = request.Duration,
                     AgeRangeId = request.AgeRangeId,
-                    CategoryId = request.CategoryId,
+                    TopicId = request.TopicId,
                     SkillId = request.SkillId,
                     StandardId = request.StandardId,
                 };
@@ -89,6 +89,8 @@ namespace Resource.Application.Handlers.Lesson
                                 Title = lesson.Title,
                                 ImageUrl = lesson.ImageUrl,
                                 Description = lesson.Description,
+                                LearningOutcome = lesson.LearningOutcome,
+                                Requirement = lesson.Requirement,
                                 Duration = lesson.Duration,
                                 OrderIndex = lesson.OrderIndex,
                                 Status = lesson.Status,

@@ -62,10 +62,13 @@ namespace Resource.Application.Handlers.Course
                 var course = new Domain.Entities.Course
                 {
                     Title = request.Title,
+                    Code = request.Code,
                     ImageUrl = imageUrl,
                     Slug = request.Slug,
                     Description = request.Description,
-                    Duration = request.Duration,
+                    Prerequisites = request.Prerequisites,
+                    StudentTasks = request.StudentTasks,
+                    Level = (Domain.Enums.CourseLevel)request.Level,
                     Status = Domain.Enums.CourseStatus.Draft,
                     CreatedByUserId = request.CreatedByUserId,
                     AgeRangeId = request.AgeRangeId
@@ -87,20 +90,26 @@ namespace Resource.Application.Handlers.Course
                 var response = new CourseResponse
                 {
                     Id = course.Id,
+                    Code = course.Code,
                     Title = course.Title,
                     ImageUrl = course.ImageUrl,
                     Slug = course.Slug,
                     Description = course.Description,
+                    Prerequisites = course.Prerequisites,
+                    StudentTasks = course.StudentTasks,
                     Duration = course.Duration,
                     Status = (CourseStatus)course.Status,
+                    Level = (CourseLevel)course.Level,
                     CreatedByUserId = course.CreatedByUserId.ToString(),
+                    ReviewedByUserId = course.ReviewedByUserId?.ToString(),
                     CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                         course.CreatedDate
                     ),
-                    LastModifiedDate =
-                        course.LastModifiedDate != null
+
+                    ReviewedAt =
+                        course.ReviewedAt != null
                             ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                course.LastModifiedDate.Value
+                                course.ReviewedAt.Value
                             )
                             : null,
                     AgeRangeId = course.AgeRangeId,

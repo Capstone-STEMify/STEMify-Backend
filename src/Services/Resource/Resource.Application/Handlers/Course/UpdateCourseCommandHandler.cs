@@ -60,6 +60,14 @@ namespace Resource.Application.Handlers.Course
                     course.Slug = request.Slug;
                 if (!string.IsNullOrEmpty(request.Description))
                     course.Description = request.Description;
+                if (!string.IsNullOrEmpty(request.Code))
+                    course.Code = request.Code;
+                if (!string.IsNullOrEmpty(request.StudentTasks))
+                    course.StudentTasks = request.StudentTasks;
+                if (!string.IsNullOrEmpty(request.Prerequisites))
+                    course.Prerequisites = request.Prerequisites;
+                if (request.Level.HasValue)
+                    course.Level = (Domain.Enums.CourseLevel)(int)request.Level;
                 if (request.Status.HasValue)
                     course.Status = (Domain.Enums.CourseStatus)(int)request.Status;
                 course.LastModifiedDate = DateTimeOffset.UtcNow;
@@ -68,6 +76,7 @@ namespace Resource.Application.Handlers.Course
 
                 if (request.Status.HasValue && currentStatus == Domain.Enums.CourseStatus.Pending)
                 {
+                    course.ReviewedAt = DateTime.Now;
                     // publish event to message queue
                     var courseUpdated = new CourseUpdatedEvent
                     {
@@ -92,12 +101,16 @@ namespace Resource.Application.Handlers.Course
                 var response = new CourseResponse
                 {
                     Id = updatedCourse.Id,
+                    Code = updatedCourse.Code,
                     Title = updatedCourse.Title,
                     ImageUrl = updatedCourse.ImageUrl,
                     Slug = updatedCourse.Slug,
                     Description = updatedCourse.Description,
+                    Prerequisites = updatedCourse.Prerequisites,
+                    StudentTasks = updatedCourse.StudentTasks,
                     Duration = updatedCourse.Duration,
                     Status = (CourseStatus)course.Status,
+                    Level = (CourseLevel)course.Level,
                     CreatedByUserId = updatedCourse.CreatedByUserId.ToString(),
                     AgeRangeId = updatedCourse.AgeRangeId,
                     CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(

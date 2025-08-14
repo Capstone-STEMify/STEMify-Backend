@@ -4,6 +4,7 @@ using Resource.Application.Commands.Lesson;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Specifications.Courses;
 using Resource.Application.Specifications.Lessons;
+using Resource.Domain.Entities;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 
@@ -57,6 +58,63 @@ namespace Resource.Application.Handlers.Lesson
                 lesson.ImageUrl = imageUrl;
                 lesson.LastModifiedDate = DateTimeOffset.UtcNow;
 
+                // Update Lesson Skills
+                if (request.SkillIds != null && request.SkillIds.Any())
+                {
+                    var skillsToRemove = lesson
+                        .LessonSkills.Where(cs => !request.SkillIds.Contains(cs.SkillId))
+                        .ToList();
+
+                    foreach (var skill in skillsToRemove)
+                        lesson.LessonSkills.Remove(skill);
+
+                    foreach (var skillId in request.SkillIds)
+                    {
+                        if (!lesson.LessonSkills.Any(cs => cs.SkillId == skillId))
+                            lesson.LessonSkills.Add(
+                                new Domain.Entities.LessonSkill { SkillId = skillId }
+                            );
+                    }
+                }
+
+                // --- Update LessonTopics ---
+                if (request.TopicIds != null && request.TopicIds.Any())
+                {
+                    var topicsToRemove = lesson
+                        .LessonTopics.Where(cc => !request.TopicIds.Contains(cc.TopicId))
+                        .ToList();
+
+                    foreach (var topic in topicsToRemove)
+                        lesson.LessonTopics.Remove(topic);
+
+                    foreach (var topicId in request.TopicIds)
+                    {
+                        if (!lesson.LessonTopics.Any(cc => cc.TopicId == topicId))
+                            lesson.LessonTopics.Add(
+                                new Domain.Entities.LessonTopic { TopicId = topicId }
+                            );
+                    }
+                }
+
+                // --- Update LessonStandards ---
+                if (request.StandardIds != null && request.StandardIds.Any())
+                {
+                    var standardsToRemove = lesson
+                        .LessonStandards.Where(cs => !request.StandardIds.Contains(cs.StandardId))
+                        .ToList();
+
+                    foreach (var standard in standardsToRemove)
+                        lesson.LessonStandards.Remove(standard);
+
+                    foreach (var standardId in request.StandardIds)
+                    {
+                        if (!lesson.LessonStandards.Any(cs => cs.StandardId == standardId))
+                            lesson.LessonStandards.Add(
+                                new Domain.Entities.LessonStandard { StandardId = standardId }
+                            );
+                    }
+                }
+
                 await _unitOfWork.Lessons.UpdateAsync(lesson, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -64,6 +122,8 @@ namespace Resource.Application.Handlers.Lesson
                 {
                     Id = lesson.Id,
                     Description = lesson.Description,
+                    LearningOutcome = lesson.LearningOutcome,
+                    Requirements = lesson.Requirement,
                     Duration = lesson.Duration,
                     Status = (LessonStatus)lesson.Status,
                     OrderIndex = lesson.OrderIndex,

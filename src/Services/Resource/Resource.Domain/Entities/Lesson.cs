@@ -15,7 +15,7 @@ namespace Resource.Domain.Entities
         public string Description { get; set; } = string.Empty;
         [Required]
         public string LearningOutcome { get; set; } = string.Empty;
-        public string? Requirement { get; set; } = string.Empty;
+        public string? Requirement { get; set; }
         [Required]
         public int Duration { get; set; } = 0;
 

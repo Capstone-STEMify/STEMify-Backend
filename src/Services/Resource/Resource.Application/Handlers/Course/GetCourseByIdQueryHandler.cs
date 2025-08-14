@@ -2,6 +2,7 @@
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Course;
 using Resource.Application.Specifications.Courses;
+using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
@@ -35,6 +36,10 @@ namespace Resource.Application.Handlers.Course
                     ImageUrl = course.ImageUrl,
                     Slug = course.Slug,
                     Description = course.Description,
+                    Code = course.Code,
+                    Prerequisites = course.Prerequisites,
+                    StudentTasks = course.StudentTasks,
+                    Level = (CourseLevel)course.Level,
                     Duration = course.Lessons.Sum(c => c.Duration),
                     Status = (CourseStatus)course.Status,
                     CreatedByUserId = course.CreatedByUserId.ToString(),
@@ -51,29 +56,32 @@ namespace Resource.Application.Handlers.Course
                     AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
                 };
 
-                //response.CategoryNames.AddRange(
-                //    course
-                //        .CourseCategories?.Where(cc =>
-                //            cc.Category != null && !string.IsNullOrEmpty(cc.Category.CategoryName)
-                //        )
-                //        .Select(cc => cc.Category.CategoryName) ?? Enumerable.Empty<string>()
-                //);
+                response.SkillNames.AddRange(
+                    course.Lessons?
+                        .SelectMany(lesson => lesson.LessonSkills ?? Enumerable.Empty<LessonSkill>())
+                        .Where(ls => ls.Skill != null && !string.IsNullOrWhiteSpace(ls.Skill.SkillName))
+                        .Select(ls => ls.Skill.SkillName)
+                        .Distinct()
+                        ?? Enumerable.Empty<string>()
+                );
 
-                //response.SkillNames.AddRange(
-                //    course
-                //        .CourseSkills?.Where(cc =>
-                //            cc.Skill != null && !string.IsNullOrEmpty(cc.Skill.SkillName)
-                //        )
-                //        .Select(cc => cc.Skill.SkillName) ?? Enumerable.Empty<string>()
-                //);
+                response.TopicNames.AddRange(
+                    course.Lessons?
+                        .SelectMany(lesson => lesson.LessonTopics ?? Enumerable.Empty<LessonTopic>())
+                        .Where(ls => ls.Topic != null && !string.IsNullOrWhiteSpace(ls.Topic.Name))
+                        .Select(ls => ls.Topic.Name)
+                        .Distinct()
+                        ?? Enumerable.Empty<string>()
+                );
 
-                //response.StandardNames.AddRange(
-                //    course
-                //        .CourseStandards?.Where(cc =>
-                //            cc.Standard != null && !string.IsNullOrEmpty(cc.Standard.StandardName)
-                //        )
-                //        .Select(cc => cc.Standard.StandardName) ?? Enumerable.Empty<string>()
-                //);
+                response.StandardNames.AddRange(
+                    course.Lessons?
+                        .SelectMany(lesson => lesson.LessonStandards ?? Enumerable.Empty<LessonStandard>())
+                        .Where(ls => ls.Standard != null && !string.IsNullOrWhiteSpace(ls.Standard.Name))
+                        .Select(ls => ls.Standard.Name)
+                        .Distinct()
+                        ?? Enumerable.Empty<string>()
+                );
 
                 response.LessonIds.AddRange(
                     course.Lessons?.Select(l => l.Id) ?? Enumerable.Empty<int>()
