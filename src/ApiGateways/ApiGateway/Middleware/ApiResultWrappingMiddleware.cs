@@ -31,14 +31,22 @@ namespace ApiGateway.Middleware
 
                 if (context.Response.StatusCode >= 200 && context.Response.StatusCode < 300)
                 {
-                    // Success: wrap in ApiSuccessResult
+                    object? result = null;
+                    if (!string.IsNullOrWhiteSpace(responseBody))
+                    {
+                        try
+                        {
+                            result = JsonSerializer.Deserialize<object>(responseBody);
+                        }
+                        catch (JsonException)
+                        {
+                            // Not JSON, return as string
+                            result = responseBody;
+                        }
+                    }
+
                     var wrapped = JsonSerializer.Serialize(
-                        new ApiSuccessResult<object>(
-                            string.IsNullOrWhiteSpace(responseBody)
-                                ? null
-                                : JsonSerializer.Deserialize<object>(responseBody),
-                            context.Response.StatusCode
-                        )
+                        new ApiSuccessResult<object>(result, context.Response.StatusCode)
                     );
                     await context.Response.WriteAsync(wrapped, Encoding.UTF8);
                 }
