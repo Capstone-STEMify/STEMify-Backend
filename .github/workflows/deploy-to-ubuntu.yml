@@ -59,31 +59,33 @@ jobs:
             $COMPOSE_CMD version >/dev/null 2>&1 || COMPOSE_CMD="docker-compose"
             echo "Using: $COMPOSE_CMD"
             
+            # Set project name for isolation
+            export COMPOSE_PROJECT_NAME="stemify"
+
             # Stop and remove existing containers to avoid conflicts
-            echo "Stopping existing containers..."
+            echo "Stopping existing containers for project: $COMPOSE_PROJECT_NAME"
             $COMPOSE_CMD down --remove-orphans || true
             
-            # Clean up any dangling containers and volumes
-            echo "Cleaning up Docker resources..."
-            docker container prune -f || true
-            docker volume prune -f || true
-            docker image prune -f || true
+            # Clean up resources for PROJECT ONLY
+            echo "Cleaning up Docker resources for project: $COMPOSE_PROJECT_NAME"
             
-            # Remove any existing containers that might have volume issues
-            echo "Force removing any stuck containers..."
-            docker ps -aq | xargs -r docker rm -f || true
-            
-            # Pull latest images
+            # Remove containers for this project only
+            $COMPOSE_CMD down --remove-orphans --volumes || true
+  
+            # Remove images for this project only (safer)
+            docker images --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" --format "{{.ID}}" | xargs -r docker rmi -f || true
+  
+             # Pull latest images
             echo "Pulling latest images..."
             $COMPOSE_CMD pull
-            
+  
             # Start services with fresh state
             echo "Starting services..."
             $COMPOSE_CMD up -d --remove-orphans
-            
+  
             # Wait for services to be healthy
             echo "Waiting for services to be ready..."
-            sleep 30
+            sleep 20
             
             # Check service status
             echo "Checking service status..."

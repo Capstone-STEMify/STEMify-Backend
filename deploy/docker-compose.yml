@@ -1,5 +1,7 @@
 version: '3.8'
 
+name: stemify
+
 services:
   postgres:
     image: postgres:17
