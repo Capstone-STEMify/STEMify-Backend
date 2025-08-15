@@ -7,7 +7,7 @@ namespace Resource.Application.Commands.Content
     public class CreateContentCommand : IRequest<ContentResponse>
     {
         public ContentType ContentType { get; set; }
-        public string ContentName { get; set; }
+        public string ContentBody { get; set; }
         public string FileName { get; set; }
         public byte[] FileBytes { get; set; }
         public ContentStatus Status { get; set; }
@@ -24,7 +24,7 @@ namespace Resource.Application.Commands.Content
                 .IsInEnum()
                 .WithMessage("ContentType must be a valid enum value.");
 
-            RuleFor(x => x.ContentName).NotEmpty().WithMessage("ContentName is required.");
+            RuleFor(x => x.ContentBody).NotEmpty().WithMessage("ContentBody is required.");
 
             RuleFor(x => x.SectionId)
                 .GreaterThan(0)

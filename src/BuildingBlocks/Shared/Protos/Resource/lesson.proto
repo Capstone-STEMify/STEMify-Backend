@@ -40,7 +40,7 @@ service LessonService {
     }
     rpc UpdateLessonsOrder (UpdateLessonsOrderRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            post: "/api/lessons/order"
+            patch: "/api/courses/{courseId}/lessons-reorder"
             body: "*"
         };
     }

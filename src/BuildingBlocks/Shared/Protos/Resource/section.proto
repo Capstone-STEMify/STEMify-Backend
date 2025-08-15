@@ -39,7 +39,7 @@ service SectionService {
     }
     rpc UpdateSectionsOrder (UpdateSectionsOrderRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            post: "/api/sections/order"
+            patch: "/api/lessons/{lessonId}/sections-reorder"
             body: "*"
         };
     }
