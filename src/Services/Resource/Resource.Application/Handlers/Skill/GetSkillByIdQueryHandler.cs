@@ -30,9 +30,7 @@ namespace Resource.Application.Handlers.Skill
                 var response = new SkillResponse()
                 {
                     Id = skill.Id,
-                    SkillName = skill.SkillName,
-                    Description = skill.Description,
-                    IconUrl = skill.IconUrl,
+                    SkillName = skill.SkillName
                 };
 
                 return response;

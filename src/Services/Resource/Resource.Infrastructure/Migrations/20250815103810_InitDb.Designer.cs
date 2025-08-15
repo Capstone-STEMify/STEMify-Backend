@@ -12,7 +12,7 @@ using Resource.Infrastructure.Persistence;
 namespace Resource.Infrastructure.Migrations
 {
     [DbContext(typeof(ResourceDbContext))]
-    [Migration("20250814163038_InitDb")]
+    [Migration("20250815103810_InitDb")]
     partial class InitDb
     {
         /// <inheritdoc />
@@ -430,14 +430,6 @@ namespace Resource.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("IconUrl")
-                        .IsRequired()
-                        .HasColumnType("text");
 
                     b.Property<string>("SkillName")
                         .IsRequired()

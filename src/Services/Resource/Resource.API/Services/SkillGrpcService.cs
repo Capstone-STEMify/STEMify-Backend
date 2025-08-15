@@ -26,8 +26,6 @@ namespace Resource.API.Services
                 var command = new CreateSkillCommand
                 {
                     SkillName = request.SkillName,
-                    IconUrl = request.IconUrl,
-                    Description = request.Description,
                 };
 
                 var result = await _mediator.Send(command);
@@ -76,9 +74,7 @@ namespace Resource.API.Services
                 var command = new UpdateSkillCommand
                 {
                     Id = request.Id,
-                    SkillName = request.SkillName,
-                    IconUrl = request.IconUrl,
-                    Description = request.Description,
+                    SkillName = request.SkillName
                 };
 
                 var result = await _mediator.Send(command);
