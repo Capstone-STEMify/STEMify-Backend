@@ -111,6 +111,11 @@ namespace ApiGateway
                         // Add user context headers
                         if (transformContext.HttpContext.User.Identity?.IsAuthenticated == true)
                         {
+                            if (transformContext.ProxyRequest.Headers.Contains("Authorization"))
+                            {
+                                transformContext.ProxyRequest.Headers.Remove("Authorization");
+                            }
+
                             var authHeader = transformContext.HttpContext.Request.Headers["Authorization"].ToString();
                             transformContext.ProxyRequest.Headers.Add("Authorization", authHeader);
 
