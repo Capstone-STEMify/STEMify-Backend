@@ -83,7 +83,7 @@ message CreateCourseRequest {
     google.protobuf.BytesValue image = 3;
     string slug = 4;
     string description = 5;
-    string StudentTasks = 6;
+    string studentTasks = 6;
     google.protobuf.StringValue prerequisites = 7;
     CourseLevel level = 8;
     string createdByUserId = 9;

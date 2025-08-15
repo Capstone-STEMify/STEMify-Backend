@@ -29,6 +29,12 @@ namespace Resource.API.Services
                 {
                     Title = request.Title,
                     ImageBytes = request.Image?.ToByteArray(),
+                    Code = request.Code,
+                    StudentTasks = request.StudentTasks,
+                    Prerequisites = request.Prerequisites,
+                    Level = request.Level == CourseLevel.LevelUnspecified
+                        ? CourseLevel.Beginner
+                        : request.Level,
                     Slug = request.Slug,
                     Description = request.Description,
                     CreatedByUserId = request.CreatedByUserId,
@@ -84,10 +90,16 @@ namespace Resource.API.Services
                 {
                     Id = request.Id,
                     Title = request.Title,
+                    Code = request.Code,
+                    StudentTasks = request.StudentTasks,
+                    Prerequisites = request.Prerequisites,
                     ImageBytes = request.Image?.ToByteArray(),
                     Slug = request.Slug,
                     Description = request.Description,
                     Status = request.Status == CourseStatus.StatusUnspecified ? null : request.Status,
+                    Level = request.Level == CourseLevel.LevelUnspecified
+                        ? null
+                        : request.Level,
                 };
 
                 var result = await _mediator.Send(command);
