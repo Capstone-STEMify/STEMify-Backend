@@ -57,7 +57,7 @@ namespace Resource.Application.Handlers.Lesson
                         })
                         .ToList(),
                     LessonStandards = request
-                        .SkillIds.Select(standardId => new Domain.Entities.LessonStandard
+                        .StandardIds.Select(standardId => new Domain.Entities.LessonStandard
                         {
                             StandardId = standardId,
                         })

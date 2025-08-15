@@ -13,6 +13,7 @@ namespace Resource.Application.Extensions.Mapping
             var grpcCourse = new Shared.Protos.Resource.CourseResponse
             {
                 Id = model.Id,
+                Code = model.Code,
                 Title = model.Title ?? string.Empty,
                 ImageUrl = model.ImageUrl ?? string.Empty,
                 Slug = model.Slug ?? string.Empty,
@@ -23,6 +24,7 @@ namespace Resource.Application.Extensions.Mapping
                 Status = (Shared.Protos.Resource.CourseStatus)model.Status,
                 Level = (Shared.Protos.Resource.CourseLevel)model.Level,
                 CreatedByUserId = model.CreatedByUserId ?? string.Empty,
+                CreatedByUserName = model.CreatedByUserName ?? string.Empty,
                 ReviewedByUserId = model.ReviewedByUserId,
                 AgeRangeId = model.AgeRangeId,
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(

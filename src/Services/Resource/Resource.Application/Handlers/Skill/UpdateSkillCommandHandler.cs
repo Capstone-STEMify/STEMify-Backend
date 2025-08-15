@@ -28,8 +28,6 @@ namespace Resource.Application.Handlers.Skill
                     return null;
 
                 skill.SkillName = request.SkillName;
-                skill.Description = request.Description;
-                skill.IconUrl = request.IconUrl;
 
                 await _unitOfWork.Skills.UpdateAsync(skill, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -37,9 +35,7 @@ namespace Resource.Application.Handlers.Skill
                 var response = new SkillResponse()
                 {
                     Id = skill.Id,
-                    SkillName = skill.SkillName,
-                    Description = skill.Description,
-                    IconUrl = skill.IconUrl,
+                    SkillName = skill.SkillName
                 };
 
                 return response;

@@ -38,7 +38,6 @@ namespace Resource.Application.Handlers.Skill
                     (
                         string.IsNullOrEmpty(filter.Search)
                         || c.SkillName.ToLower().Contains(filter.Search)
-                        || c.Description.ToLower().Contains(filter.Search)
                     );
 
                 Expression<Func<Domain.Entities.Skill, object>>? sortExpression =
@@ -68,9 +67,7 @@ namespace Resource.Application.Handlers.Skill
                     var SkillResponse = new SkillResponse
                     {
                         Id = Skill.Id,
-                        SkillName = Skill.SkillName,
-                        Description = Skill.Description,
-                        IconUrl = Skill.IconUrl,
+                        SkillName = Skill.SkillName
                     };
 
                     response.Items.Add(SkillResponse);

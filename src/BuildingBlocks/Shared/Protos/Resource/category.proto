@@ -41,19 +41,17 @@ service CategoryService {
 
 message Category {
     int32 id = 1;
-    string categoryName = 2;
+    string name = 2;
     string slug = 3;
 }
 
 message CreateCategoryRequest {
-    string categoryName = 1;
-    string slug = 2;
+    string name = 1;
 }
 
 message UpdateCategoryRequest {
     int32 id = 1;
-    string categoryName = 2;
-    string slug = 3;
+    google.protobuf.StringValue name = 2;
 }
 
 message GetCategoryRequest {

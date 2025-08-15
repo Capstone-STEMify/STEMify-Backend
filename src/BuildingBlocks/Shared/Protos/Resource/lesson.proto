@@ -146,6 +146,7 @@ message LessonResponse {
     repeated string skillNames = 16;
     repeated string standardNames = 17;
     string ageRangeLabel = 18;
+    string CreatedByUserName = 19;
 }
 
 message PagedLessonList {

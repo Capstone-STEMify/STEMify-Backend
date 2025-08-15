@@ -87,9 +87,14 @@ namespace Resource.API.Services
                 {
                     Id = request.Id,
                     Title = request.Title,
+                    LearningOutcome = request.LearningOutcome,
+                    Requirement = request.Requirements,
+                    StandardIds = request.StandardIds.ToList(),
+                    SkillIds = request.SkillIds.ToList(),
+                    TopicIds = request.TopicIds.ToList(),
                     ImageBytes = request.Image?.ToByteArray(),
                     Description = request.Description,
-                    Status = request.Status,
+                    Status = request.Status == LessonStatus.Unknown ? null : request.Status,
                     OrderIndex = request.OrderIndex,
                 };
 
