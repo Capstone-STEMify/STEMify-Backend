@@ -28,10 +28,6 @@ COPY src/Services/Resource/Resource.Infrastructure/Resource.Infrastructure.cspro
 
 # Gateway Service
 COPY src/ApiGateways/ApiGateway/ApiGateway.csproj src/ApiGateways/ApiGateway/ApiGateway.csproj
-COPY src/ApiGateways/Business/Business.csproj src/ApiGateways/Business/Business.csproj
-COPY src/ApiGateways/CacheRedis/CacheRedis.csproj src/ApiGateways/CacheRedis/CacheRedis.csproj
-COPY src/ApiGateways/Helper/Helper.csproj src/ApiGateways/Helper/Helper.csproj
-COPY src/ApiGateways/ProxyService/ProxyService.csproj src/ApiGateways/ProxyService/ProxyService.csproj
 
 # Notification Service
 COPY src/Services/Notification/Notification.API/Notification.API.csproj src/Services/Notification/Notification.API/Notification.API.csproj

@@ -24,7 +24,7 @@ namespace Resource.Application.Handlers.Category
             try
             {
                 var spec = new CategoryByIdSpecification(request.Id);
-                var category = await _unitOfWork.Categories.FirstOrDefaultAsync(
+                var category = await _unitOfWork.Topics.FirstOrDefaultAsync(
                     spec,
                     cancellationToken
                 );
@@ -35,12 +35,8 @@ namespace Resource.Application.Handlers.Category
                 var response = new CategoryResponse()
                 {
                     Id = category.Id,
-                    CategoryName = category.CategoryName,
-                    Slug = category.Slug,
+                    Name = category.Name,
                 };
-                response.CourseIds.AddRange(
-                    category.CourseCategories?.Select(x => x.CourseId) ?? Enumerable.Empty<int>()
-                );
 
                 return response;
             }

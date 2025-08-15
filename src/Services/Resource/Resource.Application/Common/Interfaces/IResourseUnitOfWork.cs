@@ -5,7 +5,7 @@ namespace Resource.Application.Common.Interfaces
 {
     public interface IResourceUnitOfWork : IEfUnitOfWork
     {
-        ICategoryRepository Categories { get; }
+        ITopicRepository Topics { get; }
         IAgeRangeRepository AgeRanges { get; }
         ICourseRepository Courses { get; }
         ISkillRepository Skills { get; }

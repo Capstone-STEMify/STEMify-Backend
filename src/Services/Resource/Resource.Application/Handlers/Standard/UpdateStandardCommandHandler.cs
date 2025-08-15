@@ -31,7 +31,7 @@ namespace Resource.Application.Handlers.Standard
                 if (standard == null)
                     return null;
 
-                standard.StandardName = request.StandardName;
+                standard.Name = request.StandardName;
 
                 await _unitOfWork.Standards.UpdateAsync(standard, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -39,11 +39,8 @@ namespace Resource.Application.Handlers.Standard
                 var response = new StandardResponse()
                 {
                     Id = standard.Id,
-                    StandardName = standard.StandardName,
+                    StandardName = standard.Name,
                 };
-                response.CourseIds.AddRange(
-                    standard.CourseStandards?.Select(x => x.CourseId) ?? Enumerable.Empty<int>()
-                );
 
                 return response;
             }

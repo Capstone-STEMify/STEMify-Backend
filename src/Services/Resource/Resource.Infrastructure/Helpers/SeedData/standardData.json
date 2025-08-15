@@ -1,14 +1,22 @@
 [
   {
-    "StandardName": "NGSS 3-5-ETS1-1: Engineering Design"
+    "Code": "NGSS 3-5-ETS1-1",
+    "Name": "Engineering Design",
+    "Description": "Construct an argument with evidence that in a particular habitat some organisms can survive well, some survive less well, and some cannot survive at all."
   },
   {
-    "StandardName": "ISTE 1.1 Empowered Learner"
+    "Code": "ISTE 1.1",
+    "Name": "ISTE 1.1 Empowered Learner",
+    "Description": "Construct an argument with evidence that in a particular habitat some organisms can survive well, some survive less well, and some cannot survive at all."
   },
   {
-    "StandardName": "NGSS 4-PS3-4: Energy"
+    "Code": "NGSS 4-PS3-4",
+    "Name": "Energy",
+    "Description": "Construct an argument with evidence that in a particular habitat some organisms can survive well, some survive less well, and some cannot survive at all."
   },
   {
-    "StandardName": "ISTE 1.4 Innovative Designer"
+    "Code": "ISTE 1.4",
+    "Name": "Innovative Designer",
+    "Description": "Construct an argument with evidence that in a particular habitat some organisms can survive well, some survive less well, and some cannot survive at all."
   }
 ]

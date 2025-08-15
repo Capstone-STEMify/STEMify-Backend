@@ -13,16 +13,19 @@ namespace Resource.Application.Extensions.Mapping
             var grpcCourse = new Shared.Protos.Resource.CourseResponse
             {
                 Id = model.Id,
+                Code = model.Code,
                 Title = model.Title ?? string.Empty,
                 ImageUrl = model.ImageUrl ?? string.Empty,
                 Slug = model.Slug ?? string.Empty,
                 Description = model.Description ?? string.Empty,
-                NumberOfSection = model.NumberOfSection,
+                Prerequisites = model.Prerequisites,
+                StudentTasks = model.StudentTasks,
                 Duration = model.Duration,
                 Status = (Shared.Protos.Resource.CourseStatus)model.Status,
-                DownloadCount = model.DownloadCount,
-                IsPublic = model.IsPublic,
+                Level = (Shared.Protos.Resource.CourseLevel)model.Level,
                 CreatedByUserId = model.CreatedByUserId ?? string.Empty,
+                CreatedByUserName = model.CreatedByUserName ?? string.Empty,
+                ReviewedByUserId = model.ReviewedByUserId,
                 AgeRangeId = model.AgeRangeId,
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     model.CreatedDate
@@ -35,8 +38,13 @@ namespace Resource.Application.Extensions.Mapping
                     Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                         model.LastModifiedDate.Value
                     );
-
-            grpcCourse.CategoryNames.AddRange(model.CategoryNames ?? new List<string>());
+            if (model.ReviewedAt != null)
+            {
+                grpcCourse.ReviewedAt = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(
+                    model.ReviewedAt.Value
+                );
+            }
+            grpcCourse.TopicNames.AddRange(model.TopicNames ?? new List<string>());
             grpcCourse.SkillNames.AddRange(model.SkillNames ?? new List<string>());
             grpcCourse.StandardNames.AddRange(model.StandardNames ?? new List<string>());
             grpcCourse.LessonIds.AddRange(model.LessonIds ?? new List<int>());
@@ -59,7 +67,7 @@ namespace Resource.Application.Extensions.Mapping
                 TotalPages = paged.TotalPages,
             };
 
-            response.Courses.AddRange(paged.Items.Select(mapper));
+            response.Items.AddRange(paged.Items.Select(mapper));
             return response;
         }
     }

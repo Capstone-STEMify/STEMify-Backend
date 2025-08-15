@@ -4,17 +4,45 @@ option csharp_namespace = "Shared.Protos.Resource";
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
 
 package resource;
 
 service SectionService {
-    rpc CreateSection (CreateSectionRequest) returns (SectionResponse);
-    rpc GetSection (GetSectionRequest) returns (SectionResponse);
-    rpc UpdateSection (UpdateSectionRequest) returns (SectionResponse);
-    rpc DeleteSection (DeleteSectionRequest) returns (google.protobuf.Empty);
+    rpc CreateSection (CreateSectionRequest) returns (SectionResponse) {
+        option (google.api.http) = {
+            post: "/api/sections"
+            body: "*"
+        };
+    }
+    rpc GetSection (GetSectionRequest) returns (SectionResponse) {
+        option (google.api.http) = {
+            get: "/api/sections/{id}"
+        };
+    }
+    rpc UpdateSection (UpdateSectionRequest) returns (SectionResponse) {
+        option (google.api.http) = {
+            patch: "/api/sections/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteSection (DeleteSectionRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/sections/{id}"
+        };
+    }
     rpc ListSections (google.protobuf.Empty) returns (SectionList);
-    rpc QuerySections (QuerySectionsRequest) returns (PagedSectionList);
-    rpc UpdateSectionsOrder (UpdateSectionsOrderRequest) returns (google.protobuf.Empty);
+    rpc QuerySections (QuerySectionsRequest) returns (PagedSectionList) {
+        option (google.api.http) = {
+            get: "/api/sections"
+        };
+    }
+    rpc UpdateSectionsOrder (UpdateSectionsOrderRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/api/sections/order"
+            body: "*"
+        };
+    }
 }
 
 enum SectionStatus {
@@ -82,7 +110,7 @@ message SectionResponse {
 }
 
 message PagedSectionList {
-    repeated SectionResponse sections = 1;
+    repeated SectionResponse items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;

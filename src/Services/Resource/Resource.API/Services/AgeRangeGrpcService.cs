@@ -160,7 +160,7 @@ namespace Resource.API.Services
 
                 _logger.LogInformation(
                     "✅ QueryAgeRanges completed successfully. Result count: {Count}",
-                    result?.AgeRanges?.Count ?? 0
+                    result?.Items?.Count ?? 0
                 );
 
                 return result;

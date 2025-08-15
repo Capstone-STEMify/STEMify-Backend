@@ -45,11 +45,29 @@ namespace Resource.Application.Handlers.Lesson
                     Title = request.Title,
                     ImageUrl = imageUrl,
                     Description = request.Description,
+                    LearningOutcome = request.LearningOutcome,
+                    Requirement = request.Requirement,
                     OrderIndex = request.OrderIndex,
-                    Duration = request.Duration,
-                    Status = (Domain.Enums.LessonStatus)(int)request.Status,
                     CreatedByUserId = request.CreatedByUserId,
                     CourseId = request.CourseId,
+                    LessonSkills = request
+                        .SkillIds.Select(skillId => new Domain.Entities.LessonSkill
+                        {
+                            SkillId = skillId,
+                        })
+                        .ToList(),
+                    LessonStandards = request
+                        .StandardIds.Select(standardId => new Domain.Entities.LessonStandard
+                        {
+                            StandardId = standardId,
+                        })
+                        .ToList(),
+                    LessonTopics = request
+                        .TopicIds.Select(topicId => new Domain.Entities.LessonTopic
+                        {
+                            TopicId = topicId,
+                        })
+                        .ToList(),
                 };
 
                 await _unitOfWork.Lessons.AddAsync(lesson, cancellationToken);

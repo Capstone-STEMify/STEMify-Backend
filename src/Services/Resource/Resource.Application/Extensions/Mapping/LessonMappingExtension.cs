@@ -16,10 +16,13 @@ namespace Resource.Application.Extensions.Mapping
                 Title = model.Title ?? string.Empty,
                 ImageUrl = model.ImageUrl ?? string.Empty,
                 Description = model.Description ?? string.Empty,
+                LearningOutcome = model.LearningOutcome ?? string.Empty,
+                Requirements = model.Requirement ?? string.Empty,
                 Duration = model.Duration,
                 OrderIndex = model.OrderIndex,
                 Status = (Shared.Protos.Resource.LessonStatus)model.Status,
                 CreatedByUserId = model.CreatedByUserId ?? string.Empty,
+                CreatedByUserName = model.CreatedByUserName ?? string.Empty,
                 CourseId = model.CourseId,
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     model.CreatedDate
@@ -32,7 +35,7 @@ namespace Resource.Application.Extensions.Mapping
                 AgeRangeLabel = model.AgeRangeLabel ?? string.Empty,
             };
 
-            grpcLesson.CategoryNames.AddRange(model.CategoryNames ?? new List<string>());
+            grpcLesson.TopicNames.AddRange(model.TopicNames ?? new List<string>());
             grpcLesson.SkillNames.AddRange(model.SkillNames ?? new List<string>());
             grpcLesson.StandardNames.AddRange(model.StandardNames ?? new List<string>());
             grpcLesson.SectionIds.AddRange(model.SectionIds ?? new List<int>());
@@ -55,7 +58,7 @@ namespace Resource.Application.Extensions.Mapping
                 TotalPages = paged.TotalPages,
             };
 
-            response.Lessons.AddRange(paged.Items.Select(mapper));
+            response.Items.AddRange(paged.Items.Select(mapper));
             return response;
         }
     }

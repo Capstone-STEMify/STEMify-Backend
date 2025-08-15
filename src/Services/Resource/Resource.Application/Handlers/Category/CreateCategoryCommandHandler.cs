@@ -5,43 +5,41 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Category
 {
-    public class CreateCategoryCommandHandler
-        : IRequestHandler<CreateCategoryCommand, CategoryResponse>
+    public class CreateTopicCommandHandler
+        : IRequestHandler<CreateTopicCommand, CategoryResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
-        public CreateCategoryCommandHandler(IResourceUnitOfWork unitOfWork)
+        public CreateTopicCommandHandler(IResourceUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
         }
 
         public async Task<CategoryResponse> Handle(
-            CreateCategoryCommand request,
+            CreateTopicCommand request,
             CancellationToken cancellationToken
         )
         {
             try
             {
-                var category = new Domain.Entities.Category
+                var category = new Domain.Entities.Topic
                 {
-                    CategoryName = request.CategoryName,
-                    Slug = request.Slug,
+                    Name = request.Name,
                 };
 
-                await _unitOfWork.Categories.AddAsync(category, cancellationToken);
+                await _unitOfWork.Topics.AddAsync(category, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 return new CategoryResponse()
                 {
                     Id = category.Id,
-                    CategoryName = category.CategoryName,
-                    Slug = category.Slug,
+                    Name = category.Name,
                 };
             }
             catch (Exception ex)
             {
                 throw new ApplicationException(
-                    $"An error occurred while creating the Category: {ex.Message}",
+                    $"An error occurred while creating the topic: {ex.Message}",
                     ex
                 );
             }

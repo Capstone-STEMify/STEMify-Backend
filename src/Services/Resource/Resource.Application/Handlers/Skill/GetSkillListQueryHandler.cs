@@ -31,13 +31,8 @@ namespace Resource.Application.Handlers.Skill
                     var response = new SkillResponse
                     {
                         Id = skill.Id,
-                        SkillName = skill.SkillName,
-                        Description = skill.Description,
-                        IconUrl = skill.IconUrl,
+                        SkillName = skill.SkillName
                     };
-                    response.CourseIds.AddRange(
-                        skill.CourseSkills?.Select(x => x.CourseId) ?? Enumerable.Empty<int>()
-                    );
                     skillList.Skills.Add(response);
                 }
 

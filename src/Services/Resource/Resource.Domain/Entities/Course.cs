@@ -9,29 +9,35 @@ namespace Resource.Domain.Entities
     {
         [StringLength(255)]
         [Required]
-        public string Title { get; set; }
-        public string ImageUrl { get; set; }
-        public string Slug { get; set; }
+        public string Title { get; set; } = string.Empty;
+        [Required]
+        [StringLength(50)]
+        public string Code { get; set; } = string.Empty;
+        public string? ImageUrl { get; set; }
+        [StringLength(255)]
+        [Required]
+        public string Slug { get; set; } = string.Empty;
 
         [Required]
-        public string Description { get; set; }
-        public int NumberOfSection { get; set; } = 0;
+        public string Description { get; set; } = string.Empty;
+        [Required]
+        public string StudentTasks { get; set; } = string.Empty;
+        public string? Prerequisites { get; set; }
+        [Required]
         public int Duration { get; set; } = 0;
         public CourseStatus Status { get; set; } = CourseStatus.Draft;
-        public int DownloadCount { get; set; } = 0;
-        public bool IsPublic { get; set; } = false;
+        public CourseLevel Level { get; set; } = CourseLevel.Beginner;
 
         [Required]
-        public string CreatedByUserId { get; set; }
+        public string CreatedByUserId { get; set; } = string.Empty;
+        public string? ReviewedByUserId { get; set; }
+        public DateTime? ReviewedAt { get; set; }
 
         [ForeignKey("AgeRange")]
         public int AgeRangeId { get; set; }
 
         // Navigation properties
         public virtual AgeRange AgeRange { get; set; }
-        public virtual ICollection<CourseSkill> CourseSkills { get; set; }
-        public virtual ICollection<CourseCategory> CourseCategories { get; set; }
-        public virtual ICollection<CourseStandard> CourseStandards { get; set; }
-        public virtual ICollection<Lesson> Lessons { get; set; } = new List<Lesson>();
+        public virtual ICollection<Lesson> Lessons { get; set; } = [];
     }
 }

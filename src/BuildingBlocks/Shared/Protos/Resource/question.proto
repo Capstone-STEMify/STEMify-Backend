@@ -4,16 +4,39 @@ option csharp_namespace = "Shared.Protos.Resource";
 
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
 
 package resource;
 
 service QuestionService {
-    rpc CreateQuestion (CreateQuestionRequest) returns (QuestionResponse);
-    rpc GetQuestion (GetQuestionRequest) returns (QuestionResponse);
-    rpc UpdateQuestion (UpdateQuestionRequest) returns (QuestionResponse);
-    rpc DeleteQuestion (DeleteQuestionRequest) returns (google.protobuf.Empty);
+    rpc CreateQuestion (CreateQuestionRequest) returns (QuestionResponse) {
+        option (google.api.http) = {
+            post: "/api/questions"
+            body: "*"
+        };
+    }
+    rpc GetQuestion (GetQuestionRequest) returns (QuestionResponse) {
+        option (google.api.http) = {
+            get: "/api/questions/{id}"
+        };
+    }
+    rpc UpdateQuestion (UpdateQuestionRequest) returns (QuestionResponse) {
+        option (google.api.http) = {
+            patch: "/api/questions/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteQuestion (DeleteQuestionRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/questions/{id}"
+        };
+    }
     rpc ListQuestions (google.protobuf.Empty) returns (QuestionList);
-    rpc QueryQuestions (QueryQuestionsRequest) returns (PagedQuestionList);
+    rpc QueryQuestions (QueryQuestionsRequest) returns (PagedQuestionList) {
+        option (google.api.http) = {
+            get: "/api/questions"
+        };
+    }
 }
 
 enum QuestionType {
@@ -73,7 +96,7 @@ message QuestionResponse {
 }
 
 message PagedQuestionList {
-    repeated QuestionResponse questions = 1;
+    repeated QuestionResponse items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;

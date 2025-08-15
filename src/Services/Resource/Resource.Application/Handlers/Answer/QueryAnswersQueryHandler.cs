@@ -73,7 +73,7 @@ namespace Resource.Application.Handlers.Answer
                         QuestionId = answer.QuestionId,
                     };
 
-                    response.Answers.Add(answerResponse);
+                    response.Items.Add(answerResponse);
                 }
 
                 return response;

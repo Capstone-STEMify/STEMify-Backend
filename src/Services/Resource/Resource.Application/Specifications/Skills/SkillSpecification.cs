@@ -7,7 +7,7 @@ namespace Resource.Application.Specifications.Skills
     {
         public SkillByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id).Include(c => c.CourseSkills);
+            Query.Where(c => c.Id == id).Include(c => c.LessonSkills);
         }
     }
 
@@ -15,7 +15,7 @@ namespace Resource.Application.Specifications.Skills
     {
         public SkillWithIncludesSpecification()
         {
-            Query.Include(x => x.CourseSkills);
+            Query.Include(x => x.LessonSkills);
         }
     }
 }

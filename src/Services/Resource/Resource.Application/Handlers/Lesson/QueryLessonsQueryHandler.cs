@@ -37,7 +37,7 @@ namespace Resource.Application.Handlers.Lesson
                     CreatedByUserId = request.CreatedByUserId,
                     Duration = request.Duration,
                     AgeRangeId = request.AgeRangeId,
-                    CategoryId = request.CategoryId,
+                    TopicId = request.TopicId,
                     SkillId = request.SkillId,
                     StandardId = request.StandardId,
                 };
@@ -60,22 +60,6 @@ namespace Resource.Application.Handlers.Lesson
                     && (
                         !filter.AgeRangeId.HasValue
                         || c.Course.AgeRangeId == filter.AgeRangeId.Value
-                    )
-                    && (
-                        !filter.CategoryId.HasValue
-                        || c.Course.CourseCategories.Any(cc =>
-                            cc.CategoryId == filter.CategoryId.Value
-                        )
-                    )
-                    && (
-                        !filter.SkillId.HasValue
-                        || c.Course.CourseSkills.Any(cs => cs.SkillId == filter.SkillId.Value)
-                    )
-                    && (
-                        !filter.StandardId.HasValue
-                        || c.Course.CourseStandards.Any(cs =>
-                            cs.StandardId == filter.StandardId.Value
-                        )
                     );
 
                 Expression<Func<Domain.Entities.Lesson, object>>? sortExpression =
@@ -99,20 +83,14 @@ namespace Resource.Application.Handlers.Lesson
                             .Include(c => c.Course)
                             .ThenInclude(c => c.AgeRange)
                             .Include(c => c.Course)
-                            .ThenInclude(c => c.CourseSkills)
-                            .ThenInclude(c => c.Skill)
-                            .Include(c => c.Course)
-                            .ThenInclude(c => c.CourseCategories)
-                            .ThenInclude(c => c.Category)
-                            .Include(c => c.Course)
-                            .ThenInclude(c => c.CourseStandards)
-                            .ThenInclude(c => c.Standard)
                             .Select(lesson => new Models.Lesson.LessonResponse
                             {
                                 Id = lesson.Id,
                                 Title = lesson.Title,
                                 ImageUrl = lesson.ImageUrl,
                                 Description = lesson.Description,
+                                LearningOutcome = lesson.LearningOutcome,
+                                Requirement = lesson.Requirement,
                                 Duration = lesson.Duration,
                                 OrderIndex = lesson.OrderIndex,
                                 Status = lesson.Status,
@@ -128,18 +106,6 @@ namespace Resource.Application.Handlers.Lesson
                                     lesson.Course.AgeRange != null
                                         ? lesson.Course.AgeRange.AgeRangeLabel
                                         : string.Empty,
-                                CategoryNames = lesson
-                                    .Course.CourseCategories.Where(cc => cc.Category != null)
-                                    .Select(cc => cc.Category.CategoryName)
-                                    .ToList(),
-                                SkillNames = lesson
-                                    .Course.CourseSkills.Where(cs => cs.Skill != null)
-                                    .Select(cs => cs.Skill.SkillName)
-                                    .ToList(),
-                                StandardNames = lesson
-                                    .Course.CourseStandards.Where(cs => cs.Standard != null)
-                                    .Select(cs => cs.Standard.StandardName)
-                                    .ToList(),
                             }),
                     sortExpression: sortExpression,
                     descending: descending,

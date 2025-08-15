@@ -30,11 +30,14 @@ namespace Resource.API.Services
                     Title = request.Title,
                     ImageBytes = request.Image?.ToByteArray(),
                     Description = request.Description,
-                    Duration = request.Duration,
-                    Status = request.Status,
                     OrderIndex = request.OrderIndex,
                     CreatedByUserId = request.CreatedByUserId,
                     CourseId = request.CourseId,
+                    LearningOutcome = request.LearningOutcome,
+                    Requirement = request.Requirement,
+                    SkillIds = request.SkillIds.ToList(),
+                    TopicIds = request.TopicIds.ToList(),
+                    StandardIds = request.StandardIds.ToList(),
                 };
 
                 var result = await _mediator.Send(command);
@@ -84,9 +87,14 @@ namespace Resource.API.Services
                 {
                     Id = request.Id,
                     Title = request.Title,
+                    LearningOutcome = request.LearningOutcome,
+                    Requirement = request.Requirements,
+                    StandardIds = request.StandardIds.ToList(),
+                    SkillIds = request.SkillIds.ToList(),
+                    TopicIds = request.TopicIds.ToList(),
                     ImageBytes = request.Image?.ToByteArray(),
                     Description = request.Description,
-                    Status = request.Status,
+                    Status = request.Status == LessonStatus.Unknown ? null : request.Status,
                     OrderIndex = request.OrderIndex,
                 };
 
@@ -185,7 +193,7 @@ namespace Resource.API.Services
                     CourseId = request.CourseId,
                     Duration = request.Duration,
                     AgeRangeId = request.AgeRangeId,
-                    CategoryId = request.CategoryId,
+                    TopicId = request.TopicId,
                     SkillId = request.SkillId,
                     StandardId = request.StandardId,
                     SortDirection = sortDirection,

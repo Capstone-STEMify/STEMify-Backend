@@ -3,33 +3,55 @@ syntax = "proto3";
 option csharp_namespace = "Shared.Protos.Resource";
 
 import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
 
 package resource;
 
 service CategoryService {
-    rpc CreateCategory (CreateCategoryRequest) returns (CategoryResponse);
-    rpc GetCategory (GetCategoryRequest) returns (CategoryResponse);
-    rpc UpdateCategory (UpdateCategoryRequest) returns (CategoryResponse);
-    rpc DeleteCategory (DeleteCategoryRequest) returns (google.protobuf.Empty);
+    rpc CreateCategory (CreateCategoryRequest) returns (CategoryResponse) {
+        option (google.api.http) = {
+            post: "/api/categories"
+            body: "*"
+        };
+    }
+    rpc GetCategory (GetCategoryRequest) returns (CategoryResponse) {
+        option (google.api.http) = {
+            get: "/api/categories/{id}"
+        };
+    }
+    rpc UpdateCategory (UpdateCategoryRequest) returns (CategoryResponse) {
+        option (google.api.http) = {
+            patch: "/api/categories/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteCategory (DeleteCategoryRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/categories/{id}"
+        };
+    }
     rpc ListCategories (google.protobuf.Empty) returns (CategoryList);
-    rpc QueryCategories (QueryCategoriesRequest) returns (PagedCategoryList);
+    rpc QueryCategories (QueryCategoriesRequest) returns (PagedCategoryList) {
+        option (google.api.http) = {
+            get: "/api/categories"
+        };
+    }
 }
 
 message Category {
     int32 id = 1;
-    string categoryName = 2;
+    string name = 2;
     string slug = 3;
 }
 
 message CreateCategoryRequest {
-    string categoryName = 1;
-    string slug = 2;
+    string name = 1;
 }
 
 message UpdateCategoryRequest {
     int32 id = 1;
-    string categoryName = 2;
-    string slug = 3;
+    google.protobuf.StringValue name = 2;
 }
 
 message GetCategoryRequest {
@@ -53,13 +75,12 @@ message QueryCategoriesRequest {
 
 message CategoryResponse {
     int32 id = 1;
-    string categoryName = 2;
-    string slug = 3;
-    repeated int32 courseIds = 4;
+    string name = 2;
+    repeated int32 courseIds = 3;
 }
 
 message PagedCategoryList {
-    repeated CategoryResponse categories = 1;
+    repeated CategoryResponse items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;

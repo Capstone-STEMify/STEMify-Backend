@@ -1,0 +1,22 @@
+[
+  {
+    "LessonId": 1,
+    "SkillId": 1
+  },
+  {
+    "LessonId": 1,
+    "SkillId": 2
+  },
+  {
+    "LessonId": 2,
+    "SkillId": 4
+  },
+  {
+    "LessonId": 3,
+    "SkillId": 5
+  },
+  {
+    "LessonId": 4,
+    "SkillId": 3
+  }
+]

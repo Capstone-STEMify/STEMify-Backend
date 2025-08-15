@@ -23,9 +23,7 @@ namespace Resource.Application.Handlers.Skill
             {
                 var skill = new Domain.Entities.Skill
                 {
-                    SkillName = request.SkillName,
-                    IconUrl = request.IconUrl,
-                    Description = request.Description,
+                    SkillName = request.SkillName
                 };
 
                 await _unitOfWork.Skills.AddAsync(skill, cancellationToken);
@@ -34,9 +32,7 @@ namespace Resource.Application.Handlers.Skill
                 return new SkillResponse()
                 {
                     Id = skill.Id,
-                    SkillName = skill.SkillName,
-                    IconUrl = skill.IconUrl,
-                    Description = skill.Description,
+                    SkillName = skill.SkillName
                 };
             }
             catch (Exception ex)

@@ -28,8 +28,8 @@ namespace Resource.Infrastructure.Persistence
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CoursePath)
                 .SeedAsync();
 
-            await new JsonDataSeeder<Category, ResourceDbContext>(_fileReader, _dbContext)
-                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CategoryPath)
+            await new JsonDataSeeder<Topic, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.TopicPath)
                 .SeedAsync();
 
             await new JsonDataSeeder<Skill, ResourceDbContext>(_fileReader, _dbContext)
@@ -39,21 +39,20 @@ namespace Resource.Infrastructure.Persistence
             await new JsonDataSeeder<Standard, ResourceDbContext>(_fileReader, _dbContext)
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.StandardPath)
                 .SeedAsync();
-
-            await new JsonDataSeeder<CourseCategory, ResourceDbContext>(_fileReader, _dbContext)
-                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CourseCategoryPath)
-                .SeedAsync();
-
-            await new JsonDataSeeder<CourseSkill, ResourceDbContext>(_fileReader, _dbContext)
-                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CourseSkillPath)
-                .SeedAsync();
-
-            await new JsonDataSeeder<CourseStandard, ResourceDbContext>(_fileReader, _dbContext)
-                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CourseStandardPath)
-                .SeedAsync();
-
             await new JsonDataSeeder<Lesson, ResourceDbContext>(_fileReader, _dbContext)
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.LessonPath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<LessonTopic, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.LessonTopicPath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<LessonSkill, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.LessonSkillPath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<LessonStandard, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.LessonStandardPath)
                 .SeedAsync();
 
             await new JsonDataSeeder<Section, ResourceDbContext>(_fileReader, _dbContext)

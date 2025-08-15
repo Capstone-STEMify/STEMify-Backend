@@ -9,11 +9,14 @@ namespace Resource.Application.Commands.Lesson
         public string Title { get; set; }
         public byte[] ImageBytes { get; set; }
         public string Description { get; set; }
-        public int Duration { get; set; }
+        public string LearningOutcome { get; set; }
+        public string? Requirement { get; set; }
         public int OrderIndex { get; set; }
-        public LessonStatus Status { get; set; }
         public string CreatedByUserId { get; set; }
         public int CourseId { get; set; }
+        public List<int> SkillIds { get; set; } = new List<int>();
+        public List<int> TopicIds { get; set; } = new List<int>();
+        public List<int> StandardIds { get; set; } = new List<int>();
     }
 
     public class CreateLessonCommandValidator : AbstractValidator<CreateLessonCommand>
@@ -31,16 +34,11 @@ namespace Resource.Application.Commands.Lesson
                 .WithMessage("Image size must not exceed 5 MB.");
 
             RuleFor(x => x.Description).NotEmpty().WithMessage("Description is required.");
-
-            RuleFor(x => x.Duration)
-                .GreaterThanOrEqualTo(0)
-                .WithMessage("Duration must be 0 or greater.");
+            RuleFor(x => x.LearningOutcome).NotEmpty().WithMessage("LearningOutcome is required.");
 
             RuleFor(x => x.OrderIndex)
                 .GreaterThanOrEqualTo(0)
                 .WithMessage("OrderIndex must be 0 or greater.");
-
-            RuleFor(x => x.Status).IsInEnum().WithMessage("Status must be a valid enum value.");
 
             RuleFor(x => x.CreatedByUserId).NotEmpty().WithMessage("CreatedByUserId is required.");
 

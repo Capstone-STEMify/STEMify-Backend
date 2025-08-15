@@ -5,15 +5,38 @@ option csharp_namespace = "Shared.Protos.Enrollment";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
 
 package enrollment;
 
 service GrpcEnrollment {
-	rpc CreateEnrollment (CreateEnrollmentRequest) returns (GrpcEnrollmentResponse);
-	rpc UpdateEnrollment (UpdateEnrollmentRequest) returns (GrpcEnrollmentResponse);
-	rpc DeleteEnrollment (DeleteEnrollmentRequest) returns (DeleteEnrollmentResponse);
-	rpc GetEnrollmentById (GetEnrollmentRequest) returns (GrpcEnrollmentResponse);
-	rpc GetPagedEnrollments (GetEnrollmentsRequest) returns (GrpcPagedEnrollmentsResponse);
+	rpc CreateEnrollment (CreateEnrollmentRequest) returns (GrpcEnrollmentResponse) {
+		option (google.api.http) = {
+			post: "/api/enrollments"
+			body: "*"
+		};
+	}
+	rpc UpdateEnrollment (UpdateEnrollmentRequest) returns (GrpcEnrollmentResponse) {
+		option (google.api.http) = {
+			patch: "/api/enrollments/{id}"
+			body: "*"
+		};
+	}
+	rpc DeleteEnrollment (DeleteEnrollmentRequest) returns (DeleteEnrollmentResponse) {
+		option (google.api.http) = {
+			delete: "/api/enrollments/{id}"
+		};
+	}
+	rpc GetEnrollmentById (GetEnrollmentRequest) returns (GrpcEnrollmentResponse) {
+		option (google.api.http) = {
+			get: "/api/enrollments/{id}"
+		};
+	}
+	rpc GetPagedEnrollments (GetEnrollmentsRequest) returns (GrpcPagedEnrollmentsResponse) {
+		option (google.api.http) = {
+			get: "/api/enrollments"
+		};
+	}
 }
 
 message CreateEnrollmentRequest {
@@ -50,7 +73,7 @@ message GrpcEnrollmentResponse {
 }
 
 message GrpcPagedEnrollmentsResponse {
-	repeated GrpcEnrollmentModel enrollments = 1;
+	repeated GrpcEnrollmentModel items = 1;
 	int32 totalCount = 2;
 	int32 pageNumber = 3;
 	int32 pageSize = 4;

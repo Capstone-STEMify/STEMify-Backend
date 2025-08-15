@@ -8,9 +8,6 @@ namespace Resource.Domain.Entities
         [Required]
         [StringLength(100)]
         public string SkillName { get; set; }
-        public string IconUrl { get; set; }
-        public string Description { get; set; }
-
-        public virtual ICollection<CourseSkill> CourseSkills { get; set; }
+        public virtual ICollection<LessonSkill> LessonSkills { get; set; }
     }
 }

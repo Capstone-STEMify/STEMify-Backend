@@ -12,15 +12,12 @@ namespace Resource.Application.Specifications.Lessons
                 .Include(c => c.Sections)
                 .Include(c => c.Course)
                 .ThenInclude(c => c.AgeRange)
-                .Include(c => c.Course)
-                .ThenInclude(c => c.CourseSkills)
+                .Include(c => c.LessonStandards)
+                .ThenInclude(c => c.Standard)
+                .Include(c => c.LessonSkills)
                 .ThenInclude(c => c.Skill)
-                .Include(c => c.Course)
-                .ThenInclude(c => c.CourseCategories)
-                .ThenInclude(c => c.Category)
-                .Include(c => c.Course)
-                .ThenInclude(c => c.CourseStandards)
-                .ThenInclude(c => c.Standard);
+                .Include(c => c.LessonTopics)
+                .ThenInclude(c => c.Topic);
         }
     }
 
@@ -31,16 +28,7 @@ namespace Resource.Application.Specifications.Lessons
             Query
                 .Include(c => c.Sections)
                 .Include(c => c.Course)
-                .ThenInclude(c => c.AgeRange)
-                .Include(c => c.Course)
-                .ThenInclude(c => c.CourseSkills)
-                .ThenInclude(c => c.Skill)
-                .Include(c => c.Course)
-                .ThenInclude(c => c.CourseCategories)
-                .ThenInclude(c => c.Category)
-                .Include(c => c.Course)
-                .ThenInclude(c => c.CourseStandards)
-                .ThenInclude(c => c.Standard);
+                .ThenInclude(c => c.AgeRange);
         }
     }
 }

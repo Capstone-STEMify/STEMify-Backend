@@ -33,7 +33,7 @@ namespace Classroom.API.Services
                 TotalCount = result.TotalCount,
                 TotalPages = result.TotalPages,
             };
-            response.LessonProgress.AddRange(
+            response.Items.AddRange(
                 result.Items.Select(e => new LessonProgressModel
                 {
                     Id = e.Id,
@@ -63,7 +63,7 @@ namespace Classroom.API.Services
                 TotalCount = result.TotalCount,
                 TotalPages = result.TotalPages,
             };
-            response.SectionProgress.AddRange(
+            response.Items.AddRange(
                 result.Items.Select(e => new SectionProgressModel
                 {
                     Id = e.Id,

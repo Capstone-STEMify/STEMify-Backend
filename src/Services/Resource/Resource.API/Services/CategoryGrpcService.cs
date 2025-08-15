@@ -23,10 +23,9 @@ namespace Resource.API.Services
         {
             try
             {
-                var command = new CreateCategoryCommand
+                var command = new CreateTopicCommand
                 {
-                    CategoryName = request.CategoryName,
-                    Slug = request.Slug,
+                    Name = request.Name,
                 };
 
                 var result = await _mediator.Send(command);
@@ -75,8 +74,7 @@ namespace Resource.API.Services
                 var command = new UpdateCategoryCommand
                 {
                     Id = request.Id,
-                    CategoryName = request.CategoryName,
-                    Slug = request.Slug,
+                    Name = request.Name,
                 };
 
                 var result = await _mediator.Send(command);

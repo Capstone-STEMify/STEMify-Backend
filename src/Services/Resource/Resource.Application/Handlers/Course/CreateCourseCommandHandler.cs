@@ -62,33 +62,16 @@ namespace Resource.Application.Handlers.Course
                 var course = new Domain.Entities.Course
                 {
                     Title = request.Title,
+                    Code = request.Code,
                     ImageUrl = imageUrl,
                     Slug = request.Slug,
                     Description = request.Description,
-                    NumberOfSection = request.NumberOfSection,
-                    Duration = request.Duration,
+                    Prerequisites = request.Prerequisites,
+                    StudentTasks = request.StudentTasks,
+                    Level = (Domain.Enums.CourseLevel)request.Level,
                     Status = Domain.Enums.CourseStatus.Draft,
-                    IsPublic = request.IsPublic,
                     CreatedByUserId = request.CreatedByUserId,
-                    AgeRangeId = request.AgeRangeId,
-                    CourseSkills = request
-                        .SkillIds.Select(skillId => new Domain.Entities.CourseSkill
-                        {
-                            SkillId = skillId,
-                        })
-                        .ToList(),
-                    CourseCategories = request
-                        .CategoryIds.Select(categoryId => new Domain.Entities.CourseCategory
-                        {
-                            CategoryId = categoryId,
-                        })
-                        .ToList(),
-                    CourseStandards = request
-                        .StandardIds.Select(standardId => new Domain.Entities.CourseStandard
-                        {
-                            StandardId = standardId,
-                        })
-                        .ToList(),
+                    AgeRangeId = request.AgeRangeId
                 };
 
                 await _unitOfWork.Courses.AddAsync(course, cancellationToken);
@@ -107,22 +90,26 @@ namespace Resource.Application.Handlers.Course
                 var response = new CourseResponse
                 {
                     Id = course.Id,
+                    Code = course.Code,
                     Title = course.Title,
                     ImageUrl = course.ImageUrl,
                     Slug = course.Slug,
                     Description = course.Description,
-                    NumberOfSection = course.NumberOfSection,
+                    Prerequisites = course.Prerequisites,
+                    StudentTasks = course.StudentTasks,
                     Duration = course.Duration,
                     Status = (CourseStatus)course.Status,
-                    IsPublic = course.IsPublic,
+                    Level = (CourseLevel)course.Level,
                     CreatedByUserId = course.CreatedByUserId.ToString(),
+                    ReviewedByUserId = course.ReviewedByUserId?.ToString(),
                     CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                         course.CreatedDate
                     ),
-                    LastModifiedDate =
-                        course.LastModifiedDate != null
+
+                    ReviewedAt =
+                        course.ReviewedAt != null
                             ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                course.LastModifiedDate.Value
+                                course.ReviewedAt.Value
                             )
                             : null,
                     AgeRangeId = course.AgeRangeId,

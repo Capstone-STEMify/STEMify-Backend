@@ -15,7 +15,7 @@ namespace Resource.Infrastructure.Data
         /// <summary>
         /// Category repository - injected via DI
         /// </summary>
-        public ICategoryRepository Categories { get; }
+        public ITopicRepository Topics { get; }
 
         /// <summary>
         /// Age range repository - injected via DI
@@ -84,7 +84,7 @@ namespace Resource.Infrastructure.Data
         /// <param name="answerRepository">Answer repository</param>
         public ResourceUnitOfWork(
             ResourceDbContext context,
-            ICategoryRepository categoryRepository,
+            ITopicRepository topicRepository,
             IAgeRangeRepository ageRangeRepository,
             ICourseRepository courseRepository,
             ISkillRepository skillRepository,
@@ -98,7 +98,7 @@ namespace Resource.Infrastructure.Data
         )
         {
             _context = context;
-            Categories = categoryRepository;
+            Topics = topicRepository;
             AgeRanges = ageRangeRepository;
             Courses = courseRepository;
             Skills = skillRepository;
