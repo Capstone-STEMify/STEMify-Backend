@@ -154,7 +154,7 @@ message CourseResponse {
     repeated string standardNames = 20;
     repeated int32 lessonIds = 21;
     string code = 22;
-    string CreatedByUserName = 23;
+    string createdByUserName = 23;
 }
 
 message PagedCourseList {

@@ -66,7 +66,7 @@ message Content {
 
 message CreateContentRequest {
     ContentType contentType = 1;
-    string contentName = 2;
+    string contentBody = 2;
     string fileName = 3;
     google.protobuf.BytesValue file = 4;
     ContentStatus status = 5;
@@ -76,7 +76,7 @@ message CreateContentRequest {
 message UpdateContentRequest {
     int32 id = 1;
     ContentType contentType = 2;
-    google.protobuf.StringValue contentName = 3;
+    google.protobuf.StringValue contentBody = 3;
     google.protobuf.StringValue fileName = 4;
     google.protobuf.BytesValue file = 5;
     ContentStatus status = 6;

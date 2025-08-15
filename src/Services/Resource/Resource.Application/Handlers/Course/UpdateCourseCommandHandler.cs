@@ -76,7 +76,7 @@ namespace Resource.Application.Handlers.Course
 
                 if (request.Status.HasValue && currentStatus == Domain.Enums.CourseStatus.Pending)
                 {
-                    course.ReviewedAt = DateTime.Now;
+                    course.ReviewedAt = DateTime.UtcNow;
                     // publish event to message queue
                     var courseUpdated = new CourseUpdatedEvent
                     {

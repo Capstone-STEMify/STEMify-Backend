@@ -27,7 +27,7 @@ namespace Resource.API.Services
                 var command = new CreateContentCommand
                 {
                     ContentType = request.ContentType,
-                    ContentName = request.ContentName,
+                    ContentBody = request.ContentBody,
                     FileName = request.FileName,
                     FileBytes = request.File?.ToByteArray(),
                     SectionId = request.SectionId,
@@ -82,7 +82,7 @@ namespace Resource.API.Services
                     Id = request.Id,
                     Status = request.Status,
                     ContentType = request.ContentType,
-                    ContentName = request.ContentName,
+                    ContentName = request.ContentBody   ,
                     FileName = request.FileName,
                     FileBytes = request.File?.ToByteArray(),
                 };
