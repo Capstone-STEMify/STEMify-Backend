@@ -13,7 +13,8 @@ namespace Resource.Application.Models.Lesson
         public int Duration { get; set; }
         public int OrderIndex { get; set; }
         public LessonStatus Status { get; set; }
-        public string CreatedByUserId { get; set; }
+        public string CreatedByUserId { get; set; } = string.Empty;
+        public string CreatedByUserName { get; set; } = string.Empty;
         public int CourseId { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? LastModifiedDate { get; set; }

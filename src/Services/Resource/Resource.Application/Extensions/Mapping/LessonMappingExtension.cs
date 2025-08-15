@@ -22,6 +22,7 @@ namespace Resource.Application.Extensions.Mapping
                 OrderIndex = model.OrderIndex,
                 Status = (Shared.Protos.Resource.LessonStatus)model.Status,
                 CreatedByUserId = model.CreatedByUserId ?? string.Empty,
+                CreatedByUserName = model.CreatedByUserName ?? string.Empty,
                 CourseId = model.CourseId,
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     model.CreatedDate

@@ -16,6 +16,7 @@ namespace Resource.Application.Models.Course
         public CourseStatus Status { get; set; }
         public CourseLevel Level { get; set; }
         public string CreatedByUserId { get; set; } = string.Empty;
+        public string CreatedByUserName { get; set; } = string.Empty;
         public string? ReviewedByUserId { get; set; }
         public int AgeRangeId { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
