@@ -39,7 +39,7 @@ namespace Resource.Application.Handlers.Category
                 var response = new CategoryResponse()
                 {
                     Id = category.Id,
-                    CategoryName = category.Name,
+                    Name = category.Name,
                 };
 
                 return response;

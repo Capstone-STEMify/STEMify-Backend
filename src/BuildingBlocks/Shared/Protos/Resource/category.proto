@@ -4,6 +4,7 @@ option csharp_namespace = "Shared.Protos.Resource";
 
 import "google/protobuf/empty.proto";
 import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
 
 package resource;
 
@@ -76,9 +77,8 @@ message QueryCategoriesRequest {
 
 message CategoryResponse {
     int32 id = 1;
-    string categoryName = 2;
-    string slug = 3;
-    repeated int32 courseIds = 4;
+    string name = 2;
+    repeated int32 courseIds = 3;
 }
 
 message PagedCategoryList {
