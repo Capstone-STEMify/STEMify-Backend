@@ -11,6 +11,6 @@ namespace Resource.Domain.Entities
         public string IconUrl { get; set; }
         public string Description { get; set; }
 
-        public virtual ICollection<CourseSkill> CourseSkills { get; set; }
+        public virtual ICollection<LessonSkill> LessonSkills { get; set; }
     }
 }

@@ -23,7 +23,7 @@ namespace Resource.Application.Handlers.Category
             try
             {
                 var spec = new CategoryWithIncludesSpecification();
-                var categories = await _unitOfWork.Categories.GetAllAsync(spec, cancellationToken);
+                var categories = await _unitOfWork.Topics.GetAllAsync(spec, cancellationToken);
 
                 var categoryList = new CategoryList();
                 foreach (var category in categories)
@@ -31,13 +31,8 @@ namespace Resource.Application.Handlers.Category
                     var response = new CategoryResponse
                     {
                         Id = category.Id,
-                        CategoryName = category.CategoryName,
-                        Slug = category.Slug,
+                        CategoryName = category.Name,
                     };
-                    response.CourseIds.AddRange(
-                        category.CourseCategories?.Select(x => x.CourseId)
-                            ?? Enumerable.Empty<int>()
-                    );
                     categoryList.Categories.Add(response);
                 }
 

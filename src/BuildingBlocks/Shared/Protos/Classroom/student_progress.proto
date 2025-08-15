@@ -75,14 +75,14 @@ message GrpcSectionProgressResponse {
 }
 
 message GrpcPagedLessonProgressResponse {
-	repeated LessonProgressModel lessonProgress = 1;
+	repeated LessonProgressModel items = 1;
 	int32 totalCount = 2;
 	int32 pageNumber = 3;
 	int32 pageSize = 4;
 	int32 totalPages = 5;
 }
 message GrpcPagedSectionProgressResponse {
-	repeated SectionProgressModel sectionProgress = 1;
+	repeated SectionProgressModel items = 1;
 	int32 totalCount = 2;
 	int32 pageNumber = 3;
 	int32 pageSize = 4;

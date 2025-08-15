@@ -1,22 +1,22 @@
 [
   {
-    "CourseId": 1,
+    "LessonId": 1,
     "SkillId": 1
   },
   {
-    "CourseId": 1,
+    "LessonId": 1,
     "SkillId": 2
   },
   {
-    "CourseId": 2,
+    "LessonId": 2,
     "SkillId": 4
   },
   {
-    "CourseId": 3,
+    "LessonId": 3,
     "SkillId": 5
   },
   {
-    "CourseId": 4,
+    "LessonId": 4,
     "SkillId": 3
   }
 ]

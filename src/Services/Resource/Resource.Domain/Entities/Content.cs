@@ -10,9 +10,9 @@ namespace Resource.Domain.Entities
         public ContentType ContentType { get; set; } = ContentType.Text;
 
         [Required]
-        public string ContentName { get; set; }
-        public string FileName { get; set; }
-        public string FileUrl { get; set; }
+        public string ContentBody { get; set; } = string.Empty;
+        public string? FileName { get; set; }
+        public string? FileUrl { get; set; }
         public DateTimeOffset? UploadDate { get; set; }
         public ContentStatus Status { get; set; } = ContentStatus.Draft;
 

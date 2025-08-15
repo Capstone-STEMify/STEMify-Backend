@@ -36,7 +36,7 @@ namespace Resource.Infrastructure.Extensions
             services.AddScoped<IFileReader, FileReader>();
             services.AddScoped<ResourceDbContextSeed>();
             services.AddScoped<ICourseRepository, CourseRepository>();
-            services.AddScoped<ICategoryRepository, CategoryRepository>();
+            services.AddScoped<ITopicRepository, TopicRepository>();
             services.AddScoped<IAgeRangeRepository, AgeRangeRepository>();
             services.AddScoped<ISkillRepository, SkillRepository>();
             services.AddScoped<IStandardRepository, StandardRepository>();

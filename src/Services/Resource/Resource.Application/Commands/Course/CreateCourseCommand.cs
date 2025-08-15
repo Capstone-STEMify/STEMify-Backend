@@ -7,18 +7,15 @@ namespace Resource.Application.Commands.Course
     public class CreateCourseCommand : IRequest<CourseResponse>
     {
         public string Title { get; set; }
+        public string Code { get; set; }
         public byte[] ImageBytes { get; set; }
         public string Slug { get; set; }
         public string Description { get; set; }
-        public int NumberOfSection { get; set; }
-        public int Duration { get; set; }
-        public CourseStatus Status { get; set; }
-        public bool IsPublic { get; set; }
+        public string StudentTasks { get; set; }
+        public string? Prerequisites { get; set; }
         public string CreatedByUserId { get; set; }
         public int AgeRangeId { get; set; }
-        public List<int> SkillIds { get; set; } = new List<int>();
-        public List<int> CategoryIds { get; set; } = new List<int>();
-        public List<int> StandardIds { get; set; } = new List<int>();
+        public CourseLevel Level { get; set; } = CourseLevel.Beginner;
     }
 
     public class CreateCourseCommandValidator : AbstractValidator<CreateCourseCommand>
@@ -31,6 +28,12 @@ namespace Resource.Application.Commands.Course
                 .MaximumLength(255)
                 .WithMessage("Title must not exceed 255 characters.");
 
+            RuleFor(x => x.Code)
+                .NotEmpty()
+                .WithMessage("Code is required.")
+                .MaximumLength(255)
+                .WithMessage("Code must not exceed 50 characters.");
+
             RuleFor(x => x.Slug)
                 .NotEmpty()
                 .WithMessage("Slug is required.")
@@ -42,16 +45,9 @@ namespace Resource.Application.Commands.Course
                 .WithMessage("Image size must not exceed 5 MB.");
 
             RuleFor(x => x.Description).NotEmpty().WithMessage("Description is required.");
+            RuleFor(x => x.StudentTasks).NotEmpty().WithMessage("Student tasks is required.");
 
-            RuleFor(x => x.NumberOfSection)
-                .GreaterThanOrEqualTo(0)
-                .WithMessage("Number of sections must be 0 or greater.");
-
-            RuleFor(x => x.Duration)
-                .GreaterThanOrEqualTo(0)
-                .WithMessage("Duration must be 0 or greater.");
-
-            RuleFor(x => x.Status).IsInEnum().WithMessage("Status must be a valid enum value.");
+            RuleFor(x => x.Level).IsInEnum().WithMessage("Status must be a valid enum value.");
 
             RuleFor(x => x.CreatedByUserId).NotEmpty().WithMessage("CreatedByUserId is required.");
         }

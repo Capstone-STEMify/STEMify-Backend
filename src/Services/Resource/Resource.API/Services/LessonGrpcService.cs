@@ -30,11 +30,14 @@ namespace Resource.API.Services
                     Title = request.Title,
                     ImageBytes = request.Image?.ToByteArray(),
                     Description = request.Description,
-                    Duration = request.Duration,
-                    Status = request.Status,
                     OrderIndex = request.OrderIndex,
                     CreatedByUserId = request.CreatedByUserId,
                     CourseId = request.CourseId,
+                    LearningOutcome = request.LearningOutcome,
+                    Requirement = request.Requirement,
+                    SkillIds = request.SkillIds.ToList(),
+                    TopicIds = request.TopicIds.ToList(),
+                    StandardIds = request.StandardIds.ToList(),
                 };
 
                 var result = await _mediator.Send(command);
@@ -185,7 +188,7 @@ namespace Resource.API.Services
                     CourseId = request.CourseId,
                     Duration = request.Duration,
                     AgeRangeId = request.AgeRangeId,
-                    CategoryId = request.CategoryId,
+                    TopicId = request.TopicId,
                     SkillId = request.SkillId,
                     StandardId = request.StandardId,
                     SortDirection = sortDirection,

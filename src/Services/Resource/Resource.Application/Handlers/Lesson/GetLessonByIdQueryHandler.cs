@@ -2,6 +2,7 @@
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Lesson;
 using Resource.Application.Specifications.Lessons;
+using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Lesson
@@ -32,6 +33,8 @@ namespace Resource.Application.Handlers.Lesson
                 {
                     Id = lesson.Id,
                     Description = lesson.Description,
+                    LearningOutcome = lesson.LearningOutcome,
+                    Requirements = lesson.Requirement,
                     Duration = lesson.Duration,
                     Status = (LessonStatus)lesson.Status,
                     OrderIndex = lesson.OrderIndex,
@@ -54,29 +57,15 @@ namespace Resource.Application.Handlers.Lesson
                     lesson.Sections?.Select(x => x.Id) ?? Enumerable.Empty<int>()
                 );
 
-                response.CategoryNames.AddRange(
-                    lesson
-                        .Course?.CourseCategories?.Where(cc =>
-                            cc.Category != null && !string.IsNullOrEmpty(cc.Category.CategoryName)
-                        )
-                        .Select(cc => cc.Category.CategoryName) ?? Enumerable.Empty<string>()
-                );
-
                 response.SkillNames.AddRange(
-                    lesson
-                        .Course?.CourseSkills?.Where(cc =>
-                            cc.Skill != null && !string.IsNullOrEmpty(cc.Skill.SkillName)
-                        )
-                        .Select(cc => cc.Skill.SkillName) ?? Enumerable.Empty<string>()
-                );
-
+                    lesson.LessonSkills?.Where(cc => cc.Skill != null && !string.IsNullOrEmpty(cc.Skill.SkillName))
+                    .Select(cc => cc.Skill.SkillName) ?? Enumerable.Empty<string>());
+                response.TopicNames.AddRange(
+                    lesson.LessonTopics?.Where(cc => cc.Topic != null && !string.IsNullOrEmpty(cc.Topic.Name))
+                    .Select(cc => cc.Topic.Name) ?? Enumerable.Empty<string>());
                 response.StandardNames.AddRange(
-                    lesson
-                        .Course?.CourseStandards?.Where(cc =>
-                            cc.Standard != null && !string.IsNullOrEmpty(cc.Standard.StandardName)
-                        )
-                        .Select(cc => cc.Standard.StandardName) ?? Enumerable.Empty<string>()
-                );
+                    lesson.LessonStandards?.Where(cc => cc.Standard != null && !string.IsNullOrEmpty(cc.Standard.Name))
+                    .Select(cc => cc.Standard.Name) ?? Enumerable.Empty<string>());
 
                 return response;
             }

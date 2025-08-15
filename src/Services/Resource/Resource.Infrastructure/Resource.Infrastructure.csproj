@@ -13,13 +13,13 @@
     <None Update="Helpers\SeedData\ageRangeData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Helpers\SeedData\categoryData.json">
+    <None Update="Helpers\SeedData\topicData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Helpers\SeedData\courseAgeRangeData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Helpers\SeedData\courseCategoryData.json">
+    <None Update="Helpers\SeedData\lessonTopicData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Helpers\SeedData\contentData.json">
@@ -43,10 +43,10 @@
     <None Update="Helpers\SeedData\courseData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Helpers\SeedData\courseSkillData.json">
+    <None Update="Helpers\SeedData\lessonSkillData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Helpers\SeedData\courseStandardData.json">
+    <None Update="Helpers\SeedData\lessonStandardData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Helpers\SeedData\skillData.json">

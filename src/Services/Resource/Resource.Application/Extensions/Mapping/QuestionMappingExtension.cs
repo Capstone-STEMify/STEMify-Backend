@@ -42,7 +42,7 @@ namespace Resource.Application.Extensions.Mapping
                 TotalPages = paged.TotalPages,
             };
 
-            response.Questions.AddRange(paged.Items.Select(mapper));
+            response.Items.AddRange(paged.Items.Select(mapper));
             return response;
         }
     }

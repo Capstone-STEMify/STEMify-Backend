@@ -86,7 +86,7 @@ namespace Resource.Application.Handlers.AgeRange
                         MaxAge = AgeRange.MaxAge,
                     };
 
-                    response.AgeRanges.Add(AgeRangeResponse);
+                    response.Items.Add(AgeRangeResponse);
                 }
 
                 _logger.LogTrace("✅ QueryAgeRanges completed successfully");

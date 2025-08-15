@@ -35,21 +35,20 @@ namespace Resource.Application.Handlers.Category
 
                 var pageRequest = filter.ToPageRequest();
 
-                Expression<Func<Domain.Entities.Category, bool>> predicate = c =>
+                Expression<Func<Domain.Entities.Topic, bool>> predicate = c =>
                     (
                         string.IsNullOrEmpty(filter.Search)
-                        || c.CategoryName.ToLower().Contains(filter.Search)
-                        || c.Slug.ToLower().Contains(filter.Search)
+                        || c.Name.ToLower().Contains(filter.Search)
                     );
 
-                Expression<Func<Domain.Entities.Category, object>>? sortExpression =
+                Expression<Func<Domain.Entities.Topic, object>>? sortExpression =
                     request.OrderBy?.ToLower() switch
                     {
-                        "name" => c => c.CategoryName,
-                        _ => c => c.CategoryName,
+                        "name" => c => c.Name,
+                        _ => c => c.Name,
                     };
 
-                var paged = await _unitOfWork.Categories.GetByPageFilter(
+                var paged = await _unitOfWork.Topics.GetByPageFilter(
                     pageRequest,
                     sortExpression: sortExpression,
                     predicate: predicate,
@@ -69,11 +68,10 @@ namespace Resource.Application.Handlers.Category
                     var CategoryResponse = new CategoryResponse
                     {
                         Id = Category.Id,
-                        CategoryName = Category.CategoryName,
-                        Slug = Category.Slug,
+                        CategoryName = Category.Name,
                     };
 
-                    response.Categories.Add(CategoryResponse);
+                    response.Items.Add(CategoryResponse);
                 }
 
                 return response;

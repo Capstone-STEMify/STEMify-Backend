@@ -15,18 +15,18 @@ namespace Resource.Domain.Constants
             public static string JsonPath = Path.Combine("Helpers", "SeedData");
 
             public static string CoursePath = Path.Combine(JsonPath, "courseData.json");
-            public static string CategoryPath = Path.Combine(JsonPath, "categoryData.json");
+            public static string TopicPath = Path.Combine(JsonPath, "topicData.json");
             public static string AgeRangePath = Path.Combine(JsonPath, "ageRangeData.json");
             public static string SkillPath = Path.Combine(JsonPath, "skillData.json");
             public static string StandardPath = Path.Combine(JsonPath, "standardData.json");
-            public static string CourseCategoryPath = Path.Combine(
+            public static string LessonTopicPath = Path.Combine(
                 JsonPath,
-                "courseCategoryData.json"
+                "lessonTopicData.json"
             );
-            public static string CourseSkillPath = Path.Combine(JsonPath, "courseSkillData.json");
-            public static string CourseStandardPath = Path.Combine(
+            public static string LessonSkillPath = Path.Combine(JsonPath, "lessonSkillData.json");
+            public static string LessonStandardPath = Path.Combine(
                 JsonPath,
-                "courseStandardData.json"
+                "lessonStandardData.json"
             );
             public static string LessonPath = Path.Combine(JsonPath, "lessonData.json");
             public static string SectionPath = Path.Combine(JsonPath, "sectionData.json");
