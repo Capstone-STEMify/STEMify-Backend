@@ -50,9 +50,14 @@ namespace Resource.Application.Handlers.Lesson
 
                 if (!string.IsNullOrEmpty(request.Description))
                     lesson.Description = request.Description;
-                lesson.Status = (Domain.Enums.LessonStatus)(int)request.Status;
+                if (request.Status.HasValue)
+                    lesson.Status = (Domain.Enums.LessonStatus)(int)request.Status;
                 if (!string.IsNullOrEmpty(request.Title))
                     lesson.Title = request.Title;
+                if (!string.IsNullOrEmpty(request.LearningOutcome))
+                    lesson.LearningOutcome = request.LearningOutcome;
+                if (!string.IsNullOrEmpty(request.Requirement))
+                    lesson.Requirement = request.Requirement;
                 if (request.OrderIndex.HasValue)
                     lesson.OrderIndex = request.OrderIndex.Value;
                 lesson.ImageUrl = imageUrl;
