@@ -1,7 +1,7 @@
 [
   {
     "ContentType": "Text",
-    "ContentName": "## **STRUCTURE**\n\nWhen starting Urban Planning, you will be able to:\n\n- **Recognize** that a city is a large community made up of many smaller communities, where many people live and work together.  \n- **Explain** the needs and challenges of people living in a city as well as potential problems or design constraints in particular cities.  \n- **Construct** models of a solar panel array for the city’s sustainable infrastructure.  \n- **Build** a unified city layout planning out the energy, transportation, green spaces, and housing for the community to live.  \n- **Reflect** on the challenges that urban planners face in creating sustainable cities through student designs.  \n- **Extend** learning through opportunities to expand city design with a focus on sustainability and innovation.",
+    "ContentBody": "## **STRUCTURE**\n\nWhen starting Urban Planning, you will be able to:\n\n- **Recognize** that a city is a large community made up of many smaller communities, where many people live and work together.  \n- **Explain** the needs and challenges of people living in a city as well as potential problems or design constraints in particular cities.  \n- **Construct** models of a solar panel array for the city’s sustainable infrastructure.  \n- **Build** a unified city layout planning out the energy, transportation, green spaces, and housing for the community to live.  \n- **Reflect** on the challenges that urban planners face in creating sustainable cities through student designs.  \n- **Extend** learning through opportunities to expand city design with a focus on sustainability and innovation.",
     "FileName": "",
     "FileUrl": "",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -10,7 +10,7 @@
   },
   {
     "ContentType": "Text",
-    "ContentName": "# **Facilitation and Collaboration Work**\n\n*Strategies on how to facilitate collaborative environments between students during the lesson.*\n\nThe nature of this lesson is for large group work as this lesson is heavy on material usage with STEAM Classroom.\n\n---\n\n### **Warm-up and Imagine**\n\nStudents can read and answer questions independently or as a group during [Warm-up](#) and [Imagine](#) sections.\n\n---\n\n### **Create and Build**\n\nDuring the [Create](#) and [Build](#) sections of this lesson it is great for students to work in groups of 3–5 building a city together. Sharing ideas among peers and helping each other is encouraged during this process. You can have students in each group work on a unique city or even combine all groups' cities into one large classroom cityscape.\n\n---\n\n### **Reflect**\n\nFor the **Reflect** section, this can be a large classroom discussion or within each group. You can use the **Student Journal** asset as a helpful resource to capture ideas and processes on the computer or printed ahead and distributed.\n\n---\n\n### **Challenges**\n\nWhen approaching the [Challenges](#) section, this is an opportunity for groups collectively to research a topic of interest by searching on their own or start from a list of student-friendly resources online. When exploring a topic of interest student groups will apply this knowledge to extend their projects.",
+    "ContentBody": "# **Facilitation and Collaboration Work**\n\n*Strategies on how to facilitate collaborative environments between students during the lesson.*\n\nThe nature of this lesson is for large group work as this lesson is heavy on material usage with STEAM Classroom.\n\n---\n\n### **Warm-up and Imagine**\n\nStudents can read and answer questions independently or as a group during [Warm-up](#) and [Imagine](#) sections.\n\n---\n\n### **Create and Build**\n\nDuring the [Create](#) and [Build](#) sections of this lesson it is great for students to work in groups of 3–5 building a city together. Sharing ideas among peers and helping each other is encouraged during this process. You can have students in each group work on a unique city or even combine all groups' cities into one large classroom cityscape.\n\n---\n\n### **Reflect**\n\nFor the **Reflect** section, this can be a large classroom discussion or within each group. You can use the **Student Journal** asset as a helpful resource to capture ideas and processes on the computer or printed ahead and distributed.\n\n---\n\n### **Challenges**\n\nWhen approaching the [Challenges](#) section, this is an opportunity for groups collectively to research a topic of interest by searching on their own or start from a list of student-friendly resources online. When exploring a topic of interest student groups will apply this knowledge to extend their projects.",
     "FileName": "",
     "FileUrl": "",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -19,7 +19,7 @@
   },
   {
     "ContentType": "Video",
-    "ContentName": "In the philosophy of Greek philosopher Plato, he saw geometry and mathematics existing in their own ideal world. The 5 Platonic solids are connected to nature through the association of natural elements earth, fire, air, water, and the universe from which the world was made. Explore how humans interact with geometry and mathematics and realize the beauty behind them in everyday life.",
+    "ContentBody": "In the philosophy of Greek philosopher Plato, he saw geometry and mathematics existing in their own ideal world. The 5 Platonic solids are connected to nature through the association of natural elements earth, fire, air, water, and the universe from which the world was made. Explore how humans interact with geometry and mathematics and realize the beauty behind them in everyday life.",
     "FileName": "Build the Platonic Solids",
     "FileUrl": "https://www.youtube.com/watch?v=ubChdzfykHg",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -28,7 +28,7 @@
   },
   {
     "ContentType": "Text",
-    "ContentName": "Creature Features List",
+    "ContentBody": "Creature Features List",
     "FileName": "",
     "FileUrl": "",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -37,7 +37,7 @@
   },
   {
     "ContentType": "Video",
-    "ContentName": "How to Make Moving Parts",
+    "ContentBody": "How to Make Moving Parts",
     "FileName": "",
     "FileUrl": "",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -46,7 +46,7 @@
   },
   {
     "ContentType": "Text",
-    "ContentName": "Presentation Tips",
+    "ContentBody": "Presentation Tips",
     "FileName": "",
     "FileUrl": "",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -55,7 +55,7 @@
   },
   {
     "ContentType": "Text",
-    "ContentName": "micro:bit Interface Overview",
+    "ContentBody": "micro:bit Interface Overview",
     "FileName": "",
     "FileUrl": "",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -64,7 +64,7 @@
   },
   {
     "ContentType": "Document",
-    "ContentName": "Sample micro:bit Program",
+    "ContentBody": "Sample micro:bit Program",
     "FileName": "microbit_sample.pdf",
     "FileUrl": "/files/microbit_sample.pdf",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -73,7 +73,7 @@
   },
   {
     "ContentType": "Text",
-    "ContentName": "City Layout Ideas",
+    "ContentBody": "City Layout Ideas",
     "FileName": "",
     "FileUrl": "",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -82,7 +82,7 @@
   },
   {
     "ContentType": "Document",
-    "ContentName": "Decorating Examples",
+    "ContentBody": "Decorating Examples",
     "FileName": "city_decor.jpg",
     "FileUrl": "/files/city_decor.jpg",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -91,7 +91,7 @@
   },
   {
     "ContentType": "Text",
-    "ContentName": "## **STRUCTURE**\n\nWhen starting Urban Planning, you will be able to:\n\n- **Recognize** that a city is a large community made up of many smaller communities, where many people live and work together.  \n- **Explain** the needs and challenges of people living in a city as well as potential problems or design constraints in particular cities.  \n- **Construct** models of a solar panel array for the city’s sustainable infrastructure.  \n- **Build** a unified city layout planning out the energy, transportation, green spaces, and housing for the community to live.  \n- **Reflect** on the challenges that urban planners face in creating sustainable cities through student designs.  \n- **Extend** learning through opportunities to expand city design with a focus on sustainability and innovation.",
+    "ContentBody": "## **STRUCTURE**\n\nWhen starting Urban Planning, you will be able to:\n\n- **Recognize** that a city is a large community made up of many smaller communities, where many people live and work together.  \n- **Explain** the needs and challenges of people living in a city as well as potential problems or design constraints in particular cities.  \n- **Construct** models of a solar panel array for the city’s sustainable infrastructure.  \n- **Build** a unified city layout planning out the energy, transportation, green spaces, and housing for the community to live.  \n- **Reflect** on the challenges that urban planners face in creating sustainable cities through student designs.  \n- **Extend** learning through opportunities to expand city design with a focus on sustainability and innovation.",
     "FileName": "",
     "FileUrl": "",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -100,7 +100,7 @@
   },
   {
     "ContentType": "Text",
-    "ContentName": "## **STRUCTURE**\n\nWhen starting Urban Planning, you will be able to:\n\n- **Recognize** that a city is a large community made up of many smaller communities, where many people live and work together.  \n- **Explain** the needs and challenges of people living in a city as well as potential problems or design constraints in particular cities.  \n- **Construct** models of a solar panel array for the city’s sustainable infrastructure.  \n- **Build** a unified city layout planning out the energy, transportation, green spaces, and housing for the community to live.  \n- **Reflect** on the challenges that urban planners face in creating sustainable cities through student designs.  \n- **Extend** learning through opportunities to expand city design with a focus on sustainability and innovation.",
+    "ContentBody": "## **STRUCTURE**\n\nWhen starting Urban Planning, you will be able to:\n\n- **Recognize** that a city is a large community made up of many smaller communities, where many people live and work together.  \n- **Explain** the needs and challenges of people living in a city as well as potential problems or design constraints in particular cities.  \n- **Construct** models of a solar panel array for the city’s sustainable infrastructure.  \n- **Build** a unified city layout planning out the energy, transportation, green spaces, and housing for the community to live.  \n- **Reflect** on the challenges that urban planners face in creating sustainable cities through student designs.  \n- **Extend** learning through opportunities to expand city design with a focus on sustainability and innovation.",
     "FileName": "",
     "FileUrl": "",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -109,7 +109,7 @@
   },
   {
     "ContentType": "Text",
-    "ContentName": "## **STRUCTURE**\n\nWhen starting Urban Planning, you will be able to:\n\n- **Recognize** that a city is a large community made up of many smaller communities, where many people live and work together.  \n- **Explain** the needs and challenges of people living in a city as well as potential problems or design constraints in particular cities.  \n- **Construct** models of a solar panel array for the city’s sustainable infrastructure.  \n- **Build** a unified city layout planning out the energy, transportation, green spaces, and housing for the community to live.  \n- **Reflect** on the challenges that urban planners face in creating sustainable cities through student designs.  \n- **Extend** learning through opportunities to expand city design with a focus on sustainability and innovation.",
+    "ContentBody": "## **STRUCTURE**\n\nWhen starting Urban Planning, you will be able to:\n\n- **Recognize** that a city is a large community made up of many smaller communities, where many people live and work together.  \n- **Explain** the needs and challenges of people living in a city as well as potential problems or design constraints in particular cities.  \n- **Construct** models of a solar panel array for the city’s sustainable infrastructure.  \n- **Build** a unified city layout planning out the energy, transportation, green spaces, and housing for the community to live.  \n- **Reflect** on the challenges that urban planners face in creating sustainable cities through student designs.  \n- **Extend** learning through opportunities to expand city design with a focus on sustainability and innovation.",
     "FileName": "",
     "FileUrl": "",
     "UploadDate": "2025-06-19T00:00:00Z",
@@ -118,7 +118,7 @@
   },
   {
     "ContentType": "Text",
-    "ContentName": "## **STRUCTURE**\n\nWhen starting Urban Planning, you will be able to:\n\n- **Recognize** that a city is a large community made up of many smaller communities, where many people live and work together.  \n- **Explain** the needs and challenges of people living in a city as well as potential problems or design constraints in particular cities.  \n- **Construct** models of a solar panel array for the city’s sustainable infrastructure.  \n- **Build** a unified city layout planning out the energy, transportation, green spaces, and housing for the community to live.  \n- **Reflect** on the challenges that urban planners face in creating sustainable cities through student designs.  \n- **Extend** learning through opportunities to expand city design with a focus on sustainability and innovation.",
+    "ContentBody": "## **STRUCTURE**\n\nWhen starting Urban Planning, you will be able to:\n\n- **Recognize** that a city is a large community made up of many smaller communities, where many people live and work together.  \n- **Explain** the needs and challenges of people living in a city as well as potential problems or design constraints in particular cities.  \n- **Construct** models of a solar panel array for the city’s sustainable infrastructure.  \n- **Build** a unified city layout planning out the energy, transportation, green spaces, and housing for the community to live.  \n- **Reflect** on the challenges that urban planners face in creating sustainable cities through student designs.  \n- **Extend** learning through opportunities to expand city design with a focus on sustainability and innovation.",
     "FileName": "",
     "FileUrl": "",
     "UploadDate": "2025-06-19T00:00:00Z",
