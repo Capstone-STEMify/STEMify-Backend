@@ -31,7 +31,7 @@ namespace Resource.Application.Handlers.Category
                 if (category == null)
                     return null;
 
-                category.Name = request.CategoryName;
+                category.Name = request.Name;
 
                 await _unitOfWork.Topics.UpdateAsync(category, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);

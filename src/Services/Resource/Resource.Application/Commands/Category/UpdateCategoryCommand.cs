@@ -7,8 +7,7 @@ namespace Resource.Application.Commands.Category
     public class UpdateCategoryCommand : IRequest<CategoryResponse>
     {
         public int Id { get; set; }
-        public string CategoryName { get; set; }
-        public string Slug { get; set; }
+        public string Name { get; set; }
     }
 
     public class UpdateCategoryCommandValidator : AbstractValidator<UpdateCategoryCommand>
@@ -17,17 +16,11 @@ namespace Resource.Application.Commands.Category
         {
             RuleFor(x => x.Id).GreaterThan(0).WithMessage("Id must be greater than zero.");
 
-            RuleFor(x => x.CategoryName)
+            RuleFor(x => x.Name)
                 .NotEmpty()
                 .WithMessage("Category name is required.")
                 .MaximumLength(100)
                 .WithMessage("Category name must not exceed 100 characters.");
-
-            RuleFor(x => x.Slug)
-                .NotEmpty()
-                .WithMessage("Slug is required.")
-                .MaximumLength(100)
-                .WithMessage("Slug must not exceed 100 characters.");
         }
     }
 }
