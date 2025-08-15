@@ -129,17 +129,9 @@ services:
   gateway-service:
     image: ${DOCKERHUB_USERNAME}/stemify:gateway-service
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=Docker
       - ASPNETCORE_URLS=http://+:80
-      - GrpcClassroomUrl=http://classroom-service:5001
-      - GrpcResourceUrl=http://resource-service:5003
-      - GrpcNotificationUrl=http://notification-service:5004
-      - GrpcUserUrl=http://identity-api-service:5002
       - IdentityServiceUrl=http://identity-service
-      - RedisConfig__Host=redis
-      - RedisConfig__Port=6379
-      - RedisConfig__Password=secret
-      - RedisConfig__Ssl=false
       - ClientApp=https://stemify-deploy.vercel.app
     ports:
       - 6001:80
