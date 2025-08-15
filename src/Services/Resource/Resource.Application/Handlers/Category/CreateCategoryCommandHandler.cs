@@ -33,7 +33,7 @@ namespace Resource.Application.Handlers.Category
                 return new CategoryResponse()
                 {
                     Id = category.Id,
-                    CategoryName = category.Name,
+                    Name = category.Name,
                 };
             }
             catch (Exception ex)

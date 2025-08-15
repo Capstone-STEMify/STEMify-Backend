@@ -68,7 +68,7 @@ namespace Resource.Application.Handlers.Category
                     var CategoryResponse = new CategoryResponse
                     {
                         Id = Category.Id,
-                        CategoryName = Category.Name,
+                        Name = Category.Name,
                     };
 
                     response.Items.Add(CategoryResponse);
