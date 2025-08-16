@@ -14,7 +14,7 @@ properties:
         autoConfigureDataProtection: true
     ingress:
       external: true
-      targetPort: {{ targetPortOrDefault 8080 }}
+      targetPort: {{ targetPortOrDefault 8085 }}
       transport: auto
       allowInsecure: true
     registries:
@@ -50,9 +50,9 @@ properties:
           - name: services__resource-api__https__0
             value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: GrpcClassroomUrl
-            value: http://classroom-api:8080
+            value: http://classroom-api:8081
           - name: GrpcResourceUrl
-            value: http://resource-api:8080
+            value: http://resource-api:8082
           - name: IdentityServiceUrl
             value: http://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ClientApp
@@ -66,10 +66,10 @@ properties:
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8080 }}
+            value: http://+:{{ targetPortOrDefault 8085 }}
           # Add environment variables to support dual protocol
           - name: ASPNETCORE_HTTP_PORTS
-            value: '{{ targetPortOrDefault 8080 }}'
+            value: '{{ targetPortOrDefault 8085 }}'
           - name: ASPNETCORE_HTTPS_PORTS
             value: ''
     scale:

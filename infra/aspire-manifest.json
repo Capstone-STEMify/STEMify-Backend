@@ -64,7 +64,7 @@
         "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES": "true",
         "OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY": "in_memory",
         "ASPNETCORE_FORWARDEDHEADERS_ENABLED": "true",
-        "HTTP_PORTS": "{identity.bindings.http.targetPort}",
+        "HTTP_PORTS": "8084",
         "ConnectionStrings__stemifyidentity": "{stemifyidentity.connectionString}"
       },
       "bindings": {
@@ -72,13 +72,15 @@
           "scheme": "http",
           "protocol": "tcp",
           "transport": "http2",
-          "external": true
+          "external": true,
+          "targetPort": 8084
         },
         "https": {
           "scheme": "https",
           "protocol": "tcp",
           "transport": "http2",
-          "external": true
+          "external": true,
+          "targetPort": 8084
         }
       }
     },
@@ -90,7 +92,7 @@
         "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES": "true",
         "OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY": "in_memory",
         "ASPNETCORE_FORWARDEDHEADERS_ENABLED": "true",
-        "HTTP_PORTS": "{identity-api.bindings.http.targetPort}",
+        "HTTP_PORTS": "8083",
         "ConnectionStrings__stemifyidentity": "{stemifyidentity.connectionString}",
         "services__identity__http__0": "{identity.bindings.http.url}",
         "services__identity__https__0": "{identity.bindings.https.url}"
@@ -100,13 +102,15 @@
           "scheme": "http",
           "protocol": "tcp",
           "transport": "http2",
-          "external": true
+          "external": true,
+          "targetPort": 8083
         },
         "https": {
           "scheme": "https",
           "protocol": "tcp",
           "transport": "http2",
-          "external": true
+          "external": true,
+          "targetPort": 8083
         }
       }
     },
@@ -143,7 +147,7 @@
         "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES": "true",
         "OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY": "in_memory",
         "ASPNETCORE_FORWARDEDHEADERS_ENABLED": "true",
-        "HTTP_PORTS": "{classroom-api.bindings.http.targetPort}",
+        "HTTP_PORTS": "8081",
         "ConnectionStrings__stemifyclassroom": "{stemifyclassroom.connectionString}",
         "RabbitMq__Url": "{rabbitmq-url.value}"
       },
@@ -152,13 +156,15 @@
           "scheme": "http",
           "protocol": "tcp",
           "transport": "http2",
-          "external": true
+          "external": true,
+          "targetPort": 8081
         },
         "https": {
           "scheme": "https",
           "protocol": "tcp",
           "transport": "http2",
-          "external": true
+          "external": true,
+          "targetPort": 8081
         }
       }
     },
@@ -170,7 +176,7 @@
         "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES": "true",
         "OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY": "in_memory",
         "ASPNETCORE_FORWARDEDHEADERS_ENABLED": "true",
-        "HTTP_PORTS": "{resource-api.bindings.http.targetPort}",
+        "HTTP_PORTS": "8082",
         "ConnectionStrings__stemifyresource": "{stemifyresource.connectionString}"
       },
       "bindings": {
@@ -178,13 +184,15 @@
           "scheme": "http",
           "protocol": "tcp",
           "transport": "http2",
-          "external": true
+          "external": true,
+          "targetPort": 8082
         },
         "https": {
           "scheme": "https",
           "protocol": "tcp",
           "transport": "http2",
-          "external": true
+          "external": true,
+          "targetPort": 8082
         }
       }
     },
@@ -225,7 +233,7 @@
         "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES": "true",
         "OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY": "in_memory",
         "ASPNETCORE_FORWARDEDHEADERS_ENABLED": "true",
-        "HTTP_PORTS": "{apigateway.bindings.http.targetPort}",
+        "HTTP_PORTS": "8085",
         "services__identity__http__0": "{identity.bindings.http.url}",
         "services__identity__https__0": "{identity.bindings.https.url}",
         "services__identity-api__http__0": "{identity-api.bindings.http.url}",
@@ -242,13 +250,15 @@
           "scheme": "http",
           "protocol": "tcp",
           "transport": "http2",
-          "external": true
+          "external": true,
+          "targetPort": 8085
         },
         "https": {
           "scheme": "https",
           "protocol": "tcp",
           "transport": "http2",
-          "external": true
+          "external": true,
+          "targetPort": 8085
         }
       }
     },

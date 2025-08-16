@@ -78,8 +78,8 @@ await _hubContext.Clients.User(userId).SendAsync("ReceiveNotification", notifica
 ```
 
 #### **4. Service Discovery & Load Balancing**
-- **Internal Service URLs**: `http://classroom-api:8080`, `http://resource-api:8080`
-- **Port Configuration**: Single port (8080) for Azure Container Apps
+- **Internal Service URLs**: `http://classroom-api:8081`, `http://resource-api:8082`
+- **Port Configuration**: Unique ports for each service in Azure Container Apps
 - **Protocol Support**: HTTP/1.1 + HTTP/2 (h2c) for gRPC compatibility
 
 ## 🔧 Core Services Architecture
@@ -298,12 +298,19 @@ services:
 
 #### **Single-Port Architecture**
 ```csharp
-// All services configured for port 8080 in production
+// Each service now uses unique ports in Azure Container Apps
 if (!builder.Environment.IsDevelopment())
 {
     builder.WebHost.ConfigureKestrel(options =>
     {
-        options.ListenAnyIP(8080, listenOptions =>
+        // Identity Web: Port 8084
+        // Identity API: Port 8083  
+        // Classroom API: Port 8081
+        // Resource API: Port 8082
+        // API Gateway: Port 8085
+        var port = builder.Configuration.GetValue("PORT", 8080);
+        
+        options.ListenAnyIP(port, listenOptions =>
         {
             // Support both HTTP/1.1 and HTTP/2 for gRPC
             listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
@@ -314,10 +321,12 @@ if (!builder.Environment.IsDevelopment())
 
 #### **Service Discovery**
 ```csharp
-// Internal communication URLs
-services__classroom-api__http__0: "http://classroom-api:8080"
-services__resource-api__http__0: "http://resource-api:8080"
-services__identity-api__http__0: "http://identity-api:8080"
+// Internal communication URLs with unique ports
+services__classroom-api__http__0: "http://classroom-api:8081"
+services__resource-api__http__0: "http://resource-api:8082"
+services__identity-api__http__0: "http://identity-api:8083"
+services__identity__http__0: "http://identity:8084"
+services__apigateway__http__0: "http://apigateway:8085"
 ```
 
 ### **Infrastructure as Code (Bicep)**

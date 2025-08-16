@@ -14,7 +14,7 @@ properties:
         autoConfigureDataProtection: true
     ingress:
       external: true
-      targetPort: {{ targetPortOrDefault 8080 }}
+      targetPort: {{ targetPortOrDefault 8083 }}
       transport: auto
       allowInsecure: true
     registries:
@@ -48,17 +48,17 @@ properties:
             secretRef: connectionstrings--stemifyidentity
           # Add environment variables to support dual protocol
           - name: ASPNETCORE_HTTP_PORTS
-            value: '{{ targetPortOrDefault 8080 }}'
+            value: '{{ targetPortOrDefault 8083 }}'
           - name: ASPNETCORE_HTTPS_PORTS
             value: ''
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8080 }}
+            value: http://+:{{ targetPortOrDefault 8083 }}
           - name: Kestrel__Endpoints__Http__Protocols
             value: Http1AndHttp2
           - name: Kestrel__Endpoints__Http__Url
-            value: http://+:{{ targetPortOrDefault 8080 }}
+            value: http://+:{{ targetPortOrDefault 8083 }}
         # Add health probes to ensure proper startup order
         # probes:
         #   - type: Startup
