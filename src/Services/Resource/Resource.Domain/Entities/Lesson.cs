@@ -13,9 +13,11 @@ namespace Resource.Domain.Entities
 
         [Required]
         public string Description { get; set; } = string.Empty;
+
         [Required]
         public string LearningOutcome { get; set; } = string.Empty;
         public string? Requirement { get; set; }
+
         [Required]
         public int Duration { get; set; } = 0;
 
@@ -31,9 +33,12 @@ namespace Resource.Domain.Entities
 
         // Navigation properties
         public virtual ICollection<Section> Sections { get; set; } = new List<Section>();
-        public virtual ICollection<LessonSkill> LessonSkills { get; set; } = new List<LessonSkill>();
-        public virtual ICollection<LessonTopic> LessonTopics { get; set; } = new List<LessonTopic>();
-        public virtual ICollection<LessonStandard> LessonStandards { get; set; } = new List<LessonStandard>();
+        public virtual ICollection<LessonSkill> LessonSkills { get; set; } =
+            new List<LessonSkill>();
+        public virtual ICollection<LessonTopic> LessonTopics { get; set; } =
+            new List<LessonTopic>();
+        public virtual ICollection<LessonStandard> LessonStandards { get; set; } =
+            new List<LessonStandard>();
         public virtual Course Course { get; set; }
     }
 }

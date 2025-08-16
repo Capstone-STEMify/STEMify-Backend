@@ -8,6 +8,6 @@
         Published = 4, // Live and available for learners.
         Archived = 5, // Archived, no longer actively maintained but still accessible.
         Rejected = 6, // Rejected during review process.
-        Deleted = 7 // Course is deleted, no longer available.
+        Deleted = 7, // Course is deleted, no longer available.
     }
 }

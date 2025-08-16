@@ -57,30 +57,37 @@ namespace Resource.Application.Handlers.Course
                 };
 
                 response.SkillNames.AddRange(
-                    course.Lessons?
-                        .SelectMany(lesson => lesson.LessonSkills ?? Enumerable.Empty<LessonSkill>())
-                        .Where(ls => ls.Skill != null && !string.IsNullOrWhiteSpace(ls.Skill.SkillName))
+                    course
+                        .Lessons?.SelectMany(lesson =>
+                            lesson.LessonSkills ?? Enumerable.Empty<LessonSkill>()
+                        )
+                        .Where(ls =>
+                            ls.Skill != null && !string.IsNullOrWhiteSpace(ls.Skill.SkillName)
+                        )
                         .Select(ls => ls.Skill.SkillName)
-                        .Distinct()
-                        ?? Enumerable.Empty<string>()
+                        .Distinct() ?? Enumerable.Empty<string>()
                 );
 
                 response.TopicNames.AddRange(
-                    course.Lessons?
-                        .SelectMany(lesson => lesson.LessonTopics ?? Enumerable.Empty<LessonTopic>())
+                    course
+                        .Lessons?.SelectMany(lesson =>
+                            lesson.LessonTopics ?? Enumerable.Empty<LessonTopic>()
+                        )
                         .Where(ls => ls.Topic != null && !string.IsNullOrWhiteSpace(ls.Topic.Name))
                         .Select(ls => ls.Topic.Name)
-                        .Distinct()
-                        ?? Enumerable.Empty<string>()
+                        .Distinct() ?? Enumerable.Empty<string>()
                 );
 
                 response.StandardNames.AddRange(
-                    course.Lessons?
-                        .SelectMany(lesson => lesson.LessonStandards ?? Enumerable.Empty<LessonStandard>())
-                        .Where(ls => ls.Standard != null && !string.IsNullOrWhiteSpace(ls.Standard.Name))
+                    course
+                        .Lessons?.SelectMany(lesson =>
+                            lesson.LessonStandards ?? Enumerable.Empty<LessonStandard>()
+                        )
+                        .Where(ls =>
+                            ls.Standard != null && !string.IsNullOrWhiteSpace(ls.Standard.Name)
+                        )
                         .Select(ls => ls.Standard.Name)
-                        .Distinct()
-                        ?? Enumerable.Empty<string>()
+                        .Distinct() ?? Enumerable.Empty<string>()
                 );
 
                 response.LessonIds.AddRange(

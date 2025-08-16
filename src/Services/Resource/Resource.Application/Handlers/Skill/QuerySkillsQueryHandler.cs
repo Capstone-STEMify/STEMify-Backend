@@ -67,7 +67,7 @@ namespace Resource.Application.Handlers.Skill
                     var SkillResponse = new SkillResponse
                     {
                         Id = Skill.Id,
-                        SkillName = Skill.SkillName
+                        SkillName = Skill.SkillName,
                     };
 
                     response.Items.Add(SkillResponse);

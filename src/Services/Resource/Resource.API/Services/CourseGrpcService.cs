@@ -32,9 +32,10 @@ namespace Resource.API.Services
                     Code = request.Code,
                     StudentTasks = request.StudentTasks,
                     Prerequisites = request.Prerequisites,
-                    Level = request.Level == CourseLevel.LevelUnspecified
-                        ? CourseLevel.Beginner
-                        : request.Level,
+                    Level =
+                        request.Level == CourseLevel.LevelUnspecified
+                            ? CourseLevel.Beginner
+                            : request.Level,
                     Slug = request.Slug,
                     Description = request.Description,
                     CreatedByUserId = request.CreatedByUserId,
@@ -96,10 +97,9 @@ namespace Resource.API.Services
                     ImageBytes = request.Image?.ToByteArray(),
                     Slug = request.Slug,
                     Description = request.Description,
-                    Status = request.Status == CourseStatus.StatusUnspecified ? null : request.Status,
-                    Level = request.Level == CourseLevel.LevelUnspecified
-                        ? null
-                        : request.Level,
+                    Status =
+                        request.Status == CourseStatus.StatusUnspecified ? null : request.Status,
+                    Level = request.Level == CourseLevel.LevelUnspecified ? null : request.Level,
                 };
 
                 var result = await _mediator.Send(command);
@@ -215,7 +215,5 @@ namespace Resource.API.Services
                 );
             }
         }
-
-        
     }
 }

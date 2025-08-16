@@ -88,9 +88,7 @@ public class Program
         });
 
         // Add services to the container.
-        builder.Services
-            .AddGrpc()
-            .AddJsonTranscoding();
+        builder.Services.AddGrpc().AddJsonTranscoding();
 
         var app = builder.Build();
 

@@ -25,10 +25,7 @@ namespace Resource.Application.Specifications.Lessons
     {
         public LessonWithIncludesSpecification()
         {
-            Query
-                .Include(c => c.Sections)
-                .Include(c => c.Course)
-                .ThenInclude(c => c.AgeRange);
+            Query.Include(c => c.Sections).Include(c => c.Course).ThenInclude(c => c.AgeRange);
         }
     }
 }

@@ -1,6 +1,6 @@
-﻿using Shared.SeedWork;
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
+using Shared.SeedWork;
 
 namespace ApiGateway.Middleware
 {
@@ -16,15 +16,18 @@ namespace ApiGateway.Middleware
         public async Task InvokeAsync(HttpContext context)
         {
             var path = context.Request.Path.Value?.ToLower();
-            if (path != null && (
-                path.StartsWith("/swagger") ||
-                path.StartsWith("/swagger-ui") ||
-                path.StartsWith("/favicon") ||
-                path.EndsWith(".css") ||
-                path.EndsWith(".js") ||
-                path.EndsWith(".png") ||
-                path.EndsWith(".html")
-            ))
+            if (
+                path != null
+                && (
+                    path.StartsWith("/swagger")
+                    || path.StartsWith("/swagger-ui")
+                    || path.StartsWith("/favicon")
+                    || path.EndsWith(".css")
+                    || path.EndsWith(".js")
+                    || path.EndsWith(".png")
+                    || path.EndsWith(".html")
+                )
+            )
             {
                 await _next(context);
                 return;
@@ -63,7 +66,7 @@ namespace ApiGateway.Middleware
                         new ApiSuccessResult<object>(result, context.Response.StatusCode),
                         new JsonSerializerOptions
                         {
-                            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
                         }
                     );
                     await context.Response.WriteAsync(wrapped, Encoding.UTF8);
@@ -87,7 +90,7 @@ namespace ApiGateway.Middleware
                             ),
                         new JsonSerializerOptions
                         {
-                            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
                         }
                     );
                     await context.Response.WriteAsync(wrapped, Encoding.UTF8);
@@ -103,10 +106,7 @@ namespace ApiGateway.Middleware
                         statusCode: 500,
                         details: ex.Message
                     ),
-                    new JsonSerializerOptions
-                    {
-                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-                    }
+                    new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }
                 );
                 await context.Response.WriteAsync(error, Encoding.UTF8);
             }

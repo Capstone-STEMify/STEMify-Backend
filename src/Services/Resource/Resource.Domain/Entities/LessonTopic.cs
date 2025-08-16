@@ -6,11 +6,13 @@ namespace Resource.Domain.Entities
     {
         [ForeignKey("Lesson")]
         public int LessonId { get; set; }
+
         [ForeignKey("Topic")]
         public int TopicId { get; set; }
+
         // Navigation properties
 
-        public virtual Lesson Lesson { get; set; } 
+        public virtual Lesson Lesson { get; set; }
         public virtual Topic Topic { get; set; }
     }
 }

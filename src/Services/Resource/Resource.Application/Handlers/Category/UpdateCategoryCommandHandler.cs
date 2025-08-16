@@ -36,11 +36,7 @@ namespace Resource.Application.Handlers.Category
                 await _unitOfWork.Topics.UpdateAsync(category, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                var response = new CategoryResponse()
-                {
-                    Id = category.Id,
-                    Name = category.Name,
-                };
+                var response = new CategoryResponse() { Id = category.Id, Name = category.Name };
 
                 return response;
             }

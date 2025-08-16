@@ -32,11 +32,7 @@ namespace Resource.Application.Handlers.Category
                 if (category == null)
                     throw new KeyNotFoundException($"Category with ID {request.Id} not found.");
 
-                var response = new CategoryResponse()
-                {
-                    Id = category.Id,
-                    Name = category.Name,
-                };
+                var response = new CategoryResponse() { Id = category.Id, Name = category.Name };
 
                 return response;
             }

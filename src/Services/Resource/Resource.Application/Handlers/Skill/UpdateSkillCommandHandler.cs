@@ -32,11 +32,7 @@ namespace Resource.Application.Handlers.Skill
                 await _unitOfWork.Skills.UpdateAsync(skill, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                var response = new SkillResponse()
-                {
-                    Id = skill.Id,
-                    SkillName = skill.SkillName
-                };
+                var response = new SkillResponse() { Id = skill.Id, SkillName = skill.SkillName };
 
                 return response;
             }

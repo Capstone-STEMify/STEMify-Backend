@@ -5,9 +5,7 @@ using Sieve.Services;
 
 namespace Resource.Infrastructure.Persistence.Repositories;
 
-public class TopicRepository
-    : EfRepositoryBase<ResourceDbContext, Topic, int>,
-        ITopicRepository
+public class TopicRepository : EfRepositoryBase<ResourceDbContext, Topic, int>, ITopicRepository
 {
     public TopicRepository(ResourceDbContext context, ISieveProcessor sieveProcessor)
         : base(context, sieveProcessor) { }
