@@ -12,24 +12,24 @@ package studentProgress;
 service GrpcStudentProgress {
 	rpc UpdateLessonProgress (UpdateLessonProgressRequest) returns (GrpcLessonProgressResponse) {
 		option (google.api.http) = {
-			post: "/api/student-progress/lesson"
+			patch: "/api/student-progress/lessons"
 			body: "*"
 		};
 	}
 	rpc UpdateSectionProgress (UpdateSectionProgressRequest) returns (GrpcSectionProgressResponse) {
 		option (google.api.http) = {
-			post: "/api/student-progress/section"
+			patch: "/api/student-progress/sections"
 			body: "*"
 		};
 	}
 	rpc GetLessonProgress (GetLessonProgressRequest) returns (GrpcPagedLessonProgressResponse) {
 		option (google.api.http) = {
-			get: "/api/student-progress/lesson"
+			get: "/api/student-progress/lessons"
 		};
 	}
 	rpc GetSectionProgress (GetSectionProgressRequest) returns (GrpcPagedSectionProgressResponse) {
 		option (google.api.http) = {
-			get: "/api/student-progress/section"
+			get: "/api/student-progress/sections"
 		};
 	}
 }
