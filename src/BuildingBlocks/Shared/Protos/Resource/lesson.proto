@@ -91,7 +91,7 @@ message UpdateLessonRequest {
     google.protobuf.BytesValue image = 3;
     google.protobuf.StringValue description = 4;
     google.protobuf.StringValue learningOutcome = 5;
-    google.protobuf.StringValue requirements = 6;
+    google.protobuf.StringValue requirement = 6;
     google.protobuf.Int32Value orderIndex = 7;
     repeated int32 topicIds = 8;
     repeated int32 skillIds = 9;
@@ -133,7 +133,7 @@ message LessonResponse {
     string imageUrl = 3;
     string description = 4;
     string learningOutcome = 5;
-    google.protobuf.StringValue requirements = 6;
+    google.protobuf.StringValue requirement = 6;
     int32 duration = 7;
     int32 orderIndex = 8;
     LessonStatus status = 9;

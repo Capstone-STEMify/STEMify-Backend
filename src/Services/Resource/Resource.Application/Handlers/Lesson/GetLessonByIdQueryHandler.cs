@@ -34,7 +34,7 @@ namespace Resource.Application.Handlers.Lesson
                     Id = lesson.Id,
                     Description = lesson.Description,
                     LearningOutcome = lesson.LearningOutcome,
-                    Requirements = lesson.Requirement,
+                    Requirement = lesson.Requirement,
                     Duration = lesson.Duration,
                     Status = (LessonStatus)lesson.Status,
                     OrderIndex = lesson.OrderIndex,
