@@ -1,3 +1,6 @@
+using Identity.Domain.Enums;
+using System.Runtime.CompilerServices;
+
 namespace Identity.Application.Common.Models.Auth;
 
 /// <summary>
@@ -8,11 +11,13 @@ public class UserInfoDto
     public string Sub { get; set; } = string.Empty;
     public string? Email { get; set; }
     public bool EmailVerified { get; set; }
+    public string? UserName { get; set; }
     public string? Name { get; set; }
     public string? GivenName { get; set; }
     public string? FamilyName { get; set; }
     public string? Picture { get; set; }
     public string? Locale { get; set; }
+    public UserStatus Status { get; set; } 
 
     // TPT-specific properties
     public string? UserType { get; set; }

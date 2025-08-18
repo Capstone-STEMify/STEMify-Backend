@@ -88,7 +88,7 @@ namespace Resource.API.Services
                     Id = request.Id,
                     Title = request.Title,
                     LearningOutcome = request.LearningOutcome,
-                    Requirement = request.Requirements,
+                    Requirement = request.Requirement,
                     StandardIds = request.StandardIds.ToList(),
                     SkillIds = request.SkillIds.ToList(),
                     TopicIds = request.TopicIds.ToList(),

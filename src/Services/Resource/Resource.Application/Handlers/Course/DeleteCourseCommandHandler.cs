@@ -21,7 +21,9 @@ namespace Resource.Application.Handlers.Course
                 if (course == null)
                     throw new KeyNotFoundException($"Course with ID {request.Id} not found.");
 
-                await _unitOfWork.Courses.DeleteAsync(course, cancellationToken);
+                course.Status = Domain.Enums.CourseStatus.Deleted;
+
+                await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
