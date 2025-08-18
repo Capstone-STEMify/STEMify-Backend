@@ -28,11 +28,7 @@ namespace Resource.Application.Handlers.Skill
                 var skillList = new SkillList();
                 foreach (var skill in skills)
                 {
-                    var response = new SkillResponse
-                    {
-                        Id = skill.Id,
-                        SkillName = skill.SkillName
-                    };
+                    var response = new SkillResponse { Id = skill.Id, SkillName = skill.SkillName };
                     skillList.Skills.Add(response);
                 }
 

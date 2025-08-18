@@ -27,11 +27,7 @@ namespace Resource.Application.Handlers.Standard
                 await _unitOfWork.Standards.AddAsync(standard, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new StandardResponse()
-                {
-                    Id = standard.Id,
-                    StandardName = standard.Name,
-                };
+                return new StandardResponse() { Id = standard.Id, StandardName = standard.Name };
             }
             catch (Exception ex)
             {

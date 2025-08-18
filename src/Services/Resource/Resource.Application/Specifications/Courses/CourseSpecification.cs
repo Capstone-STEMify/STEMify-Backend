@@ -12,7 +12,7 @@ namespace Resource.Application.Specifications.Courses
                 .Include(c => c.AgeRange)
                 .Include(c => c.Lessons)
                 .ThenInclude(l => l.LessonSkills)
-                .ThenInclude( ls => ls.Skill)
+                .ThenInclude(ls => ls.Skill)
                 .Include(c => c.Lessons)
                 .ThenInclude(l => l.LessonStandards)
                 .ThenInclude(ls => ls.Standard)
@@ -26,8 +26,7 @@ namespace Resource.Application.Specifications.Courses
     {
         public CourseWithIncludesSpecification()
         {
-            Query
-                .Include(c => c.AgeRange);        
+            Query.Include(c => c.AgeRange);
         }
     }
 }

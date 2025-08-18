@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using Identity.Domain.Entities;
+using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Identity.Infrastructure.Identity;
 
 namespace Identity.Web.Controllers;
 
@@ -93,14 +93,18 @@ public class AccountController : Controller
     {
         await _signInManager.SignOutAsync();
 
-        Response.Cookies.Append(".AspNetCore.Identity.Application", "", new CookieOptions
-        {
-            Expires = DateTimeOffset.UnixEpoch,
-            SameSite = SameSiteMode.None,
-            Secure = true,
-            HttpOnly = true,
-            Path = "/"
-        });
+        Response.Cookies.Append(
+            ".AspNetCore.Identity.Application",
+            "",
+            new CookieOptions
+            {
+                Expires = DateTimeOffset.UnixEpoch,
+                SameSite = SameSiteMode.None,
+                Secure = true,
+                HttpOnly = true,
+                Path = "/",
+            }
+        );
 
         if (mode == "redirect")
         {
@@ -114,7 +118,6 @@ public class AccountController : Controller
 
         return Ok(new { message = "Logged out" });
     }
-
 
     [HttpGet]
     public IActionResult Register(string? returnUrl = null)
@@ -156,7 +159,10 @@ public class AccountController : Controller
                 case "student":
                     if (!model.DateOfBirth.HasValue)
                     {
-                        ModelState.AddModelError(nameof(model.DateOfBirth), "Date of birth is required for students");
+                        ModelState.AddModelError(
+                            nameof(model.DateOfBirth),
+                            "Date of birth is required for students"
+                        );
                         return View(model);
                     }
                     user = Student.Create(
@@ -180,15 +186,18 @@ public class AccountController : Controller
             if (result.Succeeded)
             {
                 // Normalize role name from user type
-                var roleName = model.UserType.Equals("teacher", StringComparison.OrdinalIgnoreCase)
-                    ? "Teacher"
+                var roleName =
+                    model.UserType.Equals("teacher", StringComparison.OrdinalIgnoreCase) ? "Teacher"
                     : model.UserType.Equals("student", StringComparison.OrdinalIgnoreCase)
                         ? "Student"
-                        : string.Empty;
+                    : string.Empty;
 
                 if (string.IsNullOrEmpty(roleName))
                 {
-                    ModelState.AddModelError(string.Empty, "Invalid user type for role assignment.");
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Invalid user type for role assignment."
+                    );
                     await _userManager.DeleteAsync(user);
                     return View(model);
                 }
@@ -196,17 +205,26 @@ public class AccountController : Controller
                 // Ensure role exists
                 if (!await _roleManager.RoleExistsAsync(roleName))
                 {
-                    var createRole = await _roleManager.CreateAsync(new ApplicationRole
-                    {
-                        Id = Guid.NewGuid(),
-                        Name = roleName,
-                        NormalizedName = roleName.ToUpper(),
-                    });
+                    var createRole = await _roleManager.CreateAsync(
+                        new ApplicationRole
+                        {
+                            Id = Guid.NewGuid(),
+                            Name = roleName,
+                            NormalizedName = roleName.ToUpper(),
+                        }
+                    );
                     if (!createRole.Succeeded)
                     {
-                        _logger.LogError("Failed to create role {Role}: {Errors}", roleName, string.Join(", ", createRole.Errors.Select(e => e.Description)));
+                        _logger.LogError(
+                            "Failed to create role {Role}: {Errors}",
+                            roleName,
+                            string.Join(", ", createRole.Errors.Select(e => e.Description))
+                        );
                         await _userManager.DeleteAsync(user);
-                        ModelState.AddModelError(string.Empty, "Failed to prepare role. Please try again.");
+                        ModelState.AddModelError(
+                            string.Empty,
+                            "Failed to prepare role. Please try again."
+                        );
                         return View(model);
                     }
                 }
@@ -215,13 +233,25 @@ public class AccountController : Controller
                 var roleResult = await _userManager.AddToRoleAsync(user, roleName);
                 if (!roleResult.Succeeded)
                 {
-                    _logger.LogError("Failed to add user {Email} to role {Role}: {Errors}", model.Email, roleName, string.Join(", ", roleResult.Errors.Select(e => e.Description)));
+                    _logger.LogError(
+                        "Failed to add user {Email} to role {Role}: {Errors}",
+                        model.Email,
+                        roleName,
+                        string.Join(", ", roleResult.Errors.Select(e => e.Description))
+                    );
                     await _userManager.DeleteAsync(user);
-                    ModelState.AddModelError(string.Empty, "Failed to assign role. Please try again.");
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Failed to assign role. Please try again."
+                    );
                     return View(model);
                 }
 
-                _logger.LogInformation("User {Email} created with role {Role}.", model.Email, roleName);
+                _logger.LogInformation(
+                    "User {Email} created with role {Role}.",
+                    model.Email,
+                    roleName
+                );
 
                 await _signInManager.SignInAsync(user, isPersistent: false);
 

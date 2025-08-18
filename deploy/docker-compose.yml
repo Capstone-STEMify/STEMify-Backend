@@ -1,5 +1,7 @@
 version: '3.8'
 
+name: stemify
+
 services:
   postgres:
     image: postgres:17
@@ -21,7 +23,7 @@ services:
       PGADMIN_DEFAULT_EMAIL: admin@stemify.local
       PGADMIN_DEFAULT_PASSWORD: admin
     ports:
-      - "8080:80"
+      - "8081:80"
     depends_on:
       - postgres
     restart: unless-stopped

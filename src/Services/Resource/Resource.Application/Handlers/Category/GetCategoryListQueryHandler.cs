@@ -28,11 +28,7 @@ namespace Resource.Application.Handlers.Category
                 var categoryList = new CategoryList();
                 foreach (var category in categories)
                 {
-                    var response = new CategoryResponse
-                    {
-                        Id = category.Id,
-                        Name = category.Name,
-                    };
+                    var response = new CategoryResponse { Id = category.Id, Name = category.Name };
                     categoryList.Categories.Add(response);
                 }
 

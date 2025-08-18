@@ -82,7 +82,7 @@ namespace Resource.API.Services
                     Id = request.Id,
                     Status = request.Status,
                     ContentType = request.ContentType,
-                    ContentName = request.ContentBody   ,
+                    ContentName = request.ContentBody,
                     FileName = request.FileName,
                     FileBytes = request.File?.ToByteArray(),
                 };

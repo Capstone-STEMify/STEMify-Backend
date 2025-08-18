@@ -71,7 +71,7 @@ namespace Resource.Application.Handlers.Course
                     Level = (Domain.Enums.CourseLevel)request.Level,
                     Status = Domain.Enums.CourseStatus.Draft,
                     CreatedByUserId = request.CreatedByUserId,
-                    AgeRangeId = request.AgeRangeId
+                    AgeRangeId = request.AgeRangeId,
                 };
 
                 await _unitOfWork.Courses.AddAsync(course, cancellationToken);

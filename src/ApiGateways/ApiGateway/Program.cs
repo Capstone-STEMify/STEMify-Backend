@@ -1,10 +1,10 @@
+using System.Security.Claims;
+using System.Threading.RateLimiting;
 using ApiGateway.Extensions;
 using ApiGateway.Middleware;
 using Microsoft.AspNetCore.RateLimiting;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
-using System.Security.Claims;
-using System.Threading.RateLimiting;
 using Yarp.ReverseProxy.Configuration;
 using Yarp.ReverseProxy.Transforms;
 
@@ -21,7 +21,8 @@ namespace ApiGateway
             builder.Logging.AddConsole();
             builder.Services.AddLogging();
             builder.Services.AddHttpLogging(o => { }); // Request/response logging
-            builder.Services.AddOpenTelemetry()
+            builder
+                .Services.AddOpenTelemetry()
                 .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddRuntimeInstrumentation())
                 .WithTracing(t => t.AddAspNetCoreInstrumentation());
 
@@ -33,66 +34,80 @@ namespace ApiGateway
             builder.Services.AddAuthorization(options =>
             {
                 // Single role policies
-                options.AddPolicy("AdminOnly", policy =>
-                    policy.RequireRole("Admin"));
+                options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
 
-                options.AddPolicy("TeacherOnly", policy =>
-                    policy.RequireRole("Teacher"));
+                options.AddPolicy("TeacherOnly", policy => policy.RequireRole("Teacher"));
 
-                options.AddPolicy("StaffOnly", policy =>
-                    policy.RequireRole("Staff"));
+                options.AddPolicy("StaffOnly", policy => policy.RequireRole("Staff"));
 
-                options.AddPolicy("StudentOnly", policy =>
-                    policy.RequireRole("Student"));
+                options.AddPolicy("StudentOnly", policy => policy.RequireRole("Student"));
 
                 // Multiple role policies
-                options.AddPolicy("AdminOrTeacher", policy =>
-                    policy.RequireRole("Admin", "Teacher"));
+                options.AddPolicy(
+                    "AdminOrTeacher",
+                    policy => policy.RequireRole("Admin", "Teacher")
+                );
 
-                options.AddPolicy("AdminOrStaff", policy =>
-                    policy.RequireRole("Admin", "Staff"));
+                options.AddPolicy("AdminOrStaff", policy => policy.RequireRole("Admin", "Staff"));
 
-                options.AddPolicy("TeacherOrStaff", policy =>
-                    policy.RequireRole("Teacher", "Staff"));
+                options.AddPolicy(
+                    "TeacherOrStaff",
+                    policy => policy.RequireRole("Teacher", "Staff")
+                );
 
-                options.AddPolicy("StaffOrStudent", policy =>
-                    policy.RequireRole("Staff", "Student"));
+                options.AddPolicy(
+                    "StaffOrStudent",
+                    policy => policy.RequireRole("Staff", "Student")
+                );
 
-                options.AddPolicy("TeacherOrStudent", policy =>
-                    policy.RequireRole("Teacher", "Student"));
+                options.AddPolicy(
+                    "TeacherOrStudent",
+                    policy => policy.RequireRole("Teacher", "Student")
+                );
 
                 // Hierarchical policies (Admin can access everything)
-                options.AddPolicy("AdminOrTeacherOrStaff", policy =>
-                    policy.RequireRole("Admin", "Teacher", "Staff"));
+                options.AddPolicy(
+                    "AdminOrTeacherOrStaff",
+                    policy => policy.RequireRole("Admin", "Teacher", "Staff")
+                );
 
-                options.AddPolicy("AdminOrTeacherOrStudent", policy =>
-                    policy.RequireRole("Admin", "Teacher", "Student"));
+                options.AddPolicy(
+                    "AdminOrTeacherOrStudent",
+                    policy => policy.RequireRole("Admin", "Teacher", "Student")
+                );
 
-                options.AddPolicy("AdminOrStaffOrStudent", policy =>
-                    policy.RequireRole("Admin", "Staff", "Student"));
+                options.AddPolicy(
+                    "AdminOrStaffOrStudent",
+                    policy => policy.RequireRole("Admin", "Staff", "Student")
+                );
 
-                options.AddPolicy("TeacherOrStaffOrStudent", policy =>
-                    policy.RequireRole("Teacher", "Staff", "Student"));
+                options.AddPolicy(
+                    "TeacherOrStaffOrStudent",
+                    policy => policy.RequireRole("Teacher", "Staff", "Student")
+                );
 
                 // All authenticated users
-                options.AddPolicy("AllRoles", policy =>
-                    policy.RequireRole("Admin", "Teacher", "Staff", "Student"));
+                options.AddPolicy(
+                    "AllRoles",
+                    policy => policy.RequireRole("Admin", "Teacher", "Staff", "Student")
+                );
 
                 // Educational staff (Admin, Teacher, Staff - excluding Students)
-                options.AddPolicy("EducationalStaff", policy =>
-                    policy.RequireRole("Admin", "Teacher", "Staff"));
+                options.AddPolicy(
+                    "EducationalStaff",
+                    policy => policy.RequireRole("Admin", "Teacher", "Staff")
+                );
 
                 // Management roles (Admin, Staff)
-                options.AddPolicy("Management", policy =>
-                    policy.RequireRole("Admin", "Staff"));
+                options.AddPolicy("Management", policy => policy.RequireRole("Admin", "Staff"));
 
                 // Academic roles (Admin, Teacher)
-                options.AddPolicy("Academic", policy =>
-                    policy.RequireRole("Admin", "Teacher"));
+                options.AddPolicy("Academic", policy => policy.RequireRole("Admin", "Teacher"));
             });
 
             // YARP with caching, retries, failover
-            builder.Services.AddReverseProxy()
+            builder
+                .Services.AddReverseProxy()
                 .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
                 .AddTransforms(builderContext =>
                 {
@@ -116,13 +131,22 @@ namespace ApiGateway
                                 transformContext.ProxyRequest.Headers.Remove("Authorization");
                             }
 
-                            var authHeader = transformContext.HttpContext.Request.Headers["Authorization"].ToString();
+                            var authHeader = transformContext
+                                .HttpContext.Request.Headers["Authorization"]
+                                .ToString();
                             transformContext.ProxyRequest.Headers.Add("Authorization", authHeader);
 
-                            var userId = transformContext.HttpContext.User.FindFirst("sub")?.Value ??
-                                         transformContext.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                            var userRole = transformContext.HttpContext.User.FindFirst(ClaimTypes.Role)?.Value;
-                            var userName = transformContext.HttpContext.User.FindFirst(ClaimTypes.Name)?.Value;
+                            var userId =
+                                transformContext.HttpContext.User.FindFirst("sub")?.Value
+                                ?? transformContext
+                                    .HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)
+                                    ?.Value;
+                            var userRole = transformContext
+                                .HttpContext.User.FindFirst(ClaimTypes.Role)
+                                ?.Value;
+                            var userName = transformContext
+                                .HttpContext.User.FindFirst(ClaimTypes.Name)
+                                ?.Value;
 
                             if (!string.IsNullOrEmpty(userId))
                                 transformContext.ProxyRequest.Headers.Add("X-User-Id", userId);
@@ -145,12 +169,15 @@ namespace ApiGateway
             // Rate limiting
             builder.Services.AddRateLimiter(options =>
             {
-                options.AddFixedWindowLimiter("fixed", opt =>
-                {
-                    opt.PermitLimit = 100;
-                    opt.Window = TimeSpan.FromMinutes(1);
-                    opt.QueueLimit = 0;
-                });
+                options.AddFixedWindowLimiter(
+                    "fixed",
+                    opt =>
+                    {
+                        opt.PermitLimit = 100;
+                        opt.Window = TimeSpan.FromMinutes(1);
+                        opt.QueueLimit = 0;
+                    }
+                );
             });
 
             // Health checks
@@ -171,19 +198,23 @@ namespace ApiGateway
             app.UseAuthentication();
             app.UseAuthorization();
 
-            app.UseRateLimiter(new RateLimiterOptions
-            {
-                GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                    RateLimitPartition.GetFixedWindowLimiter(
-                        partitionKey: "global",
-                        factory: _ => new FixedWindowRateLimiterOptions
-                        {
-                            PermitLimit = 100,
-                            Window = TimeSpan.FromMinutes(1),
-                            QueueLimit = 0
-                        })),
-                RejectionStatusCode = 429
-            });
+            app.UseRateLimiter(
+                new RateLimiterOptions
+                {
+                    GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                        RateLimitPartition.GetFixedWindowLimiter(
+                            partitionKey: "global",
+                            factory: _ => new FixedWindowRateLimiterOptions
+                            {
+                                PermitLimit = 100,
+                                Window = TimeSpan.FromMinutes(1),
+                                QueueLimit = 0,
+                            }
+                        )
+                    ),
+                    RejectionStatusCode = 429,
+                }
+            );
 
             // API Gateway
             app.MapReverseProxy(proxyPipeline =>

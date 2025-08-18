@@ -27,11 +27,7 @@ namespace Resource.Application.Handlers.Skill
                 if (skill == null)
                     throw new KeyNotFoundException($"Skill with ID {request.Id} not found.");
 
-                var response = new SkillResponse()
-                {
-                    Id = skill.Id,
-                    SkillName = skill.SkillName
-                };
+                var response = new SkillResponse() { Id = skill.Id, SkillName = skill.SkillName };
 
                 return response;
             }

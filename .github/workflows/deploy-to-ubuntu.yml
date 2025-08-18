@@ -48,9 +48,10 @@ jobs:
           port: ${{ secrets.SSH_PORT || 22 }}
           script_stop: true
           script: |
-            set -e
-            mkdir -p ${{ secrets.REMOTE_APP_DIR }}
-            cd ${{ secrets.REMOTE_APP_DIR }}
+            set -euo pipefail
+            APP_DIR="${{ secrets.REMOTE_APP_DIR }}"
+            mkdir -p "$APP_DIR"
+            cd "$APP_DIR"
             
             echo "=== Starting deployment process ==="
             
@@ -59,35 +60,56 @@ jobs:
             $COMPOSE_CMD version >/dev/null 2>&1 || COMPOSE_CMD="docker-compose"
             echo "Using: $COMPOSE_CMD"
             
-            # Stop and remove existing containers to avoid conflicts
-            echo "Stopping existing containers..."
-            $COMPOSE_CMD down --remove-orphans || true
+            PROJECT_NAME="stemify"
+
+            echo "Checking docker-compose.yml top-level 'name:' compatibility..."
+            if [ "$COMPOSE_CMD" = "docker-compose" ]; then
+              # Legacy compose không hỗ trợ top-level `name:`
+              if grep -qE '^[[:space:]]*name:[[:space:]]*' docker-compose.yml; then
+                echo "Legacy docker-compose detected -> stripping 'name:' to avoid error"
+                sed -i '/^[[:space:]]*name:[[:space:]]*/d' docker-compose.yml
+                echo "Successfully removed top-level 'name:' field"
+              fi
+            fi
             
-            # Clean up any dangling containers and volumes
-            echo "Cleaning up Docker resources..."
+            echo "Validating compose file..."
+            $COMPOSE_CMD config >/dev/null
+            
+            echo "Stopping existing containers for project: $PROJECT_NAME"
+            $COMPOSE_CMD -p "$PROJECT_NAME" down --remove-orphans || true
+
+            # Clean up any containers that might be using our ports
+            echo "Cleaning up any conflicting containers..."
+            docker ps -q --filter "publish=8081" | xargs -r docker stop || true
+            docker ps -q --filter "publish=6001" | xargs -r docker stop || true
+            docker ps -q --filter "publish=7001" | xargs -r docker stop || true
+            docker ps -q --filter "publish=7002" | xargs -r docker stop || true
+            docker ps -q --filter "publish=7003" | xargs -r docker stop || true
+            docker ps -q --filter "publish=7004" | xargs -r docker stop || true
+            docker ps -q --filter "publish=5000" | xargs -r docker stop || true
+            docker ps -q --filter "publish=5001" | xargs -r docker stop || true
+            docker ps -q --filter "publish=5002" | xargs -r docker stop || true
+            docker ps -q --filter "publish=5003" | xargs -r docker stop || true
+            docker ps -q --filter "publish=5004" | xargs -r docker stop || true
+
+            # Remove any stopped containers
             docker container prune -f || true
-            docker volume prune -f || true
-            docker image prune -f || true
-            
-            # Remove any existing containers that might have volume issues
-            echo "Force removing any stuck containers..."
-            docker ps -aq | xargs -r docker rm -f || true
-            
+
             # Pull latest images
             echo "Pulling latest images..."
-            $COMPOSE_CMD pull
-            
+            $COMPOSE_CMD -p $PROJECT_NAME pull
+  
             # Start services with fresh state
             echo "Starting services..."
-            $COMPOSE_CMD up -d --remove-orphans
-            
+            $COMPOSE_CMD -p $PROJECT_NAME up -d --remove-orphans
+  
             # Wait for services to be healthy
             echo "Waiting for services to be ready..."
-            sleep 30
+            sleep 20
             
             # Check service status
             echo "Checking service status..."
-            $COMPOSE_CMD ps
+            $COMPOSE_CMD -p $PROJECT_NAME ps
             
             echo "=== Deployment completed successfully ==="
 

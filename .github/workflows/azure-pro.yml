@@ -2,7 +2,7 @@ name: 🚀 Deploy STEMify to Azure
 
 on:
   push:
-    branches: [ STEM-deploy ]
+    branches: [ main ]
     paths-ignore:
       - "docs/**"
       - "*.md"

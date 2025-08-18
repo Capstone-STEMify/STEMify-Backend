@@ -155,11 +155,12 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Services.AddGrpc(options =>
-{
-    options.Interceptors.Add<GrpcExceptionInterceptor>();
-})
-            .AddJsonTranscoding();
+builder
+    .Services.AddGrpc(options =>
+    {
+        options.Interceptors.Add<GrpcExceptionInterceptor>();
+    })
+    .AddJsonTranscoding();
 
 var app = builder.Build();
 

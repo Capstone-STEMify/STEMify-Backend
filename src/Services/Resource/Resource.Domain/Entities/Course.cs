@@ -10,19 +10,23 @@ namespace Resource.Domain.Entities
         [StringLength(255)]
         [Required]
         public string Title { get; set; } = string.Empty;
+
         [Required]
         [StringLength(50)]
         public string Code { get; set; } = string.Empty;
         public string? ImageUrl { get; set; }
+
         [StringLength(255)]
         [Required]
         public string Slug { get; set; } = string.Empty;
 
         [Required]
         public string Description { get; set; } = string.Empty;
+
         [Required]
         public string StudentTasks { get; set; } = string.Empty;
         public string? Prerequisites { get; set; }
+
         [Required]
         public int Duration { get; set; } = 0;
         public CourseStatus Status { get; set; } = CourseStatus.Draft;

@@ -195,7 +195,7 @@ public class OpenIddictConfigurationService : IOpenIddictConfigurationService
                 ClientId = "my-nextjs-client",
                 DisplayName = "My Next.js App",
                 ClientType = ClientTypes.Public,
-                ConsentType = ConsentTypes.Implicit, // user consent mỗi lần hoặc config lại
+                ConsentType = ConsentTypes.Implicit,
                 ForceRecreate = forceRecreate,
                 RedirectUris = { "https://localhost:3000/api/auth/callback/oidc" },
                 PostLogoutRedirectUris = { "https://localhost:3000/api/auth/logout-oidc" },

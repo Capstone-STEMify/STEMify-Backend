@@ -86,9 +86,7 @@ builder.WebHost.ConfigureKestrel(options =>
 
 // Add services to the container.
 
-builder.Services
-        .AddGrpc()
-        .AddJsonTranscoding();
+builder.Services.AddGrpc().AddJsonTranscoding();
 builder.Services.AddControllers();
 
 builder.AddNpgsqlDbContext<ClassroomDbContext>(

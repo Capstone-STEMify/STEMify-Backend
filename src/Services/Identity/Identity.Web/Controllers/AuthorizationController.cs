@@ -118,9 +118,70 @@ public class AuthorizationController : ControllerBase
         var consentType = await _applicationManager.GetConsentTypeAsync(application);
         var consentGranted = HttpContext.Request.Query["consent_granted"].ToString() == "true";
 
+        _logger.LogInformation(
+            "🔍 Consent flow analysis - Client: {ClientId}, User: {UserId}, ConsentType: {ConsentType}, ExistingAuthorizations: {AuthCount}, ConsentGranted: {ConsentGranted}",
+            request.ClientId,
+            user.Id,
+            consentType,
+            authorizations.Count,
+            consentGranted
+        );
+
         // Step 12-15: Handle consent flow
-        if (consentType != ConsentTypes.Implicit && !authorizations.Any() && !consentGranted)
+        // For implicit consent clients, automatically accept consent without user interaction
+        if (consentType == ConsentTypes.Implicit)
         {
+            _logger.LogInformation(
+                "🔓 Implicit consent client detected for {ClientId}, automatically accepting consent for user {UserId}",
+                request.ClientId,
+                user.Id
+            );
+
+            // Automatically create authorization for implicit consent clients
+            if (!authorizations.Any())
+            {
+                try
+                {
+                    var authorizationDescriptor = new OpenIddictAuthorizationDescriptor
+                    {
+                        ApplicationId = client,
+                        Subject = subject,
+                        Type = AuthorizationTypes.Permanent,
+                    };
+
+                    authorizationDescriptor.Scopes.UnionWith(scopes);
+
+                    var newAuthorization = await _authorizationManager.CreateAsync(authorizationDescriptor);
+                    authorizations.Add(newAuthorization);
+
+                    _logger.LogInformation(
+                        "🔑 Automatically created authorization for implicit consent client {ClientId} and user {UserId}",
+                        request.ClientId,
+                        user.Id
+                    );
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(
+                        ex,
+                        "❌ Failed to create authorization for implicit consent client {ClientId} and user {UserId}",
+                        request.ClientId,
+                        user.Id
+                    );
+
+                    // If we can't create the authorization, fall back to explicit consent
+                    return Redirect($"/Account/Consent{Request.QueryString}");
+                }
+            }
+        }
+        else if (consentType != ConsentTypes.Implicit && !authorizations.Any() && !consentGranted)
+        {
+            _logger.LogInformation(
+                "⚠️ Explicit consent required for client {ClientId}, user {UserId}. Redirecting to consent page.",
+                request.ClientId,
+                user.Id
+            );
+
             // Check for prompt=none (can't show consent UI)
             if (request.GetParameter("prompt")?.ToString()?.Contains("none") == true)
             {
@@ -189,7 +250,7 @@ public class AuthorizationController : ControllerBase
         principal.SetResources(resources);
 
         // Create authorization if it doesn't exist or if consent was just granted
-        if (!authorizations.Any() || consentGranted)
+        if (!authorizations.Any())
         {
             var authorizationDescriptor = new OpenIddictAuthorizationDescriptor
             {

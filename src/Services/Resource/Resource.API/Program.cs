@@ -104,12 +104,13 @@ public class Program
         builder.Logging.SetMinimumLevel(LogLevel.Information);
         builder.Logging.AddConsole();
         // Configure gRPC services with enhanced logging
-        builder.Services.AddGrpc(options =>
-        {
-            options.EnableDetailedErrors = builder.Environment.IsDevelopment();
-            options.MaxReceiveMessageSize = 4 * 1024 * 1024; // 4MB
-            options.MaxSendMessageSize = 4 * 1024 * 1024; // 4MB
-        })
+        builder
+            .Services.AddGrpc(options =>
+            {
+                options.EnableDetailedErrors = builder.Environment.IsDevelopment();
+                options.MaxReceiveMessageSize = 4 * 1024 * 1024; // 4MB
+                options.MaxSendMessageSize = 4 * 1024 * 1024; // 4MB
+            })
             .AddJsonTranscoding();
 
         var app = builder.Build();
