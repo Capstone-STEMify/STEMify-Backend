@@ -32,10 +32,10 @@ namespace Resource.Infrastructure.Services.Grpc
 
             var userModel = new UserModel
             {
-                UserId = response.User.UserId,
-                Name = response.User.Name,
-                Email = response.User.Email,
-                ImageUrl = response.User.ImageUrl,
+                UserId = response.UserId,
+                Name = $"{response.FirstName} {response.LastName}",
+                Email = response.Email,
+                ImageUrl = response.ImageUrl,
             };
 
             return userModel;

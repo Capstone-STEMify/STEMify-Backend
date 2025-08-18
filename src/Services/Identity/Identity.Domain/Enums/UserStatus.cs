@@ -5,17 +5,17 @@ namespace Identity.Domain.Enums;
 public enum UserStatus
 {
     [Description("Pending")]
-    Pending = 0,
+    Pending = 1,
 
     [Description("Active")]
-    Active = 1,
+    Active = 2,
 
     [Description("Disabled")]
-    Disabled = 2,
+    Disabled = 3,
 
     [Description("Deleted")]
-    Deleted = 3,
+    Deleted = 4,
 
     [Description("Locked")]
-    Locked = 4,
+    Locked = 5,
 }
