@@ -6,8 +6,10 @@ using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Specifications.Courses;
+using Resource.Application.Specifications.Lessons;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
+using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Course
 {
@@ -41,38 +43,13 @@ namespace Resource.Application.Handlers.Course
                     return null;
                 var currentStatus = course.Status;
 
-                string imageUrl = course.ImageUrl;
-                if (request.ImageBytes != null && request.ImageBytes.Length > 0)
-                {
-                    var uploadRequest = new UploadImageBytesRequest
-                    {
-                        FileBytes = request.ImageBytes,
-                        FileName = $"{request.Slug}-image",
-                        ContentType = "image/jpeg",
-                    };
-                    imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
-                }
+                await UpdateCourseFieldsAsync(course, request, cancellationToken);
 
-                course.ImageUrl = imageUrl;
-                if (!string.IsNullOrEmpty(request.Title))
-                    course.Title = request.Title;
-                if (!string.IsNullOrEmpty(request.Slug))
-                    course.Slug = request.Slug;
-                if (!string.IsNullOrEmpty(request.Description))
-                    course.Description = request.Description;
-                if (!string.IsNullOrEmpty(request.Code))
-                    course.Code = request.Code;
-                if (!string.IsNullOrEmpty(request.StudentTasks))
-                    course.StudentTasks = request.StudentTasks;
-                if (!string.IsNullOrEmpty(request.Prerequisites))
-                    course.Prerequisites = request.Prerequisites;
-                if (request.Level.HasValue)
-                    course.Level = (Domain.Enums.CourseLevel)(int)request.Level;
+                // If the course is being published/reviewed, update all lessons to published/reviewed status
                 if (request.Status.HasValue)
-                    course.Status = (Domain.Enums.CourseStatus)(int)request.Status;
-                course.LastModifiedDate = DateTimeOffset.UtcNow;
-
-                await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
+                {
+                    await UpdateLessonStatusesAsync(course.Id, currentStatus, request.Status.Value, cancellationToken);
+                }
 
                 if (request.Status.HasValue && currentStatus == Domain.Enums.CourseStatus.Pending)
                 {
@@ -95,41 +72,7 @@ namespace Resource.Application.Handlers.Course
                     spec,
                     cancellationToken
                 );
-                if (updatedCourse == null)
-                    return null;
-
-                var response = new CourseResponse
-                {
-                    Id = updatedCourse.Id,
-                    Code = updatedCourse.Code,
-                    Title = updatedCourse.Title,
-                    ImageUrl = updatedCourse.ImageUrl,
-                    Slug = updatedCourse.Slug,
-                    Description = updatedCourse.Description,
-                    Prerequisites = updatedCourse.Prerequisites,
-                    StudentTasks = updatedCourse.StudentTasks,
-                    Duration = updatedCourse.Duration,
-                    Status = (CourseStatus)course.Status,
-                    Level = (CourseLevel)course.Level,
-                    CreatedByUserId = updatedCourse.CreatedByUserId.ToString(),
-                    AgeRangeId = updatedCourse.AgeRangeId,
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                        updatedCourse.CreatedDate
-                    ),
-                    LastModifiedDate =
-                        updatedCourse.LastModifiedDate != null
-                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                updatedCourse.LastModifiedDate.Value
-                            )
-                            : null,
-                    AgeRangeLabel = updatedCourse.AgeRange?.AgeRangeLabel,
-                };
-
-                response.LessonIds.AddRange(
-                    updatedCourse.Lessons?.Select(l => l.Id) ?? Enumerable.Empty<int>()
-                );
-
-                return response;
+                return updatedCourse != null ? MapToResponse(updatedCourse) : null;
             }
             catch (Exception ex)
             {
@@ -139,5 +82,104 @@ namespace Resource.Application.Handlers.Course
                 );
             }
         }
+
+        private async Task UpdateCourseFieldsAsync(
+            Domain.Entities.Course course,
+            UpdateCourseCommand request,
+            CancellationToken cancellationToken)
+        {
+            if (request.ImageBytes != null && request.ImageBytes.Length > 0)
+            {
+                var uploadRequest = new UploadImageBytesRequest
+                {
+                    FileBytes = request.ImageBytes,
+                    FileName = $"{request.Slug}-image",
+                    ContentType = "image/jpeg",
+                };
+                course.ImageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+            }
+
+            course.Title = string.IsNullOrWhiteSpace(request.Title) ? course.Title : request.Title;
+            course.Slug = string.IsNullOrWhiteSpace(request.Slug) ? course.Slug : request.Slug;
+            course.Description = string.IsNullOrWhiteSpace(request.Description) ? course.Description : request.Description;
+            course.Code = string.IsNullOrWhiteSpace(request.Code) ? course.Code : request.Code;
+            course.StudentTasks = string.IsNullOrWhiteSpace(request.StudentTasks) ? course.StudentTasks : request.StudentTasks;
+            course.Prerequisites = string.IsNullOrWhiteSpace(request.Prerequisites) ? course.Prerequisites : request.Prerequisites;
+
+            if (request.Level.HasValue)
+                course.Level = (Domain.Enums.CourseLevel)(int)request.Level;
+
+            if (request.Status.HasValue)
+                course.Status = (Domain.Enums.CourseStatus)(int)request.Status;
+
+            course.LastModifiedDate = DateTimeOffset.UtcNow;
+
+            await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
+        }
+
+        private async Task UpdateLessonStatusesAsync(
+            int courseId,
+            Domain.Enums.CourseStatus currentCourseStatus,
+            CourseStatus newCourseStatus,
+            CancellationToken cancellationToken)
+        {
+            Expression<Func<Domain.Entities.Lesson, bool>> predicate = null;
+            Domain.Enums.LessonStatus newLessonStatus;
+
+            if (newCourseStatus == CourseStatus.Pending)
+            {
+                predicate = l => l.CourseId == courseId && l.Status == Domain.Enums.LessonStatus.Draft;
+                newLessonStatus = Domain.Enums.LessonStatus.Pending;
+            }
+            else if (newCourseStatus == CourseStatus.Published)
+            {
+                predicate = l => l.CourseId == courseId 
+                && (l.Status == Domain.Enums.LessonStatus.Pending || l.Status == Domain.Enums.LessonStatus.Draft);
+                newLessonStatus = Domain.Enums.LessonStatus.Published;
+            }
+            else
+            {
+                return; // no need to update lessons
+            }
+
+            var lessons = await _unitOfWork.Lessons.FindAsync(predicate, cancellationToken);
+
+            foreach (var lesson in lessons)
+            {
+                lesson.Status = newLessonStatus;
+                lesson.LastModifiedDate = DateTimeOffset.UtcNow;
+                await _unitOfWork.Lessons.UpdateAsync(lesson, cancellationToken);
+            }
+        }
+
+        private CourseResponse MapToResponse(Domain.Entities.Course course)
+        {
+            var response = new CourseResponse
+            {
+                Id = course.Id,
+                Code = course.Code,
+                Title = course.Title,
+                ImageUrl = course.ImageUrl,
+                Slug = course.Slug,
+                Description = course.Description,
+                Prerequisites = course.Prerequisites,
+                StudentTasks = course.StudentTasks,
+                Duration = course.Duration,
+                Status = (CourseStatus)course.Status,
+                Level = (CourseLevel)course.Level,
+                CreatedByUserId = course.CreatedByUserId.ToString(),
+                AgeRangeId = course.AgeRangeId,
+                CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
+                LastModifiedDate = course.LastModifiedDate.HasValue
+                    ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)
+                    : null,
+                AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
+            };
+
+            response.LessonIds.AddRange(course.Lessons?.Select(l => l.Id) ?? Enumerable.Empty<int>());
+            return response;
+        }
+
+
     }
 }

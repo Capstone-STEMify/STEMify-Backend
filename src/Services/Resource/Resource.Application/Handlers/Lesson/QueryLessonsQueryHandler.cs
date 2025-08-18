@@ -50,7 +50,11 @@ namespace Resource.Application.Handlers.Lesson
                         || c.Description.ToLower().Contains(filter.Search)
                         || c.Title.ToLower().Contains(filter.Search)
                     )
-                    && (!filter.Status.HasValue || c.Status == filter.Status.Value)
+                    && (
+                        filter.Status.HasValue
+                            ? c.Status == filter.Status.Value
+                            : c.Status == Domain.Enums.LessonStatus.Published
+                    )
                     && (!filter.CourseId.HasValue || c.CourseId == filter.CourseId.Value)
                     && (!filter.Duration.HasValue || c.Duration <= filter.Duration.Value)
                     && (

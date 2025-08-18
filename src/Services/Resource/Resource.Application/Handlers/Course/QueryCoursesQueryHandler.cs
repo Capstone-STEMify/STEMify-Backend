@@ -52,7 +52,11 @@ namespace Resource.Application.Handlers.Course
                         || c.Title.ToLower().Contains(filter.Search)
                         || c.Description.ToLower().Contains(filter.Search)
                     )
-                    && (!filter.Status.HasValue || c.Status == filter.Status.Value)
+                    && (
+                        filter.Status.HasValue
+                            ? c.Status == filter.Status.Value
+                            : c.Status == Domain.Enums.CourseStatus.Published
+                    )
                     && (
                         string.IsNullOrEmpty(filter.CreatedByUserId)
                         || c.CreatedByUserId == filter.CreatedByUserId
