@@ -36,6 +36,7 @@ namespace Resource.Infrastructure.Services.Grpc
                 Name = response.User.Name,
                 Email = response.User.Email,
                 ImageUrl = response.User.ImageUrl,
+                Role = response.User.Role,
             };
 
             return userModel;

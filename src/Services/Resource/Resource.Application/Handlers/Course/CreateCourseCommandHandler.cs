@@ -14,21 +14,20 @@ namespace Resource.Application.Handlers.Course
     {
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly IPublishEndpoint _publishEndpoint;
-
-        //private readonly IUserCacheService _userCache;
+        private readonly IUserCacheService _userCache;
         private readonly ICloudinaryService _cloudinaryService;
 
         public CreateCourseCommandHandler(
             IResourceUnitOfWork unitOfWork,
             IPublishEndpoint publishEndpoint,
-            ICloudinaryService cloudinaryService
-        //IUserCacheService userCache
+            ICloudinaryService cloudinaryService,
+            IUserCacheService userCache
         )
         {
             _unitOfWork = unitOfWork;
             _publishEndpoint = publishEndpoint;
             _cloudinaryService = cloudinaryService;
-            //_userCache = userCache;
+            _userCache = userCache;
         }
 
         public async Task<CourseResponse> Handle(
@@ -38,14 +37,22 @@ namespace Resource.Application.Handlers.Course
         {
             try
             {
-                //var isTeacher = await _authenServiceClient.IsUserInRoleAsync(request.CreatedByUserId, "Teacher");
-                //if (!isTeacher)
-                //{
-                //    throw new UnauthorizedAccessException("User is not a teacher or does not exist.");
-                //}
-
                 // Validate the student exists
-                //await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
+                var user = await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
+
+                if (user == null)
+                {
+                    throw new UnauthorizedAccessException(
+                        $"User with ID {request.CreatedByUserId} does not exist."
+                    );
+                }
+
+                if (user.Role.Equals(Shared.Enums.UserRole.Student.ToString(), StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new UnauthorizedAccessException(
+                        $"User with ID {request.CreatedByUserId} is not authorized to create courses."
+                    );
+                }
 
                 string imageUrl = "";
                 if (request.ImageBytes != null && request.ImageBytes.Length > 0)

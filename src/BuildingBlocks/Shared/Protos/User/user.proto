@@ -47,6 +47,7 @@ message GrpcUserModel {
 	string email = 2;
 	string name = 3;
 	google.protobuf.StringValue imageUrl = 4;
+    string role = 5;
 }
 
 message GetUserRequest {

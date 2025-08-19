@@ -36,6 +36,7 @@ namespace Identity.API.Services
                     Name = result.Name,
                     Email = result.Email,
                     ImageUrl = result.Picture,
+                    Role = result.UserType,
                 },
             };
 
@@ -69,6 +70,7 @@ namespace Identity.API.Services
                         Name = user.Name,
                         Email = user.Email,
                         ImageUrl = user.Picture,
+                        Role = user.UserType,
                     }),
                 },
             };
