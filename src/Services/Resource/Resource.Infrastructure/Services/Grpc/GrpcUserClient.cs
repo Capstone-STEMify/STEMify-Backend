@@ -32,11 +32,14 @@ namespace Resource.Infrastructure.Services.Grpc
 
             var userModel = new UserModel
             {
-                UserId = response.User.UserId,
-                Name = response.User.Name,
-                Email = response.User.Email,
-                ImageUrl = response.User.ImageUrl,
-                Role = response.User.Role,
+                UserId = response.UserId,
+                Name =
+                    string.IsNullOrWhiteSpace(response.FirstName) && string.IsNullOrWhiteSpace(response.LastName)
+                        ? response.Email
+                        : $"{response.FirstName} {response.LastName}".Trim(),
+                Email = response.Email,
+                ImageUrl = response.ImageUrl,
+                Role = response.UserRole,
             };
 
             return userModel;

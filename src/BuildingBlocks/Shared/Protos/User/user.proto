@@ -39,15 +39,14 @@ service GrpcUser{
 }
 
 message GrpcUserResponse {
-	GrpcUserModel user = 1;
-}
-
-message GrpcUserModel {
 	string userId = 1;
 	string email = 2;
-	string name = 3;
-	google.protobuf.StringValue imageUrl = 4;
-    string role = 5;
+    string userName = 3;
+	string firstName = 4;
+	string lastName = 5;
+    string userRole = 6;
+	google.protobuf.StringValue imageUrl = 7;
+    UserStatus status = 8;
 }
 
 message GetUserRequest {
@@ -95,7 +94,7 @@ message QueryUsersRequest {
 }
 
 message PagedUserList {
-    repeated GrpcUserModel users = 1;
+    repeated GrpcUserResponse items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;
@@ -108,4 +107,13 @@ enum UserRole {
     TEACHER = 2;
     STAFF = 3;
     ADMIN = 4;
+}
+
+enum UserStatus {
+    STATUS_UNSPECIFIED = 0;
+    PENDING = 1;
+    ACTIVE =2;
+    DISABLED = 3;
+    DELETED = 4;
+    LOCKED = 5;
 }

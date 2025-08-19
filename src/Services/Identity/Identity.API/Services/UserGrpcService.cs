@@ -30,14 +30,14 @@ namespace Identity.API.Services
             // Map result domain → gRPC
             var response = new GrpcUserResponse
             {
-                User = new GrpcUserModel
-                {
-                    UserId = result.Sub,
-                    Name = result.Name,
-                    Email = result.Email,
-                    ImageUrl = result.Picture,
-                    Role = result.UserType,
-                },
+                UserId = result.Sub,
+                Email = result.Email,
+                ImageUrl = result.Picture,
+                FirstName = result.GivenName,
+                LastName = result.FamilyName,
+                UserRole = result.UserType,
+                Status = (UserStatus) result.Status,
+                UserName = result.UserName
             };
 
             return response;
@@ -62,16 +62,19 @@ namespace Identity.API.Services
                 PageSize = result.PageSize,
                 TotalCount = result.TotalCount,
                 TotalPages = result.TotalPages,
-                Users =
+                Items =
                 {
-                    result.Data.Select(user => new GrpcUserModel
+                    result.Data.Select(user => new GrpcUserResponse
                     {
                         UserId = user.Sub,
-                        Name = user.Name,
+                        FirstName = user.GivenName ?? "",
+                        LastName = user.FamilyName ?? "",
+                        UserName = user.UserName ?? "",
                         Email = user.Email,
                         ImageUrl = user.Picture,
-                        Role = user.UserType,
-                    }),
+                        UserRole = user.UserType,
+                        Status = (UserStatus) user.Status
+                            }),
                 },
             };
 
@@ -95,7 +98,7 @@ namespace Identity.API.Services
             var result = await _mediator.Send(query);
 
             // Map result domain → gRPC
-            var response = new Shared.Protos.User.CreateUserResponse { UserId = result.ToString() };
+            var response = new Shared.Protos.User.CreateUserResponse { UserId = result.Id.ToString() };
 
             return response;
         }
