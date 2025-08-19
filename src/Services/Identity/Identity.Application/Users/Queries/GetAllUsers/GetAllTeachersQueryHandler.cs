@@ -47,6 +47,10 @@ public class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery, GetAllU
                     EmailVerified = user.IsEmailConfirmed(),
                     Name = user.UserName,
                     UserType = user.Role.ToString().ToLowerInvariant(),
+                    UserName = user.UserName,
+                    FirstName = user.FirstName,
+                    LastName = user.LastName,
+                    Status = user.Status,
                 };
 
                 return userInfo;

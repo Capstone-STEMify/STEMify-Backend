@@ -7,6 +7,7 @@ using Resource.Application.Common.Interfaces;
 using Resource.Application.Common.Interfaces.Cache;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
+using Shared.Protos.User;
 
 namespace Resource.Application.Handlers.Course
 {
@@ -47,7 +48,7 @@ namespace Resource.Application.Handlers.Course
                     );
                 }
 
-                if (user.Role.Equals(Shared.Enums.UserRole.Student.ToString(), StringComparison.OrdinalIgnoreCase))
+                if (user.Role.Equals(UserRole.Student.ToString(), StringComparison.OrdinalIgnoreCase))
                 {
                     throw new UnauthorizedAccessException(
                         $"User with ID {request.CreatedByUserId} is not authorized to create courses."
@@ -120,6 +121,7 @@ namespace Resource.Application.Handlers.Course
                             )
                             : null,
                     AgeRangeId = course.AgeRangeId,
+                    CreatedByUserName = user.Name,
                 };
 
                 return response;
