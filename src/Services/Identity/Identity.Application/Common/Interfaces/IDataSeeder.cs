@@ -58,6 +58,7 @@ public interface IUserSeeder : ISeedingStrategy
     /// </summary>
     /// <param name="cancellationToken">Cancellation token</param>
     Task SeedDefaultUsersAsync(CancellationToken cancellationToken = default);
+    Task SeedDefaultUsersAsyncV2(CancellationToken cancellationToken = default);
 }
 
 /// <summary>

@@ -58,6 +58,47 @@ public static class SeedDataConstants
     }
 
     /// <summary>
+    /// Default users that should exist in the system
+    /// </summary>
+    public static class DefaultUsersV2
+    {
+        public static readonly UserSeedDataV2 Administrator = new(
+            Id: "0576cb54-72b7-487d-83de-74e3e78c1050",
+            Email: "admin@stemify.com",
+            Password: "Admin123!",
+            Role: "Admin",
+            IsSystem: true
+        );
+
+        public static readonly UserSeedDataV2 DefaultTeacher = new(
+            Id: "0874973b-6fe5-427f-83e1-703780aa0bd5",
+            Email: "teacher@stemify.com",
+            Password: "Teacher123!",
+            Role: "Teacher",
+            IsSystem: true
+        );
+
+        public static readonly UserSeedDataV2 DefaultStudent = new(
+            Id: "ab6ffd2c-bab9-4f4a-ad46-b34179655b35",
+            Email: "student@stemify.com",
+            Password: "Student123!",
+            Role: "Student",
+            IsSystem: true
+        );
+
+        public static readonly UserSeedDataV2 DefaultStaff = new(
+            Id: "bf2a1b93-5417-4214-8aac-840ac13a64bd",
+            Email: "staff@stemify.com",
+            Password: "Staff123!",
+            Role: "Staff",
+            IsSystem: true
+        );
+
+        public static IEnumerable<UserSeedDataV2> All =>
+            new[] { Administrator, DefaultTeacher, DefaultStudent, DefaultStaff };
+    }
+
+    /// <summary>
     /// OAuth/OpenIddict default configuration
     /// </summary>
     public static class OAuth
@@ -114,6 +155,35 @@ public static class SeedDataConstants
 /// <param name="Role">User role</param>
 /// <param name="IsSystem">Whether this is a system-generated user</param>
 public record UserSeedData(string Email, string Password, string Role, bool IsSystem = false)
+{
+    /// <summary>
+    /// Validate seed data according to domain rules
+    /// </summary>
+    public bool IsValid()
+    {
+        return !string.IsNullOrEmpty(Email)
+            && Email.Contains('@')
+            && !string.IsNullOrEmpty(Password)
+            && Password.Length >= 8
+            && !string.IsNullOrEmpty(Role);
+    }
+
+    /// <summary>
+    /// Get display name for logging
+    /// </summary>
+    public string DisplayName => $"{Role} ({Email})";
+}
+
+/// <summary>
+/// Value object for user seed data
+/// Immutable and contains validation rules
+/// </summary>
+/// <param name="Id">User Id</param>
+/// <param name="Email">User email address</param>
+/// <param name="Password">Default password</param>
+/// <param name="Role">User role</param>
+/// <param name="IsSystem">Whether this is a system-generated user</param>
+public record UserSeedDataV2(string Id, string Email, string Password, string Role, bool IsSystem = false)
 {
     /// <summary>
     /// Validate seed data according to domain rules
