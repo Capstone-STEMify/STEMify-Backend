@@ -61,10 +61,9 @@ namespace Resource.Infrastructure.Extensions
                 options.Configuration = connectionString;
             });
             services.AddScoped<ICacheRedis, CacheRedis>();
-            //services.AddScoped<IUserCacheService, UserCacheService>();
-
-            //services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
-            //services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+            services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
+            services.AddScoped<IUserCacheService, UserCacheService>();
+            services.AddScoped<IGrpcUserClient, GrpcUserClient>();
 
             return services;
         }

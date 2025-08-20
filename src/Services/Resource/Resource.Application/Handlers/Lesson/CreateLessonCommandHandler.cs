@@ -2,8 +2,10 @@
 using MediatR;
 using Resource.Application.Commands.Lesson;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Common.Interfaces.Cache;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
+using Shared.Protos.User;
 
 namespace Resource.Application.Handlers.Lesson
 {
@@ -11,14 +13,17 @@ namespace Resource.Application.Handlers.Lesson
     {
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly ICloudinaryService _cloudinaryService;
+        private readonly IUserCacheService _userCache;
 
         public CreateLessonCommandHandler(
             IResourceUnitOfWork unitOfWork,
-            ICloudinaryService cloudinaryService
+            ICloudinaryService cloudinaryService,
+            IUserCacheService userCache
         )
         {
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
+            _userCache = userCache;
         }
 
         public async Task<LessonResponse> Handle(
@@ -28,6 +33,22 @@ namespace Resource.Application.Handlers.Lesson
         {
             try
             {
+                var user = await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
+
+                if (user == null)
+                {
+                    throw new UnauthorizedAccessException(
+                        $"User with ID {request.CreatedByUserId} does not exist."
+                    );
+                }
+
+                if (user.Role.Equals(UserRole.Student.ToString(), StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new UnauthorizedAccessException(
+                        $"User with ID {request.CreatedByUserId} is not authorized to create courses."
+                    );
+                }
+
                 string imageUrl = "";
                 if (request.ImageBytes != null && request.ImageBytes.Length > 0)
                 {
@@ -93,6 +114,7 @@ namespace Resource.Application.Handlers.Lesson
                                 lesson.LastModifiedDate.Value
                             )
                             : null,
+                    CreatedByUserName = user.Name,
                 };
 
                 return response;

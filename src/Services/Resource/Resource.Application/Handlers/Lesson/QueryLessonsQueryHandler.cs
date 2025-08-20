@@ -3,6 +3,7 @@ using Infrastructure.Common.Paging;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Common.Interfaces.Cache;
 using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Lesson;
 using Resource.Application.Specifications.Lessons;
@@ -13,10 +14,12 @@ namespace Resource.Application.Handlers.Lesson
     public class QueryLessonsQueryHandler : IRequestHandler<QueryLessonsQuery, PagedLessonList>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly IUserCacheService _userCache;
 
-        public QueryLessonsQueryHandler(IResourceUnitOfWork unitOfWork)
+        public QueryLessonsQueryHandler(IResourceUnitOfWork unitOfWork, IUserCacheService userCache)
         {
             _unitOfWork = unitOfWork;
+            _userCache = userCache;
         }
 
         public async Task<PagedLessonList> Handle(
@@ -116,6 +119,12 @@ namespace Resource.Application.Handlers.Lesson
                     predicate: predicate,
                     cancellationToken: cancellationToken
                 );
+
+                foreach (var lesson in paged.Items)
+                {
+                    var user = await _userCache.GetByIdAsync(Guid.Parse(lesson.CreatedByUserId), cancellationToken);
+                    lesson.CreatedByUserName = user?.Name ?? lesson.CreatedByUserId;
+                }
 
                 return paged.ToGrpcPagedLessonList(x => x.ToGrpcLessonResponse());
             }
