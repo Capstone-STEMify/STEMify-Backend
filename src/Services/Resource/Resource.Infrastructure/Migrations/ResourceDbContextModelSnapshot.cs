@@ -413,6 +413,10 @@ namespace Resource.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasDefaultValue("Draft");
 
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("LessonId");

@@ -76,7 +76,7 @@ message NotificationList {
 }
 
 message PagedNotificationList {
-    repeated NotificationResponse notifications = 1;
+    repeated NotificationResponse items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;

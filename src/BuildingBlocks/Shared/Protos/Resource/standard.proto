@@ -4,6 +4,7 @@ option csharp_namespace = "Shared.Protos.Resource";
 
 import "google/protobuf/empty.proto";
 import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
 
 package resource;
 
@@ -40,16 +41,22 @@ service StandardService {
 
 message Standard {
     int32 id = 1;
-    string standardName = 2;
+    google.protobuf.StringValue standardName = 2;
+    string code = 3;
+    google.protobuf.StringValue description = 4;
 }
 
 message CreateStandardRequest {
-    string standardName = 1;
+    google.protobuf.StringValue standardName = 1;
+    string code = 2;
+    google.protobuf.StringValue description = 3;
 }
 
 message UpdateStandardRequest {
     int32 id = 1;
-    string standardName = 2;
+    google.protobuf.StringValue standardName = 2;
+    google.protobuf.StringValue code = 3;
+    google.protobuf.StringValue description = 4;
 }
 
 message GetStandardRequest {
@@ -74,8 +81,9 @@ message PagedStandardList {
 
 message StandardResponse {
     int32 id = 1;
-    string standardName = 2;
-    repeated int32 courseIds = 3;
+    string code = 2;
+    google.protobuf.StringValue standardName = 3;
+    google.protobuf.StringValue description = 4;
 }
 
 message QueryStandardsRequest {

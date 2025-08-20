@@ -34,6 +34,7 @@ namespace Resource.Application.Handlers.Section
                 var response = new SectionResponse
                 {
                     Id = section.Id,
+                    Title = section.Title,
                     Description = section.Description,
                     Duration = section.Duration,
                     Status = (SectionStatus)section.Status,

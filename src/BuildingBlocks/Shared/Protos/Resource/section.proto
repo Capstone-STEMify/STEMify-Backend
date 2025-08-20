@@ -67,6 +67,7 @@ message CreateSectionRequest {
     int32 orderIndex = 3;
     SectionStatus status = 4;
     int32 lessonId = 5;
+    string title = 6;
 }
 
 message UpdateSectionRequest {
@@ -75,6 +76,7 @@ message UpdateSectionRequest {
     google.protobuf.Int32Value duration = 3;
     google.protobuf.Int32Value orderIndex = 4;
     SectionStatus status = 5;
+    google.protobuf.StringValue title = 6;
 }
 
 message GetSectionRequest {
@@ -107,6 +109,7 @@ message SectionResponse {
     int32 lessonId = 6;
     repeated int32 contentIds = 7;
     repeated int32 quizIds = 8;
+    string title = 9;
 }
 
 message PagedSectionList {

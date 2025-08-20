@@ -62,6 +62,7 @@ namespace Resource.Application.Handlers.Section
                             .Select(section => new Models.Section.SectionResponse
                             {
                                 Id = section.Id,
+                                Title = section.Title,
                                 Description = section.Description,
                                 Duration = section.Duration,
                                 Status = section.Status,

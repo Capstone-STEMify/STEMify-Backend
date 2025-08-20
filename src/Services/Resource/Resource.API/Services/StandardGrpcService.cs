@@ -23,7 +23,12 @@ namespace Resource.API.Services
         {
             try
             {
-                var command = new CreateStandardCommand { StandardName = request.StandardName };
+                var command = new CreateStandardCommand 
+                { 
+                    StandardName = request.StandardName,
+                    Code = request.Code,
+                    Description = request.Description
+                };
 
                 var result = await _mediator.Send(command);
                 return result;
@@ -72,6 +77,8 @@ namespace Resource.API.Services
                 {
                     Id = request.Id,
                     StandardName = request.StandardName,
+                    Code = request.Code,
+                    Description = request.Description
                 };
 
                 var result = await _mediator.Send(command);

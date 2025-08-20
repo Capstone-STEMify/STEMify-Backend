@@ -31,7 +31,12 @@ namespace Resource.Application.Handlers.Standard
                 if (standard == null)
                     return null;
 
-                standard.Name = request.StandardName;
+                if(!string.IsNullOrEmpty(request.StandardName))
+                    standard.Name = request.StandardName;
+                if (!string.IsNullOrEmpty(request.Code))
+                    standard.Code = request.Code;
+                if (!string.IsNullOrEmpty(request.Description))
+                    standard.Description = request.Description;
 
                 await _unitOfWork.Standards.UpdateAsync(standard, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -40,6 +45,8 @@ namespace Resource.Application.Handlers.Standard
                 {
                     Id = standard.Id,
                     StandardName = standard.Name,
+                    Code = standard.Code,
+                    Description = standard.Description
                 };
 
                 return response;

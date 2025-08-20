@@ -90,7 +90,7 @@ namespace Notification.Application.Handlers
                             : null,
                     };
 
-                    response.Notifications.Add(notificationResponse);
+                    response.Items.Add(notificationResponse);
                 }
 
                 return response;

@@ -25,6 +25,7 @@ namespace Resource.API.Services
             {
                 var command = new CreateSectionCommand
                 {
+                    Title = request.Title,
                     Description = request.Description,
                     Duration = request.Duration,
                     Status = request.Status,
@@ -82,6 +83,7 @@ namespace Resource.API.Services
                     Duration = request.Duration,
                     Status = request.Status,
                     OrderIndex = request.OrderIndex,
+                    Title = request.Title,
                 };
 
                 var result = await _mediator.Send(command);

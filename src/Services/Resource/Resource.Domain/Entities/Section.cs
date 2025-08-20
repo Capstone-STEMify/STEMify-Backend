@@ -8,7 +8,9 @@ namespace Resource.Domain.Entities
     public class Section : EntityBase<int>
     {
         [Required]
-        public string Description { get; set; }
+        public string Title { get; set; } = string.Empty;
+        [Required]
+        public string Description { get; set; } = string.Empty;
         public int Duration { get; set; }
 
         [Required]

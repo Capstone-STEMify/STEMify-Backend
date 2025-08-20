@@ -14,6 +14,7 @@ namespace Resource.Application.Extensions.Mapping
             {
                 Id = model.Id,
                 Description = model.Description ?? string.Empty,
+                Title = model.Title,
                 Duration = model.Duration,
                 Status = (Shared.Protos.Resource.SectionStatus)model.Status,
                 LessonId = model.LessonId,
