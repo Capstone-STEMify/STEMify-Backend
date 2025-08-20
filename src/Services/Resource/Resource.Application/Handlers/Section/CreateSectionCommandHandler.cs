@@ -25,6 +25,7 @@ namespace Resource.Application.Handlers.Section
             {
                 var section = new Domain.Entities.Section
                 {
+                    Title = request.Title,
                     Description = request.Description,
                     OrderIndex = request.OrderIndex,
                     Duration = request.Duration,
@@ -46,6 +47,7 @@ namespace Resource.Application.Handlers.Section
                 var response = new SectionResponse
                 {
                     Id = section.Id,
+                    Title = section.Title,
                     Description = section.Description,
                     Duration = section.Duration,
                     Status = (SectionStatus)section.Status,

@@ -32,6 +32,8 @@ namespace Resource.Application.Handlers.Section
 
                 if (request.Description != null)
                     section.Description = request.Description;
+                if (request.Title != null)
+                    section.Title = request.Title;
                 if (request.Duration.HasValue)
                     section.Duration = request.Duration.Value;
                 if (request.OrderIndex.HasValue)
@@ -53,6 +55,7 @@ namespace Resource.Application.Handlers.Section
                 var response = new SectionResponse
                 {
                     Id = section.Id,
+                    Title = section.Title,
                     Description = section.Description,
                     Duration = section.Duration,
                     Status = (SectionStatus)section.Status,
