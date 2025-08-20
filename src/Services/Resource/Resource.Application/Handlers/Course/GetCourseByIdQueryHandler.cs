@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Common.Interfaces.Cache;
 using Resource.Application.Queries.Course;
 using Resource.Application.Specifications.Courses;
 using Resource.Domain.Entities;
@@ -10,10 +11,12 @@ namespace Resource.Application.Handlers.Course
     public class GetCourseByIdQueryHandler : IRequestHandler<GetCourseByIdQuery, CourseResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly IUserCacheService _userCache;
 
-        public GetCourseByIdQueryHandler(IResourceUnitOfWork unitOfWork)
+        public GetCourseByIdQueryHandler(IResourceUnitOfWork unitOfWork, IUserCacheService userCache)
         {
             _unitOfWork = unitOfWork;
+            _userCache = userCache;
         }
 
         public async Task<CourseResponse> Handle(
@@ -28,6 +31,15 @@ namespace Resource.Application.Handlers.Course
 
                 if (course == null)
                     throw new KeyNotFoundException($"Course with ID {request.Id} not found.");
+
+                var user = await _userCache.GetByIdAsync(Guid.Parse(course.CreatedByUserId), cancellationToken);
+
+                //if (user == null)
+                //{
+                //    throw new UnauthorizedAccessException(
+                //        $"User with ID {course.CreatedByUserId} does not exist."
+                //    );
+                //}
 
                 var response = new CourseResponse
                 {
@@ -54,6 +66,7 @@ namespace Resource.Application.Handlers.Course
                             )
                             : null,
                     AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
+                    CreatedByUserName = user?.Name ?? course.CreatedByUserId,
                 };
 
                 response.SkillNames.AddRange(

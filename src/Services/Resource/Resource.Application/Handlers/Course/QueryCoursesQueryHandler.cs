@@ -1,24 +1,25 @@
-﻿using System.Linq.Expressions;
-using Infrastructure.Common.Paging;
+﻿using Infrastructure.Common.Paging;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Common.Interfaces.Cache;
 using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Course;
 using Resource.Application.Specifications.Courses;
-using Resource.Domain.Entities;
-using Shared.Enums;
 using Shared.Protos.Resource;
+using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Course
 {
     public class QueryCoursesQueryHandler : IRequestHandler<QueryCoursesQuery, PagedCourseList>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly IUserCacheService _userCache;
 
-        public QueryCoursesQueryHandler(IResourceUnitOfWork unitOfWork)
+        public QueryCoursesQueryHandler(IResourceUnitOfWork unitOfWork, IUserCacheService userCache)
         {
             _unitOfWork = unitOfWork;
+            _userCache = userCache;
         }
 
         public async Task<PagedCourseList> Handle(
@@ -112,6 +113,13 @@ namespace Resource.Application.Handlers.Course
                     predicate: predicate,
                     cancellationToken: cancellationToken
                 );
+
+                // Fetch CreatedByUserName for each course
+                foreach (var course in paged.Items)
+                {
+                    var user = await _userCache.GetByIdAsync(Guid.Parse(course.CreatedByUserId), cancellationToken);
+                    course.CreatedByUserName = user?.Name ?? course.CreatedByUserId;
+                }
 
                 return paged.ToGrpcPagedCourseList(x => x.ToGrpcCourseResponse());
             }

@@ -26,8 +26,14 @@ public class UserSeeder : IUserSeeder
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
-        await SeedDefaultUsersAsync(cancellationToken);
+        //await SeedDefaultUsersAsync(cancellationToken);
+        await SeedDefaultUsersAsyncV2(cancellationToken);
     }
+
+    //public async Task SeedAsync(CancellationToken cancellationToken = default)
+    //{
+    //    await SeedDefaultUsersAsync(cancellationToken);
+    //}
 
     public async Task SeedDefaultUsersAsync(CancellationToken cancellationToken = default)
     {
@@ -104,9 +110,121 @@ public class UserSeeder : IUserSeeder
         }
     }
 
+    public async Task SeedDefaultUsersAsyncV2(CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation("👥 Seeding default system users...");
+
+        // Use domain constants instead of hardcoded values
+        var defaultUsers = SeedDataConstants.DefaultUsersV2.All;
+
+        foreach (var userData in defaultUsers)
+        {
+            if (!userData.IsValid())
+            {
+                _logger.LogWarning(
+                    "⚠️ Invalid user data for {DisplayName}, skipping",
+                    userData.DisplayName
+                );
+                continue;
+            }
+
+            await SeedUserV2(userData, cancellationToken);
+        }
+
+        _logger.LogInformation("✅ User seeding completed");
+    }
+
+    private async Task SeedUserV2(UserSeedDataV2 userData, CancellationToken cancellationToken)
+    {
+        try
+        {
+            // Check if user exists with retry logic
+            var existingUser = await FindUserWithRetry(userData.Email, cancellationToken);
+
+            if (existingUser == null)
+            {
+                var user = CreateApplicationUserV2(userData);
+
+                var result = await _userManager.CreateAsync(user, userData.Password);
+                if (result.Succeeded)
+                {
+                    await _userManager.AddToRoleAsync(user, userData.Role);
+                    _logger.LogInformation(
+                        "✅ Created user: {Email} with role {Role}",
+                        userData.Email,
+                        userData.Role
+                    );
+                }
+                else
+                {
+                    var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                    _logger.LogError(
+                        "❌ Failed to create user {Email}: {Errors}",
+                        userData.Email,
+                        errors
+                    );
+                    throw new InvalidOperationException(
+                        $"Failed to create user {userData.Email}: {errors}"
+                    );
+                }
+            }
+            else
+            {
+                _logger.LogInformation("⏭️ User {Email} already exists, skipping", userData.Email);
+            }
+        }
+        catch (Exception ex) when (!(ex is InvalidOperationException))
+        {
+            _logger.LogError(
+                ex,
+                "❌ Unexpected error seeding user {Email}: {Message}",
+                userData.Email,
+                ex.Message
+            );
+            throw;
+        }
+    }
+
     private static ApplicationUser CreateApplicationUser(UserSeedData userData)
     {
         var id = Guid.NewGuid();
+        var email = userData.Email;
+        var userName = GenerateValidUserName(userData.Email, userData.Role);
+        var role = ConvertRoleStringToEnum(userData.Role);
+
+        return role switch
+        {
+            UserRole.Admin => User.Create(id, email, userName, "System", "Administrator", role),
+            UserRole.Staff => User.Create(id, email, userName, "System", "Staff", role),
+            UserRole.Teacher => Teacher.Create(
+                id,
+                email,
+                userName,
+                "Default",
+                "Teacher",
+                "System generated teacher",
+                "General"
+            ),
+            UserRole.Student => Student.Create(
+                id,
+                email,
+                userName,
+                "Default",
+                "Student",
+                DateTime.UtcNow.AddYears(-20),
+                "System generated student",
+                "Computer Science"
+            ),
+            UserRole.Guest => User.Create(id, email, userName, "Guest", "User", role),
+            _ => throw new NotSupportedException(
+                $"User role {role} is not supported for seeding yet"
+            ),
+        };
+    }
+
+    private static ApplicationUser CreateApplicationUserV2(UserSeedDataV2 userData)
+    {
+        var id = Guid.Parse(userData.Id);
         var email = userData.Email;
         var userName = GenerateValidUserName(userData.Email, userData.Role);
         var role = ConvertRoleStringToEnum(userData.Role);

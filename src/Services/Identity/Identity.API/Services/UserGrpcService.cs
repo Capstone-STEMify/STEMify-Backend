@@ -67,9 +67,9 @@ namespace Identity.API.Services
                     result.Data.Select(user => new GrpcUserResponse
                     {
                         UserId = user.Sub,
-                        FirstName = user.GivenName,
-                        LastName = user.FamilyName,
-                        UserName = user.UserName,
+                        FirstName = user.GivenName ?? "",
+                        LastName = user.FamilyName ?? "",
+                        UserName = user.UserName ?? "",
                         Email = user.Email,
                         ImageUrl = user.Picture,
                         UserRole = user.UserType,
