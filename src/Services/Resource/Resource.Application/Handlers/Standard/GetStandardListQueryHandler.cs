@@ -31,7 +31,9 @@ namespace Resource.Application.Handlers.Standard
                     var response = new StandardResponse
                     {
                         Id = standard.Id,
+                        Code = standard.Code,
                         StandardName = standard.Name,
+                        Description = standard.Description
                     };
                     standardList.Standards.Add(response);
                 }
