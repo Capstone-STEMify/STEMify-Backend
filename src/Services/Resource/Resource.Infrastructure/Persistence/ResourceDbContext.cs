@@ -78,6 +78,13 @@ public partial class ResourceDbContext : DbContext
                 .Property(e => e.Level)
                 .HasDefaultValue(Resource.Domain.Enums.CourseLevel.Beginner)
                 .HasConversion<string>();
+
+            entity
+                .Property(m => m.Code).IsRequired();
+
+            entity
+                .HasIndex(e => e.Code)
+                .IsUnique();
         });
 
         modelBuilder.Entity<AgeRange>(entity =>

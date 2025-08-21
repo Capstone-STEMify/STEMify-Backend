@@ -125,6 +125,7 @@ message QueryCoursesRequest {
     google.protobuf.Int32Value topicId = 10;
     google.protobuf.Int32Value standardId = 11;
     string sortDirection = 12;
+    string code = 13;
 }
 
 message CourseList {
