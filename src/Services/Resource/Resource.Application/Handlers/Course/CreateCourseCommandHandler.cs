@@ -38,6 +38,13 @@ namespace Resource.Application.Handlers.Course
         {
             try
             {
+                if (await _unitOfWork.Courses.AnyAsync(
+                    c => c.Code.ToLower() == request.Code.ToLower(),
+                    cancellationToken))
+                {
+                    throw new ApplicationException($"Course code '{request.Code}' already exists.");
+                }
+
                 // Validate the student exists
                 var user = await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
 
