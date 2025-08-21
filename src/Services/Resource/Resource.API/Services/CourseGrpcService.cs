@@ -202,6 +202,7 @@ namespace Resource.API.Services
                     SkillId = request.SkillId,
                     StandardId = request.StandardId,
                     SortDirection = sortDirection,
+                    Code = request.Code,
                 };
                 var result = await _mediator.Send(query);
 

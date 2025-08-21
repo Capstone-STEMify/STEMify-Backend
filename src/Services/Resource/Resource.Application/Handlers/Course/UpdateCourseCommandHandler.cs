@@ -43,6 +43,20 @@ namespace Resource.Application.Handlers.Course
                     return null;
                 var currentStatus = course.Status;
 
+                // Check for duplicate code if code is being updated
+                if (!string.IsNullOrWhiteSpace(request.Code) &&
+                    !string.Equals(course.Code, request.Code, StringComparison.OrdinalIgnoreCase))
+                {
+                    var codeExists = await _unitOfWork.Courses.AnyAsync(
+                        c => c.Id != course.Id && c.Code.ToLower() == request.Code.ToLower(),
+                        cancellationToken
+                    );
+                    if (codeExists)
+                    {
+                        throw new ApplicationException($"Course code '{request.Code}' already exists.");
+                    }
+                }
+
                 await UpdateCourseFieldsAsync(course, request, cancellationToken);
 
                 // If the course is being published/reviewed, update all lessons to published/reviewed status
