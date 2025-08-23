@@ -192,6 +192,9 @@ namespace Resource.Infrastructure.Migrations
 
                     b.HasIndex("AgeRangeId");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
                     b.ToTable("Courses");
                 });
 

@@ -43,6 +43,7 @@ namespace Resource.Application.Handlers.Course
                     CategoryId = request.CategoryId,
                     SkillId = request.SkillId,
                     StandardId = request.StandardId,
+                    Code = request.Code
                 };
 
                 var pageRequest = filter.ToPageRequest();
@@ -60,7 +61,8 @@ namespace Resource.Application.Handlers.Course
                         || c.CreatedByUserId == filter.CreatedByUserId
                     )
                     && (!filter.AgeRangeId.HasValue || c.AgeRangeId == filter.AgeRangeId.Value)
-                    && (!filter.Duration.HasValue || c.Duration <= filter.Duration.Value);
+                    && (!filter.Duration.HasValue || c.Duration <= filter.Duration.Value)
+                    && (string.IsNullOrEmpty(filter.Code) || c.Code.ToLower().Contains(filter.Code.ToLower()));
 
                 Expression<Func<Domain.Entities.Course, object>>? sortExpression =
                     request.OrderBy?.ToLower() switch

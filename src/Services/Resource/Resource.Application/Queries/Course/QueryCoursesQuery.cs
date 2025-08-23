@@ -9,6 +9,7 @@ namespace Resource.Application.Queries.Course
         public int PageNumber { get; set; }
         public int PageSize { get; set; }
         public string OrderBy { get; set; }
+        public string Code { get; set; }
         public Shared.Enums.SortDirection? SortDirection { get; set; }
         public string? CreatedByUserId { get; set; }
         public Resource.Domain.Enums.CourseStatus? Status { get; set; }
