@@ -46,7 +46,6 @@ public class AuthorizationController : ControllerBase
 
     /// <summary>
     /// OAuth2/OpenID Connect Authorization Endpoint
-    /// Handles steps 2-19 in the sequence diagram
     /// </summary>
     [HttpGet("authorize")]
     [HttpPost("authorize")]
