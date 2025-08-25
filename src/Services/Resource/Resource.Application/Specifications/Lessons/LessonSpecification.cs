@@ -28,4 +28,12 @@ namespace Resource.Application.Specifications.Lessons
             Query.Include(c => c.Sections).Include(c => c.Course).ThenInclude(c => c.AgeRange);
         }
     }
+
+    public class LessonsByCourseIdSpecification : Specification<Lesson>
+    {
+        public LessonsByCourseIdSpecification(int courseId)
+        {
+            Query.Where(l => l.CourseId == courseId);
+        }
+    }
 }
