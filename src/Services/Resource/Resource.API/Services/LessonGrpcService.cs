@@ -2,10 +2,8 @@
 using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Lesson;
-using Resource.Application.Commands.Section;
 using Resource.Application.Queries.Lesson;
 using Shared.Protos.Resource;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace Resource.API.Services
 {
@@ -30,7 +28,7 @@ namespace Resource.API.Services
                     Title = request.Title,
                     ImageBytes = request.Image?.ToByteArray(),
                     Description = request.Description,
-                    OrderIndex = request.OrderIndex,
+                    //OrderIndex = request.OrderIndex,
                     CreatedByUserId = request.CreatedByUserId,
                     CourseId = request.CourseId,
                     LearningOutcome = request.LearningOutcome,

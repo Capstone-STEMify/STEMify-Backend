@@ -3,6 +3,7 @@ using MediatR;
 using Resource.Application.Commands.Lesson;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Common.Interfaces.Cache;
+using Resource.Application.Specifications.Lessons;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 using Shared.Protos.User;
@@ -61,6 +62,9 @@ namespace Resource.Application.Handlers.Lesson
                     imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
                 }
 
+                var spec = new LessonsByCourseIdSpecification(request.CourseId);
+                var lessonCount = await _unitOfWork.Lessons.CountAsync(spec, cancellationToken);
+
                 var lesson = new Domain.Entities.Lesson
                 {
                     Title = request.Title,
@@ -68,7 +72,7 @@ namespace Resource.Application.Handlers.Lesson
                     Description = request.Description,
                     LearningOutcome = request.LearningOutcome,
                     Requirement = request.Requirement,
-                    OrderIndex = request.OrderIndex,
+                    OrderIndex = lessonCount,
                     CreatedByUserId = request.CreatedByUserId,
                     CourseId = request.CourseId,
                     LessonSkills = request
