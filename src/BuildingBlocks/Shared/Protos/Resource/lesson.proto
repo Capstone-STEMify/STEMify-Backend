@@ -77,12 +77,11 @@ message CreateLessonRequest {
     string description = 3;
     string learningOutcome = 4;
     google.protobuf.StringValue requirement = 5;
-    int32 orderIndex = 6;
-    string createdByUserId = 7;
-    int32 courseId = 8;
-    repeated int32 topicIds = 9;
-    repeated int32 skillIds = 10;
-    repeated int32 standardIds = 11;
+    string createdByUserId = 6;
+    int32 courseId = 7;
+    repeated int32 topicIds = 8;
+    repeated int32 skillIds = 9;
+    repeated int32 standardIds = 10;
 }
 
 message UpdateLessonRequest {
