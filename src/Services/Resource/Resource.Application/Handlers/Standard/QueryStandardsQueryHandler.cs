@@ -69,7 +69,6 @@ namespace Resource.Application.Handlers.Standard
                     {
                         Id = Standard.Id,
                         StandardName = Standard.Name,
-                        Code = Standard.Code,
                         Description = Standard.Description
                     };
 

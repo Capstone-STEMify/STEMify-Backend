@@ -26,7 +26,6 @@ namespace Resource.API.Services
                 var command = new CreateStandardCommand 
                 { 
                     StandardName = request.StandardName,
-                    Code = request.Code,
                     Description = request.Description
                 };
 
@@ -77,7 +76,6 @@ namespace Resource.API.Services
                 {
                     Id = request.Id,
                     StandardName = request.StandardName,
-                    Code = request.Code,
                     Description = request.Description
                 };
 
