@@ -201,8 +201,8 @@
 <div class="login-container">
     <div class="login-form-section">
         <div class="brand-section">
-            <h1>Sign in to <span style="color: #FFBA03">STEMify</span></h1>
-            <p>Today is a new day. It’s your day. You shape it.<br />Sign in to start managing your projects.</p>
+            <h1>Đăng Nhập <span style="color: #FFBA03">STEMify</span></h1>
+            <p>Đăng nhập để bắt đầu hành trình khám phá STEM của bạn.<br />Nơi bạn có thể sáng tạo, rèn luyện tư duy và khám phá những dự án thú vị.</p>
         </div>
 
         <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
@@ -215,29 +215,29 @@
             </div>
 
             <div class="form-group">
-                <label asp-for="Password">Password</label>
+                <label asp-for="Password">Mật khẩu</label>
                 <input asp-for="Password" type="password" class="form-input" placeholder="At least 8 characters" />
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
 
             <div class="remember-me">
                 <input asp-for="RememberMe" class="form-check-input" />
-                <label asp-for="RememberMe">Remember me ?</label>
+                <label asp-for="RememberMe">Ghi nhớ đăng nhập ?</label>
             </div>
 
-            <button type="submit" class="login-btn">Sign in</button>
+            <button type="submit" class="login-btn">Đăng nhập</button>
 
             <div class="signup-link">
-                Don't you have an account? <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]">Sign up</a>
+                Bạn chưa có tài khoản? <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]">Đăng ký tại đây</a>
             </div>
 
             <div class="divider">
-                <span>OR</span>
+                <span>HOẶC</span>
             </div>
 
             <button type="button" class="social-btn google-btn">
                 <img src="~/images/google-icon.png" width="18" />
-                <span>Sign in with Google</span>
+                <span>Đăng nhập bằng Google</span>
             </button>
         </form>
     </div>

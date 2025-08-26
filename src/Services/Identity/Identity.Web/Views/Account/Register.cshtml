@@ -224,7 +224,7 @@
 <div class="login-container">
     <div class="login-form-section">
         <div class="brand-section">
-            <h1>Sign up to <span style="color: #FFBA03">STEMify</span></h1>
+            <h1>Đăng ký tham gia <span style="color: #FFBA03">STEMify</span></h1>
         </div>
 
         <form asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
@@ -232,14 +232,14 @@
 
             <div class="form-group" style="display: flex; gap: 16px;">
                 <div style="flex: 1;">
-                    <label asp-for="FirstName">First Name</label>
-                    <input asp-for="FirstName" class="form-input" placeholder="First name" required />
+                    <label asp-for="FirstName">Tên</label>
+                    <input asp-for="FirstName" class="form-input" placeholder="Tên" required />
                     <span asp-validation-for="FirstName" class="text-danger"></span>
                 </div>
 
                 <div style="flex: 1;">
-                    <label asp-for="LastName">Last Name</label>
-                    <input asp-for="LastName" class="form-input" placeholder="Last name" required />
+                    <label asp-for="LastName">Họ</label>
+                    <input asp-for="LastName" class="form-input" placeholder="Họ" required />
                     <span asp-validation-for="LastName" class="text-danger"></span>
                 </div>
             </div>
@@ -251,24 +251,24 @@
             </div>
 
             <div class="form-group">
-                <label asp-for="Password"></label>
-                <input asp-for="Password" class="form-input" type="password" placeholder="Password" required />
+                <label asp-for="Password">Mật khẩu</label>
+                <input asp-for="Password" class="form-input" type="password" placeholder="Mật khẩu" required />
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
 
             <div class="form-group">
-                <label asp-for="ConfirmPassword">Confirm Password</label>
-                <input asp-for="ConfirmPassword" class="form-input" type="password" placeholder="Confirm password" required />
+                <label asp-for="ConfirmPassword">Xác nhận mật khẩu</label>
+                <input asp-for="ConfirmPassword" class="form-input" type="password" placeholder="Xác nhận mật khẩu" required />
                 <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
             </div>
 
             <div class="form-group">
-                <label>Account Type</label>
+                <label>Bạn là?</label>
                 <div class="form-group" style="display: flex; align-items: center; gap: 16px;">
                     <input asp-for="UserType" type="radio" value="student" id="userTypeStudent" required />
-                    <label for="userTypeStudent">Student</label>
+                    <label for="userTypeStudent">Học sinh</label>
                     <input asp-for="UserType" type="radio" value="teacher" id="userTypeTeacher" required style="margin-left: 10px;" />
-                    <label for="userTypeTeacher">Teacher</label>
+                    <label for="userTypeTeacher">Giáo viên</label>
                 </div>
             </div>
 
@@ -296,17 +296,17 @@
             @*     <textarea asp-for="Bio" class="form-input" style="height:100px" placeholder="Tell us about yourself (optional)"></textarea> *@
             @* </div> *@
 
-            <button type="submit" class="login-btn">Create Account</button>
+            <button type="submit" class="login-btn">Đăng ký tài khoản</button>
 
             <div class="signup-link">
-                Already have an account? <a asp-action="Login">Sign in</a>
+                Bạn đã có tài khoản Stemify? <a asp-action="Login">Đăng nhập ngay</a>
             </div>
 
-            <div class="divider"><span>OR</span></div>
+            <div class="divider"><span>HOẶC</span></div>
 
             <button type="button" class="social-btn google-btn">
                 <img src="~/images/google-icon.png" width="18" />
-                <span>Sign up with Google</span>
+                <span>Đăng ký bằng Google</span>
             </button>
         </form>
     </div>
