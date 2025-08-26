@@ -25,7 +25,6 @@ namespace Resource.Application.Handlers.Standard
                 var standard = new Domain.Entities.Standard 
                 { 
                     Name = request.StandardName, 
-                    Code = request.Code, 
                     Description = request.Description 
                 };
 
@@ -35,7 +34,6 @@ namespace Resource.Application.Handlers.Standard
                 return new StandardResponse() 
                 { 
                     Id = standard.Id,
-                    Code = standard.Code,
                     StandardName = standard.Name,
                     Description = standard.Description
                 };

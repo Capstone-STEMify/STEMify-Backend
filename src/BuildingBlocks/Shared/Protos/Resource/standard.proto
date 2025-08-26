@@ -42,21 +42,18 @@ service StandardService {
 message Standard {
     int32 id = 1;
     google.protobuf.StringValue standardName = 2;
-    string code = 3;
-    google.protobuf.StringValue description = 4;
+    google.protobuf.StringValue description = 3;
 }
 
 message CreateStandardRequest {
     google.protobuf.StringValue standardName = 1;
-    string code = 2;
-    google.protobuf.StringValue description = 3;
+    google.protobuf.StringValue description = 2;
 }
 
 message UpdateStandardRequest {
     int32 id = 1;
     google.protobuf.StringValue standardName = 2;
-    google.protobuf.StringValue code = 3;
-    google.protobuf.StringValue description = 4;
+    google.protobuf.StringValue description = 3;
 }
 
 message GetStandardRequest {
@@ -81,9 +78,8 @@ message PagedStandardList {
 
 message StandardResponse {
     int32 id = 1;
-    string code = 2;
-    google.protobuf.StringValue standardName = 3;
-    google.protobuf.StringValue description = 4;
+    google.protobuf.StringValue standardName = 2;
+    google.protobuf.StringValue description = 3;
 }
 
 message QueryStandardsRequest {

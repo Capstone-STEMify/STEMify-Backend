@@ -8,7 +8,6 @@ namespace Resource.Application.Commands.Standard
     {
         public int Id { get; set; }
         public string? StandardName { get; set; }
-        public string? Code { get; set; }
         public string? Description { get; set; }
     }
 

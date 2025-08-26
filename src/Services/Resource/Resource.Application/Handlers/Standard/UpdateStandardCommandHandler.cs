@@ -33,8 +33,6 @@ namespace Resource.Application.Handlers.Standard
 
                 if(!string.IsNullOrEmpty(request.StandardName))
                     standard.Name = request.StandardName;
-                if (!string.IsNullOrEmpty(request.Code))
-                    standard.Code = request.Code;
                 if (!string.IsNullOrEmpty(request.Description))
                     standard.Description = request.Description;
 
@@ -45,7 +43,6 @@ namespace Resource.Application.Handlers.Standard
                 {
                     Id = standard.Id,
                     StandardName = standard.Name,
-                    Code = standard.Code,
                     Description = standard.Description
                 };
 
