@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication;
@@ -373,34 +373,36 @@ public class AccountController : Controller
 // ViewModels
 public class LoginViewModel
 {
+    [Required(ErrorMessage = "Vui lòng nhập email")]
     public required string Email { get; set; }
+    [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
     public required string Password { get; set; }
     public bool RememberMe { get; set; }
 }
 
 public class RegisterViewModel
 {
-    [Required(ErrorMessage = "Email is required")]
-    [EmailAddress(ErrorMessage = "Invalid email format")]
+    [Required(ErrorMessage = "Vui lòng nhập email")]
+    [EmailAddress(ErrorMessage = "Email không hợp lệ")]
     public required string Email { get; set; }
 
-    [Required(ErrorMessage = "Password is required")]
-    [StringLength(100, MinimumLength = 6, ErrorMessage = "Password must be at least 6 characters")]
+    [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
+    [StringLength(100, MinimumLength = 6, ErrorMessage = "Mật khẩu phải có ít nhất 6 ký tự")]
     public required string Password { get; set; }
 
-    [Required(ErrorMessage = "Password confirmation is required")]
-    [Compare(nameof(Password), ErrorMessage = "Password confirmation does not match")]
+    [Required(ErrorMessage = "Vui lòng nhập lại mật khẩu")]
+    [Compare(nameof(Password), ErrorMessage = "Mật khẩu xác nhận không khớp")]
     public required string ConfirmPassword { get; set; }
 
-    [Required(ErrorMessage = "First name is required")]
-    [StringLength(50, ErrorMessage = "First name cannot be more than 50 characters")]
+    [Required(ErrorMessage = "Vui lòng nhập tên")]
+    [StringLength(50, ErrorMessage = "Tên không được vượt quá 50 ký tự")]
     public required string FirstName { get; set; }
 
-    [Required(ErrorMessage = "Last name is required")]
-    [StringLength(50, ErrorMessage = "Last name cannot be more than 50 characters")]
+    [Required(ErrorMessage = "Vui lòng nhập họ")]
+    [StringLength(50, ErrorMessage = "Họ không được vượt quá 50 ký tự")]
     public required string LastName { get; set; }
 
-    [Required(ErrorMessage = "User type is required")]
+    [Required(ErrorMessage = "Vui lòng chọn loại tài khoản")]
     public required string UserType { get; set; } // "teacher" or "student"
 
     // Optional fields for both types

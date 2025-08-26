@@ -126,7 +126,7 @@ namespace Resource.Application.Handlers.Course
             if (request.Status.HasValue)
                 course.Status = (Domain.Enums.CourseStatus)(int)request.Status;
 
-            course.LastModifiedDate = DateTimeOffset.UtcNow;
+            course.LastModifiedDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
 
             await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
         }
@@ -147,7 +147,7 @@ namespace Resource.Application.Handlers.Course
             }
             else if (newCourseStatus == CourseStatus.Published)
             {
-                predicate = l => l.CourseId == courseId 
+                predicate = l => l.CourseId == courseId
                 && (l.Status == Domain.Enums.LessonStatus.Pending || l.Status == Domain.Enums.LessonStatus.Draft);
                 newLessonStatus = Domain.Enums.LessonStatus.Published;
             }
