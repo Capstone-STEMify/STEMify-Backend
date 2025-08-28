@@ -30,18 +30,18 @@ public class OAuthSeeder : IOAuthSeeder
 
     public async Task SeedOAuthConfigurationAsync(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("🔑 Seeding OAuth/OpenIddict configuration...");
+        _logger.LogInformation("Seeding OAuth/OpenIddict configuration...");
 
         try
         {
             await SeedScopesAsync(cancellationToken);
             await SeedApplicationsAsync(cancellationToken);
 
-            _logger.LogInformation("✅ OAuth configuration seeding completed");
+            _logger.LogInformation("OAuth configuration seeding completed");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ Failed to seed OAuth configuration: {Message}", ex.Message);
+            _logger.LogError(ex, "Failed to seed OAuth configuration: {Message}", ex.Message);
             throw;
         }
     }
@@ -72,12 +72,12 @@ public class OAuthSeeder : IOAuthSeeder
                 }
 
                 await scopeManager.CreateAsync(descriptor, cancellationToken);
-                _logger.LogInformation("✅ Created OAuth scope: {ScopeName}", scope.Name);
+                _logger.LogInformation("Created OAuth scope: {ScopeName}", scope.Name);
             }
             else
             {
                 _logger.LogInformation(
-                    "⏭️ OAuth scope {ScopeName} already exists, skipping",
+                    "OAuth scope {ScopeName} already exists, skipping",
                     scope.Name
                 );
             }
@@ -110,6 +110,7 @@ public class OAuthSeeder : IOAuthSeeder
                         appData.Type == "public"
                             ? OpenIddictConstants.ClientTypes.Public
                             : OpenIddictConstants.ClientTypes.Confidential,
+                    ConsentType = OpenIddictConstants.ConsentTypes.Implicit,
                 };
 
                 // Add redirect URIs
@@ -163,7 +164,7 @@ public class OAuthSeeder : IOAuthSeeder
             else
             {
                 _logger.LogInformation(
-                    "⏭️ OAuth application {ClientId} already exists, skipping",
+                    "OAuth application {ClientId} already exists, skipping",
                     appData.ClientId
                 );
             }
