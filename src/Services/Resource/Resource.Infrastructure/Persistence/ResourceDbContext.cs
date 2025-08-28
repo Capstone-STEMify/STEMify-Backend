@@ -141,7 +141,7 @@ public partial class ResourceDbContext : DbContext
 
             entity
                 .Property(e => e.Status)
-                .HasDefaultValue(Resource.Domain.Enums.CourseStatus.Draft)
+                .HasDefaultValue(Resource.Domain.Enums.CurriculumStatus.Draft)
                 .HasConversion<string>();
 
             entity
