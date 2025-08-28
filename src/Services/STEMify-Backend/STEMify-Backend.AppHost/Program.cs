@@ -55,8 +55,8 @@ var notificationDb = postgres.AddDatabase("stemifynotification");
 
 var pgAdmin = builder.Environment.IsProduction()
     ? builder
-        .AddContainer("pgadmin", "dpage/pgadmin4")
-        .WithHttpEndpoint(targetPort: 5050, name: "http")
+        .AddContainer("pgadmin", "dpage/pgadmin4:8.10")
+        .WithHttpEndpoint(targetPort: 5050, name: "pgadmin-http")
         .WithExternalHttpEndpoints()
         .WithEnvironment("PGADMIN_DEFAULT_EMAIL", "admin@stemify.com")
         .WithEnvironment(
@@ -66,8 +66,16 @@ var pgAdmin = builder.Environment.IsProduction()
         .WithEnvironment("PGADMIN_CONFIG_SERVER_MODE", "False")
         .WithEnvironment("PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED", "False")
         .WithEnvironment("PGADMIN_LISTEN_PORT", "5050")
+        .WithEnvironment("PGADMIN_CONFIG_CHECK_EMAIL_DELIVERABILITY", "False")
+        .WithEnvironment("GUNICORN_TIMEOUT", "120")
         .WaitFor(postgres)
-    : postgres.WithPgAdmin();
+    : postgres.WithPgAdmin(x =>
+    {
+        x.WithHttpEndpoint(targetPort: 5050, name: "pgadmin-dev");
+        x.WithExternalHttpEndpoints();
+        x.WithEnvironment("PGADMIN_CONFIG_CHECK_EMAIL_DELIVERABILITY", "False");
+        x.WithEnvironment("GUNICORN_TIMEOUT", "120");
+    });
 
 var identityService = builder
     .AddProject<Projects.Identity_Web>("identity")

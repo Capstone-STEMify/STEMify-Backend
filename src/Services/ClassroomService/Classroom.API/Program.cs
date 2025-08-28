@@ -34,35 +34,35 @@ builder.WebHost.ConfigureKestrel(options =>
         );
 
         // HTTP endpoint for internal gRPC calls - Support both HTTP/1.1 and HTTP/2
-        options.ListenAnyIP(
-            8080,
-            listenOptions =>
-            {
-                listenOptions.Protocols = Microsoft
-                    .AspNetCore
-                    .Server
-                    .Kestrel
-                    .Core
-                    .HttpProtocols
-                    .Http1AndHttp2;
-                listenOptions.UseConnectionLogging();
-                Console.WriteLine(
-                    "✅ Classroom API - Configured HTTP endpoint on port 8080 (HTTP/1.1 + HTTP/2)"
-                );
-            }
-        );
+        // options.ListenAnyIP(
+        //     8080,
+        //     listenOptions =>
+        //     {
+        //         listenOptions.Protocols = Microsoft
+        //             .AspNetCore
+        //             .Server
+        //             .Kestrel
+        //             .Core
+        //             .HttpProtocols
+        //             .Http1AndHttp2;
+        //         listenOptions.UseConnectionLogging();
+        //         Console.WriteLine(
+        //             "✅ Classroom API - Configured HTTP endpoint on port 8080 (HTTP/1.1 + HTTP/2)"
+        //         );
+        //     }
+        // );
 
         // Note: HTTPS endpoint removed for Azure Container Apps
         // Internal gRPC communication uses HTTP/2 without TLS
         // External HTTPS is handled by Azure Container Apps ingress
         Console.WriteLine(
-            "ℹ️ Classroom API - HTTPS endpoint not configured (handled by Azure Container Apps ingress)"
+            "Classroom API - HTTPS endpoint not configured (handled by Azure Container Apps ingress)"
         );
     }
     else
     {
         Console.WriteLine(
-            "🔧 Classroom API - Development mode: Using default Kestrel configuration"
+            "Classroom API - Development mode: Using default Kestrel configuration"
         );
     }
 });
