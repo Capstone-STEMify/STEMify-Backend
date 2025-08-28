@@ -68,6 +68,21 @@ namespace Resource.Infrastructure.Data
         public IAnswerRepository Answers { get; }
 
         /// <summary>
+        /// Curriculum repository - injected via DI
+        /// </summary>
+        public ICurriculumRepository Curriculums { get; }
+
+        /// <summary>
+        /// Program Learning Outcome repository - injected via DI
+        /// </summary>
+        public IProgramLearningOutcomeRepository ProgramLearningOutcomes { get; }
+
+        /// <summary>
+        /// Course Learning Outcome repository - injected via DI
+        /// </summary>
+        public ICourseLearningOutcomeRepository CourseLearningOutcomes { get; }
+
+        /// <summary>
         /// Constructor with dependency injection for all repositories
         /// </summary>
         /// <param name="context">Database context</param>
@@ -82,6 +97,9 @@ namespace Resource.Infrastructure.Data
         /// <param name="quizRepository">Quiz repository</param>
         /// <param name="questionRepository">Question repository</param>
         /// <param name="answerRepository">Answer repository</param>
+        /// <param name="curriculumRepository">Curriculum repository</param>
+        /// <param name="programLearningOutcomeRepository">Program Learning Outcome repository</param>
+        /// <param name="courseLearningOutcomeRepository">Course Learning Outcome repository</param>
         public ResourceUnitOfWork(
             ResourceDbContext context,
             ITopicRepository topicRepository,
@@ -94,7 +112,10 @@ namespace Resource.Infrastructure.Data
             IContentRepository contentRepository,
             IQuizRepository quizRepository,
             IQuestionRepository questionRepository,
-            IAnswerRepository answerRepository
+            IAnswerRepository answerRepository,
+            ICurriculumRepository curriculumRepository,
+            IProgramLearningOutcomeRepository programLearningOutcomeRepository,
+            ICourseLearningOutcomeRepository courseLearningOutcomeRepository
         )
         {
             _context = context;
@@ -109,6 +130,9 @@ namespace Resource.Infrastructure.Data
             Quizzes = quizRepository;
             Questions = questionRepository;
             Answers = answerRepository;
+            Curriculums = curriculumRepository;
+            ProgramLearningOutcomes = programLearningOutcomeRepository;
+            CourseLearningOutcomes = courseLearningOutcomeRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()

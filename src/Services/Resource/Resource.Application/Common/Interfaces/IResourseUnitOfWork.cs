@@ -16,5 +16,8 @@ namespace Resource.Application.Common.Interfaces
         IContentRepository Contents { get; }
         IQuizRepository Quizzes { get; }
         IQuestionRepository Questions { get; }
+        ICurriculumRepository Curriculums { get; }
+        ICourseLearningOutcomeRepository CourseLearningOutcomes { get; }
+        IProgramLearningOutcomeRepository ProgramLearningOutcomes { get; }
     }
 }

@@ -1,0 +1,22 @@
+[
+  {
+    "Id": 1,
+    "Title": "STEM Foundations",
+    "Code": "STEM-101",
+    "ImageUrl": "",
+    "Description": "An introductory curriculum combining science, technology, engineering, and math courses for ages 8-10.",
+    "Status": "Published",
+    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
+    "ApprovedByUserId": "12345678-aaaa-bbbb-cccc-1234567890ab",
+    "ApprovedAt": "2024-06-01T10:00:00Z"
+  },
+  {
+    "Id": 2,
+    "Title": "Sustainable Engineering",
+    "Code": "ENG-202",
+    "ImageUrl": "",
+    "Description": "Curriculum focusing on renewable energy and sustainable city design for ages 11-14.",
+    "Status": "Draft",
+    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5"
+  }
+]

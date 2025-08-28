@@ -19,6 +19,8 @@
     <Protobuf Include="Protos\Resource\age_range.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\category.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\answer.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\curriculum.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\course_learning_outcome.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\question.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\quiz.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\content.proto" GrpcServices="Both" />
@@ -26,6 +28,7 @@
     <Protobuf Include="Protos\Resource\lesson.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\course.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\skill.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\program_learning_outcome.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\standard.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\classrooms.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\enrollments.proto" GrpcServices="Both" />

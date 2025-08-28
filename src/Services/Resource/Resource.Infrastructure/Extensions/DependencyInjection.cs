@@ -46,6 +46,9 @@ namespace Resource.Infrastructure.Extensions
             services.AddScoped<IContentRepository, ContentRepository>();
             services.AddScoped<IQuizRepository, QuizRepository>();
             services.AddScoped<IQuestionRepository, QuestionRepository>();
+            services.AddScoped<ICurriculumRepository, CurriculumRepository>();
+            services.AddScoped<ICourseLearningOutcomeRepository, CourseLearningOutcomeRepository>();
+            services.AddScoped<IProgramLearningOutcomeRepository, ProgramLearningOutcomeRepository>();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];
