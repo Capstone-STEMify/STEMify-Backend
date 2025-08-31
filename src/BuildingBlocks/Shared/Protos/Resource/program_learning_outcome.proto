@@ -83,7 +83,7 @@ message ProgramLearningOutcomeResponse {
     int32 id = 1;
     string name = 2;
     string description = 3;
-    int32 CurriculumId = 4;
+    int32 curriculumId = 4;
 }
 
 message QueryProgramLearningOutcomesRequest {
@@ -91,4 +91,5 @@ message QueryProgramLearningOutcomesRequest {
     int32 pageNumber = 2;
     int32 pageSize = 3;
     string orderBy = 4;
+    google.protobuf.Int32Value curriculumId = 5;
 }

@@ -143,6 +143,7 @@ namespace Resource.API.Services
                     PageNumber = request.PageNumber,
                     PageSize = request.PageSize,
                     OrderBy = request.OrderBy,
+                    CurriculumId = request.CurriculumId,
                 };
                 var result = await _mediator.Send(query);
 

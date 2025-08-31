@@ -7,7 +7,10 @@ namespace Resource.Application.Specifications.CourseLearningOutcomes
     {
         public CourseLearningOutcomeByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id).Include(c => c.Course);
+            Query.Where(c => c.Id == id)
+                .Include(c => c.Course)
+                .Include(c => c.LearningOutcomeMappings)
+                ;
         }
     }
 

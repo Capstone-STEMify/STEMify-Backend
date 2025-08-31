@@ -27,7 +27,8 @@ namespace Resource.API.Services
                 { 
                     Name = request.Name,
                     Description = request.Description,
-                    CourseId = request.CourseId
+                    CourseId = request.CourseId,
+                    ProgramLearningOutcomeIds = request.ProgramLearningOutcomeIds.ToList(),
                 };
 
                 var result = await _mediator.Send(command);
@@ -78,7 +79,8 @@ namespace Resource.API.Services
                     Id = request.Id,
                     Name = request.Name,
                     Description = request.Description,
-                    CourseId = request.CourseId
+                    CourseId = request.CourseId,
+                    ProgramLearningOutcomeIds = request.ProgramLearningOutcomeIds.ToList(),
                 };
 
                 var result = await _mediator.Send(command);
@@ -143,6 +145,7 @@ namespace Resource.API.Services
                     PageNumber = request.PageNumber,
                     PageSize = request.PageSize,
                     OrderBy = request.OrderBy,
+                    CourseId = request.CourseId,
                 };
                 var result = await _mediator.Send(query);
 

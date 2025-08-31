@@ -24,27 +24,29 @@ namespace Resource.Application.Handlers.ProgramLearningOutcome
             try
             {
                 var spec = new ProgramLearningOutcomeByIdSpecification(request.Id);
-                var standard = await _unitOfWork.ProgramLearningOutcomes.FirstOrDefaultAsync(
+                var programLearningOutcome = await _unitOfWork.ProgramLearningOutcomes.FirstOrDefaultAsync(
                     spec,
                     cancellationToken
                 );
-                if (standard == null)
+                if (programLearningOutcome == null)
                     return null;
 
-                if(!string.IsNullOrEmpty(request.Name))
-                    standard.Name = request.Name;
+                if (!string.IsNullOrEmpty(request.Name))
+                    programLearningOutcome.Name = request.Name;
                 if (!string.IsNullOrEmpty(request.Description))
-                    standard.Description = request.Description;
+                    programLearningOutcome.Description = request.Description;
+                if (request.CurriculumId.HasValue)
+                    programLearningOutcome.CurriculumId = request.CurriculumId.Value;
 
-                await _unitOfWork.ProgramLearningOutcomes.UpdateAsync(standard, cancellationToken);
+                await _unitOfWork.ProgramLearningOutcomes.UpdateAsync(programLearningOutcome, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 var response = new ProgramLearningOutcomeResponse()
                 {
-                    Id = standard.Id,
-                    Name = standard.Name,
-                    Description = standard.Description,
-                    CurriculumId = standard.CurriculumId,
+                    Id = programLearningOutcome.Id,
+                    Name = programLearningOutcome.Name,
+                    Description = programLearningOutcome.Description,
+                    CurriculumId = programLearningOutcome.CurriculumId,
                 };
 
                 return response;

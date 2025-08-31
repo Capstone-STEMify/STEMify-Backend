@@ -50,6 +50,7 @@ message CreateCourseLearningOutcomeRequest {
     string name = 1;
     string description = 2;
     int32 courseId = 3;
+    repeated int32 programLearningOutcomeIds = 4;
 }
 
 message UpdateCourseLearningOutcomeRequest {
@@ -57,6 +58,7 @@ message UpdateCourseLearningOutcomeRequest {
     google.protobuf.StringValue name = 2;
     google.protobuf.StringValue description = 3;
     google.protobuf.Int32Value courseId = 4;
+    repeated int32 programLearningOutcomeIds = 5;
 }
 
 message GetCourseLearningOutcomeRequest {
@@ -84,6 +86,7 @@ message CourseLearningOutcomeResponse {
     string name = 2;
     string description = 3;
     int32 courseId = 4;
+    repeated int32 programLearningOutcomeIds = 5;
 }
 
 message QueryCourseLearningOutcomesRequest {
@@ -91,4 +94,5 @@ message QueryCourseLearningOutcomesRequest {
     int32 pageNumber = 2;
     int32 pageSize = 3;
     string orderBy = 4;
+    google.protobuf.Int32Value courseId = 5;
 }

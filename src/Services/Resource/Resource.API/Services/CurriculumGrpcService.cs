@@ -185,6 +185,7 @@ namespace Resource.API.Services
                     CreatedByUserId = request.CreatedByUserId,
                     Status = status,
                     SortDirection = sortDirection,
+                    Code = request.Code,
                 };
                 var result = await _mediator.Send(query);
 

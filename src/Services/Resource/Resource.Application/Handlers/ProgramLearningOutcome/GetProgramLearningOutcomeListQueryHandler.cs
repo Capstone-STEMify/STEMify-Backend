@@ -23,22 +23,22 @@ namespace Resource.Application.Handlers.ProgramLearningOutcome
             try
             {
                 var spec = new ProgramLearningOutcomeWithIncludesSpecification();
-                var standards = await _unitOfWork.ProgramLearningOutcomes.GetAllAsync(spec, cancellationToken);
+                var programLearningOutcomes = await _unitOfWork.ProgramLearningOutcomes.GetAllAsync(spec, cancellationToken);
 
-                var standardList = new ProgramLearningOutcomeList();
-                foreach (var standard in standards)
+                var programLearningOutcomeList = new ProgramLearningOutcomeList();
+                foreach (var programLearningOutcome in programLearningOutcomes)
                 {
                     var response = new ProgramLearningOutcomeResponse
                     {
-                        Id = standard.Id,
-                        Name = standard.Name,
-                        Description = standard.Description,
-                        CurriculumId = standard.CurriculumId,
+                        Id = programLearningOutcome.Id,
+                        Name = programLearningOutcome.Name,
+                        Description = programLearningOutcome.Description,
+                        CurriculumId = programLearningOutcome.CurriculumId,
                     };
-                    standardList.ProgramLearningOutcomes.Add(response);
+                    programLearningOutcomeList.ProgramLearningOutcomes.Add(response);
                 }
 
-                return standardList;
+                return programLearningOutcomeList;
             }
             catch (Exception ex)
             {

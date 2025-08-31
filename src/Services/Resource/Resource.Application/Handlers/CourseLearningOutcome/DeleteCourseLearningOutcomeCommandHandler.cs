@@ -17,14 +17,14 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
         {
             try
             {
-                var standard = await _unitOfWork.CourseLearningOutcomes.FindByIdAsync(
+                var courseLearningOutcome = await _unitOfWork.CourseLearningOutcomes.FindByIdAsync(
                     request.Id,
                     cancellationToken
                 );
-                if (standard == null)
+                if (courseLearningOutcome == null)
                     throw new KeyNotFoundException($"CourseLearningOutcome with ID {request.Id} not found.");
 
-                await _unitOfWork.CourseLearningOutcomes.DeleteAsync(standard, cancellationToken);
+                await _unitOfWork.CourseLearningOutcomes.DeleteAsync(courseLearningOutcome, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)

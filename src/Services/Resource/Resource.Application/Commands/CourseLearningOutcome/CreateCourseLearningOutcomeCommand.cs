@@ -9,6 +9,7 @@ namespace Resource.Application.Commands.CourseLearningOutcome
         public string? Description { get; set; }
         public string Name { get; set; } = string.Empty;
         public int CourseId { get; set; }
+        public List<int> ProgramLearningOutcomeIds { get; set; } = new List<int>();
     }
 
     public class CreateCourseLearningOutcomeCommandValidator : AbstractValidator<CreateCourseLearningOutcomeCommand>

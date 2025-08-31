@@ -66,7 +66,7 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
 
                 foreach (var programLearningOutcome in paged.Items)
                 {
-                    var CourseLearningOutcomeResponse = new CourseLearningOutcomeResponse
+                    var courseLearningOutcomeResponse = new CourseLearningOutcomeResponse
                     {
                         Id = programLearningOutcome.Id,
                         Name = programLearningOutcome.Name,
@@ -74,7 +74,7 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
                         CourseId = programLearningOutcome.CourseId,
                     };
 
-                    response.Items.Add(CourseLearningOutcomeResponse);
+                    response.Items.Add(courseLearningOutcomeResponse);
                 }
 
                 return response;

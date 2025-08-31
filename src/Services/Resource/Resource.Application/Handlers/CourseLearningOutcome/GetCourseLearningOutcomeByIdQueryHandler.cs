@@ -2,6 +2,7 @@
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.CourseLearningOutcome;
 using Resource.Application.Specifications.CourseLearningOutcomes;
+using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.CourseLearningOutcome
@@ -24,21 +25,25 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
             try
             {
                 var spec = new CourseLearningOutcomeByIdSpecification(request.Id);
-                var standard = await _unitOfWork.CourseLearningOutcomes.FirstOrDefaultAsync(
+                var courseLearningOutcome = await _unitOfWork.CourseLearningOutcomes.FirstOrDefaultAsync(
                     spec,
                     cancellationToken
                 );
 
-                if (standard == null)
+                if (courseLearningOutcome == null)
                     throw new KeyNotFoundException($"CourseLearningOutcome with ID {request.Id} not found.");
 
                 var response = new CourseLearningOutcomeResponse()
                 {
-                    Id = standard.Id,
-                    Description = standard.Description,
-                    Name = standard.Name,
-                    CourseId = standard.CourseId,
+                    Id = courseLearningOutcome.Id,
+                    Description = courseLearningOutcome.Description,
+                    Name = courseLearningOutcome.Name,
+                    CourseId = courseLearningOutcome.CourseId,
                 };
+
+                response.ProgramLearningOutcomeIds.AddRange(
+                    courseLearningOutcome.LearningOutcomeMappings?.Select(cc => cc.PLOId) ?? Enumerable.Empty<int>()
+                );
 
                 return response;
             }

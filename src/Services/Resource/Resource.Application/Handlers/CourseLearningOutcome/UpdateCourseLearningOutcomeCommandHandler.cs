@@ -2,6 +2,7 @@
 using Resource.Application.Commands.CourseLearningOutcome;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Specifications.CourseLearningOutcomes;
+using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.CourseLearningOutcome
@@ -24,27 +25,47 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
             try
             {
                 var spec = new CourseLearningOutcomeByIdSpecification(request.Id);
-                var standard = await _unitOfWork.CourseLearningOutcomes.FirstOrDefaultAsync(
+                var courseLearningOutcome = await _unitOfWork.CourseLearningOutcomes.FirstOrDefaultAsync(
                     spec,
                     cancellationToken
                 );
-                if (standard == null)
+                if (courseLearningOutcome == null)
                     return null;
 
                 if(!string.IsNullOrEmpty(request.Name))
-                    standard.Name = request.Name;
+                    courseLearningOutcome.Name = request.Name;
                 if (!string.IsNullOrEmpty(request.Description))
-                    standard.Description = request.Description;
+                    courseLearningOutcome.Description = request.Description;
+                if (request.CourseId.HasValue)
+                    courseLearningOutcome.CourseId = request.CourseId.Value;
 
-                await _unitOfWork.CourseLearningOutcomes.UpdateAsync(standard, cancellationToken);
+                if (request.ProgramLearningOutcomeIds != null && request.ProgramLearningOutcomeIds.Any())
+                {
+                    var programLearningOutcomeToRemove = courseLearningOutcome.LearningOutcomeMappings
+                        .Where(cs => !request.ProgramLearningOutcomeIds.Contains(cs.PLOId))
+                        .ToList();
+
+                    foreach (var programLearningOutcome in programLearningOutcomeToRemove)
+                        courseLearningOutcome.LearningOutcomeMappings.Remove(programLearningOutcome);
+
+                    foreach (var programLearningOutcomeId in request.ProgramLearningOutcomeIds)
+                    {
+                        if (!courseLearningOutcome.LearningOutcomeMappings.Any(cs => cs.PLOId == programLearningOutcomeId))
+                            courseLearningOutcome.LearningOutcomeMappings.Add(
+                                new Domain.Entities.LearningOutcomeMapping { PLOId = programLearningOutcomeId }
+                            );
+                    }
+                }
+
+                await _unitOfWork.CourseLearningOutcomes.UpdateAsync(courseLearningOutcome, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 var response = new CourseLearningOutcomeResponse()
                 {
-                    Id = standard.Id,
-                    Name = standard.Name,
-                    Description = standard.Description,
-                    CourseId = standard.CourseId,
+                    Id = courseLearningOutcome.Id,
+                    Name = courseLearningOutcome.Name,
+                    Description = courseLearningOutcome.Description,
+                    CourseId = courseLearningOutcome.CourseId,
                 };
 
                 return response;

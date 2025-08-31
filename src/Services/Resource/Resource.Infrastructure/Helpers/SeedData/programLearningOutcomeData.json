@@ -1,12 +1,10 @@
 [
   {
-    "Id": 1,
     "Name": "Critical Thinking in STEM",
     "Description": "Students will apply critical thinking to solve interdisciplinary STEM challenges.",
     "CurriculumId": 1
   },
   {
-    "Id": 2,
     "Name": "Sustainability Awareness",
     "Description": "Students will demonstrate understanding of renewable energy and sustainable practices.",
     "CurriculumId": 2

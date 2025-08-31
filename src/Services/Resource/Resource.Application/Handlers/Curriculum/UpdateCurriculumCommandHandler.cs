@@ -117,7 +117,8 @@ namespace Resource.Application.Handlers.Curriculum
             if (request.Status.HasValue)
                 curriculum.Status = (Domain.Enums.CurriculumStatus)(int)request.Status;
 
-            curriculum.LastModifiedDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
+            //curriculum.LastModifiedDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
+            curriculum.LastModifiedDate = DateTimeOffset.UtcNow;
 
             await _unitOfWork.Curriculums.UpdateAsync(curriculum, cancellationToken);
         }

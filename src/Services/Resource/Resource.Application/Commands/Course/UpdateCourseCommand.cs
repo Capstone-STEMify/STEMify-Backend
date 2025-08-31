@@ -17,6 +17,7 @@ namespace Resource.Application.Commands.Course
         public CourseStatus? Status { get; set; }
         public CourseLevel? Level { get; set; }
         public int? AgeRangeId { get; set; }
+        public List<int> CurriculumIds { get; set; } = new List<int>();
     }
 
     public class UpdateCourseCommandValidator : AbstractValidator<UpdateCourseCommand>

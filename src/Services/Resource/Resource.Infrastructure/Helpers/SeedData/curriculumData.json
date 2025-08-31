@@ -1,6 +1,5 @@
 [
   {
-    "Id": 1,
     "Title": "STEM Foundations",
     "Code": "STEM-101",
     "ImageUrl": "",
@@ -11,7 +10,6 @@
     "ApprovedAt": "2024-06-01T10:00:00Z"
   },
   {
-    "Id": 2,
     "Title": "Sustainable Engineering",
     "Code": "ENG-202",
     "ImageUrl": "",

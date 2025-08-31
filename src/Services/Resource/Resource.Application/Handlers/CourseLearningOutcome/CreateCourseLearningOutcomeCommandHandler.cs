@@ -22,22 +22,26 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
         {
             try
             {
-                var standard = new Domain.Entities.CourseLearningOutcome 
+                var courseLearningOutcome = new Domain.Entities.CourseLearningOutcome 
                 { 
                     Name = request.Name, 
                     Description = request.Description,
-                    CourseId = request.CourseId
+                    CourseId = request.CourseId,
+                    LearningOutcomeMappings = request.ProgramLearningOutcomeIds.Select(cid => new Domain.Entities.LearningOutcomeMapping
+                    {
+                        PLOId = cid
+                    }).ToList(),
                 };
 
-                await _unitOfWork.CourseLearningOutcomes.AddAsync(standard, cancellationToken);
+                await _unitOfWork.CourseLearningOutcomes.AddAsync(courseLearningOutcome, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 return new CourseLearningOutcomeResponse() 
                 { 
-                    Id = standard.Id,
-                    Name = standard.Name,
-                    Description = standard.Description,
-                    CourseId = standard.CourseId
+                    Id = courseLearningOutcome.Id,
+                    Name = courseLearningOutcome.Name,
+                    Description = courseLearningOutcome.Description,
+                    CourseId = courseLearningOutcome.CourseId
                 };
             }
             catch (Exception ex)

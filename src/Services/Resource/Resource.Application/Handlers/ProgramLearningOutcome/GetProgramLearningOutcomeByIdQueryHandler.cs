@@ -24,20 +24,20 @@ namespace Resource.Application.Handlers.ProgramLearningOutcome
             try
             {
                 var spec = new ProgramLearningOutcomeByIdSpecification(request.Id);
-                var standard = await _unitOfWork.ProgramLearningOutcomes.FirstOrDefaultAsync(
+                var programLearningOutcome = await _unitOfWork.ProgramLearningOutcomes.FirstOrDefaultAsync(
                     spec,
                     cancellationToken
                 );
 
-                if (standard == null)
+                if (programLearningOutcome == null)
                     throw new KeyNotFoundException($"ProgramLearningOutcome with ID {request.Id} not found.");
 
                 var response = new ProgramLearningOutcomeResponse()
                 {
-                    Id = standard.Id,
-                    Description = standard.Description,
-                    Name = standard.Name,
-                    CurriculumId = standard.CurriculumId,
+                    Id = programLearningOutcome.Id,
+                    Description = programLearningOutcome.Description,
+                    Name = programLearningOutcome.Name,
+                    CurriculumId = programLearningOutcome.CurriculumId,
                 };
 
                 return response;
