@@ -24,7 +24,7 @@ public class DataSeederService : IDataSeeder
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("🌱 Starting application data seeding...");
+        _logger.LogInformation("Starting application data seeding...");
 
         var result = new AggregateSeedingResult();
 
@@ -47,7 +47,7 @@ public class DataSeederService : IDataSeeder
                         SeedingResult.Success(
                             messages: new List<string>
                             {
-                                $"✅ {strategy.GetType().Name} completed successfully",
+                                $"{strategy.GetType().Name} completed successfully",
                             }
                         )
                     );
@@ -56,13 +56,13 @@ public class DataSeederService : IDataSeeder
                 {
                     _logger.LogError(
                         ex,
-                        "❌ Seeding strategy {StrategyType} failed: {Message}",
+                        "Seeding strategy {StrategyType} failed: {Message}",
                         strategy.GetType().Name,
                         ex.Message
                     );
 
                     result.AddResult(
-                        SeedingResult.Failure($"❌ {strategy.GetType().Name} failed: {ex.Message}")
+                        SeedingResult.Failure($"{strategy.GetType().Name} failed: {ex.Message}")
                     );
                 }
             }
@@ -70,7 +70,7 @@ public class DataSeederService : IDataSeeder
             if (result.IsSuccess)
             {
                 _logger.LogInformation(
-                    "🎉 Data seeding completed successfully! "
+                    "Data seeding completed successfully! "
                         + "Items seeded: {ItemsSeeded}, Items skipped: {ItemsSkipped}",
                     result.TotalItemsSeeded,
                     result.TotalItemsSkipped
@@ -79,26 +79,26 @@ public class DataSeederService : IDataSeeder
             else
             {
                 _logger.LogError(
-                    "❌ Data seeding completed with errors: {Errors}",
+                    "Data seeding completed with errors: {Errors}",
                     string.Join(", ", result.Errors)
                 );
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "🔥 Critical error during data seeding: {Message}", ex.Message);
+            _logger.LogError(ex, "Critical error during data seeding: {Message}", ex.Message);
             throw;
         }
     }
 
     public async Task SeedSampleDataAsync(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("🌱 Starting sample data seeding for development...");
+        _logger.LogInformation("Starting sample data seeding for development...");
 
         // In a real implementation, you would filter strategies that support sample data
         // For now, we'll delegate to the main seeding operation
         await SeedAsync(cancellationToken);
 
-        _logger.LogInformation("✅ Sample data seeding completed!");
+        _logger.LogInformation("Sample data seeding completed!");
     }
 }

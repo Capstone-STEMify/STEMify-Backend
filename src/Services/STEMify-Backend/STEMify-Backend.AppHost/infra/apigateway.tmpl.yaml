@@ -65,11 +65,11 @@ properties:
             value: {{ if .Env.REDIS_PASSWORD }}{{ .Env.REDIS_PASSWORD }}{{ else }}{{ end }}
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
-          - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8085 }}
-          # Add environment variables to support dual protocol
-          - name: ASPNETCORE_HTTP_PORTS
-            value: '{{ targetPortOrDefault 8085 }}'
+          # - name: ASPNETCORE_URLS
+          #   value: http://+:{{ targetPortOrDefault 8085 }}
+          #  Add environment variables to support dual protocol
+          # - name: ASPNETCORE_HTTP_PORTS
+          #   value: '{{ targetPortOrDefault 8085 }}'
           - name: ASPNETCORE_HTTPS_PORTS
             value: ''
     scale:

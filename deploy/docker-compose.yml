@@ -167,7 +167,7 @@ services:
       - OpenIddict__ForceRecreateClients=true
       - OpenIddict__DisableHttpsRequirement=true
       - ClientApp=https://www.stemifi.com
-      - OpenIddict__Issuer=https://stemify.hopto.org
+      - OpenIddict__Issuer=https://www.stemifi.com
       - Cors__Origins=https://www.stemifi.com
     ports:
       - 5000:80
