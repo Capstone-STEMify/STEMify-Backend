@@ -35,5 +35,6 @@ namespace Resource.Domain.Entities
         //public virtual AgeRange AgeRange { get; set; }
         public virtual ICollection<CurriculumCourse> CurriculumCourses { get; set; } = new List<CurriculumCourse>();
         public virtual ICollection<ProgramLearningOutcome> ProgramLearningOutcomes { get; set; } = new List<ProgramLearningOutcome>();
+        public virtual ICollection<CurriculumKit> CurriculumKits { get; set; } = new List<CurriculumKit>();
     }
 }
