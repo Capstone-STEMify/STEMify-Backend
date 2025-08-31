@@ -13,6 +13,7 @@ namespace Resource.Application.Commands.Curriculum
         public string? Description { get; set; }
         public CurriculumStatus? Status { get; set; }
         //public int? AgeRangeId { get; set; }
+        public List<int> KitIds { get; set; } = new List<int>();
     }
 
     public class UpdateCurriculumCommandValidator : AbstractValidator<UpdateCurriculumCommand>

@@ -32,6 +32,7 @@ namespace Resource.API.Services
                     Code = request.Code,
                     Description = request.Description,
                     CreatedByUserId = request.CreatedByUserId,
+                    KitIds = request.KitIds.ToList(),
                 };
 
                 var result = await _mediator.Send(command);
@@ -88,6 +89,7 @@ namespace Resource.API.Services
                     Description = request.Description,
                     Status =
                         request.Status == CurriculumStatus.StatusUnspecified ? null : request.Status,
+                    KitIds = request.KitIds.ToList(),
                 };
 
                 var result = await _mediator.Send(command);
