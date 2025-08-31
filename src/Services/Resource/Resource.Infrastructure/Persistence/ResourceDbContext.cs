@@ -49,6 +49,12 @@ public partial class ResourceDbContext : DbContext
 
     public virtual DbSet<ProgramLearningOutcome> ProgramLearningOutcomes { get; set; }
 
+    public virtual DbSet<Kit> Kits { get; set; }
+
+    public virtual DbSet<KitImage> KitImages { get; set; }
+
+    public virtual DbSet<CurriculumKit> CurriculumKits { get; set; }
+
     //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     //{
     //    var builder = new ConfigurationBuilder()
@@ -198,6 +204,37 @@ public partial class ResourceDbContext : DbContext
                 .WithMany(a => a.CurriculumCourses)
                 .HasForeignKey(e => e.CurriculumId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CurriculumKit>(entity =>
+        {
+            entity.HasKey(e => new { e.KitId, e.CurriculumId });
+
+            entity
+                .HasOne(e => e.Kit)
+                .WithMany(c => c.CurriculumKits)
+                .HasForeignKey(e => e.KitId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity
+                .HasOne(e => e.Curriculum)
+                .WithMany(a => a.CurriculumKits)
+                .HasForeignKey(e => e.CurriculumId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Kit>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+        });
+
+        modelBuilder.Entity<KitImage>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
         });
 
         modelBuilder.Entity<LessonTopic>(entity =>

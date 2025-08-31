@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
+
+package resource;
+
+service KitService {
+    rpc CreateKit (CreateKitRequest) returns (KitResponse) {
+        option (google.api.http) = {
+            post: "/api/kits"
+            body: "*"
+        };
+    }
+    rpc GetKit (GetKitRequest) returns (KitResponse) {
+        option (google.api.http) = {
+            get: "/api/kits/{id}"
+        };
+    }
+    rpc UpdateKit (UpdateKitRequest) returns (KitResponse) {
+        option (google.api.http) = {
+            patch: "/api/kits/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteKit (DeleteKitRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/kits/{id}"
+        };
+    }
+    rpc ListKits (google.protobuf.Empty) returns (KitList);
+    rpc QueryKits (QueryKitsRequest) returns (PagedKitList) {
+        option (google.api.http) = {
+            get: "/api/kits"
+        };
+    }
+}
+
+message Kit {
+    int32 id = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue description = 3;
+}
+
+message CreateKitRequest {
+    google.protobuf.StringValue name = 1;
+    google.protobuf.StringValue description = 2;
+}
+
+message UpdateKitRequest {
+    int32 id = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue description = 3;
+}
+
+message GetKitRequest {
+    int32 id = 1;
+}
+
+message DeleteKitRequest {
+    int32 id = 1;
+}
+
+message KitList {
+    repeated KitResponse kits = 1;
+}
+
+message PagedKitList {
+    repeated KitResponse items = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}
+
+message KitResponse {
+    int32 id = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue description = 3;
+}
+
+message QueryKitsRequest {
+    string search = 1;
+    int32 pageNumber = 2;
+    int32 pageSize = 3;
+    string orderBy = 4;
+}

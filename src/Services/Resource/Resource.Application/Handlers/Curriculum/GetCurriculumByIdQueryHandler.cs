@@ -62,6 +62,10 @@ namespace Resource.Application.Handlers.Curriculum
                     CreatedByUserName = user?.Name ?? curriculum.CreatedByUserId,
                 };
 
+                response.KitIds.AddRange(
+                    curriculum.CurriculumKits?.Select(cc => cc.KitId) ?? Enumerable.Empty<int>()
+                );
+
                 return response;
             }
             catch (Exception ex)

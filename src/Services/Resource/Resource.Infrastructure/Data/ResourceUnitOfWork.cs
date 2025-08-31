@@ -83,6 +83,16 @@ namespace Resource.Infrastructure.Data
         public ICourseLearningOutcomeRepository CourseLearningOutcomes { get; }
 
         /// <summary>
+        /// Course Learning Outcome repository - injected via DI
+        /// </summary>
+        public IKitRepository Kits { get; }
+
+        /// <summary>
+        /// Course Learning Outcome repository - injected via DI
+        /// </summary>
+        public IKitImageRepository KitImages { get; }
+
+        /// <summary>
         /// Constructor with dependency injection for all repositories
         /// </summary>
         /// <param name="context">Database context</param>
@@ -100,6 +110,8 @@ namespace Resource.Infrastructure.Data
         /// <param name="curriculumRepository">Curriculum repository</param>
         /// <param name="programLearningOutcomeRepository">Program Learning Outcome repository</param>
         /// <param name="courseLearningOutcomeRepository">Course Learning Outcome repository</param>
+        /// <param name="kitImageRepository">Kit repository</param>
+        /// <param name="kitRepository">Kit image repository</param>
         public ResourceUnitOfWork(
             ResourceDbContext context,
             ITopicRepository topicRepository,
@@ -115,7 +127,9 @@ namespace Resource.Infrastructure.Data
             IAnswerRepository answerRepository,
             ICurriculumRepository curriculumRepository,
             IProgramLearningOutcomeRepository programLearningOutcomeRepository,
-            ICourseLearningOutcomeRepository courseLearningOutcomeRepository
+            ICourseLearningOutcomeRepository courseLearningOutcomeRepository,
+            IKitRepository kitRepository,
+            IKitImageRepository kitImageRepository
         )
         {
             _context = context;
@@ -133,6 +147,8 @@ namespace Resource.Infrastructure.Data
             Curriculums = curriculumRepository;
             ProgramLearningOutcomes = programLearningOutcomeRepository;
             CourseLearningOutcomes = courseLearningOutcomeRepository;
+            Kits = kitRepository;
+            KitImages = kitImageRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()

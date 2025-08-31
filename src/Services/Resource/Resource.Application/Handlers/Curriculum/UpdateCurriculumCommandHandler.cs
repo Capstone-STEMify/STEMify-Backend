@@ -120,6 +120,24 @@ namespace Resource.Application.Handlers.Curriculum
             //curriculum.LastModifiedDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
             curriculum.LastModifiedDate = DateTimeOffset.UtcNow;
 
+            if (request.KitIds != null && request.KitIds.Any())
+            {
+                var kitsToRemove = curriculum
+                    .CurriculumKits.Where(cs => !request.KitIds.Contains(cs.KitId))
+                    .ToList();
+
+                foreach (var kit in kitsToRemove)
+                    curriculum.CurriculumKits.Remove(kit);
+
+                foreach (var kitId in request.KitIds)
+                {
+                    if (!curriculum.CurriculumKits.Any(cs => cs.KitId == kitId))
+                        curriculum.CurriculumKits.Add(
+                            new Domain.Entities.CurriculumKit { KitId = kitId }
+                        );
+                }
+            }
+
             await _unitOfWork.Curriculums.UpdateAsync(curriculum, cancellationToken);
         }
 

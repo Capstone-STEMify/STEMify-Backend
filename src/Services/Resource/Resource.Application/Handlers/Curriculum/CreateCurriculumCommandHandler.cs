@@ -83,6 +83,10 @@ namespace Resource.Application.Handlers.Curriculum
                     Status = Domain.Enums.CurriculumStatus.Draft,
                     CreatedByUserId = request.CreatedByUserId,
                     //AgeRangeId = request.AgeRangeId,
+                    CurriculumKits = request.KitIds.Select(cid => new Domain.Entities.CurriculumKit
+                    {
+                        KitId = cid
+                    }).ToList(),
                 };
 
                 await _unitOfWork.Curriculums.AddAsync(curriculum, cancellationToken);

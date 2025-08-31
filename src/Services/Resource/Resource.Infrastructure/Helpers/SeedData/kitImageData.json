@@ -1,0 +1,22 @@
+[
+  {
+    "KitId": 1,
+    "ImageUrl": "",
+    "AltText": "Stemify School Kit with straws and connectors"
+  },
+  {
+    "KitId": 1,
+    "ImageUrl": "",
+    "AltText": "Classroom activity using the Stemify School Kit"
+  },
+  {
+    "KitId": 2,
+    "ImageUrl": "",
+    "AltText": "Stemify Maker Kit for prototyping"
+  },
+  {
+    "KitId": 3,
+    "ImageUrl": "",
+    "AltText": "Stemify STEAM Kit including straws, connectors, and creative materials"
+  }
+]

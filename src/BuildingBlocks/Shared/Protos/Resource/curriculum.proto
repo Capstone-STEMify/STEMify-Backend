@@ -71,6 +71,7 @@ message CreateCurriculumRequest {
     google.protobuf.BytesValue image = 3;
     string description = 4;
     string createdByUserId = 5;
+    repeated int32 kitIds = 6;
 }
 
 message UpdateCurriculumRequest {
@@ -80,6 +81,7 @@ message UpdateCurriculumRequest {
     google.protobuf.BytesValue image = 4;
     google.protobuf.StringValue description = 5;
     CurriculumStatus status = 6;
+    repeated int32 kitIds = 7;
 }
 
 message GetCurriculumRequest {
@@ -118,6 +120,7 @@ message CurriculumResponse {
     google.protobuf.Timestamp createdDate = 10;
     google.protobuf.Timestamp lastModifiedDate = 11;
     string createdByUserName = 12;
+    repeated int32 kitIds = 13;
 }
 
 message PagedCurriculumList {

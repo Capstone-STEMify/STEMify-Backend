@@ -11,6 +11,7 @@ namespace Resource.Application.Commands.Curriculum
         public byte[] ImageBytes { get; set; }
         public string Description { get; set; }
         public string CreatedByUserId { get; set; }
+        public List<int> KitIds { get; set; } = new List<int>();
     }
 
     public class CreateCurriculumCommandValidator : AbstractValidator<CreateCurriculumCommand>
