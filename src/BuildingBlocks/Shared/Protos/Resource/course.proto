@@ -88,6 +88,7 @@ message CreateCourseRequest {
     CourseLevel level = 8;
     string createdByUserId = 9;
     int32 ageRangeId = 10;
+    repeated int32 curriculumIds = 11;
 }
 
 message UpdateCourseRequest {
@@ -102,6 +103,7 @@ message UpdateCourseRequest {
     CourseLevel level = 9;
     CourseStatus status = 10;
     google.protobuf.Int32Value ageRangeId = 11;
+    repeated int32 curriculumIds = 12;
 }
 
 message GetCourseRequest {
@@ -156,6 +158,7 @@ message CourseResponse {
     repeated int32 lessonIds = 21;
     string code = 22;
     string createdByUserName = 23;
+    repeated int32 curriculumIds = 24;
 }
 
 message PagedCourseList {

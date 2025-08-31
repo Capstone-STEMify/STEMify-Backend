@@ -18,7 +18,8 @@ namespace Resource.Application.Specifications.Courses
                 .ThenInclude(ls => ls.Standard)
                 .Include(c => c.Lessons)
                 .ThenInclude(l => l.LessonTopics)
-                .ThenInclude(st => st.Topic);
+                .ThenInclude(st => st.Topic)
+                .Include(st => st.CurriculumCourses);
         }
     }
 

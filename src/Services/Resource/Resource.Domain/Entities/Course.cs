@@ -43,5 +43,7 @@ namespace Resource.Domain.Entities
         // Navigation properties
         public virtual AgeRange AgeRange { get; set; }
         public virtual ICollection<Lesson> Lessons { get; set; } = [];
+        public virtual ICollection<CurriculumCourse> CurriculumCourses { get; set; } = new List<CurriculumCourse>();
+        public virtual ICollection<CourseLearningOutcome> CourseLearningOutcomes { get; set; } = new List<CourseLearningOutcome>();
     }
 }

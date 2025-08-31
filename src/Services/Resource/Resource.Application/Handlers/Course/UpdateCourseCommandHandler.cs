@@ -7,6 +7,7 @@ using Resource.Application.Commands.Course;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Specifications.Courses;
 using Resource.Application.Specifications.Lessons;
+using Resource.Domain.Entities;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 using System.Linq.Expressions;
@@ -127,6 +128,24 @@ namespace Resource.Application.Handlers.Course
                 course.Status = (Domain.Enums.CourseStatus)(int)request.Status;
 
             course.LastModifiedDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
+
+            if (request.CurriculumIds != null && request.CurriculumIds.Any())
+            {
+                var curriculumsToRemove = course
+                    .CurriculumCourses.Where(cs => !request.CurriculumIds.Contains(cs.CurriculumId))
+                    .ToList();
+
+                foreach (var curriculum in curriculumsToRemove)
+                    course.CurriculumCourses.Remove(curriculum);
+
+                foreach (var curriculumId in request.CurriculumIds)
+                {
+                    if (!course.CurriculumCourses.Any(cs => cs.CurriculumId == curriculumId))
+                        course.CurriculumCourses.Add(
+                            new Domain.Entities.CurriculumCourse { CurriculumId = curriculumId }
+                        );
+                }
+            }
 
             await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
         }
