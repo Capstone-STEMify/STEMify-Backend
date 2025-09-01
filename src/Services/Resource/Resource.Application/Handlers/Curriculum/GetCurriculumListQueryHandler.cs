@@ -35,6 +35,7 @@ namespace Resource.Application.Handlers.Curriculum
                         ImageUrl = curriculum.ImageUrl,
                         Description = curriculum.Description,
                         Status = (CurriculumStatus)curriculum.Status,
+                        CourseCount = curriculum.CurriculumCourses.Count,
                         CreatedByUserId = curriculum.CreatedByUserId.ToString(),
                         CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                             curriculum.CreatedDate

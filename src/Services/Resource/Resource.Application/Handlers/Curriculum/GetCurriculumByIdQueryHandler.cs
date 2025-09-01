@@ -60,6 +60,7 @@ namespace Resource.Application.Handlers.Curriculum
                             )
                             : null,
                     CreatedByUserName = user?.Name ?? curriculum.CreatedByUserId,
+                    CourseCount = curriculum.CurriculumCourses.Count
                 };
 
                 response.KitIds.AddRange(

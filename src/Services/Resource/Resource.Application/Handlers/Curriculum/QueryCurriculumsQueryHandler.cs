@@ -83,6 +83,7 @@ namespace Resource.Application.Handlers.Curriculum
                                 ApprovedAt = curriculum.ApprovedAt,
                                 CreatedDate = curriculum.CreatedDate,
                                 LastModifiedDate = curriculum.LastModifiedDate,
+                                CourseCount = curriculum.CurriculumCourses.Count
                             }),
                     sortExpression: sortExpression,
                     descending: descending,

@@ -121,6 +121,7 @@ message CurriculumResponse {
     google.protobuf.Timestamp lastModifiedDate = 11;
     string createdByUserName = 12;
     repeated int32 kitIds = 13;
+    int32 courseCount = 14;
 }
 
 message PagedCurriculumList {

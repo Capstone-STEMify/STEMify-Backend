@@ -24,6 +24,7 @@ namespace Resource.Application.Extensions.Mapping
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     model.CreatedDate
                 ),
+                CourseCount = model.CourseCount,
             };
 
             if (model.LastModifiedDate != null)

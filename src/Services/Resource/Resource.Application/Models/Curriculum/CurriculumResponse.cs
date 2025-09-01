@@ -16,5 +16,6 @@ namespace Resource.Application.Models.Curriculum
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? LastModifiedDate { get; set; }
         public DateTime? ApprovedAt { get; set; }
+        public int CourseCount { get; set; }
     }
 }
