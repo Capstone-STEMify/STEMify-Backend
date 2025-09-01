@@ -37,13 +37,10 @@ namespace Resource.Application.Handlers.Course
                     OrderBy = request.OrderBy,
                     CreatedByUserId = request.CreatedByUserId,
                     Status = request.Status,
-                    IsPublic = request.IsPublic,
                     AgeRangeId = request.AgeRangeId,
-                    Duration = request.Duration,
                     CategoryId = request.CategoryId,
                     SkillId = request.SkillId,
-                    StandardId = request.StandardId,
-                    Code = request.Code
+                    StandardId = request.StandardId
                 };
 
                 var pageRequest = filter.ToPageRequest();
@@ -52,17 +49,15 @@ namespace Resource.Application.Handlers.Course
                     (
                         string.IsNullOrEmpty(filter.Search)
                         || c.Title.ToLower().Contains(filter.Search)
-                        || c.Description.ToLower().Contains(filter.Search)
+                        || c.Code.ToLower().Contains(filter.Search)
                     )
-                    && (filter.Status.HasValue ? c.Status == filter.Status.Value 
+                    && (filter.Status.HasValue ? c.Status == filter.Status.Value
                     : (c.Status != Domain.Enums.CourseStatus.Deleted && c.Status != Domain.Enums.CourseStatus.Archived))
                     && (
                         string.IsNullOrEmpty(filter.CreatedByUserId)
                         || c.CreatedByUserId == filter.CreatedByUserId
                     )
-                    && (!filter.AgeRangeId.HasValue || c.AgeRangeId == filter.AgeRangeId.Value)
-                    && (!filter.Duration.HasValue || c.Duration <= filter.Duration.Value)
-                    && (string.IsNullOrEmpty(filter.Code) || c.Code.ToLower().Contains(filter.Code.ToLower()));
+                    && (!filter.AgeRangeId.HasValue || c.AgeRangeId == filter.AgeRangeId.Value);
 
                 Expression<Func<Domain.Entities.Course, object>>? sortExpression =
                     request.OrderBy?.ToLower() switch

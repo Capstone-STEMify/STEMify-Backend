@@ -122,12 +122,10 @@ message QueryCoursesRequest {
     string createdByUserId = 5;
     string status = 6;
     google.protobuf.Int32Value ageRangeId = 7;
-    google.protobuf.Int32Value duration = 8;
-    google.protobuf.Int32Value skillId = 9;
-    google.protobuf.Int32Value topicId = 10;
-    google.protobuf.Int32Value standardId = 11;
-    string sortDirection = 12;
-    string code = 13;
+    google.protobuf.Int32Value skillId = 8;
+    google.protobuf.Int32Value topicId = 9;
+    google.protobuf.Int32Value standardId = 10;
+    string sortDirection = 11;
 }
 
 message CourseList {

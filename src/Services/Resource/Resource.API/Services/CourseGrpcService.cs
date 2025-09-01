@@ -197,7 +197,6 @@ namespace Resource.API.Services
                     CreatedByUserId = request.CreatedByUserId,
                     Status = status,
                     AgeRangeId = request.AgeRangeId,
-                    Duration = request.Duration,
                     CategoryId = request.TopicId,
                     SkillId = request.SkillId,
                     StandardId = request.StandardId,
