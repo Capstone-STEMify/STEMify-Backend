@@ -47,7 +47,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<CurriculumResponse> GetCurriculum(
+        public override async Task<CurriculumDetails> GetCurriculum(
             GetCurriculumRequest request,
             ServerCallContext context
         )
