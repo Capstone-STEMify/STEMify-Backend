@@ -11,13 +11,14 @@ package resource;
 service CurriculumCourseService {
     rpc CreateCurriculumCourse (CreateCurriculumCourseRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            post: "/api/curriculum-courses"
+            post: "/api/curriculums/{curriculumId}/courses"
             body: "*"
         };
     }
-    rpc DeleteCurriculum (DeleteCurriculumCourseRequest) returns (google.protobuf.Empty) {
+    rpc DeleteCurriculumCourse (DeleteCurriculumCourseRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            delete: "/api/curriculum-courses/{id}"
+            delete: "/api/curriculums/{curriculumId}/courses"
+            body: "*"
         };
     }
 }
@@ -28,5 +29,6 @@ message CreateCurriculumCourseRequest {
 }
 
 message DeleteCurriculumCourseRequest {
-    int32 id = 1;
+    int32 curriculumId = 1;
+    repeated int32 courseIds = 2;   
 }

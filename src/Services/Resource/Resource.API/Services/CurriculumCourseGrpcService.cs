@@ -1,6 +1,7 @@
 ﻿using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using MediatR;
+using Resource.Application.Commands.Curriculum;
 using Resource.Application.Commands.CurriculumCourse;
 using Shared.Protos.Resource;
 
@@ -34,9 +35,33 @@ namespace Resource.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "CreateCurriculum failed");
+                _logger.LogError(ex, "CreateCurriculumCourse failed");
                 throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateCurriculum failed: {ex.Message}")
+                    new Status(StatusCode.Internal, $"CreateCurriculumCourse failed: {ex.Message}")
+                );
+            }
+        }
+
+        public override async Task<Empty> DeleteCurriculumCourse(
+            DeleteCurriculumCourseRequest request,
+            ServerCallContext context
+        )
+        {
+            try
+            {
+                var command = new DeleteCurriculumCourseCommand {
+                    CourseIds = request.CourseIds.ToList(),
+                    CurriculumId = request.CurriculumId
+                };
+                await _mediator.Send(command);
+
+                return new Empty();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "DeleteCurriculumCourse failed");
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"DeleteCurriculumCourse failed: {ex.Message}")
                 );
             }
         }

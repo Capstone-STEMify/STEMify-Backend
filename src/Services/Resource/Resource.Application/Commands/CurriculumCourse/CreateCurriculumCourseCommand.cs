@@ -9,11 +9,14 @@ namespace Resource.Application.Commands.CurriculumCourse
         public List<int> CourseIds { get; set; } = [];
     }
 
-    public class DeleteCurriculumCourseCommandValidator : AbstractValidator<CreateCurriculumCourseCommand>
+    public class CreateCurriculumCourseCommandValidator : AbstractValidator<CreateCurriculumCourseCommand>
     {
-        public DeleteCurriculumCourseCommandValidator()
+        public CreateCurriculumCourseCommandValidator()
         {
             RuleFor(x => x.CurriculumId).GreaterThan(0).WithMessage("Curriculum ID must be greater than 0.");
+            RuleFor(x => x.CourseIds)
+            .NotNull().WithMessage("CourseIds cannot be null.")
+            .NotEmpty().WithMessage("At least one CourseId must be provided.");
         }
     }
 }
