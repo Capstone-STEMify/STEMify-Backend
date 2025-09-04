@@ -1,6 +1,8 @@
-﻿namespace Resource.Domain.Entities
+﻿using Contracts.Domains;
+
+namespace Resource.Domain.Entities
 {
-    public class CurriculumCourse
+    public class CurriculumCourse : EntityBase<int>
     {
         public int CourseId { get; set; }
 

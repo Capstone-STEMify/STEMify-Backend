@@ -1,0 +1,32 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
+
+package resource;
+
+service CurriculumCourseService {
+    rpc CreateCurriculumCourse (CreateCurriculumCourseRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/api/curriculum-courses"
+            body: "*"
+        };
+    }
+    rpc DeleteCurriculum (DeleteCurriculumCourseRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/curriculum-courses/{id}"
+        };
+    }
+}
+
+message CreateCurriculumCourseRequest {
+    int32 curriculumId = 1;
+    int32 courseId = 2;   
+}
+
+message DeleteCurriculumCourseRequest {
+    int32 id = 1;
+}

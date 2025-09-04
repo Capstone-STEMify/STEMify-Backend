@@ -1,0 +1,44 @@
+﻿using Google.Protobuf.WellKnownTypes;
+using Grpc.Core;
+using MediatR;
+using Resource.Application.Commands.CurriculumCourse;
+using Shared.Protos.Resource;
+
+namespace Resource.API.Services
+{
+    public class CurriculumCourseGrpcService : CurriculumCourseService.CurriculumCourseServiceBase
+    {
+        private readonly IMediator _mediator;
+        private readonly ILogger<CurriculumGrpcService> _logger;
+
+        public CurriculumCourseGrpcService(IMediator mediator, ILogger<CurriculumGrpcService> logger)
+        {
+            _mediator = mediator;
+            _logger = logger;
+        }
+        public override async Task<Empty> CreateCurriculumCourse(
+            CreateCurriculumCourseRequest request,
+            ServerCallContext context
+        )
+        {
+            try
+            {
+                var command = new CreateCurriculumCourseCommand
+                {
+                    CourseId = request.CourseId,
+                    CurriculumId = request.CurriculumId,
+                };
+
+                await _mediator.Send(command);
+                return new Empty();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "CreateCurriculum failed");
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"CreateCurriculum failed: {ex.Message}")
+                );
+            }
+        }
+    }
+}
