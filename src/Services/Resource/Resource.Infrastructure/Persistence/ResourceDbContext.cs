@@ -191,7 +191,7 @@ public partial class ResourceDbContext : DbContext
 
         modelBuilder.Entity<CurriculumCourse>(entity =>
         {
-            entity.HasKey(e => new { e.CourseId, e.CurriculumId });
+            entity.HasKey(e => e.Id);
 
             entity
                 .HasOne(e => e.Course)
@@ -204,6 +204,9 @@ public partial class ResourceDbContext : DbContext
                 .WithMany(a => a.CurriculumCourses)
                 .HasForeignKey(e => e.CurriculumId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // Unique constraint for {CourseId, CurriculumId}
+            entity.HasIndex(e => new { e.CourseId, e.CurriculumId }).IsUnique();
         });
 
         modelBuilder.Entity<CurriculumKit>(entity =>
