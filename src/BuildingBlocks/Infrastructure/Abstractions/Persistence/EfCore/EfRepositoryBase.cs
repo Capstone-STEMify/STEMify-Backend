@@ -279,6 +279,19 @@ namespace Infrastructure.Abstractions.Persistence.EfCore
             return entity;
         }
 
+        public async Task AddRangeAsync(
+            IReadOnlyList<TEntity> entities,
+            CancellationToken cancellationToken = default
+        )
+        {
+            ArgumentNullException.ThrowIfNull(entities);
+
+            foreach (var entity in entities)
+            {
+                await AddAsync(entity, cancellationToken);
+            }
+        }
+
         public Task<TEntity> UpdateAsync(
             TEntity entity,
             CancellationToken cancellationToken = default

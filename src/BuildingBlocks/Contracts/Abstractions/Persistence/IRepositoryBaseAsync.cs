@@ -108,6 +108,7 @@ namespace Contracts.Abstractions.Persistence
         where TEntity : EntityBase<TId>
     {
         Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default);
+        Task AddRangeAsync(IReadOnlyList<TEntity> entities, CancellationToken cancellationToken = default);
         Task<TEntity> UpdateAsync(TEntity entity, CancellationToken cancellationToken = default);
         Task DeleteRangeAsync(
             IReadOnlyList<TEntity> entities,

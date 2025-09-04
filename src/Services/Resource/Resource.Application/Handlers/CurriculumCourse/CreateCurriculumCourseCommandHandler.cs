@@ -15,7 +15,8 @@ namespace Resource.Application.Handlers.CurriculumCourse
         }
         public async Task Handle(CreateCurriculumCourseCommand request, CancellationToken cancellationToken)
         {
-            if((await _unitOfWork.Curriculums.AnyAsync(c => c.Id == request.CurriculumId, cancellationToken)) == false)
+            var curriculumCourses = new List<Domain.Entities.CurriculumCourse>();
+            if ((await _unitOfWork.Curriculums.AnyAsync(c => c.Id == request.CurriculumId, cancellationToken)) == false)
             {
                 throw new NotFoundException($"Curriculum with ID '{request.CurriculumId}' does not exist.");
             }
@@ -30,12 +31,15 @@ namespace Resource.Application.Handlers.CurriculumCourse
                 {
                     throw new InvalidOperationException($"Course with ID '{courseId}' is already associated with Curriculum ID '{request.CurriculumId}'.");
                 }
-                await _unitOfWork.CurriculumCourses.AddAsync(new Domain.Entities.CurriculumCourse
+
+                curriculumCourses.Add(new Domain.Entities.CurriculumCourse
                 {
                     CurriculumId = request.CurriculumId,
                     CourseId = courseId
-                }, cancellationToken);
+                });
+
             }
+            await _unitOfWork.CurriculumCourses.AddRangeAsync(curriculumCourses, cancellationToken);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
