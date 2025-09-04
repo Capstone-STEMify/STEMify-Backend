@@ -286,15 +286,24 @@ namespace Resource.Infrastructure.Migrations
 
             modelBuilder.Entity("Resource.Domain.Entities.CurriculumCourse", b =>
                 {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
                     b.Property<int>("CourseId")
                         .HasColumnType("integer");
 
                     b.Property<int>("CurriculumId")
                         .HasColumnType("integer");
 
-                    b.HasKey("CourseId", "CurriculumId");
+                    b.HasKey("Id");
 
                     b.HasIndex("CurriculumId");
+
+                    b.HasIndex("CourseId", "CurriculumId")
+                        .IsUnique();
 
                     b.ToTable("CurriculumCourses");
                 });
