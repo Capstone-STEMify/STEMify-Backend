@@ -25,7 +25,7 @@ namespace Resource.API.Services
             {
                 var command = new CreateCurriculumCourseCommand
                 {
-                    CourseId = request.CourseId,
+                    CourseIds = request.CourseIds.ToList(),
                     CurriculumId = request.CurriculumId,
                 };
 

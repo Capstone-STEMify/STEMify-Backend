@@ -20,21 +20,22 @@ namespace Resource.Application.Handlers.CurriculumCourse
                 throw new NotFoundException($"Curriculum with ID '{request.CurriculumId}' does not exist.");
             }
 
-            if ((await _unitOfWork.Courses.AnyAsync(c => c.Id == request.CourseId, cancellationToken)) == false)
+            foreach (var courseId in request.CourseIds)
             {
-                throw new NotFoundException($"Course with ID '{request.CourseId}' does not exist.");
+                if ((await _unitOfWork.Courses.AnyAsync(c => c.Id == courseId, cancellationToken)) == false)
+                {
+                    throw new NotFoundException($"Course with ID '{courseId}' does not exist.");
+                }
+                if ((await _unitOfWork.CurriculumCourses.AnyAsync(cc => cc.CurriculumId == request.CurriculumId && cc.CourseId == courseId, cancellationToken)))
+                {
+                    throw new InvalidOperationException($"Course with ID '{courseId}' is already associated with Curriculum ID '{request.CurriculumId}'.");
+                }
+                await _unitOfWork.CurriculumCourses.AddAsync(new Domain.Entities.CurriculumCourse
+                {
+                    CurriculumId = request.CurriculumId,
+                    CourseId = courseId
+                }, cancellationToken);
             }
-
-            if((await _unitOfWork.CurriculumCourses.AnyAsync(cc => cc.CurriculumId == request.CurriculumId && cc.CourseId == request.CourseId, cancellationToken)))
-            {
-                throw new InvalidOperationException($"Course with ID '{request.CourseId}' is already associated with Curriculum ID '{request.CurriculumId}'.");
-            }
-
-            await _unitOfWork.CurriculumCourses.AddAsync(new Domain.Entities.CurriculumCourse
-            {
-                CurriculumId = request.CurriculumId,
-                CourseId = request.CourseId
-            }, cancellationToken);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }

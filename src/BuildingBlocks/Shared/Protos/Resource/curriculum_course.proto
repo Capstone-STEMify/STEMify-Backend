@@ -24,7 +24,7 @@ service CurriculumCourseService {
 
 message CreateCurriculumCourseRequest {
     int32 curriculumId = 1;
-    int32 courseId = 2;   
+    repeated int32 courseIds = 2;   
 }
 
 message DeleteCurriculumCourseRequest {
