@@ -2,6 +2,7 @@
 using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Course;
+using Resource.Application.Commands.Lesson;
 using Resource.Application.Queries.Course;
 using Shared.Protos.Resource;
 
@@ -211,6 +212,30 @@ namespace Resource.API.Services
                 _logger.LogError(ex, "ListCourses failed");
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"ListCourses failed: {ex.Message}")
+                );
+            }
+        }
+
+        public override async Task<Empty> UpdatCoursesOrder(
+            UpdateCoursesOrderRequest request,
+            ServerCallContext context
+        )
+        {
+            try
+            {
+                var command = new UpdateLessonsOrderCommand
+                {
+                    CourseId = request.CourseId,
+                    OrderedLessonIds = request.OrderedLessonIds.ToList(),
+                };
+
+                await _mediator.Send(command);
+                return new Empty();
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateLessonsOrder failed: {ex.Message}")
                 );
             }
         }

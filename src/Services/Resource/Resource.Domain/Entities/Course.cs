@@ -29,6 +29,7 @@ namespace Resource.Domain.Entities
 
         [Required]
         public int Duration { get; set; } = 0;
+        public int OrderIndex { get; set; } = 0;
         public CourseStatus Status { get; set; } = CourseStatus.Draft;
         public CourseLevel Level { get; set; } = CourseLevel.Beginner;
 

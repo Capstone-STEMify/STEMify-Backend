@@ -38,6 +38,12 @@ service CourseService {
             get: "/api/courses"
         };
     }
+    rpc UpdateCoursesOrder (UpdateCoursesOrderRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch: "/api/curriculums/{curriculumId}/courses-reorder"
+            body: "*"
+        };
+    }
 }
 
 enum CourseStatus {
@@ -165,4 +171,9 @@ message PagedCourseList {
     int32 pageNumber = 3;
     int32 pageSize = 4;
     int32 totalPages = 5;
+}
+
+message UpdateCoursesOrderRequest {
+    int32 curriculumId = 1;
+    repeated int32 orderedCourseIds = 2;
 }
