@@ -32,7 +32,8 @@ namespace Resource.Application.Handlers.CurriculumCourse
             for (int i = 0; i < request.OrderedCourseIds.Count; i++)
             {
                 var id = request.OrderedCourseIds[i];
-                var s = await _unitOfWork.CurriculumCourses.FindByIdAsync(id, cancellationToken);
+                var s = await _unitOfWork.CurriculumCourses.
+                    FindOneAsync(c => c.CourseId == id && c.CurriculumId == request.CurriculumId, cancellationToken);
                 if (s != null && s.CourseOrderIndex != i)
                 {
                     s.CourseOrderIndex = i;

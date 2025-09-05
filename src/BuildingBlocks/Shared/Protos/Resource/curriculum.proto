@@ -161,7 +161,7 @@ message CourseDetails {
     string level = 8;
     string ageRangeLabel = 9;
     google.protobuf.Timestamp createdDate = 10;
-    int32 orderIndex = 11;
+    int32 courseOrderIndex = 11;
 }
 
 message KitDetails {
