@@ -215,29 +215,5 @@ namespace Resource.API.Services
                 );
             }
         }
-
-        public override async Task<Empty> UpdateCoursesOrder(
-            UpdateCoursesOrderRequest request,
-            ServerCallContext context
-        )
-        {
-            try
-            {
-                var command = new UpdateCoursesOrderCommand
-                {
-                    CurriculumId = request.CurriculumId,
-                    OrderedCourseIds = request.OrderedCourseIds.ToList(),
-                };
-
-                await _mediator.Send(command);
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateCoursesOrder failed: {ex.Message}")
-                );
-            }
-        }
     }
 }

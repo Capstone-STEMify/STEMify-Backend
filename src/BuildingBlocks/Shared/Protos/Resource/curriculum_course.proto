@@ -21,6 +21,12 @@ service CurriculumCourseService {
             body: "*"
         };
     }
+    rpc UpdateCoursesOrder (UpdateCoursesOrderRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            patch: "/api/curriculums/{curriculumId}/courses"
+            body: "*"
+        };
+    }
 }
 
 message CreateCurriculumCourseRequest {
@@ -31,4 +37,8 @@ message CreateCurriculumCourseRequest {
 message DeleteCurriculumCourseRequest {
     int32 curriculumId = 1;
     repeated int32 courseIds = 2;   
+}
+message UpdateCoursesOrderRequest {
+    int32 curriculumId = 1;
+    repeated int32 orderedCourseIds = 2;
 }
