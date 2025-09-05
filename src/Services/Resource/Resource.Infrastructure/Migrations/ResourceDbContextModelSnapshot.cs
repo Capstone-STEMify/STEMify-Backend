@@ -159,9 +159,6 @@ namespace Resource.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasDefaultValue("Beginner");
 
-                    b.Property<int>("OrderIndex")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Prerequisites")
                         .HasColumnType("text");
 
@@ -296,6 +293,9 @@ namespace Resource.Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CourseOrderIndex")
                         .HasColumnType("integer");
 
                     b.Property<int>("CurriculumId")

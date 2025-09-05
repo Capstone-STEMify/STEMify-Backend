@@ -29,17 +29,17 @@ namespace Resource.Application.Handlers.Course
             if (!courseIds.SetEquals(request.OrderedCourseIds))
                 throw new DomainException("ordered ids must match courses of the curriculum");
 
-            for (int i = 0; i < request.OrderedCourseIds.Count; i++)
-            {
-                var id = request.OrderedCourseIds[i];
-                var s = await _unitOfWork.Courses.FindByIdAsync(id, cancellationToken);
-                if (s != null && s.OrderIndex != i)
-                {
-                    s.OrderIndex = i;
-                    s.LastModifiedDate = DateTime.UtcNow.AddHours(7);
-                }
-                curriculum.LastModifiedDate = DateTime.UtcNow.AddHours(7);
-            }
+            //for (int i = 0; i < request.OrderedCourseIds.Count; i++)
+            //{
+            //    var id = request.OrderedCourseIds[i];
+            //    var s = await _unitOfWork.Courses.FindByIdAsync(id, cancellationToken);
+            //    if (s != null && s.OrderIndex != i)
+            //    {
+            //        s.OrderIndex = i;
+            //        s.LastModifiedDate = DateTime.UtcNow.AddHours(7);
+            //    }
+            //    curriculum.LastModifiedDate = DateTime.UtcNow.AddHours(7);
+            //}
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return Unit.Value;

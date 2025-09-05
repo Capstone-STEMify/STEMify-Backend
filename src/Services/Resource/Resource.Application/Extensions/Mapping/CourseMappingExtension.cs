@@ -27,7 +27,6 @@ namespace Resource.Application.Extensions.Mapping
                 CreatedByUserName = model.CreatedByUserName ?? string.Empty,
                 ReviewedByUserId = model.ReviewedByUserId,
                 AgeRangeId = model.AgeRangeId,
-                OrderIndex = model.OrderIndex,
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     model.CreatedDate
                 ),

@@ -11,7 +11,6 @@ namespace Resource.Application.Models.Course
         public string Slug { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string StudentTasks { get; set; } = string.Empty;
-        public int OrderIndex { get; set; }
         public string? Prerequisites { get; set; }
         public int Duration { get; set; }
         public CourseStatus Status { get; set; }
