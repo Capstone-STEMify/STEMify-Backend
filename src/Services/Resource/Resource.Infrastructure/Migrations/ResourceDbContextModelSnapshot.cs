@@ -295,6 +295,9 @@ namespace Resource.Infrastructure.Migrations
                     b.Property<int>("CourseId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("CourseOrderIndex")
+                        .HasColumnType("integer");
+
                     b.Property<int>("CurriculumId")
                         .HasColumnType("integer");
 

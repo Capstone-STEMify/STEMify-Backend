@@ -1,6 +1,7 @@
 ﻿using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using MediatR;
+using Resource.Application.Commands.Course;
 using Resource.Application.Commands.Curriculum;
 using Resource.Application.Commands.CurriculumCourse;
 using Shared.Protos.Resource;
@@ -62,6 +63,30 @@ namespace Resource.API.Services
                 _logger.LogError(ex, "DeleteCurriculumCourse failed");
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"DeleteCurriculumCourse failed: {ex.Message}")
+                );
+            }
+        }
+
+        public override async Task<Empty> UpdateCoursesOrder(
+            UpdateCoursesOrderRequest request,
+            ServerCallContext context
+        )
+        {
+            try
+            {
+                var command = new UpdateCoursesOrderCommand
+                {
+                    CurriculumId = request.CurriculumId,
+                    OrderedCourseIds = request.OrderedCourseIds.ToList(),
+                };
+
+                await _mediator.Send(command);
+                return new Empty();
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"UpdateCoursesOrder failed: {ex.Message}")
                 );
             }
         }
