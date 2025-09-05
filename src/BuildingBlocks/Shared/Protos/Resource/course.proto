@@ -163,6 +163,7 @@ message CourseResponse {
     string code = 22;
     string createdByUserName = 23;
     repeated int32 curriculumIds = 24;
+    int32 orderIndex = 25;
 }
 
 message PagedCourseList {

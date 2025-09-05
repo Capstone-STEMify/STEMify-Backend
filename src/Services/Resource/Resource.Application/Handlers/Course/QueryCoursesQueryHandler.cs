@@ -62,6 +62,7 @@ namespace Resource.Application.Handlers.Course
                 Expression<Func<Domain.Entities.Course, object>>? sortExpression =
                     request.OrderBy?.ToLower() switch
                     {
+                        "orderindex" => c => c.OrderIndex,
                         "title" => c => c.Title,
                         "createddate" => c => c.CreatedDate,
                         "lastmodifieddate" => c => c.LastModifiedDate ?? DateTime.MinValue,
@@ -93,6 +94,7 @@ namespace Resource.Application.Handlers.Course
                                 AgeRangeId = course.AgeRangeId,
                                 CreatedDate = course.CreatedDate,
                                 LastModifiedDate = course.LastModifiedDate,
+                                OrderIndex = course.OrderIndex,
                                 AgeRangeLabel =
                                     course.AgeRange != null
                                         ? course.AgeRange.AgeRangeLabel
