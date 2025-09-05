@@ -216,17 +216,17 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<Empty> UpdatCoursesOrder(
+        public override async Task<Empty> UpdateCoursesOrder(
             UpdateCoursesOrderRequest request,
             ServerCallContext context
         )
         {
             try
             {
-                var command = new UpdateLessonsOrderCommand
+                var command = new UpdateCoursesOrderCommand
                 {
-                    CourseId = request.CourseId,
-                    OrderedLessonIds = request.OrderedLessonIds.ToList(),
+                    CurriculumId = request.CurriculumId,
+                    OrderedCourseIds = request.OrderedCourseIds.ToList(),
                 };
 
                 await _mediator.Send(command);
@@ -235,7 +235,7 @@ namespace Resource.API.Services
             catch (Exception ex)
             {
                 throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateLessonsOrder failed: {ex.Message}")
+                    new Status(StatusCode.Internal, $"UpdateCoursesOrder failed: {ex.Message}")
                 );
             }
         }

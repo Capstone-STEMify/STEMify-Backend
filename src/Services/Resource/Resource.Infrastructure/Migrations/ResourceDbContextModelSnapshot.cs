@@ -159,6 +159,9 @@ namespace Resource.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasDefaultValue("Beginner");
 
+                    b.Property<int>("OrderIndex")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Prerequisites")
                         .HasColumnType("text");
 

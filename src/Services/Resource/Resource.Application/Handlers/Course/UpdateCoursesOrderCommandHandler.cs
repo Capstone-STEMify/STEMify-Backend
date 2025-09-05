@@ -1,8 +1,6 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Course;
-using Resource.Application.Commands.Lesson;
 using Resource.Application.Common.Interfaces;
-using Resource.Application.Specifications.Courses;
 using Resource.Application.Specifications.Curriculums;
 using Shared.Exceptions;
 
