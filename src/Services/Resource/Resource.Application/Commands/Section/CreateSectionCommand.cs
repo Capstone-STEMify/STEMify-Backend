@@ -9,7 +9,6 @@ namespace Resource.Application.Commands.Section
         public string Description { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
         public int Duration { get; set; }
-        public int OrderIndex { get; set; }
         public SectionStatus Status { get; set; }
         public int LessonId { get; set; }
     }
@@ -27,10 +26,6 @@ namespace Resource.Application.Commands.Section
             RuleFor(x => x.Status).IsInEnum().WithMessage("Status must be a valid enum value.");
 
             RuleFor(x => x.LessonId).GreaterThan(0).WithMessage("LessonId must be greater than 0.");
-
-            RuleFor(x => x.OrderIndex)
-                .GreaterThanOrEqualTo(0)
-                .WithMessage("OrderIndex must be 0 or greater.");
         }
     }
 }
