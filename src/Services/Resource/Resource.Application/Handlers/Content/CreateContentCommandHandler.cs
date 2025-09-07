@@ -84,7 +84,7 @@ namespace Resource.Application.Handlers.Content
                     Id = content.Id,
                     ContentType = (ContentType)content.ContentType,
                     Status = (ContentStatus)content.Status,
-                    ContentName = content.ContentBody,
+                    ContentBody = content.ContentBody,
                     FileName = content.FileName,
                     FileUrl = content.FileUrl,
                     UploadDate = content.UploadDate.HasValue
