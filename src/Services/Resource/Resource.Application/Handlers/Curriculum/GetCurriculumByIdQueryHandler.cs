@@ -67,7 +67,8 @@ namespace Resource.Application.Handlers.Curriculum
                         Status = cc.Course.Status.ToString(),
                         Level = cc.Course.Level.ToString(),
                         AgeRangeLabel = cc.Course.AgeRange?.AgeRangeLabel ?? string.Empty,
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(cc.Course.CreatedDate)
+                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(cc.Course.CreatedDate),
+                        CourseOrderIndex = cc.CourseOrderIndex
                     })
                 );
 

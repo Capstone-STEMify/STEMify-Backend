@@ -41,7 +41,7 @@ namespace Resource.Application.Handlers.Course
                 var spec = new CourseByIdSpecification(request.Id);
                 var course = await _unitOfWork.Courses.FirstOrDefaultAsync(spec, cancellationToken);
                 if (course == null)
-                    return null;
+                    throw new KeyNotFoundException("Course does not exist");
                 var currentStatus = course.Status;
 
                 // Check for duplicate code if code is being updated
@@ -127,7 +127,7 @@ namespace Resource.Application.Handlers.Course
             if (request.Status.HasValue)
                 course.Status = (Domain.Enums.CourseStatus)(int)request.Status;
 
-            course.LastModifiedDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
+            course.LastModifiedDate = DateTimeOffset.UtcNow;
 
             if (request.CurriculumIds != null && request.CurriculumIds.Any())
             {

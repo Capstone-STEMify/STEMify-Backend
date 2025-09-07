@@ -2,6 +2,7 @@
 using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Course;
+using Resource.Application.Commands.Lesson;
 using Resource.Application.Queries.Course;
 using Shared.Protos.Resource;
 
