@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using MediatR;
+using Resource.Application.Models.KitImage;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Commands.Kit
@@ -8,6 +9,7 @@ namespace Resource.Application.Commands.Kit
     {
         public string Name { get; set; } = string.Empty;
         public string? Description { get; set; }
+        public List<KitImageUploadDto> Images { get; set; } = new();
     }
 
     public class CreateKitCommandValidator : AbstractValidator<CreateKitCommand>
