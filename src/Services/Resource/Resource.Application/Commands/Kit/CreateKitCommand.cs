@@ -21,6 +21,9 @@ namespace Resource.Application.Commands.Kit
                 .WithMessage("Kit name is required.")
                 .MaximumLength(255)
                 .WithMessage("Kit name must not exceed 255 characters.");
+
+            RuleForEach(x => x.Images)
+                .SetValidator(new KitImageUploadDtoValidator());
         }
     }
 }
