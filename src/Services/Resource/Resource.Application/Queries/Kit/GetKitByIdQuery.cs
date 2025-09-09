@@ -4,7 +4,7 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Queries.Kit
 {
-    public class GetKitByIdQuery : IRequest<KitResponse>
+    public class GetKitByIdQuery : IRequest<KitDetail>
     {
         public int Id { get; set; }
 
