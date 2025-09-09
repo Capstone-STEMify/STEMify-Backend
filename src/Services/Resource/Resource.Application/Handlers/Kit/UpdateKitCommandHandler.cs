@@ -2,7 +2,6 @@
 using MediatR;
 using Resource.Application.Commands.Kit;
 using Resource.Application.Common.Interfaces;
-using Resource.Application.Specifications.KitImages;
 using Resource.Application.Specifications.Kits;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
@@ -42,15 +41,6 @@ namespace Resource.Application.Handlers.Kit
 
                 if (request.Images != null && request.Images.Count > 0)
                 {
-                    var imageSpec = new KitImagesByKitIdSpecification(kit.Id);
-                    var existingImages = await _unitOfWork.KitImages.GetAllAsync(imageSpec, cancellationToken);
-
-                    foreach (var img in existingImages)
-                    {
-                        await _unitOfWork.KitImages.DeleteAsync(img, cancellationToken);
-                    }
-
-                    var newKitImages = new List<Domain.Entities.KitImage>();
                     foreach (var imageDto in request.Images)
                     {
                         if (imageDto?.ImageBytes == null || imageDto.ImageBytes.Length == 0)
@@ -64,14 +54,15 @@ namespace Resource.Application.Handlers.Kit
                         };
                         var imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
 
-                        newKitImages.Add(new Domain.Entities.KitImage
+                        var newKitImage = new Domain.Entities.KitImage
                         {
                             KitId = kit.Id,
                             ImageUrl = imageUrl,
                             AltText = imageDto.AltText
-                        });
+                        };
+
+                        await _unitOfWork.KitImages.AddAsync(newKitImage, cancellationToken);
                     }
-                    kit.KitImages = newKitImages;
                 }
 
                 await _unitOfWork.Kits.UpdateAsync(kit, cancellationToken);

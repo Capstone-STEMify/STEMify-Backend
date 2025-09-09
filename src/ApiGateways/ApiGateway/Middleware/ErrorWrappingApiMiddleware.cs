@@ -26,76 +26,140 @@ namespace ApiGateway.Middleware
             _env = env;
         }
 
-        public async Task Invoke(HttpContext context, IWebHostEnvironment env)
+        public async Task Invoke(HttpContext context)
         {
-            //var message = string.Empty;
-            //var messageDetail = string.Empty;
-            //object response;
             try
             {
                 await _next.Invoke(context);
             }
             catch (OperationCanceledException ex)
             {
-                _logger.LogWarning(
-                    "ErrorWrappingMiddleware OperationCanceledException {0} {1}",
-                    ex.Message,
-                    ex
-                );
+                _logger.LogWarning(ex,
+                    "Operation cancelled - Request: {Method} {Path} - Message: {Message}",
+                    context.Request.Method,
+                    context.Request.Path,
+                    ex.Message);
 
                 await HandleExceptionAsync(
                     context,
                     ex,
                     StatusCodes.Status504GatewayTimeout,
-                    "Response timeout, please try again later."
+                    "Request timeout, please try again later.",
+                    "The request was cancelled due to timeout"
                 );
             }
             catch (RpcException ex)
             {
-                _logger.LogWarning(
-                    ex,
-                    "gRPC error: {Status} - {Detail}",
+                _logger.LogError(ex,
+                    "gRPC error - Request: {Method} {Path} - Status: {Status} - Detail: {Detail}",
+                    context.Request.Method,
+                    context.Request.Path,
                     ex.StatusCode,
-                    ex.Status.Detail
-                );
-                var statusCode = ex.StatusCode switch
-                {
-                    StatusCode.InvalidArgument => StatusCodes.Status400BadRequest,
-                    StatusCode.NotFound => StatusCodes.Status404NotFound,
-                    StatusCode.AlreadyExists => StatusCodes.Status409Conflict,
-                    StatusCode.Unauthenticated => StatusCodes.Status401Unauthorized,
-                    StatusCode.PermissionDenied => StatusCodes.Status403Forbidden,
-                    StatusCode.Unavailable => StatusCodes.Status503ServiceUnavailable,
-                    _ => StatusCodes.Status500InternalServerError,
-                };
+                    ex.Status.Detail);
+
+                var (statusCode, userMessage) = MapGrpcStatusToHttp(ex.StatusCode);
+
                 var errorResult = new ApiErrorResult(
-                    ex.Status.Detail,
-                    statusCode,
-                    "gRPC service error"
+                    message: userMessage,
+                    statusCode: statusCode,
+                    details: _env.IsDevelopment() ?
+                        $"gRPC Error: {ex.Status.Detail} (Status: {ex.StatusCode})" :
+                        "Service temporarily unavailable"
                 );
+
                 await WriteToResponse(context, statusCode, errorResult);
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogWarning(ex,
+                    "Validation error - Request: {Method} {Path} - Message: {Message}",
+                    context.Request.Method,
+                    context.Request.Path,
+                    ex.Message);
+
+                await HandleExceptionAsync(
+                    context,
+                    ex,
+                    StatusCodes.Status400BadRequest,
+                    "Invalid request parameters",
+                    ex.Message
+                );
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                _logger.LogWarning(ex,
+                    "Unauthorized access - Request: {Method} {Path} - Message: {Message}",
+                    context.Request.Method,
+                    context.Request.Path,
+                    ex.Message);
+
+                await HandleExceptionAsync(
+                    context,
+                    ex,
+                    StatusCodes.Status401Unauthorized,
+                    "Unauthorized access",
+                    "Access denied"
+                );
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unhandled exception occurred: {Message}", ex.Message);
-                await HandleExceptionAsync(context, ex, StatusCodes.Status500InternalServerError);
+                _logger.LogError(ex,
+                    "Unhandled exception - Request: {Method} {Path} - Type: {ExceptionType} - Message: {Message}",
+                    context.Request.Method,
+                    context.Request.Path,
+                    ex.GetType().Name,
+                    ex.Message);
+
+                await HandleExceptionAsync(
+                    context,
+                    ex,
+                    StatusCodes.Status500InternalServerError,
+                    "An unexpected error occurred",
+                    _env.IsDevelopment() ? ex.Message : "Internal server error"
+                );
             }
+        }
+
+        private static (int StatusCode, string UserMessage) MapGrpcStatusToHttp(StatusCode grpcStatus)
+        {
+            return grpcStatus switch
+            {
+                StatusCode.InvalidArgument => (StatusCodes.Status400BadRequest, "Invalid request parameters"),
+                StatusCode.NotFound => (StatusCodes.Status404NotFound, "Resource not found"),
+                StatusCode.AlreadyExists => (StatusCodes.Status409Conflict, "Resource already exists"),
+                StatusCode.Unauthenticated => (StatusCodes.Status401Unauthorized, "Authentication required"),
+                StatusCode.PermissionDenied => (StatusCodes.Status403Forbidden, "Access forbidden"),
+                StatusCode.Unavailable => (StatusCodes.Status503ServiceUnavailable, "Service temporarily unavailable"),
+                StatusCode.DeadlineExceeded => (StatusCodes.Status504GatewayTimeout, "Request timeout"),
+                StatusCode.ResourceExhausted => (StatusCodes.Status429TooManyRequests, "Too many requests"),
+                StatusCode.Cancelled => (StatusCodes.Status499ClientClosedRequest, "Request cancelled"),
+                _ => (StatusCodes.Status500InternalServerError, "Internal server error"),
+            };
         }
 
         private async Task HandleExceptionAsync(
             HttpContext context,
             Exception ex,
             int statusCode,
-            string? customMessage = null
+            string userMessage,
+            string? details = null
         )
         {
             if (context.Response.HasStarted)
+            {
+                _logger.LogWarning("Cannot write error response - response has already started");
                 return;
+            }
 
-            var message = customMessage ?? ex.Message;
-            var detail = _env.IsDevelopment() ? ex.StackTrace : "An unexpected error occurred.";
+            var errorDetails = details ?? (_env.IsDevelopment() ?
+                $"{ex.Message}\n{ex.StackTrace}" :
+                "An error occurred while processing your request");
 
-            var errorResult = new ApiErrorResult(message, statusCode, detail);
+            var errorResult = new ApiErrorResult(
+                message: userMessage,
+                statusCode: statusCode,
+                details: errorDetails
+            );
 
             await WriteToResponse(context, statusCode, errorResult);
         }
@@ -107,13 +171,37 @@ namespace ApiGateway.Middleware
         )
         {
             if (context.Response.HasStarted)
+            {
+                _logger.LogWarning("Cannot write error response - response has already started");
                 return;
+            }
 
-            context.Response.StatusCode = statusCode;
-            context.Response.ContentType = "application/json";
-            context.Response.Headers.Remove("Content-Length");
+            try
+            {
+                context.Response.Clear();
+                context.Response.StatusCode = statusCode;
+                context.Response.ContentType = "application/json";
 
-            await context.Response.WriteAsJsonAsync(errorResult, _jsonSerializerOptions);
+                var jsonResponse = JsonSerializer.Serialize(errorResult, _jsonSerializerOptions);
+                await context.Response.WriteAsync(jsonResponse);
+
+                _logger.LogDebug("Error response written - Status: {StatusCode}, Message: {Message}",
+                    statusCode, errorResult.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to write error response");
+                // Fallback: try to write a minimal error response
+                try
+                {
+                    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                    await context.Response.WriteAsync("Internal Server Error");
+                }
+                catch
+                {
+                    // If even this fails, there's nothing more we can do
+                }
+            }
         }
     }
 }
