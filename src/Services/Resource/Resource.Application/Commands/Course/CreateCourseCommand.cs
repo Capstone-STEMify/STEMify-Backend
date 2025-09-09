@@ -16,6 +16,7 @@ namespace Resource.Application.Commands.Course
         public string CreatedByUserId { get; set; }
         public int AgeRangeId { get; set; }
         public CourseLevel Level { get; set; } = CourseLevel.Beginner;
+        public List<int> CurriculumIds { get; set; } = new List<int>();
     }
 
     public class CreateCourseCommandValidator : AbstractValidator<CreateCourseCommand>

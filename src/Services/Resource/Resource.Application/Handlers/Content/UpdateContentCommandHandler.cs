@@ -87,7 +87,7 @@ namespace Resource.Application.Handlers.Content
                 {
                     Id = content.Id,
                     Status = (ContentStatus)content.Status,
-                    ContentName = content.ContentBody,
+                    ContentBody = content.ContentBody,
                     ContentType = (ContentType)content.ContentType,
                     FileName = content.FileName,
                     FileUrl = content.FileUrl,

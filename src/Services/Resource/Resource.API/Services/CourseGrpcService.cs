@@ -2,6 +2,7 @@
 using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Course;
+using Resource.Application.Commands.Lesson;
 using Resource.Application.Queries.Course;
 using Shared.Protos.Resource;
 
@@ -197,7 +198,6 @@ namespace Resource.API.Services
                     CreatedByUserId = request.CreatedByUserId,
                     Status = status,
                     AgeRangeId = request.AgeRangeId,
-                    Duration = request.Duration,
                     CategoryId = request.TopicId,
                     SkillId = request.SkillId,
                     StandardId = request.StandardId,

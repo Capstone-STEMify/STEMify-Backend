@@ -39,6 +39,22 @@ public partial class ResourceDbContext : DbContext
 
     public virtual DbSet<Answer> Answers { get; set; }
 
+    public virtual DbSet<CourseLearningOutcome> CourseLearningOutcomes { get; set; }
+
+    public virtual DbSet<Curriculum> Curriculums { get; set; }
+
+    public virtual DbSet<CurriculumCourse> CurriculumCourses { get; set; }
+
+    public virtual DbSet<LearningOutcomeMapping> LearningOutcomeMappings { get; set; }
+
+    public virtual DbSet<ProgramLearningOutcome> ProgramLearningOutcomes { get; set; }
+
+    public virtual DbSet<Kit> Kits { get; set; }
+
+    public virtual DbSet<KitImage> KitImages { get; set; }
+
+    public virtual DbSet<CurriculumKit> CurriculumKits { get; set; }
+
     //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     //{
     //    var builder = new ConfigurationBuilder()
@@ -109,6 +125,115 @@ public partial class ResourceDbContext : DbContext
         });
 
         modelBuilder.Entity<Standard>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+        });
+
+        modelBuilder.Entity<Curriculum>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+
+            entity
+                .Property(e => e.CreatedDate)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
+
+            entity
+                .Property(e => e.LastModifiedDate)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
+
+            entity
+                .Property(e => e.Status)
+                .HasDefaultValue(Resource.Domain.Enums.CurriculumStatus.Draft)
+                .HasConversion<string>();
+
+            entity
+                .Property(m => m.Code).IsRequired();
+
+            entity
+                .HasIndex(e => e.Code)
+                .IsUnique();
+        });
+
+        modelBuilder.Entity<ProgramLearningOutcome>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+        });
+
+        modelBuilder.Entity<CourseLearningOutcome>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+        });
+
+        modelBuilder.Entity<LearningOutcomeMapping>(entity =>
+        {
+            entity.HasKey(e => new { e.CLOId, e.PLOId });
+
+            entity
+                .HasOne(e => e.CourseLearningOutcome)
+                .WithMany(c => c.LearningOutcomeMappings)
+                .HasForeignKey(e => e.CLOId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity
+                .HasOne(e => e.ProgramLearningOutcome)
+                .WithMany(a => a.LearningOutcomeMappings)
+                .HasForeignKey(e => e.PLOId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CurriculumCourse>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity
+                .HasOne(e => e.Course)
+                .WithMany(c => c.CurriculumCourses)
+                .HasForeignKey(e => e.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity
+                .HasOne(e => e.Curriculum)
+                .WithMany(a => a.CurriculumCourses)
+                .HasForeignKey(e => e.CurriculumId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Unique constraint for {CourseId, CurriculumId}
+            entity.HasIndex(e => new { e.CourseId, e.CurriculumId }).IsUnique();
+        });
+
+        modelBuilder.Entity<CurriculumKit>(entity =>
+        {
+            entity.HasKey(e => new { e.KitId, e.CurriculumId });
+
+            entity
+                .HasOne(e => e.Kit)
+                .WithMany(c => c.CurriculumKits)
+                .HasForeignKey(e => e.KitId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity
+                .HasOne(e => e.Curriculum)
+                .WithMany(a => a.CurriculumKits)
+                .HasForeignKey(e => e.CurriculumId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Kit>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+        });
+
+        modelBuilder.Entity<KitImage>(entity =>
         {
             entity.HasKey(e => e.Id);
 

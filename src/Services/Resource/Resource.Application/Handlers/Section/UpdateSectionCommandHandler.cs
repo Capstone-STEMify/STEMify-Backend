@@ -36,8 +36,6 @@ namespace Resource.Application.Handlers.Section
                     section.Title = request.Title;
                 if (request.Duration.HasValue)
                     section.Duration = request.Duration.Value;
-                if (request.OrderIndex.HasValue)
-                    section.OrderIndex = request.OrderIndex.Value;
 
                 section.Status = (Domain.Enums.SectionStatus)(int)request.Status;
 

@@ -107,6 +107,10 @@ namespace Resource.Application.Handlers.Course
                     course.Lessons?.Select(l => l.Id) ?? Enumerable.Empty<int>()
                 );
 
+                response.CurriculumIds.AddRange(
+                    course.CurriculumCourses?.Select(cc => cc.CurriculumId) ?? Enumerable.Empty<int>()
+                );
+
                 return response;
             }
             catch (Exception ex)

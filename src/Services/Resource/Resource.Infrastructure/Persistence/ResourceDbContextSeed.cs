@@ -74,6 +74,38 @@ namespace Resource.Infrastructure.Persistence
             await new JsonDataSeeder<Answer, ResourceDbContext>(_fileReader, _dbContext)
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.AnswerPath)
                 .SeedAsync();
+
+            await new JsonDataSeeder<Curriculum, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CurriculumPath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<ProgramLearningOutcome, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.ProgramLearningOutcomePath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<CourseLearningOutcome, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CourseLearningOutcomePath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<LearningOutcomeMapping, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.LearningOutcomeMappingPath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<CurriculumCourse, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CurriculumCoursePath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<Kit, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.KitPath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<KitImage, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.KitImagePath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<CurriculumKit, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CurriculumKitPath)
+                .SeedAsync();
         }
     }
 }

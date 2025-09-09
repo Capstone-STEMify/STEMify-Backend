@@ -64,19 +64,17 @@ message Section {
 message CreateSectionRequest {
     string description = 1;
     int32 duration = 2;
-    int32 orderIndex = 3;
-    SectionStatus status = 4;
-    int32 lessonId = 5;
-    string title = 6;
+    SectionStatus status = 3;
+    int32 lessonId = 4;
+    string title = 5;
 }
 
 message UpdateSectionRequest {
     int32 id = 1;
     google.protobuf.StringValue description = 2;
     google.protobuf.Int32Value duration = 3;
-    google.protobuf.Int32Value orderIndex = 4;
-    SectionStatus status = 5;
-    google.protobuf.StringValue title = 6;
+    SectionStatus status = 4;
+    google.protobuf.StringValue title = 5;
 }
 
 message GetSectionRequest {

@@ -1,0 +1,178 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
+
+package resource;
+
+service CurriculumService {
+    rpc CreateCurriculum (CreateCurriculumRequest) returns (CurriculumResponse) {
+        option (google.api.http) = {
+            post: "/api/curriculums"
+            body: "*"
+        };
+    }
+    rpc GetCurriculum (GetCurriculumRequest) returns (CurriculumDetails) {
+        option (google.api.http) = {
+            get: "/api/curriculums/{id}"
+        };
+    }
+    rpc UpdateCurriculum (UpdateCurriculumRequest) returns (CurriculumResponse) {
+        option (google.api.http) = {
+            patch: "/api/curriculums/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteCurriculum (DeleteCurriculumRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/curriculums/{id}"
+        };
+    }
+    rpc ListCurriculums (google.protobuf.Empty) returns (CurriculumList);
+    rpc QueryCurriculums (QueryCurriculumsRequest) returns (PagedCurriculumList) {
+        option (google.api.http) = {
+            get: "/api/curriculums"
+        };
+    }
+}
+
+enum CurriculumStatus {
+    STATUS_UNSPECIFIED = 0;
+    DRAFT = 1;
+    PENDING = 2;
+    APPROVED = 3;
+    PUBLISHED = 4;
+    ARCHIVED = 5;
+    REJECTED = 6;
+    DELETED = 7;
+}
+
+message Curriculum {
+    int32 id = 1;
+    string title = 2;
+    string imageUrl = 3;
+    string code = 4;
+    string description = 5;
+    CurriculumStatus status = 6;
+    string createdByUserId = 7;
+    string approvedByUserId = 8;
+    google.protobuf.Timestamp approvedAt = 9;
+    google.protobuf.Timestamp createdDate = 10;
+    google.protobuf.Timestamp lastModifiedDate = 11;
+}
+
+message CreateCurriculumRequest {
+    string title = 1;
+    string code = 2;
+    google.protobuf.BytesValue image = 3;
+    string description = 4;
+    string createdByUserId = 5;
+    repeated int32 kitIds = 6;
+}
+
+message UpdateCurriculumRequest {
+    int32 id = 1;
+    google.protobuf.StringValue title = 2;
+    google.protobuf.StringValue code = 3;
+    google.protobuf.BytesValue image = 4;
+    google.protobuf.StringValue description = 5;
+    CurriculumStatus status = 6;
+    repeated int32 kitIds = 7;
+}
+
+message GetCurriculumRequest {
+    int32 id = 1;
+}
+
+message DeleteCurriculumRequest {
+    int32 id = 1;
+}
+
+message QueryCurriculumsRequest {
+    string search = 1;
+    int32 pageNumber = 2;
+    int32 pageSize = 3;
+    string orderBy = 4;
+    string createdByUserId = 5;
+    string status = 6;
+    string sortDirection = 7;
+    string code = 8;
+}
+
+message CurriculumList {
+    repeated CurriculumResponse curriculums = 1;
+}
+
+message CurriculumResponse {
+    int32 id = 1;
+    string title = 2;
+    string code = 3;
+    string imageUrl = 4;
+    string description = 5;
+    CurriculumStatus status = 6;
+    string createdByUserId = 7;
+    google.protobuf.StringValue approvedByUserId = 8;
+    google.protobuf.Timestamp approvedAt = 9;
+    google.protobuf.Timestamp createdDate = 10;
+    google.protobuf.Timestamp lastModifiedDate = 11;
+    string createdByUserName = 12;
+    repeated int32 kitIds = 13;
+    int32 courseCount = 14;
+}
+
+message PagedCurriculumList {
+    repeated CurriculumResponse items = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}
+
+message CurriculumDetails {
+    int32 id = 1;
+    string title = 2;
+    string code = 3;
+    string imageUrl = 4;
+    string description = 5;
+    CurriculumStatus status = 6;
+    string createdByUserId = 7;
+    google.protobuf.StringValue approvedByUserId = 8;
+    google.protobuf.Timestamp approvedAt = 9;
+    google.protobuf.Timestamp createdDate = 10;
+    google.protobuf.Timestamp lastModifiedDate = 11;
+    string createdByUserName = 12;
+    int32 courseCount = 13;
+    repeated CourseDetails courses = 14;
+    repeated KitDetails kits = 15;
+}
+
+message CourseDetails {
+    int32 id = 1;
+    string title = 2;
+    string code = 3;
+    string imageUrl = 4;
+    string description = 5;
+    int32 duration = 6;
+    string status = 7;
+    string level = 8;
+    string ageRangeLabel = 9;
+    google.protobuf.Timestamp createdDate = 10;
+    int32 courseOrderIndex = 11;
+}
+
+message KitDetails {
+    int32 id = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue description = 3;
+    repeated KitImageDetails kitImages = 4;
+}
+
+message KitImageDetails {
+    int32 id = 1;
+    string imageUrl = 2;
+    string altText = 3;
+}

@@ -56,7 +56,7 @@ enum ContentType {
 message Content {
     int32 id = 1;
     ContentType contentType = 2;
-    string contentName = 3;
+    string contentBody = 3;
     string fileName = 4;
     string fileUrl = 5;
     ContentStatus status = 6;
@@ -107,7 +107,7 @@ message ContentList {
 message ContentResponse {
     int32 id = 1;
     ContentType contentType = 2;
-    string contentName = 3;
+    string contentBody = 3;
     string fileName = 4;
     string fileUrl = 5;
     ContentStatus status = 6;

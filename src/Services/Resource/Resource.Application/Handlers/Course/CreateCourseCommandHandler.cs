@@ -87,6 +87,10 @@ namespace Resource.Application.Handlers.Course
                     Status = Domain.Enums.CourseStatus.Draft,
                     CreatedByUserId = request.CreatedByUserId,
                     AgeRangeId = request.AgeRangeId,
+                    CurriculumCourses = request.CurriculumIds.Select(cid => new Domain.Entities.CurriculumCourse
+                    {
+                        CurriculumId = cid
+                    }).ToList(),
                 };
 
                 await _unitOfWork.Courses.AddAsync(course, cancellationToken);

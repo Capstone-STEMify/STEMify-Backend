@@ -31,6 +31,14 @@ namespace Resource.Domain.Constants
             public static string QuizPath = Path.Combine(JsonPath, "quizData.json");
             public static string QuestionPath = Path.Combine(JsonPath, "questionData.json");
             public static string AnswerPath = Path.Combine(JsonPath, "answerData.json");
+            public static string CurriculumPath = Path.Combine(JsonPath, "curriculumData.json");
+            public static string ProgramLearningOutcomePath = Path.Combine(JsonPath, "programLearningOutcomeData.json");
+            public static string CourseLearningOutcomePath = Path.Combine(JsonPath, "courseLearningOutcomeData.json");
+            public static string LearningOutcomeMappingPath = Path.Combine(JsonPath, "learningOutcomeMappingData.json");
+            public static string CurriculumCoursePath = Path.Combine(JsonPath, "curriculumCourseData.json");
+            public static string KitPath = Path.Combine(JsonPath, "kitData.json");
+            public static string KitImagePath = Path.Combine(JsonPath, "kitImageData.json");
+            public static string CurriculumKitPath = Path.Combine(JsonPath, "curriculumKitData.json");
         }
     }
 }

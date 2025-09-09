@@ -68,6 +68,35 @@ namespace Resource.Infrastructure.Data
         public IAnswerRepository Answers { get; }
 
         /// <summary>
+        /// Curriculum repository - injected via DI
+        /// </summary>
+        public ICurriculumRepository Curriculums { get; }
+
+        /// <summary>
+        /// Program Learning Outcome repository - injected via DI
+        /// </summary>
+        public IProgramLearningOutcomeRepository ProgramLearningOutcomes { get; }
+
+        /// <summary>
+        /// Course Learning Outcome repository - injected via DI
+        /// </summary>
+        public ICourseLearningOutcomeRepository CourseLearningOutcomes { get; }
+
+        /// <summary>
+        /// Kit repository - injected via DI
+        /// </summary>
+        public IKitRepository Kits { get; }
+
+        /// <summary>
+        /// Kit Image repository - injected via DI
+        /// </summary>
+        public IKitImageRepository KitImages { get; }
+        /// <summary>
+        /// Curriculum Course repository - injected via DI
+        /// </summary>
+        public ICurriculumCourseRepository CurriculumCourses { get; }
+
+        /// <summary>
         /// Constructor with dependency injection for all repositories
         /// </summary>
         /// <param name="context">Database context</param>
@@ -82,6 +111,12 @@ namespace Resource.Infrastructure.Data
         /// <param name="quizRepository">Quiz repository</param>
         /// <param name="questionRepository">Question repository</param>
         /// <param name="answerRepository">Answer repository</param>
+        /// <param name="curriculumRepository">Curriculum repository</param>
+        /// <param name="programLearningOutcomeRepository">Program Learning Outcome repository</param>
+        /// <param name="courseLearningOutcomeRepository">Course Learning Outcome repository</param>
+        /// <param name="kitImageRepository">Kit repository</param>
+        /// <param name="kitRepository">Kit image repository</param>
+        /// <param name="curriculumCourseRepository">Curriculum course repository</param>
         public ResourceUnitOfWork(
             ResourceDbContext context,
             ITopicRepository topicRepository,
@@ -94,7 +129,13 @@ namespace Resource.Infrastructure.Data
             IContentRepository contentRepository,
             IQuizRepository quizRepository,
             IQuestionRepository questionRepository,
-            IAnswerRepository answerRepository
+            IAnswerRepository answerRepository,
+            ICurriculumRepository curriculumRepository,
+            IProgramLearningOutcomeRepository programLearningOutcomeRepository,
+            ICourseLearningOutcomeRepository courseLearningOutcomeRepository,
+            IKitRepository kitRepository,
+            IKitImageRepository kitImageRepository,
+            ICurriculumCourseRepository curriculumCourseRepository
         )
         {
             _context = context;
@@ -109,6 +150,12 @@ namespace Resource.Infrastructure.Data
             Quizzes = quizRepository;
             Questions = questionRepository;
             Answers = answerRepository;
+            Curriculums = curriculumRepository;
+            ProgramLearningOutcomes = programLearningOutcomeRepository;
+            CourseLearningOutcomes = courseLearningOutcomeRepository;
+            Kits = kitRepository;
+            KitImages = kitImageRepository;
+            CurriculumCourses = curriculumCourseRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()
