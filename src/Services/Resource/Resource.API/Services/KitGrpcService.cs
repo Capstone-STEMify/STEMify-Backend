@@ -46,7 +46,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<KitResponse> GetKit(
+        public override async Task<KitDetail> GetKit(
             GetKitRequest request,
             ServerCallContext context
         )

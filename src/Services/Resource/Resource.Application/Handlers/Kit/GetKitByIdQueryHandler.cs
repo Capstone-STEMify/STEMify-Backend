@@ -7,7 +7,7 @@ using Shared.Protos.Resource;
 namespace Resource.Application.Handlers.Kit
 {
     public class GetKitByIdQueryHandler
-        : IRequestHandler<GetKitByIdQuery, KitResponse>
+        : IRequestHandler<GetKitByIdQuery, KitDetail>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -16,7 +16,7 @@ namespace Resource.Application.Handlers.Kit
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<KitResponse> Handle(
+        public async Task<KitDetail> Handle(
             GetKitByIdQuery request,
             CancellationToken cancellationToken
         )
@@ -32,11 +32,16 @@ namespace Resource.Application.Handlers.Kit
                 if (kit == null)
                     throw new KeyNotFoundException($"Kit with ID {request.Id} not found.");
 
-                var response = new KitResponse()
+                var response = new KitDetail()
                 {
                     Id = kit.Id,
                     Description = kit.Description,
                     Name = kit.Name,
+                    Images = { kit.KitImages.Select(img => new KitImageDetail
+                    {
+                        ImageUrl = img.ImageUrl,
+                        AltText = img.AltText
+                    }) }
                 };
 
                 return response;
