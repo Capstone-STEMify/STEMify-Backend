@@ -22,9 +22,9 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
         {
             try
             {
-                var courseLearningOutcome = new Domain.Entities.CourseLearningOutcome 
-                { 
-                    Name = request.Name, 
+                var courseLearningOutcome = new Domain.Entities.CourseLearningOutcome
+                {
+                    Name = request.Name,
                     Description = request.Description,
                     CourseId = request.CourseId,
                     LearningOutcomeMappings = request.ProgramLearningOutcomeIds.Select(cid => new Domain.Entities.LearningOutcomeMapping
@@ -36,8 +36,8 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
                 await _unitOfWork.CourseLearningOutcomes.AddAsync(courseLearningOutcome, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new CourseLearningOutcomeResponse() 
-                { 
+                return new CourseLearningOutcomeResponse()
+                {
                     Id = courseLearningOutcome.Id,
                     Name = courseLearningOutcome.Name,
                     Description = courseLearningOutcome.Description,

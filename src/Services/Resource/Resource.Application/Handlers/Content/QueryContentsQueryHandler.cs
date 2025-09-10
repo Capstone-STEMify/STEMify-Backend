@@ -1,10 +1,10 @@
-﻿using System.Linq.Expressions;
-using Infrastructure.Common.Paging;
+﻿using Infrastructure.Common.Paging;
 using MediatR;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Content;
 using Resource.Application.Specifications.Contents;
 using Shared.Protos.Resource;
+using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Content
 {

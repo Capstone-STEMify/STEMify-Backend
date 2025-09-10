@@ -39,12 +39,12 @@ namespace Resource.Application.Handlers.Section
                     Duration = request.Duration,
                     Status = (Domain.Enums.SectionStatus)(int)request.Status,
                     LessonId = request.LessonId,
-                    OrderIndex = lesson.Sections.Count 
+                    OrderIndex = lesson.Sections.Count
                 };
 
                 await _unitOfWork.Sections.AddAsync(section, cancellationToken);
                 // Update the lesson's total duration after adding the section
-                
+
                 if (lesson != null)
                 {
                     lesson.Duration = lesson.Sections?.Sum(s => s.Duration) ?? 0;

@@ -20,7 +20,7 @@ namespace Resource.Application.Handlers.Lesson
                 var lesson = await _unitOfWork.Lessons.FindByIdAsync(request.Id, cancellationToken);
                 if (lesson == null)
                     throw new KeyNotFoundException($"Lesson with ID {request.Id} not found.");
-                
+
                 lesson.Status = Domain.Enums.LessonStatus.Deleted;
 
                 await _unitOfWork.Lessons.UpdateAsync(lesson, cancellationToken);

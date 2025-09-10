@@ -1,11 +1,11 @@
-﻿using System.Linq.Expressions;
-using Infrastructure.Common.Paging;
+﻿using Infrastructure.Common.Paging;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.AgeRange;
 using Resource.Application.Specifications.AgeRanges;
 using Shared.Protos.Resource;
+using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.AgeRange
 {

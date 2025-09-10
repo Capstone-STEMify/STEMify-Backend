@@ -38,18 +38,18 @@ namespace Resource.Application.Handlers.KitImage
                     imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
                 }
 
-                var kit = new Domain.Entities.KitImage 
-                { 
+                var kit = new Domain.Entities.KitImage
+                {
                     KitId = request.KitId,
-                    ImageUrl = imageUrl, 
+                    ImageUrl = imageUrl,
                     AltText = request.AltText
                 };
 
                 await _unitOfWork.KitImages.AddAsync(kit, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new KitImageResponse() 
-                { 
+                return new KitImageResponse()
+                {
                     Id = kit.Id,
                     KitId = kit.KitId,
                     ImageUrl = kit.ImageUrl,

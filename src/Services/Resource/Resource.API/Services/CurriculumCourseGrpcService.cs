@@ -2,7 +2,6 @@
 using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Course;
-using Resource.Application.Commands.Curriculum;
 using Resource.Application.Commands.CurriculumCourse;
 using Shared.Protos.Resource;
 
@@ -50,7 +49,8 @@ namespace Resource.API.Services
         {
             try
             {
-                var command = new DeleteCurriculumCourseCommand {
+                var command = new DeleteCurriculumCourseCommand
+                {
                     CourseIds = request.CourseIds.ToList(),
                     CurriculumId = request.CurriculumId
                 };

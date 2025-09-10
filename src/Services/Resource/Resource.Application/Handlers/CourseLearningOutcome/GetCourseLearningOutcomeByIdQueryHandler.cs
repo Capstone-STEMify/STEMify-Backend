@@ -2,7 +2,6 @@
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.CourseLearningOutcome;
 using Resource.Application.Specifications.CourseLearningOutcomes;
-using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.CourseLearningOutcome
