@@ -29,7 +29,6 @@ namespace Resource.API.Services
                     Description = request.Description,
                     Duration = request.Duration,
                     Status = request.Status,
-                    OrderIndex = request.OrderIndex,
                     LessonId = request.LessonId,
                 };
 
@@ -82,7 +81,6 @@ namespace Resource.API.Services
                     Description = request.Description,
                     Duration = request.Duration,
                     Status = request.Status,
-                    OrderIndex = request.OrderIndex,
                     Title = request.Title,
                 };
 

@@ -2,6 +2,7 @@
 using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Kit;
+using Resource.Application.Models.KitImage;
 using Resource.Application.Queries.Kit;
 using Shared.Protos.Resource;
 
@@ -23,10 +24,15 @@ namespace Resource.API.Services
         {
             try
             {
-                var command = new CreateKitCommand 
-                { 
+                var command = new CreateKitCommand
+                {
                     Name = request.Name,
-                    Description = request.Description
+                    Description = request.Description,
+                    Images = request.Images.Select(img => new KitImageUploadDto
+                    {
+                        ImageBytes = img.Image.ToByteArray(),
+                        AltText = img.AltText
+                    }).ToList()
                 };
 
                 var result = await _mediator.Send(command);
@@ -40,7 +46,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<KitResponse> GetKit(
+        public override async Task<KitDetail> GetKit(
             GetKitRequest request,
             ServerCallContext context
         )
@@ -76,7 +82,12 @@ namespace Resource.API.Services
                 {
                     Id = request.Id,
                     Name = request.Name,
-                    Description = request.Description
+                    Description = request.Description,
+                    Images = request.Images.Select(img => new KitImageUploadDto
+                    {
+                        ImageBytes = img.Image.ToByteArray(),
+                        AltText = img.AltText
+                    }).ToList()
                 };
 
                 var result = await _mediator.Send(command);

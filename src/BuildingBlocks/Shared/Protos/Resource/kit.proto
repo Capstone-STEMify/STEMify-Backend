@@ -15,7 +15,7 @@ service KitService {
             body: "*"
         };
     }
-    rpc GetKit (GetKitRequest) returns (KitResponse) {
+    rpc GetKit (GetKitRequest) returns (KitDetail) {
         option (google.api.http) = {
             get: "/api/kits/{id}"
         };
@@ -48,12 +48,14 @@ message Kit {
 message CreateKitRequest {
     google.protobuf.StringValue name = 1;
     google.protobuf.StringValue description = 2;
+    repeated KitImageUpload images = 3;
 }
 
 message UpdateKitRequest {
     int32 id = 1;
     google.protobuf.StringValue name = 2;
     google.protobuf.StringValue description = 3;
+    repeated KitImageUpload images = 4;
 }
 
 message GetKitRequest {
@@ -82,9 +84,26 @@ message KitResponse {
     google.protobuf.StringValue description = 3;
 }
 
+message KitDetail {
+    int32 id = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue description = 3;
+    repeated KitImageDetail images = 4;
+}
+
 message QueryKitsRequest {
     string search = 1;
     int32 pageNumber = 2;
     int32 pageSize = 3;
     string orderBy = 4;
+}
+
+message KitImageUpload {
+  bytes image = 1;
+  string altText = 2;
+}
+
+message KitImageDetail {
+    string imageUrl = 1;
+    string altText = 2;
 }

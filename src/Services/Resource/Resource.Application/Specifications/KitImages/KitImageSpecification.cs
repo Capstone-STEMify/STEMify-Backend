@@ -18,4 +18,12 @@ namespace Resource.Application.Specifications.KitImages
             Query.Include(x => x.Kit);
         }
     }
+
+    public class KitImagesByKitIdSpecification : Specification<KitImage>
+    {
+        public KitImagesByKitIdSpecification(int kitId)
+        {
+            Query.Where(img => img.KitId == kitId);
+        }
+    }
 }

@@ -1,19 +1,22 @@
-﻿using MediatR;
+﻿using Contracts.Abstractions.Services;
+using MediatR;
 using Resource.Application.Commands.Kit;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Specifications.Kits;
+using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Kit
 {
-    public class UpdateKitCommandHandler
-        : IRequestHandler<UpdateKitCommand, KitResponse>
+    public class UpdateKitCommandHandler : IRequestHandler<UpdateKitCommand, KitResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly ICloudinaryService _cloudinaryService;
 
-        public UpdateKitCommandHandler(IResourceUnitOfWork unitOfWork)
+        public UpdateKitCommandHandler(IResourceUnitOfWork unitOfWork, ICloudinaryService cloudinaryService)
         {
             _unitOfWork = unitOfWork;
+            _cloudinaryService = cloudinaryService;
         }
 
         public async Task<KitResponse> Handle(
@@ -31,10 +34,36 @@ namespace Resource.Application.Handlers.Kit
                 if (kit == null)
                     return null;
 
-                if(!string.IsNullOrEmpty(request.Name))
+                if (!string.IsNullOrEmpty(request.Name))
                     kit.Name = request.Name;
                 if (!string.IsNullOrEmpty(request.Description))
                     kit.Description = request.Description;
+
+                if (request.Images != null && request.Images.Count > 0)
+                {
+                    foreach (var imageDto in request.Images)
+                    {
+                        if (imageDto?.ImageBytes == null || imageDto.ImageBytes.Length == 0)
+                            continue;
+
+                        var uploadRequest = new UploadImageBytesRequest
+                        {
+                            FileBytes = imageDto.ImageBytes,
+                            FileName = $"{kit.Name}-{Guid.NewGuid()}",
+                            ContentType = "image/jpeg"
+                        };
+                        var imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+
+                        var newKitImage = new Domain.Entities.KitImage
+                        {
+                            KitId = kit.Id,
+                            ImageUrl = imageUrl,
+                            AltText = imageDto.AltText
+                        };
+
+                        await _unitOfWork.KitImages.AddAsync(newKitImage, cancellationToken);
+                    }
+                }
 
                 await _unitOfWork.Kits.UpdateAsync(kit, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);

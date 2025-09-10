@@ -23,20 +23,28 @@ namespace Resource.Application.Handlers.Section
         {
             try
             {
+                var spec = new LessonByIdSpecification(request.LessonId);
+                var lesson = await _unitOfWork.Lessons.FirstOrDefaultAsync(spec, cancellationToken);
+                if (lesson == null)
+                {
+                    throw new KeyNotFoundException(
+                        $"Lesson with ID {request.LessonId} does not exist."
+                    );
+                }
+
                 var section = new Domain.Entities.Section
                 {
                     Title = request.Title,
                     Description = request.Description,
-                    OrderIndex = request.OrderIndex,
                     Duration = request.Duration,
                     Status = (Domain.Enums.SectionStatus)(int)request.Status,
                     LessonId = request.LessonId,
+                    OrderIndex = lesson.Sections.Count 
                 };
 
                 await _unitOfWork.Sections.AddAsync(section, cancellationToken);
                 // Update the lesson's total duration after adding the section
-                var spec = new LessonByIdSpecification(request.LessonId);
-                var lesson = await _unitOfWork.Lessons.FirstOrDefaultAsync(spec, cancellationToken);
+                
                 if (lesson != null)
                 {
                     lesson.Duration = lesson.Sections?.Sum(s => s.Duration) ?? 0;
