@@ -1,13 +1,10 @@
 ﻿using Contracts.Abstractions.Services;
-using EventBus.Messages;
 using EventBus.Messages.Resource;
 using MassTransit;
 using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Specifications.Courses;
-using Resource.Application.Specifications.Lessons;
-using Resource.Domain.Entities;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 using System.Linq.Expressions;

@@ -2,9 +2,7 @@
 using MediatR;
 using Resource.Application.Commands.Lesson;
 using Resource.Application.Common.Interfaces;
-using Resource.Application.Specifications.Courses;
 using Resource.Application.Specifications.Lessons;
-using Resource.Domain.Entities;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 

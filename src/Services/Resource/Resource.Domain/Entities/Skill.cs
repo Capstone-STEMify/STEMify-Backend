@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Contracts.Domains;
+﻿using Contracts.Domains;
+using System.ComponentModel.DataAnnotations;
 
 namespace Resource.Domain.Entities
 {
