@@ -99,7 +99,7 @@ message QueryKitsRequest {
 }
 
 message KitImageUpload {
-  bytes image = 1;
+  bytes imageUrl = 1;
   string altText = 2;
 }
 
