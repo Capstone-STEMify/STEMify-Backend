@@ -23,8 +23,8 @@ namespace Resource.API.Services
         {
             try
             {
-                var command = new CreateStandardCommand 
-                { 
+                var command = new CreateStandardCommand
+                {
                     StandardName = request.StandardName,
                     Description = request.Description
                 };

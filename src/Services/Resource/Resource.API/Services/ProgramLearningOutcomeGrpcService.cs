@@ -23,8 +23,8 @@ namespace Resource.API.Services
         {
             try
             {
-                var command = new CreateProgramLearningOutcomeCommand 
-                { 
+                var command = new CreateProgramLearningOutcomeCommand
+                {
                     Name = request.Name,
                     Description = request.Description,
                     CurriculumId = request.CurriculumId

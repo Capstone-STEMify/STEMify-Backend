@@ -71,7 +71,7 @@ message KitList {
 }
 
 message PagedKitList {
-    repeated KitResponse items = 1;
+    repeated KitResponseV2 items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;
@@ -82,6 +82,14 @@ message KitResponse {
     int32 id = 1;
     google.protobuf.StringValue name = 2;
     google.protobuf.StringValue description = 3;
+}
+
+message KitResponseV2 {
+    int32 id = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue description = 3;
+    google.protobuf.StringValue imageUrl = 4;
+    google.protobuf.StringValue altText = 5;
 }
 
 message KitDetail {
@@ -99,7 +107,7 @@ message QueryKitsRequest {
 }
 
 message KitImageUpload {
-  bytes image = 1;
+  bytes imageUrl = 1;
   string altText = 2;
 }
 

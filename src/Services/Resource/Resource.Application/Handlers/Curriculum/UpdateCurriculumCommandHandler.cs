@@ -120,7 +120,7 @@ namespace Resource.Application.Handlers.Curriculum
             //curriculum.LastModifiedDate = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
             curriculum.LastModifiedDate = DateTimeOffset.UtcNow;
 
-            if (request.KitIds != null && request.KitIds.Any())
+            if (request.KitIds != null)
             {
                 var kitsToRemove = curriculum
                     .CurriculumKits.Where(cs => !request.KitIds.Contains(cs.KitId))

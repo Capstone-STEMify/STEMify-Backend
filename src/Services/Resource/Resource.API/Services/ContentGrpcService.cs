@@ -4,7 +4,6 @@ using MediatR;
 using Resource.Application.Commands.Content;
 using Resource.Application.Queries.Content;
 using Shared.Protos.Resource;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace Resource.API.Services
 {

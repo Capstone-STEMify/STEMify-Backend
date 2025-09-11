@@ -22,17 +22,17 @@ namespace Resource.Application.Handlers.Standard
         {
             try
             {
-                var standard = new Domain.Entities.Standard 
-                { 
-                    Name = request.StandardName, 
-                    Description = request.Description 
+                var standard = new Domain.Entities.Standard
+                {
+                    Name = request.StandardName,
+                    Description = request.Description
                 };
 
                 await _unitOfWork.Standards.AddAsync(standard, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new StandardResponse() 
-                { 
+                return new StandardResponse()
+                {
                     Id = standard.Id,
                     StandardName = standard.Name,
                     Description = standard.Description

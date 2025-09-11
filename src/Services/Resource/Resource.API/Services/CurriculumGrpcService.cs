@@ -89,7 +89,7 @@ namespace Resource.API.Services
                     Description = request.Description,
                     Status =
                         request.Status == CurriculumStatus.StatusUnspecified ? null : request.Status,
-                    KitIds = request.KitIds.ToList(),
+                    KitIds = request.KitIds?.Values?.ToList()
                 };
 
                 var result = await _mediator.Send(command);

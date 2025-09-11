@@ -30,7 +30,7 @@ namespace Resource.API.Services
                     Description = request.Description,
                     Images = request.Images.Select(img => new KitImageUploadDto
                     {
-                        ImageBytes = img.Image.ToByteArray(),
+                        ImageBytes = img.ImageUrl.ToByteArray(),
                         AltText = img.AltText
                     }).ToList()
                 };
@@ -85,7 +85,7 @@ namespace Resource.API.Services
                     Description = request.Description,
                     Images = request.Images.Select(img => new KitImageUploadDto
                     {
-                        ImageBytes = img.Image.ToByteArray(),
+                        ImageBytes = img.ImageUrl.ToByteArray(),
                         AltText = img.AltText
                     }).ToList()
                 };
