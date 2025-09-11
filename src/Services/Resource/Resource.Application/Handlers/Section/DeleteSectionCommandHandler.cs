@@ -1,7 +1,6 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Section;
 using Resource.Application.Common.Interfaces;
-using Resource.Application.Specifications.Lessons;
 
 namespace Resource.Application.Handlers.Section
 {

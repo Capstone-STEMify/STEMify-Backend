@@ -31,7 +31,7 @@ namespace Resource.Application.Handlers.Standard
                 if (standard == null)
                     return null;
 
-                if(!string.IsNullOrEmpty(request.StandardName))
+                if (!string.IsNullOrEmpty(request.StandardName))
                     standard.Name = request.StandardName;
                 if (!string.IsNullOrEmpty(request.Description))
                     standard.Description = request.Description;

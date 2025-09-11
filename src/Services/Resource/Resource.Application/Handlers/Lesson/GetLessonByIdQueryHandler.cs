@@ -2,7 +2,6 @@
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Lesson;
 using Resource.Application.Specifications.Lessons;
-using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Lesson

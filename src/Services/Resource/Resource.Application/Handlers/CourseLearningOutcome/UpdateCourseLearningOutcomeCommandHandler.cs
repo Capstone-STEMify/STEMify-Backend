@@ -2,7 +2,6 @@
 using Resource.Application.Commands.CourseLearningOutcome;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Specifications.CourseLearningOutcomes;
-using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.CourseLearningOutcome
@@ -32,7 +31,7 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
                 if (courseLearningOutcome == null)
                     return null;
 
-                if(!string.IsNullOrEmpty(request.Name))
+                if (!string.IsNullOrEmpty(request.Name))
                     courseLearningOutcome.Name = request.Name;
                 if (!string.IsNullOrEmpty(request.Description))
                     courseLearningOutcome.Description = request.Description;

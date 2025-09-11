@@ -35,7 +35,7 @@ namespace Resource.Application.Handlers.KitImage
                 if (kitImage == null)
                     return null;
 
-                if(!string.IsNullOrEmpty(request.AltText))
+                if (!string.IsNullOrEmpty(request.AltText))
                     kitImage.AltText = request.AltText;
 
                 string imageUrl = kitImage.ImageUrl;

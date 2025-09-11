@@ -1,10 +1,11 @@
-﻿using System.Linq.Expressions;
-using Infrastructure.Common.Paging;
+﻿using Infrastructure.Common.Paging;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Kit;
 using Resource.Application.Specifications.Kits;
 using Shared.Protos.Resource;
+using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Kit
 {
@@ -50,6 +51,17 @@ namespace Resource.Application.Handlers.Kit
 
                 var paged = await _unitOfWork.Kits.GetByPageFilter(
                     pageRequest,
+                    query =>
+                        query
+                            .Include(c => c.KitImages)
+                            .Select(kit => new KitResponseV2
+                            {
+                                Id = kit.Id,
+                                Name = kit.Name,
+                                Description = kit.Description,
+                                ImageUrl = kit.KitImages.OrderBy(x => x.Id).Select(x => x.ImageUrl).FirstOrDefault(),
+                                AltText = kit.KitImages.OrderBy(x => x.Id).Select(x => x.AltText).FirstOrDefault()
+                            }),
                     sortExpression: sortExpression,
                     predicate: predicate,
                     cancellationToken: cancellationToken
@@ -62,18 +74,7 @@ namespace Resource.Application.Handlers.Kit
                     PageSize = paged.PageSize,
                     TotalPages = paged.TotalPages,
                 };
-
-                foreach (var Kit in paged.Items)
-                {
-                    var KitResponse = new KitResponse
-                    {
-                        Id = Kit.Id,
-                        Name = Kit.Name,
-                        Description = Kit.Description
-                    };
-
-                    response.Items.Add(KitResponse);
-                }
+                response.Items.AddRange(paged.Items);
 
                 return response;
             }

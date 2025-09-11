@@ -1,5 +1,4 @@
-﻿using System.Linq.Expressions;
-using Infrastructure.Common.Paging;
+﻿using Infrastructure.Common.Paging;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
@@ -7,6 +6,7 @@ using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Section;
 using Resource.Application.Specifications.Sections;
 using Shared.Protos.Resource;
+using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.Section
 {
