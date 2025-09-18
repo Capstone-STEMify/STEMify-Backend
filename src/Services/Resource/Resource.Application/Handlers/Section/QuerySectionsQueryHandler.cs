@@ -68,6 +68,7 @@ namespace Resource.Application.Handlers.Section
                                 Status = section.Status,
                                 LessonId = section.LessonId,
                                 OrderIndex = section.OrderIndex,
+                                IsVisibleToStudent = section.IsVisibleToStudent,
                                 ContentIds =
                                     section.Contents != null
                                         ? section.Contents.Select(s => s.Id).ToList()

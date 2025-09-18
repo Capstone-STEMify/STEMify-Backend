@@ -11,6 +11,7 @@ namespace Resource.Application.Commands.Section
         public int Duration { get; set; }
         public SectionStatus Status { get; set; }
         public int LessonId { get; set; }
+        public bool IsVisibleToStudent { get; set; } = true;
     }
 
     public class CreateSectionCommandValidator : AbstractValidator<CreateSectionCommand>

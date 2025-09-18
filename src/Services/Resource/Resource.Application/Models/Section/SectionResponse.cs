@@ -11,6 +11,7 @@ namespace Resource.Application.Models.Section
         public int OrderIndex { get; set; }
         public SectionStatus Status { get; set; }
         public int LessonId { get; set; }
+        public bool IsVisibleToStudent { get; set; }
 
         public List<int> ContentIds { get; set; } = new List<int>();
         public List<int> QuizIds { get; set; } = new List<int>();

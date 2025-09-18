@@ -39,7 +39,8 @@ namespace Resource.Application.Handlers.Section
                     Duration = request.Duration,
                     Status = (Domain.Enums.SectionStatus)(int)request.Status,
                     LessonId = request.LessonId,
-                    OrderIndex = lesson.Sections.Count
+                    OrderIndex = lesson.Sections.Count,
+                    IsVisibleToStudent = request.IsVisibleToStudent,
                 };
 
                 await _unitOfWork.Sections.AddAsync(section, cancellationToken);
@@ -61,6 +62,7 @@ namespace Resource.Application.Handlers.Section
                     Status = (SectionStatus)section.Status,
                     OrderIndex = section.OrderIndex,
                     LessonId = section.LessonId,
+                    IsVisibleToStudent = section.IsVisibleToStudent,
                 };
 
                 return response;

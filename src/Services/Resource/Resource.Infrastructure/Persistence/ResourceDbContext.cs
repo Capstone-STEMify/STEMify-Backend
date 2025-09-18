@@ -316,6 +316,9 @@ public partial class ResourceDbContext : DbContext
                 .Property(e => e.Status)
                 .HasDefaultValue(Resource.Domain.Enums.SectionStatus.Draft)
                 .HasConversion<string>();
+
+            entity.Property(e => e.IsVisibleToStudent)  
+                .HasDefaultValue(true);
         });
 
         modelBuilder.Entity<Content>(entity =>
