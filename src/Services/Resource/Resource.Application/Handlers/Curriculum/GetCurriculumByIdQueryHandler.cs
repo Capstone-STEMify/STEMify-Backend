@@ -3,6 +3,7 @@ using Resource.Application.Common.Interfaces;
 using Resource.Application.Common.Interfaces.Cache;
 using Resource.Application.Queries.Curriculum;
 using Resource.Application.Specifications.Curriculums;
+using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Curriculum
@@ -87,6 +88,24 @@ namespace Resource.Application.Handlers.Curriculum
                             })
                         }
                     })
+                );
+
+                response.Skills.AddRange(
+                   curriculum.CurriculumCourses
+                       .SelectMany(cc => cc.Course.Lessons != null ? cc.Course.Lessons : Enumerable.Empty<Resource.Domain.Entities.Lesson>())
+                       .SelectMany(lesson => lesson.LessonSkills != null ? lesson.LessonSkills : Enumerable.Empty<Resource.Domain.Entities.LessonSkill>())
+                       .Where(ls => ls.Skill != null && !string.IsNullOrWhiteSpace(ls.Skill.SkillName))
+                       .Select(ls => ls.Skill.SkillName)
+                       .Distinct()
+                );
+
+                response.Topics.AddRange(
+                    curriculum.CurriculumCourses
+                        .SelectMany(cc => cc.Course.Lessons != null ? cc.Course.Lessons : Enumerable.Empty<Resource.Domain.Entities.Lesson>())
+                        .SelectMany(lesson => lesson.LessonTopics != null ? lesson.LessonTopics : Enumerable.Empty<Resource.Domain.Entities.LessonTopic>())
+                        .Where(lt => lt.Topic != null && !string.IsNullOrWhiteSpace(lt.Topic.Name))
+                        .Select(lt => lt.Topic.Name)
+                        .Distinct()
                 );
 
                 return response;

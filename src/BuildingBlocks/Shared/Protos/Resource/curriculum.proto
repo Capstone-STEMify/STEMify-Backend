@@ -151,6 +151,8 @@ message CurriculumDetails {
     int32 courseCount = 13;
     repeated CourseDetails courses = 14;
     repeated KitDetails kits = 15;
+    repeated string skills = 16;
+    repeated string topics = 17;
 }
 
 message CourseDetails {
