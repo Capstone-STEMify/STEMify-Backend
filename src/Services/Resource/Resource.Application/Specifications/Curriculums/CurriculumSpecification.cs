@@ -16,6 +16,16 @@ namespace Resource.Application.Specifications.Curriculums
                 .Include(c => c.CurriculumCourses)
                     .ThenInclude(cc => cc.Course)
                         .ThenInclude(cc => cc.AgeRange)
+                .Include(c => c.CurriculumCourses)
+                    .ThenInclude(cc => cc.Course)
+                        .ThenInclude(cc => cc.Lessons)
+                            .ThenInclude(l => l.LessonSkills)
+                                .ThenInclude(ls => ls.Skill)
+                .Include(c => c.CurriculumCourses)
+                    .ThenInclude(cc => cc.Course)
+                        .ThenInclude(cc => cc.Lessons)
+                            .ThenInclude(l => l.LessonTopics)
+                                .ThenInclude(la => la.Topic)
                 ;
         }
     }
