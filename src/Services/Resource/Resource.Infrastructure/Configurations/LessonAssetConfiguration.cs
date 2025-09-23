@@ -27,6 +27,12 @@ namespace Resource.Infrastructure.Configurations
             .HasColumnType("varchar(50)");
 
             builder
+            .Property(c => c.Name)
+            .IsRequired()
+            .HasMaxLength(200)
+            .HasColumnType("varchar(200)");
+
+            builder
             .Property(c => c.PublicId)
             .IsRequired()
             .HasMaxLength(255)
@@ -43,6 +49,13 @@ namespace Resource.Infrastructure.Configurations
             .HasForeignKey(r => r.LessonAssetId)
             .OnDelete(DeleteBehavior.Cascade) // When lesson asset deleted, delete lesson asset tags
             .HasConstraintName("FK_LessonAssetTags_LessonAsset");
+
+            builder
+            .HasOne(r => r.Lesson)
+            .WithMany(r => r.LessonAssets)
+            .HasForeignKey(r => r.LessonId)
+            .OnDelete(DeleteBehavior.Cascade) // When lesson deleted, delete lesson assets
+            .HasConstraintName("FK_LessonAssets_Lesson");
         }
     }
 }

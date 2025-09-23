@@ -39,6 +39,8 @@ namespace Resource.Domain.Entities
             new List<LessonTopic>();
         public virtual ICollection<LessonStandard> LessonStandards { get; set; } =
             new List<LessonStandard>();
+        public virtual ICollection<LessonAsset> LessonAssets { get; set; } =
+            new List<LessonAsset>();
         public virtual Course Course { get; set; }
     }
 }

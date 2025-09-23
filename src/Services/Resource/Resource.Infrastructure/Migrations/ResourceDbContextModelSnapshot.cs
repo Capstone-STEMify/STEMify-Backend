@@ -479,6 +479,11 @@ namespace Resource.Infrastructure.Migrations
                     b.Property<int>("LessonId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
                     b.Property<string>("PublicId")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -496,6 +501,8 @@ namespace Resource.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("LessonId");
 
                     b.ToTable("LessonAssets");
                 });
@@ -922,6 +929,18 @@ namespace Resource.Infrastructure.Migrations
                     b.Navigation("Course");
                 });
 
+            modelBuilder.Entity("Resource.Domain.Entities.LessonAsset", b =>
+                {
+                    b.HasOne("Resource.Domain.Entities.Lesson", "Lesson")
+                        .WithMany("LessonAssets")
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_LessonAssets_Lesson");
+
+                    b.Navigation("Lesson");
+                });
+
             modelBuilder.Entity("Resource.Domain.Entities.LessonAssetTag", b =>
                 {
                     b.HasOne("Resource.Domain.Entities.LessonAsset", "LessonAsset")
@@ -1081,6 +1100,8 @@ namespace Resource.Infrastructure.Migrations
 
             modelBuilder.Entity("Resource.Domain.Entities.Lesson", b =>
                 {
+                    b.Navigation("LessonAssets");
+
                     b.Navigation("LessonSkills");
 
                     b.Navigation("LessonStandards");

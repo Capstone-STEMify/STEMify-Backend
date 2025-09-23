@@ -21,6 +21,12 @@ namespace Resource.Application.Handlers.LessonAsset
         }
         public async Task<bool> Handle(CreateLessonAssetsCommand request, CancellationToken cancellationToken)
         {
+            var lesson = await _unitOfWork.Lessons.FindByIdAsync(request.Assets.First().LessonId, cancellationToken);
+            if (lesson == null)
+            {
+                throw new KeyNotFoundException($"Lesson with ID {request.Assets.First().LessonId} not found.");
+            }
+
             var assetsList = new List<Domain.Entities.LessonAsset>();
 
             foreach (var asset in request.Assets)
@@ -71,7 +77,8 @@ namespace Resource.Application.Handlers.LessonAsset
                     Size = uploadAssetReponse.Size,
                     Type = uploadAssetReponse.Type,
                     PublicId = uploadAssetReponse.PublicId,
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    Name = asset.Name
                 };
 
                 assetsList.Add(lessonAsset);
