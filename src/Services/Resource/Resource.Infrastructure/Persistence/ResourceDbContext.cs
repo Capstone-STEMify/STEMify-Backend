@@ -54,6 +54,10 @@ public partial class ResourceDbContext : DbContext
     public virtual DbSet<KitImage> KitImages { get; set; }
 
     public virtual DbSet<CurriculumKit> CurriculumKits { get; set; }
+    public virtual DbSet<LessonAsset> LessonAssets { get; set; }
+    public virtual DbSet<LessonAssetTag> LessonAssetTags { get; set; }
+    public virtual DbSet<Tag> Tags { get; set; }
+
 
     //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     //{
