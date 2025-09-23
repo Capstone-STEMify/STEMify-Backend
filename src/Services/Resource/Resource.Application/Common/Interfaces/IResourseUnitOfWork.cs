@@ -22,5 +22,8 @@ namespace Resource.Application.Common.Interfaces
         IKitImageRepository KitImages { get; }
         IKitRepository Kits { get; }
         ICurriculumCourseRepository CurriculumCourses { get; }
+        ILessonAssetRepository LessonAssets { get; }
+        ILessonAssetTagRepository LessonAssetTags { get; }
+        ITagRepository Tags { get; }
     }
 }
