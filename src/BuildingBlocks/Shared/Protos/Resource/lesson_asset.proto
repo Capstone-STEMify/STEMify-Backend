@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
+
+
+package resource;
+
+service LessonAssetService {
+    rpc CreateLessonAssets (CreateLessonAssetsRequets) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/api/lessons/{lessonId}/lesson-assets"
+            body: "*"
+        };
+    }
+    
+}
+
+message CreateLessonAssetModel {
+    string name = 1;
+    google.protobuf.BytesValue assetBytes = 2;
+}
+
+message CreateLessonAssetsRequets {
+    int32 lessonId = 1;
+    repeated CreateLessonAssetModel lessonAssets = 2;
+}

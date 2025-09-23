@@ -57,9 +57,8 @@ namespace Resource.Application.Handlers.Lesson
                     {
                         FileBytes = request.ImageBytes,
                         FileName = $"{request.Title}-image",
-                        ContentType = "image/jpeg",
                     };
-                    imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                    imageUrl = (await _cloudinaryService.UploadImageAsync(uploadRequest)).AssetUrl;
                 }
 
                 var spec = new LessonsByCourseIdSpecification(request.CourseId);

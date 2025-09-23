@@ -50,9 +50,8 @@ namespace Resource.Application.Handlers.Kit
                         {
                             FileBytes = imageDto.ImageBytes,
                             FileName = $"{kit.Name}-{Guid.NewGuid()}",
-                            ContentType = "image/jpeg"
                         };
-                        var imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                        var imageUrl = (await _cloudinaryService.UploadImageAsync(uploadRequest)).AssetUrl;
 
                         var newKitImage = new Domain.Entities.KitImage
                         {

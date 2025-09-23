@@ -1,13 +1,11 @@
 ﻿using Contracts.Domains;
-using Resource.Domain.Enums;
-using System.Numerics;
 
 namespace Resource.Domain.Entities
 {
     public class LessonAsset : EntityBase<int>
     {
         public int LessonId { get; set; }
-        public AssetType Type { get; set; }
+        public string Type { get; set; } = string.Empty;
         public string AssetUrl { get; set; } = string.Empty;
         public string PublicId { get; set; } = string.Empty;
         public string Format { get; set; } = string.Empty;

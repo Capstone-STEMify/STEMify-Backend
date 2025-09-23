@@ -69,9 +69,8 @@ namespace Resource.Application.Handlers.Curriculum
                     {
                         FileBytes = request.ImageBytes,
                         FileName = $"{request.Title}-image",
-                        ContentType = "image/jpeg",
                     };
-                    imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                    imageUrl = (await _cloudinaryService.UploadImageAsync(uploadRequest)).AssetUrl;
                 }
 
                 var curriculum = new Domain.Entities.Curriculum

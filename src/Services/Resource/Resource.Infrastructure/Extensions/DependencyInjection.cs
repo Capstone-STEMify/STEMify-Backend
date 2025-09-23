@@ -52,6 +52,9 @@ namespace Resource.Infrastructure.Extensions
             services.AddScoped<IKitRepository, KitRepository>();
             services.AddScoped<IKitImageRepository, KitImageRepository>();
             services.AddScoped<ICurriculumCourseRepository, CurriculumCourseRepository>();
+            services.AddScoped<ILessonAssetRepository, LessonAssetRepository>();
+            services.AddScoped<ILessonAssetTagRepository, LessonAssetTagRepository>();
+            services.AddScoped<ITagRepository, TagRepository>();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];

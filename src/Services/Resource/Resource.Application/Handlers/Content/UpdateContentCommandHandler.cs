@@ -42,8 +42,8 @@ namespace Resource.Application.Handlers.Content
                             ContentType = "video/mp4",
                         };
                         var video = await _cloudinaryService.UploadVideoAsync(uploadRequest);
-                        fileUrl = video.VideoUri;
-                        duration = video.Duration;
+                        fileUrl = video.AssetUrl;
+                        duration = video.Duration ?? 0;
                     }
                 }
                 else if (request.ContentType == ContentType.Document)
@@ -56,7 +56,7 @@ namespace Resource.Application.Handlers.Content
                             FileName = request.FileName ?? "Document",
                             ContentType = "application/pdf",
                         };
-                        fileUrl = await _cloudinaryService.UploadDocumentAsync(uploadRequest);
+                        fileUrl = (await _cloudinaryService.UploadDocumentAsync(uploadRequest)).AssetUrl;
                         duration = 3;
                     }
                 }

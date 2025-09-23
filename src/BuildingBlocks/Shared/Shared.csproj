@@ -34,6 +34,7 @@
     <Protobuf Include="Protos\Resource\lesson.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\course.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\skill.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\lesson_asset.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\program_learning_outcome.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\kit_image.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\kit.proto">

@@ -21,6 +21,12 @@ namespace Resource.Infrastructure.Configurations
             .HasColumnType("varchar(500)");
 
             builder
+            .Property(c => c.Type)
+            .IsRequired()
+            .HasMaxLength(50)
+            .HasColumnType("varchar(50)");
+
+            builder
             .Property(c => c.PublicId)
             .IsRequired()
             .HasMaxLength(255)

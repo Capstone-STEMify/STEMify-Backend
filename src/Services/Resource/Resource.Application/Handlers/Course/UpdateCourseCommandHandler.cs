@@ -106,9 +106,8 @@ namespace Resource.Application.Handlers.Course
                 {
                     FileBytes = request.ImageBytes,
                     FileName = $"{request.Slug}-image",
-                    ContentType = "image/jpeg",
                 };
-                course.ImageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                course.ImageUrl = (await _cloudinaryService.UploadImageAsync(uploadRequest)).AssetUrl;
             }
 
             course.Title = string.IsNullOrWhiteSpace(request.Title) ? course.Title : request.Title;
