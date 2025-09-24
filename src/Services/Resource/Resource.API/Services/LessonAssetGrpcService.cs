@@ -82,5 +82,24 @@ namespace Resource.API.Services
                 );
             }
         }
+        public async override Task<Empty> DeleteLessonAsset(DeleteLessonAssetRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var query = new DeleteLessonAssetsCommand
+                {
+                    DeletedAssetIds = request.Ids.ToList()
+                };
+                var result = await _mediator.Send(query);
+                return new Empty();
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"Delete Lesson Assets failed: {ex.Message}")
+                );
+            }
+        }
+
     }
 }

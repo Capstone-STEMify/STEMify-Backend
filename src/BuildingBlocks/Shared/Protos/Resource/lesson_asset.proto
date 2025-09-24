@@ -21,9 +21,10 @@ service LessonAssetService {
             get: "/api/lessons/{lessonId}/lesson-assets/{id}"
         };
     }
-    rpc DeleteLesson (DeleteLessonAssetRequest) returns (google.protobuf.Empty) {
+    rpc DeleteLessonAsset (DeleteLessonAssetRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            delete: "/api/lessons/{lessonId}/lesson-assets/{id}"
+            delete: "/api/lessons/{lessonId}/lesson-assets"
+            body: "*"
         };
     }
     rpc GetLessonAssetList (LessonAssetParams) returns (PagedLessonAssetList){
@@ -51,7 +52,7 @@ message GetLessonAssetByIdRequest {
 
 message DeleteLessonAssetRequest {
     int32 lessonId = 1;
-    int32 id = 2;
+    repeated int32 ids = 2;
 }
 
 message LessonAssetParams {
