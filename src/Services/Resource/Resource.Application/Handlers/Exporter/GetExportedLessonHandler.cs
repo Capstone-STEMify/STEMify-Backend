@@ -5,11 +5,11 @@ using Resource.Application.Common.Interfaces;
 using Resource.Application.Models.ExportData;
 using Resource.Application.Queries.Exporter;
 using Resource.Application.Specifications.Lessons;
+using Shared.Helper;
 using Shared.Protos.Resource;
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 
 namespace Resource.Application.Handlers.Exporter
 {
@@ -184,7 +184,7 @@ namespace Resource.Application.Handlers.Exporter
                             Difficulty = difficulty,
                             HasQuiz = false,
                             HasAnnotation = true,
-                            HasMedia = HasMediaContent(content.ContentBody)
+                            HasMedia = RSAExportHelper.HasMediaContent(content.ContentBody)
                         };
 
                         slides.Add(slide);
@@ -262,48 +262,6 @@ namespace Resource.Application.Handlers.Exporter
             }
         }
 
-        private string GetSlideType(int contentType)
-        {
-            return contentType switch
-            {
-                1 => "html", // Text content
-                2 => "video",
-                3 => "audio",
-                4 => "image",
-                5 => "document",
-                _ => "html"
-            };
-        }
-
-        private List<string> ExtractTagsFromContent(string contentBody)
-        {
-            var tags = new List<string> { "stem" };
-
-            // Simple keyword extraction - you can enhance this
-            if (contentBody.ToLower().Contains("khoa học") || contentBody.ToLower().Contains("science"))
-                tags.Add("science");
-            if (contentBody.ToLower().Contains("công nghệ") || contentBody.ToLower().Contains("technology"))
-                tags.Add("technology");
-            if (contentBody.ToLower().Contains("kỹ thuật") || contentBody.ToLower().Contains("engineering"))
-                tags.Add("engineering");
-            if (contentBody.ToLower().Contains("toán") || contentBody.ToLower().Contains("math"))
-                tags.Add("math");
-
-            return tags;
-        }
-
-        private bool HasMediaContent(string contentBody)
-        {
-            return contentBody.Contains("<img") ||
-                   contentBody.Contains("<video") ||
-                   contentBody.Contains("<audio") ||
-                   contentBody.Contains("youtube.com") ||
-                   contentBody.Contains(".mp4") ||
-                   contentBody.Contains(".mp3") ||
-                   contentBody.Contains(".png") ||
-                   contentBody.Contains(".jpg");
-        }
-
         private List<string> ExtractKeywords(LessonExportModel lesson)
         {
             var keywords = new List<string> { "STEM", "khoa học", "công nghệ", "kỹ thuật", "toán học" };
@@ -328,22 +286,22 @@ namespace Resource.Application.Handlers.Exporter
                 foreach (var content in section.Contents)
                 {
                     // Extract URLs from HTML content body
-                    var imageUrls = ExtractImageUrlsFromHtml(content.ContentBody);
-                    var videoUrls = ExtractVideoUrlsFromHtml(content.ContentBody);
-                    var audioUrls = ExtractAudioUrlsFromHtml(content.ContentBody);
+                    var imageUrls = RSAExportHelper.ExtractImageUrlsFromHtml(content.ContentBody);
+                    var videoUrls = RSAExportHelper.ExtractVideoUrlsFromHtml(content.ContentBody);
+                    var audioUrls = RSAExportHelper.ExtractAudioUrlsFromHtml(content.ContentBody);
 
                     // Process image URLs
                     foreach (var imageUrl in imageUrls)
                     {
-                        var fileName = GetFileNameFromCloudinaryUrl(imageUrl);
+                        var fileName = RSAExportHelper.GetFileNameFromCloudinaryUrl(imageUrl);
                         var assetItem = new AssetItem
                         {
                             Id = $"asset-{Guid.NewGuid():N}",
                             Name = fileName,
                             Path = $"assets/images/{fileName}",
                             Type = "image",
-                            Size = await GetFileSizeAsync(imageUrl),
-                            MimeType = GetMimeType(imageUrl)
+                            Size = await RSAExportHelper.GetFileSizeAsync(imageUrl),
+                            MimeType = RSAExportHelper.GetMimeType(imageUrl)
                         };
                         assets.Images.Add(assetItem);
                     }
@@ -351,15 +309,15 @@ namespace Resource.Application.Handlers.Exporter
                     // Process video URLs
                     foreach (var videoUrl in videoUrls)
                     {
-                        var fileName = GetFileNameFromCloudinaryUrl(videoUrl);
+                        var fileName = RSAExportHelper.GetFileNameFromCloudinaryUrl(videoUrl);
                         var assetItem = new AssetItem
                         {
                             Id = $"asset-{Guid.NewGuid():N}",
                             Name = fileName,
                             Path = $"assets/video/{fileName}",
                             Type = "video",
-                            Size = await GetFileSizeAsync(videoUrl),
-                            MimeType = GetMimeType(videoUrl)
+                            Size = await RSAExportHelper.GetFileSizeAsync(videoUrl),
+                            MimeType = RSAExportHelper.GetMimeType(videoUrl)
                         };
                         assets.Video.Add(assetItem);
                     }
@@ -367,15 +325,15 @@ namespace Resource.Application.Handlers.Exporter
                     // Process audio URLs
                     foreach (var audioUrl in audioUrls)
                     {
-                        var fileName = GetFileNameFromCloudinaryUrl(audioUrl);
+                        var fileName = RSAExportHelper.GetFileNameFromCloudinaryUrl(audioUrl);
                         var assetItem = new AssetItem
                         {
                             Id = $"asset-{Guid.NewGuid():N}",
                             Name = fileName,
                             Path = $"assets/audio/{fileName}",
                             Type = "audio",
-                            Size = await GetFileSizeAsync(audioUrl),
-                            MimeType = GetMimeType(audioUrl)
+                            Size = await RSAExportHelper.GetFileSizeAsync(audioUrl),
+                            MimeType = RSAExportHelper.GetMimeType(audioUrl)
                         };
                         assets.Audio.Add(assetItem);
                     }
@@ -385,268 +343,6 @@ namespace Resource.Application.Handlers.Exporter
             return assets;
         }
 
-        private List<string> ExtractImageUrlsFromHtml(string htmlContent)
-        {
-            var urls = new List<string>();
-            if (string.IsNullOrEmpty(htmlContent)) return urls;
-
-            // Regex to match img src attributes with Cloudinary URLs
-            var imgRegex = new Regex(@"<img[^>]+src=[""']([^""']+)[""'][^>]*>", RegexOptions.IgnoreCase);
-            var matches = imgRegex.Matches(htmlContent);
-
-            foreach (Match match in matches)
-            {
-                if (match.Groups.Count > 1)
-                {
-                    var url = match.Groups[1].Value;
-                    if (IsValidImageUrl(url))
-                    {
-                        urls.Add(url);
-                    }
-                }
-            }
-
-            return urls.Distinct().ToList();
-        }
-
-        private List<string> ExtractVideoUrlsFromHtml(string htmlContent)
-        {
-            var urls = new List<string>();
-            if (string.IsNullOrEmpty(htmlContent)) return urls;
-
-            // Regex to match video src attributes
-            var videoRegex = new Regex(@"<video[^>]+src=[""']([^""']+)[""'][^>]*>", RegexOptions.IgnoreCase);
-            var sourceRegex = new Regex(@"<source[^>]+src=[""']([^""']+)[""'][^>]*>", RegexOptions.IgnoreCase);
-
-            var matches = videoRegex.Matches(htmlContent);
-            foreach (Match match in matches)
-            {
-                if (match.Groups.Count > 1)
-                {
-                    var url = match.Groups[1].Value;
-                    if (IsValidVideoUrl(url))
-                    {
-                        urls.Add(url);
-                    }
-                }
-            }
-
-            // Only check source tags that are inside video elements, not audio elements
-            var videoSourceRegex = new Regex(@"<video[^>]*>.*?<source[^>]+src=[""']([^""']+)[""'][^>]*>.*?</video>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-            var videoSourceMatches = videoSourceRegex.Matches(htmlContent);
-            foreach (Match match in videoSourceMatches)
-            {
-                if (match.Groups.Count > 1)
-                {
-                    var url = match.Groups[1].Value;
-                    if (IsValidVideoUrl(url))
-                    {
-                        urls.Add(url);
-                    }
-                }
-            }
-
-            return urls.Distinct().ToList();
-        }
-
-        private List<string> ExtractAudioUrlsFromHtml(string htmlContent)
-        {
-            var urls = new List<string>();
-            if (string.IsNullOrEmpty(htmlContent)) return urls;
-
-            // Regex to match audio src attributes
-            var audioRegex = new Regex(@"<audio[^>]+src=[""']([^""']+)[""'][^>]*>", RegexOptions.IgnoreCase);
-
-            var matches = audioRegex.Matches(htmlContent);
-            foreach (Match match in matches)
-            {
-                if (match.Groups.Count > 1)
-                {
-                    var url = match.Groups[1].Value;
-                    if (IsValidAudioUrl(url))
-                    {
-                        urls.Add(url);
-                    }
-                }
-            }
-
-            // Check source tags that are inside audio elements
-            var audioSourceRegex = new Regex(@"<audio[^>]*>.*?<source[^>]+src=[""']([^""']+)[""'][^>]*>.*?</audio>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-            var audioSourceMatches = audioSourceRegex.Matches(htmlContent);
-            foreach (Match match in audioSourceMatches)
-            {
-                if (match.Groups.Count > 1)
-                {
-                    var url = match.Groups[1].Value;
-                    if (IsValidAudioUrl(url))
-                    {
-                        urls.Add(url);
-                    }
-                }
-            }
-
-            return urls.Distinct().ToList();
-        }
-
-        private string GetFileNameFromCloudinaryUrl(string url)
-        {
-            try
-            {
-                var uri = new Uri(url);
-                var segments = uri.Segments;
-
-                if (segments.Length > 0)
-                {
-                    var lastSegment = segments[segments.Length - 1];
-                    // Remove the leading slash if present
-                    if (lastSegment.StartsWith("/"))
-                        lastSegment = lastSegment.Substring(1);
-
-                    // URL decode the filename to handle special characters
-                    lastSegment = Uri.UnescapeDataString(lastSegment);
-
-                    // If no extension, try to determine from URL
-                    if (!Path.HasExtension(lastSegment))
-                    {
-                        var fileExtension = DetermineExtensionFromUrl(url);
-                        lastSegment += fileExtension;
-                    }
-
-                    // Clean up filename for file system
-                    lastSegment = CleanFileName(lastSegment);
-
-                    return lastSegment;
-                }
-
-                // Fallback: generate a name based on URL hash
-                var extension = DetermineExtensionFromUrl(url);
-                return $"asset_{Math.Abs(url.GetHashCode())}{extension}";
-            }
-            catch
-            {
-                // Fallback filename
-                var extension = DetermineExtensionFromUrl(url);
-                return $"asset_{Math.Abs(url.GetHashCode())}{extension}";
-            }
-        }
-
-        private string CleanFileName(string fileName)
-        {
-            // Remove or replace invalid characters
-            var invalidChars = Path.GetInvalidFileNameChars();
-            foreach (var c in invalidChars)
-            {
-                fileName = fileName.Replace(c, '_');
-            }
-
-            // Also replace some common problematic characters
-            fileName = fileName.Replace("%", "_")
-                               .Replace(" ", "_")
-                               .Replace("#", "_")
-                               .Replace("&", "_")
-                               .Replace("?", "_");
-
-            return fileName;
-        }
-
-        private bool IsValidVideoUrl(string url)
-        {
-            if (string.IsNullOrEmpty(url)) return false;
-
-            // Check file extension first (most reliable)
-            if (url.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase) ||
-                url.EndsWith(".webm", StringComparison.OrdinalIgnoreCase) ||
-                url.EndsWith(".avi", StringComparison.OrdinalIgnoreCase) ||
-                url.EndsWith(".mov", StringComparison.OrdinalIgnoreCase) ||
-                url.EndsWith(".mkv", StringComparison.OrdinalIgnoreCase) ||
-                url.EndsWith(".wmv", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            // If it's a Cloudinary URL, check if it's NOT an audio file
-            if (url.Contains("cloudinary.com/"))
-            {
-                return !IsAudioFileExtension(url);
-            }
-
-            return false;
-        }
-
-        private bool IsValidAudioUrl(string url)
-        {
-            if (string.IsNullOrEmpty(url)) return false;
-
-            // Check file extension first (most reliable)
-            if (url.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase) ||
-                url.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) ||
-                url.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase) ||
-                url.EndsWith(".m4a", StringComparison.OrdinalIgnoreCase) ||
-                url.EndsWith(".aac", StringComparison.OrdinalIgnoreCase) ||
-                url.EndsWith(".flac", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            // For Cloudinary URLs, we need to be more specific
-            if (url.Contains("cloudinary.com/"))
-            {
-                return IsAudioFileExtension(url);
-            }
-
-            return false;
-        }
-
-        private bool IsAudioFileExtension(string url)
-        {
-            return url.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase) ||
-                   url.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) ||
-                   url.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase) ||
-                   url.EndsWith(".m4a", StringComparison.OrdinalIgnoreCase) ||
-                   url.EndsWith(".aac", StringComparison.OrdinalIgnoreCase) ||
-                   url.EndsWith(".flac", StringComparison.OrdinalIgnoreCase);
-        }
-
-        private string DetermineExtensionFromUrl(string url)
-        {
-            // First check if URL already has a valid extension
-            var urlExtension = Path.GetExtension(url).ToLower();
-            if (!string.IsNullOrEmpty(urlExtension) &&
-                (urlExtension == ".mp3" || urlExtension == ".wav" || urlExtension == ".ogg" ||
-                 urlExtension == ".mp4" || urlExtension == ".webm" || urlExtension == ".avi" ||
-                 urlExtension == ".png" || urlExtension == ".jpg" || urlExtension == ".jpeg" ||
-                 urlExtension == ".gif" || urlExtension == ".svg" || urlExtension == ".webp"))
-            {
-                return urlExtension;
-            }
-
-            // Fallback based on Cloudinary resource type
-            if (url.Contains("/video/upload/"))
-            {
-                // Could be video or audio, need to check context or assume based on usage
-                if (url.Contains(".mp3") || url.Contains(".wav") || url.Contains(".ogg"))
-                    return ".mp3"; // Default audio extension
-                return ".mp4"; // Default video extension
-            }
-            if (url.Contains("/image/upload/")) return ".png";
-            if (url.Contains("/raw/upload/")) return ".pdf";
-
-            return ".png"; // Default fallback
-        }
-
-        private bool IsValidImageUrl(string url)
-        {
-            if (string.IsNullOrEmpty(url)) return false;
-
-            return url.Contains("cloudinary.com") ||
-                   url.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
-                   url.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
-                   url.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
-                   url.EndsWith(".gif", StringComparison.OrdinalIgnoreCase) ||
-                   url.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) ||
-                   url.EndsWith(".webp", StringComparison.OrdinalIgnoreCase);
-        }
-
         private async Task CopyAssetsToArchiveAsync(ZipArchive archive, LessonExportModel lesson)
         {
             foreach (var section in lesson.Sections)
@@ -654,14 +350,14 @@ namespace Resource.Application.Handlers.Exporter
                 foreach (var content in section.Contents)
                 {
                     // Extract and copy images from HTML content
-                    var imageUrls = ExtractImageUrlsFromHtml(content.ContentBody);
+                    var imageUrls = RSAExportHelper.ExtractImageUrlsFromHtml(content.ContentBody);
                     foreach (var imageUrl in imageUrls)
                     {
                         try
                         {
-                            var fileName = GetFileNameFromCloudinaryUrl(imageUrl);
+                            var fileName = RSAExportHelper.GetFileNameFromCloudinaryUrl(imageUrl);
                             var assetPath = $"assets/images/{fileName}";
-                            await CopyFileToArchiveAsync(archive, imageUrl, assetPath);
+                            await RSAExportHelper.CopyFileToArchiveAsync(archive, imageUrl, assetPath);
                         }
                         catch (Exception ex)
                         {
@@ -670,14 +366,14 @@ namespace Resource.Application.Handlers.Exporter
                     }
 
                     // Extract and copy videos from HTML content
-                    var videoUrls = ExtractVideoUrlsFromHtml(content.ContentBody);
+                    var videoUrls = RSAExportHelper.ExtractVideoUrlsFromHtml(content.ContentBody);
                     foreach (var videoUrl in videoUrls)
                     {
                         try
                         {
-                            var fileName = GetFileNameFromCloudinaryUrl(videoUrl);
+                            var fileName = RSAExportHelper.GetFileNameFromCloudinaryUrl(videoUrl);
                             var assetPath = $"assets/video/{fileName}";
-                            await CopyFileToArchiveAsync(archive, videoUrl, assetPath);
+                            await RSAExportHelper.CopyFileToArchiveAsync(archive, videoUrl, assetPath);
                         }
                         catch (Exception ex)
                         {
@@ -686,14 +382,14 @@ namespace Resource.Application.Handlers.Exporter
                     }
 
                     // Extract and copy audio from HTML content
-                    var audioUrls = ExtractAudioUrlsFromHtml(content.ContentBody);
+                    var audioUrls = RSAExportHelper.ExtractAudioUrlsFromHtml(content.ContentBody);
                     foreach (var audioUrl in audioUrls)
                     {
                         try
                         {
-                            var fileName = GetFileNameFromCloudinaryUrl(audioUrl);
+                            var fileName = RSAExportHelper.GetFileNameFromCloudinaryUrl(audioUrl);
                             var assetPath = $"assets/audio/{fileName}";
-                            await CopyFileToArchiveAsync(archive, audioUrl, assetPath);
+                            await RSAExportHelper.CopyFileToArchiveAsync(archive, audioUrl, assetPath);
                         }
                         catch (Exception ex)
                         {
@@ -710,7 +406,7 @@ namespace Resource.Application.Handlers.Exporter
             var contentBody = content.ContentBody;
 
             // Replace Cloudinary URLs with local asset paths
-            contentBody = await ReplaceUrlsWithLocalPaths(contentBody);
+            contentBody = await RSAExportHelper.ReplaceUrlsWithLocalPaths(contentBody);
 
             var template = $@"<!DOCTYPE html>
             <html lang=""en"">
@@ -730,132 +426,6 @@ namespace Resource.Application.Handlers.Exporter
             </body>
             </html>";
             return template;
-        }
-
-        private async Task<string> ReplaceUrlsWithLocalPaths(string htmlContent)
-        {
-            if (string.IsNullOrEmpty(htmlContent)) return htmlContent;
-
-            // Replace image URLs
-            var imgRegex = new Regex(@"<img([^>]+)src=[""']([^""']+)[""']([^>]*>)", RegexOptions.IgnoreCase);
-            htmlContent = imgRegex.Replace(htmlContent, match =>
-            {
-                var beforeSrc = match.Groups[1].Value;
-                var url = match.Groups[2].Value;
-                var afterSrc = match.Groups[3].Value;
-
-                if (IsValidImageUrl(url))
-                {
-                    var fileName = GetFileNameFromCloudinaryUrl(url);
-                    var localPath = $"../assets/images/{fileName}";
-                    return $"<img{beforeSrc}src=\"{localPath}\"{afterSrc}";
-                }
-
-                return match.Value;
-            });
-
-            // Replace video URLs
-            var videoRegex = new Regex(@"<video([^>]+)src=[""']([^""']+)[""']([^>]*>)", RegexOptions.IgnoreCase);
-            htmlContent = videoRegex.Replace(htmlContent, match =>
-            {
-                var beforeSrc = match.Groups[1].Value;
-                var url = match.Groups[2].Value;
-                var afterSrc = match.Groups[3].Value;
-
-                if (IsValidVideoUrl(url))
-                {
-                    var fileName = GetFileNameFromCloudinaryUrl(url);
-                    var localPath = $"../assets/video/{fileName}";
-                    return $"<video{beforeSrc}src=\"{localPath}\"{afterSrc}";
-                }
-
-                return match.Value;
-            });
-
-            // Replace source URLs in video/audio tags
-            var sourceRegex = new Regex(@"<source([^>]+)src=[""']([^""']+)[""']([^>]*>)", RegexOptions.IgnoreCase);
-            htmlContent = sourceRegex.Replace(htmlContent, match =>
-            {
-                var beforeSrc = match.Groups[1].Value;
-                var url = match.Groups[2].Value;
-                var afterSrc = match.Groups[3].Value;
-
-                if (IsValidVideoUrl(url) || IsValidAudioUrl(url))
-                {
-                    var fileName = GetFileNameFromCloudinaryUrl(url);
-                    var folder = IsValidVideoUrl(url) ? "video" : "audio";
-                    var localPath = $"../assets/{folder}/{fileName}";
-                    return $"<source{beforeSrc}src=\"{localPath}\"{afterSrc}";
-                }
-
-                return match.Value;
-            });
-
-            return htmlContent;
-        }
-
-        private string GetAssetFolder(string fileUrl)
-        {
-            var extension = Path.GetExtension(fileUrl).ToLower();
-            return extension switch
-            {
-                ".jpg" or ".jpeg" or ".png" or ".gif" or ".bmp" or ".svg" => "images",
-                ".mp3" or ".wav" or ".ogg" or ".m4a" => "audio",
-                ".mp4" or ".avi" or ".mov" or ".wmv" or ".flv" => "video",
-                ".pdf" or ".doc" or ".docx" or ".ppt" or ".pptx" => "documents",
-                ".ttf" or ".otf" or ".woff" or ".woff2" => "fonts",
-                _ => "documents"
-            };
-        }
-
-        private string GetAssetType(string fileUrl)
-        {
-            var extension = Path.GetExtension(fileUrl).ToLower();
-            return extension switch
-            {
-                ".jpg" or ".jpeg" or ".png" or ".gif" or ".bmp" or ".svg" => "image",
-                ".mp3" or ".wav" or ".ogg" or ".m4a" => "audio",
-                ".mp4" or ".avi" or ".mov" or ".wmv" or ".flv" => "video",
-                ".ttf" or ".otf" or ".woff" or ".woff2" => "font",
-                _ => "document"
-            };
-        }
-
-        private string GetMimeType(string fileUrl)
-        {
-            var extension = Path.GetExtension(fileUrl).ToLower();
-            return extension switch
-            {
-                ".jpg" or ".jpeg" => "image/jpeg",
-                ".png" => "image/png",
-                ".gif" => "image/gif",
-                ".svg" => "image/svg+xml",
-                ".mp3" => "audio/mpeg",
-                ".wav" => "audio/wav",
-                ".mp4" => "video/mp4",
-                ".pdf" => "application/pdf",
-                ".doc" => "application/msword",
-                ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                _ => "application/octet-stream"
-            };
-        }
-
-        private async Task<long> GetFileSizeAsync(string fileUrl)
-        {
-            try
-            {
-                // If it's a local file path
-                if (File.Exists(fileUrl))
-                {
-                    return new FileInfo(fileUrl).Length;
-                }
-
-                return 0;
-            }
-            catch
-            {
-                return 0;
-            }
         }
 
         private async Task CreateSectionsAsync(ZipArchive archive, LessonExportModel lesson)
@@ -930,27 +500,6 @@ namespace Resource.Application.Handlers.Exporter
             catch (Exception ex)
             {
                 throw new ApplicationException($"Failed to create sections: {ex.Message}", ex);
-            }
-        }
-
-        private async Task CopyFileToArchiveAsync(ZipArchive archive, string sourceUrl, string targetPath)
-        {
-            var entry = archive.CreateEntry(targetPath);
-            using var entryStream = entry.Open();
-
-            if (File.Exists(sourceUrl))
-            {
-                using var fileStream = File.OpenRead(sourceUrl);
-                await fileStream.CopyToAsync(entryStream);
-            }
-            else if (Uri.IsWellFormedUriString(sourceUrl, UriKind.Absolute) &&
-                     (sourceUrl.StartsWith("http://") || sourceUrl.StartsWith("https://")))
-            {
-                using var httpClient = new HttpClient();
-                var response = await httpClient.GetAsync(sourceUrl);
-                response.EnsureSuccessStatusCode();
-                using var remoteStream = await response.Content.ReadAsStreamAsync();
-                await remoteStream.CopyToAsync(entryStream);
             }
         }
 
