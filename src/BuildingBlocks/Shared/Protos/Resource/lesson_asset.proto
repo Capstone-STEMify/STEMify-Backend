@@ -92,4 +92,6 @@ message LessonAssetModel {
     int32 id = 1;
     string name = 2;
     string assetUrl = 3;
+    int32 width = 4;
+    int32 height = 5;
 }
