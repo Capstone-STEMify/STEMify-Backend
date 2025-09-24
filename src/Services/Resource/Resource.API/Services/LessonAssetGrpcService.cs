@@ -3,6 +3,7 @@ using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.LessonAsset;
 using Resource.Application.Models.Lesson;
+using Resource.Application.Queries.LessonAsset;
 using Shared.Protos.Resource;
 
 namespace Resource.API.Services
@@ -38,6 +39,46 @@ namespace Resource.API.Services
             {
                 throw new RpcException(
                     new Status(StatusCode.Internal, $"Create Lesson Assets failed: {ex.Message}")
+                );
+            }
+        }
+
+        public async override Task<PagedLessonAssetList> GetLessonAssetList(LessonAssetParams request, ServerCallContext context)
+        {
+            try
+            {
+                var query = new GetLessonAssetListQuery
+                {
+                    LessonId = request.LessonId,
+                    PageNumber = request.PageNumber,
+                    PageSize = request.PageSize,
+                    Search = request.Search,
+                    TagId = request.TagId,
+                    Type = request.Type,
+                };
+                var result = await _mediator.Send(query);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"Get Lesson Asset List failed: {ex.Message}")
+                );
+            }
+        }
+
+        public async override Task<LessonAssetResponse> GetLessonAssetById(GetLessonAssetByIdRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var query = new GetLessonAssetByIdQuery(request.Id);
+                var result = await _mediator.Send(query);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"Get Lesson Asset By Id failed: {ex.Message}")
                 );
             }
         }
