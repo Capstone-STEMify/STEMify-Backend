@@ -69,9 +69,8 @@ namespace Resource.Application.Handlers.Course
                     {
                         FileBytes = request.ImageBytes,
                         FileName = $"{request.Slug}-image",
-                        ContentType = "image/jpeg",
                     };
-                    imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                    imageUrl = (await _cloudinaryService.UploadImageAsync(uploadRequest)).AssetUrl;
                 }
 
                 var course = new Domain.Entities.Course

@@ -263,6 +263,7 @@ public class Program
         app.MapGrpcService<KitGrpcService>();
         app.MapGrpcService<KitImageGrpcService>();
         app.MapGrpcService<CurriculumCourseGrpcService>();
+        app.MapGrpcService<LessonAssetGrpcService>();
 
         Console.WriteLine("🔧 Resource API - gRPC services mapped successfully");
 

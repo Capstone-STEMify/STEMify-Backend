@@ -95,6 +95,9 @@ namespace Resource.Infrastructure.Data
         /// Curriculum Course repository - injected via DI
         /// </summary>
         public ICurriculumCourseRepository CurriculumCourses { get; }
+        public ILessonAssetRepository LessonAssets { get; }
+        public ILessonAssetTagRepository LessonAssetTags { get; }
+        public ITagRepository Tags { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -135,7 +138,10 @@ namespace Resource.Infrastructure.Data
             ICourseLearningOutcomeRepository courseLearningOutcomeRepository,
             IKitRepository kitRepository,
             IKitImageRepository kitImageRepository,
-            ICurriculumCourseRepository curriculumCourseRepository
+            ICurriculumCourseRepository curriculumCourseRepository,
+            ILessonAssetRepository lessonAssetRepository,
+            ILessonAssetTagRepository lessonAssetTagRepository,
+            ITagRepository tagRepository
         )
         {
             _context = context;
@@ -156,6 +162,9 @@ namespace Resource.Infrastructure.Data
             Kits = kitRepository;
             KitImages = kitImageRepository;
             CurriculumCourses = curriculumCourseRepository;
+            LessonAssets = lessonAssetRepository;
+            LessonAssetTags = lessonAssetTagRepository;
+            Tags = tagRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()
