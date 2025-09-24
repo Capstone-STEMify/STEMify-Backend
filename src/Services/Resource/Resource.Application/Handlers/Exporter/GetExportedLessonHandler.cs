@@ -105,50 +105,50 @@ namespace Resource.Application.Handlers.Exporter
                 Duration = lesson.Duration,
                 CreatedDate = lesson.CreatedDate,
                 Sections = lesson.Sections
-        .OrderBy(s => s.OrderIndex)
-        .Select(s => new SectionExportModel
-        {
-            Id = s.Id,
-            Title = s.Title,
-            Description = s.Description,
-            OrderIndex = s.OrderIndex,
-            Duration = s.Duration,
-            Contents = s.Contents
-                .Where(c => c.Status == Domain.Enums.ContentStatus.Published)
-                .Select(c => new ContentExportModel
-                {
-                    Id = c.Id,
-                    ContentType = c.ContentType.ToString(),
-                    ContentBody = c.ContentBody,
-                    //FileName = c.FileName,
-                    //FileUrl = c.FileUrl
-                }).ToList(),
-            Quizzes = s.Quizzes
-                .Where(q => q.Status == Domain.Enums.QuizStatus.Published)
-                .Select(q => new QuizExportDataModel
-                {
-                    Id = q.Id,
-                    Title = q.Title,
-                    TotalMarks = q.TotalMarks,
-                    PassingMarks = q.PassingMarks,
-                    Duration = q.Duration,
-                    Questions = q.Questions
-                        .OrderBy(qu => qu.OrderIndex)
-                        .Select(qu => new QuestionExportModel
+                        .OrderBy(s => s.OrderIndex)
+                        .Select(s => new SectionExportModel
                         {
-                            Id = qu.Id,
-                            Content = qu.Content,
-                            QuestionType = qu.QuestionType.ToString(),
-                            OrderIndex = qu.OrderIndex,
-                            Answers = qu.Answers.Select(a => new AnswerExportModel
-                            {
-                                Id = a.Id,
-                                Content = a.Content,
-                                IsCorrect = a.IsCorrect
-                            }).ToList()
+                            Id = s.Id,
+                            Title = s.Title,
+                            Description = s.Description,
+                            OrderIndex = s.OrderIndex,
+                            Duration = s.Duration,
+                            Contents = s.Contents
+                                .Where(c => c.Status == Domain.Enums.ContentStatus.Published)
+                                .Select(c => new ContentExportModel
+                                {
+                                    Id = c.Id,
+                                    ContentType = c.ContentType.ToString(),
+                                    ContentBody = c.ContentBody,
+                                    //FileName = c.FileName,
+                                    //FileUrl = c.FileUrl
+                                }).ToList(),
+                            Quizzes = s.Quizzes
+                                .Where(q => q.Status == Domain.Enums.QuizStatus.Published)
+                                .Select(q => new QuizExportDataModel
+                                {
+                                    Id = q.Id,
+                                    Title = q.Title,
+                                    TotalMarks = q.TotalMarks,
+                                    PassingMarks = q.PassingMarks,
+                                    Duration = q.Duration,
+                                    Questions = q.Questions
+                                        .OrderBy(qu => qu.OrderIndex)
+                                        .Select(qu => new QuestionExportModel
+                                        {
+                                            Id = qu.Id,
+                                            Content = qu.Content,
+                                            QuestionType = qu.QuestionType.ToString(),
+                                            OrderIndex = qu.OrderIndex,
+                                            Answers = qu.Answers.Select(a => new AnswerExportModel
+                                            {
+                                                Id = a.Id,
+                                                Content = a.Content,
+                                                IsCorrect = a.IsCorrect
+                                            }).ToList()
+                                        }).ToList()
+                                }).ToList()
                         }).ToList()
-                }).ToList()
-        }).ToList()
             };
             return result;
         }
@@ -264,13 +264,13 @@ namespace Resource.Application.Handlers.Exporter
 
         private List<string> ExtractKeywords(LessonExportModel lesson)
         {
-            var keywords = new List<string> { "STEM", "khoa học", "công nghệ", "kỹ thuật", "toán học" };
+            var keywords = new List<string> { "STEM", "science", "technology", "engineering", "mathematics" };
 
             // Extract from title and description
             var text = $"{lesson.Title} {lesson.Description} {lesson.LearningOutcome}".ToLower();
 
             if (text.Contains("robot")) keywords.Add("robotics");
-            if (text.Contains("lập trình")) keywords.Add("programming");
+            if (text.Contains("programming") || text.Contains("code")) keywords.Add("programming");
             if (text.Contains("arduino")) keywords.Add("arduino");
             if (text.Contains("sensor")) keywords.Add("sensors");
 
