@@ -56,6 +56,8 @@ namespace Resource.Application.Handlers.LessonAsset
                         Id = c.Id,
                         Name = c.Name,
                         AssetUrl = c.AssetUrl,
+                        Height = c.Height ?? 0,
+                        Width = c.Width ?? 0,
                     }),
                 },
                 PageNumber = paged.PageNumber,
