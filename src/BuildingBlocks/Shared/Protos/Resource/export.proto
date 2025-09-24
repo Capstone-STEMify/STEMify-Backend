@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
+
+package resource;
+
+service ExportService {
+  rpc ExportLesson(ExportLessonRequest) returns (ExportLessonResponse) {
+    option (google.api.http) = {
+      get: "/api/lessons/{lessonId}/export"
+    };
+  }
+  
+  rpc ExportLessons(ExportLessonsRequest) returns (ExportLessonsResponse) {
+    option (google.api.http) = {
+      post: "/api/lessons/export"
+      body: "*"
+    };
+  }
+}
+
+message ExportLessonRequest {
+  int32 lessonId = 1;
+}
+
+message ExportLessonResponse {
+  bytes zipData = 1;
+  string filename = 2;
+  int32 size = 3;
+}
+
+message ExportLessonsRequest {
+  repeated int32 lessonIds = 1;
+}
+
+message ExportLessonsResponse {
+  bytes zipData = 1;
+  string filename = 2;
+  int32 size = 3;
+}

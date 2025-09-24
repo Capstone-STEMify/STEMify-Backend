@@ -21,6 +21,26 @@ namespace Resource.Application.Specifications.Lessons
         }
     }
 
+    public class LessonDetailByIdSpecification : Specification<Lesson>
+    {
+        public LessonDetailByIdSpecification(int id)
+        {
+            Query
+                .Where(c => c.Id == id)
+                .Include(c => c.Course)
+                    .ThenInclude(c => c.AgeRange)
+                .Include(c => c.LessonStandards)
+                    .ThenInclude(c => c.Standard)
+                .Include(c => c.LessonSkills)
+                    .ThenInclude(c => c.Skill)
+                .Include(c => c.LessonTopics)
+                    .ThenInclude(c => c.Topic)
+                .Include(c => c.Sections)
+                    .ThenInclude(s => s.Contents)
+            ;
+        }
+    }
+
     public class LessonWithIncludesSpecification : Specification<Lesson>
     {
         public LessonWithIncludesSpecification()
