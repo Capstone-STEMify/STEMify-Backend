@@ -9,6 +9,7 @@ using Shared.Protos.Resource;
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Resource.Application.Handlers.Exporter
 {
@@ -119,8 +120,8 @@ namespace Resource.Application.Handlers.Exporter
                     Id = c.Id,
                     ContentType = c.ContentType.ToString(),
                     ContentBody = c.ContentBody,
-                    FileName = c.FileName,
-                    FileUrl = c.FileUrl
+                    //FileName = c.FileName,
+                    //FileUrl = c.FileUrl
                 }).ToList(),
             Quizzes = s.Quizzes
                 .Where(q => q.Status == Domain.Enums.QuizStatus.Published)
@@ -322,45 +323,475 @@ namespace Resource.Application.Handlers.Exporter
         {
             var assets = new AssetsManifest();
 
-            // This is a simplified version - you'd need to implement actual asset extraction
-            // based on your content and file storage system
-
             foreach (var section in lesson.Sections)
             {
                 foreach (var content in section.Contents)
                 {
-                    if (!string.IsNullOrEmpty(content.FileUrl))
+                    // Extract URLs from HTML content body
+                    var imageUrls = ExtractImageUrlsFromHtml(content.ContentBody);
+                    var videoUrls = ExtractVideoUrlsFromHtml(content.ContentBody);
+                    var audioUrls = ExtractAudioUrlsFromHtml(content.ContentBody);
+
+                    // Process image URLs
+                    foreach (var imageUrl in imageUrls)
                     {
+                        var fileName = GetFileNameFromCloudinaryUrl(imageUrl);
                         var assetItem = new AssetItem
                         {
                             Id = $"asset-{Guid.NewGuid():N}",
-                            Name = content.FileName ?? Path.GetFileName(content.FileUrl),
-                            Path = $"assets/{GetAssetFolder(content.FileUrl)}/{content.FileName ?? Path.GetFileName(content.FileUrl)}",
-                            Type = GetAssetType(content.FileUrl),
-                            Size = await GetFileSizeAsync(content.FileUrl),
-                            MimeType = GetMimeType(content.FileUrl)
+                            Name = fileName,
+                            Path = $"assets/images/{fileName}",
+                            Type = "image",
+                            Size = await GetFileSizeAsync(imageUrl),
+                            MimeType = GetMimeType(imageUrl)
                         };
+                        assets.Images.Add(assetItem);
+                    }
 
-                        switch (assetItem.Type)
+                    // Process video URLs
+                    foreach (var videoUrl in videoUrls)
+                    {
+                        var fileName = GetFileNameFromCloudinaryUrl(videoUrl);
+                        var assetItem = new AssetItem
                         {
-                            case "image":
-                                assets.Images.Add(assetItem);
-                                break;
-                            case "audio":
-                                assets.Audio.Add(assetItem);
-                                break;
-                            case "video":
-                                assets.Video.Add(assetItem);
-                                break;
-                            case "document":
-                                assets.Documents.Add(assetItem);
-                                break;
-                        }
+                            Id = $"asset-{Guid.NewGuid():N}",
+                            Name = fileName,
+                            Path = $"assets/video/{fileName}",
+                            Type = "video",
+                            Size = await GetFileSizeAsync(videoUrl),
+                            MimeType = GetMimeType(videoUrl)
+                        };
+                        assets.Video.Add(assetItem);
+                    }
+
+                    // Process audio URLs
+                    foreach (var audioUrl in audioUrls)
+                    {
+                        var fileName = GetFileNameFromCloudinaryUrl(audioUrl);
+                        var assetItem = new AssetItem
+                        {
+                            Id = $"asset-{Guid.NewGuid():N}",
+                            Name = fileName,
+                            Path = $"assets/audio/{fileName}",
+                            Type = "audio",
+                            Size = await GetFileSizeAsync(audioUrl),
+                            MimeType = GetMimeType(audioUrl)
+                        };
+                        assets.Audio.Add(assetItem);
                     }
                 }
             }
 
             return assets;
+        }
+
+        private List<string> ExtractImageUrlsFromHtml(string htmlContent)
+        {
+            var urls = new List<string>();
+            if (string.IsNullOrEmpty(htmlContent)) return urls;
+
+            // Regex to match img src attributes with Cloudinary URLs
+            var imgRegex = new Regex(@"<img[^>]+src=[""']([^""']+)[""'][^>]*>", RegexOptions.IgnoreCase);
+            var matches = imgRegex.Matches(htmlContent);
+
+            foreach (Match match in matches)
+            {
+                if (match.Groups.Count > 1)
+                {
+                    var url = match.Groups[1].Value;
+                    if (IsValidImageUrl(url))
+                    {
+                        urls.Add(url);
+                    }
+                }
+            }
+
+            return urls.Distinct().ToList();
+        }
+
+        private List<string> ExtractVideoUrlsFromHtml(string htmlContent)
+        {
+            var urls = new List<string>();
+            if (string.IsNullOrEmpty(htmlContent)) return urls;
+
+            // Regex to match video src attributes
+            var videoRegex = new Regex(@"<video[^>]+src=[""']([^""']+)[""'][^>]*>", RegexOptions.IgnoreCase);
+            var sourceRegex = new Regex(@"<source[^>]+src=[""']([^""']+)[""'][^>]*>", RegexOptions.IgnoreCase);
+
+            var matches = videoRegex.Matches(htmlContent);
+            foreach (Match match in matches)
+            {
+                if (match.Groups.Count > 1)
+                {
+                    var url = match.Groups[1].Value;
+                    if (IsValidVideoUrl(url))
+                    {
+                        urls.Add(url);
+                    }
+                }
+            }
+
+            // Only check source tags that are inside video elements, not audio elements
+            var videoSourceRegex = new Regex(@"<video[^>]*>.*?<source[^>]+src=[""']([^""']+)[""'][^>]*>.*?</video>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            var videoSourceMatches = videoSourceRegex.Matches(htmlContent);
+            foreach (Match match in videoSourceMatches)
+            {
+                if (match.Groups.Count > 1)
+                {
+                    var url = match.Groups[1].Value;
+                    if (IsValidVideoUrl(url))
+                    {
+                        urls.Add(url);
+                    }
+                }
+            }
+
+            return urls.Distinct().ToList();
+        }
+
+        private List<string> ExtractAudioUrlsFromHtml(string htmlContent)
+        {
+            var urls = new List<string>();
+            if (string.IsNullOrEmpty(htmlContent)) return urls;
+
+            // Regex to match audio src attributes
+            var audioRegex = new Regex(@"<audio[^>]+src=[""']([^""']+)[""'][^>]*>", RegexOptions.IgnoreCase);
+
+            var matches = audioRegex.Matches(htmlContent);
+            foreach (Match match in matches)
+            {
+                if (match.Groups.Count > 1)
+                {
+                    var url = match.Groups[1].Value;
+                    if (IsValidAudioUrl(url))
+                    {
+                        urls.Add(url);
+                    }
+                }
+            }
+
+            // Check source tags that are inside audio elements
+            var audioSourceRegex = new Regex(@"<audio[^>]*>.*?<source[^>]+src=[""']([^""']+)[""'][^>]*>.*?</audio>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            var audioSourceMatches = audioSourceRegex.Matches(htmlContent);
+            foreach (Match match in audioSourceMatches)
+            {
+                if (match.Groups.Count > 1)
+                {
+                    var url = match.Groups[1].Value;
+                    if (IsValidAudioUrl(url))
+                    {
+                        urls.Add(url);
+                    }
+                }
+            }
+
+            return urls.Distinct().ToList();
+        }
+
+        private string GetFileNameFromCloudinaryUrl(string url)
+        {
+            try
+            {
+                var uri = new Uri(url);
+                var segments = uri.Segments;
+
+                if (segments.Length > 0)
+                {
+                    var lastSegment = segments[segments.Length - 1];
+                    // Remove the leading slash if present
+                    if (lastSegment.StartsWith("/"))
+                        lastSegment = lastSegment.Substring(1);
+
+                    // URL decode the filename to handle special characters
+                    lastSegment = Uri.UnescapeDataString(lastSegment);
+
+                    // If no extension, try to determine from URL
+                    if (!Path.HasExtension(lastSegment))
+                    {
+                        var fileExtension = DetermineExtensionFromUrl(url);
+                        lastSegment += fileExtension;
+                    }
+
+                    // Clean up filename for file system
+                    lastSegment = CleanFileName(lastSegment);
+
+                    return lastSegment;
+                }
+
+                // Fallback: generate a name based on URL hash
+                var extension = DetermineExtensionFromUrl(url);
+                return $"asset_{Math.Abs(url.GetHashCode())}{extension}";
+            }
+            catch
+            {
+                // Fallback filename
+                var extension = DetermineExtensionFromUrl(url);
+                return $"asset_{Math.Abs(url.GetHashCode())}{extension}";
+            }
+        }
+
+        private string CleanFileName(string fileName)
+        {
+            // Remove or replace invalid characters
+            var invalidChars = Path.GetInvalidFileNameChars();
+            foreach (var c in invalidChars)
+            {
+                fileName = fileName.Replace(c, '_');
+            }
+
+            // Also replace some common problematic characters
+            fileName = fileName.Replace("%", "_")
+                               .Replace(" ", "_")
+                               .Replace("#", "_")
+                               .Replace("&", "_")
+                               .Replace("?", "_");
+
+            return fileName;
+        }
+
+        private bool IsValidVideoUrl(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return false;
+
+            // Check file extension first (most reliable)
+            if (url.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase) ||
+                url.EndsWith(".webm", StringComparison.OrdinalIgnoreCase) ||
+                url.EndsWith(".avi", StringComparison.OrdinalIgnoreCase) ||
+                url.EndsWith(".mov", StringComparison.OrdinalIgnoreCase) ||
+                url.EndsWith(".mkv", StringComparison.OrdinalIgnoreCase) ||
+                url.EndsWith(".wmv", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            // If it's a Cloudinary URL, check if it's NOT an audio file
+            if (url.Contains("cloudinary.com/"))
+            {
+                return !IsAudioFileExtension(url);
+            }
+
+            return false;
+        }
+
+        private bool IsValidAudioUrl(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return false;
+
+            // Check file extension first (most reliable)
+            if (url.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase) ||
+                url.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) ||
+                url.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase) ||
+                url.EndsWith(".m4a", StringComparison.OrdinalIgnoreCase) ||
+                url.EndsWith(".aac", StringComparison.OrdinalIgnoreCase) ||
+                url.EndsWith(".flac", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            // For Cloudinary URLs, we need to be more specific
+            if (url.Contains("cloudinary.com/"))
+            {
+                return IsAudioFileExtension(url);
+            }
+
+            return false;
+        }
+
+        private bool IsAudioFileExtension(string url)
+        {
+            return url.EndsWith(".mp3", StringComparison.OrdinalIgnoreCase) ||
+                   url.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) ||
+                   url.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase) ||
+                   url.EndsWith(".m4a", StringComparison.OrdinalIgnoreCase) ||
+                   url.EndsWith(".aac", StringComparison.OrdinalIgnoreCase) ||
+                   url.EndsWith(".flac", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private string DetermineExtensionFromUrl(string url)
+        {
+            // First check if URL already has a valid extension
+            var urlExtension = Path.GetExtension(url).ToLower();
+            if (!string.IsNullOrEmpty(urlExtension) &&
+                (urlExtension == ".mp3" || urlExtension == ".wav" || urlExtension == ".ogg" ||
+                 urlExtension == ".mp4" || urlExtension == ".webm" || urlExtension == ".avi" ||
+                 urlExtension == ".png" || urlExtension == ".jpg" || urlExtension == ".jpeg" ||
+                 urlExtension == ".gif" || urlExtension == ".svg" || urlExtension == ".webp"))
+            {
+                return urlExtension;
+            }
+
+            // Fallback based on Cloudinary resource type
+            if (url.Contains("/video/upload/"))
+            {
+                // Could be video or audio, need to check context or assume based on usage
+                if (url.Contains(".mp3") || url.Contains(".wav") || url.Contains(".ogg"))
+                    return ".mp3"; // Default audio extension
+                return ".mp4"; // Default video extension
+            }
+            if (url.Contains("/image/upload/")) return ".png";
+            if (url.Contains("/raw/upload/")) return ".pdf";
+
+            return ".png"; // Default fallback
+        }
+
+        private bool IsValidImageUrl(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return false;
+
+            return url.Contains("cloudinary.com") ||
+                   url.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                   url.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                   url.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                   url.EndsWith(".gif", StringComparison.OrdinalIgnoreCase) ||
+                   url.EndsWith(".svg", StringComparison.OrdinalIgnoreCase) ||
+                   url.EndsWith(".webp", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private async Task CopyAssetsToArchiveAsync(ZipArchive archive, LessonExportModel lesson)
+        {
+            foreach (var section in lesson.Sections)
+            {
+                foreach (var content in section.Contents)
+                {
+                    // Extract and copy images from HTML content
+                    var imageUrls = ExtractImageUrlsFromHtml(content.ContentBody);
+                    foreach (var imageUrl in imageUrls)
+                    {
+                        try
+                        {
+                            var fileName = GetFileNameFromCloudinaryUrl(imageUrl);
+                            var assetPath = $"assets/images/{fileName}";
+                            await CopyFileToArchiveAsync(archive, imageUrl, assetPath);
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, $"Failed to copy image asset {imageUrl} to archive");
+                        }
+                    }
+
+                    // Extract and copy videos from HTML content
+                    var videoUrls = ExtractVideoUrlsFromHtml(content.ContentBody);
+                    foreach (var videoUrl in videoUrls)
+                    {
+                        try
+                        {
+                            var fileName = GetFileNameFromCloudinaryUrl(videoUrl);
+                            var assetPath = $"assets/video/{fileName}";
+                            await CopyFileToArchiveAsync(archive, videoUrl, assetPath);
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, $"Failed to copy video asset {videoUrl} to archive");
+                        }
+                    }
+
+                    // Extract and copy audio from HTML content
+                    var audioUrls = ExtractAudioUrlsFromHtml(content.ContentBody);
+                    foreach (var audioUrl in audioUrls)
+                    {
+                        try
+                        {
+                            var fileName = GetFileNameFromCloudinaryUrl(audioUrl);
+                            var assetPath = $"assets/audio/{fileName}";
+                            await CopyFileToArchiveAsync(archive, audioUrl, assetPath);
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, $"Failed to copy audio asset {audioUrl} to archive");
+                        }
+                    }
+                }
+            }
+        }
+
+        // Update the GenerateHtmlContentAsync method to use local asset paths:
+        private async Task<string> GenerateHtmlContentAsync(ContentExportModel content, string title)
+        {
+            var contentBody = content.ContentBody;
+
+            // Replace Cloudinary URLs with local asset paths
+            contentBody = await ReplaceUrlsWithLocalPaths(contentBody);
+
+            var template = $@"<!DOCTYPE html>
+            <html lang=""en"">
+            <head>
+                <meta charset=""UTF-8"">
+                <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+                <title>{title} - Content {content.Id}</title>
+                <link rel=""stylesheet"" href=""../config/style.css"">
+            </head>
+            <body>
+                <div class=""content-container"">
+                    <h1 class=""content-title"">{title}</h1>
+                    <div class=""content-body"">
+                        {contentBody}
+                    </div>
+                </div>
+            </body>
+            </html>";
+            return template;
+        }
+
+        private async Task<string> ReplaceUrlsWithLocalPaths(string htmlContent)
+        {
+            if (string.IsNullOrEmpty(htmlContent)) return htmlContent;
+
+            // Replace image URLs
+            var imgRegex = new Regex(@"<img([^>]+)src=[""']([^""']+)[""']([^>]*>)", RegexOptions.IgnoreCase);
+            htmlContent = imgRegex.Replace(htmlContent, match =>
+            {
+                var beforeSrc = match.Groups[1].Value;
+                var url = match.Groups[2].Value;
+                var afterSrc = match.Groups[3].Value;
+
+                if (IsValidImageUrl(url))
+                {
+                    var fileName = GetFileNameFromCloudinaryUrl(url);
+                    var localPath = $"../assets/images/{fileName}";
+                    return $"<img{beforeSrc}src=\"{localPath}\"{afterSrc}";
+                }
+
+                return match.Value;
+            });
+
+            // Replace video URLs
+            var videoRegex = new Regex(@"<video([^>]+)src=[""']([^""']+)[""']([^>]*>)", RegexOptions.IgnoreCase);
+            htmlContent = videoRegex.Replace(htmlContent, match =>
+            {
+                var beforeSrc = match.Groups[1].Value;
+                var url = match.Groups[2].Value;
+                var afterSrc = match.Groups[3].Value;
+
+                if (IsValidVideoUrl(url))
+                {
+                    var fileName = GetFileNameFromCloudinaryUrl(url);
+                    var localPath = $"../assets/video/{fileName}";
+                    return $"<video{beforeSrc}src=\"{localPath}\"{afterSrc}";
+                }
+
+                return match.Value;
+            });
+
+            // Replace source URLs in video/audio tags
+            var sourceRegex = new Regex(@"<source([^>]+)src=[""']([^""']+)[""']([^>]*>)", RegexOptions.IgnoreCase);
+            htmlContent = sourceRegex.Replace(htmlContent, match =>
+            {
+                var beforeSrc = match.Groups[1].Value;
+                var url = match.Groups[2].Value;
+                var afterSrc = match.Groups[3].Value;
+
+                if (IsValidVideoUrl(url) || IsValidAudioUrl(url))
+                {
+                    var fileName = GetFileNameFromCloudinaryUrl(url);
+                    var folder = IsValidVideoUrl(url) ? "video" : "audio";
+                    var localPath = $"../assets/{folder}/{fileName}";
+                    return $"<source{beforeSrc}src=\"{localPath}\"{afterSrc}";
+                }
+
+                return match.Value;
+            });
+
+            return htmlContent;
         }
 
         private string GetAssetFolder(string fileUrl)
@@ -502,43 +933,6 @@ namespace Resource.Application.Handlers.Exporter
             }
         }
 
-        private async Task CopyAssetsToArchiveAsync(ZipArchive archive, LessonExportModel lesson)
-        {
-            // This method should copy actual asset files to the archive
-            // Implementation depends on your file storage system
-
-            foreach (var section in lesson.Sections)
-            {
-                foreach (var content in section.Contents)
-                {
-                    if (!string.IsNullOrEmpty(content.FileUrl))
-                    {
-                        try
-                        {
-                            var fileName = content.FileName ?? Path.GetFileName(content.FileUrl);
-                            if (string.IsNullOrWhiteSpace(Path.GetExtension(fileName)))
-                            {
-                                var urlExtension = Path.GetExtension(content.FileUrl);
-                                if (!string.IsNullOrWhiteSpace(urlExtension))
-                                {
-                                    fileName += urlExtension;
-                                }
-                            }
-                            var assetFolder = GetAssetFolder(content.FileUrl);
-                            var assetPath = $"assets/{assetFolder}/{fileName}";
-
-                            // Copy file to archive (you'll need to implement based on your storage)
-                            await CopyFileToArchiveAsync(archive, content.FileUrl, assetPath);
-                        }
-                        catch (Exception ex)
-                        {
-                            _logger.LogError(ex, $"Failed to copy asset {content.FileUrl} to archive");
-                        }
-                    }
-                }
-            }
-        }
-
         private async Task CopyFileToArchiveAsync(ZipArchive archive, string sourceUrl, string targetPath)
         {
             var entry = archive.CreateEntry(targetPath);
@@ -560,34 +954,6 @@ namespace Resource.Application.Handlers.Exporter
             }
         }
 
-        private async Task<string> GenerateHtmlContentAsync(ContentExportModel content, string title)
-        {
-            var template = $@"<!DOCTYPE html>
-                <html lang=""en"">
-                <head>
-                    <meta charset=""UTF-8"">
-                    <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
-                    <title>{title} - Content {content.Id}</title>
-                    <link rel=""stylesheet"" href=""../../config/style.css"">
-                </head>
-                <body>
-                    <div class=""content-container"">
-                        <h1 class=""content-title"">{title}</h1>
-                        <div class=""content-body"">
-                            {content.ContentBody}
-                        </div>
-                    </div>
-                    <script>
-                        // Add any interactive features here
-                        document.addEventListener('DOMContentLoaded', function() {{
-                            console.log('Content {content.Id} loaded');
-                        }});
-                    </script>
-                </body>
-                </html>";
-            return template;
-        }
-
         private async Task CreateConfigAsync(ZipArchive archive)
         {
             // Get the export.min.css content from your configuration or file system
@@ -601,43 +967,45 @@ namespace Resource.Application.Handlers.Exporter
 
         private async Task<string> GetExportCssContentAsync()
         {
-            // This should read your actual export.min.css file
-            var cssPath = _configuration["ExportCssPath"] ?? "wwwroot/css/export.min.css";
-
-            if (File.Exists(cssPath))
-            {
-                return await File.ReadAllTextAsync(cssPath);
-            }
-
-            // Fallback CSS if file not found
-            return @"
+            var customCss = @"
                 .content-container {
                     max-width: 1200px;
                     margin: 0 auto;
                     padding: 20px;
                     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                 }
-                
+        
                 .content-body {
                     line-height: 1.6;
                     color: #333;
                 }
-                
+        
                 .content-body h1, .content-body h2, .content-body h3 {
                     margin-top: 2em;
                     margin-bottom: 1em;
                     color: #2c3e50;
                 }
-                
+        
                 .content-body p {
                     margin-bottom: 1em;
                 }
-                
+        
                 .content-body img {
                     max-width: 100%;
                     height: auto;
                 }
             ";
+
+            var cssPath = _configuration["ExportCssPath"] ?? "wwwroot/css/export.min.css";
+            string fileCss = string.Empty;
+
+            if (File.Exists(cssPath))
+            {
+                fileCss = await File.ReadAllTextAsync(cssPath);
+            }
+
+            // Always include custom CSS
+            return fileCss + customCss;
         }
     }
 }
