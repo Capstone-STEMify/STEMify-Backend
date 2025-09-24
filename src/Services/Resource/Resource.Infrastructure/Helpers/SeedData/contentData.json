@@ -1,27 +1,24 @@
 [
   {
     "ContentType": "Text",
-    "ContentBody": "## **STRUCTURE**\n\nWhen starting Urban Planning, you will be able to:\n\n- **Recognize** that a city is a large community made up of many smaller communities, where many people live and work together.  \n- **Explain** the needs and challenges of people living in a city as well as potential problems or design constraints in particular cities.  \n- **Construct** models of a solar panel array for the city’s sustainable infrastructure.  \n- **Build** a unified city layout planning out the energy, transportation, green spaces, and housing for the community to live.  \n- **Reflect** on the challenges that urban planners face in creating sustainable cities through student designs.  \n- **Extend** learning through opportunities to expand city design with a focus on sustainability and innovation.",
-    "FileName": "",
-    "FileUrl": "",
+    "ContentBody": "<h1 class=\"text-2xl font-bold text-center mb-4\">🎬 Video Test</h1>\n<div class=\"media-item flex justify-center\">\n<video class=\"w-full max-w-md rounded-lg shadow-md\" controls>\n<source src=\"https://res.cloudinary.com/dtjgueyp2/video/upload/vd-63.mp4\" type=\"video/mp4\">\nYour browser does not support the video tag.\n</video>\n</div>",
+    "FileName": "Video Test",
     "UploadDate": "2025-06-19T00:00:00Z",
     "Status": "Published",
     "SectionId": 1
   },
   {
     "ContentType": "Text",
-    "ContentBody": "# **Facilitation and Collaboration Work**\n\n*Strategies on how to facilitate collaborative environments between students during the lesson.*\n\nThe nature of this lesson is for large group work as this lesson is heavy on material usage with STEAM Classroom.\n\n---\n\n### **Warm-up and Imagine**\n\nStudents can read and answer questions independently or as a group during [Warm-up](#) and [Imagine](#) sections.\n\n---\n\n### **Create and Build**\n\nDuring the [Create](#) and [Build](#) sections of this lesson it is great for students to work in groups of 3–5 building a city together. Sharing ideas among peers and helping each other is encouraged during this process. You can have students in each group work on a unique city or even combine all groups' cities into one large classroom cityscape.\n\n---\n\n### **Reflect**\n\nFor the **Reflect** section, this can be a large classroom discussion or within each group. You can use the **Student Journal** asset as a helpful resource to capture ideas and processes on the computer or printed ahead and distributed.\n\n---\n\n### **Challenges**\n\nWhen approaching the [Challenges](#) section, this is an opportunity for groups collectively to research a topic of interest by searching on their own or start from a list of student-friendly resources online. When exploring a topic of interest student groups will apply this knowledge to extend their projects.",
-    "FileName": "",
-    "FileUrl": "",
+    "ContentBody": "<h1 class=\"text-2xl font-bold text-center mb-4\">🎵 Audio Test</h1>\n<div class=\"media-item flex justify-center\">\n<audio class=\"w-full max-w-md\" controls>\n<source src=\"https://res.cloudinary.com/dtjgueyp2/video/upload/SSvid.net--S%C6%A0N-T%C3%99NG-M-TP-%C4%90%E1%BB%AANG-L%C3%80M-TR%C3%81I-TIM-ANH-%C4%90AU_ijbhqk.mp3\" type=\"audio/mpeg\">\nYour browser does not support the audio element.\n</audio>\n</div>",
+    "FileName": "Audio Test",
     "UploadDate": "2025-06-19T00:00:00Z",
     "Status": "Published",
     "SectionId": 2
   },
   {
-    "ContentType": "Video",
-    "ContentBody": "In the philosophy of Greek philosopher Plato, he saw geometry and mathematics existing in their own ideal world. The 5 Platonic solids are connected to nature through the association of natural elements earth, fire, air, water, and the universe from which the world was made. Explore how humans interact with geometry and mathematics and realize the beauty behind them in everyday life.",
+    "ContentType": "Text",
+    "ContentBody": "<h1 class=\"text-2xl font-bold text-center mb-4\">📸 Image Test</h1>\n<div class=\"media-item flex justify-center\">\n<img class=\"rounded-lg shadow-md\" src=\"https://res.cloudinary.com/dgdi9wvpz/image/upload/v1758210088/l8jsudmgw25jwk0y0pwu.png\" alt=\"Test Image\">\n</div>",
     "FileName": "Build the Platonic Solids",
-    "FileUrl": "https://www.youtube.com/watch?v=ubChdzfykHg",
     "UploadDate": "2025-06-19T00:00:00Z",
     "Status": "Published",
     "SectionId": 3
