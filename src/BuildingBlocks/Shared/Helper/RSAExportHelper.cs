@@ -398,6 +398,21 @@ namespace Shared.Helper
                     return new FileInfo(fileUrl).Length;
                 }
 
+                // If it's a remote URL (e.g., Cloudinary)
+                if (Uri.IsWellFormedUriString(fileUrl, UriKind.Absolute) &&
+                    (fileUrl.StartsWith("http://") || fileUrl.StartsWith("https://")))
+                {
+                    using var httpClient = new HttpClient();
+                    using var response = await httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Head, fileUrl));
+                    if (response.IsSuccessStatusCode)
+                    {
+                        if (response.Content.Headers.ContentLength.HasValue)
+                        {
+                            return response.Content.Headers.ContentLength.Value;
+                        }
+                    }
+                }
+
                 return 0;
             }
             catch
@@ -425,6 +440,70 @@ namespace Shared.Helper
                 using var remoteStream = await response.Content.ReadAsStreamAsync();
                 await remoteStream.CopyToAsync(entryStream);
             }
+        }
+
+        public static async Task<string> ReplaceUrlsWithLocalPathsForCourse(string htmlContent, bool isInCourse = false)
+        {
+            if (string.IsNullOrEmpty(htmlContent)) return htmlContent;
+
+            var assetPrefix = isInCourse ? "../../../assets" : "../assets";
+
+            // Replace image URLs
+            var imgRegex = new Regex(@"<img([^>]+)src=[""']([^""']+)[""']([^>]*>)", RegexOptions.IgnoreCase);
+            htmlContent = imgRegex.Replace(htmlContent, match =>
+            {
+                var beforeSrc = match.Groups[1].Value;
+                var url = match.Groups[2].Value;
+                var afterSrc = match.Groups[3].Value;
+
+                if (IsValidImageUrl(url))
+                {
+                    var fileName = GetFileNameFromCloudinaryUrl(url);
+                    var localPath = $"{assetPrefix}/images/{fileName}";
+                    return $"<img{beforeSrc}src=\"{localPath}\"{afterSrc}";
+                }
+
+                return match.Value;
+            });
+
+            // Replace video URLs
+            var videoRegex = new Regex(@"<video([^>]+)src=[""']([^""']+)[""']([^>]*>)", RegexOptions.IgnoreCase);
+            htmlContent = videoRegex.Replace(htmlContent, match =>
+            {
+                var beforeSrc = match.Groups[1].Value;
+                var url = match.Groups[2].Value;
+                var afterSrc = match.Groups[3].Value;
+
+                if (IsValidVideoUrl(url))
+                {
+                    var fileName = GetFileNameFromCloudinaryUrl(url);
+                    var localPath = $"{assetPrefix}/video/{fileName}";
+                    return $"<video{beforeSrc}src=\"{localPath}\"{afterSrc}";
+                }
+
+                return match.Value;
+            });
+
+            // Replace source URLs in video/audio tags
+            var sourceRegex = new Regex(@"<source([^>]+)src=[""']([^""']+)[""']([^>]*>)", RegexOptions.IgnoreCase);
+            htmlContent = sourceRegex.Replace(htmlContent, match =>
+            {
+                var beforeSrc = match.Groups[1].Value;
+                var url = match.Groups[2].Value;
+                var afterSrc = match.Groups[3].Value;
+
+                if (IsValidVideoUrl(url) || IsValidAudioUrl(url))
+                {
+                    var fileName = GetFileNameFromCloudinaryUrl(url);
+                    var folder = IsValidVideoUrl(url) ? "video" : "audio";
+                    var localPath = $"{assetPrefix}/{folder}/{fileName}";
+                    return $"<source{beforeSrc}src=\"{localPath}\"{afterSrc}";
+                }
+
+                return match.Value;
+            });
+
+            return htmlContent;
         }
     }
 }

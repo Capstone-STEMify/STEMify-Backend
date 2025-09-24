@@ -200,6 +200,114 @@ namespace Resource.Application.Models.ExportData
         public bool IsCorrect { get; set; }
     }
 
+    public class CourseManifestModel
+    {
+        [JsonPropertyName("id")]
+        public string Id { get; set; } = string.Empty;
+
+        [JsonPropertyName("title")]
+        public string Title { get; set; } = string.Empty;
+
+        [JsonPropertyName("description")]
+        public string Description { get; set; } = string.Empty;
+
+        [JsonPropertyName("author")]
+        public string Author { get; set; } = "STEM Education Team";
+
+        [JsonPropertyName("version")]
+        public string Version { get; set; } = "1.0.0";
+
+        [JsonPropertyName("createdAt")]
+        public DateTime CreatedAt { get; set; }
+
+        [JsonPropertyName("lastModified")]
+        public DateTime LastModified { get; set; }
+
+        [JsonPropertyName("totalLessons")]
+        public int TotalLessons { get; set; }
+
+        [JsonPropertyName("duration")]
+        public int Duration { get; set; }
+
+        [JsonPropertyName("lessons")]
+        public List<LessonManifest> Lessons { get; set; } = new();
+
+        [JsonPropertyName("assets")]
+        public AssetsManifest Assets { get; set; } = new();
+
+        [JsonPropertyName("metadata")]
+        public CourseMetadata Metadata { get; set; } = new();
+    }
+
+    public class LessonManifest
+    {
+        [JsonPropertyName("id")]
+        public string Id { get; set; } = string.Empty;
+
+        [JsonPropertyName("title")]
+        public string Title { get; set; } = string.Empty;
+
+        [JsonPropertyName("description")]
+        public string Description { get; set; } = string.Empty;
+
+        [JsonPropertyName("folder")]
+        public string Folder { get; set; } = string.Empty;
+
+        [JsonPropertyName("duration")]
+        public int Duration { get; set; }
+
+        [JsonPropertyName("totalSlides")]
+        public int TotalSlides { get; set; }
+
+        [JsonPropertyName("tags")]
+        public List<string> Tags { get; set; } = new();
+
+        [JsonPropertyName("difficulty")]
+        public string Difficulty { get; set; } = "easy";
+
+        [JsonPropertyName("learningOutcome")]
+        public string LearningOutcome { get; set; } = string.Empty;
+
+        [JsonPropertyName("hasMedia")]
+        public bool HasMedia { get; set; }
+    }
+
+    public class CourseMetadata
+    {
+        [JsonPropertyName("language")]
+        public string Language { get; set; } = "vi";
+
+        [JsonPropertyName("subject")]
+        public string Subject { get; set; } = "STEM";
+
+        [JsonPropertyName("grade")]
+        public string Grade { get; set; } = "K-12";
+
+        [JsonPropertyName("level")]
+        public string Level { get; set; } = string.Empty;
+
+        [JsonPropertyName("keywords")]
+        public List<string> Keywords { get; set; } = new();
+
+        [JsonPropertyName("license")]
+        public string License { get; set; } = "CC-BY-4.0";
+
+        [JsonPropertyName("customMetadata")]
+        public Dictionary<string, object> CustomMetadata { get; set; } = new();
+    }
+
+    public class CourseExportModel
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string Level { get; set; } = string.Empty;
+        public int Duration { get; set; }
+        public DateTimeOffset CreatedDate { get; set; }
+        public List<string> Topics { get; set; } = new();
+        public List<LessonExportModel> Lessons { get; set; } = new();
+    }
+
     public class LessonExportModel
     {
         public int Id { get; set; }

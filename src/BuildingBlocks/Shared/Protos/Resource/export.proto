@@ -15,10 +15,9 @@ service ExportService {
     };
   }
   
-  rpc ExportLessons(ExportLessonsRequest) returns (ExportLessonsResponse) {
+  rpc ExportCourse(ExportCourseRequest) returns (ExportCourseResponse) {
     option (google.api.http) = {
-      post: "/api/lessons/export"
-      body: "*"
+      get: "/api/courses/{courseId}/export"
     };
   }
 }
@@ -33,11 +32,11 @@ message ExportLessonResponse {
   int32 size = 3;
 }
 
-message ExportLessonsRequest {
-  repeated int32 lessonIds = 1;
+message ExportCourseRequest {
+  int32 courseId = 1;
 }
 
-message ExportLessonsResponse {
+message ExportCourseResponse {
   bytes zipData = 1;
   string filename = 2;
   int32 size = 3;

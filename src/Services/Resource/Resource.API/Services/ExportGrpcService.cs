@@ -41,5 +41,28 @@ namespace Resource.API.Services
                 throw new RpcException(new Status(StatusCode.Internal, "An error occurred while exporting the lesson"));
             }
         }
+
+        public override async Task<ExportCourseResponse> ExportCourse(
+            ExportCourseRequest request,
+            ServerCallContext context)
+        {
+            try
+            {
+                var query = new GetExportedCourse(request.CourseId);
+                var result = await _mediator.Send(query, context.CancellationToken);
+
+                return result;
+            }
+            catch (ArgumentException ex)
+            {
+                _logger.LogWarning("Course not found: {Message}", ex.Message);
+                throw new RpcException(new Status(StatusCode.NotFound, ex.Message));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error exporting course {CourseId}", request.CourseId);
+                throw new RpcException(new Status(StatusCode.Internal, "An error occurred while exporting the course"));
+            }
+        }
     }
 }
