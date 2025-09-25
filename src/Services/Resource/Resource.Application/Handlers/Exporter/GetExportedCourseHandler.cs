@@ -97,7 +97,7 @@ namespace Resource.Application.Handlers.Exporter
                 CreatedDate = course.CreatedDate,
                 Topics = course.Lessons.SelectMany(l => l.LessonTopics).Select(t => t.Topic.Name.Trim()).ToList() ?? new List<string>(),
                 Lessons = course.Lessons
-                    .Where(l => l.Status == Domain.Enums.LessonStatus.Published)
+                    //.Where(l => l.Status == Domain.Enums.LessonStatus.Published)
                     .OrderBy(l => l.OrderIndex)
                     .Select(l => new LessonExportModel
                     {
@@ -119,7 +119,7 @@ namespace Resource.Application.Handlers.Exporter
                                 OrderIndex = s.OrderIndex,
                                 Duration = s.Duration,
                                 Contents = s.Contents
-                                    .Where(c => c.Status == Domain.Enums.ContentStatus.Published)
+                                    //.Where(c => c.Status == Domain.Enums.ContentStatus.Published)
                                     .Select(c => new ContentExportModel
                                     {
                                         Id = c.Id,
@@ -127,7 +127,7 @@ namespace Resource.Application.Handlers.Exporter
                                         ContentBody = c.ContentBody
                                     }).ToList(),
                                 Quizzes = s.Quizzes
-                                    .Where(q => q.Status == Domain.Enums.QuizStatus.Published)
+                                    //.Where(q => q.Status == Domain.Enums.QuizStatus.Published)
                                     .Select(q => new QuizExportDataModel
                                     {
                                         Id = q.Id,
