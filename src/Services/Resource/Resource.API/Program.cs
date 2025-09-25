@@ -104,6 +104,18 @@ public class Program
         builder.Logging.SetMinimumLevel(LogLevel.Information);
         builder.Logging.AddConsole();
         // Configure gRPC services with enhanced logging
+
+        builder.Services.AddGrpcSwagger();
+        builder.Services.AddSwaggerGen(c =>
+        {
+            c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+            {
+                Title = "Resource Service API",
+                Version = "v1",
+                Description = "gRPC service with HTTP/JSON transcoding"
+            });
+        });
+
         builder
             .Services.AddGrpc(options =>
             {
@@ -114,6 +126,13 @@ public class Program
             .AddJsonTranscoding();
 
         var app = builder.Build();
+
+        app.UseSwagger();
+        app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "Resource Service v1");
+            c.RoutePrefix = "swagger";
+        });
 
         app.MapDefaultEndpoints();
 
@@ -244,6 +263,8 @@ public class Program
         app.MapGrpcService<KitGrpcService>();
         app.MapGrpcService<KitImageGrpcService>();
         app.MapGrpcService<CurriculumCourseGrpcService>();
+        app.MapGrpcService<LessonAssetGrpcService>();
+        app.MapGrpcService<ExportGrpcService>();
 
         Console.WriteLine("🔧 Resource API - gRPC services mapped successfully");
 

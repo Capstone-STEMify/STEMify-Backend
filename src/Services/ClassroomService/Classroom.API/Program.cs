@@ -86,6 +86,17 @@ builder.WebHost.ConfigureKestrel(options =>
 
 // Add services to the container.
 
+builder.Services.AddGrpcSwagger();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "Classroom Service API",
+        Version = "v1",
+        Description = "gRPC service with HTTP/JSON transcoding"
+    });
+});
+
 builder.Services.AddGrpc().AddJsonTranscoding();
 builder.Services.AddControllers();
 
@@ -123,6 +134,13 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+app.UseSwagger();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Classroom Service v1");
+    c.RoutePrefix = "swagger";
+});
 
 app.MapDefaultEndpoints();
 

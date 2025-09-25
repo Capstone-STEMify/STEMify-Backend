@@ -19,6 +19,7 @@ namespace Resource.Application.Extensions.Mapping
                 Status = (Shared.Protos.Resource.SectionStatus)model.Status,
                 LessonId = model.LessonId,
                 OrderIndex = model.OrderIndex,
+                IsVisibleToStudent = model.IsVisibleToStudent,
             };
 
             grpcSection.ContentIds.AddRange(model.ContentIds ?? new List<int>());

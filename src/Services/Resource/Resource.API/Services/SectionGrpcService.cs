@@ -30,6 +30,7 @@ namespace Resource.API.Services
                     Duration = request.Duration,
                     Status = request.Status,
                     LessonId = request.LessonId,
+                    IsVisibleToStudent = request.IsVisibleToStudent,
                 };
 
                 var result = await _mediator.Send(command);
@@ -82,6 +83,7 @@ namespace Resource.API.Services
                     Duration = request.Duration,
                     Status = request.Status,
                     Title = request.Title,
+                    IsVisibleToStudent = request.IsVisibleToStudent,
                 };
 
                 var result = await _mediator.Send(command);

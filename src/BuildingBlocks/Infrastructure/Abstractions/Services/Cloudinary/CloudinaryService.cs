@@ -19,34 +19,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                     configuration["Cloudinary:ApiSecret"]
                 )
             );
-        }
-
-        public async Task<UploadVideoResponse> UploadVideoAsync(string filePath, string publicId)
-        {
-            try
-            {
-                var uploadParams = new VideoUploadParams
-                {
-                    File = new FileDescription(filePath),
-                    PublicId = publicId,
-                    Overwrite = true,
-                };
-
-                var uploadResult = await _cloudinary.UploadAsync(uploadParams);
-
-                var duration = TimeSpan.FromSeconds(uploadResult.Duration);
-
-                return new UploadVideoResponse
-                {
-                    VideoUri = uploadResult.Url.ToString(),
-                    Duration = (int)duration.TotalMinutes,
-                };
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error uploading video: {ex.Message}");
-            }
-        }
+        }       
 
         public async Task DeleteVideoAsync(string publicId)
         {
@@ -74,24 +47,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
             }
         }
 
-        public async Task<string> UploadImageAsync(UploadImageRequest file)
-        {
-            var fileName = Guid.NewGuid() + Path.GetExtension(file.File.FileName);
-            using (var stream = file.File.OpenReadStream())
-            {
-                var uploadParams = new ImageUploadParams
-                {
-                    File = new FileDescription(fileName, stream),
-                    PublicId = Path.GetFileNameWithoutExtension(fileName),
-                    Overwrite = true,
-                };
-
-                var uploadResult = await _cloudinary.UploadAsync(uploadParams);
-                return uploadResult.Url.ToString();
-            }
-        }
-
-        public async Task<string> UploadImageAsync(UploadImageBytesRequest file)
+        public async Task<UploadAssetResponse> UploadImageAsync(UploadImageBytesRequest file)
         {
             using (var stream = new MemoryStream(file.FileBytes))
             {
@@ -102,40 +58,20 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                 };
 
                 var uploadResult = await _cloudinary.UploadAsync(uploadParams);
-                return uploadResult.Url.ToString();
-            }
-        }
-
-        public async Task<string> UploadFileAsync(string filePath, string publicId)
-        {
-            try
-            {
-                string fileExtension = Path.GetExtension(filePath);
-                string publicIdWithoutExtension = Path.GetFileNameWithoutExtension(publicId);
-
-                using (var stream = System.IO.File.OpenRead(filePath))
+                return new UploadAssetResponse
                 {
-                    var uploadParams = new RawUploadParams
-                    {
-                        File = new FileDescription(filePath),
-                        PublicId = publicIdWithoutExtension,
-                        Overwrite = true,
-                        UseFilename = true,
-                        UniqueFilename = false,
-                    };
-
-                    var uploadResult = await _cloudinary.UploadAsync(uploadParams);
-
-                    return uploadResult.Url.ToString();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error uploading file: {ex.Message}");
+                    AssetUrl = uploadResult.Url.ToString(),
+                    Size = uploadResult.Bytes,
+                    Width = uploadResult.Width,
+                    Height = uploadResult.Height,
+                    Format = uploadResult.Format,
+                    Type = uploadResult.ResourceType,
+                    PublicId = uploadResult.PublicId
+                };
             }
         }
 
-        public async Task<string> UploadDocumentAsync(UploadDocumentBytesRequest request)
+        public async Task<UploadAssetResponse> UploadDocumentAsync(UploadDocumentBytesRequest request)
         {
             try
             {
@@ -149,7 +85,14 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                     };
 
                     var uploadResult = await _cloudinary.UploadAsync(uploadParams);
-                    return uploadResult.Url.ToString();
+                    return new UploadAssetResponse
+                    {
+                        AssetUrl = uploadResult.Url.ToString(),
+                        Format = Path.GetExtension(request.FileName).Trim('.'),
+                        Type = "raw",
+                        Size = request.FileBytes.Length,
+                        PublicId = uploadResult.PublicId
+                    };
                 }
             }
             catch (Exception ex)
@@ -158,7 +101,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
             }
         }
 
-        public async Task<UploadVideoResponse> UploadVideoAsync(UploadVideoBytesRequest request)
+        public async Task<UploadAssetResponse> UploadVideoAsync(UploadVideoBytesRequest request)
         {
             try
             {
@@ -175,10 +118,14 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
 
                     var duration = TimeSpan.FromSeconds(uploadResult.Duration);
 
-                    return new UploadVideoResponse
+                    return new UploadAssetResponse
                     {
-                        VideoUri = uploadResult.Url.ToString(),
-                        Duration = (int)duration.TotalMinutes,
+                        AssetUrl = uploadResult.Url.ToString(),
+                        Duration = (int?)TimeSpan.FromSeconds(uploadResult.Duration).TotalMinutes,
+                        Format = Path.GetExtension(request.FileName).Trim('.'),
+                        Type = "video",
+                        Size = request.FileBytes.Length,
+                        PublicId = uploadResult.PublicId
                     };
                 }
             }

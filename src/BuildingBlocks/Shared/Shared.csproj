@@ -10,6 +10,8 @@
     <PackageReference Include="Grpc.AspNetCore" Version="2.57.0" />
     <PackageReference Include="MediatR" Version="12.5.0" />
     <PackageReference Include="Microsoft.AspNetCore.Grpc.JsonTranscoding" Version="8.0.19" />
+    <PackageReference Include="Microsoft.AspNetCore.Grpc.Swagger" Version="0.8.19" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="8.1.4" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Services\Email\" />
@@ -25,6 +27,9 @@
     <Protobuf Include="Protos\Resource\curriculum_course.proto">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Protobuf>
+    <Protobuf Include="Protos\Resource\export.proto">
+      <GrpcServices>Both</GrpcServices>
+    </Protobuf>
     <Protobuf Include="Protos\Resource\question.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\quiz.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\content.proto" GrpcServices="Both" />
@@ -32,6 +37,7 @@
     <Protobuf Include="Protos\Resource\lesson.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\course.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\skill.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\lesson_asset.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\program_learning_outcome.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\kit_image.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\kit.proto">

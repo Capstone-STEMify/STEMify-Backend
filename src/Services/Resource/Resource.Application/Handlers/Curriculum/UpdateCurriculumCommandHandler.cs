@@ -105,9 +105,8 @@ namespace Resource.Application.Handlers.Curriculum
                 {
                     FileBytes = request.ImageBytes,
                     FileName = $"{request.Title}-image",
-                    ContentType = "image/jpeg",
                 };
-                curriculum.ImageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                curriculum.ImageUrl = (await _cloudinaryService.UploadImageAsync(uploadRequest)).AssetUrl;
             }
 
             curriculum.Title = string.IsNullOrWhiteSpace(request.Title) ? curriculum.Title : request.Title;

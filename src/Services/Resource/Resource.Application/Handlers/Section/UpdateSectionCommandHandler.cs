@@ -36,6 +36,8 @@ namespace Resource.Application.Handlers.Section
                     section.Title = request.Title;
                 if (request.Duration.HasValue)
                     section.Duration = request.Duration.Value;
+                if (request.IsVisibleToStudent.HasValue)
+                    section.IsVisibleToStudent = request.IsVisibleToStudent.Value;
 
                 section.Status = (Domain.Enums.SectionStatus)(int)request.Status;
 
@@ -59,6 +61,7 @@ namespace Resource.Application.Handlers.Section
                     Status = (SectionStatus)section.Status,
                     OrderIndex = section.OrderIndex,
                     LessonId = section.LessonId,
+                    IsVisibleToStudent = section.IsVisibleToStudent
                 };
                 response.QuizIds.AddRange(
                     section.Quizzes?.Select(x => x.Id) ?? Enumerable.Empty<int>()

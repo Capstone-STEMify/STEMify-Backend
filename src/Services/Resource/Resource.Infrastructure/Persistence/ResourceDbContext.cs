@@ -54,6 +54,10 @@ public partial class ResourceDbContext : DbContext
     public virtual DbSet<KitImage> KitImages { get; set; }
 
     public virtual DbSet<CurriculumKit> CurriculumKits { get; set; }
+    public virtual DbSet<LessonAsset> LessonAssets { get; set; }
+    public virtual DbSet<LessonAssetTag> LessonAssetTags { get; set; }
+    public virtual DbSet<Tag> Tags { get; set; }
+
 
     //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     //{
@@ -316,6 +320,9 @@ public partial class ResourceDbContext : DbContext
                 .Property(e => e.Status)
                 .HasDefaultValue(Resource.Domain.Enums.SectionStatus.Draft)
                 .HasConversion<string>();
+
+            entity.Property(e => e.IsVisibleToStudent)  
+                .HasDefaultValue(true);
         });
 
         modelBuilder.Entity<Content>(entity =>

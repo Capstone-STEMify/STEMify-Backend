@@ -87,10 +87,28 @@ public class Program
             );
         });
 
+        builder.Services.AddGrpcSwagger();
+        builder.Services.AddSwaggerGen(c =>
+        {
+            c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+            {
+                Title = "Notification Service API",
+                Version = "v1",
+                Description = "gRPC service with HTTP/JSON transcoding"
+            });
+        });
+
         // Add services to the container.
         builder.Services.AddGrpc().AddJsonTranscoding();
 
         var app = builder.Build();
+
+        app.UseSwagger();
+        app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "Notification Service v1");
+            c.RoutePrefix = "swagger";
+        });
 
         app.MapDefaultEndpoints();
 

@@ -40,6 +40,7 @@ namespace Resource.Application.Handlers.Section
                     Status = (SectionStatus)section.Status,
                     OrderIndex = section.OrderIndex,
                     LessonId = section.LessonId,
+                    IsVisibleToStudent = section.IsVisibleToStudent
                 };
                 response.QuizIds.AddRange(
                     section.Quizzes?.Select(x => x.Id) ?? Enumerable.Empty<int>()

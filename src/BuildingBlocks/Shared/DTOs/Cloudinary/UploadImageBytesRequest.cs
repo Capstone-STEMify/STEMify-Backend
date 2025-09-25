@@ -6,7 +6,6 @@ namespace Shared.DTOs.Cloudinary
     {
         public byte[] FileBytes { get; set; }
         public string FileName { get; set; }
-        public string ContentType { get; set; }
     }
 
     public class UploadImageBytesRequestValidator : AbstractValidator<UploadImageBytesRequest>
@@ -21,11 +20,6 @@ namespace Shared.DTOs.Cloudinary
                 .Must(bytes => bytes.Length <= 5 * 1024 * 1024) // 5 MB limit
                 .WithMessage("File size must not exceed 5 MB.");
             RuleFor(x => x.FileName).NotEmpty().WithMessage("File name is required.");
-            RuleFor(x => x.ContentType)
-                .NotEmpty()
-                .WithMessage("Content type is required.")
-                .Must(type => type.StartsWith("image/"))
-                .WithMessage("Content type must be an image.");
         }
     }
 }

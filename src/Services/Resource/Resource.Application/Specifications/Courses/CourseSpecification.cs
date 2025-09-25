@@ -23,6 +23,29 @@ namespace Resource.Application.Specifications.Courses
         }
     }
 
+    public class CourseDetailByIdSpecification : Specification<Course>
+    {
+        public CourseDetailByIdSpecification(int id)
+        {
+            Query
+                .Where(c => c.Id == id)
+                .Include(c => c.CourseLearningOutcomes)
+                .Include(c => c.Lessons)
+                    .ThenInclude(l => l.LessonStandards)
+                        .ThenInclude(ls => ls.Standard)
+                .Include(c => c.Lessons)
+                    .ThenInclude(l => l.LessonTopics)
+                        .ThenInclude(st => st.Topic)
+                .Include(c => c.Lessons)
+                    .ThenInclude(l => l.LessonSkills)
+                        .ThenInclude(st => st.Skill)
+                .Include(c => c.Lessons)
+                    .ThenInclude(l => l.Sections)
+                        .ThenInclude(st => st.Contents)
+                ;
+        }
+    }
+
     public class CourseWithIncludesSpecification : Specification<Course>
     {
         public CourseWithIncludesSpecification()

@@ -19,6 +19,7 @@ namespace Resource.Domain.Entities
 
         [ForeignKey("Lesson")]
         public int LessonId { get; set; }
+        public bool IsVisibleToStudent { get; set; } = true;
 
         // Navigation properties
         public virtual Lesson Lesson { get; set; }

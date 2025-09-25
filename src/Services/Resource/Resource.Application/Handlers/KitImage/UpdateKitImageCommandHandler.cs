@@ -45,9 +45,8 @@ namespace Resource.Application.Handlers.KitImage
                     {
                         FileBytes = request.ImageBytes,
                         FileName = $"{request.AltText}-image",
-                        ContentType = "image/jpeg",
                     };
-                    imageUrl = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                    imageUrl = (await _cloudinaryService.UploadImageAsync(uploadRequest)).AssetUrl;
                 }
                 kitImage.ImageUrl = imageUrl;
 
