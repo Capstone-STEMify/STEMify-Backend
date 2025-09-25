@@ -77,7 +77,7 @@ namespace Resource.Application.Handlers.Content
                         ContentBody = content.ContentBody,
                         ContentType = (ContentType)content.ContentType,
                         FileName = content.FileName,
-                        FileUrl = content.FileUrl,
+                        FileUrl = content.FileUrl ?? "",
                         UploadDate = content.UploadDate.HasValue
                             ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                                 content.UploadDate.Value

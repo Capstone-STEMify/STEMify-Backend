@@ -428,18 +428,62 @@ namespace Shared.Helper
 
             if (File.Exists(sourceUrl))
             {
+                // Local file
                 using var fileStream = File.OpenRead(sourceUrl);
                 await fileStream.CopyToAsync(entryStream);
             }
-            else if (Uri.IsWellFormedUriString(sourceUrl, UriKind.Absolute) &&
-                     (sourceUrl.StartsWith("http://") || sourceUrl.StartsWith("https://")))
+            else
             {
-                using var httpClient = new HttpClient();
-                var response = await httpClient.GetAsync(sourceUrl);
-                response.EnsureSuccessStatusCode();
-                using var remoteStream = await response.Content.ReadAsStreamAsync();
-                await remoteStream.CopyToAsync(entryStream);
+                // Remote file
+                await CopyRemoteFileToStreamAsync(sourceUrl, entryStream);
             }
+        }
+
+        public static async Task CopyRemoteFileToStreamAsync(string sourceUrl, Stream entryStream)
+        {
+            string safeUrl = NormalizeUrl(sourceUrl);
+
+            using var httpClient = new HttpClient();
+            using var response = await httpClient.GetAsync(new Uri(safeUrl));
+            response.EnsureSuccessStatusCode();
+
+            using var remoteStream = await response.Content.ReadAsStreamAsync();
+            await remoteStream.CopyToAsync(entryStream);
+        }
+
+        private static string NormalizeUrl(string sourceUrl)
+        {
+            // Already valid absolute?
+            if (Uri.TryCreate(sourceUrl, UriKind.Absolute, out var uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            {
+                return uri.AbsoluteUri;
+            }
+
+            // Try unescape → rebuild
+            try
+            {
+                var unescaped = Uri.UnescapeDataString(sourceUrl);
+                if (Uri.TryCreate(unescaped, UriKind.Absolute, out uri) &&
+                    (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+                {
+                    return uri.AbsoluteUri;
+                }
+            }
+            catch
+            {
+                // ignore bad escapes
+            }
+
+            // Last fallback: only replace spaces
+            var replaced = sourceUrl.Replace(" ", "%20");
+            if (Uri.TryCreate(replaced, UriKind.Absolute, out uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            {
+                return uri.AbsoluteUri;
+            }
+
+            throw new ArgumentException($"Invalid URL: {sourceUrl}", nameof(sourceUrl));
         }
 
         public static async Task<string> ReplaceUrlsWithLocalPathsForCourse(string htmlContent, bool isInCourse = false)
