@@ -117,8 +117,8 @@ services:
       - SendGridSettings__ApiKey=${SENDGRID_API_KEY}
       - SendGridSettings__FromEmail=stemify30062025@gmail.com
       - SendGridSettings__FromName=STEMify
-      - ClientApp__BaseUrl=https://www.stemifi.com,https://robotsteam.vn
-      - ClientApp=https://www.stemifi.com,https://robotsteam.vn
+      - ClientApp__BaseUrl=https://www.stemifi.com,https://robotsteam.com.vn
+      - ClientApp=https://www.stemifi.com,https://robotsteam.com.vn
       - IdentityServiceUrl=http://identity-service
     ports:
       - 7004:80
@@ -134,7 +134,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Docker
       - ASPNETCORE_URLS=http://+:80
       - IdentityServiceUrl=http://identity-service
-      - ClientApp=https://www.stemifi.com,https://robotsteam.vn
+      - ClientApp=https://www.stemifi.com,https://robotsteam.com.vn
     ports:
       - 6001:80
     restart: unless-stopped
@@ -166,9 +166,9 @@ services:
       - OpenIddict__ApiClientSecret=stemify-api-secret-key-2024-dev
       - OpenIddict__ForceRecreateClients=true
       - OpenIddict__DisableHttpsRequirement=true
-      - ClientApp=https://www.stemifi.com,https://robotsteam.vn
-      - OpenIddict__Issuer=https://www.stemifi.com,https://robotsteam.vn
-      - Cors__Origins=https://www.stemifi.com,https://robotsteam.vn
+      - ClientApp=https://www.stemifi.com,https://robotsteam.com.vn
+      - OpenIddict__Issuer=https://www.stemifi.com,https://robotsteam.com.vn
+      - Cors__Origins=https://www.stemifi.com,https://robotsteam.com.vn
     ports:
       - 5000:80
     depends_on:
