@@ -71,7 +71,6 @@ message CreateCurriculumRequest {
     google.protobuf.BytesValue image = 3;
     string description = 4;
     string createdByUserId = 5;
-    repeated int32 kitIds = 6;
 }
 
 message UpdateCurriculumRequest {
@@ -81,10 +80,6 @@ message UpdateCurriculumRequest {
     google.protobuf.BytesValue image = 4;
     google.protobuf.StringValue description = 5;
     CurriculumStatus status = 6;
-    KitIdsWrapper kitIds = 7;
-}
-message KitIdsWrapper {
-  repeated int32 values = 1;
 }
 
 message GetCurriculumRequest {

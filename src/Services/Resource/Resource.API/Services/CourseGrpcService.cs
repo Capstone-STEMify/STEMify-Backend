@@ -54,7 +54,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<CourseResponse> GetCourse(
+        public override async Task<CourseDetail> GetCourse(
             GetCourseRequest request,
             ServerCallContext context
         )

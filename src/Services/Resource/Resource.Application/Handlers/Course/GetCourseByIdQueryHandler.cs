@@ -8,7 +8,7 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
 {
-    public class GetCourseByIdQueryHandler : IRequestHandler<GetCourseByIdQuery, CourseResponse>
+    public class GetCourseByIdQueryHandler : IRequestHandler<GetCourseByIdQuery, CourseDetail>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly IUserCacheService _userCache;
@@ -19,7 +19,7 @@ namespace Resource.Application.Handlers.Course
             _userCache = userCache;
         }
 
-        public async Task<CourseResponse> Handle(
+        public async Task<CourseDetail> Handle(
             GetCourseByIdQuery request,
             CancellationToken cancellationToken
         )
@@ -41,7 +41,7 @@ namespace Resource.Application.Handlers.Course
                 //    );
                 //}
 
-                var response = new CourseResponse
+                var response = new CourseDetail
                 {
                     Id = course.Id,
                     Title = course.Title,

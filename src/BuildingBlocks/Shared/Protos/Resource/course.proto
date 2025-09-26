@@ -16,7 +16,7 @@ service CourseService {
             body: "*"
         };
     }
-    rpc GetCourse (GetCourseRequest) returns (CourseResponse) {
+    rpc GetCourse (GetCourseRequest) returns (CourseDetail) {
         option (google.api.http) = {
             get: "/api/courses/{id}"
         };
@@ -75,6 +75,7 @@ message Course {
     google.protobuf.Timestamp lastModifiedDate = 14;
     google.protobuf.Timestamp ReviewedAt = 15;
     google.protobuf.StringValue reviewedByUserId = 16;
+    int32 kitId = 17;
 }
 
 message CreateCourseRequest {
@@ -89,6 +90,7 @@ message CreateCourseRequest {
     string createdByUserId = 9;
     int32 ageRangeId = 10;
     repeated int32 curriculumIds = 11;
+    int32 kitId = 12;
 }
 
 message UpdateCourseRequest {
@@ -104,6 +106,7 @@ message UpdateCourseRequest {
     CourseStatus status = 10;
     google.protobuf.Int32Value ageRangeId = 11;
     repeated int32 curriculumIds = 12;
+    google.protobuf.Int32Value kitId = 13;
 }
 
 message GetCourseRequest {
@@ -126,6 +129,7 @@ message QueryCoursesRequest {
     google.protobuf.Int32Value topicId = 9;
     google.protobuf.Int32Value standardId = 10;
     string sortDirection = 11;
+    google.protobuf.Int32Value kitId = 12;
 }
 
 message CourseList {
@@ -159,10 +163,62 @@ message CourseResponse {
     repeated int32 curriculumIds = 24;
 }
 
+message CourseDetail {
+    int32 id = 1;
+    string title = 2;
+    string imageUrl = 3;
+    string slug = 4;
+    string description = 5;
+    string studentTasks = 6;
+    google.protobuf.StringValue prerequisites = 7;
+    int32 duration = 8;
+    CourseStatus status = 9;
+    CourseLevel level = 10;
+    string createdByUserId = 11;
+    google.protobuf.StringValue reviewedByUserId = 12;
+    int32 ageRangeId = 13;
+    google.protobuf.Timestamp createdDate = 14;
+    google.protobuf.Timestamp lastModifiedDate = 15;
+    google.protobuf.Timestamp reviewedAt = 16;
+    string ageRangeLabel = 17;
+    repeated string topicNames = 18;
+    repeated string skillNames = 19;
+    repeated string standardNames = 20;
+    repeated int32 lessonIds = 21;
+    string code = 22;
+    string createdByUserName = 23;
+    repeated int32 curriculumIds = 24;
+    CourseKitDetail kits = 25;
+}
+
 message PagedCourseList {
     repeated CourseResponse items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;
     int32 totalPages = 5;
+}
+
+message CourseKitDetail {
+    int32 id = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue description = 3;
+    int32 totalComponents = 4;
+    repeated CourseKitImageDetail kitImages = 5;
+    repeated CourseComponentDetail kitComponents = 6;
+}
+
+message CourseKitImageDetail {
+    int32 id = 1;
+    string imageUrl = 2;
+    string altText = 3;
+}
+
+message CourseComponentDetail {
+    int32 id = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue imageUrl = 3;
+    google.protobuf.StringValue description = 4;
+    int32 quantity = 5;
+    bool isMainComponent = 6;
 }
