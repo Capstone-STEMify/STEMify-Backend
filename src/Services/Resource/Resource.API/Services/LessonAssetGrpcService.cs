@@ -123,5 +123,26 @@ namespace Resource.API.Services
                 );
             }
         }
+
+        public async override Task<Empty> DeleteLessonAssetTags(
+            DeleteLessonAssetTagsRequet request, ServerCallContext context)
+        {
+            try
+            {
+                var command = new DeleteLessonAssetTagsCommand
+                {
+                    LessonAssetId = request.LessonAssetId,
+                    TagIds = request.TagIds.ToList(),
+                };
+                var result = await _mediator.Send(command);
+                return new Empty();
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"Delete Lesson Asset Tags failed: {ex.Message}")
+                );
+            }
+        }
     }
 }
