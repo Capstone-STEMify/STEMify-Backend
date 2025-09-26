@@ -12,7 +12,7 @@ namespace ApiGateway.Extensions
         {
             // Change routing urls to lowercase
             services.AddRouting(opt => opt.LowercaseUrls = true);
-
+            var haha = "https://www.stemifi.com,https://robotsteam.com.vn"!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             services.AddCors(options =>
             {
                 options.AddPolicy(
