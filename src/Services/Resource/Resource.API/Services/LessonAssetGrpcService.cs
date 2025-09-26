@@ -101,5 +101,27 @@ namespace Resource.API.Services
             }
         }
 
+        public async override Task<Empty> CreateLessonAssetTags(
+            CreateLessonAssetTagsRequet request, ServerCallContext context)
+        {
+            try
+            {
+                var command = new CreateLessonAssetTagsCommand
+                {
+                    LessonAssetId = request.LessonAssetId,
+                    TagIds = request.TagIds.ToList(),
+                    TagNames = request.TagNames.ToList(),
+                };
+
+                var result = await _mediator.Send(command);
+                return new Empty();
+            }
+            catch (Exception ex)
+            {
+                throw new RpcException(
+                    new Status(StatusCode.Internal, $"Create Lesson Asset Tags failed: {ex.Message}")
+                );
+            }
+        }
     }
 }

@@ -32,6 +32,13 @@ service LessonAssetService {
             get: "/api/lessons/{lessonId}/lesson-assets"
         };
     };
+
+    rpc CreateLessonAssetTags (CreateLessonAssetTagsRequet) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/api/lessons/{lessonId}/lesson-assets/{lessonAssetId}/tags"
+            body: "*"
+        };
+    }
     
 }
 
@@ -43,6 +50,13 @@ message CreateLessonAssetModel {
 message CreateLessonAssetsRequets {
     int32 lessonId = 1;
     repeated CreateLessonAssetModel lessonAssets = 2;
+}
+
+message CreateLessonAssetTagsRequet {
+    int32 lessonId = 1;
+    int32 lessonAssetId = 2;
+    repeated int32 tagIds = 3;
+    repeated string tagNames = 4;
 }
 
 message GetLessonAssetByIdRequest {
