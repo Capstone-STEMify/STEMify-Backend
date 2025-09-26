@@ -4,10 +4,11 @@ using Resource.Application.Commands.LessonAsset;
 using Resource.Application.Common.Interfaces;
 using Shared.DTOs.Cloudinary;
 using Shared.Helper;
+using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.LessonAsset
 {
-    public class CreateLessonAssetsCommandHandler : IRequestHandler<CreateLessonAssetsCommand, bool>
+    public class CreateLessonAssetsCommandHandler : IRequestHandler<CreateLessonAssetsCommand, CreateLessonAssetsResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly ICloudinaryService _cloudinaryService;
@@ -19,7 +20,7 @@ namespace Resource.Application.Handlers.LessonAsset
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
         }
-        public async Task<bool> Handle(CreateLessonAssetsCommand request, CancellationToken cancellationToken)
+        public async Task<CreateLessonAssetsResponse> Handle(CreateLessonAssetsCommand request, CancellationToken cancellationToken)
         {
             var lesson = await _unitOfWork.Lessons.FindByIdAsync(request.Assets.First().LessonId, cancellationToken);
             if (lesson == null)
@@ -85,9 +86,17 @@ namespace Resource.Application.Handlers.LessonAsset
             }
 
             await _unitOfWork.LessonAssets.AddRangeAsync(assetsList, cancellationToken);
-            var result = await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            return result > 0;
+            var response = new CreateLessonAssetsResponse();
+
+            response.Assets.AddRange(assetsList.Select(asset => new CreateLessonAssetResponseModel
+            {
+                Id = asset.Id,
+                AssetUrl = asset.AssetUrl
+            }));
+
+            return response;
         }
     }
 }

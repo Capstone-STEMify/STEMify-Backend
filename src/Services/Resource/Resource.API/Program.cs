@@ -265,6 +265,7 @@ public class Program
         app.MapGrpcService<CurriculumCourseGrpcService>();
         app.MapGrpcService<LessonAssetGrpcService>();
         app.MapGrpcService<ExportGrpcService>();
+        app.MapGrpcService<TagGrpcService>();
 
         Console.WriteLine("🔧 Resource API - gRPC services mapped successfully");
 

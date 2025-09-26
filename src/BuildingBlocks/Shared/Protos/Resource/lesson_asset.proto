@@ -10,7 +10,7 @@ import "google/protobuf/timestamp.proto";
 package resource;
 
 service LessonAssetService {
-    rpc CreateLessonAssets (CreateLessonAssetsRequets) returns (google.protobuf.Empty) {
+    rpc CreateLessonAssets (CreateLessonAssetsRequets) returns (CreateLessonAssetsResponse) {
         option (google.api.http) = {
             post: "/api/lessons/{lessonId}/lesson-assets"
             body: "*"
@@ -32,6 +32,19 @@ service LessonAssetService {
             get: "/api/lessons/{lessonId}/lesson-assets"
         };
     };
+
+    rpc CreateLessonAssetTags (CreateLessonAssetTagsRequet) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/api/lessons/{lessonId}/lesson-assets/{lessonAssetId}/tags"
+            body: "*"
+        };
+    }
+    rpc DeleteLessonAssetTags (DeleteLessonAssetTagsRequet) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/lessons/{lessonId}/lesson-assets/{lessonAssetId}/tags"
+            body: "*"
+        };
+    }
     
 }
 
@@ -43,6 +56,21 @@ message CreateLessonAssetModel {
 message CreateLessonAssetsRequets {
     int32 lessonId = 1;
     repeated CreateLessonAssetModel lessonAssets = 2;
+}
+
+message CreateLessonAssetResponseModel {
+    int32 id = 1;
+    string assetUrl = 2;
+}
+message CreateLessonAssetsResponse {
+    repeated CreateLessonAssetResponseModel assets = 1;
+}
+
+message CreateLessonAssetTagsRequet {
+    int32 lessonId = 1;
+    int32 lessonAssetId = 2;
+    repeated int32 tagIds = 3;
+    repeated string tagNames = 4;
 }
 
 message GetLessonAssetByIdRequest {
@@ -94,4 +122,10 @@ message LessonAssetModel {
     string assetUrl = 3;
     int32 width = 4;
     int32 height = 5;
+}
+
+message DeleteLessonAssetTagsRequet {
+    int32 lessonId = 1;
+    int32 lessonAssetId = 2;
+    repeated int32 tagIds = 3;
 }
