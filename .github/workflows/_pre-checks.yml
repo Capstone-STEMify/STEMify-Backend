@@ -38,16 +38,26 @@ jobs:
       - name: Job Info
         if: success()
         shell: bash
+        env:
+          GITHUB_WORKSPACE_SAFE: ${{ github.workspace }}
+          IS_WORKFLOW_DISPATCH: ${{ github.event_name == 'workflow_dispatch' }}
+          IS_PUSH_EVENT: ${{ github.event_name == 'push' }}
+          IS_PR_EVENT: ${{ github.event_name == 'pull_request' }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          GITHUB_REF_NAME_SAFE: ${{ github.ref_name }}
+          GITHUB_REF_SAFE: ${{ github.ref }}
+          GITHUB_HEAD_REF_SAFE: ${{ github.head_ref }}
         run: |
+          set -eu
           echo "pre-check is successful."
-          echo "environment is: ${{ github.workspace }}"
-          echo "is workflow_dispatch event? ${{ github.event_name == 'workflow_dispatch' }}"
-          echo "is push event? ${{ github.event_name == 'push' }}"
-          echo "is pull request event? ${{ github.event_name == 'pull_request' }}"
-          echo "pull_request.head.ref is: ${{ github.event.pull_request.head.ref }}"
-          echo "github.ref_name is: ${{ github.ref_name }}"
-          echo "github.ref is: ${{ github.ref }}"
-          echo "github.head_ref is: ${{ github.head_ref }}"
+          printf '%s\n' "environment is: ${GITHUB_WORKSPACE_SAFE}"
+          printf '%s\n' "is workflow_dispatch event? ${IS_WORKFLOW_DISPATCH}"
+          printf '%s\n' "is push event? ${IS_PUSH_EVENT}"
+          printf '%s\n' "is pull request event? ${IS_PR_EVENT}"
+          printf '%s\n' "pull_request.head.ref is: ${PR_HEAD_REF}"
+          printf '%s\n' "github.ref_name is: ${GITHUB_REF_NAME_SAFE}"
+          printf '%s\n' "github.ref is: ${GITHUB_REF_SAFE}"
+          printf '%s\n' "github.head_ref is: ${GITHUB_HEAD_REF_SAFE}"
 
       - name: Setup .NET Core
         uses: actions/setup-dotnet@v4
