@@ -346,7 +346,32 @@
             return true;
         }
 
-        match = new RegExp(params).exec(value);
+        // Prevent ReDoS by requiring pattern to be a safe, anchored, non-empty string
+        if (typeof params !== "string" || params.length === 0) {
+            return false;
+        }
+
+        // If pattern is provided without anchors, anchor it to full-string match
+        var pattern = params;
+        if (pattern.charAt(0) !== '^') {
+            pattern = '^' + pattern;
+        }
+        if (pattern.charAt(pattern.length - 1) !== '$') {
+            pattern = pattern + '$';
+        }
+
+        // Disallow catastrophic patterns by a simple heuristic: reject nested quantifiers "+*", "*+", "+?", "?+" etc.
+        // This is a best-effort mitigation; server-side validation MUST also enforce safe patterns.
+        if (/(\+\*|\*\+|\+\?|\?\+|\*\?|\?\*)/.test(pattern)) {
+            return false;
+        }
+
+        try {
+            match = new RegExp(pattern).exec(value);
+        } catch (e) {
+            // Invalid pattern
+            return false;
+        }
         return (match && (match.index === 0) && (match[0].length === value.length));
     });
 

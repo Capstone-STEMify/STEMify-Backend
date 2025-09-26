@@ -97,7 +97,7 @@ namespace Resource.Application.Handlers.Exporter
                 CreatedDate = course.CreatedDate,
                 Topics = course.Lessons.SelectMany(l => l.LessonTopics).Select(t => t.Topic.Name.Trim()).ToList() ?? new List<string>(),
                 Lessons = course.Lessons
-                    .Where(l => l.Status == Domain.Enums.LessonStatus.Published)
+                    //.Where(l => l.Status == Domain.Enums.LessonStatus.Published)
                     .OrderBy(l => l.OrderIndex)
                     .Select(l => new LessonExportModel
                     {
@@ -119,7 +119,7 @@ namespace Resource.Application.Handlers.Exporter
                                 OrderIndex = s.OrderIndex,
                                 Duration = s.Duration,
                                 Contents = s.Contents
-                                    .Where(c => c.Status == Domain.Enums.ContentStatus.Published)
+                                    //.Where(c => c.Status == Domain.Enums.ContentStatus.Published)
                                     .Select(c => new ContentExportModel
                                     {
                                         Id = c.Id,
@@ -127,7 +127,7 @@ namespace Resource.Application.Handlers.Exporter
                                         ContentBody = c.ContentBody
                                     }).ToList(),
                                 Quizzes = s.Quizzes
-                                    .Where(q => q.Status == Domain.Enums.QuizStatus.Published)
+                                    //.Where(q => q.Status == Domain.Enums.QuizStatus.Published)
                                     .Select(q => new QuizExportDataModel
                                     {
                                         Id = q.Id,
@@ -467,6 +467,123 @@ namespace Resource.Application.Handlers.Exporter
                         {contentBody}
                     </div>
                 </div>
+                <script>
+                      document.querySelectorAll('[data-type=""step-block""]').forEach((block) => {{
+                        let steps = [];
+                        try {{
+                          steps = JSON.parse(
+                            decodeURIComponent(block.getAttribute('data-steps'))
+                          );
+                        }} catch (e) {{
+                          console.error('Lỗi parse steps', e);
+                        }}
+                        let currentStep =
+                          parseInt(block.getAttribute('data-current-step')) || 0;
+
+                        const stepContainer = block.querySelector('.step-container');
+                        const stepBlocks = stepContainer
+                          ? [stepContainer]
+                          : Array.from(block.querySelectorAll('.my-3.space-y-2'));
+
+                        const navContainers = block.querySelectorAll('.step-nav');
+
+                        const renderNavButtons = () => {{
+                          navContainers.forEach((nav) => {{
+                            nav.innerHTML = '';
+                            steps.forEach((_, idx) => {{
+                              const btn = document.createElement('button');
+                              btn.className =
+                                'step-index-btn h-6 w-6 rounded-full text-sm font-bold ' +
+                                (idx === currentStep
+                                  ? 'bg-black text-white'
+                                  : 'bg-white text-black');
+                              btn.textContent = idx + 1;
+                              btn.addEventListener('click', () => {{
+                                currentStep = idx;
+                                block.setAttribute('data-current-step', String(currentStep));
+                                renderStep();
+                              }});
+                              nav.appendChild(btn);
+                            }});
+                          }});
+                        }};
+
+                        const renderStep = () => {{
+                          const step = steps[currentStep];
+                          if (!step) return;
+
+                          if (stepContainer) {{
+                            // Trường hợp có step-container → render động
+                            stepContainer.innerHTML = '';
+
+                            const titleEl = document.createElement('h3');
+                            titleEl.className = 'text-lg font-bold text-center';
+                            titleEl.textContent = `${{currentStep + 1}}. ${{step.title || ''}}`;
+                            stepContainer.appendChild(titleEl);
+
+                            const imgs = Array.isArray(step.images)
+                              ? step.images
+                              : step.imageUrl
+                              ? [step.imageUrl]
+                              : [];
+                            if (imgs.length) {{
+                              const imgWrapper = document.createElement('div');
+                              imgWrapper.className =
+                                'flex flex-wrap items-center justify-center gap-5 my-3';
+                              imgs.forEach((img, idx) => {{
+                                const imgEl = document.createElement('img');
+                                imgEl.src = img;
+                                imgEl.alt = `${{step.title || 'step'}}-${{idx}}`;
+                                imgEl.className =
+                                  'aspect-square w-[200px] h-[200px] rounded-2xl border object-cover';
+                                imgWrapper.appendChild(imgEl);
+                              }});
+                              stepContainer.appendChild(imgWrapper);
+                            }}
+
+                            if (step.content) {{
+                              const p = document.createElement('p');
+                              p.className =
+                                'mt-3 text-gray-700 whitespace-pre-line text-center';
+                              p.textContent = String(step.content).replace(/n/g, 'n');
+                              stepContainer.appendChild(p);
+                            }}
+                          }} else {{
+                            // Trường hợp nhiều step tĩnh → ẩn/hiện
+                            stepBlocks.forEach((el, idx) => {{
+                              el.style.display = idx === currentStep ? '' : 'none';
+                              // căn giữa cho title và content sẵn có
+                              el.querySelectorAll('h3').forEach((h) =>
+                                h.classList.add('text-center')
+                              );
+                              el.querySelectorAll('p').forEach((p) =>
+                                p.classList.add('text-center')
+                              );
+                            }});
+                          }}
+
+                          renderNavButtons();
+                        }};
+
+                        // Prev / Next
+                        block.querySelectorAll('[data-action=""prev""]').forEach((btn) =>
+                          btn.addEventListener('click', () => {{
+                            currentStep = (currentStep - 1 + steps.length) % steps.length;
+                            block.setAttribute('data-current-step', String(currentStep));
+                            renderStep();
+                          }})
+                        );
+                        block.querySelectorAll('[data-action=""next""]').forEach((btn) =>
+                          btn.addEventListener('click', () => {{
+                            currentStep = (currentStep + 1) % steps.length;
+                            block.setAttribute('data-current-step', String(currentStep));
+                            renderStep();
+                          }})
+                        );
+
+                        renderStep();
+                      }});
+                    </script>
             </body>
             </html>";
             return template;
