@@ -23,7 +23,7 @@ namespace Notification.API.Extensions
                         b.AllowAnyHeader()
                             .AllowAnyMethod()
                             .AllowCredentials()
-                            .WithOrigins(config["ClientApp"]!);
+                            .WithOrigins(config["ClientApp"]!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
                     }
                 );
             });

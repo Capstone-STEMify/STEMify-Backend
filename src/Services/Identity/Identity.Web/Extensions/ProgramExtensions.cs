@@ -112,7 +112,7 @@ public static class ProgramExtensions
                     b.AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials()
-                        .WithOrigins(builder.Configuration["ClientApp"]!);
+                        .WithOrigins(builder.Configuration["ClientApp"]!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
                 }
             );
         });
