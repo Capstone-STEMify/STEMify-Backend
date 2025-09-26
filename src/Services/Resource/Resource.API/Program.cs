@@ -142,14 +142,14 @@ public class Program
             {
                 var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
 
-                logger.LogInformation(
-                    "📥 Incoming Request - Method: {Method}, Path: {Path}, Protocol: {Protocol}, ContentType: {ContentType}, UserAgent: {UserAgent}",
-                    context.Request.Method,
-                    context.Request.Path,
-                    context.Request.Protocol,
-                    context.Request.ContentType ?? "null",
-                    context.Request.Headers.UserAgent.ToString() ?? "null"
-                );
+                // logger.LogInformation(
+                //     "📥 Incoming Request - Method: {Method}, Path: {Path}, Protocol: {Protocol}, ContentType: {ContentType}, UserAgent: {UserAgent}",
+                //     context.Request.Method,
+                //     context.Request.Path,
+                //     context.Request.Protocol,
+                //     context.Request.ContentType ?? "null",
+                //     context.Request.Headers.UserAgent.ToString() ?? "null"
+                // );
 
                 // Log important headers for gRPC debugging
                 if (context.Request.Headers.ContainsKey("grpc-encoding"))
