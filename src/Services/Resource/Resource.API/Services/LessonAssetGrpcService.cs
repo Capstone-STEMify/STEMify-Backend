@@ -17,7 +17,7 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public async override Task<Empty> CreateLessonAssets(
+        public async override Task<CreateLessonAssetsResponse> CreateLessonAssets(
             CreateLessonAssetsRequets request, ServerCallContext context)
         {
             try
@@ -33,7 +33,7 @@ namespace Resource.API.Services
                 };
 
                 var result = await _mediator.Send(command);
-                return new Empty();
+                return result;
             }
             catch (Exception ex)
             {

@@ -10,7 +10,7 @@ import "google/protobuf/timestamp.proto";
 package resource;
 
 service LessonAssetService {
-    rpc CreateLessonAssets (CreateLessonAssetsRequets) returns (google.protobuf.Empty) {
+    rpc CreateLessonAssets (CreateLessonAssetsRequets) returns (CreateLessonAssetsResponse) {
         option (google.api.http) = {
             post: "/api/lessons/{lessonId}/lesson-assets"
             body: "*"
@@ -56,6 +56,14 @@ message CreateLessonAssetModel {
 message CreateLessonAssetsRequets {
     int32 lessonId = 1;
     repeated CreateLessonAssetModel lessonAssets = 2;
+}
+
+message CreateLessonAssetResponseModel {
+    int32 id = 1;
+    string assetUrl = 2;
+}
+message CreateLessonAssetsResponse {
+    repeated CreateLessonAssetResponseModel assets = 1;
 }
 
 message CreateLessonAssetTagsRequet {
