@@ -40,8 +40,12 @@ namespace Resource.Domain.Entities
         [ForeignKey("AgeRange")]
         public int AgeRangeId { get; set; }
 
+        [ForeignKey("Kit")]
+        public int KitId { get; set; }
+
         // Navigation properties
-        public virtual AgeRange AgeRange { get; set; }
+        public virtual Kit Kit { get; set; } = new Kit();
+        public virtual AgeRange AgeRange { get; set; } = new AgeRange();
         public virtual ICollection<Lesson> Lessons { get; set; } = [];
         public virtual ICollection<CurriculumCourse> CurriculumCourses { get; set; } = new List<CurriculumCourse>();
         public virtual ICollection<CourseLearningOutcome> CourseLearningOutcomes { get; set; } = new List<CourseLearningOutcome>();

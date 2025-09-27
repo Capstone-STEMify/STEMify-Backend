@@ -168,7 +168,8 @@ message KitDetails {
     int32 id = 1;
     google.protobuf.StringValue name = 2;
     google.protobuf.StringValue description = 3;
-    repeated KitImageDetails kitImages = 4;
+    int32 totalComponents = 4;
+    repeated KitImageDetails kitImages = 5;
 }
 
 message KitImageDetails {
