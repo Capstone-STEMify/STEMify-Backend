@@ -417,3 +417,8 @@ docs/*
 .env.*
 !.env.example
 /.kiro
+
+
+#Ignore cursor AI rules
+.cursor\rules\codacy.mdc
+.cursor/rules/codacy.mdc
