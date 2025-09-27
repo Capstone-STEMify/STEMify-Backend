@@ -24,6 +24,14 @@ namespace Resource.Infrastructure.Persistence
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.AgeRangePath)
                 .SeedAsync();
 
+            await new JsonDataSeeder<Kit, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.KitPath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<KitImage, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.KitImagePath)
+                .SeedAsync();
+
             await new JsonDataSeeder<Course, ResourceDbContext>(_fileReader, _dbContext)
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CoursePath)
                 .SeedAsync();
@@ -95,17 +103,9 @@ namespace Resource.Infrastructure.Persistence
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CurriculumCoursePath)
                 .SeedAsync();
 
-            await new JsonDataSeeder<Kit, ResourceDbContext>(_fileReader, _dbContext)
-                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.KitPath)
-                .SeedAsync();
-
-            await new JsonDataSeeder<KitImage, ResourceDbContext>(_fileReader, _dbContext)
-                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.KitImagePath)
-                .SeedAsync();
-
-            await new JsonDataSeeder<Component, ResourceDbContext>(_fileReader, _dbContext)
-                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.ComponentPath)
-                .SeedAsync();
+            //await new JsonDataSeeder<Component, ResourceDbContext>(_fileReader, _dbContext)
+            //    .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.ComponentPath)
+            //    .SeedAsync();
         }
     }
 }

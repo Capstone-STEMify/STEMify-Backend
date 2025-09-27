@@ -22,6 +22,6 @@ namespace Resource.Domain.Entities
         public bool IsMainComponent { get; set; } = false;
 
 
-        public virtual Kit Kit { get; set; } = new Kit();
+        public virtual Kit Kit { get; set; }
     }
 }

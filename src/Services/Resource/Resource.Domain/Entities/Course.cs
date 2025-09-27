@@ -44,8 +44,8 @@ namespace Resource.Domain.Entities
         public int KitId { get; set; }
 
         // Navigation properties
-        public virtual Kit Kit { get; set; } = new Kit();
-        public virtual AgeRange AgeRange { get; set; } = new AgeRange();
+        public virtual Kit Kit { get; set; }
+        public virtual AgeRange AgeRange { get; set; }
         public virtual ICollection<Lesson> Lessons { get; set; } = [];
         public virtual ICollection<CurriculumCourse> CurriculumCourses { get; set; } = new List<CurriculumCourse>();
         public virtual ICollection<CourseLearningOutcome> CourseLearningOutcomes { get; set; } = new List<CourseLearningOutcome>();
