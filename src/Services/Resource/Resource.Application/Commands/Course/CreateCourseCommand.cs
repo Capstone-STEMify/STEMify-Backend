@@ -15,6 +15,7 @@ namespace Resource.Application.Commands.Course
         public string? Prerequisites { get; set; }
         public string CreatedByUserId { get; set; }
         public int AgeRangeId { get; set; }
+        public int? KitId { get; set; }
         public CourseLevel Level { get; set; } = CourseLevel.Beginner;
         public List<int> CurriculumIds { get; set; } = new List<int>();
     }

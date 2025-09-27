@@ -67,6 +67,30 @@ namespace Resource.Application.Handlers.Course
                             : null,
                     AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
                     CreatedByUserName = user?.Name ?? course.CreatedByUserId,
+                    Kits = course.Kit == null ? null : new CourseKitDetail
+                    {
+                        Id = course.Kit.Id,
+                        Name = course.Kit.Name,
+                        Description = course.Kit.Description,
+                        TotalComponents = course.Kit.Components?.Count ?? 0,
+                        KitImages = { course.Kit.KitImages?.Select(ki => new CourseKitImageDetail
+                            {
+                                Id = ki.Id,
+                                ImageUrl = ki.ImageUrl,
+                                AltText = ki.AltText
+                            }) ?? Enumerable.Empty<CourseKitImageDetail>()
+                        },
+                        KitComponents = { course.Kit.Components?.Select(comp => new CourseComponentDetail
+                            {
+                                Id = comp.Id,
+                                Name = comp.Name,
+                                ImageUrl = comp.ImageUrl,
+                                Description = comp.Description,
+                                Quantity = comp.Quantity,
+                                IsMainComponent = comp.IsMainComponent
+                            }) ?? Enumerable.Empty<CourseComponentDetail>()
+                        }
+                    }
                 };
 
                 response.SkillNames.AddRange(

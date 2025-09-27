@@ -10,6 +10,10 @@ namespace Resource.Application.Specifications.Courses
             Query
                 .Where(c => c.Id == id)
                 .Include(c => c.AgeRange)
+                .Include(c => c.Kit)
+                    .ThenInclude(c => c.KitImages)
+                .Include(c => c.Kit)
+                    .ThenInclude(c => c.Components)
                 .Include(c => c.Lessons)
                 .ThenInclude(l => l.LessonSkills)
                 .ThenInclude(ls => ls.Skill)

@@ -184,7 +184,7 @@ namespace Resource.Infrastructure.Migrations
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
 
-                    b.Property<int>("KitId")
+                    b.Property<int?>("KitId")
                         .HasColumnType("integer");
 
                     b.Property<DateTimeOffset?>("LastModifiedDate")
@@ -877,9 +877,7 @@ namespace Resource.Infrastructure.Migrations
 
                     b.HasOne("Resource.Domain.Entities.Kit", "Kit")
                         .WithMany("Courses")
-                        .HasForeignKey("KitId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("KitId");
 
                     b.Navigation("AgeRange");
 

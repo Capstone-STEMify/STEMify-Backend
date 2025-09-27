@@ -105,8 +105,7 @@ namespace Resource.Infrastructure.Migrations
                 name: "KitId",
                 table: "Courses",
                 type: "integer",
-                nullable: false,
-                defaultValue: 0);
+                nullable: true);
 
             migrationBuilder.CreateTable(
                 name: "Components",
@@ -147,8 +146,7 @@ namespace Resource.Infrastructure.Migrations
                 table: "Courses",
                 column: "KitId",
                 principalTable: "Kits",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
+                principalColumn: "Id");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_LessonAssets_Lessons_LessonId",

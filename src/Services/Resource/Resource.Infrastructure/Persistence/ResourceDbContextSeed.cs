@@ -103,9 +103,9 @@ namespace Resource.Infrastructure.Persistence
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CurriculumCoursePath)
                 .SeedAsync();
 
-            //await new JsonDataSeeder<Component, ResourceDbContext>(_fileReader, _dbContext)
-            //    .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.ComponentPath)
-            //    .SeedAsync();
+            await new JsonDataSeeder<Component, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.ComponentPath)
+                .SeedAsync();
         }
     }
 }

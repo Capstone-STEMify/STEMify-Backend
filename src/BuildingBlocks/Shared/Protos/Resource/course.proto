@@ -161,6 +161,7 @@ message CourseResponse {
     string code = 22;
     string createdByUserName = 23;
     repeated int32 curriculumIds = 24;
+    google.protobuf.Int32Value kitId = 25;
 }
 
 message CourseDetail {

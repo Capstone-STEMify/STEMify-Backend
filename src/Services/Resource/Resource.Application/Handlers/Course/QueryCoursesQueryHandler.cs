@@ -57,6 +57,7 @@ namespace Resource.Application.Handlers.Course
                         string.IsNullOrEmpty(filter.CreatedByUserId)
                         || c.CreatedByUserId == filter.CreatedByUserId
                     )
+                    && (!filter.KitId.HasValue || c.KitId == filter.KitId.Value)
                     && (!filter.AgeRangeId.HasValue || c.AgeRangeId == filter.AgeRangeId.Value);
 
                 Expression<Func<Domain.Entities.Course, object>>? sortExpression =
@@ -101,6 +102,7 @@ namespace Resource.Application.Handlers.Course
                                     course.Lessons != null
                                         ? course.Lessons.Select(s => s.Id).ToList()
                                         : new List<int>(),
+                                KitId = course.KitId,
                             }),
                     sortExpression: sortExpression,
                     descending: descending,
