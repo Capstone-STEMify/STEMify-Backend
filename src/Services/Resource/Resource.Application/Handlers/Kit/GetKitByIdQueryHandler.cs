@@ -2,6 +2,7 @@
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.Kit;
 using Resource.Application.Specifications.Kits;
+using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Kit
@@ -41,7 +42,26 @@ namespace Resource.Application.Handlers.Kit
                     {
                         ImageUrl = img.ImageUrl,
                         AltText = img.AltText
-                    }) }
+                    }) },
+                    TotalComponents = kit.TotalComponents,
+                    Components = { kit.Components.Select(c => new KitComponentDetail
+                    {
+                        Id = c.Id,
+                        Quantity = c.Quantity,
+                        Name = c.Name,
+                        Description = c.Description,
+                        ImageUrl = c.ImageUrl,
+                        IsMainComponent = c.IsMainComponent
+                    }) },
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        kit.CreatedDate
+                    ),
+                    LastModifiedDate =
+                        kit.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                kit.LastModifiedDate.Value
+                            )
+                            : null,
                 };
 
                 return response;
