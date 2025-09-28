@@ -22,7 +22,7 @@ namespace Classroom.Infrastructure.Persistence
         public IClassroomRepository Classrooms { get; }
 
         /// <summary>
-        /// Enrollment repository - injected via DI
+        /// CourseEnrollment repository - injected via DI
         /// </summary>
         public IEnrollmentRepository Enrollments { get; }
 

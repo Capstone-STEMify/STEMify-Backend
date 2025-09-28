@@ -10,17 +10,17 @@ namespace Classroom.Application.Extensions.Mapping
 {
     public static class EnrollmentMappingExtension
     {
-        // Mapping extension to convert CreateEnrollmentCommand to Enrollment entity
-        public static Enrollment ToEnrollmentEntity(this CreateEnrollmentCommand command)
+        // Mapping extension to convert CreateEnrollmentCommand to CourseEnrollment entity
+        public static CourseEnrollment ToEnrollmentEntity(this CreateEnrollmentCommand command)
         {
             if (command == null)
                 throw new ArgumentNullException(nameof(command));
-            return new Enrollment { StudentId = command.StudentId, CourseId = command.CourseId };
+            return new CourseEnrollment { StudentId = command.StudentId, CourseId = command.CourseId };
         }
 
-        // Mapping extension to convert Enrollment entity to EnrollmentModel
+        // Mapping extension to convert CourseEnrollment entity to EnrollmentModel
         public static EnrollmentModel ToEnrollmentModel(
-            this Enrollment enrollment,
+            this CourseEnrollment enrollment,
             CourseModel? course
         )
         {

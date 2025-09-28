@@ -1,5 +1,4 @@
 ﻿using Classroom.Domain.Entities;
-using Classroom.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Shared.Enums;
@@ -7,18 +6,18 @@ using Shared.Enums;
 namespace Classroom.Infrastructure.Configurations;
 
 /// <summary>
-/// Entity configuration for Enrollment entity
+/// Entity configuration for CourseEnrollment entity
 /// Defines student enrollment in classrooms with proper constraints
 /// </summary>
-public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
+public class CourseEnrollmentConfiguration : BaseIntEntityConfiguration<CourseEnrollment>
 {
-    public override void Configure(EntityTypeBuilder<Enrollment> builder)
+    public override void Configure(EntityTypeBuilder<CourseEnrollment> builder)
     {
         // Apply base entity configuration
         base.Configure(builder);
 
         // Table mapping
-        builder.ToTable("Enrollment");
+        builder.ToTable("CourseEnrollments");
 
         // Configure foreign key properties
         ConfigureForeignKeys(builder);
@@ -38,12 +37,17 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
             .WithOne(e => e.Enrollment)
             .HasForeignKey(lp => lp.EnrollmentId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(e => e.Certificate)
+                .WithOne(c => c.CourseEnrollment)
+                .HasForeignKey<Certificate>(c => c.EnrollmentId)
+                .OnDelete(DeleteBehavior.Restrict);
     }
 
     /// <summary>
     /// Configure foreign key properties
     /// </summary>
-    private static void ConfigureForeignKeys(EntityTypeBuilder<Enrollment> builder)
+    private static void ConfigureForeignKeys(EntityTypeBuilder<CourseEnrollment> builder)
     {
         builder.Property(e => e.CourseId).IsRequired().HasComment("Foreign key to course");
 
@@ -58,7 +62,7 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
     /// <summary>
     /// Configure enum properties with proper conversion
     /// </summary>
-    private static void ConfigureEnums(EntityTypeBuilder<Enrollment> builder)
+    private static void ConfigureEnums(EntityTypeBuilder<CourseEnrollment> builder)
     {
         builder
             .Property(e => e.Status)
@@ -74,7 +78,7 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
     /// <summary>
     /// Configure unique constraints to prevent duplicate enrollments
     /// </summary>
-    private static void ConfigureConstraints(EntityTypeBuilder<Enrollment> builder)
+    private static void ConfigureConstraints(EntityTypeBuilder<CourseEnrollment> builder)
     {
         // Ensure a student can only be enrolled once per classroom
         builder
@@ -86,7 +90,7 @@ public class EnrollmentConfiguration : BaseIntEntityConfiguration<Enrollment>
     /// <summary>
     /// Configure indexes for query performance
     /// </summary>
-    private static void ConfigureIndexes(EntityTypeBuilder<Enrollment> builder)
+    private static void ConfigureIndexes(EntityTypeBuilder<CourseEnrollment> builder)
     {
         // Index for finding enrollments by classroom
         builder.HasIndex(e => e.CourseId).HasDatabaseName("IX_Enrollments_CourseId");

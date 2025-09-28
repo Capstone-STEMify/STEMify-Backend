@@ -14,7 +14,7 @@ namespace Classroom.Infrastructure.Persistence
         public DbSet<Domain.Entities.Classroom> Classrooms { get; set; }
         public DbSet<ClassroomResource> ClassroomResources { get; set; }
         public DbSet<Annoucement> Annoucements { get; set; }
-        public DbSet<Enrollment> Enrollments { get; set; }
+        public DbSet<CourseEnrollment> Enrollments { get; set; }
         public DbSet<StudentSectionProgress> StudentSectionProgress { get; set; }
         public DbSet<StudentLessonProgress> StudentLessonProgress { get; set; }
 

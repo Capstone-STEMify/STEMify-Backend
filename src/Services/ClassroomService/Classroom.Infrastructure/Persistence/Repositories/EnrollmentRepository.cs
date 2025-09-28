@@ -6,7 +6,7 @@ using Sieve.Services;
 namespace Classroom.Infrastructure.Persistence.Repositories
 {
     public class EnrollmentRepository
-        : EfRepositoryBase<ClassroomDbContext, Enrollment, int>,
+        : EfRepositoryBase<ClassroomDbContext, CourseEnrollment, int>,
             IEnrollmentRepository
     {
         public EnrollmentRepository(ClassroomDbContext context, ISieveProcessor sieveProcessor)
