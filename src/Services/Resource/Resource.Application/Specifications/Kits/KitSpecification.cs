@@ -7,7 +7,7 @@ namespace Resource.Application.Specifications.Kits
     {
         public KitByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id).Include(c => c.KitImages);
+            Query.Where(c => c.Id == id).Include(c => c.KitImages).Include(c => c.Components);
         }
     }
 

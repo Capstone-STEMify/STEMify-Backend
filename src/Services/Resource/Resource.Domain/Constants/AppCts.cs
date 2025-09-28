@@ -38,7 +38,7 @@ namespace Resource.Domain.Constants
             public static string CurriculumCoursePath = Path.Combine(JsonPath, "curriculumCourseData.json");
             public static string KitPath = Path.Combine(JsonPath, "kitData.json");
             public static string KitImagePath = Path.Combine(JsonPath, "kitImageData.json");
-            public static string CurriculumKitPath = Path.Combine(JsonPath, "curriculumKitData.json");
+            public static string ComponentPath = Path.Combine(JsonPath, "componentData.json");
         }
     }
 }

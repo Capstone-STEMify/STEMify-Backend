@@ -1,0 +1,219 @@
+[
+  {
+    "KitId": 1,
+    "Name": "micro:bit Controller",
+    "Description": "BBC micro:bit microcontroller for interactive projects.",
+    "Quantity": 1,
+    "IsMainComponent": true
+  },
+  {
+    "KitId": 1,
+    "Name": "Connector — 1-leg (Blue)",
+    "Description": "Single-leg connector, blue",
+    "Quantity": 37,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 1,
+    "Name": "Connector — 2-leg (Yellow)",
+    "Description": "Two-leg connector, yellow",
+    "Quantity": 18,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 1,
+    "Name": "Connector — 3-leg (Green)",
+    "Description": "Three-leg connector, green",
+    "Quantity": 25,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 1,
+    "Name": "Connector — 5-leg (Red)",
+    "Description": "Five-leg connector, red",
+    "Quantity": 13,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 1,
+    "Name": "Straw — 240 mm (Blue)",
+    "Description": "Longest straw length",
+    "Quantity": 25,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 1,
+    "Name": "Straw — 205 mm (Green)",
+    "Description": "Medium straw length",
+    "Quantity": 12,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 1,
+    "Name": "Straw — 112 mm (Pink)",
+    "Description": "Short straw length",
+    "Quantity": 30,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 1,
+    "Name": "Straw — 80 mm (Orange)",
+    "Description": "Shorter straw length",
+    "Quantity": 36,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 1,
+    "Name": "Straw — 48 mm (Yellow)",
+    "Description": "Shortest straw length",
+    "Quantity": 34,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 1,
+    "Name": "Poster",
+    "Description": "Instruction / inspiration poster",
+    "Quantity": 1,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 2,
+    "Name": "micro:bit Controller",
+    "Description": "BBC micro:bit microcontroller for classroom kits.",
+    "Quantity": 10,
+    "IsMainComponent": true
+  },
+  {
+    "KitId": 2,
+    "Name": "Connector — 1-leg (Blue)",
+    "Description": "Single-leg connector, blue",
+    "Quantity": 800,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 2,
+    "Name": "Connector — 2-leg (Yellow)",
+    "Description": "Two-leg connector, yellow",
+    "Quantity": 600,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 2,
+    "Name": "Connector — 3-leg (Green)",
+    "Description": "Three-leg connector, green",
+    "Quantity": 700,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 2,
+    "Name": "Connector — 5-leg (Red)",
+    "Description": "Five-leg connector, red",
+    "Quantity": 400,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 2,
+    "Name": "Straw — 240 mm",
+    "Description": "Long straw length",
+    "Quantity": 500,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 2,
+    "Name": "Straw — 205 mm",
+    "Description": "Medium straw length",
+    "Quantity": 500,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 2,
+    "Name": "Straw — 112 mm",
+    "Description": "Short straw length",
+    "Quantity": 600,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 2,
+    "Name": "Straw — 80 mm",
+    "Description": "Shorter straw length",
+    "Quantity": 700,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 2,
+    "Name": "Straw — 48 mm",
+    "Description": "Shortest straw length",
+    "Quantity": 800,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 3,
+    "Name": "micro:bit Controller",
+    "Description": "BBC micro:bit microcontroller included for creative prototyping.",
+    "Quantity": 1,
+    "IsMainComponent": true
+  },
+  {
+    "KitId": 3,
+    "Name": "Connector — 1-leg (Blue)",
+    "Description": "Single-leg connector, blue",
+    "Quantity": 200,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 3,
+    "Name": "Connector — 2-leg (Yellow)",
+    "Description": "Two-leg connector, yellow",
+    "Quantity": 150,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 3,
+    "Name": "Connector — 3-leg (Green)",
+    "Description": "Three-leg connector, green",
+    "Quantity": 180,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 3,
+    "Name": "Connector — 5-leg (Red)",
+    "Description": "Five-leg connector, red",
+    "Quantity": 120,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 3,
+    "Name": "Straw — 240 mm",
+    "Description": "Long straw length",
+    "Quantity": 250,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 3,
+    "Name": "Straw — 205 mm",
+    "Description": "Medium straw length",
+    "Quantity": 250,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 3,
+    "Name": "Straw — 112 mm",
+    "Description": "Short straw length",
+    "Quantity": 300,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 3,
+    "Name": "Straw — 80 mm",
+    "Description": "Shorter straw length",
+    "Quantity": 350,
+    "IsMainComponent": false
+  },
+  {
+    "KitId": 3,
+    "Name": "Straw — 48 mm",
+    "Description": "Shortest straw length",
+    "Quantity": 400,
+    "IsMainComponent": false
+  }
+]

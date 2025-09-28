@@ -31,6 +31,7 @@ namespace Resource.Application.Extensions.Mapping
                     model.CreatedDate
                 ),
                 AgeRangeLabel = model.AgeRangeLabel ?? string.Empty,
+                KitId = model.KitId
             };
 
             if (model.LastModifiedDate != null)

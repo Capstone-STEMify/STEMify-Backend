@@ -86,6 +86,7 @@ namespace Resource.Application.Handlers.Course
                     Status = Domain.Enums.CourseStatus.Draft,
                     CreatedByUserId = request.CreatedByUserId,
                     AgeRangeId = request.AgeRangeId,
+                    KitId = request.KitId,
                     CurriculumCourses = request.CurriculumIds.Select(cid => new Domain.Entities.CurriculumCourse
                     {
                         CurriculumId = cid
@@ -123,7 +124,7 @@ namespace Resource.Application.Handlers.Course
                     CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                         course.CreatedDate
                     ),
-
+                    KitId = course.KitId,
                     ReviewedAt =
                         course.ReviewedAt != null
                             ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(

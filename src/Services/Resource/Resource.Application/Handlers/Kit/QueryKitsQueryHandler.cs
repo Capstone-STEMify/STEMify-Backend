@@ -58,9 +58,19 @@ namespace Resource.Application.Handlers.Kit
                             {
                                 Id = kit.Id,
                                 Name = kit.Name,
+                                TotalComponents = kit.TotalComponents,
                                 Description = kit.Description,
                                 ImageUrl = kit.KitImages.OrderBy(x => x.Id).Select(x => x.ImageUrl).FirstOrDefault(),
-                                AltText = kit.KitImages.OrderBy(x => x.Id).Select(x => x.AltText).FirstOrDefault()
+                                AltText = kit.KitImages.OrderBy(x => x.Id).Select(x => x.AltText).FirstOrDefault(),
+                                CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                    kit.CreatedDate
+                                ),
+                                LastModifiedDate =
+                                    kit.LastModifiedDate != null
+                                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                            kit.LastModifiedDate.Value
+                                        )
+                                        : null,
                             }),
                     sortExpression: sortExpression,
                     predicate: predicate,

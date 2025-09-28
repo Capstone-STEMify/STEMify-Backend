@@ -75,19 +75,25 @@ namespace Resource.Application.Handlers.Curriculum
 
                 // Map related kits
                 response.Kits.AddRange(
-                    curriculum.CurriculumKits.Select(ck => new KitDetails
-                    {
-                        Id = ck.Kit.Id,
-                        Name = ck.Kit.Name ?? string.Empty,
-                        Description = ck.Kit.Description ?? string.Empty,
-                        KitImages = { ck.Kit.KitImages.Select(ki => new KitImageDetails
-                            {
-                                Id = ki.Id,
-                                ImageUrl = ki.ImageUrl ?? string.Empty,
-                                AltText = ki.AltText ?? string.Empty
-                            })
-                        }
-                    })
+                    curriculum.CurriculumCourses
+                        .Select(cc => cc.Course.Kit)
+                        .Where(kit => kit != null)
+                        .GroupBy(kit => kit.Id)
+                        .Select(g => g.First())
+                        .Select(kit => new KitDetails
+                        {
+                            Id = kit.Id,
+                            Name = kit.Name ?? string.Empty,
+                            Description = kit.Description ?? string.Empty,
+                            TotalComponents = kit.TotalComponents,
+                            KitImages = { kit.KitImages.Select(ki => new KitImageDetails
+                                {
+                                    Id = ki.Id,
+                                    ImageUrl = ki.ImageUrl ?? string.Empty,
+                                    AltText = ki.AltText ?? string.Empty
+                                })
+                            }
+                        })
                 );
 
                 response.Skills.AddRange(

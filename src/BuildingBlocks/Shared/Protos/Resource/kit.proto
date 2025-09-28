@@ -5,6 +5,7 @@ option csharp_namespace = "Shared.Protos.Resource";
 import "google/protobuf/empty.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
 
 package resource;
 
@@ -43,6 +44,9 @@ message Kit {
     int32 id = 1;
     google.protobuf.StringValue name = 2;
     google.protobuf.StringValue description = 3;
+    int32 totalComponents = 4;
+    google.protobuf.Timestamp createdDate = 5;
+    google.protobuf.Timestamp lastModifiedDate = 6;
 }
 
 message CreateKitRequest {
@@ -82,6 +86,9 @@ message KitResponse {
     int32 id = 1;
     google.protobuf.StringValue name = 2;
     google.protobuf.StringValue description = 3;
+    int32 totalComponents = 4;
+    google.protobuf.Timestamp createdDate = 5;
+    google.protobuf.Timestamp lastModifiedDate = 6;
 }
 
 message KitResponseV2 {
@@ -90,6 +97,9 @@ message KitResponseV2 {
     google.protobuf.StringValue description = 3;
     google.protobuf.StringValue imageUrl = 4;
     google.protobuf.StringValue altText = 5;
+    int32 totalComponents = 6;
+    google.protobuf.Timestamp createdDate = 7;
+    google.protobuf.Timestamp lastModifiedDate = 8;
 }
 
 message KitDetail {
@@ -97,6 +107,10 @@ message KitDetail {
     google.protobuf.StringValue name = 2;
     google.protobuf.StringValue description = 3;
     repeated KitImageDetail images = 4;
+    int32 totalComponents = 5;
+    repeated KitComponentDetail components = 6;
+    google.protobuf.Timestamp createdDate = 7;
+    google.protobuf.Timestamp lastModifiedDate = 8;
 }
 
 message QueryKitsRequest {
@@ -114,4 +128,13 @@ message KitImageUpload {
 message KitImageDetail {
     string imageUrl = 1;
     string altText = 2;
+}
+
+message KitComponentDetail {
+    int32 id = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue imageUrl = 3;
+    google.protobuf.StringValue description = 4;
+    int32 quantity = 5;
+    bool isMainComponent = 6;
 }
