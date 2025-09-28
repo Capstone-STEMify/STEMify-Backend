@@ -152,8 +152,4 @@ var apiGateway = builder
     .WaitFor(productApiService)
     .WaitFor(orderApiService);
 
-
-builder.AddProject<Projects.Order_API>("order-api");
-
-
 builder.Build().Run();

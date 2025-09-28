@@ -16,5 +16,6 @@ namespace Order.Domain.Entities
         public decimal Amount { get; set; }
         public ICollection<OrderHistory> OrderHistories { get; set; } = [];
         public ICollection<OrderItem> OrderItems { get; set; } = [];
+        public Invoice? Invoice { get; set; }
     }
 }

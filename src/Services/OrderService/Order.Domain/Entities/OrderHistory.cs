@@ -12,5 +12,6 @@ namespace Order.Domain.Entities
         public string ChangedByRole { get; set; } = string.Empty;
         public DateTime ChangedAt { get; set; }
         public string? Notes { get; set; }
+        public Order Order { get; set; } = null!;
     }
 }
