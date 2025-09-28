@@ -71,6 +71,42 @@ namespace Resource.Infrastructure.Migrations
                     b.ToTable("Answers");
                 });
 
+            modelBuilder.Entity("Resource.Domain.Entities.Component", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsMainComponent")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("KitId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KitId");
+
+                    b.ToTable("Components");
+                });
+
             modelBuilder.Entity("Resource.Domain.Entities.Content", b =>
                 {
                     b.Property<int>("Id")
@@ -148,6 +184,9 @@ namespace Resource.Infrastructure.Migrations
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text");
 
+                    b.Property<int?>("KitId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset?>("LastModifiedDate")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -194,6 +233,8 @@ namespace Resource.Infrastructure.Migrations
 
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("KitId");
 
                     b.ToTable("Courses");
                 });
@@ -311,21 +352,6 @@ namespace Resource.Infrastructure.Migrations
                     b.ToTable("CurriculumCourses");
                 });
 
-            modelBuilder.Entity("Resource.Domain.Entities.CurriculumKit", b =>
-                {
-                    b.Property<int>("KitId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("CurriculumId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("KitId", "CurriculumId");
-
-                    b.HasIndex("CurriculumId");
-
-                    b.ToTable("CurriculumKits");
-                });
-
             modelBuilder.Entity("Resource.Domain.Entities.Kit", b =>
                 {
                     b.Property<int>("Id")
@@ -334,13 +360,22 @@ namespace Resource.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Description")
                         .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("LastModifiedDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
+
+                    b.Property<int>("TotalComponents")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -458,13 +493,10 @@ namespace Resource.Infrastructure.Migrations
 
                     b.Property<string>("AssetUrl")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("varchar(500)");
+                        .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int?>("Duration")
                         .HasColumnType("integer");
@@ -481,21 +513,18 @@ namespace Resource.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
+                        .HasColumnType("text");
 
                     b.Property<string>("PublicId")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("varchar(255)");
+                        .HasColumnType("text");
 
                     b.Property<long>("Size")
                         .HasColumnType("bigint");
 
                     b.Property<string>("Type")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar(50)");
+                        .HasColumnType("text");
 
                     b.Property<int?>("Width")
                         .HasColumnType("integer");
@@ -780,8 +809,7 @@ namespace Resource.Infrastructure.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)");
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -817,6 +845,17 @@ namespace Resource.Infrastructure.Migrations
                     b.Navigation("Question");
                 });
 
+            modelBuilder.Entity("Resource.Domain.Entities.Component", b =>
+                {
+                    b.HasOne("Resource.Domain.Entities.Kit", "Kit")
+                        .WithMany("Components")
+                        .HasForeignKey("KitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kit");
+                });
+
             modelBuilder.Entity("Resource.Domain.Entities.Content", b =>
                 {
                     b.HasOne("Resource.Domain.Entities.Section", "Section")
@@ -836,7 +875,13 @@ namespace Resource.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Resource.Domain.Entities.Kit", "Kit")
+                        .WithMany("Courses")
+                        .HasForeignKey("KitId");
+
                     b.Navigation("AgeRange");
+
+                    b.Navigation("Kit");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.CourseLearningOutcome", b =>
@@ -867,25 +912,6 @@ namespace Resource.Infrastructure.Migrations
                     b.Navigation("Course");
 
                     b.Navigation("Curriculum");
-                });
-
-            modelBuilder.Entity("Resource.Domain.Entities.CurriculumKit", b =>
-                {
-                    b.HasOne("Resource.Domain.Entities.Curriculum", "Curriculum")
-                        .WithMany("CurriculumKits")
-                        .HasForeignKey("CurriculumId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Resource.Domain.Entities.Kit", "Kit")
-                        .WithMany("CurriculumKits")
-                        .HasForeignKey("KitId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Curriculum");
-
-                    b.Navigation("Kit");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.KitImage", b =>
@@ -935,8 +961,7 @@ namespace Resource.Infrastructure.Migrations
                         .WithMany("LessonAssets")
                         .HasForeignKey("LessonId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("FK_LessonAssets_Lesson");
+                        .IsRequired();
 
                     b.Navigation("Lesson");
                 });
@@ -947,15 +972,13 @@ namespace Resource.Infrastructure.Migrations
                         .WithMany("LessonAssetTags")
                         .HasForeignKey("LessonAssetId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("FK_LessonAssetTags_LessonAsset");
+                        .IsRequired();
 
                     b.HasOne("Resource.Domain.Entities.Tag", "Tag")
                         .WithMany("LessonAssetTags")
                         .HasForeignKey("TagId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("FK_LessonAssetTags_Tag");
+                        .IsRequired();
 
                     b.Navigation("LessonAsset");
 
@@ -1086,14 +1109,14 @@ namespace Resource.Infrastructure.Migrations
                 {
                     b.Navigation("CurriculumCourses");
 
-                    b.Navigation("CurriculumKits");
-
                     b.Navigation("ProgramLearningOutcomes");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.Kit", b =>
                 {
-                    b.Navigation("CurriculumKits");
+                    b.Navigation("Components");
+
+                    b.Navigation("Courses");
 
                     b.Navigation("KitImages");
                 });

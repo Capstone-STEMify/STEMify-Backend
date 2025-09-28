@@ -16,5 +16,6 @@ namespace Resource.Application.Queries.Course
         public int? CategoryId { get; set; }
         public int? SkillId { get; set; }
         public int? StandardId { get; set; }
+        public int? KitId { get; set; }
     }
 }

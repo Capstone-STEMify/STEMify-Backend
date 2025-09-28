@@ -71,7 +71,18 @@ namespace Resource.Application.Handlers.Kit
                 {
                     Id = kit.Id,
                     Name = kit.Name,
-                    Description = kit.Description
+                    Description = kit.Description,
+                    TotalComponents = kit.TotalComponents,
+
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        kit.CreatedDate
+                    ),
+                    LastModifiedDate =
+                        kit.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                kit.LastModifiedDate.Value
+                            )
+                            : null,
                 };
 
                 return response;

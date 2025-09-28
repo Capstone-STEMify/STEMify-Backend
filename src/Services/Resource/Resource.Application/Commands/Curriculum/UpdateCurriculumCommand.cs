@@ -12,8 +12,6 @@ namespace Resource.Application.Commands.Curriculum
         public byte[]? ImageBytes { get; set; }
         public string? Description { get; set; }
         public CurriculumStatus? Status { get; set; }
-        //public int? AgeRangeId { get; set; }
-        public List<int>? KitIds { get; set; }
     }
 
     public class UpdateCurriculumCommandValidator : AbstractValidator<UpdateCurriculumCommand>

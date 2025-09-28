@@ -53,10 +53,13 @@ public partial class ResourceDbContext : DbContext
 
     public virtual DbSet<KitImage> KitImages { get; set; }
 
-    public virtual DbSet<CurriculumKit> CurriculumKits { get; set; }
     public virtual DbSet<LessonAsset> LessonAssets { get; set; }
+
     public virtual DbSet<LessonAssetTag> LessonAssetTags { get; set; }
+
     public virtual DbSet<Tag> Tags { get; set; }
+
+    public virtual DbSet<Component> Components { get; set; }
 
 
     //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -211,23 +214,6 @@ public partial class ResourceDbContext : DbContext
 
             // Unique constraint for {CourseId, CurriculumId}
             entity.HasIndex(e => new { e.CourseId, e.CurriculumId }).IsUnique();
-        });
-
-        modelBuilder.Entity<CurriculumKit>(entity =>
-        {
-            entity.HasKey(e => new { e.KitId, e.CurriculumId });
-
-            entity
-                .HasOne(e => e.Kit)
-                .WithMany(c => c.CurriculumKits)
-                .HasForeignKey(e => e.KitId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity
-                .HasOne(e => e.Curriculum)
-                .WithMany(a => a.CurriculumKits)
-                .HasForeignKey(e => e.CurriculumId)
-                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Kit>(entity =>

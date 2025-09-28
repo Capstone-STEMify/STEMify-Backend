@@ -19,6 +19,7 @@ namespace Resource.Application.Models.Course
         public string CreatedByUserName { get; set; } = string.Empty;
         public string? ReviewedByUserId { get; set; }
         public int AgeRangeId { get; set; }
+        public int? KitId { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? LastModifiedDate { get; set; }
         public DateTime? ReviewedAt { get; set; }

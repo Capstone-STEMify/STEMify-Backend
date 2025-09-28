@@ -98,6 +98,7 @@ namespace Resource.Infrastructure.Data
         public ILessonAssetRepository LessonAssets { get; }
         public ILessonAssetTagRepository LessonAssetTags { get; }
         public ITagRepository Tags { get; }
+        public IComponentRepository Components { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -138,6 +139,7 @@ namespace Resource.Infrastructure.Data
             ICourseLearningOutcomeRepository courseLearningOutcomeRepository,
             IKitRepository kitRepository,
             IKitImageRepository kitImageRepository,
+            IComponentRepository componentRepository,
             ICurriculumCourseRepository curriculumCourseRepository,
             ILessonAssetRepository lessonAssetRepository,
             ILessonAssetTagRepository lessonAssetTagRepository,
@@ -165,6 +167,7 @@ namespace Resource.Infrastructure.Data
             LessonAssets = lessonAssetRepository;
             LessonAssetTags = lessonAssetTagRepository;
             Tags = tagRepository;
+            Components = componentRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()
