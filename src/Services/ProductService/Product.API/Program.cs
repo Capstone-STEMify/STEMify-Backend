@@ -70,10 +70,8 @@ public class Program
 
         //app.MapGrpcService<NotificationGrpcService>();
 
-        app.UseCors("customPolicy");
-
-        app.UseAuthentication();
-        app.UseAuthorization();
+        //app.UseAuthentication();
+        //app.UseAuthorization();
 
         // Configure the HTTP request pipeline.
         app.MapGet(
