@@ -90,7 +90,7 @@ services:
     image: rosie91/stemify:product-service
     build:
       context: .
-      dockerfile: src/Services/Product/Product.API/Dockerfile
+      dockerfile: src/Services/ProductService/Product.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
@@ -118,7 +118,7 @@ services:
     image: rosie91/stemify:order-service
     build:
       context: .
-      dockerfile: src/Services/Order/Order.API/Dockerfile
+      dockerfile: src/Services/OrderService/Order.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
