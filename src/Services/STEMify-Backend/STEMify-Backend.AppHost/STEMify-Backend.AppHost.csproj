@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\Identity\Identity.API\Identity.API.csproj" />
     <ProjectReference Include="..\..\Identity\Identity.Web\Identity.Web.csproj" />
     <ProjectReference Include="..\..\Notification\Notification.API\Notification.API.csproj" />
+    <ProjectReference Include="..\..\OrderService\Order.API\Order.API.csproj" />
     <ProjectReference Include="..\..\ProductService\Product.API\Product.API.csproj" />
     <ProjectReference Include="..\..\Resource\Resource.API\Resource.API.csproj" />
   </ItemGroup>
