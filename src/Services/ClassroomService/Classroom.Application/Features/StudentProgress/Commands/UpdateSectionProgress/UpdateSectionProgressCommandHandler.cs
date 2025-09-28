@@ -104,7 +104,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
 
             await _unitOfWork.LessonProgress.UpdateAsync(lessonProgress, cancellationToken);
 
-            var enrollment = await _unitOfWork.Enrollments.FindByIdAsync(
+            var enrollment = await _unitOfWork.CourseEnrollments.FindByIdAsync(
                 lessonProgress.EnrollmentId,
                 cancellationToken
             );
@@ -145,7 +145,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
             enrollment.Status = EnrollmentStatus.Completed;
             enrollment.CompletedAt = DateTime.UtcNow;
 
-            await _unitOfWork.Enrollments.UpdateAsync(enrollment, cancellationToken);
+            await _unitOfWork.CourseEnrollments.UpdateAsync(enrollment, cancellationToken);
             // Publish an event to notify that the course has been completed
             var course = await _grpcCourseClient.GetCourseByIdAsync(enrollment.CourseId);
             await _publishEndpoint.Publish(

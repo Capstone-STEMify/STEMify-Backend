@@ -32,7 +32,7 @@ namespace Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList
         {
             var param = request.EnrollmentParams;
 
-            var enrollments = await _unitOfWork.Enrollments.GetByPageFilter(
+            var enrollments = await _unitOfWork.CourseEnrollments.GetByPageFilter(
                 pageRequest: new PageRequest
                 {
                     PageNumber = param.PageNumber,

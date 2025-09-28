@@ -7,7 +7,7 @@ namespace Classroom.Domain.Entities
     public class CurriculumEnrollment : EntityBase<int>
     {
         [Required]
-        public int StudentId { get; set; }
+        public Guid StudentId { get; set; }
 
         [Required]
         public int CurriculumId { get; set; }

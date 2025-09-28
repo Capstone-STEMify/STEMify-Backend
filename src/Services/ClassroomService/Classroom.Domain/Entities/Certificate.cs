@@ -7,7 +7,7 @@ namespace Classroom.Domain.Entities
     public class Certificate : EntityBase<int>
     {
         [Required]
-        public int UserId { get; set; }
+        public Guid UserId { get; set; }
 
         public int? EnrollmentId { get; set; }
 

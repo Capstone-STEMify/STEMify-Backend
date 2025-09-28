@@ -43,14 +43,14 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
             var course = await _courseCache.GetByIdAsync(request.CourseId, cancellationToken);
 
             var enrollment = request.ToEnrollmentEntity();
-            var existingEnrollment = await _unitOfWork.Enrollments.FindOneAsync(
+            var existingEnrollment = await _unitOfWork.CourseEnrollments.FindOneAsync(
                 e => e.StudentId == enrollment.StudentId && e.CourseId == enrollment.CourseId,
                 cancellationToken
             );
 
             if (existingEnrollment == null)
             {
-                await _unitOfWork.Enrollments.AddAsync(enrollment, cancellationToken);
+                await _unitOfWork.CourseEnrollments.AddAsync(enrollment, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 // Add lesson progress since this is a new enrollment
@@ -68,7 +68,7 @@ namespace Classroom.Application.Features.Enrollments.Commands.CreateEnrollment
             else if (existingEnrollment.Status == EnrollmentStatus.Dropped)
             {
                 existingEnrollment.Status = EnrollmentStatus.InProgress;
-                await _unitOfWork.Enrollments.UpdateAsync(existingEnrollment, cancellationToken);
+                await _unitOfWork.CourseEnrollments.UpdateAsync(existingEnrollment, cancellationToken);
                 enrollment = existingEnrollment;
             }
             // Prevent duplicate enrollment

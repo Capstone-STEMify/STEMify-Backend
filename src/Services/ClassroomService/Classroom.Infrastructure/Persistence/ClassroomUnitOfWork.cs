@@ -24,7 +24,7 @@ namespace Classroom.Infrastructure.Persistence
         /// <summary>
         /// CourseEnrollment repository - injected via DI
         /// </summary>
-        public IEnrollmentRepository Enrollments { get; }
+        public ICourseEnrollmentRepository CourseEnrollments { get; }
 
         /// <summary>
         /// Classroom resource repository - injected via DI
@@ -51,7 +51,7 @@ namespace Classroom.Infrastructure.Persistence
             ClassroomDbContext context,
             IAnnoucementRepository annoucementRepository,
             IClassroomRepository classroomRepository,
-            IEnrollmentRepository enrollmentRepository,
+            ICourseEnrollmentRepository enrollmentRepository,
             IClassroomResourceRepository classroomResourceRepository,
             ILessonProgressRepository lessonProgressRepository,
             ISectionProgressRepository sectionProgressRepository
@@ -63,10 +63,10 @@ namespace Classroom.Infrastructure.Persistence
                 ?? throw new ArgumentNullException(nameof(annoucementRepository));
             Classrooms =
                 classroomRepository ?? throw new ArgumentNullException(nameof(classroomRepository));
-            Enrollments =
+            CourseEnrollments =
                 enrollmentRepository
                 ?? throw new ArgumentNullException(nameof(enrollmentRepository));
-            Enrollments =
+            CourseEnrollments =
                 enrollmentRepository
                 ?? throw new ArgumentNullException(nameof(enrollmentRepository));
             ClassroomResources =
