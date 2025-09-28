@@ -11,6 +11,7 @@ var classroomDb = postgres.AddDatabase("stemifyclassroom");
 var resourceDb = postgres.AddDatabase("stemifyresource");
 
 var notificationDb = postgres.AddDatabase("stemifynotification");
+var productDb = postgres.AddDatabase("stemifyproduct");
 
 // // Add pgAdmin for database administration (Production)
 // var pgAdmin = builder
@@ -120,6 +121,13 @@ var notificationApiService = builder
     .WaitFor(postgres)
     .WaitFor(notificationDb);
 
+var productApiService = builder
+    .AddProject<Projects.Product_API>("product-api")
+    .WithExternalHttpEndpoints()
+    .WithReference(productDb)
+    .WaitFor(postgres)
+    .WaitFor(productDb);
+
 var apiGateway = builder
     .AddProject<Projects.ApiGateway>("apigateway")
     .WithExternalHttpEndpoints()
@@ -132,6 +140,8 @@ var apiGateway = builder
     .WaitFor(identityApiService)
     .WaitFor(resourceApiService)
     .WaitFor(classroomService)
-    .WaitFor(notificationApiService);
+    .WaitFor(notificationApiService)
+    .WaitFor(productApiService);
+
 
 builder.Build().Run();
