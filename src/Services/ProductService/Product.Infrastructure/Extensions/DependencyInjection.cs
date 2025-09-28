@@ -3,6 +3,10 @@ using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.File;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Product.Application.Common.Interfaces;
+using Product.Application.Common.Interfaces.Repositories;
+using Product.Infrastructure.Persistence;
+using Product.Infrastructure.Persistence.Repositories;
 using Shared.Extensions;
 using Shared.Protos.User;
 using Sieve.Services;
@@ -23,11 +27,13 @@ namespace Product.Infrastructure.Extensions
             // });
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
-            //services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
+            services.AddScoped<IProductUnitOfWork, ProductUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();
-            //services.AddScoped<ResourceDbContextSeed>();
-            //services.AddScoped<ICourseRepository, CourseRepository>();
+            services.AddScoped<IPlanProductRepository, PlanProductRepository>();
+            services.AddScoped<IEducationalProductRepository, EducationalProductRepository>();
+            services.AddScoped<IKitProductRepository, KitProductRepository>();
+
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];
