@@ -48,8 +48,6 @@ message Component {
     google.protobuf.StringValue description = 5;
     int32 quantity = 6;
     bool isMainComponent = 7;
-    google.protobuf.Timestamp createdDate = 8;
-    google.protobuf.Timestamp lastModifiedDate = 9;
 }
 
 message CreateComponentRequest {
@@ -58,6 +56,7 @@ message CreateComponentRequest {
     google.protobuf.BytesValue image = 3;
     google.protobuf.StringValue description = 4;
     bool isMainComponent = 5;
+    int32 quantity = 6;
 }
 
 message UpdateComponentRequest {
@@ -66,6 +65,7 @@ message UpdateComponentRequest {
     google.protobuf.BytesValue image = 3;
     google.protobuf.StringValue description = 4;
     google.protobuf.BoolValue isMainComponent = 5;
+    google.protobuf.Int32Value quantity = 6;
 }
 
 message GetComponentRequest {
@@ -96,8 +96,6 @@ message ComponentResponse {
     google.protobuf.StringValue description = 5;
     int32 quantity = 6;
     bool isMainComponent = 7;
-    google.protobuf.Timestamp createdDate = 8;
-    google.protobuf.Timestamp lastModifiedDate = 9;
 }
 
 message QueryComponentsRequest {
