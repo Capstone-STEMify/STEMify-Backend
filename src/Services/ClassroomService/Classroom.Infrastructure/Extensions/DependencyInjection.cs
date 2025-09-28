@@ -42,6 +42,8 @@ namespace Classroom.Infrastructure.Extensions
             services.AddScoped<IClassroomResourceRepository, ClassroomResourceRepository>();
             services.AddScoped<ILessonProgressRepository, LessonProgressRepository>();
             services.AddScoped<ISectionProgressRepository, SectionProgressRepository>();
+            services.AddScoped<ICurriculumEnrollmentRepository, CurriculumEnrollmentRepository>();
+            services.AddScoped<ICertificateRepository, CertificateRepository>();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];

@@ -41,6 +41,9 @@ namespace Classroom.Infrastructure.Persistence
         /// </summary>
         public ISectionProgressRepository SectionProgress { get; }
 
+        public ICurriculumEnrollmentRepository CurriculumEnrollments { get; }
+        public ICertificateRepository Certificates { get; }
+
         /// <summary>
         /// Constructor with dependency injection for all repositories
         /// </summary>
@@ -54,6 +57,8 @@ namespace Classroom.Infrastructure.Persistence
             ICourseEnrollmentRepository enrollmentRepository,
             IClassroomResourceRepository classroomResourceRepository,
             ILessonProgressRepository lessonProgressRepository,
+            ICurriculumEnrollmentRepository curriculumEnrollmentRepository,
+            ICertificateRepository certificateRepository,
             ISectionProgressRepository sectionProgressRepository
         )
         {
@@ -78,6 +83,12 @@ namespace Classroom.Infrastructure.Persistence
             SectionProgress =
                 sectionProgressRepository
                 ?? throw new ArgumentNullException(nameof(sectionProgressRepository));
+            CurriculumEnrollments =
+                curriculumEnrollmentRepository
+                ?? throw new ArgumentNullException(nameof(curriculumEnrollmentRepository));
+            Certificates =
+                certificateRepository
+                ?? throw new ArgumentNullException(nameof(certificateRepository));
         }
 
         public DbSet<TEntity> Set<TEntity>()

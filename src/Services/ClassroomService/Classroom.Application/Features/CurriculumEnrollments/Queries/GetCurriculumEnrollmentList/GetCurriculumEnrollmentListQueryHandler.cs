@@ -7,15 +7,15 @@ using Infrastructure.Common.Paging;
 using MediatR;
 using Shared.Enums;
 
-namespace Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList
+namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurriculumEnrollmentList
 {
-    public class GetEnrollmentListQueryHandler
-        : IRequestHandler<GetEnrollmentListQuery, PageList<EnrollmentModel>>
+    public class GetCurriculumEnrollmentListQueryHandler
+        : IRequestHandler<GetCurriculumEnrollmentListQuery, PageList<CurriculumEnrollmentModel>>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly ICourseCacheService _courseCache;
 
-        public GetEnrollmentListQueryHandler(
+        public GetCurriculumEnrollmentListQueryHandler(
             IClassroomUnitOfWork unitOfWork,
             ICourseCacheService courseCacheService
         )
@@ -25,12 +25,12 @@ namespace Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList
                 courseCacheService ?? throw new ArgumentNullException(nameof(courseCacheService));
         }
 
-        public async Task<PageList<EnrollmentModel>> Handle(
-            GetEnrollmentListQuery request,
+        public async Task<PageList<CurriculumEnrollmentModel>> Handle(
+            GetCurriculumEnrollmentListQuery request,
             CancellationToken cancellationToken
         )
         {
-            var param = request.EnrollmentParams;
+            var param = request.CurriculumEnrollmentParams;
 
             var enrollments = await _unitOfWork.CourseEnrollments.GetByPageFilter(
                 pageRequest: new PageRequest
@@ -41,7 +41,7 @@ namespace Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList
                 sortExpression: e => e.EnrolledAt,
                 predicate: e =>
                     (!param.StudentId.HasValue || e.StudentId == param.StudentId)
-                    && (!param.CourseId.HasValue || e.CourseId == param.CourseId)
+                    && (!param.CurriculumId.HasValue || e.CourseId == param.CurriculumId)
                     && (
                         param.Status.HasValue
                             ? e.Status == param.Status.Value
@@ -70,7 +70,7 @@ namespace Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList
                 return enrollment.ToEnrollmentModel(course);
             });
 
-            return (PageList<EnrollmentModel>)pagedEnrollmentModels;
+            return (PageList<CurriculumEnrollmentModel>)pagedEnrollmentModels;
         }
     }
 }

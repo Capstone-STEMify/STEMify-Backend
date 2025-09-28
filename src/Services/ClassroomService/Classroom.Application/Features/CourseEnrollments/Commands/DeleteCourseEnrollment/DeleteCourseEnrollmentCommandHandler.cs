@@ -1,12 +1,11 @@
 ﻿using Classroom.Application.Common.Interfaces;
-using Classroom.Domain.Enums;
 using MediatR;
 using Shared.Enums;
 using Shared.Exceptions;
 
-namespace Classroom.Application.Features.Enrollments.Commands.DeleteEnrollment
+namespace Classroom.Application.Features.CourseEnrollments.Commands.DeleteCourseEnrollment
 {
-    public class DeleteEnrollmentCommandHandler : IRequestHandler<DeleteEnrollmentCommand, bool>
+    public class DeleteEnrollmentCommandHandler : IRequestHandler<DeleteCourseEnrollmentCommand, bool>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
 
@@ -16,7 +15,7 @@ namespace Classroom.Application.Features.Enrollments.Commands.DeleteEnrollment
         }
 
         public async Task<bool> Handle(
-            DeleteEnrollmentCommand request,
+            DeleteCourseEnrollmentCommand request,
             CancellationToken cancellationToken
         )
         {

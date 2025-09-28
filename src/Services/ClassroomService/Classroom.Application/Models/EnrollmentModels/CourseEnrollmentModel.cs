@@ -1,6 +1,6 @@
 ﻿namespace Classroom.Application.Models.EnrollmentModels
 {
-    public class EnrollmentModel
+    public class CourseEnrollmentModel
     {
         public int Id { get; set; }
         public string StudentId { get; set; } = string.Empty;

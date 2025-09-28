@@ -1,13 +1,13 @@
 ﻿using Classroom.Application.Extensions.Mapping;
-using Classroom.Application.Features.Enrollments.Commands.DeleteEnrollment;
-using Classroom.Application.Features.Enrollments.Queries.GetEnrollmentList;
+using Classroom.Application.Features.CourseEnrollments.Commands.DeleteCourseEnrollment;
+using Classroom.Application.Features.CourseEnrollments.Queries.GetCourseEnrollmentList;
 using Grpc.Core;
 using MediatR;
-using Shared.Protos.Enrollment;
+using Shared.Protos.Classroom;
 
 namespace Classroom.API.Services
 {
-    public class EnrollmentGrpcService : GrpcEnrollment.GrpcEnrollmentBase
+    public class EnrollmentGrpcService : GrpcCourseEnrollment.GrpcCourseEnrollmentBase
     {
         private readonly IMediator _mediator;
 
@@ -16,18 +16,18 @@ namespace Classroom.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<GrpcPagedEnrollmentsResponse> GetPagedEnrollments(
-            GetEnrollmentsRequest request,
+        public override async Task<GrpcPagedCourseEnrollmentsResponse> GetPagedCourseEnrollments(
+            GetCourseEnrollmentsRequest request,
             ServerCallContext context
         )
         {
             // Map request gRPC → domain params
             var queryParams = request.ToEnrollmentParams();
 
-            var result = await _mediator.Send(new GetEnrollmentListQuery(queryParams));
+            var result = await _mediator.Send(new GetCourseEnrollmentListQuery(queryParams));
 
             // Map result domain → gRPC
-            var response = new GrpcPagedEnrollmentsResponse
+            var response = new GrpcPagedCourseEnrollmentsResponse
             {
                 PageNumber = result.PageNumber,
                 PageSize = result.PageSize,
@@ -39,8 +39,8 @@ namespace Classroom.API.Services
             return response;
         }
 
-        public override async Task<GrpcEnrollmentResponse> CreateEnrollment(
-            CreateEnrollmentRequest request,
+        public override async Task<GrpcCourseEnrollmentResponse> CreateCourseEnrollment(
+            CreateCourseEnrollmentRequest request,
             ServerCallContext context
         )
         {
@@ -48,23 +48,23 @@ namespace Classroom.API.Services
             var command = request.ToCreatEnrollmentCommand();
             var result = await _mediator.Send(command);
             // Map result domain → gRPC
-            var response = new GrpcEnrollmentResponse
+            var response = new GrpcCourseEnrollmentResponse
             {
-                Enrollment = result.ToGrpcEnrollmentModel(),
+                CourseEnrollment = result.ToGrpcEnrollmentModel(),
             };
             return response;
         }
 
-        public override async Task<DeleteEnrollmentResponse> DeleteEnrollment(
-            DeleteEnrollmentRequest request,
+        public override async Task<DeleteCourseEnrollmentResponse> DeleteCourseEnrollment(
+            DeleteCourseEnrollmentRequest request,
             ServerCallContext context
         )
         {
             // Map request gRPC → domain model
-            var command = new DeleteEnrollmentCommand(request.Id);
+            var command = new DeleteCourseEnrollmentCommand(request.Id);
             var result = await _mediator.Send(command);
 
-            var response = new DeleteEnrollmentResponse { Success = result };
+            var response = new DeleteCourseEnrollmentResponse { Success = result };
             return response;
         }
     }

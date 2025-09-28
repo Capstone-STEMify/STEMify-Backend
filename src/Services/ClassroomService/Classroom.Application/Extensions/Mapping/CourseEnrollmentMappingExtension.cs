@@ -1,32 +1,32 @@
-﻿using Classroom.Application.Features.Enrollments.Commands.CreateEnrollment;
+﻿using Classroom.Application.Features.CourseEnrollments.Commands.CreateCourseEnrollment;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Models.EnrollmentModels;
-using Classroom.Application.Specifications.Enrollments;
+using Classroom.Application.Specifications.CourseEnrollments;
 using Classroom.Domain.Entities;
 using Shared.Helper;
-using Shared.Protos.Enrollment;
+using Shared.Protos.Classroom;
 
 namespace Classroom.Application.Extensions.Mapping
 {
-    public static class EnrollmentMappingExtension
+    public static class CourseEnrollmentMappingExtension
     {
         // Mapping extension to convert CreateEnrollmentCommand to CourseEnrollment entity
-        public static CourseEnrollment ToEnrollmentEntity(this CreateEnrollmentCommand command)
+        public static CourseEnrollment ToEnrollmentEntity(this CreateCourseEnrollmentCommand command)
         {
             if (command == null)
                 throw new ArgumentNullException(nameof(command));
             return new CourseEnrollment { StudentId = command.StudentId, CourseId = command.CourseId };
         }
 
-        // Mapping extension to convert CourseEnrollment entity to EnrollmentModel
-        public static EnrollmentModel ToEnrollmentModel(
+        // Mapping extension to convert CourseEnrollment entity to CourseEnrollmentModel
+        public static CourseEnrollmentModel ToEnrollmentModel(
             this CourseEnrollment enrollment,
             CourseModel? course
         )
         {
             if (enrollment == null)
                 throw new ArgumentNullException(nameof(enrollment));
-            return new EnrollmentModel
+            return new CourseEnrollmentModel
             {
                 Id = enrollment.Id,
                 StudentId = enrollment.StudentId.ToString(),
@@ -43,9 +43,9 @@ namespace Classroom.Application.Extensions.Mapping
         }
 
         // Mapping extension to convert Grpc request to domain params
-        public static EnrollmentParams ToEnrollmentParams(this GetEnrollmentsRequest request)
+        public static CourseEnrollmentParams ToEnrollmentParams(this GetCourseEnrollmentsRequest request)
         {
-            return new EnrollmentParams
+            return new CourseEnrollmentParams
             {
                 PageNumber = request.PageNumber,
                 PageSize = request.PageSize,
@@ -63,25 +63,25 @@ namespace Classroom.Application.Extensions.Mapping
         }
 
         // mapping extension to convert CreateEnrollmentRequest to CreateEnrollmentCommand
-        public static CreateEnrollmentCommand ToCreatEnrollmentCommand(
-            this CreateEnrollmentRequest request
+        public static CreateCourseEnrollmentCommand ToCreatEnrollmentCommand(
+            this CreateCourseEnrollmentRequest request
         )
         {
             if (request == null)
                 throw new ArgumentNullException(nameof(request));
-            return new CreateEnrollmentCommand
+            return new CreateCourseEnrollmentCommand
             {
                 StudentId = Guid.Parse(request.StudentId),
                 CourseId = request.CourseId,
             };
         }
 
-        // Mapping extension to convert EnrollmentModel to Grpc model
-        public static GrpcEnrollmentModel ToGrpcEnrollmentModel(this EnrollmentModel model)
+        // Mapping extension to convert CourseEnrollmentModel to Grpc model
+        public static GrpcCourseEnrollmentModel ToGrpcEnrollmentModel(this CourseEnrollmentModel model)
         {
             if (model == null)
                 throw new ArgumentNullException(nameof(model));
-            return new GrpcEnrollmentModel
+            return new GrpcCourseEnrollmentModel
             {
                 Id = model.Id,
                 StudentId = model.StudentId.ToString(),

@@ -1,7 +1,6 @@
-﻿using Classroom.Domain.Entities;
-using Contracts.Abstractions.Persistence;
+﻿using Contracts.Abstractions.Persistence;
 
 namespace Classroom.Application.Common.Interfaces.Repositories
 {
-    public interface ICertificateRepository : IRepositoryBaseAsync<Certificate, int> { }
+    public interface ICertificateRepository : IRepositoryBaseAsync<Classroom.Domain.Entities.Certificate, int> { }
 }

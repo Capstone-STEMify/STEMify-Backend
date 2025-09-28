@@ -1,10 +1,9 @@
-﻿using Classroom.Domain.Enums;
-using Shared.Enums;
+﻿using Shared.Enums;
 using Shared.SeedWork;
 
-namespace Classroom.Application.Specifications.Enrollments
+namespace Classroom.Application.Specifications.CourseEnrollments
 {
-    public class EnrollmentParams : PagingRequestParam
+    public class CourseEnrollmentParams : PagingRequestParam
     {
         private string? _search;
 
