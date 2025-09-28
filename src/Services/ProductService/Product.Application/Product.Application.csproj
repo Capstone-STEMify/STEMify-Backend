@@ -10,9 +10,4 @@
     <ProjectReference Include="..\Product.Domain\Product.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Common\Interfaces\Grpc\" />
-    <Folder Include="Common\Interfaces\Cache\" />
-  </ItemGroup>
-
 </Project>

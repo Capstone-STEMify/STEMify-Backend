@@ -50,5 +50,6 @@
     <Protobuf Include="Protos\Classroom\classroom_resources.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\User\user.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\student_progress.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Product\educational_product.proto" GrpcServices="Both" />
   </ItemGroup>
 </Project>

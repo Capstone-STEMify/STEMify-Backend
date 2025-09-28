@@ -2,7 +2,7 @@
 {
     public enum ResourceType
     {
-        Curriculum = 1,
-        Course = 2
+        Curriculum = 0,
+        Course = 1
     }
 }
