@@ -40,7 +40,8 @@ namespace Resource.Application.Handlers.Course
                     AgeRangeId = request.AgeRangeId,
                     CategoryId = request.CategoryId,
                     SkillId = request.SkillId,
-                    StandardId = request.StandardId
+                    StandardId = request.StandardId,
+                    KitId = request.KitId
                 };
 
                 var pageRequest = filter.ToPageRequest();
