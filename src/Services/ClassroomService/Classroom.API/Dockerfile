@@ -25,6 +25,18 @@ COPY src/Services/Resource/Resource.Application/Resource.Application.csproj src/
 COPY src/Services/Resource/Resource.Domain/Resource.Domain.csproj src/Services/Resource/Resource.Domain/Resource.Domain.csproj
 COPY src/Services/Resource/Resource.Infrastructure/Resource.Infrastructure.csproj src/Services/Resource/Resource.Infrastructure/Resource.Infrastructure.csproj
 
+# Product Service
+COPY src/Services/ProductService/Product.API/Product.API.csproj src/Services/ProductService/Product.API/Product.API.csproj
+COPY src/Services/ProductService/Product.Application/Product.Application.csproj src/Services/ProductService/Product.Application/Product.Application.csproj
+COPY src/Services/ProductService/Product.Domain/Product.Domain.csproj src/Services/ProductService/Product.Domain/Product.Domain.csproj
+COPY src/Services/ProductService/Product.Infrastructure/Product.Infrastructure.csproj src/Services/ProductService/Product.Infrastructure/Product.Infrastructure.csproj
+
+# Order Service
+COPY src/Services/OrderService/Order.API/Order.API.csproj src/Services/OrderService/Order.API/Order.API.csproj
+COPY src/Services/OrderService/Order.Application/Order.Application.csproj src/Services/OrderService/Order.Application/Order.Application.csproj
+COPY src/Services/OrderService/Order.Domain/Order.Domain.csproj src/Services/OrderService/Order.Domain/Order.Domain.csproj
+COPY src/Services/OrderService/Order.Infrastructure/Order.Infrastructure.csproj src/Services/OrderService/Order.Infrastructure/Order.Infrastructure.csproj
+
 # Gateway Service
 COPY src/ApiGateways/ApiGateway/ApiGateway.csproj src/ApiGateways/ApiGateway/ApiGateway.csproj
 
