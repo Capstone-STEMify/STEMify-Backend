@@ -31,6 +31,7 @@ namespace Resource.Application.Handlers.Component
                     PageNumber = request.PageNumber < 1 ? 1 : request.PageNumber,
                     PageSize = request.PageSize < 1 ? 10 : request.PageSize,
                     OrderBy = request.OrderBy,
+                    IsMainComponent = request.IsMainComponent,
                     KitId = request.KitId
                 };
 
