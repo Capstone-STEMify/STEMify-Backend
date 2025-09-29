@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Product.Application.Features.EducationalProducts.Commands.CreateEducationalProduct;
+using Product.Application.Features.EducationalProducts.Queries.GetEducationalProductById;
 using Shared.Protos.Product;
 
 namespace Product.API.Services
@@ -25,6 +26,19 @@ namespace Product.API.Services
                 Price = request.Price,
             };
             var result = await _mediator.Send(command);
+            return result;
+        }
+
+        public override async Task<GrpcEducationalProductResponse> GetEducationalProductById(
+            GetEducationalProductRequest request,
+            Grpc.Core.ServerCallContext context
+        )
+        {
+            var query = new GetEducationalProductByIdQuery
+            {
+                Id = request.Id
+            };
+            var result = await _mediator.Send(query);
             return result;
         }
     }
