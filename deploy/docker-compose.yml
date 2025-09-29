@@ -179,8 +179,9 @@ services:
     image: linhdt71/stem-ai-platform:latest
     # image: ${DOCKERHUB_USERNAME}/stemify:ai-chatbot
     container_name: stemify-ai-chatbot
+    init: true
     ports:
-      - 7003:80
+      - 7005:80
     restart: unless-stopped
 
 volumes:
