@@ -27,6 +27,17 @@ namespace Product.Application.Features.EducationalProducts.Commands.CreateEducat
         }
         public async Task<GrpcEducationalProductResponse> Handle(CreateEducationalProductCommand request, CancellationToken cancellationToken)
         {
+            // Check tồn tại
+            var existingProduct = await _unitOfWork.EducationalProducts
+                .FindAsync(p => p.ResourceId == request.ResourceId && p.ResourceType == request.ResourceType, cancellationToken);
+
+            if (existingProduct != null)
+            {
+                throw new InvalidOperationException(
+                    $"Educational product already exists for {request.ResourceType} with ID {request.ResourceId}."
+                );
+            }
+                
             var user = await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
 
             var (title, description, imageUrl) = await GetResourceMetadataAsync((ResourceType)request.ResourceType, request.ResourceId, cancellationToken);
