@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using Grpc.Core;
+using MediatR;
 using Product.Application.Features.EducationalProducts.Commands.CreateEducationalProduct;
 using Product.Application.Features.EducationalProducts.Queries.GetEducationalProductById;
 using Shared.Protos.Product;
@@ -33,6 +34,16 @@ namespace Product.API.Services
             GetEducationalProductRequest request,
             Grpc.Core.ServerCallContext context
         )
+        {
+            var query = new GetEducationalProductByIdQuery
+            {
+                Id = request.Id
+            };
+            var result = await _mediator.Send(query);
+            return result;
+        }
+
+        public async override Task<GrpcEducationalProductResponse> UpdateEducationalProduct(UpdateEducationalProductRequest request, ServerCallContext context)
         {
             var query = new GetEducationalProductByIdQuery
             {

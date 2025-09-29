@@ -57,6 +57,7 @@ namespace Product.Application.Features.EducationalProducts.Commands.CreateEducat
                 Description = educationalProduct.Description,
                 ImageUrl = educationalProduct.ImageUrl,
                 Sku = educationalProduct.Sku,
+                Status = educationalProduct.Status.ToString(),
             };
         }
 

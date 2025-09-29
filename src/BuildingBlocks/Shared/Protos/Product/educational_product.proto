@@ -79,6 +79,7 @@ message GrpcEducationalProductResponse {
 	string resourceType = 6;
 	int32 resourceId = 7;
 	string sku = 8;
+	string status = 9;
 }
 
 message GrpcPagedEducationalProductsResponse {
