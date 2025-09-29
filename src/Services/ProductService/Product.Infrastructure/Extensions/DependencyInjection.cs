@@ -3,7 +3,16 @@ using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.File;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Product.Application.Common.Interfaces;
+using Product.Application.Common.Interfaces.Cache;
+using Product.Application.Common.Interfaces.Grpc;
+using Product.Application.Common.Interfaces.Repositories;
+using Product.Infrastructure.Persistence;
+using Product.Infrastructure.Persistence.Repositories;
+using Product.Infrastructure.Services.Cache;
+using Product.Infrastructure.Services.Grpc;
 using Shared.Extensions;
+using Shared.Protos.Resource;
 using Shared.Protos.User;
 using Sieve.Services;
 
@@ -17,17 +26,33 @@ namespace Product.Infrastructure.Extensions
         )
         {
             var grpcIdentityUrl = GetGrpcUrl(config, "GrpcIdentityUrl", "identity-api");
+            var grpcResourceUrl = GetGrpcUrl(config, "GrpcResourceUrl", "resource-api");
+
             // services.AddDbContext<ResourceDbContext>(opt =>
             // {
             //     opt.UseNpgsql(config.GetConnectionString("stemifyresource"));
             // });
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
-            //services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
+            services.AddScoped<IProductUnitOfWork, ProductUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();
-            //services.AddScoped<ResourceDbContextSeed>();
-            //services.AddScoped<ICourseRepository, CourseRepository>();
+            services.AddScoped<IPlanProductRepository, PlanProductRepository>();
+            services.AddScoped<IEducationalProductRepository, EducationalProductRepository>();
+            services.AddScoped<IKitProductRepository, KitProductRepository>();
+
+            services.AddScoped<ICacheRedis, CacheRedis>();
+            services.AddScoped<ICourseCacheService, CourseCacheService>();
+            services.AddScoped<IUserCacheService, UserCacheService>();
+
+            // Add Grpc client factory
+            services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
+            services.AddConfiguredGrpcClient<LessonService.LessonServiceClient>(grpcResourceUrl);
+
+            services.AddScoped<IGrpcCourseClient, GrpcCourseClient>();
+            services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];

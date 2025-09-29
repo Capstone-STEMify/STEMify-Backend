@@ -14,6 +14,7 @@ using Resource.Infrastructure.Services.Cache;
 using Resource.Infrastructure.Services.Grpc;
 using Shared.Protos.User;
 using Sieve.Services;
+using Infrastructure.Extensions;
 
 namespace Resource.Infrastructure.Extensions
 {

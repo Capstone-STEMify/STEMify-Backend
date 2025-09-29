@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Product.API.Extensions;
+using Product.API.Services;
 using Product.Application.Extensions;
 using Product.Infrastructure.Extensions;
 using Product.Infrastructure.Persistence;
@@ -68,7 +69,7 @@ public class Program
         app.MapHealthChecks("/health/ready");
         app.MapHealthChecks("/health/live");
 
-        //app.MapGrpcService<NotificationGrpcService>();
+        app.MapGrpcService<EducationalProductGrpcService>();
 
         //app.UseAuthentication();
         //app.UseAuthorization();

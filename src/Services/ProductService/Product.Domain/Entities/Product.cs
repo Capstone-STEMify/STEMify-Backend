@@ -1,5 +1,4 @@
 ﻿using Contracts.Domains;
-using Product.Domain.Enums;
 
 namespace Product.Domain.Entities
 {
