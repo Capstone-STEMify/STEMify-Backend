@@ -65,7 +65,6 @@ message GetCourseEnrollmentsRequest {
 	google.protobuf.StringValue studentId = 5; 
 	string status = 6;
 	google.protobuf.Int32Value courseId = 7;
-	google.protobuf.Int32Value finalScore = 8;
 }
 
 message GrpcCourseEnrollmentResponse {
@@ -96,6 +95,7 @@ message GrpcCourseEnrollmentModel {
 	google.protobuf.Timestamp enrolledAt = 9;
 	google.protobuf.Timestamp completedAt = 10;
 	string status = 11;
+	google.protobuf.Int32Value finalScore = 12;
 }
 
 enum CourseEnrollmentStatus {

@@ -12,6 +12,7 @@
         public string AgeRangeLabel { get; set; } = string.Empty;
         public DateTime EnrolledAt { get; set; }
         public DateTime? CompletedAt { get; set; }
-        public string Status { get; set; }
-    }
+        public string Status { get; set; } = string.Empty;
+        public int? FinalScore { get; set; }
+}
 }

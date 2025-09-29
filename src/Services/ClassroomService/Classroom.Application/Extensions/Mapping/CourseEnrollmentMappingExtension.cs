@@ -39,6 +39,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Description = course?.Description,
                 Duration = course?.Duration ?? 0,
                 AgeRangeLabel = course?.AgeRangeLabel ?? String.Empty,
+                FinalScore = enrollment.FinalScore,
             };
         }
 
@@ -94,6 +95,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Description = model.Description,
                 Duration = model.Duration,
                 AgeRangeLabel = model.AgeRangeLabel,
+                FinalScore = model.FinalScore
             };
         }
     }

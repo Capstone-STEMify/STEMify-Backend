@@ -21,7 +21,7 @@ namespace Classroom.Application.Features.Enrollments.Commands.DeleteEnrollment
             CancellationToken cancellationToken
         )
         {
-            var enrollment = await _unitOfWork.CourseEnrollments.FindByIdAsync(
+            var enrollment = await _unitOfWork.CurriculumEnrollments.FindByIdAsync(
                 request.EnrollmentId,
                 cancellationToken
             );
@@ -33,7 +33,7 @@ namespace Classroom.Application.Features.Enrollments.Commands.DeleteEnrollment
             }
 
             enrollment.Status = EnrollmentStatus.Dropped;
-            await _unitOfWork.CourseEnrollments.UpdateAsync(enrollment, cancellationToken);
+            await _unitOfWork.CurriculumEnrollments.UpdateAsync(enrollment, cancellationToken);
             var result = await _unitOfWork.SaveChangesAsync(cancellationToken);
             return result > 0;
         }
