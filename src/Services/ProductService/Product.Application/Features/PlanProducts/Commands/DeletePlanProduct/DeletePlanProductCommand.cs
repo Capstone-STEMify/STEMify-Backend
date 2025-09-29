@@ -1,6 +1,9 @@
-﻿namespace Product.Application.Features.PlanProducts.Commands.DeletePlanProduct
+﻿using MediatR;
+
+namespace Product.Application.Features.PlanProducts.Commands.DeletePlanProduct
 {
-    public class DeletePlanProductCommand
+    public class DeletePlanProductCommand : IRequest<bool>
     {
+        public int Id { get; set; }
     }
 }

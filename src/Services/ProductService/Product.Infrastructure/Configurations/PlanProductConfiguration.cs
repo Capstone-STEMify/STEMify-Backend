@@ -10,9 +10,9 @@ namespace Product.Infrastructure.Configurations
         {
             builder.ToTable("PlanProducts");
 
-            builder.Property(p => p.MinLicenses)
+            builder.Property(p => p.MinSeats)
                .IsRequired();
-            builder.Property(p => p.MaxLicenses)
+            builder.Property(p => p.MaxSeats)
                .IsRequired();
 
             builder.Property(p => p.PricePerSeat)
