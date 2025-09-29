@@ -175,6 +175,15 @@ services:
       - postgres
     restart: unless-stopped
 
+  ai-chatbot:
+    image: linhdt71/stem-ai-platform:latest
+    # image: ${DOCKERHUB_USERNAME}/stemify:ai-chatbot
+    container_name: stemify-ai-chatbot
+    ports:
+      - 7003:80
+    restart: unless-stopped
+
+
 volumes:
   postgres_data:
   redis-data:
