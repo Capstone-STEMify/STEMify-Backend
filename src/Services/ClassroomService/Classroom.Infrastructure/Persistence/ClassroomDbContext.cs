@@ -18,7 +18,7 @@ namespace Classroom.Infrastructure.Persistence
         public DbSet<StudentSectionProgress> StudentSectionProgress { get; set; }
         public DbSet<StudentLessonProgress> StudentLessonProgress { get; set; }
         public DbSet<CurriculumEnrollment> CurriculumEnrollments { get; set; }
-        public DbSet<Certificate> Certificates { get; set; }
+        public DbSet<Domain.Entities.Certificate> Certificates { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

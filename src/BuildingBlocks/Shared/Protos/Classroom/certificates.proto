@@ -37,8 +37,8 @@ service GrpcCertificate {
 
 message CreateCertificateRequest {
   string userId = 1;
-  google.protobuf.Int32Value enrollmentId = 2;
-  google.protobuf.Int32Value curriculumId = 3;
+  google.protobuf.Int32Value courseEnrollmentId = 2;
+  google.protobuf.Int32Value curriculumEnrollmentId = 3;
   CertificateType certificateType = 4;
 }
 
@@ -55,8 +55,10 @@ message GetCertificatesRequest {
   int32 pageSize = 2;
   google.protobuf.StringValue search = 3;
   google.protobuf.StringValue orderBy = 4;
-  google.protobuf.Int32Value userId = 5;
-  CertificateType certificateType = 6;
+  google.protobuf.StringValue userId = 5;
+  google.protobuf.StringValue certificateType = 6;
+  google.protobuf.Int32Value courseEnrollmentId = 7;
+  google.protobuf.Int32Value curriculumEnrollmentId = 8;
 }
 
 message GrpcCertificateResponse {
@@ -78,8 +80,8 @@ message DeleteCertificateResponse {
 message GrpcCertificateModel {
   int32 id = 1;
   string userId = 2;
-  google.protobuf.Int32Value enrollmentId = 3;
-  google.protobuf.Int32Value curriculumId = 4;
+  google.protobuf.Int32Value courseEnrollmentId = 3;
+  google.protobuf.Int32Value curriculumEnrollmentId = 4;
   CertificateType certificateType = 5;
   google.protobuf.Timestamp issueDate = 6;
   string verificationCode = 7;

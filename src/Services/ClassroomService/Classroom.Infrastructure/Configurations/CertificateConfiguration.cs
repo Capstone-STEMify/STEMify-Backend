@@ -1,5 +1,4 @@
-﻿using Classroom.Domain.Entities;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Classroom.Infrastructure.Configurations
@@ -8,9 +7,9 @@ namespace Classroom.Infrastructure.Configurations
     /// Entity configuration for Certificate entity
     /// Defines certificate rules and constraints
     /// </summary>
-    public class CertificateConfiguration : BaseIntEntityConfiguration<Certificate>
+    public class CertificateConfiguration : BaseIntEntityConfiguration<Domain.Entities.Certificate>
     {
-        public override void Configure(EntityTypeBuilder<Certificate> builder)
+        public override void Configure(EntityTypeBuilder<Domain.Entities.Certificate> builder)
         {
             base.Configure(builder);
 
@@ -35,19 +34,21 @@ namespace Classroom.Infrastructure.Configurations
             // CourseEnrollment 1–1
             builder.HasOne(c => c.CourseEnrollment)
                 .WithOne(e => e.Certificate)
-                .HasForeignKey<Certificate>(c => c.EnrollmentId)
+                .HasForeignKey<Domain.Entities.Certificate>(c => c.CourseEnrollmentId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(c => c.CourseEnrollmentId).IsUnique();
 
             // CurriculumEnrollment 1–N
             builder.HasOne(c => c.CurriculumEnrollment)
                 .WithMany(e => e.Certificates)
-                .HasForeignKey(c => c.CurriculumId)
+                .HasForeignKey(c => c.CurriculumEnrollmentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Check constraint to enforce business rules:
             //builder.HasCheckConstraint("CK_Certificate_CourseCurriculum",
-            //    "([CertificateType] = 'Course' AND [EnrollmentId] IS NOT NULL AND [CurriculumId] IS NULL) " +
-            //    "OR ([CertificateType] = 'Curriculum' AND [EnrollmentId] IS NULL AND [CurriculumId] IS NOT NULL)");
+            //    "([CertificateType] = 'Course' AND [CourseEnrollmentId] IS NOT NULL AND [CurriculumEnrollmentId] IS NULL) " +
+            //    "OR ([CertificateType] = 'Curriculum' AND [CourseEnrollmentId] IS NULL AND [CurriculumEnrollmentId] IS NOT NULL)");
         }
     }
 }

@@ -3,6 +3,7 @@
     public static class CacheKeys
     {
         public static string Key_Course_By_Id => "key_course_by_id";
+        public static string Key_Curriculum_By_Id => "key_curriculum_by_id";
         public static string Key_Standard_By_Id => "key_standard_by_id";
         public static string Key_Category_By_Id => "key_category_by_id";
         public static string Key_Skill_By_Id => "key_skill_by_id";

@@ -13,5 +13,8 @@ namespace Classroom.Application.Specifications.Certificates
             set => _search = value?.ToLower().Trim();
         }
         public CertificateType? Type { get; set; }
+        public string? UserId { get; set; }
+        public int? CourseEnrollmentId { get; set; }
+        public int? CurriculumEnrollmentId { get; set; }
     }
 }

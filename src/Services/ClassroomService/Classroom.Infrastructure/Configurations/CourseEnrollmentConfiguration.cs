@@ -40,7 +40,7 @@ public class CourseEnrollmentConfiguration : BaseIntEntityConfiguration<CourseEn
 
         builder.HasOne(e => e.Certificate)
                 .WithOne(c => c.CourseEnrollment)
-                .HasForeignKey<Certificate>(c => c.EnrollmentId)
+                .HasForeignKey<Domain.Entities.Certificate>(c => c.CourseEnrollmentId)
                 .OnDelete(DeleteBehavior.Restrict);
     }
 

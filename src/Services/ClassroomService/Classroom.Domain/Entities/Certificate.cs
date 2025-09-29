@@ -9,9 +9,9 @@ namespace Classroom.Domain.Entities
         [Required]
         public Guid UserId { get; set; }
 
-        public int? EnrollmentId { get; set; }
+        public int? CourseEnrollmentId { get; set; }
 
-        public int? CurriculumId { get; set; }
+        public int? CurriculumEnrollmentId { get; set; }
 
         [Required]
         public CertificateType CertificateType { get; set; }

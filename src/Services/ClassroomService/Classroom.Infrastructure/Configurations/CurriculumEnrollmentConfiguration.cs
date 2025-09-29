@@ -21,7 +21,7 @@ namespace Classroom.Infrastructure.Configurations
             builder.Property(e => e.StudentId)
                 .IsRequired();
 
-            // CurriculumId is required
+            // CurriculumEnrollmentId is required
             builder.Property(e => e.CurriculumId)
                 .IsRequired();
 
@@ -33,7 +33,7 @@ namespace Classroom.Infrastructure.Configurations
             // Relationships
             builder.HasMany(e => e.Certificates)
                 .WithOne(c => c.CurriculumEnrollment)
-                .HasForeignKey(c => c.CurriculumId)
+                .HasForeignKey(c => c.CurriculumEnrollmentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Optional: Add index for quick lookups

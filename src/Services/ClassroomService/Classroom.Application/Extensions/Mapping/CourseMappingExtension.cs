@@ -20,6 +20,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Duration = response.Duration,
                 AgeRangeLabel = response.AgeRangeLabel,
                 LessonIds = response.LessonIds,
+                Code = response.Code
             };
         }
     }
