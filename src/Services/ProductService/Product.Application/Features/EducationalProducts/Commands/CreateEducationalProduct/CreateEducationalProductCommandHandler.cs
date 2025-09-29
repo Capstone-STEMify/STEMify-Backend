@@ -13,17 +13,20 @@ namespace Product.Application.Features.EducationalProducts.Commands.CreateEducat
         private readonly IProductUnitOfWork _unitOfWork;
         private readonly IUserCacheService _userCache;
         private readonly ICourseCacheService _courseCache;
+        private readonly ICurriculumCacheService _curriculumCache;
         private readonly ILogger<CreateEducationalProductCommandHandler> _logger;
         public CreateEducationalProductCommandHandler(
             IProductUnitOfWork unitOfWork,
             ILogger<CreateEducationalProductCommandHandler> logger,
             IUserCacheService userCache,
-            ICourseCacheService courseCache)
+            ICourseCacheService courseCache,
+            ICurriculumCacheService curriculumCache)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _userCache = userCache;
             _courseCache = courseCache;
+            _curriculumCache = curriculumCache;
         }
         public async Task<GrpcEducationalProductResponse> Handle(CreateEducationalProductCommand request, CancellationToken cancellationToken)
         {
@@ -77,7 +80,7 @@ namespace Product.Application.Features.EducationalProducts.Commands.CreateEducat
             return type switch
             {
                 ResourceType.Course => await GetCourseMetadataAsync(resourceId, cancellationToken),
-                //ResourceType.Curriculum => await GetCurriculumMetadataAsync(resourceId, cancellationToken),
+                ResourceType.Curriculum => await GetCurriculumMetadataAsync(resourceId, cancellationToken),
                 _ => throw new ValidationException($"Unsupported ResourceType: {type}")
             };
         }
@@ -90,13 +93,13 @@ namespace Product.Application.Features.EducationalProducts.Commands.CreateEducat
             return (course.Title, course.Description, course.ImageUrl);
         }
 
-        //private async Task<(string Name, string Description, string ImageUrl)> GetCurriculumMetadataAsync(int curriculumId, CancellationToken cancellationToken)
-        //{
-        //    var curriculum = await _curriculumCache.GetByIdAsync(curriculumId, cancellationToken)
-        //                     ?? throw new NotFoundException($"Curriculum with ID {curriculumId} not found");
+        private async Task<(string Name, string Description, string ImageUrl)> GetCurriculumMetadataAsync(int curriculumId, CancellationToken cancellationToken)
+        {
+            var curriculum = await _curriculumCache.GetCurriculumByIdAsync(curriculumId, cancellationToken)
+                             ?? throw new NotFoundException($"Curriculum with ID {curriculumId} not found");
 
-        //    return (curriculum.Title, curriculum.Description, curriculum.ImageUrl);
-        //}
+            return (curriculum.Title, curriculum.Description, curriculum.ImageUrl);
+        }
 
     }
 }

@@ -44,6 +44,7 @@ namespace Product.Infrastructure.Extensions
             services.AddScoped<ICacheRedis, CacheRedis>();
             services.AddScoped<ICourseCacheService, CourseCacheService>();
             services.AddScoped<IUserCacheService, UserCacheService>();
+            services.AddScoped<ICurriculumCacheService, CurriculumCacheService>();
 
             // Add Grpc client factory
             services.AddConfiguredGrpcClient<CourseService.CourseServiceClient>(grpcResourceUrl);
@@ -52,6 +53,7 @@ namespace Product.Infrastructure.Extensions
 
             services.AddScoped<IGrpcCourseClient, GrpcCourseClient>();
             services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+            services.AddScoped<IGrpcCurriculumClient, GrpcCurriculumClient>();
 
 
             // Add cache service
