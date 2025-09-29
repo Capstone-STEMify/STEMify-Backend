@@ -17,28 +17,20 @@ jobs:
         service:
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG1 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH1 }}
-            check_path: src/Services/ClassroomService
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG2 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH2 }}
-            check_path: src/Services/Resource
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG3 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH3 }}
-            check_path: src/ApiGateways/ApiGateway
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG4 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH4 }}
-            check_path: src/Services/Identity
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG5 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH5 }}
-            check_path: src/Services/Identity
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG6 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH6 }}
-            check_path: src/Services/Notification
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG7 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH7 }}
-            check_path: src/Services/ProductService
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG8 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH8 }}
-            check_path: src/Services/OrderService
 
     steps:
       # Step 1: Checkout repository for source code
@@ -48,23 +40,23 @@ jobs:
           fetch-depth: 0
 
       # Step 2: Check for changes
-      - name: Check for changes in service path
-        run: |
-          RANGE=""
-          if [ -n "${{ github.event.before }}" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
-            RANGE="${{ github.event.before }}..${{ github.sha }}"
-          else
-            RANGE="HEAD~1..HEAD"
-          fi
+      # - name: Check for changes in service path
+      #   run: |
+      #     RANGE=""
+      #     if [ -n "${{ github.event.before }}" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+      #       RANGE="${{ github.event.before }}..${{ github.sha }}"
+      #     else
+      #       RANGE="HEAD~1..HEAD"
+      #     fi
 
-          echo "Diff range: $RANGE"
-          if git diff --quiet $RANGE -- "${{ matrix.service.path }}/"; then
-            echo "No changes in ${{ matrix.service.path }}. Skipping build"
-            echo "continue=false" >> $GITHUB_ENV
-          else
-            echo "Changes detected in ${{ matrix.service.path }}. Proceeding with build"
-            echo "continue=true" >> $GITHUB_ENV
-          fi
+      #     echo "Diff range: $RANGE"
+      #     if git diff --quiet $RANGE -- "${{ matrix.service.path }}/"; then
+      #       echo "No changes in ${{ matrix.service.path }}. Skipping build"
+      #       echo "continue=false" >> $GITHUB_ENV
+      #     else
+      #       echo "Changes detected in ${{ matrix.service.path }}. Proceeding with build"
+      #       echo "continue=true" >> $GITHUB_ENV
+      #     fi
 
       # Step 3: Log in to Docker Hub
       - name: Log in to Docker Hub
