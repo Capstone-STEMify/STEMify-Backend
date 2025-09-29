@@ -22,6 +22,9 @@ namespace Classroom.Domain.Entities
         [Required]
         public string VerificationCode { get; set; } = string.Empty;
 
+        [Required]
+        public string CertificateUrl { get; set; } = string.Empty;
+
         // Navigation
         public CourseEnrollment? CourseEnrollment { get; set; }
         public CurriculumEnrollment? CurriculumEnrollment { get; set; }
