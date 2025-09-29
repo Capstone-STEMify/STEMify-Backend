@@ -15,7 +15,7 @@ namespace Classroom.Domain.Entities
         public DateTime EnrolledAt { get; set; } = DateTime.UtcNow;
 
         [Required]
-        public EnrollmentStatus Status { get; set; }
+        public EnrollmentStatus Status { get; set; } = EnrollmentStatus.InProgress;
 
         public DateTime? CompletedAt { get; set; }
 

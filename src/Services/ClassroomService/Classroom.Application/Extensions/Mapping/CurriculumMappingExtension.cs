@@ -17,7 +17,15 @@ namespace Classroom.Application.Extensions.Mapping
                 Title = response.Title,
                 Description = response.Description,
                 ImageUrl = response.ImageUrl,
-                Code = response.Code
+                Code = response.Code,
+                Courses = response.Courses.Select(c => new Classroom.Application.Models.ClassroomModels.CourseDetail
+                {
+                    Id = c.Id,
+                    Title = c.Title,
+                    Description = c.Description,
+                    Code = c.Code,
+                    OrderIndex = c.CourseOrderIndex,
+                }).ToList(),
             };
         }
     }
