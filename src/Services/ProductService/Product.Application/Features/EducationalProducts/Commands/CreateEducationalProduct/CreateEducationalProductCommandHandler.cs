@@ -29,7 +29,7 @@ namespace Product.Application.Features.EducationalProducts.Commands.CreateEducat
         {
             // Check tồn tại
             var existingProduct = await _unitOfWork.EducationalProducts
-                .FindAsync(p => p.ResourceId == request.ResourceId && p.ResourceType == request.ResourceType, cancellationToken);
+                .FindOneAsync(p => p.ResourceId == request.ResourceId && p.ResourceType == request.ResourceType, cancellationToken);
 
             if (existingProduct != null)
             {

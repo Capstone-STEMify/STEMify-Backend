@@ -33,6 +33,7 @@ namespace Product.Application.Features.EducationalProducts.Queries.GetEducationa
                 Description = educationalProduct.Description,
                 ImageUrl = educationalProduct.ImageUrl,
                 Sku = educationalProduct.Sku,
+                Status = educationalProduct.Status.ToString()
             };
         }
     }

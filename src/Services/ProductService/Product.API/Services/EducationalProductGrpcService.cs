@@ -2,6 +2,8 @@
 using Grpc.Core;
 using MediatR;
 using Product.Application.Features.EducationalProducts.Commands.CreateEducationalProduct;
+using Product.Application.Features.EducationalProducts.Commands.DeleteKitProduct;
+using Product.Application.Features.EducationalProducts.Commands.UpdateEducationalProduct;
 using Product.Application.Features.EducationalProducts.Queries.GetEducationalProductById;
 using Shared.Protos.Product;
 
@@ -46,9 +48,11 @@ namespace Product.API.Services
 
         public async override Task<GrpcEducationalProductResponse> UpdateEducationalProduct(UpdateEducationalProductRequest request, ServerCallContext context)
         {
-            var query = new GetEducationalProductByIdQuery
+            var query = new UpdateEducationalProductCommand
             {
-                Id = request.Id
+                Id = request.Id,
+                Price = request.Price,
+                Status = request.Status
             };
             var result = await _mediator.Send(query);
             return result;
@@ -56,7 +60,7 @@ namespace Product.API.Services
 
         public override async Task<Empty> DeleteEducationalProduct(DeleteEducationalProductRequest request, ServerCallContext context)
         {
-            var query = new GetEducationalProductByIdQuery
+            var query = new DeleteEducationalProductCommand
             {
                 Id = request.Id
             };
