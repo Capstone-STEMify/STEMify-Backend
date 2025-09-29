@@ -70,6 +70,7 @@ public class Program
         app.MapHealthChecks("/health/live");
 
         app.MapGrpcService<EducationalProductGrpcService>();
+        app.MapGrpcService<PlanProductGrpcService>();
 
         //app.UseAuthentication();
         //app.UseAuthorization();
