@@ -41,16 +41,31 @@ service GrpcPlanProduct {
 }
 
 message CreatePlanProductRequest {
-	int32 resourceId = 1;
-	ResourceType resourceType = 2;
-	string createdByUserId = 3;
-	int64 price = 4;
+	int32 minSeats = 1;
+	int32 maxSeats = 2;
+	int64 pricePerSeat = 4;
+	string billingCycle = 5;
+	bool autoRenew = 6;
+	bool HasFreeTrial = 7;
+	google.protobuf.Int32Value freeTrialDays = 8;
+	string createdByUserId = 9;
+	string name = 10;
+	string description = 11;
+	google.protobuf.StringValue imageUrl = 12;
 }
 
 message UpdatePlanProductRequest {
-	int32 id = 1;
-	google.protobuf.Int64Value price = 2;
-	EducationalProductStatus status = 3;
+	google.protobuf.Int32Value minSeats = 1;
+	google.protobuf.Int32Value maxSeats = 2;
+	google.protobuf.Int64Value pricePerSeat = 4;
+	google.protobuf.StringValue billingCycle = 5;
+	google.protobuf.BoolValue autoRenew = 6;
+	google.protobuf.BoolValue HasFreeTrial = 7;
+	google.protobuf.Int32Value freeTrialDays = 8;
+	google.protobuf.StringValue name = 10;
+	google.protobuf.StringValue description = 11;
+	google.protobuf.StringValue imageUrl = 12;
+	int32 id = 13;
 }
 
 message DeletePlanProductRequest {
@@ -68,9 +83,7 @@ message GetPlanProductParams {
 	google.protobuf.StringValue orderBy = 4;
 	google.protobuf.StringValue sortDirection = 5;
 	google.protobuf.StringValue status = 6;
-	google.protobuf.Int64Value minPrice = 7;
-	google.protobuf.Int64Value maxPrice = 8;
-	google.protobuf.StringValue resourceType = 9;
+	google.protobuf.StringValue audienceType = 7;
 }
 
 message GrpcPlanProductResponse {
@@ -78,15 +91,19 @@ message GrpcPlanProductResponse {
 	string name = 2;
 	string description = 3;
 	google.protobuf.StringValue imageUrl = 4;
-	int64 price = 5;
-	string resourceType = 6;
-	int32 resourceId = 7;
-	string sku = 8;
-	string status = 9;
+	int64 pricePerSeat = 5;
+	int32 minSeats = 6;
+	int32 maxSeats = 7;
+	string billingCycle = 8;
+	bool autoRenew = 9;
+	bool HasFreeTrial = 10;
+	google.protobuf.Int32Value freeTrialDays = 11;
+	string createdByUserId = 12;
+	string status = 13;
 }
 
 message GrpcPagedPlanProductsResponse {
-	repeated GrpcEducationalProductModel items = 1;
+	repeated GrpcPlanProductModel items = 1;
 	int32 totalCount = 2;
 	int32 pageNumber = 3;
 	int32 pageSize = 4;
@@ -98,11 +115,15 @@ message GrpcPlanProductModel {
 	string name = 2;
 	string description = 3;
 	google.protobuf.StringValue imageUrl = 4;
-	int64 price = 5;
-	string resourceType = 6;
-	int32 resourceId = 7;
-	string sku = 8;
-	string status = 9;
+	int64 pricePerSeat = 5;
+	int32 minSeats = 6;
+	int32 maxSeats = 7;
+	string billingCycle = 8;
+	bool autoRenew = 9;
+	bool HasFreeTrial = 10;
+	google.protobuf.Int32Value freeTrialDays = 11;
+	string createdByUserId = 12;
+	string status = 13;
 }
 
 enum PlanProductStatus {
@@ -110,5 +131,11 @@ enum PlanProductStatus {
 	Draft = 1;
     Published = 2;
     Archived = 3;
+}
+
+enum BillingCycle {
+	Monthly = 0;
+	Quarterly = 1;
+	Yearly = 2;
 }
 
