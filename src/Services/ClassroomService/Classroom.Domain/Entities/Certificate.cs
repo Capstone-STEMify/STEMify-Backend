@@ -26,7 +26,7 @@ namespace Classroom.Domain.Entities
         public string CertificateUrl { get; set; } = string.Empty;
 
         // Navigation
-        public CourseEnrollment? CourseEnrollment { get; set; }
-        public CurriculumEnrollment? CurriculumEnrollment { get; set; }
+        public virtual CourseEnrollment? CourseEnrollment { get; set; }
+        public virtual CurriculumEnrollment? CurriculumEnrollment { get; set; }
     }
 }

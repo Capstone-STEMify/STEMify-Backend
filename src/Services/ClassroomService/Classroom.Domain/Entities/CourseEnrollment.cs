@@ -12,7 +12,7 @@ namespace Classroom.Domain.Entities
         public EnrollmentStatus Status { get; set; } = EnrollmentStatus.InProgress;
         public int? FinalScore { get; set; }
 
-        public Certificate? Certificate { get; set; }
+        public virtual Certificate? Certificate { get; set; }
         public virtual ICollection<StudentLessonProgress> LessonProgress { get; set; } = [];
     }
 }
