@@ -17,31 +17,31 @@ namespace Classroom.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<GrpcCertificateResponse> CreateCertificate(
-            CreateCertificateRequest request,
-            ServerCallContext context
-        )
-        {
-            try
-            {
-                var command = new CreateCertificateCommand
-                {
-                    CertificateType = request.CertificateType,
-                    CourseEnrollmentId = request.CourseEnrollmentId,
-                    CurriculumEnrollmentId = request.CurriculumEnrollmentId,
-                    UserId = Guid.Parse(request.UserId),
-                };
+        //public override async Task<GrpcCertificateResponse> CreateCertificate(
+        //    CreateCertificateRequest request,
+        //    ServerCallContext context
+        //)
+        //{
+        //    try
+        //    {
+        //        var command = new CreateCertificateCommand
+        //        {
+        //            CertificateType = request.CertificateType,
+        //            CourseEnrollmentId = request.CourseEnrollmentId,
+        //            CurriculumEnrollmentId = request.CurriculumEnrollmentId,
+        //            UserId = Guid.Parse(request.UserId),
+        //        };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateCertificate failed: {ex.Message}")
-                );
-            }
-        }
+        //        var result = await _mediator.Send(command);
+        //        return result;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        throw new RpcException(
+        //            new Status(StatusCode.Internal, $"CreateCertificate failed: {ex.Message}")
+        //        );
+        //    }
+        //}
 
         public override async Task<GrpcCertificateResponse> GetCertificateById(
             GetCertificateRequest request,
@@ -68,25 +68,25 @@ namespace Classroom.API.Services
             }
         }
 
-        public override async Task<DeleteCertificateResponse> DeleteCertificate(
-            DeleteCertificateRequest request,
-            ServerCallContext context
-        )
-        {
-            try
-            {
-                var command = new DeleteCertificateCommand(request.Id);
-                await _mediator.Send(command);
+        //public override async Task<DeleteCertificateResponse> DeleteCertificate(
+        //    DeleteCertificateRequest request,
+        //    ServerCallContext context
+        //)
+        //{
+        //    try
+        //    {
+        //        var command = new DeleteCertificateCommand(request.Id);
+        //        await _mediator.Send(command);
 
-                return new DeleteCertificateResponse() { Success = true };
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"DeleteCertificate failed: {ex.Message}")
-                );
-            }
-        }
+        //        return new DeleteCertificateResponse() { Success = true };
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        throw new RpcException(
+        //            new Status(StatusCode.Internal, $"DeleteCertificate failed: {ex.Message}")
+        //        );
+        //    }
+        //}
 
         public override async Task<GrpcPagedCertificatesResponse> GetPagedCertificates(
             GetCertificatesRequest request,

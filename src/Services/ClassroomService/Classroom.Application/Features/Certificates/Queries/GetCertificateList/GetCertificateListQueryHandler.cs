@@ -11,9 +11,9 @@ namespace Classroom.Application.Features.Certificates.Queries.GetCertificateList
         private readonly IClassroomUnitOfWork _unitOfWork = unitOfWork;
 
         public async Task<GrpcPagedCertificatesResponse> Handle(
-    GetCertificateListQuery request,
-    CancellationToken cancellationToken
-)
+            GetCertificateListQuery request,
+            CancellationToken cancellationToken
+        )
         {
             var param = request.CertificateParams;
             var spec = new CertificateSpecification(param);
@@ -32,7 +32,8 @@ namespace Classroom.Application.Features.Certificates.Queries.GetCertificateList
                 IssueDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                         c.IssueDate
                     ),
-                VerificationCode = c.VerificationCode
+                VerificationCode = c.VerificationCode,
+                CertificateUrl = c.CertificateUrl
             });
 
             return new GrpcPagedCertificatesResponse

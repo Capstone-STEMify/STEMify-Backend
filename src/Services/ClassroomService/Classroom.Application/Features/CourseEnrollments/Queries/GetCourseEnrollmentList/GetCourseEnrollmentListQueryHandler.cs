@@ -64,10 +64,15 @@ namespace Classroom.Application.Features.CourseEnrollments.Queries.GetCourseEnro
                 .Where(x => x.Value.Result != null)
                 .ToDictionary(x => x.Key, x => x.Value.Result);
 
-            var pagedEnrollmentModels = enrollments.MapTo(enrollment =>
+            var pagedEnrollmentModels = enrollments.MapTo(async enrollment =>
             {
                 var course = courses.GetValueOrDefault(enrollment.CourseId);
-                return enrollment.ToEnrollmentModel(course);
+                var certificate = await _unitOfWork.Certificates.FindOneAsync(
+                    c => c.CourseEnrollmentId == enrollment.Id,
+                    cancellationToken
+                );
+
+                return enrollment.ToEnrollmentModel(course, certificate);
             });
 
             return (PageList<CourseEnrollmentModel>)pagedEnrollmentModels;

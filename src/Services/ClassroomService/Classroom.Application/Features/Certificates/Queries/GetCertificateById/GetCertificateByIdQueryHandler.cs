@@ -53,7 +53,8 @@ namespace Classroom.Application.Features.Certificates.Queries.GetCertificateById
                     IssueDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                         certificate.IssueDate
                     ),
-                    VerificationCode = certificate.VerificationCode
+                    VerificationCode = certificate.VerificationCode,
+                    CertificateUrl = certificate.CertificateUrl,
                 }
             };
         }

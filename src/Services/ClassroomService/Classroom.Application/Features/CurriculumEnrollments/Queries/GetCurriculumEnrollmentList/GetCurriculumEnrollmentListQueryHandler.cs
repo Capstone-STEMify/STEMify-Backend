@@ -1,7 +1,8 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
-using Classroom.Application.Extensions.Mapping;
+using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Models.EnrollmentModels;
+using Classroom.Domain.Entities;
 using Infrastructure.Abstractions.Paging;
 using Infrastructure.Common.Paging;
 using MediatR;
@@ -13,16 +14,15 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
         : IRequestHandler<GetCurriculumEnrollmentListQuery, PageList<CurriculumEnrollmentModel>>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly ICourseCacheService _courseCache;
+        private readonly ICurriculumCacheService _curriculumCache;
 
         public GetCurriculumEnrollmentListQueryHandler(
             IClassroomUnitOfWork unitOfWork,
-            ICourseCacheService courseCacheService
+            ICurriculumCacheService curriculumCache
         )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
-            _courseCache =
-                courseCacheService ?? throw new ArgumentNullException(nameof(courseCacheService));
+            _curriculumCache = curriculumCache ?? throw new ArgumentNullException(nameof(curriculumCache));
         }
 
         public async Task<PageList<CurriculumEnrollmentModel>> Handle(
@@ -32,7 +32,8 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
         {
             var param = request.CurriculumEnrollmentParams;
 
-            var enrollments = await _unitOfWork.CourseEnrollments.GetByPageFilter(
+            // 1. Get curriculum enrollments for user
+            var enrollments = await _unitOfWork.CurriculumEnrollments.GetByPageFilter(
                 pageRequest: new PageRequest
                 {
                     PageNumber = param.PageNumber,
@@ -41,7 +42,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                 sortExpression: e => e.EnrolledAt,
                 predicate: e =>
                     (!param.StudentId.HasValue || e.StudentId == param.StudentId)
-                    && (!param.CurriculumId.HasValue || e.CourseId == param.CurriculumId)
+                    && (!param.CurriculumId.HasValue || e.CurriculumId == param.CurriculumId)
                     && (
                         param.Status.HasValue
                             ? e.Status == param.Status.Value
@@ -50,27 +51,100 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                 cancellationToken: cancellationToken
             );
 
-            // Get distinct CourseIds from the enrollments
-            var courseIds = enrollments.Items.Select(r => r.CourseId).Distinct().ToList();
-
-            var courseTasks = courseIds.ToDictionary(
+            var curriculumIds = enrollments.Items.Select(e => e.CurriculumId).Distinct().ToList();
+            var curriculumTasks = curriculumIds.ToDictionary(
                 id => id,
-                id => _courseCache.GetByIdAsync(id, cancellationToken)
+                id => _curriculumCache.GetByIdAsync(id, cancellationToken)
             );
+            await Task.WhenAll(curriculumTasks.Values);
 
-            await Task.WhenAll(courseTasks.Values);
+            // Get all courseIds in all curriculums
+            var allCourseIds = curriculumTasks.Values
+                .SelectMany(t => t.Result?.Courses ?? new List<CourseDetail>())
+                .Select(c => c.Id)
+                .Distinct()
+                .ToList();
 
-            var courses = courseTasks
-                .Where(x => x.Value.Result != null)
-                .ToDictionary(x => x.Key, x => x.Value.Result);
+            // Get all course enrollments for user and these courses
+            var studentId = param.StudentId ?? Guid.Empty;
+            var courseEnrollments = await _unitOfWork.CourseEnrollments.FindAsync(
+                ce => ce.StudentId == studentId && allCourseIds.Contains(ce.CourseId),
+                cancellationToken
+            );
+            var courseEnrollmentDict = courseEnrollments.ToDictionary(ce => ce.CourseId);
 
-            var pagedEnrollmentModels = enrollments.MapTo(enrollment =>
+            // Get all certificates for user
+            var curriculumEnrollmentIds = enrollments.Items.Select(e => e.Id).ToList();
+            var courseEnrollmentIds = courseEnrollments.Select(ce => ce.Id).ToList();
+            var certificates = await _unitOfWork.Certificates.FindAsync(
+                c => c.UserId == studentId &&
+                    (c.CurriculumEnrollmentId.HasValue && curriculumEnrollmentIds.Contains(c.CurriculumEnrollmentId.Value)
+                    || c.CourseEnrollmentId.HasValue && courseEnrollmentIds.Contains(c.CourseEnrollmentId.Value)),
+                cancellationToken
+            );
+            var certByCurriculum = certificates
+                .Where(c => c.CertificateType == Classroom.Domain.Enums.CertificateType.Curriculum && c.CurriculumEnrollmentId.HasValue)
+                .ToDictionary(c => c.CurriculumEnrollmentId!.Value);
+            var certByCourse = certificates
+                .Where(c => c.CertificateType == Classroom.Domain.Enums.CertificateType.Course && c.CourseEnrollmentId.HasValue)
+                .ToDictionary(c => c.CourseEnrollmentId!.Value);
+
+            // 2. Build response
+            var result = enrollments.Items.Select(enrollment =>
             {
-                var course = courses.GetValueOrDefault(enrollment.CourseId);
-                return enrollment.ToEnrollmentModel(course);
-            });
+                var curriculum = curriculumTasks[enrollment.CurriculumId].Result;
+                var curriculumCertUrl = certByCurriculum.TryGetValue(enrollment.Id, out var cert) ? cert.CertificateUrl : null;
 
-            return (PageList<CurriculumEnrollmentModel>)pagedEnrollmentModels;
+                var courses = curriculum?.Courses.Select(course =>
+                {
+                    courseEnrollmentDict.TryGetValue(course.Id, out var courseEnrollment);
+                    Certificate? courseCert = null;
+                    string? courseCertUrl = null;
+                    if (courseEnrollment != null && certByCourse.TryGetValue(courseEnrollment.Id, out var foundCert))
+                    {
+                        courseCert = foundCert;
+                        courseCertUrl = foundCert.CertificateUrl;
+                    }
+
+                    return new CourseEnrollmentModel
+                    {
+                        Id = courseEnrollment?.Id ?? 0,
+                        StudentId = studentId.ToString(),
+                        CourseId = course.Id,
+                        CourseTitle = course.Title,
+                        CoverImageUrl = course.ImageUrl,
+                        Description = course.Description,
+                        EnrolledAt = courseEnrollment?.EnrolledAt ?? default,
+                        CompletedAt = courseEnrollment?.CompletedAt,
+                        Status = courseEnrollment == null ? "not_enrolled" : courseEnrollment.Status.ToString(),
+                        FinalScore = courseEnrollment?.FinalScore,
+                        VerificationCode = courseCert?.VerificationCode,
+                        CertificateUrl = courseCertUrl
+                    };
+                }).ToList() ?? new List<CourseEnrollmentModel>();
+
+                return new CurriculumEnrollmentModel
+                {
+                    Id = enrollment.Id,
+                    StudentId = enrollment.StudentId.ToString(),
+                    CurriculumId = curriculum?.Id ?? 0,
+                    CurriculumTitle = curriculum?.Title ?? "",
+                    CoverImageUrl = curriculum?.ImageUrl,
+                    Description = curriculum?.Description,
+                    EnrolledAt = enrollment.EnrolledAt,
+                    CompletedAt = enrollment.CompletedAt,
+                    Status = enrollment.Status.ToString().ToLower(),
+                    CertificateUrl = curriculumCertUrl,
+                    CourseEnrollments = courses
+                };
+            }).ToList();
+
+            return new PageList<CurriculumEnrollmentModel>(
+                result,
+                enrollments.PageNumber,
+                enrollments.PageSize,
+                enrollments.TotalCount
+            );
         }
     }
 }

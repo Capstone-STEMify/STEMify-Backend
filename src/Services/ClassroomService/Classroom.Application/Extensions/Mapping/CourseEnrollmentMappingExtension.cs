@@ -21,7 +21,8 @@ namespace Classroom.Application.Extensions.Mapping
         // Mapping extension to convert CourseEnrollment entity to CourseEnrollmentModel
         public static CourseEnrollmentModel ToEnrollmentModel(
             this CourseEnrollment enrollment,
-            CourseModel? course
+            CourseModel? course,
+            Certificate? certificate = null
         )
         {
             if (enrollment == null)
@@ -40,6 +41,8 @@ namespace Classroom.Application.Extensions.Mapping
                 Duration = course?.Duration ?? 0,
                 AgeRangeLabel = course?.AgeRangeLabel ?? String.Empty,
                 FinalScore = enrollment.FinalScore,
+                VerificationCode = certificate?.VerificationCode,
+                CertificateUrl = certificate?.CertificateUrl
             };
         }
 
@@ -93,7 +96,7 @@ namespace Classroom.Application.Extensions.Mapping
                 CourseTitle = model.CourseTitle,
                 CoverImageUrl = model.CoverImageUrl,
                 Description = model.Description,
-                Duration = model.Duration,
+                Duration = model.Duration ?? 0,
                 AgeRangeLabel = model.AgeRangeLabel,
                 FinalScore = model.FinalScore
             };

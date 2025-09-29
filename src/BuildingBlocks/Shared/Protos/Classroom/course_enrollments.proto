@@ -96,6 +96,8 @@ message GrpcCourseEnrollmentModel {
 	google.protobuf.Timestamp completedAt = 10;
 	string status = 11;
 	google.protobuf.Int32Value finalScore = 12;
+	google.protobuf.StringValue verificationCode = 13;
+	google.protobuf.StringValue certificateUrl = 14;
 }
 
 enum CourseEnrollmentStatus {

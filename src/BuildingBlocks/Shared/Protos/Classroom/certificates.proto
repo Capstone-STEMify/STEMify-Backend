@@ -9,18 +9,18 @@ import "google/api/annotations.proto";
 package certificate;
 
 service GrpcCertificate {
-  rpc CreateCertificate (CreateCertificateRequest) returns (GrpcCertificateResponse) {
-    option (google.api.http) = {
-      post: "/api/certificates"
-      body: "*"
-    };
-  }
-
-  rpc DeleteCertificate (DeleteCertificateRequest) returns (DeleteCertificateResponse) {
-    option (google.api.http) = {
-      delete: "/api/certificates/{id}"
-    };
-  }
+//  rpc CreateCertificate (CreateCertificateRequest) returns (GrpcCertificateResponse) {
+//    option (google.api.http) = {
+//      post: "/api/certificates"
+//      body: "*"
+//    };
+//  }
+//
+//  rpc DeleteCertificate (DeleteCertificateRequest) returns (DeleteCertificateResponse) {
+//    option (google.api.http) = {
+//      delete: "/api/certificates/{id}"
+//    };
+//  }
 
   rpc GetCertificateById (GetCertificateRequest) returns (GrpcCertificateResponse) {
     option (google.api.http) = {
@@ -85,6 +85,7 @@ message GrpcCertificateModel {
   CertificateType certificateType = 5;
   google.protobuf.Timestamp issueDate = 6;
   string verificationCode = 7;
+  string certificateUrl = 8;
 }
 
 enum CertificateType {

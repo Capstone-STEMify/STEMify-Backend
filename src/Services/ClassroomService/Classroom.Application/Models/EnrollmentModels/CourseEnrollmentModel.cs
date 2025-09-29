@@ -8,11 +8,13 @@
         public string CourseTitle { get; set; } = string.Empty;
         public string? CoverImageUrl { get; set; }
         public string? Description { get; set; }
-        public int Duration { get; set; } = 0;
-        public string AgeRangeLabel { get; set; } = string.Empty;
+        public int? Duration { get; set; }
+        public string? AgeRangeLabel { get; set; }
         public DateTime EnrolledAt { get; set; }
         public DateTime? CompletedAt { get; set; }
         public string Status { get; set; } = string.Empty;
         public int? FinalScore { get; set; }
-}
+        public string? VerificationCode { get; set; }
+        public string? CertificateUrl { get; set; }
+    }
 }

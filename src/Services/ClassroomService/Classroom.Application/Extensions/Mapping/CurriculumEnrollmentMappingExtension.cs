@@ -21,7 +21,7 @@ namespace Classroom.Application.Extensions.Mapping
         // Mapping extension to convert CurriculumEnrollment entity to CurriculumEnrollmentModel
         public static CurriculumEnrollmentModel ToEnrollmentModel(
             this CurriculumEnrollment enrollment,
-            CurriculumModel? course
+            CurriculumModel? curriculum
         )
         {
             if (enrollment == null)
@@ -34,9 +34,9 @@ namespace Classroom.Application.Extensions.Mapping
                 EnrolledAt = enrollment.EnrolledAt,
                 CompletedAt = enrollment.CompletedAt,
                 Status = enrollment.Status.ToString(),
-                CurriculumTitle = course?.Title ?? String.Empty,
-                CoverImageUrl = course?.ImageUrl,
-                Description = course?.Description,
+                CurriculumTitle = curriculum?.Title ?? String.Empty,
+                CoverImageUrl = curriculum?.ImageUrl,
+                Description = curriculum?.Description,
             };
         }
 
