@@ -101,6 +101,8 @@ message GrpcPlanProductResponse {
 	string createdByUserId = 12;
 	string status = 13;
 	string sku = 14;
+	string createdAt = 15;
+	string updatedAt = 16;
 }
 
 message GrpcPagedPlanProductsResponse {
