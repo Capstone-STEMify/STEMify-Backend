@@ -5,6 +5,8 @@ option csharp_namespace = "Shared.Protos.Product";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
 
 package product;
 
@@ -21,7 +23,7 @@ service GrpcEducationalProduct {
 			body: "*"
 		};
 	}
-	rpc DeleteEducationalProduct (DeleteEducationalProductRequest) returns (DeleteEducationalProductResponse) {
+	rpc DeleteEducationalProduct (DeleteEducationalProductRequest) returns (google.protobuf.Empty) {
 		option (google.api.http) = {
 			delete: "/api/educational-products/{id}"
 		};
@@ -88,10 +90,6 @@ message GrpcPagedEducationalProductsResponse {
 	int32 pageNumber = 3;
 	int32 pageSize = 4;
 	int32 totalPages = 5;
-}
-
-message DeleteEducationalProductResponse {
-  bool success = 1;
 }
 
 message GrpcEducationalProductModel {

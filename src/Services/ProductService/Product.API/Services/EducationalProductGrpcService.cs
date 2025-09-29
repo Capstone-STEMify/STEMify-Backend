@@ -1,4 +1,5 @@
-﻿using Grpc.Core;
+﻿using Google.Protobuf.WellKnownTypes;
+using Grpc.Core;
 using MediatR;
 using Product.Application.Features.EducationalProducts.Commands.CreateEducationalProduct;
 using Product.Application.Features.EducationalProducts.Queries.GetEducationalProductById;
@@ -16,7 +17,7 @@ namespace Product.API.Services
 
         public override async Task<GrpcEducationalProductResponse> CreateEducationalProduct(
             CreateEducationalProductRequest request,
-            Grpc.Core.ServerCallContext context
+            ServerCallContext context
         )
         {
             var command = new CreateEducationalProductCommand
@@ -32,7 +33,7 @@ namespace Product.API.Services
 
         public override async Task<GrpcEducationalProductResponse> GetEducationalProductById(
             GetEducationalProductRequest request,
-            Grpc.Core.ServerCallContext context
+            ServerCallContext context
         )
         {
             var query = new GetEducationalProductByIdQuery
@@ -51,6 +52,16 @@ namespace Product.API.Services
             };
             var result = await _mediator.Send(query);
             return result;
+        }
+
+        public override async Task<Empty> DeleteEducationalProduct(DeleteEducationalProductRequest request, ServerCallContext context)
+        {
+            var query = new GetEducationalProductByIdQuery
+            {
+                Id = request.Id
+            };
+            await _mediator.Send(query);
+            return new Empty();
         }
     }
 }

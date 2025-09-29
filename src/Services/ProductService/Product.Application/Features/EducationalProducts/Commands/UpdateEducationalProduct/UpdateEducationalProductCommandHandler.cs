@@ -38,7 +38,7 @@ namespace Product.Application.Features.EducationalProducts.Commands.UpdateEducat
             }
             product.LastModifiedDate = DateTime.UtcNow;
 
-            await _unitOfWork.EducationalProducts.UpdateAsync(product);
+            await _unitOfWork.EducationalProducts.UpdateAsync(product, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             _logger.LogInformation("Educational product {EducationalProductId} updated successfully", product.Id);
