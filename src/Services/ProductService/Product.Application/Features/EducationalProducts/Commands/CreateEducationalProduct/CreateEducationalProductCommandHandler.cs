@@ -2,7 +2,9 @@
 using Microsoft.Extensions.Logging;
 using Product.Application.Common.Interfaces;
 using Product.Application.Common.Interfaces.Cache;
+using Shared.Exceptions;
 using Shared.Protos.Product;
+using System.ComponentModel.DataAnnotations;
 
 namespace Product.Application.Features.EducationalProducts.Commands.CreateEducationalProduct
 {
@@ -25,20 +27,21 @@ namespace Product.Application.Features.EducationalProducts.Commands.CreateEducat
         }
         public async Task<GrpcEducationalProductResponse> Handle(CreateEducationalProductCommand request, CancellationToken cancellationToken)
         {
-            var user = await _userCache.GetByIdAsync(request.CreatedByUserId, cancellationToken);
-            var course = await _courseCache.GetByIdAsync(request.ResourceId, cancellationToken);
+            var user = await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
 
+            var (title, description, imageUrl) = await GetResourceMetadataAsync((ResourceType)request.ResourceType, request.ResourceId, cancellationToken);
+            
             var educationalProduct = new Domain.Entities.EducationalProduct
             {
-                CreatedByUserId = request.CreatedByUserId,
+                CreatedByUserId = Guid.Parse(request.CreatedByUserId),
                 ResourceId = request.ResourceId,
                 ResourceType = request.ResourceType,
                 Price = request.Price,
-                Name = course.Title,
-                Description = course.Description,
+                Name = title,
+                Description = description,
                 CreatedDate = DateTime.UtcNow,
-                ImageUrl = course.ImageUrl,
-                Sku = $"EDU-{course.Id:D8}",
+                ImageUrl = imageUrl,
+                Sku = $"EDU-{request.ResourceId:D8}",
             };
 
             await _unitOfWork.EducationalProducts.AddAsync(educationalProduct, cancellationToken);
@@ -56,5 +59,32 @@ namespace Product.Application.Features.EducationalProducts.Commands.CreateEducat
                 Sku = educationalProduct.Sku,
             };
         }
+
+        private async Task<(string Name, string Description, string ImageUrl)> GetResourceMetadataAsync(ResourceType type, int resourceId, CancellationToken cancellationToken)
+        {
+            return type switch
+            {
+                ResourceType.Course => await GetCourseMetadataAsync(resourceId, cancellationToken),
+                //ResourceType.Curriculum => await GetCurriculumMetadataAsync(resourceId, cancellationToken),
+                _ => throw new ValidationException($"Unsupported ResourceType: {type}")
+            };
+        }
+
+        private async Task<(string Name, string Description, string ImageUrl)> GetCourseMetadataAsync(int courseId, CancellationToken cancellationToken)
+        {
+            var course = await _courseCache.GetByIdAsync(courseId, cancellationToken)
+                         ?? throw new NotFoundException($"Course with ID {courseId} not found");
+
+            return (course.Title, course.Description, course.ImageUrl);
+        }
+
+        //private async Task<(string Name, string Description, string ImageUrl)> GetCurriculumMetadataAsync(int curriculumId, CancellationToken cancellationToken)
+        //{
+        //    var curriculum = await _curriculumCache.GetByIdAsync(curriculumId, cancellationToken)
+        //                     ?? throw new NotFoundException($"Curriculum with ID {curriculumId} not found");
+
+        //    return (curriculum.Title, curriculum.Description, curriculum.ImageUrl);
+        //}
+
     }
 }
