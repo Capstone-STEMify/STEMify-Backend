@@ -5,6 +5,9 @@ using Product.Application.Features.EducationalProducts.Commands.CreateEducationa
 using Product.Application.Features.EducationalProducts.Commands.DeleteKitProduct;
 using Product.Application.Features.EducationalProducts.Commands.UpdateEducationalProduct;
 using Product.Application.Features.EducationalProducts.Queries.GetEducationalProductById;
+using Product.Application.Features.EducationalProducts.Queries.GetEducationalProductList;
+using Product.Domain.Enums;
+using Shared.Enums;
 using Shared.Protos.Product;
 
 namespace Product.API.Services
@@ -66,6 +69,23 @@ namespace Product.API.Services
             };
             await _mediator.Send(query);
             return new Empty();
+        }
+
+        public override async Task<GrpcPagedEducationalProductsResponse> GetPagedEducationalProducts(GetEducationalProductParams request, ServerCallContext context)
+        {
+            var requestParams = new GetEducationalProductListQuery
+            {
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize,
+                Search = request.Search,
+                OrderBy = request.OrderBy,
+                IsDescending = request.SortDirection != null && request.SortDirection == SortDirection.Desc.ToString(),
+                Status = request.Status != null ? System.Enum.Parse<Domain.Enums.EducationalProductStatus>(request.Status) : null,
+                MinPrice = request.MinPrice,
+                MaxPrice = request.MaxPrice,
+                ResourceType = request.ResourceType != null ? System.Enum.Parse<Domain.Enums.ResourceType>(request.ResourceType) : null,
+            };
+            return await _mediator.Send(requestParams);
         }
     }
 }

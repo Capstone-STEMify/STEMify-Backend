@@ -62,14 +62,15 @@ message GetEducationalProductRequest {
 }
 
 message GetEducationalProductParams {
-	int32 pageNumber = 1;
-	int32 pageSize = 2;
-	string search = 3;
-	string orderBy = 4;
-	string sortDirection = 5;
-	EducationalProductStatus status = 6;
+	google.protobuf.Int32Value pageNumber = 1;
+	google.protobuf.Int32Value pageSize = 2;
+	google.protobuf.StringValue search = 3;
+	google.protobuf.StringValue orderBy = 4;
+	google.protobuf.StringValue sortDirection = 5;
+	google.protobuf.StringValue status = 6;
 	google.protobuf.Int64Value minPrice = 7;
 	google.protobuf.Int64Value maxPrice = 8;
+	google.protobuf.StringValue resourceType = 9;
 }
 
 message GrpcEducationalProductResponse {
@@ -100,6 +101,8 @@ message GrpcEducationalProductModel {
 	int64 price = 5;
 	string resourceType = 6;
 	int32 resourceId = 7;
+	string sku = 8;
+	string status = 9;
 }
 
 enum EducationalProductStatus {
