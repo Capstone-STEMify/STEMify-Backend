@@ -35,6 +35,7 @@ namespace Product.Application.Features.PlanProducts.Commands.CreatePlanProduct
                 Name = request.Name,
                 Description = request.Description,
                 ImageUrl = request.ImageUrl,
+                AudienceType = request.AudienceType
             };
 
             await _unitOfWork.PlanProducts.AddAsync(planProduct, cancellationToken);
@@ -55,6 +56,7 @@ namespace Product.Application.Features.PlanProducts.Commands.CreatePlanProduct
                 Name = planProduct.Name,
                 Description = planProduct.Description,
                 ImageUrl = planProduct.ImageUrl ?? string.Empty,
+                AudienceType = planProduct.AudienceType.ToString()
             };
         }
     }

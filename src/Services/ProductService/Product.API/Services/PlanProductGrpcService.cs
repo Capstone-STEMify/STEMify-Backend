@@ -7,7 +7,9 @@ using Product.Application.Features.PlanProducts.Commands.UpdatePlanProduct;
 using Product.Application.Features.PlanProducts.Queries.GetPlanProductById;
 using Product.Application.Features.PlanProducts.Queries.GetPlanProductList;
 using Product.Domain.Enums;
+using ServiceStack;
 using Shared.Enums;
+using Shared.Extensions;
 using Shared.Protos.Product;
 
 namespace Product.API.Services
@@ -30,10 +32,8 @@ namespace Product.API.Services
                 Search = request.Search,
                 OrderBy = request.OrderBy,
                 IsDescending = request.SortDirection != null && request.SortDirection == SortDirection.Desc.ToString(),
-                Status = System.Enum.TryParse<Domain.Enums.PlanProductStatus>(request.Status, out var status)
-                                ? status : null,
-                AudienceType = System.Enum.TryParse<Domain.Enums.AudienceType>(request.AudienceType, out var audienceType)
-                                ? audienceType : null,
+                Status = request.Status.ToEnumOrNull<Domain.Enums.PlanProductStatus>(),
+                AudienceType = request.AudienceType.ToEnumOrNull<AudienceType>(),
             };
             return await _mediator.Send(query);
         }
@@ -56,9 +56,9 @@ namespace Product.API.Services
             {
                 CreatedByUserId = request.CreatedByUserId,
                 PricePerSeat = request.PricePerSeat,
-                AudienceType = System.Enum.Parse<AudienceType>(request.AudienceType),
+                AudienceType = request.AudienceType.ToEnumOrDefault(AudienceType.Individual),
                 AutoRenew = request.AutoRenew,
-                BillingCycle = System.Enum.Parse<Domain.Enums.BillingCycle>(request.BillingCycle),
+                BillingCycle = request.BillingCycle.ToEnumOrDefault(Domain.Enums.BillingCycle.Monthly),
                 Description = request.Description,
                 HasFreeTrial = request.HasFreeTrial,
                 ImageUrl = request.ImageUrl,
@@ -82,18 +82,16 @@ namespace Product.API.Services
             return new Empty();
         }
 
-        public override async Task<GrpcPlanProductResponse> UpdatePlanProduct(UpdatePlanProductRequest request, ServerCallContext context)
+        public override async Task<GrpcPlanProductResponse> UpdatePlanProduct
+            (UpdatePlanProductRequest request, ServerCallContext context)
         {
             var query = new UpdatePlanProductCommand
             {
                 Id = request.Id,
                 PricePerSeat = request.PricePerSeat,
-                AudienceType = System.Enum.TryParse<Domain.Enums.AudienceType>(request.AudienceType, out var audienceType)
-                                ? audienceType : null,
-                BillingCycle = System.Enum.TryParse<Domain.Enums.BillingCycle>(request.BillingCycle, out var billingCycle)
-                                ? billingCycle : null,
-                Status = System.Enum.TryParse<Domain.Enums.PlanProductStatus>(request.Status, out var status)
-                                ? status : null,
+                AudienceType = request.AudienceType.ToEnumOrNull<AudienceType>(),
+                BillingCycle = request.BillingCycle.ToEnumOrNull<Domain.Enums.BillingCycle>(),
+                Status = request.Status.ToEnumOrNull<Domain.Enums.PlanProductStatus>(),
                 Description = request.Description,
                 HasFreeTrial = request.HasFreeTrial,
                 ImageUrl = request.ImageUrl,
