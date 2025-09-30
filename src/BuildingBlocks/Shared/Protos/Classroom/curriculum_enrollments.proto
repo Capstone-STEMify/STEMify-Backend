@@ -18,12 +18,12 @@ service GrpcCurriculumEnrollment {
     };
   }
 
-  rpc UpdateCurriculumEnrollment (UpdateCurriculumEnrollmentRequest) returns (GrpcCurriculumEnrollmentResponse) {
-    option (google.api.http) = {
-      patch: "/api/curriculum-enrollments/{id}"
-      body: "*"
-    };
-  }
+  //rpc UpdateCurriculumEnrollment (UpdateCurriculumEnrollmentRequest) returns (GrpcCurriculumEnrollmentResponse) {
+  //  option (google.api.http) = {
+  //    patch: "/api/curriculum-enrollments/{id}"
+  //    body: "*"
+  //  };
+  //}
 
   rpc DeleteCurriculumEnrollment (DeleteCurriculumEnrollmentRequest) returns (DeleteCurriculumEnrollmentResponse) {
     option (google.api.http) = {
@@ -31,11 +31,11 @@ service GrpcCurriculumEnrollment {
     };
   }
 
-  rpc GetCurriculumEnrollmentById (GetCurriculumEnrollmentRequest) returns (GrpcCurriculumEnrollmentResponse) {
-    option (google.api.http) = {
-      get: "/api/curriculum-enrollments/{id}"
-    };
-  }
+  //rpc GetCurriculumEnrollmentById (GetCurriculumEnrollmentRequest) returns (GrpcCurriculumEnrollmentResponse) {
+  //  option (google.api.http) = {
+  //    get: "/api/curriculum-enrollments/{id}"
+  //  };
+  //}
 
   rpc GetPagedCurriculumEnrollments (GetCurriculumEnrollmentsRequest) returns (GrpcPagedCurriculumEnrollmentsResponse) {
     option (google.api.http) = {

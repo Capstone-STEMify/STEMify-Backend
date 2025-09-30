@@ -15,22 +15,22 @@ service GrpcCourseEnrollment {
 			body: "*"
 		};
 	}
-	rpc UpdateCourseEnrollment (UpdateCourseEnrollmentRequest) returns (GrpcCourseEnrollmentResponse) {
-		option (google.api.http) = {
-			patch: "/api/course-enrollments/{id}"
-			body: "*"
-		};
-	}
+	//rpc UpdateCourseEnrollment (UpdateCourseEnrollmentRequest) returns (GrpcCourseEnrollmentResponse) {
+	//	option (google.api.http) = {
+	//		patch: "/api/course-enrollments/{id}"
+	//		body: "*"
+	//	};
+	//}
 	rpc DeleteCourseEnrollment (DeleteCourseEnrollmentRequest) returns (DeleteCourseEnrollmentResponse) {
 		option (google.api.http) = {
 			delete: "/api/course-enrollments/{id}"
 		};
 	}
-	rpc GetCourseEnrollmentById (GetCourseEnrollmentRequest) returns (GrpcCourseEnrollmentResponse) {
-		option (google.api.http) = {
-			get: "/api/course-enrollments/{id}"
-		};
-	}
+	//rpc GetCourseEnrollmentById (GetCourseEnrollmentRequest) returns (GrpcCourseEnrollmentResponse) {
+	//	option (google.api.http) = {
+	//		get: "/api/course-enrollments/{id}"
+	//	};
+	//}
 	rpc GetPagedCourseEnrollments (GetCourseEnrollmentsRequest) returns (GrpcPagedCourseEnrollmentsResponse) {
 		option (google.api.http) = {
 			get: "/api/course-enrollments"

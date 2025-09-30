@@ -45,7 +45,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Queries.GetCourseEnro
                     && (
                         param.Status.HasValue
                             ? e.Status == param.Status.Value
-                            : e.Status != EnrollmentStatus.Dropped
+                            : true
                     ),
                 cancellationToken: cancellationToken
             );
@@ -75,18 +75,16 @@ namespace Classroom.Application.Features.CourseEnrollments.Queries.GetCourseEnro
                 return enrollment.ToEnrollmentModel(course, certificate);
             });
             // Map to tasks
-            var enrollmentTasks = enrollments.Items.Select(async enrollment =>
+            var enrollmentModels = new List<CourseEnrollmentModel>();
+            foreach (var enrollment in enrollments.Items)
             {
                 var course = courses.GetValueOrDefault(enrollment.CourseId);
                 var certificate = await _unitOfWork.Certificates.FindOneAsync(
                     c => c.CourseEnrollmentId == enrollment.Id,
                     cancellationToken
                 );
-                return enrollment.ToEnrollmentModel(course, certificate);
-            }).ToList();
-
-            // Await all tasks
-            var enrollmentModels = await Task.WhenAll(enrollmentTasks);
+                enrollmentModels.Add(enrollment.ToEnrollmentModel(course, certificate));
+            }
 
             // Create a new PageList<CourseEnrollmentModel>
             var result = new PageList<CourseEnrollmentModel>(
