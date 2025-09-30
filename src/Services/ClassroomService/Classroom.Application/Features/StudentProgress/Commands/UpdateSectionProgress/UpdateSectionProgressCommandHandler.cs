@@ -268,6 +268,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                     };
 
                     await _unitOfWork.Certificates.AddAsync(certificate, cancellationToken);
+                    await _unitOfWork.SaveChangesAsync(cancellationToken);
                 }
             }
         }

@@ -74,8 +74,29 @@ namespace Classroom.Application.Features.CourseEnrollments.Queries.GetCourseEnro
 
                 return enrollment.ToEnrollmentModel(course, certificate);
             });
+            // Map to tasks
+            var enrollmentTasks = enrollments.Items.Select(async enrollment =>
+            {
+                var course = courses.GetValueOrDefault(enrollment.CourseId);
+                var certificate = await _unitOfWork.Certificates.FindOneAsync(
+                    c => c.CourseEnrollmentId == enrollment.Id,
+                    cancellationToken
+                );
+                return enrollment.ToEnrollmentModel(course, certificate);
+            }).ToList();
 
-            return (PageList<CourseEnrollmentModel>)pagedEnrollmentModels;
+            // Await all tasks
+            var enrollmentModels = await Task.WhenAll(enrollmentTasks);
+
+            // Create a new PageList<CourseEnrollmentModel>
+            var result = new PageList<CourseEnrollmentModel>(
+                enrollmentModels,
+                enrollments.PageNumber,
+                enrollments.PageSize,
+                enrollments.TotalCount
+            );
+
+            return result;
         }
     }
 }

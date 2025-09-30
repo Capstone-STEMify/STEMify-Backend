@@ -129,10 +129,6 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
                 var course = await _courseCache.GetByIdAsync(firstCourse.Id, cancellationToken);
                 await PublishCourseEnrollmentCreatedEventAsync(existingCourseEnrollment, student, course, cancellationToken);
             }
-            else
-            {
-                throw new InvalidOperationException("The student is already enrolled in this course.");
-            }
         }
 
         private async Task PublishCourseEnrollmentCreatedEventAsync(
