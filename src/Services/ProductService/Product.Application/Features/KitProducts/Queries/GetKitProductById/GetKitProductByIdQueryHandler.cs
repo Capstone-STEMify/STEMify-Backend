@@ -1,6 +1,74 @@
-﻿namespace Product.Application.Features.KitProducts.Queries.GetKitProductById
+﻿using MediatR;
+using Product.Application.Common.Interfaces;
+using Product.Application.Specifications;
+using Shared.Protos.Product;
+
+namespace Product.Application.Features.KitProducts.Queries.GetKitProductById
 {
     public class GetKitProductByIdQueryHandler
+        : IRequestHandler<GetKitProductByIdQuery, KitDetail>
     {
+        private readonly IProductUnitOfWork _unitOfWork;
+
+        public GetKitProductByIdQueryHandler(IProductUnitOfWork unitOfWork)
+        {
+            _unitOfWork = unitOfWork;
+        }
+
+        public async Task<KitDetail> Handle(
+            GetKitProductByIdQuery request,
+            CancellationToken cancellationToken
+        )
+        {
+            var spec = new KitByIdSpecification(request.Id);
+            var kit = await _unitOfWork.KitProducts.FirstOrDefaultAsync(
+                spec,
+                cancellationToken
+            );
+
+            if (kit == null)
+                throw new KeyNotFoundException($"Kit with ID {request.Id} not found.");
+
+            var response = new KitDetail()
+            {
+                Id = kit.Id,
+                Description = kit.Description,
+                Name = kit.Name,
+                Status = kit.Status.ToString(),
+                Price = (long)kit.Price,
+                Dimensions = kit.Dimensions,
+                Weight = (long)kit.Weight,
+                IsPreOrder = kit.IsPreOrder,
+                StockQuantity = kit.StockQuantity,
+                Sku = kit.Sku,
+                Images = { kit.KitImages.Select(img => new KitImageDetail
+                {
+                    ImageUrl = img.ImageUrl,
+                    AltText = img.AltText
+                }) },
+                TotalComponents = kit.TotalComponents,
+                Components = { kit.Components.Select(c => new KitComponentDetail
+                {
+                    Id = c.Id,
+                    Quantity = c.Quantity,
+                    Name = c.Name,
+                    Description = c.Description,
+                    ImageUrl = c.ImageUrl,
+                    IsMainComponent = c.IsMainComponent
+                }) },
+                CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                    kit.CreatedDate
+                ),
+                LastModifiedDate =
+                    kit.LastModifiedDate != null
+                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                            kit.LastModifiedDate.Value
+                        )
+                        : null,
+            };
+
+            return response;
+
+        }
     }
 }

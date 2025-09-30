@@ -14,6 +14,8 @@ namespace Product.Infrastructure.Persistence
         public IPlanProductRepository PlanProducts { get; }
         public IEducationalProductRepository EducationalProducts { get; }
         public IKitProductRepository KitProducts { get; }
+        public IKitImageRepository KitImages { get; }
+        public IComponentRepository Components { get; }
 
 
         /// <summary>
@@ -26,13 +28,17 @@ namespace Product.Infrastructure.Persistence
             ProductDbContext context,
             IPlanProductRepository planProductRepository,
             IEducationalProductRepository educationalProductRepository,
-            IKitProductRepository kitProductRepository
+            IKitProductRepository kitProductRepository,
+            IKitImageRepository kitImageRepository,
+            IComponentRepository componentRepository
         )
         {
             _context = context;
             PlanProducts = planProductRepository;
             EducationalProducts = educationalProductRepository;
             KitProducts = kitProductRepository;
+            KitImages = kitImageRepository;
+            Components = componentRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()
