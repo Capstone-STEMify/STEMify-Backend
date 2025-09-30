@@ -6,6 +6,8 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
 
+import "Protos/Classroom/course_enrollments.proto";
+
 package curriculumEnrollment;
 
 service GrpcCurriculumEnrollment {
@@ -76,7 +78,7 @@ message GrpcCurriculumEnrollmentResponse {
 }
 
 message GrpcPagedCurriculumEnrollmentsResponse {
-  repeated GrpcCurriculumEnrollmentModel items = 1;
+  repeated GrpcCurriculumEnrollmentDetail items = 1;
   int32 totalCount = 2;
   int32 pageNumber = 3;
   int32 pageSize = 4;
@@ -97,6 +99,19 @@ message GrpcCurriculumEnrollmentModel {
   google.protobuf.Timestamp completedAt = 7;
   string status = 8;
   google.protobuf.StringValue coverImageUrl = 9;
+}
+
+message GrpcCurriculumEnrollmentDetail {
+  int32 id = 1;
+  string studentId = 2;
+  int32 curriculumId = 3;
+  string curriculumTitle = 4;
+  google.protobuf.StringValue description = 5;
+  google.protobuf.Timestamp enrolledAt = 6;
+  google.protobuf.Timestamp completedAt = 7;
+  string status = 8;
+  google.protobuf.StringValue coverImageUrl = 9;
+  repeated courseEnrollment.GrpcCourseEnrollmentModel courseEnrollments = 10;
 }
 
 enum CurriculumEnrollmentStatus {

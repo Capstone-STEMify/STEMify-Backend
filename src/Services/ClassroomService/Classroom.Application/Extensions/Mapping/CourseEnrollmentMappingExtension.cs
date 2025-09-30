@@ -97,7 +97,7 @@ namespace Classroom.Application.Extensions.Mapping
                 CoverImageUrl = model.CoverImageUrl,
                 Description = model.Description,
                 Duration = model.Duration ?? 0,
-                AgeRangeLabel = model.AgeRangeLabel,
+                AgeRangeLabel = model.AgeRangeLabel ?? "",
                 FinalScore = model.FinalScore
             };
         }

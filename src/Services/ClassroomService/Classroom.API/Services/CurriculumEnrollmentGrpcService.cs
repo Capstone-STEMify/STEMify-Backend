@@ -34,7 +34,7 @@ namespace Classroom.API.Services
                 TotalCount = result.TotalCount,
                 TotalPages = result.TotalPages,
             };
-            response.Items.AddRange(result.Items.Select(e => e.ToGrpcEnrollmentModel()));
+            response.Items.AddRange(result.Items.Select(e => e.ToGrpcEnrollmentDetail()));
 
             return response;
         }

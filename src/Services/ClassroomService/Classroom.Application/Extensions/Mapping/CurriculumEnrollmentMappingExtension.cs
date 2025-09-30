@@ -92,5 +92,24 @@ namespace Classroom.Application.Extensions.Mapping
                 Description = model.Description,
             };
         }
+
+        public static GrpcCurriculumEnrollmentDetail ToGrpcEnrollmentDetail(this CurriculumEnrollmentModel model)
+        {
+            if (model == null)
+                throw new ArgumentNullException(nameof(model));
+            return new GrpcCurriculumEnrollmentDetail
+            {
+                Id = model.Id,
+                StudentId = model.StudentId.ToString(),
+                CurriculumId = model.CurriculumId,
+                EnrolledAt = model.EnrolledAt.ToUtcTimestamp(),
+                CompletedAt = model.CompletedAt?.ToUtcTimestamp(),
+                Status = model.Status,
+                CurriculumTitle = model.CurriculumTitle,
+                CoverImageUrl = model.CoverImageUrl,
+                Description = model.Description,
+                CourseEnrollments = { model.CourseEnrollments.Select(ce => ce.ToGrpcEnrollmentModel()) }
+            };
+        }
     }
 }

@@ -133,7 +133,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                     Description = curriculum?.Description,
                     EnrolledAt = enrollment.EnrolledAt,
                     CompletedAt = enrollment.CompletedAt,
-                    Status = enrollment.Status.ToString().ToLower(),
+                    Status = enrollment.Status.ToString(),
                     CertificateUrl = curriculumCertUrl,
                     CourseEnrollments = courses
                 };

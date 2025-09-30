@@ -4,10 +4,13 @@ using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Domain.Entities;
+using Classroom.Domain.Enums;
 using EventBus.Messages;
 using MassTransit;
 using MediatR;
 using Shared.Enums;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCurriculumEnrollment
 {
@@ -38,21 +41,29 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             CreateCurriculumEnrollmentCommand request,
             CancellationToken cancellationToken)
         {
-            var student = await _userCache.GetByIdAsync(request.StudentId, cancellationToken)
-                ?? throw new InvalidOperationException("Student not found.");
+            try
+            {
 
-            var curriculum = await _curriculumCache.GetByIdAsync(request.CurriculumId, cancellationToken)
-                ?? throw new InvalidOperationException("Curriculum not found.");
+                var student = await _userCache.GetByIdAsync(request.StudentId, cancellationToken)
+                    ?? throw new InvalidOperationException("Student not found.");
 
-            var enrollment = await GetOrCreateCurriculumEnrollment(request, cancellationToken);
+                var curriculum = await _curriculumCache.GetByIdAsync(request.CurriculumId, cancellationToken)
+                    ?? throw new InvalidOperationException("Curriculum not found.");
 
-            await AutoEnrollFirstCourseAsync(request, student, curriculum, cancellationToken);
+                var enrollment = await GetOrCreateCurriculumEnrollment(request, cancellationToken);
 
-            await PublishCurriculumEnrollmentCreatedEventAsync(enrollment, student, curriculum, cancellationToken);
+                await AutoEnrollFirstCourseAsync(request, student, curriculum, enrollment, cancellationToken);
 
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+                await PublishCurriculumEnrollmentCreatedEventAsync(enrollment, student, curriculum, cancellationToken);
 
-            return enrollment.ToEnrollmentModel(curriculum);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                return enrollment.ToEnrollmentModel(curriculum);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Failed to create curriculum enrollment.", ex);
+            }
         }
 
         private async Task<CurriculumEnrollment> GetOrCreateCurriculumEnrollment(
@@ -67,6 +78,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             if (existing == null)
             {
                 await _unitOfWork.CurriculumEnrollments.AddAsync(enrollment, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
                 return enrollment;
             }
 
@@ -74,6 +86,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             {
                 existing.Status = EnrollmentStatus.InProgress;
                 await _unitOfWork.CurriculumEnrollments.UpdateAsync(existing, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
                 return existing;
             }
 
@@ -84,50 +97,102 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             CreateCurriculumEnrollmentCommand request,
             UserModel student,
             CurriculumModel curriculum,
+            CurriculumEnrollment enrollment,
             CancellationToken cancellationToken)
         {
-            var firstCourse = curriculum.Courses
-                .OrderBy(c => c.OrderIndex)
-                .FirstOrDefault();
+            // Order courses by OrderIndex
+            var orderedCourses = curriculum.Courses.OrderBy(c => c.OrderIndex).ToList();
 
-            if (firstCourse == null)
-                return;
+            // Track the next course to enroll if not all are complete
+            CourseDetail? nextCourseToEnroll = null;
+            bool allCoursesCompleted = true;
 
-            var existingCourseEnrollment = await _unitOfWork.CourseEnrollments.FindOneAsync(
-                e => e.StudentId == request.StudentId && e.CourseId == firstCourse.Id,
-                cancellationToken);
-
-            if (existingCourseEnrollment == null)
+            foreach (var courseDetail in orderedCourses)
             {
-                var courseEnrollment = new CourseEnrollment
-                {
-                    StudentId = request.StudentId,
-                    CourseId = firstCourse.Id,
-                };
+                var courseEnrollment = await _unitOfWork.CourseEnrollments.FindOneAsync(
+                    e => e.StudentId == request.StudentId && e.CourseId == courseDetail.Id,
+                    cancellationToken);
 
-                await _unitOfWork.CourseEnrollments.AddAsync(courseEnrollment, cancellationToken);
+                // You may want to define what "complete" means more precisely
+                bool isCompleted = courseEnrollment != null
+                    && courseEnrollment.Status != EnrollmentStatus.Dropped
+                    //&& courseEnrollment.Certificate != null
+                    ;
 
-                var course = await _courseCache.GetByIdAsync(firstCourse.Id, cancellationToken);
-                foreach (var lessonId in course.LessonIds)
+                if (!isCompleted)
                 {
-                    var lessonProgress = new StudentLessonProgress
-                    {
-                        EnrollmentId = courseEnrollment.Id,
-                        LessonId = lessonId,
-                        Status = ProgressStatus.NotStarted,
-                    };
-                    await _unitOfWork.LessonProgress.AddAsync(lessonProgress, cancellationToken);
+                    allCoursesCompleted = false;
+                    nextCourseToEnroll = courseDetail;
+                    break; // Enroll only the next incomplete course
                 }
-
-                await PublishCourseEnrollmentCreatedEventAsync(courseEnrollment, student, course, cancellationToken);
             }
-            else if (existingCourseEnrollment.Status == EnrollmentStatus.Dropped)
-            {
-                existingCourseEnrollment.Status = EnrollmentStatus.InProgress;
-                await _unitOfWork.CourseEnrollments.UpdateAsync(existingCourseEnrollment, cancellationToken);
 
-                var course = await _courseCache.GetByIdAsync(firstCourse.Id, cancellationToken);
-                await PublishCourseEnrollmentCreatedEventAsync(existingCourseEnrollment, student, course, cancellationToken);
+            if (allCoursesCompleted)
+            {
+                // Create a curriculum certificate if not already exists
+                var existingCertificate = await _unitOfWork.Certificates.FindOneAsync(
+                    c => c.UserId == request.StudentId && c.CurriculumEnrollmentId == curriculum.Id,
+                    cancellationToken);
+
+                if (existingCertificate == null)
+                {
+                    var certificate = new Certificate
+                    {
+                        UserId = request.StudentId,
+                        CurriculumEnrollmentId = enrollment.Id,
+                        CertificateType = Domain.Enums.CertificateType.Curriculum,
+                        VerificationCode = GenerateVerificationCode(CertificateType.Curriculum, student.UserId, curriculum.Code ?? "CURR", DateTime.UtcNow),
+                        CertificateUrl = ""
+                    };
+                    await _unitOfWork.Certificates.AddAsync(certificate, cancellationToken);
+
+                    enrollment.Status = EnrollmentStatus.Completed;
+                    enrollment.CompletedAt = DateTime.Now;
+                    await _unitOfWork.CurriculumEnrollments.UpdateAsync(enrollment);
+                }
+                return;
+            }
+
+            // Enroll in the next incomplete course
+            if (nextCourseToEnroll != null)
+            {
+                var existingCourseEnrollment = await _unitOfWork.CourseEnrollments.FindOneAsync(
+                    e => e.StudentId == request.StudentId && e.CourseId == nextCourseToEnroll.Id,
+                    cancellationToken);
+
+                if (existingCourseEnrollment == null)
+                {
+                    var courseEnrollment = new CourseEnrollment
+                    {
+                        StudentId = request.StudentId,
+                        CourseId = nextCourseToEnroll.Id,
+                    };
+
+                    await _unitOfWork.CourseEnrollments.AddAsync(courseEnrollment, cancellationToken);
+                    await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                    var course = await _courseCache.GetByIdAsync(nextCourseToEnroll.Id, cancellationToken);
+                    foreach (var lessonId in course.LessonIds)
+                    {
+                        var lessonProgress = new StudentLessonProgress
+                        {
+                            EnrollmentId = courseEnrollment.Id,
+                            LessonId = lessonId,
+                            Status = ProgressStatus.NotStarted,
+                        };
+                        await _unitOfWork.LessonProgress.AddAsync(lessonProgress, cancellationToken);
+                    }
+
+                    await PublishCourseEnrollmentCreatedEventAsync(courseEnrollment, student, course, cancellationToken);
+                }
+                else if (existingCourseEnrollment.Status == EnrollmentStatus.Dropped)
+                {
+                    existingCourseEnrollment.Status = EnrollmentStatus.InProgress;
+                    await _unitOfWork.CourseEnrollments.UpdateAsync(existingCourseEnrollment, cancellationToken);
+
+                    var course = await _courseCache.GetByIdAsync(nextCourseToEnroll.Id, cancellationToken);
+                    await PublishCourseEnrollmentCreatedEventAsync(existingCourseEnrollment, student, course, cancellationToken);
+                }
             }
         }
 
@@ -167,6 +232,41 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
                 EnrolledAt = enrollment.EnrolledAt,
             };
             await _publishEndpoint.Publish(eventMessage, cancellationToken);
+        }
+
+        private string GenerateVerificationCode(
+            CertificateType type,
+            string userId,
+            string code,
+            DateTime issuedAt)
+        {
+            const string base62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+            // Combine inputs into a unique string
+            var raw = $"{type}-{userId}-{issuedAt:yyyyMMddHHmmss}-{code}";
+
+            using var sha = SHA256.Create();
+            var hashBytes = sha.ComputeHash(Encoding.UTF8.GetBytes(raw));
+
+            // Take first 8 bytes (64 bits)
+            ulong value = BitConverter.ToUInt64(hashBytes, 0);
+
+            // Convert to Base62
+            var sb = new StringBuilder();
+            while (value > 0)
+            {
+                sb.Insert(0, base62[(int)(value % 62)]);
+                value /= 62;
+            }
+
+            var prefix = type switch
+            {
+                CertificateType.Course => "C",
+                CertificateType.Curriculum => "CR",
+                _ => "X"
+            };
+
+            return $"{prefix}-{sb.ToString().PadLeft(12, '0')}";
         }
     }
 }
