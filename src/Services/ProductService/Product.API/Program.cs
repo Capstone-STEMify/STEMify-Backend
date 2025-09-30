@@ -71,6 +71,7 @@ public class Program
 
         app.MapGrpcService<EducationalProductGrpcService>();
         app.MapGrpcService<PlanProductGrpcService>();
+        app.MapGrpcService<KitProductGrpcService>();
 
         //app.UseAuthentication();
         //app.UseAuthorization();

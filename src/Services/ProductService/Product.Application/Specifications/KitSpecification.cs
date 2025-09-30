@@ -1,0 +1,21 @@
+﻿using Ardalis.Specification;
+using Product.Domain.Entities;
+
+namespace Product.Application.Specifications
+{
+    public class KitByIdSpecification : Specification<KitProduct>
+    {
+        public KitByIdSpecification(int id)
+        {
+            Query.Where(c => c.Id == id).Include(c => c.KitImages).Include(c => c.Components);
+        }
+    }
+
+    public class KitWithIncludesSpecification : Specification<KitProduct>
+    {
+        public KitWithIncludesSpecification()
+        {
+            Query.Include(x => x.KitImages);
+        }
+    }
+}
