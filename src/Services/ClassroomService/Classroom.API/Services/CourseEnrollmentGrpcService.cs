@@ -7,11 +7,11 @@ using Shared.Protos.Classroom;
 
 namespace Classroom.API.Services
 {
-    public class EnrollmentGrpcService : GrpcCourseEnrollment.GrpcCourseEnrollmentBase
+    public class CourseEnrollmentGrpcService : GrpcCourseEnrollment.GrpcCourseEnrollmentBase
     {
         private readonly IMediator _mediator;
 
-        public EnrollmentGrpcService(IMediator mediator)
+        public CourseEnrollmentGrpcService(IMediator mediator)
         {
             _mediator = mediator;
         }
