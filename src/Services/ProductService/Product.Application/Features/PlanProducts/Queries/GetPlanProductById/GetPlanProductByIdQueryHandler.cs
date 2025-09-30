@@ -40,6 +40,7 @@ namespace Product.Application.Features.PlanProducts.Queries.GetPlanProductById
                 CreatedByUserId = plan.CreatedByUserId.ToString(),
                 CreatedAt = plan.CreatedDate.ToString(),
                 UpdatedAt = plan.LastModifiedDate?.ToString() ?? string.Empty,
+                AudienceType = plan.AudienceType.ToString()
             };
             return response;
         }

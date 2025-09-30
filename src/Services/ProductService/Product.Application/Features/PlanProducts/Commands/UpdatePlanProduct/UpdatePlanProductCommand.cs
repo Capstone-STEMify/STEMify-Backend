@@ -19,6 +19,7 @@ namespace Product.Application.Features.PlanProducts.Commands.UpdatePlanProduct
         public string? Description { get; set; } 
         public string? ImageUrl { get; set; }
         public Domain.Enums.PlanProductStatus? Status { get; set; }
+        public Domain.Enums.AudienceType? AudienceType { get; set; }
     }
 
     public class UpdatePlanProductCommandValidator : AbstractValidator<UpdatePlanProductCommand>
@@ -43,6 +44,11 @@ namespace Product.Application.Features.PlanProducts.Commands.UpdatePlanProduct
                 .IsInEnum()
                 .When(x => x.BillingCycle.HasValue)
                 .WithMessage("Invalid BillingCycle value.");
+
+            RuleFor(x => x.AudienceType)
+               .IsInEnum()
+               .When(x => x.AudienceType.HasValue)
+               .WithMessage("Invalid AudienceType value.");
 
             RuleFor(x => x.Status)
                 .IsInEnum()

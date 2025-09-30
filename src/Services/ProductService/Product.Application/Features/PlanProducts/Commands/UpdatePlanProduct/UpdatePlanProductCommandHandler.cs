@@ -45,6 +45,9 @@ namespace Product.Application.Features.PlanProducts.Commands.UpdatePlanProduct
             if (request.HasFreeTrial.HasValue)
                 plan.HasFreeTrial = request.HasFreeTrial.Value;
 
+            if (request.AudienceType.HasValue)
+                plan.AudienceType = request.AudienceType.Value;
+
             if (request.TrialPeriodInDays.HasValue)
                 plan.TrialPeriodInDays = request.TrialPeriodInDays.Value;
 
@@ -56,6 +59,8 @@ namespace Product.Application.Features.PlanProducts.Commands.UpdatePlanProduct
 
             if (!string.IsNullOrWhiteSpace(request.ImageUrl))
                 plan.ImageUrl = request.ImageUrl;
+
+            plan.LastModifiedDate = DateTime.UtcNow;
 
             await _unitOfWork.PlanProducts.UpdateAsync(plan, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -77,6 +82,7 @@ namespace Product.Application.Features.PlanProducts.Commands.UpdatePlanProduct
                 ImageUrl = plan.ImageUrl,
                 Status = plan.Status.ToString(),
                 Sku = plan.Sku,
+                AudienceType = plan.AudienceType.ToString()
             };
         }
     }
