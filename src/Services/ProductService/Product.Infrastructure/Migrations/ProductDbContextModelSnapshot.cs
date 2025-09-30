@@ -141,6 +141,13 @@ namespace Product.Infrastructure.Migrations
                 {
                     b.HasBaseType("Product.Domain.Entities.Product");
 
+                    b.Property<string>("AudienceType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasDefaultValue("Individual");
+
                     b.Property<bool>("AutoRenew")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")

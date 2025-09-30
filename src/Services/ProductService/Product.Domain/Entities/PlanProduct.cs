@@ -12,6 +12,7 @@ namespace Product.Domain.Entities
         public bool HasFreeTrial { get; set; } = false;
         public int? TrialPeriodInDays { get; set; }
         public PlanProductStatus Status { get; set; } = PlanProductStatus.Draft;
+        public AudienceType AudienceType { get; set; } = AudienceType.Individual;
 
     }
 }

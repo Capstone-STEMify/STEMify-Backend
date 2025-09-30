@@ -41,6 +41,17 @@ namespace Product.Infrastructure.Configurations
             .HasMaxLength(50)
             .HasColumnType("varchar(50)");
 
+            builder
+            .Property(c => c.AudienceType)
+            .IsRequired()
+            .HasConversion(
+                status => status.ToString(),
+                status => (AudienceType)Enum.Parse(typeof(AudienceType), status)
+            )
+            .HasDefaultValue(AudienceType.Individual)
+            .HasMaxLength(50)
+            .HasColumnType("varchar(50)");
+
             builder.Property(p => p.AutoRenew)
                .HasDefaultValue(true);
 

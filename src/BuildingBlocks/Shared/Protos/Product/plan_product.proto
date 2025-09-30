@@ -103,6 +103,7 @@ message GrpcPlanProductResponse {
 	string sku = 14;
 	string createdAt = 15;
 	string updatedAt = 16;
+	string audienceType = 17;
 }
 
 message GrpcPagedPlanProductsResponse {
@@ -127,6 +128,7 @@ message GrpcPlanProductModel {
 	google.protobuf.Int32Value freeTrialDays = 11;
 	string createdByUserId = 12;
 	string status = 13;
+	string audienceType = 14;
 }
 
 enum PlanProductStatus {
