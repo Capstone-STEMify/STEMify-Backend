@@ -1,8 +1,9 @@
-﻿using Product.Application.Common.Interfaces;
+﻿using MediatR;
+using Product.Application.Common.Interfaces;
 
 namespace Product.Application.Features.KitProducts.Commands.DeleteKitProduct
 {
-    public class DeleteKitProductCommandHandler
+    public class DeleteKitProductCommandHandler : IRequestHandler<DeleteKitProductCommand, bool>
     {
         private readonly IProductUnitOfWork _unitOfWork;
 
@@ -11,7 +12,7 @@ namespace Product.Application.Features.KitProducts.Commands.DeleteKitProduct
             _unitOfWork = unitOfWork;
         }
 
-        public async Task Handle(DeleteKitProductCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(DeleteKitProductCommand request, CancellationToken cancellationToken)
         {
             var kit = await _unitOfWork.KitProducts.FindByIdAsync(
                 request.Id,
@@ -22,7 +23,7 @@ namespace Product.Application.Features.KitProducts.Commands.DeleteKitProduct
 
             kit.Status = Domain.Enums.KitProductStatus.Archived;
             await _unitOfWork.KitProducts.UpdateAsync(kit, cancellationToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return (await _unitOfWork.SaveChangesAsync(cancellationToken)) > 0;
         }
     }
 }

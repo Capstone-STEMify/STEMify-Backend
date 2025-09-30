@@ -10,7 +10,8 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
         public string Name { get; set; } = string.Empty;
         public string Sku { get; set; } = string.Empty;
         public int StockQuantity { get; set; }
-        public int Weight { get; set; }
+        public decimal Weight { get; set; }
+        public decimal Price { get; set; }
         public string? Description { get; set; }
         public string? Dimensions { get; set; }
         public bool IsPreOrder { get; set; } = false;

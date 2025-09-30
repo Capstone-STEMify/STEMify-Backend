@@ -12,30 +12,30 @@ package product;
 service KitProductService {
     rpc CreateKit (CreateKitRequest) returns (KitResponse) {
         option (google.api.http) = {
-            post: "/api/kits"
+            post: "/api/kit-products"
             body: "*"
         };
     }
     rpc GetKit (GetKitRequest) returns (KitDetail) {
         option (google.api.http) = {
-            get: "/api/kits/{id}"
+            get: "/api/kit-products/{id}"
         };
     }
     rpc UpdateKit (UpdateKitRequest) returns (KitResponse) {
         option (google.api.http) = {
-            patch: "/api/kits/{id}"
+            patch: "/api/kit-products/{id}"
             body: "*"
         };
     }
     rpc DeleteKit (DeleteKitRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            delete: "/api/kits/{id}"
+            delete: "/api/kit-products/{id}"
         };
     }
     rpc ListKits (google.protobuf.Empty) returns (KitList);
     rpc QueryKits (QueryKitsRequest) returns (PagedKitList) {
         option (google.api.http) = {
-            get: "/api/kits"
+            get: "/api/kit-products"
         };
     }
 }
@@ -116,6 +116,7 @@ message KitResponseV2 {
     google.protobuf.Timestamp createdDate = 7;
     google.protobuf.Timestamp lastModifiedDate = 8;
     int64 price = 9;
+    string status = 10;
 }
 
 message KitDetail {

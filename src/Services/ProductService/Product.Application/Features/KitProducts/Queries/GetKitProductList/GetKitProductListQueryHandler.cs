@@ -24,13 +24,12 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductList
         )
         {
             Expression<Func<KitProduct, bool>> predicate = c =>
-                (string.IsNullOrEmpty(request.Search) || c.Name.ToLower().Contains(request.Search) &&
+                (string.IsNullOrEmpty(request.Search) || c.Name.ToLower().Contains(request.Search)) &&
                 (!request.MinPrice.HasValue || c.Price >= request.MinPrice.Value) &&
                 (!request.MaxPrice.HasValue || c.Price <= request.MaxPrice.Value) &&
                 (!request.AgeRangeId.HasValue || c.AgeRangeId == request.AgeRangeId.Value) &&
                 (!request.IsPreOrder.HasValue || c.IsPreOrder == request.IsPreOrder.Value) &&
-                (!request.Status.HasValue || c.Status == request.Status.Value)
-                );
+                (!request.Status.HasValue || c.Status == request.Status.Value);
 
             Expression<Func<KitProduct, object>>? sortExpression =
                 request.OrderBy?.ToLower() switch
@@ -53,6 +52,7 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductList
                     Price = (long)kit.Price,
                     ImageUrl = kit.KitImages.OrderBy(x => x.Id).Select(x => x.ImageUrl).FirstOrDefault(),
                     AltText = kit.KitImages.OrderBy(x => x.Id).Select(x => x.AltText).FirstOrDefault(),
+                    Status = kit.Status.ToString(),
                     CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                                 kit.CreatedDate
                             ),

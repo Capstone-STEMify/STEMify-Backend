@@ -29,7 +29,8 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
                 IsPreOrder = request.IsPreOrder,
                 StockQuantity = request.StockQuantity,
                 Weight = request.Weight,
-                Sku = request.Sku
+                Sku = request.Sku,
+                Price = request.Price
             };
 
             kit.KitImages = await UploadKitImagesAsync(request, kit.Id, cancellationToken);
