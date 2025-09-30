@@ -1,11 +1,10 @@
 ﻿using Classroom.Application.Models.ClassroomModels;
-using Shared.Protos.Resource;
 
 namespace Classroom.Application.Extensions.Mapping
 {
     public static class CourseMappingExtension
     {
-        public static CourseModel ToCourseModel(this CourseDetail response)
+        public static CourseModel ToCourseModel(this Shared.Protos.Resource.CourseDetail response)
         {
             if (response == null)
             {
@@ -20,6 +19,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Duration = response.Duration,
                 AgeRangeLabel = response.AgeRangeLabel,
                 LessonIds = response.LessonIds,
+                Code = response.Code
             };
         }
     }

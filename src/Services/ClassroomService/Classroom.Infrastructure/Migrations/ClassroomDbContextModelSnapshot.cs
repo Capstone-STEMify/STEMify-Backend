@@ -77,6 +77,51 @@ namespace Classroom.Infrastructure.Migrations
                     b.ToTable("Announcement", (string)null);
                 });
 
+            modelBuilder.Entity("Classroom.Domain.Entities.Certificate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CertificateType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CertificateUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("CourseEnrollmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("CurriculumEnrollmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("IssueDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("VerificationCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseEnrollmentId")
+                        .IsUnique();
+
+                    b.HasIndex("CurriculumEnrollmentId");
+
+                    b.HasIndex("VerificationCode")
+                        .IsUnique();
+
+                    b.ToTable("Certificates", (string)null);
+                });
+
             modelBuilder.Entity("Classroom.Domain.Entities.Classroom", b =>
                 {
                     b.Property<int>("Id")
@@ -191,7 +236,7 @@ namespace Classroom.Infrastructure.Migrations
                     b.ToTable("ClassroomResource", (string)null);
                 });
 
-            modelBuilder.Entity("Classroom.Domain.Entities.Enrollment", b =>
+            modelBuilder.Entity("Classroom.Domain.Entities.CourseEnrollment", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -208,6 +253,9 @@ namespace Classroom.Infrastructure.Migrations
 
                     b.Property<DateTime>("EnrolledAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("FinalScore")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -233,7 +281,38 @@ namespace Classroom.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_Enrollments_CourseStudent_Unique");
 
-                    b.ToTable("Enrollment", (string)null);
+                    b.ToTable("CourseEnrollments", (string)null);
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.CurriculumEnrollment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CurriculumId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("EnrolledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId", "CurriculumId");
+
+                    b.ToTable("CurriculumEnrollments", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>
@@ -494,6 +573,23 @@ namespace Classroom.Infrastructure.Migrations
                     b.Navigation("Classroom");
                 });
 
+            modelBuilder.Entity("Classroom.Domain.Entities.Certificate", b =>
+                {
+                    b.HasOne("Classroom.Domain.Entities.CourseEnrollment", "CourseEnrollment")
+                        .WithOne("Certificate")
+                        .HasForeignKey("Classroom.Domain.Entities.Certificate", "CourseEnrollmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Classroom.Domain.Entities.CurriculumEnrollment", "CurriculumEnrollment")
+                        .WithMany("Certificates")
+                        .HasForeignKey("CurriculumEnrollmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CourseEnrollment");
+
+                    b.Navigation("CurriculumEnrollment");
+                });
+
             modelBuilder.Entity("Classroom.Domain.Entities.ClassroomResource", b =>
                 {
                     b.HasOne("Classroom.Domain.Entities.Classroom", "Classroom")
@@ -508,7 +604,7 @@ namespace Classroom.Infrastructure.Migrations
 
             modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>
                 {
-                    b.HasOne("Classroom.Domain.Entities.Enrollment", "Enrollment")
+                    b.HasOne("Classroom.Domain.Entities.CourseEnrollment", "Enrollment")
                         .WithMany("LessonProgress")
                         .HasForeignKey("EnrollmentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -547,9 +643,16 @@ namespace Classroom.Infrastructure.Migrations
                     b.Navigation("Resources");
                 });
 
-            modelBuilder.Entity("Classroom.Domain.Entities.Enrollment", b =>
+            modelBuilder.Entity("Classroom.Domain.Entities.CourseEnrollment", b =>
                 {
+                    b.Navigation("Certificate");
+
                     b.Navigation("LessonProgress");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.CurriculumEnrollment", b =>
+                {
+                    b.Navigation("Certificates");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>

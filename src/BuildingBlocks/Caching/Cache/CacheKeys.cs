@@ -3,6 +3,7 @@
     public static class CacheKeys
     {
         public static string Key_Course_By_Id => "key_course_by_id";
+        public static string Key_Curriculum_By_Id => "key_curriculum_by_id";
         public static string Key_Standard_By_Id => "key_standard_by_id";
         public static string Key_Category_By_Id => "key_category_by_id";
         public static string Key_Skill_By_Id => "key_skill_by_id";
@@ -17,6 +18,5 @@
         public static string Key_Enrollment_By_Id => "key_enrollment_by_id";
         public static string Key_User_By_Id => "key_user_by_id";
         public static string Key_Notification_By_Id => "key_notification_by_id";
-        public static string Key_Curriculum_By_Id => "key_curriculum_by_id";
     }
 }

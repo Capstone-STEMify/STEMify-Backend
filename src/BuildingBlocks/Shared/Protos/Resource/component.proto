@@ -5,7 +5,6 @@ option csharp_namespace = "Shared.Protos.Resource";
 import "google/protobuf/empty.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/wrappers.proto";
-import "google/protobuf/timestamp.proto";
 
 package resource;
 

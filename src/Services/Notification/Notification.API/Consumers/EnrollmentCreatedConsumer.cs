@@ -11,7 +11,7 @@ using Notification.Infrastructure.Helpers;
 
 namespace Notification.API.Consumers
 {
-    public class EnrollmentCreatedConsumer : IConsumer<EnrollmentCreatedEvent>
+    public class EnrollmentCreatedConsumer : IConsumer<CourseEnrollmentCreatedEvent>
     {
         private readonly IMediator _mediator;
         private readonly ILogger<EnrollmentCreatedConsumer> _logger;
@@ -34,7 +34,7 @@ namespace Notification.API.Consumers
             _hubContext = hubContext;
         }
 
-        public async Task Consume(ConsumeContext<EnrollmentCreatedEvent> context)
+        public async Task Consume(ConsumeContext<CourseEnrollmentCreatedEvent> context)
         {
             _logger.LogInformation(
                 "EnrollemtCreatedConsumer: Consuming enrollment created with ID {Id}",

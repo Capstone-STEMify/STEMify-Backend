@@ -22,9 +22,9 @@ namespace Classroom.Infrastructure.Persistence
         public IClassroomRepository Classrooms { get; }
 
         /// <summary>
-        /// Enrollment repository - injected via DI
+        /// CourseEnrollment repository - injected via DI
         /// </summary>
-        public IEnrollmentRepository Enrollments { get; }
+        public ICourseEnrollmentRepository CourseEnrollments { get; }
 
         /// <summary>
         /// Classroom resource repository - injected via DI
@@ -41,6 +41,9 @@ namespace Classroom.Infrastructure.Persistence
         /// </summary>
         public ISectionProgressRepository SectionProgress { get; }
 
+        public ICurriculumEnrollmentRepository CurriculumEnrollments { get; }
+        public ICertificateRepository Certificates { get; }
+
         /// <summary>
         /// Constructor with dependency injection for all repositories
         /// </summary>
@@ -51,9 +54,11 @@ namespace Classroom.Infrastructure.Persistence
             ClassroomDbContext context,
             IAnnoucementRepository annoucementRepository,
             IClassroomRepository classroomRepository,
-            IEnrollmentRepository enrollmentRepository,
+            ICourseEnrollmentRepository enrollmentRepository,
             IClassroomResourceRepository classroomResourceRepository,
             ILessonProgressRepository lessonProgressRepository,
+            ICurriculumEnrollmentRepository curriculumEnrollmentRepository,
+            ICertificateRepository certificateRepository,
             ISectionProgressRepository sectionProgressRepository
         )
         {
@@ -63,10 +68,10 @@ namespace Classroom.Infrastructure.Persistence
                 ?? throw new ArgumentNullException(nameof(annoucementRepository));
             Classrooms =
                 classroomRepository ?? throw new ArgumentNullException(nameof(classroomRepository));
-            Enrollments =
+            CourseEnrollments =
                 enrollmentRepository
                 ?? throw new ArgumentNullException(nameof(enrollmentRepository));
-            Enrollments =
+            CourseEnrollments =
                 enrollmentRepository
                 ?? throw new ArgumentNullException(nameof(enrollmentRepository));
             ClassroomResources =
@@ -78,6 +83,12 @@ namespace Classroom.Infrastructure.Persistence
             SectionProgress =
                 sectionProgressRepository
                 ?? throw new ArgumentNullException(nameof(sectionProgressRepository));
+            CurriculumEnrollments =
+                curriculumEnrollmentRepository
+                ?? throw new ArgumentNullException(nameof(curriculumEnrollmentRepository));
+            Certificates =
+                certificateRepository
+                ?? throw new ArgumentNullException(nameof(certificateRepository));
         }
 
         public DbSet<TEntity> Set<TEntity>()
