@@ -113,11 +113,19 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
                     e => e.StudentId == request.StudentId && e.CourseId == courseDetail.Id,
                     cancellationToken);
 
-                // You may want to define what "complete" means more precisely
+                // If this is the least order index course, and it's InProgress, do nothing
+                if (courseDetail == orderedCourses.First())
+                {
+                    if (courseEnrollment != null && courseEnrollment.Status == EnrollmentStatus.InProgress)
+                    {
+                        return;
+                    }
+                }
+
                 bool isCompleted = courseEnrollment != null
                     && courseEnrollment.Status != EnrollmentStatus.Dropped
-                    //&& courseEnrollment.Certificate != null
-                    ;
+                    // && courseEnrollment.Certificate != null
+                ;
 
                 if (!isCompleted)
                 {
@@ -131,7 +139,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             {
                 // Create a curriculum certificate if not already exists
                 var existingCertificate = await _unitOfWork.Certificates.FindOneAsync(
-                    c => c.UserId == request.StudentId && c.CurriculumEnrollmentId == curriculum.Id,
+                    c => c.UserId == request.StudentId && c.CurriculumEnrollmentId == enrollment.Id,
                     cancellationToken);
 
                 if (existingCertificate == null)
@@ -147,7 +155,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
                     await _unitOfWork.Certificates.AddAsync(certificate, cancellationToken);
 
                     enrollment.Status = EnrollmentStatus.Completed;
-                    enrollment.CompletedAt = DateTime.Now;
+                    enrollment.CompletedAt = DateTime.UtcNow;
                     await _unitOfWork.CurriculumEnrollments.UpdateAsync(enrollment);
                 }
                 return;
