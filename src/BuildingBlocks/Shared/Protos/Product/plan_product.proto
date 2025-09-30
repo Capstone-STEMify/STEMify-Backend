@@ -52,6 +52,7 @@ message CreatePlanProductRequest {
 	string name = 10;
 	string description = 11;
 	google.protobuf.StringValue imageUrl = 12;
+	string audienceType = 13;
 }
 
 message UpdatePlanProductRequest {
@@ -66,6 +67,8 @@ message UpdatePlanProductRequest {
 	google.protobuf.StringValue description = 11;
 	google.protobuf.StringValue imageUrl = 12;
 	int32 id = 13;
+	google.protobuf.StringValue audienceType = 14;
+	google.protobuf.StringValue status = 15;
 }
 
 message DeletePlanProductRequest {

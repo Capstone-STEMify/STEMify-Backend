@@ -16,7 +16,8 @@ namespace Product.Application.Features.PlanProducts.Commands.CreatePlanProduct
         public string CreatedByUserId { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
-        public string? ImageUrl { get; set; } 
+        public string? ImageUrl { get; set; }
+        public Domain.Enums.AudienceType AudienceType { get; set; } = Domain.Enums.AudienceType.Individual;
     }
 
     public class CreatePlanProductCommandValidator : AbstractValidator<CreatePlanProductCommand>
@@ -34,6 +35,9 @@ namespace Product.Application.Features.PlanProducts.Commands.CreatePlanProduct
 
             RuleFor(x => x.BillingCycle)
                 .IsInEnum().WithMessage("Invalid billing cycle.");
+
+            RuleFor(x => x.AudienceType)
+                .IsInEnum().WithMessage("Invalid audience type.");
 
             When(x => x.HasFreeTrial, () =>
             {
