@@ -23,6 +23,72 @@ namespace Product.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Product.Domain.Entities.Component", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsMainComponent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("KitId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int>("Quantity")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KitId");
+
+                    b.ToTable("Components", (string)null);
+                });
+
+            modelBuilder.Entity("Product.Domain.Entities.KitImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AltText")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("KitId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KitId");
+
+                    b.ToTable("KitImages", (string)null);
+                });
+
             modelBuilder.Entity("Product.Domain.Entities.Product", b =>
                 {
                     b.Property<int>("Id")
@@ -106,6 +172,9 @@ namespace Product.Infrastructure.Migrations
                 {
                     b.HasBaseType("Product.Domain.Entities.Product");
 
+                    b.Property<int>("AgeRangeId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Dimensions")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
@@ -129,6 +198,9 @@ namespace Product.Infrastructure.Migrations
                         .HasDefaultValue("Draft");
 
                     b.Property<int>("StockQuantity")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TotalComponents")
                         .HasColumnType("integer");
 
                     b.Property<decimal>("Weight")
@@ -187,6 +259,28 @@ namespace Product.Infrastructure.Migrations
                     b.ToTable("PlanProducts", (string)null);
                 });
 
+            modelBuilder.Entity("Product.Domain.Entities.Component", b =>
+                {
+                    b.HasOne("Product.Domain.Entities.KitProduct", "Kit")
+                        .WithMany("Components")
+                        .HasForeignKey("KitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kit");
+                });
+
+            modelBuilder.Entity("Product.Domain.Entities.KitImage", b =>
+                {
+                    b.HasOne("Product.Domain.Entities.KitProduct", "Kit")
+                        .WithMany("KitImages")
+                        .HasForeignKey("KitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kit");
+                });
+
             modelBuilder.Entity("Product.Domain.Entities.EducationalProduct", b =>
                 {
                     b.HasOne("Product.Domain.Entities.Product", null)
@@ -212,6 +306,13 @@ namespace Product.Infrastructure.Migrations
                         .HasForeignKey("Product.Domain.Entities.PlanProduct", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Product.Domain.Entities.KitProduct", b =>
+                {
+                    b.Navigation("Components");
+
+                    b.Navigation("KitImages");
                 });
 #pragma warning restore 612, 618
         }
