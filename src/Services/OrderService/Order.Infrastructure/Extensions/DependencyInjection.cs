@@ -1,0 +1,98 @@
+﻿using Caching.Cache;
+using Contracts.Abstractions.Services;
+using Infrastructure.Abstractions.Services.File;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Shared.Extensions;
+using Shared.Protos.User;
+using Sieve.Services;
+
+namespace Order.Infrastructure.Extensions
+{
+    public static class DependencyInjection
+    {
+        public static IServiceCollection AddInfrastructureServices(
+            this IServiceCollection services,
+            IConfiguration config
+        )
+        {
+            var grpcIdentityUrl = GetGrpcUrl(config, "GrpcIdentityUrl", "identity-api");
+            // services.AddDbContext<ResourceDbContext>(opt =>
+            // {
+            //     opt.UseNpgsql(config.GetConnectionString("stemifyresource"));
+            // });
+            services.AddScoped<ISieveProcessor, SieveProcessor>();
+
+            //services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
+
+            services.AddScoped<IFileReader, FileReader>();
+            //services.AddScoped<ResourceDbContextSeed>();
+            //services.AddScoped<ICourseRepository, CourseRepository>();
+
+            // Add cache service
+            var redisHost = config["RedisConfig:Host"];
+            var redisPort = config["RedisConfig:Port"];
+            var redisPassword = config["RedisConfig:Password"];
+            var redisSsl = config["RedisConfig:Ssl"];
+
+            var connectionString =
+                $"{redisHost}:{redisPort},password={redisPassword},ssl={redisSsl},abortConnect=false";
+
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = connectionString;
+            });
+            services.AddScoped<ICacheRedis, CacheRedis>();
+            services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
+            //services.AddScoped<IUserCacheService, UserCacheService>();
+            //services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+
+            return services;
+        }
+
+        private static string GetGrpcUrl(
+            IConfiguration config,
+            string configKey,
+            string serviceName
+        )
+        {
+            // Try to get from configuration first
+            var configUrl = config[configKey];
+
+            if (!string.IsNullOrEmpty(configUrl))
+            {
+                return configUrl;
+            }
+
+            // ✅ Fallback 1: Try to construct from Azure Container Apps domain
+            var containerAppsDomain = Environment.GetEnvironmentVariable(
+                "AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN"
+            );
+            if (!string.IsNullOrEmpty(containerAppsDomain))
+            {
+                var azureUrl = $"http://{serviceName}.{containerAppsDomain}";
+                Console.WriteLine(
+                    $"⚠️ [{configKey}] not found in config. Using Azure fallback: {azureUrl}"
+                );
+                return azureUrl;
+            }
+
+            // ✅ Fallback 2: Development/localhost URLs
+            var fallbackUrl = configKey switch
+            {
+                "GrpcResourceUrl" => "https://localhost:7003",
+                "GrpcIdentityUrl" => "https://localhost:7002",
+                _ => "http://localhost:8080",
+            };
+
+            Console.WriteLine(
+                $"❌ [{configKey}] not found. Using development fallback: {fallbackUrl}"
+            );
+            Console.WriteLine(
+                $"🔍 Available config keys: {string.Join(", ", config.AsEnumerable().Select(c => c.Key))}"
+            );
+
+            return fallbackUrl;
+        }
+    }
+}

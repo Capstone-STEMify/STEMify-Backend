@@ -1,4 +1,5 @@
-﻿using MassTransit;
+﻿using Infrastructure.Middlewares;
+using MassTransit;
 
 namespace Resource.API.Extensions
 {
@@ -29,6 +30,12 @@ namespace Resource.API.Extensions
                         cfg.ConfigureEndpoints(context);
                     }
                 );
+            });
+
+            // Add Grpc
+            services.AddGrpc(options =>
+            {
+                options.Interceptors.Add<GrpcExceptionInterceptor>();
             });
 
             return services;

@@ -9,6 +9,7 @@ using Classroom.Infrastructure.Services.Cache;
 using Classroom.Infrastructure.Services.Grpc;
 using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.File;
+using Infrastructure.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Protos.Resource;
