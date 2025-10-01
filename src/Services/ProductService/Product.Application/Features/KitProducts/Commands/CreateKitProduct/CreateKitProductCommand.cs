@@ -2,10 +2,11 @@
 using MediatR;
 using Product.Application.Models;
 using Shared.Protos.Product;
+using Shared.Protos.Resource;
 
 namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
 {
-    public class CreateKitProductCommand : IRequest<KitResponse>
+    public class CreateKitProductCommand : IRequest<Shared.Protos.Product.KitResponse>
     {
         public string Name { get; set; } = string.Empty;
         public string Sku { get; set; } = string.Empty;
@@ -18,6 +19,7 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
         public int AgeRangeId { get; set; }
         public List<KitImageUploadDto> Images { get; set; } = new();
         public string CreatedByUserId { get; set; } = string.Empty;
+        public List<KitComponentImageUploadDto> Components { get; set; } = new();
     }
 
     public class CreateKitProductCommandValidator : AbstractValidator<CreateKitProductCommand>

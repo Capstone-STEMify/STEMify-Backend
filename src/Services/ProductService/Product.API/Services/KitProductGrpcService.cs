@@ -43,6 +43,14 @@ namespace Product.API.Services
                 {
                     ImageBytes = img.ImageUrl.ToByteArray(),
                     AltText = img.AltText
+                }).ToList(),
+                Components = request.Components.Select(c => new KitComponentImageUploadDto
+                {
+                    Quantity = c.Quantity,
+                    Name = c.Name,
+                    Description = c.Description,
+                    ImageBytes = c.ImageUrl.ToByteArray(),
+                    IsMainComponent = c.IsMainComponent
                 }).ToList()
             };
 
