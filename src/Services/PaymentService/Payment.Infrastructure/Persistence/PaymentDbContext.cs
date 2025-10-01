@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Payment.Domain.Entities;
 using System.Reflection;
+using Contracts.Domains.Interfaces;
 
 namespace Payment.Infrastructure.Persistence
 {
@@ -30,7 +31,7 @@ namespace Payment.Infrastructure.Persistence
             {
                 if (entityEntry.State == EntityState.Modified)
                 {
-                    ((Contracts.Domains.IAuditable)entityEntry.Entity).LastModifiedDate = DateTimeOffset.UtcNow;
+                    ((IAuditable)entityEntry.Entity).LastModifiedDate = DateTimeOffset.UtcNow;
                 }
             }
 
