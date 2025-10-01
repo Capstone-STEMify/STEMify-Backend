@@ -1,41 +1,125 @@
-var builder = WebApplication.CreateBuilder(args);
+using Microsoft.EntityFrameworkCore;
+using Payment.API.Extensions;
+using Payment.Application.Extensions;
+using Payment.Infrastructure.Extensions;
+using Payment.Infrastructure.Persistence;
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+namespace Payment.API;
 
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+public class Program
 {
-    app.MapOpenApi();
-}
+    public static async Task Main(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
 
-app.UseHttpsRedirection();
+        // Add service defaults (Aspire)
+        builder.AddServiceDefaults();
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+        // Add database with Aspire
+        builder.AddNpgsqlDbContext<PaymentDbContext>(
+            "stemifypayment",
+            configureSettings: settings =>
+            {
+                settings.CommandTimeout = 30;
+            },
+            configureDbContextOptions: options =>
+            {
+                options.UseNpgsql(npgsqlOptions =>
+                {
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorCodesToAdd: null
+                    );
+                });
+                if (builder.Environment.IsDevelopment())
+                {
+                    options.EnableSensitiveDataLogging();
+                    options.EnableDetailedErrors();
+                }
+            }
+        );
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+        // Add layer services
+        builder.Services.AddApplicationServices(builder.Configuration);
+        builder.Services.AddInfrastructureServices(builder.Configuration);
+        builder.Services.AddApiServices(builder.Configuration);
 
-app.Run();
+        // Add gRPC services
+        builder.Services.AddGrpc().AddJsonTranscoding();
+        builder.Services.AddGrpcReflection();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+        // Add gRPC Swagger
+        builder.Services.AddGrpcSwagger();
+
+        var app = builder.Build();
+
+        // Configure HTTP request pipeline
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseSwagger();
+            app.UseSwaggerUI(c =>
+            {
+                c.SwaggerEndpoint("/swagger/v1/swagger.json", "Payment Service v1");
+                c.RoutePrefix = "swagger";
+            });
+        }
+
+        app.UseHttpsRedirection();
+        app.UseCors("AllowAll");
+
+        // Authentication & Authorization (commented out until Identity integration)
+        // app.UseAuthentication();
+        // app.UseAuthorization();
+
+        app.MapControllers();
+
+        // Default endpoints from Aspire
+        app.MapDefaultEndpoints();
+
+        // Health checks
+        app.MapHealthChecks("/health/ready");
+        app.MapHealthChecks("/health/live");
+
+        // gRPC reflection (for tools like grpcurl)
+        if (app.Environment.IsDevelopment())
+        {
+            app.MapGrpcReflectionService();
+        }
+
+        // Default route
+        app.MapGet("/", () => Results.Ok(new
+        {
+            service = "Payment Service",
+            version = "1.0.0",
+            status = "Running",
+            endpoints = new
+            {
+                swagger = "/swagger",
+                health = "/health/ready",
+                api = "/api/payments"
+            }
+        }));
+
+        // Run migrations
+        using (var scope = app.Services.CreateScope())
+        {
+            var services = scope.ServiceProvider;
+            var paymentDbContext = services.GetRequiredService<PaymentDbContext>();
+            var logger = services.GetRequiredService<ILogger<Program>>();
+
+            try
+            {
+                logger.LogInformation("Starting database migration...");
+                await paymentDbContext.Database.MigrateAsync();
+                logger.LogInformation("Database migration completed successfully");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "An error occurred during migration");
+            }
+        }
+
+        await app.RunAsync();
+    }
 }

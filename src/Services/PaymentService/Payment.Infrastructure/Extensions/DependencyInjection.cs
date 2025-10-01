@@ -1,8 +1,6 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Payment.Application.Common.Interfaces;
-using Payment.Infrastructure.Persistence;
 using Payment.Infrastructure.Repositories;
 
 namespace Payment.Infrastructure.Extensions
@@ -13,21 +11,8 @@ namespace Payment.Infrastructure.Extensions
             this IServiceCollection services,
             IConfiguration configuration)
         {
-            // Database
-            var connectionString = configuration.GetConnectionString("stemifypayment")
-                ?? throw new ArgumentNullException("Connection string 'stemifypayment' not found");
-
-            services.AddDbContext<PaymentDbContext>(options =>
-            {
-                options.UseNpgsql(connectionString, npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 5,
-                        maxRetryDelay: TimeSpan.FromSeconds(10),
-                        errorCodesToAdd: null
-                    );
-                });
-            });
+            // Note: DbContext is registered in Program.cs using Aspire's AddNpgsqlDbContext
+            // No need to register it here
 
             // Repositories
             services.AddScoped<IPaymentRepository, PaymentRepository>();
