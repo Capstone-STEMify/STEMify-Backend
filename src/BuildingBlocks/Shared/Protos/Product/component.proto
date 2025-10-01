@@ -98,10 +98,5 @@ message ComponentResponse {
 }
 
 message QueryComponentsRequest {
-    string search = 1;
-    int32 pageNumber = 2;
-    int32 pageSize = 3;
-    string orderBy = 4;
-    google.protobuf.Int32Value kitId = 5;
-    google.protobuf.BoolValue isMainComponent = 6;
+    int32 kitId = 1;
 }
