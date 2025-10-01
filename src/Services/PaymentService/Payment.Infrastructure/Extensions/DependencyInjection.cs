@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Payment.Application.Common.Interfaces;
+using Payment.Infrastructure.Gateways;
+using Payment.Infrastructure.Gateways.Settings;
 using Payment.Infrastructure.Repositories;
 
 namespace Payment.Infrastructure.Extensions
@@ -17,8 +19,11 @@ namespace Payment.Infrastructure.Extensions
             // Repositories
             services.AddScoped<IPaymentRepository, PaymentRepository>();
 
-            // Payment Gateways will be registered here
-            // services.AddScoped<IPaymentGateway, PayOSGateway>();
+            // Payment Gateway Settings
+            services.Configure<PayOSSettings>(configuration.GetSection("PaymentGateways:PayOS"));
+
+            // Payment Gateways
+            services.AddScoped<IPaymentGateway, PayOSGateway>();
             // services.AddScoped<IPaymentGateway, StripeGateway>();
 
             return services;
