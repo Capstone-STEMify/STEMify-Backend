@@ -61,6 +61,7 @@ message CreateKitRequest {
     string sku = 9;
     int32 ageRangeId = 10;
     string createdByUserId = 11;
+    repeated CreateKitComponentRequest components = 12;
 }
 
 message UpdateKitRequest {
@@ -167,4 +168,12 @@ message KitComponentDetail {
     google.protobuf.StringValue description = 4;
     int32 quantity = 5;
     bool isMainComponent = 6;
+}
+
+message CreateKitComponentRequest {
+    google.protobuf.StringValue name = 1;
+    google.protobuf.BytesValue imageUrl = 2;
+    google.protobuf.StringValue description = 3;
+    bool isMainComponent = 4;
+    int32 quantity = 5;
 }
