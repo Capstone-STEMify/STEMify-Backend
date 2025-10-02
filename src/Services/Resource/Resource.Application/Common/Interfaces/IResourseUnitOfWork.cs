@@ -19,8 +19,6 @@ namespace Resource.Application.Common.Interfaces
         ICurriculumRepository Curriculums { get; }
         ICourseLearningOutcomeRepository CourseLearningOutcomes { get; }
         IProgramLearningOutcomeRepository ProgramLearningOutcomes { get; }
-        IKitImageRepository KitImages { get; }
-        IKitRepository Kits { get; }
         ICurriculumCourseRepository CurriculumCourses { get; }
         ILessonAssetRepository LessonAssets { get; }
         ILessonAssetTagRepository LessonAssetTags { get; }

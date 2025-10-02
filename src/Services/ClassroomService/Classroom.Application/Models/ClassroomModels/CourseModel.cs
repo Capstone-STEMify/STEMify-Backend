@@ -8,6 +8,7 @@
         public string Description { get; set; } = string.Empty;
         public int Duration { get; set; } = 0;
         public string AgeRangeLabel { get; set; } = string.Empty;
+        public string Code { get; set; } = string.Empty;
         public IReadOnlyList<int> LessonIds { get; set; } = [];
     }
 }

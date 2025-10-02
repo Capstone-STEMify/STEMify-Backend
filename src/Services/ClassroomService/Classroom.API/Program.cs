@@ -98,7 +98,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 builder.Services.AddGrpc().AddJsonTranscoding();
-builder.Services.AddControllers();
+//builder.Services.AddControllers();
 
 builder.AddNpgsqlDbContext<ClassroomDbContext>(
     "stemifyclassroom",
@@ -130,8 +130,8 @@ builder
     .AddApiServices(builder.Configuration);
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+//builder.Services.AddEndpointsApiExplorer();
+//builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
@@ -229,17 +229,19 @@ app.Use(
 //     await next();
 // });
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 
-app.UseAuthentication();
-app.UseAuthorization();
+//app.UseAuthentication();
+//app.UseAuthorization();
 
 app.MapGrpcService<ClassroomGrpcService>();
-app.MapGrpcService<EnrollmentGrpcService>();
+app.MapGrpcService<CourseEnrollmentGrpcService>();
 app.MapGrpcService<ClassroomResourceGrpcService>();
 app.MapGrpcService<StudentProgressGrpcService>();
+app.MapGrpcService<CurriculumEnrollmentGrpcService>();
+app.MapGrpcService<CertificateGrpcService>();
 
-app.MapControllers();
+//app.MapControllers();
 
 // Safe database initialization with retry logic (similar to Identity service approach)
 _ = Task.Run(async () =>

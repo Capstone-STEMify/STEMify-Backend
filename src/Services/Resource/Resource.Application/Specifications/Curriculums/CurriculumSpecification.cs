@@ -10,9 +10,8 @@ namespace Resource.Application.Specifications.Curriculums
             Query
                 .Where(c => c.Id == id)
                 .Include(c => c.ProgramLearningOutcomes)
-                .Include(c => c.CurriculumKits)
-                    .ThenInclude(ck => ck.Kit)
-                        .ThenInclude(k => k.KitImages)
+                .Include(c => c.CurriculumCourses)
+                    .ThenInclude(cc => cc.Course)
                 .Include(c => c.CurriculumCourses)
                     .ThenInclude(cc => cc.Course)
                         .ThenInclude(cc => cc.AgeRange)
@@ -36,7 +35,6 @@ namespace Resource.Application.Specifications.Curriculums
         {
             Query
                 .Include(c => c.ProgramLearningOutcomes)
-                .Include(c => c.CurriculumKits)
                 .Include(c => c.CurriculumCourses)
                     .ThenInclude(cc => cc.Course);
         }

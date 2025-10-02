@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Resource";
+
+import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
+
+package resource;
+
+service ComponentService {
+    rpc CreateComponent (CreateComponentRequest) returns (ComponentResponse) {
+        option (google.api.http) = {
+            post: "/api/components"
+            body: "*"
+        };
+    }
+    rpc GetComponent (GetComponentRequest) returns (ComponentResponse) {
+        option (google.api.http) = {
+            get: "/api/components/{id}"
+        };
+    }
+    rpc UpdateComponent (UpdateComponentRequest) returns (ComponentResponse) {
+        option (google.api.http) = {
+            patch: "/api/components/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteComponent (DeleteComponentRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/components/{id}"
+        };
+    }
+    rpc ListComponents (google.protobuf.Empty) returns (ComponentList);
+    rpc QueryComponents (QueryComponentsRequest) returns (PagedComponentList) {
+        option (google.api.http) = {
+            get: "/api/components"
+        };
+    }
+}
+
+message Component {
+    int32 id = 1;
+    int32 kitId = 2;
+    google.protobuf.StringValue name = 3;
+    google.protobuf.StringValue imageUrl = 4;
+    google.protobuf.StringValue description = 5;
+    int32 quantity = 6;
+    bool isMainComponent = 7;
+}
+
+message CreateComponentRequest {
+    int32 kitId = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.BytesValue image = 3;
+    google.protobuf.StringValue description = 4;
+    bool isMainComponent = 5;
+    int32 quantity = 6;
+}
+
+message UpdateComponentRequest {
+    int32 id = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.BytesValue image = 3;
+    google.protobuf.StringValue description = 4;
+    google.protobuf.BoolValue isMainComponent = 5;
+    google.protobuf.Int32Value quantity = 6;
+}
+
+message GetComponentRequest {
+    int32 id = 1;
+}
+
+message DeleteComponentRequest {
+    int32 id = 1;
+}
+
+message ComponentList {
+    repeated ComponentResponse components = 1;
+}
+
+message PagedComponentList {
+    repeated ComponentResponse items = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}
+
+message ComponentResponse {
+    int32 id = 1;
+    int32 kitId = 2;
+    google.protobuf.StringValue name = 3;
+    google.protobuf.StringValue imageUrl = 4;
+    google.protobuf.StringValue description = 5;
+    int32 quantity = 6;
+    bool isMainComponent = 7;
+}
+
+message QueryComponentsRequest {
+    string search = 1;
+    int32 pageNumber = 2;
+    int32 pageSize = 3;
+    string orderBy = 4;
+    google.protobuf.Int32Value kitId = 5;
+    google.protobuf.BoolValue isMainComponent = 6;
+}

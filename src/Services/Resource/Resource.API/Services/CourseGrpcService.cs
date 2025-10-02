@@ -40,6 +40,7 @@ namespace Resource.API.Services
                     Description = request.Description,
                     CreatedByUserId = request.CreatedByUserId,
                     AgeRangeId = request.AgeRangeId,
+                    KitId = request.KitId
                 };
 
                 var result = await _mediator.Send(command);
@@ -54,7 +55,7 @@ namespace Resource.API.Services
             }
         }
 
-        public override async Task<CourseResponse> GetCourse(
+        public override async Task<CourseDetail> GetCourse(
             GetCourseRequest request,
             ServerCallContext context
         )
@@ -100,6 +101,8 @@ namespace Resource.API.Services
                     Status =
                         request.Status == CourseStatus.StatusUnspecified ? null : request.Status,
                     Level = request.Level == CourseLevel.LevelUnspecified ? null : request.Level,
+                    AgeRangeId = request.AgeRangeId,
+                    KitId = request.KitId
                 };
 
                 var result = await _mediator.Send(command);
@@ -201,6 +204,7 @@ namespace Resource.API.Services
                     SkillId = request.SkillId,
                     StandardId = request.StandardId,
                     SortDirection = sortDirection,
+                    KitId = request.KitId
                 };
                 var result = await _mediator.Send(query);
 

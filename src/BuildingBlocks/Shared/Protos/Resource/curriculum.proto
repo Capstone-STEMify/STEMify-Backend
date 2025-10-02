@@ -71,7 +71,6 @@ message CreateCurriculumRequest {
     google.protobuf.BytesValue image = 3;
     string description = 4;
     string createdByUserId = 5;
-    repeated int32 kitIds = 6;
 }
 
 message UpdateCurriculumRequest {
@@ -81,10 +80,6 @@ message UpdateCurriculumRequest {
     google.protobuf.BytesValue image = 4;
     google.protobuf.StringValue description = 5;
     CurriculumStatus status = 6;
-    KitIdsWrapper kitIds = 7;
-}
-message KitIdsWrapper {
-  repeated int32 values = 1;
 }
 
 message GetCurriculumRequest {
@@ -150,7 +145,7 @@ message CurriculumDetails {
     string createdByUserName = 12;
     int32 courseCount = 13;
     repeated CourseDetails courses = 14;
-    repeated KitDetails kits = 15;
+    repeated int32 kitIds = 15;
     repeated string skills = 16;
     repeated string topics = 17;
 }
@@ -173,7 +168,8 @@ message KitDetails {
     int32 id = 1;
     google.protobuf.StringValue name = 2;
     google.protobuf.StringValue description = 3;
-    repeated KitImageDetails kitImages = 4;
+    int32 totalComponents = 4;
+    repeated KitImageDetails kitImages = 5;
 }
 
 message KitImageDetails {

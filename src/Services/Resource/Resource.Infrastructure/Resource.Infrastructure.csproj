@@ -10,6 +10,9 @@
     <ProjectReference Include="..\Resource.Domain\Resource.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <None Update="Helpers\SeedData\componentData.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="Helpers\SeedData\curriculumKitData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

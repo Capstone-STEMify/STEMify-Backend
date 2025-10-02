@@ -4,7 +4,7 @@ using Shared.Protos.Resource;
 
 namespace Resource.Application.Queries.Course
 {
-    public class GetCourseByIdQuery : IRequest<CourseResponse>
+    public class GetCourseByIdQuery : IRequest<CourseDetail>
     {
         public int Id { get; set; }
 

@@ -123,6 +123,14 @@ namespace Resource.Application.Handlers.Course
             if (request.Status.HasValue)
                 course.Status = (Domain.Enums.CourseStatus)(int)request.Status;
 
+            if (request.AgeRangeId.HasValue)
+                course.AgeRangeId = request.AgeRangeId.Value;
+
+            if (request.KitId.HasValue && request.KitId.Value == -1)
+                course.KitId = null;
+            else if (request.KitId.HasValue && request.KitId.Value > 0)
+                course.KitId = request.KitId.Value;
+
             course.LastModifiedDate = DateTimeOffset.UtcNow;
 
             if (request.CurriculumIds != null && request.CurriculumIds.Any())
@@ -203,6 +211,7 @@ namespace Resource.Application.Handlers.Course
                     ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.LastModifiedDate.Value)
                     : null,
                 AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
+                KitId = course.KitId,
             };
 
             response.LessonIds.AddRange(course.Lessons?.Select(l => l.Id) ?? Enumerable.Empty<int>());

@@ -14,6 +14,7 @@ using Resource.Infrastructure.Services.Cache;
 using Resource.Infrastructure.Services.Grpc;
 using Shared.Protos.User;
 using Sieve.Services;
+using Infrastructure.Extensions;
 
 namespace Resource.Infrastructure.Extensions
 {
@@ -49,8 +50,6 @@ namespace Resource.Infrastructure.Extensions
             services.AddScoped<ICurriculumRepository, CurriculumRepository>();
             services.AddScoped<ICourseLearningOutcomeRepository, CourseLearningOutcomeRepository>();
             services.AddScoped<IProgramLearningOutcomeRepository, ProgramLearningOutcomeRepository>();
-            services.AddScoped<IKitRepository, KitRepository>();
-            services.AddScoped<IKitImageRepository, KitImageRepository>();
             services.AddScoped<ICurriculumCourseRepository, CurriculumCourseRepository>();
             services.AddScoped<ILessonAssetRepository, LessonAssetRepository>();
             services.AddScoped<ILessonAssetTagRepository, LessonAssetTagRepository>();

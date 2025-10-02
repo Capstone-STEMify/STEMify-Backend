@@ -2,11 +2,17 @@
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
+using Classroom.Application.Models.ClassroomModels;
+using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Models.ProgressModels;
+using Classroom.Domain.Entities;
+using Classroom.Domain.Enums;
 using EventBus.Messages;
 using MassTransit;
 using MediatR;
 using Shared.Enums;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionProgress
 {
@@ -18,23 +24,23 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
         private readonly IGrpcLessonClient _grpcLessonClient;
         private readonly IGrpcCourseClient _grpcCourseClient;
         private readonly IUserCacheService _userCache;
+        private readonly ICurriculumCacheService _curriculumCache;
 
         public UpdateSectionProgressCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             IPublishEndpoint publishEndpoint,
             IGrpcLessonClient grpcLessonClient,
             IGrpcCourseClient grpcCourseClient,
-            IUserCacheService userCache
+            IUserCacheService userCache,
+            ICurriculumCacheService curriculumCache
         )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
-            _publishEndpoint =
-                publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
-            _grpcLessonClient =
-                grpcLessonClient ?? throw new ArgumentNullException(nameof(grpcLessonClient));
-            _grpcCourseClient =
-                grpcCourseClient ?? throw new ArgumentNullException(nameof(grpcCourseClient));
+            _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
+            _grpcLessonClient = grpcLessonClient ?? throw new ArgumentNullException(nameof(grpcLessonClient));
+            _grpcCourseClient = grpcCourseClient ?? throw new ArgumentNullException(nameof(grpcCourseClient));
             _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
+            _curriculumCache = curriculumCache ?? throw new ArgumentNullException(nameof(curriculumCache));
         }
 
         public async Task<StudentSectionProgressModel> Handle(
@@ -71,6 +77,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                 Id = sectionProgress.Id,
                 SectionId = sectionProgress.SectionId,
                 Status = sectionProgress.Status.ToString(),
+                CompletedAt = sectionProgress.CompletedAt
             };
         }
 
@@ -79,7 +86,6 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
             CancellationToken cancellationToken
         )
         {
-            // If the section is completed, check if all sections in the lesson are completed
             var notCompletedSection = await _unitOfWork.SectionProgress.AnyAsync(
                 sp =>
                     sp.StudentLessonProgressId == lessonProgressId
@@ -90,7 +96,6 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
             if (notCompletedSection)
                 return;
 
-            // If all sections are completed, update the lesson progress status
             var lessonProgress = await _unitOfWork.LessonProgress.FindByIdAsync(
                 lessonProgressId,
                 cancellationToken
@@ -104,7 +109,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
 
             await _unitOfWork.LessonProgress.UpdateAsync(lessonProgress, cancellationToken);
 
-            var enrollment = await _unitOfWork.Enrollments.FindByIdAsync(
+            var enrollment = await _unitOfWork.CourseEnrollments.FindByIdAsync(
                 lessonProgress.EnrollmentId,
                 cancellationToken
             );
@@ -112,7 +117,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                 return;
             var student = await _userCache.GetByIdAsync(enrollment.StudentId, cancellationToken);
             var lesson = await _grpcLessonClient.GetLessonByIdAsync(lessonProgress.LessonId);
-            // publish an event to notify that the lesson progress has been updated
+
             await _publishEndpoint.Publish(
                 new LessonCompletedEvent
                 {
@@ -130,7 +135,6 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            // Update the enrollment status to Completed if all lessons are completed
             var notCompletedLesson = await _unitOfWork.LessonProgress.AnyAsync(
                 lp =>
                     lp.EnrollmentId == lessonProgress.EnrollmentId
@@ -141,12 +145,11 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
             if (notCompletedLesson)
                 return;
 
-            // If all lessons are completed, update the enrollment progress status
             enrollment.Status = EnrollmentStatus.Completed;
             enrollment.CompletedAt = DateTime.UtcNow;
 
-            await _unitOfWork.Enrollments.UpdateAsync(enrollment, cancellationToken);
-            // Publish an event to notify that the course has been completed
+            await _unitOfWork.CourseEnrollments.UpdateAsync(enrollment, cancellationToken);
+
             var course = await _grpcCourseClient.GetCourseByIdAsync(enrollment.CourseId);
             await _publishEndpoint.Publish(
                 new CourseCompletedEvent
@@ -162,7 +165,147 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                 cancellationToken
             );
 
+            await CreateCourseCertificateAsync(enrollment, student, course, cancellationToken);
+
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            await CheckAndCreateCurriculumCertificateAsync(enrollment, student, cancellationToken);
+        }
+
+        private async Task CreateCourseCertificateAsync(
+            CourseEnrollment enrollment,
+            UserModel student,
+            CourseModel course,
+            CancellationToken cancellationToken)
+        {
+            var existingCertificate = await _unitOfWork.Certificates.FindOneAsync(
+                c => c.CourseEnrollmentId == enrollment.Id && c.CertificateType == CertificateType.Course,
+                cancellationToken
+            );
+            if (existingCertificate != null)
+                return;
+
+            var certificate = new Certificate
+            {
+                UserId = enrollment.StudentId,
+                CourseEnrollmentId = enrollment.Id,
+                CertificateType = CertificateType.Course,
+                IssueDate = DateTime.UtcNow,
+                VerificationCode = GenerateVerificationCode(CertificateType.Course, student.UserId, course.Code ?? "COURSE", DateTime.UtcNow),
+                CertificateUrl = ""
+            };
+
+            await _unitOfWork.Certificates.AddAsync(certificate, cancellationToken);
+        }
+
+        private async Task CheckAndCreateCurriculumCertificateAsync(
+            CourseEnrollment enrollment,
+            UserModel student,
+            CancellationToken cancellationToken)
+        {
+            // Find all curriculum enrollments for this user that are in progress
+            var curriculumEnrollments = await _unitOfWork.CurriculumEnrollments.FindAsync(
+                ce => ce.StudentId == enrollment.StudentId && ce.Status == EnrollmentStatus.InProgress,
+                cancellationToken
+            );
+
+            foreach (var curriculumEnrollment in curriculumEnrollments)
+            {
+                // Get curriculum details (including all courses) from cache
+                var curriculum = await _curriculumCache.GetByIdAsync(curriculumEnrollment.CurriculumId, cancellationToken);
+                if (curriculum == null || curriculum.Courses == null || curriculum.Courses.Count == 0)
+                    continue;
+
+                // For each course in the curriculum, check if the user has a completed course enrollment
+                bool allCoursesCompleted = true;
+                foreach (var course in curriculum.Courses)
+                {
+                    var courseEnrollment = await _unitOfWork.CourseEnrollments.FindOneAsync(
+                        ce => ce.StudentId == curriculumEnrollment.StudentId
+                            && ce.CourseId == course.Id
+                            && ce.Status == EnrollmentStatus.Completed,
+                        cancellationToken
+                    );
+                    if (courseEnrollment == null)
+                    {
+                        allCoursesCompleted = false;
+                        break;
+                    }
+                }
+
+                if (allCoursesCompleted)
+                {
+                    // Check if curriculum certificate already exists
+                    var existingCertificate = await _unitOfWork.Certificates.FindOneAsync(
+                        c => c.CurriculumEnrollmentId == curriculumEnrollment.Id && c.CertificateType == CertificateType.Curriculum,
+                        cancellationToken
+                    );
+                    if (existingCertificate != null)
+                        continue;
+
+                    await _publishEndpoint.Publish(
+                        new CurricullumCompletedEvent
+                        {
+                            Id = curriculumEnrollment.Id,
+                            StudentId = enrollment.StudentId.ToString(),
+                            StudentName = student?.Name ?? "Unknown Student",
+                            StudentEmail = student?.Email ?? string.Empty,
+                            CurriculumId = curriculumEnrollment.CurriculumId,
+                            CurriculumTitle = curriculum.Title,
+                            CompletedAt = enrollment.CompletedAt ?? DateTime.UtcNow,
+                        },
+                        cancellationToken
+                    );
+
+                    var certificate = new Certificate
+                    {
+                        UserId = curriculumEnrollment.StudentId,
+                        CurriculumEnrollmentId = curriculumEnrollment.Id,
+                        CertificateType = CertificateType.Curriculum,
+                        IssueDate = DateTime.UtcNow,
+                        VerificationCode = GenerateVerificationCode(CertificateType.Curriculum, student.UserId, curriculum.Code ?? "CURR", DateTime.UtcNow),
+                        CertificateUrl = ""
+                    };
+
+                    await _unitOfWork.Certificates.AddAsync(certificate, cancellationToken);
+                    await _unitOfWork.SaveChangesAsync(cancellationToken);
+                }
+            }
+        }
+
+        private string GenerateVerificationCode(
+            CertificateType type,
+            string userId,
+            string code,
+            DateTime issuedAt)
+        {
+            const string base62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+            // Combine inputs into a unique string
+            var raw = $"{type}-{userId}-{issuedAt:yyyyMMddHHmmss}-{code}";
+
+            using var sha = SHA256.Create();
+            var hashBytes = sha.ComputeHash(Encoding.UTF8.GetBytes(raw));
+
+            // Take first 8 bytes (64 bits)
+            ulong value = BitConverter.ToUInt64(hashBytes, 0);
+
+            // Convert to Base62
+            var sb = new StringBuilder();
+            while (value > 0)
+            {
+                sb.Insert(0, base62[(int)(value % 62)]);
+                value /= 62;
+            }
+
+            var prefix = type switch
+            {
+                CertificateType.Course => "C",
+                CertificateType.Curriculum => "CR",
+                _ => "X"
+            };
+
+            return $"{prefix}-{sb.ToString().PadLeft(12, '0')}";
         }
     }
 }

@@ -39,6 +39,7 @@ namespace Resource.Domain.Entities
 
         [ForeignKey("AgeRange")]
         public int AgeRangeId { get; set; }
+        public int? KitId { get; set; }
 
         // Navigation properties
         public virtual AgeRange AgeRange { get; set; }

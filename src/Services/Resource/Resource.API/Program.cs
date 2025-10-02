@@ -260,8 +260,6 @@ public class Program
         app.MapGrpcService<CurriculumGrpcService>();
         app.MapGrpcService<CourseLearningOutcomeGrpcService>();
         app.MapGrpcService<ProgramLearningOutcomeGrpcService>();
-        app.MapGrpcService<KitGrpcService>();
-        app.MapGrpcService<KitImageGrpcService>();
         app.MapGrpcService<CurriculumCourseGrpcService>();
         app.MapGrpcService<LessonAssetGrpcService>();
         app.MapGrpcService<ExportGrpcService>();

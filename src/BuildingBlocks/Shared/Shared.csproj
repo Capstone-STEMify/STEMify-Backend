@@ -19,6 +19,11 @@
   <ItemGroup>
     <Protobuf Include="google\api\*.proto" GrpcServices="None" />
     <None Remove="Protos\Resource\curriculum_course.proto" />
+    <Protobuf Include="Protos\Classroom\certificates.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Classroom\curriculum_enrollments.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Product\component.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Product\kit.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Product\kit_image.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\age_range.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\category.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\answer.proto" GrpcServices="Both" />
@@ -41,15 +46,16 @@
     <Protobuf Include="Protos\Resource\tag.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\program_learning_outcome.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\kit_image.proto" GrpcServices="Both" />
-    <Protobuf Include="Protos\Resource\kit.proto">
-      <GrpcServices>Both</GrpcServices>
-    </Protobuf>
+    <Protobuf Include="Protos\Resource\kit.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Resource\component.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\standard.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\classrooms.proto" GrpcServices="Both" />
-    <Protobuf Include="Protos\Classroom\enrollments.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Classroom\course_enrollments.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Notification\notification.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\classroom_resources.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\User\user.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\student_progress.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Product\educational_product.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Product\plan_product.proto" GrpcServices="Both" />
   </ItemGroup>
 </Project>
