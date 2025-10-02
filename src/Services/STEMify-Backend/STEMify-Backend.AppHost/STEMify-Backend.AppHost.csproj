@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\ApiGateways\ApiGateway\ApiGateway.csproj" />
     <ProjectReference Include="..\..\..\Saga.Orchestrator\Saga.Orchestrator\Saga.Orchestrator.csproj" />
+    <ProjectReference Include="..\..\CartService\Cart.API\Cart.API.csproj" />
     <ProjectReference Include="..\..\ClassroomService\Classroom.API\Classroom.API.csproj" />
     <ProjectReference Include="..\..\Identity\Identity.API\Identity.API.csproj" />
     <ProjectReference Include="..\..\Identity\Identity.Web\Identity.Web.csproj" />
