@@ -103,6 +103,59 @@ services:
       - postgres
       - rabbitmq
     restart: unless-stopped
+  product-service:
+    image: rosie91/stemify:product-service
+    build:
+      context: .
+      dockerfile: src/Services/ProductService/Product.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
+      - Kestrel__Endpoints__WebApi__Protocols=Http1
+      - Kestrel__Endpoints__WebApi__Url=http://+:80
+      - Kestrel__Endpoints__Grpc__Protocols=Http2
+      - Kestrel__Endpoints__Grpc__Url=http://+:5005
+      - ConnectionStrings__stemifyproduct=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_product
+      - Cloudinary__CloudName=${CLOUDINARY_CLOUD_NAME}
+      - Cloudinary__ApiKey=${CLOUDINARY_API_KEY}
+      - Cloudinary__ApiSecret=${CLOUDINARY_API_SECRET}
+      - RedisConfig__Host=redis
+      - RedisConfig__Port=6379
+      - RedisConfig__Password=secret
+      - RedisConfig__Ssl=false
+      - GrpcIdentityUrl=http://identity-api-service:5002
+    ports:
+      - 7005:80
+      - 5005:5005
+    depends_on:
+      - postgres
+      - rabbitmq
+    restart: unless-stopped
+  order-service:
+    image: rosie91/stemify:order-service
+    build:
+      context: .
+      dockerfile: src/Services/OrderService/Order.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
+      - Kestrel__Endpoints__WebApi__Protocols=Http1
+      - Kestrel__Endpoints__WebApi__Url=http://+:80
+      - Kestrel__Endpoints__Grpc__Protocols=Http2
+      - Kestrel__Endpoints__Grpc__Url=http://+:5006
+      - ConnectionStrings__stemifyorder=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_order
+      - RedisConfig__Host=redis
+      - RedisConfig__Port=6379
+      - RedisConfig__Password=secret
+      - RedisConfig__Ssl=false
+      - GrpcIdentityUrl=http://identity-api-service:5002
+    ports:
+      - 7006:80
+      - 5006:5006
+    depends_on:
+      - postgres
+      - rabbitmq
+    restart: unless-stopped
 
   notification-service:
     image: ${DOCKERHUB_USERNAME}/stemify:notification-service
@@ -181,7 +234,7 @@ services:
     container_name: stemify-ai-chatbot
     init: true
     ports:
-      - 7005:80
+      - 7007:80
     restart: unless-stopped
 
 volumes:
