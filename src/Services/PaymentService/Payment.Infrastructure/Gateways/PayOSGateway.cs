@@ -5,6 +5,7 @@ using Net.payOS.Types;
 using Payment.Application.Common.Interfaces;
 using Payment.Domain.Enums;
 using Payment.Infrastructure.Gateways.Settings;
+using System.Text.Json;
 
 namespace Payment.Infrastructure.Gateways
 {
@@ -47,7 +48,7 @@ namespace Payment.Infrastructure.Gateways
                 var paymentData = new PaymentData(
                     orderCode: GenerateOrderCode(),
                     amount: (int)request.Amount, // PayOS requires integer amount
-                    description: $"Payment for order {request.OrderNumber}",
+                    description: $"{request.OrderNumber}",
                     items: new List<ItemData>
                     {
                         new ItemData(request.OrderNumber, 1, (int)request.Amount)
@@ -168,22 +169,80 @@ namespace Payment.Infrastructure.Gateways
         {
             try
             {
-                // PayOS webhook verification using checksum
-                // For now, we'll use a simple verification approach
-                // PayOS will send signature in header which needs to be validated
+                // Parse payload and extract the `data` object which contains the transaction fields
+                using var webhookJson = JsonDocument.Parse(payload);
 
-                // TODO: Implement proper HMAC-SHA256 signature verification
-                // using _settings.ChecksumKey
+                if (!webhookJson.RootElement.TryGetProperty("data", out var dataElement) || dataElement.ValueKind != JsonValueKind.Object)
+                {
+                    _logger.LogWarning("PayOS webhook missing or invalid 'data' object");
+                    return Task.FromResult(false);
+                }
 
-                // For development, accept all webhooks
-                _logger.LogWarning("PayOS webhook signature verification not fully implemented - accepting webhook");
-                return Task.FromResult(true);
+                if (string.IsNullOrWhiteSpace(signature))
+                {
+                    _logger.LogWarning("PayOS webhook missing signature header");
+                    return Task.FromResult(false);
+                }
+
+                // Build the canonical string: sorted key=value pairs joined by '&'
+                var keyValuePairs = new List<(string Key, string Value)>();
+
+                foreach (var property in dataElement.EnumerateObject())
+                {
+                    var key = property.Name;
+                    var value = property.Value.ValueKind switch
+                    {
+                        JsonValueKind.String => property.Value.GetString() ?? string.Empty,
+                        JsonValueKind.Number => property.Value.GetRawText(),
+                        JsonValueKind.True => "true",
+                        JsonValueKind.False => "false",
+                        JsonValueKind.Null => string.Empty,
+                        _ => property.Value.GetRawText()
+                    };
+
+                    keyValuePairs.Add((key, value));
+                }
+
+                keyValuePairs.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
+
+                var builder = new System.Text.StringBuilder();
+                for (int i = 0; i < keyValuePairs.Count; i++)
+                {
+                    builder.Append(keyValuePairs[i].Key);
+                    builder.Append('=');
+                    builder.Append(keyValuePairs[i].Value);
+                    if (i < keyValuePairs.Count - 1)
+                    {
+                        builder.Append('&');
+                    }
+                }
+
+                var canonical = builder.ToString();
+
+                // Compute HMAC-SHA256 hex using configured ChecksumKey
+                var expectedSignature = ComputeHmacSha256Hex(_settings.ChecksumKey, canonical);
+
+                var matches = string.Equals(expectedSignature, signature, StringComparison.OrdinalIgnoreCase);
+
+                if (!matches)
+                {
+                    _logger.LogWarning("PayOS webhook signature mismatch. Expected: {Expected}, Provided: {Provided}", expectedSignature, signature);
+                }
+
+                return Task.FromResult(matches);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "PayOS webhook signature verification failed");
+                _logger.LogError(ex, "PayOS webhook signature verification failed: {Message}", ex.Message);
                 return Task.FromResult(false);
             }
+        }
+
+        private static string ComputeHmacSha256Hex(string secret, string data)
+        {
+            using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(secret));
+            var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data));
+            return Convert.ToHexString(hash).ToLowerInvariant();
         }
 
         // Helper methods

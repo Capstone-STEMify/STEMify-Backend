@@ -54,22 +54,7 @@ namespace Payment.API.Controllers
                     return BadRequest(new { error = "PayOS gateway not configured" });
                 }
 
-                // Verify webhook signature
-                var signatureHeader = Request.Headers["x-payos-signature"].FirstOrDefault();
-                if (string.IsNullOrEmpty(signatureHeader))
-                {
-                    _logger.LogWarning("PayOS webhook signature missing");
-                    return BadRequest(new { error = "Signature missing" });
-                }
-
-                var isValid = await payOSGateway.VerifyWebhookSignatureAsync(signatureHeader, payload);
-                if (!isValid)
-                {
-                    _logger.LogWarning("PayOS webhook signature verification failed");
-                    return BadRequest(new { error = "Invalid signature" });
-                }
-
-                // Parse webhook data
+                // Parse webhook data first to get signature from payload
                 var webhookData = JsonSerializer.Deserialize<PayOSWebhookData>(payload);
                 if (webhookData == null || webhookData.data == null)
                 {
@@ -78,6 +63,21 @@ namespace Payment.API.Controllers
 
                 var orderCode = webhookData.data.orderCode?.ToString() ?? string.Empty;
 
+                // Verify webhook signature (signature is in payload, not header)
+                var signature = webhookData.signature;
+                if (string.IsNullOrEmpty(signature))
+                {
+                    _logger.LogWarning("PayOS webhook signature missing in payload");
+                    return BadRequest(new { error = "Signature missing" });
+                }
+
+                var isValid = await payOSGateway.VerifyWebhookSignatureAsync(signature, payload);
+                if (!isValid)
+                {
+                    _logger.LogWarning("PayOS webhook signature verification failed");
+                    return BadRequest(new { error = "Invalid signature" });
+                }
+
                 _logger.LogInformation(
                     "PayOS webhook verified. OrderCode: {OrderCode}, Status: {Status}",
                     orderCode,
@@ -85,21 +85,54 @@ namespace Payment.API.Controllers
                 );
 
                 // Find payment by provider transaction ID
-                // Note: Need to add a method to find by provider transaction ID
-                // For now, we'll log and return success
+                var payment = await _paymentRepository.GetByProviderTransactionIdAsync(orderCode, cancellationToken: default);
 
-                // TODO: Find payment and confirm it
-                // var payment = await _paymentRepository.GetByProviderTransactionIdAsync(orderCode);
-                // if (payment != null && webhookData.data.status == "PAID")
-                // {
-                //     await _mediator.Send(new ConfirmPaymentCommand
-                //     {
-                //         PaymentId = payment.Id,
-                //         ProviderTransactionId = orderCode,
-                //         GatewayResponseCode = webhookData.code,
-                //         RawResponse = payload
-                //     });
-                // }
+                if (payment == null)
+                {
+                    _logger.LogWarning("Payment not found for OrderCode: {OrderCode}", orderCode);
+                    return BadRequest(new { error = "Payment not found" });
+                }
+
+                // Process payment based on status
+                var statusCode = webhookData.data.code;
+
+                switch (statusCode)
+                {
+                    case "00": // PayOS success code
+                        if (payment.Status != Domain.Enums.PaymentStatus.Completed)
+                        {
+                            _logger.LogInformation("Confirming payment {PaymentId} for OrderCode: {OrderCode}", payment.Id, orderCode);
+
+                            var confirmResult = await _mediator.Send(new ConfirmPaymentCommand
+                            {
+                                PaymentId = payment.Id,
+                                ProviderTransactionId = orderCode,
+                                GatewayResponseCode = webhookData.code,
+                                RawResponse = payload
+                            });
+
+                            if (!confirmResult.Success)
+                            {
+                                _logger.LogError("Failed to confirm payment {PaymentId}: {Error}", payment.Id, confirmResult.ErrorMessage);
+                                return BadRequest(new { error = confirmResult.ErrorMessage });
+                            }
+                        }
+                        break;
+
+                    case "CANCELLED":
+                        _logger.LogInformation("Payment {PaymentId} was cancelled", payment.Id);
+                        // TODO: Implement cancel payment command
+                        break;
+
+                    case "EXPIRED":
+                        _logger.LogInformation("Payment {PaymentId} has expired", payment.Id);
+                        // TODO: Implement expire payment command
+                        break;
+
+                    default:
+                        _logger.LogWarning("Unhandled payment status: {Status} for payment {PaymentId}", statusCode, payment.Id);
+                        break;
+                }
 
                 return Ok(new { success = true, message = "Webhook processed" });
             }

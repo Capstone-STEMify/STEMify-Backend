@@ -30,6 +30,16 @@ namespace Payment.Infrastructure.Repositories
                 .FirstOrDefaultAsync(p => p.OrderId == orderId, cancellationToken);
         }
 
+        public async Task<Domain.Entities.Payment?> GetByProviderTransactionIdAsync(string providerTransactionId, CancellationToken cancellationToken = default)
+        {
+            var payment = await _context.Payments
+                .Include(p => p.Transactions)
+                .Include(p => p.Refunds)
+                .Where(p => p.Transactions.Any(t => t.ProviderTransactionId == providerTransactionId))
+                .FirstOrDefaultAsync(cancellationToken);
+            return payment;
+        }
+
         public async Task<List<Domain.Entities.Payment>> GetByBuyerIdAsync(Guid buyerId, CancellationToken cancellationToken = default)
         {
             return await _context.Payments
