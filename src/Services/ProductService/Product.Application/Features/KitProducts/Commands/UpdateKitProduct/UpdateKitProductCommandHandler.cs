@@ -30,6 +30,16 @@ namespace Product.Application.Features.KitProducts.Commands.UpdateKitProduct
                 kit.Name = request.Name;
             if (!string.IsNullOrEmpty(request.Description))
                 kit.Description = request.Description;
+            if (!string.IsNullOrEmpty(request.Dimensions))
+                kit.Dimensions = request.Dimensions;
+            if (request.Weight.HasValue)
+                kit.Weight = request.Weight.Value;
+            if (request.StockQuantity.HasValue)
+                kit.StockQuantity = request.StockQuantity.Value;
+            if (request.IsPreOrder.HasValue)
+                kit.IsPreOrder = request.IsPreOrder.Value;
+            if (request.AgeRangeId.HasValue)
+                kit.AgeRangeId = request.AgeRangeId.Value;
 
             if (request.Images != null && request.Images.Count > 0)
             {
