@@ -115,6 +115,8 @@ namespace Resource.Application.Handlers.Exporter
                             Duration = s.Duration,
                             Contents = s.Contents
                                 //.Where(c => c.Status == Domain.Enums.ContentStatus.Published)
+                                .OrderByDescending(c => c.Id)
+                                .Take(1)
                                 .Select(c => new ContentExportModel
                                 {
                                     Id = c.Id,
@@ -125,6 +127,8 @@ namespace Resource.Application.Handlers.Exporter
                                 }).ToList(),
                             Quizzes = s.Quizzes
                                 //.Where(q => q.Status == Domain.Enums.QuizStatus.Published)
+                                .OrderByDescending(c => c.Id)
+                                .Take(1)
                                 .Select(q => new QuizExportDataModel
                                 {
                                     Id = q.Id,
