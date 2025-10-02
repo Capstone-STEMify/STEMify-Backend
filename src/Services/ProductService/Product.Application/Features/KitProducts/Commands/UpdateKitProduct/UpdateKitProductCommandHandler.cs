@@ -40,6 +40,8 @@ namespace Product.Application.Features.KitProducts.Commands.UpdateKitProduct
                 kit.IsPreOrder = request.IsPreOrder.Value;
             if (request.AgeRangeId.HasValue)
                 kit.AgeRangeId = request.AgeRangeId.Value;
+            if (request.Price.HasValue)
+                kit.Price = request.Price.Value;
 
             if (request.Images != null && request.Images.Count > 0)
             {
