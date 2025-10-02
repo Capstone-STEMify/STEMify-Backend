@@ -110,6 +110,7 @@ namespace Product.API.Services
             return new Empty();
         }
 
+        // This method supports filtering, sorting, and pagination
         public override async Task<PagedKitList> QueryKits(
             QueryKitsRequest request,
             ServerCallContext context

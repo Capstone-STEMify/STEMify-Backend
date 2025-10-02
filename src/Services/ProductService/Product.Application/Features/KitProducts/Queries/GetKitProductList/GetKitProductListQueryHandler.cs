@@ -3,8 +3,10 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Product.Application.Common.Interfaces;
 using Product.Domain.Entities;
+using Product.Domain.Enums;
 using Shared.Protos.Product;
 using System.Linq.Expressions;
+using System.Net.NetworkInformation;
 
 namespace Product.Application.Features.KitProducts.Queries.GetKitProductList
 {
@@ -29,7 +31,8 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductList
                 (!request.MaxPrice.HasValue || c.Price <= request.MaxPrice.Value) &&
                 (!request.AgeRangeId.HasValue || c.AgeRangeId == request.AgeRangeId.Value) &&
                 (!request.IsPreOrder.HasValue || c.IsPreOrder == request.IsPreOrder.Value) &&
-                (!request.Status.HasValue || c.Status == request.Status.Value);
+                (!request.Status.HasValue || c.Status == request.Status.Value) &&
+                (request.Status.HasValue ? c.Status == request.Status.Value : c.Status != KitProductStatus.Archived);
 
             Expression<Func<KitProduct, object>>? sortExpression =
                 request.OrderBy?.ToLower() switch
