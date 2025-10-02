@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Cart";
+
+import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+package cart;
+
+service CartService {
+  rpc GetCart (GetCartRequest) returns (CartResponse) {
+    option (google.api.http) = {
+      get: "/api/carts/{userId}"
+    };
+  }
+
+  rpc UpdateCartItem (UpdateCartItemRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/carts/{userId}/items"
+      body: "*"
+    };
+  }
+
+  rpc RemoveFromCart (RemoveFromCartRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/carts/{userId}/items/{productId}"
+    };
+  }
+
+  rpc ClearCart (ClearCartRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/carts/{userId}"
+    };
+  }
+
+  rpc CheckoutCart (CheckoutCartRequest) returns (CartResponse) {
+    option (google.api.http) = {
+      post: "/api/carts/{userId}/checkout"
+      body: "*"
+    };
+  }
+}
+
+enum CartStatus {
+  STATUS_UNSPECIFIED = 0;
+  ACTIVE = 1;
+  CHECKEDOUT = 2;
+  ABANDONED = 3;
+}
+
+message CartItem {
+  string productId = 1;
+  int32 quantity = 2;
+  double unitPrice = 3;
+  double subtotal = 4;
+}
+
+message CartResponse {
+  string id = 1;
+  string userId = 2;
+  CartStatus status = 3;
+  google.protobuf.Timestamp createdDate = 4;
+  google.protobuf.Timestamp lastModifiedDate = 5;
+  repeated CartItem items = 6;
+  double totalPrice = 7;
+}
+
+message GetCartRequest {
+  string userId = 1;
+}
+
+message UpdateCartItemRequest {
+  string userId = 1;
+  string productId = 2;
+  int32 quantity = 3;
+}
+
+message RemoveFromCartRequest {
+  string userId = 1;
+  string productId = 2;
+}
+
+message ClearCartRequest {
+  string userId = 1;
+}
+
+message CheckoutCartRequest {
+  string userId = 1;
+}
