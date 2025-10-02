@@ -8,13 +8,16 @@ namespace Payment.Application.Commands.ConfirmPayment
     public class ConfirmPaymentCommandHandler : IRequestHandler<ConfirmPaymentCommand, ConfirmPaymentResult>
     {
         private readonly IPaymentRepository _paymentRepository;
+        private readonly IPaymentEventPublisher _eventPublisher;
         private readonly ILogger<ConfirmPaymentCommandHandler> _logger;
 
         public ConfirmPaymentCommandHandler(
             IPaymentRepository paymentRepository,
+            IPaymentEventPublisher eventPublisher,
             ILogger<ConfirmPaymentCommandHandler> logger)
         {
             _paymentRepository = paymentRepository;
+            _eventPublisher = eventPublisher;
             _logger = logger;
         }
 
@@ -34,12 +37,14 @@ namespace Payment.Application.Commands.ConfirmPayment
                     return new ConfirmPaymentResult(true);
                 }
 
+                var completedAt = DateTime.UtcNow;
+
                 // Update payment status
                 payment.Status = PaymentStatus.Completed;
-                payment.CompletedAt = DateTime.UtcNow;
+                payment.CompletedAt = completedAt;
                 await _paymentRepository.UpdateAsync(payment, cancellationToken);
 
-                // Update transaction
+                // Add transaction record
                 var transaction = new Domain.Entities.PaymentTransaction
                 {
                     Id = Guid.NewGuid(),
@@ -50,13 +55,29 @@ namespace Payment.Application.Commands.ConfirmPayment
                     Status = PaymentStatus.Completed,
                     GatewayResponseCode = request.GatewayResponseCode,
                     RawResponse = request.RawResponse,
-                    ProcessedAt = DateTime.UtcNow
+                    ProcessedAt = completedAt
                 };
                 await _paymentRepository.AddTransactionAsync(transaction, cancellationToken);
 
-                _logger.LogInformation("Payment {PaymentId} confirmed successfully", request.PaymentId);
+                // Publish PaymentCompletedEvent via Outbox pattern
+                await _eventPublisher.PublishPaymentCompletedAsync(
+                     paymentId: payment.Id,
+                     orderId: payment.OrderId,
+                     orderNumber: payment.OrderNumber,
+                     buyerId: payment.BuyerId,
+                     amount: payment.Amount,
+                     currency: payment.Currency,
+                     providerTransactionId: request.ProviderTransactionId,
+                     paymentProvider: payment.Provider.ToString(),
+                     completedAt: completedAt,
+                     cancellationToken: cancellationToken
+                 );
 
-                // TODO: Publish PaymentCompletedEvent to RabbitMQ
+                _logger.LogInformation(
+                    "Payment {PaymentId} confirmed successfully for Order {OrderNumber}",
+                    request.PaymentId,
+                    payment.OrderNumber
+                );
 
                 return new ConfirmPaymentResult(true);
             }

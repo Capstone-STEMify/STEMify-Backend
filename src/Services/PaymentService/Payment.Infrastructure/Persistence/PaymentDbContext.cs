@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Payment.Domain.Entities;
 using System.Reflection;
 using Contracts.Domains.Interfaces;
+using MassTransit;
 
 namespace Payment.Infrastructure.Persistence
 {
@@ -18,7 +19,14 @@ namespace Payment.Infrastructure.Persistence
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            // Apply domain entity configurations
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+            // Add MassTransit Outbox tables for  
+            modelBuilder.AddInboxStateEntity();
+            modelBuilder.AddOutboxMessageEntity();
+            modelBuilder.AddOutboxStateEntity();
         }
 
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

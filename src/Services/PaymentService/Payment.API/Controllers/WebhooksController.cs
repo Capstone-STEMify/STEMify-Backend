@@ -15,17 +15,20 @@ namespace Payment.API.Controllers
         private readonly IEnumerable<IPaymentGateway> _paymentGateways;
         private readonly IPaymentRepository _paymentRepository;
         private readonly IMediator _mediator;
+        private readonly IPaymentEventPublisher _eventPublisher;
 
         public WebhooksController(
             ILogger<WebhooksController> logger,
             IEnumerable<IPaymentGateway> paymentGateways,
             IPaymentRepository paymentRepository,
-            IMediator mediator)
+            IMediator mediator,
+            IPaymentEventPublisher eventPublisher)
         {
             _logger = logger;
             _paymentGateways = paymentGateways;
             _paymentRepository = paymentRepository;
             _mediator = mediator;
+            _eventPublisher = eventPublisher;
         }
 
         /// <summary>
@@ -120,13 +123,49 @@ namespace Payment.API.Controllers
                         break;
 
                     case "CANCELLED":
-                        _logger.LogInformation("Payment {PaymentId} was cancelled", payment.Id);
-                        // TODO: Implement cancel payment command
+                        if (payment.Status != Domain.Enums.PaymentStatus.Cancelled)
+                        {
+                            _logger.LogInformation("Payment {PaymentId} was cancelled", payment.Id);
+
+                            // Update payment status
+                            payment.Status = Domain.Enums.PaymentStatus.Cancelled;
+                            await _paymentRepository.UpdateAsync(payment, cancellationToken: default);
+
+                            // Publish PaymentCancelledEvent for compensating transaction
+                            await _eventPublisher.PublishPaymentCancelledAsync(
+                                paymentId: payment.Id,
+                                orderId: payment.OrderId,
+                                orderNumber: payment.OrderNumber,
+                                buyerId: payment.BuyerId,
+                                cancellationReason: "User cancelled payment",
+                                paymentProvider: payment.Provider.ToString(),
+                                cancelledAt: DateTime.UtcNow,
+                                cancellationToken: default
+                            );
+                        }
                         break;
 
                     case "EXPIRED":
-                        _logger.LogInformation("Payment {PaymentId} has expired", payment.Id);
-                        // TODO: Implement expire payment command
+                        if (payment.Status != Domain.Enums.PaymentStatus.Expired)
+                        {
+                            _logger.LogInformation("Payment {PaymentId} has expired", payment.Id);
+
+                            // Update payment status
+                            payment.Status = Domain.Enums.PaymentStatus.Expired;
+                            await _paymentRepository.UpdateAsync(payment, cancellationToken: default);
+
+                            // Publish PaymentFailedEvent (expired = failed)
+                            await _eventPublisher.PublishPaymentFailedAsync(
+                                paymentId: payment.Id,
+                                orderId: payment.OrderId,
+                                orderNumber: payment.OrderNumber,
+                                buyerId: payment.BuyerId,
+                                failureReason: "Payment link expired",
+                                paymentProvider: payment.Provider.ToString(),
+                                failedAt: DateTime.UtcNow,
+                                cancellationToken: default
+                            );
+                        }
                         break;
 
                     default:
