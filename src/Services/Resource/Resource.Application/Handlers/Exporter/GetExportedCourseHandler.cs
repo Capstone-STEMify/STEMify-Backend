@@ -535,7 +535,7 @@ namespace Resource.Application.Handlers.Exporter
                                 imgEl.src = img;
                                 imgEl.alt = `${{step.title || 'step'}}-${{idx}}`;
                                 imgEl.className =
-                                  'aspect-square w-[200px] h-[200px] rounded-2xl border object-cover';
+                                  'aspect-auto w-[200px] h-[200px] rounded-2xl border object-contain';
                                 imgWrapper.appendChild(imgEl);
                               }});
                               stepContainer.appendChild(imgWrapper);
