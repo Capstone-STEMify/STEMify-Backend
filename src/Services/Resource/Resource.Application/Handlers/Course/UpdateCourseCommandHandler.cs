@@ -126,7 +126,9 @@ namespace Resource.Application.Handlers.Course
             if (request.AgeRangeId.HasValue)
                 course.AgeRangeId = request.AgeRangeId.Value;
 
-            if (request.KitId.HasValue)
+            if (request.KitId.HasValue && request.KitId.Value == -1)
+                course.KitId = null;
+            else if (request.KitId.HasValue && request.KitId.Value > 0)
                 course.KitId = request.KitId.Value;
 
             course.LastModifiedDate = DateTimeOffset.UtcNow;

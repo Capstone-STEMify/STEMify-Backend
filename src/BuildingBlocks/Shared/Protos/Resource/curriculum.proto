@@ -145,7 +145,7 @@ message CurriculumDetails {
     string createdByUserName = 12;
     int32 courseCount = 13;
     repeated CourseDetails courses = 14;
-    repeated KitDetails kits = 15;
+    repeated int32 kitIds = 15;
     repeated string skills = 16;
     repeated string topics = 17;
 }

@@ -81,16 +81,6 @@ namespace Resource.Infrastructure.Data
         /// Course Learning Outcome repository - injected via DI
         /// </summary>
         public ICourseLearningOutcomeRepository CourseLearningOutcomes { get; }
-
-        /// <summary>
-        /// Kit repository - injected via DI
-        /// </summary>
-        public IKitRepository Kits { get; }
-
-        /// <summary>
-        /// Kit Image repository - injected via DI
-        /// </summary>
-        public IKitImageRepository KitImages { get; }
         /// <summary>
         /// Curriculum Course repository - injected via DI
         /// </summary>
@@ -98,7 +88,6 @@ namespace Resource.Infrastructure.Data
         public ILessonAssetRepository LessonAssets { get; }
         public ILessonAssetTagRepository LessonAssetTags { get; }
         public ITagRepository Tags { get; }
-        public IComponentRepository Components { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -137,9 +126,6 @@ namespace Resource.Infrastructure.Data
             ICurriculumRepository curriculumRepository,
             IProgramLearningOutcomeRepository programLearningOutcomeRepository,
             ICourseLearningOutcomeRepository courseLearningOutcomeRepository,
-            IKitRepository kitRepository,
-            IKitImageRepository kitImageRepository,
-            IComponentRepository componentRepository,
             ICurriculumCourseRepository curriculumCourseRepository,
             ILessonAssetRepository lessonAssetRepository,
             ILessonAssetTagRepository lessonAssetTagRepository,
@@ -161,13 +147,10 @@ namespace Resource.Infrastructure.Data
             Curriculums = curriculumRepository;
             ProgramLearningOutcomes = programLearningOutcomeRepository;
             CourseLearningOutcomes = courseLearningOutcomeRepository;
-            Kits = kitRepository;
-            KitImages = kitImageRepository;
             CurriculumCourses = curriculumCourseRepository;
             LessonAssets = lessonAssetRepository;
             LessonAssetTags = lessonAssetTagRepository;
             Tags = tagRepository;
-            Components = componentRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()

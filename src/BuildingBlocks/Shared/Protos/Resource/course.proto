@@ -189,7 +189,7 @@ message CourseDetail {
     string code = 22;
     string createdByUserName = 23;
     repeated int32 curriculumIds = 24;
-    CourseKitDetail kits = 25;
+    google.protobuf.Int32Value kitId = 25;
 }
 
 message PagedCourseList {
