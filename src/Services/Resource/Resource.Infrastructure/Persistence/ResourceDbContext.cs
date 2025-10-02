@@ -49,18 +49,11 @@ public partial class ResourceDbContext : DbContext
 
     public virtual DbSet<ProgramLearningOutcome> ProgramLearningOutcomes { get; set; }
 
-    public virtual DbSet<Kit> Kits { get; set; }
-
-    public virtual DbSet<KitImage> KitImages { get; set; }
-
     public virtual DbSet<LessonAsset> LessonAssets { get; set; }
 
     public virtual DbSet<LessonAssetTag> LessonAssetTags { get; set; }
 
     public virtual DbSet<Tag> Tags { get; set; }
-
-    public virtual DbSet<Component> Components { get; set; }
-
 
     //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     //{
@@ -214,20 +207,6 @@ public partial class ResourceDbContext : DbContext
 
             // Unique constraint for {CourseId, CurriculumId}
             entity.HasIndex(e => new { e.CourseId, e.CurriculumId }).IsUnique();
-        });
-
-        modelBuilder.Entity<Kit>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-
-            entity.Property(e => e.Id).ValueGeneratedOnAdd();
-        });
-
-        modelBuilder.Entity<KitImage>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-
-            entity.Property(e => e.Id).ValueGeneratedOnAdd();
         });
 
         modelBuilder.Entity<LessonTopic>(entity =>

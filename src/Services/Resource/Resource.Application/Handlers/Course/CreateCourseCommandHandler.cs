@@ -36,114 +36,104 @@ namespace Resource.Application.Handlers.Course
             CancellationToken cancellationToken
         )
         {
-            try
+            if (await _unitOfWork.Courses.AnyAsync(
+                c => c.Code.ToLower() == request.Code.ToLower(),
+                cancellationToken))
             {
-                if (await _unitOfWork.Courses.AnyAsync(
-                    c => c.Code.ToLower() == request.Code.ToLower(),
-                    cancellationToken))
-                {
-                    throw new ApplicationException($"Course code '{request.Code}' already exists.");
-                }
+                throw new ApplicationException($"Course code '{request.Code}' already exists.");
+            }
 
-                // Validate the student exists
-                var user = await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
+            // Validate the student exists
+            var user = await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
 
-                if (user == null)
-                {
-                    throw new UnauthorizedAccessException(
-                        $"User with ID {request.CreatedByUserId} does not exist."
-                    );
-                }
-
-                if (user.Role.Equals(UserRole.Student.ToString(), StringComparison.OrdinalIgnoreCase))
-                {
-                    throw new UnauthorizedAccessException(
-                        $"User with ID {request.CreatedByUserId} is not authorized to create courses."
-                    );
-                }
-
-                string imageUrl = "";
-                if (request.ImageBytes != null && request.ImageBytes.Length > 0)
-                {
-                    var uploadRequest = new UploadImageBytesRequest
-                    {
-                        FileBytes = request.ImageBytes,
-                        FileName = $"{request.Slug}-image",
-                    };
-                    imageUrl = (await _cloudinaryService.UploadImageAsync(uploadRequest)).AssetUrl;
-                }
-
-                var course = new Domain.Entities.Course
-                {
-                    Title = request.Title,
-                    Code = request.Code,
-                    ImageUrl = imageUrl,
-                    Slug = request.Slug,
-                    Description = request.Description,
-                    Prerequisites = request.Prerequisites,
-                    StudentTasks = request.StudentTasks,
-                    Level = (Domain.Enums.CourseLevel)request.Level,
-                    Status = Domain.Enums.CourseStatus.Draft,
-                    CreatedByUserId = request.CreatedByUserId,
-                    AgeRangeId = request.AgeRangeId,
-                    KitId = request.KitId,
-                    CurriculumCourses = request.CurriculumIds.Select(cid => new Domain.Entities.CurriculumCourse
-                    {
-                        CurriculumId = cid
-                    }).ToList(),
-                };
-
-                await _unitOfWork.Courses.AddAsync(course, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-                await _publishEndpoint.Publish(
-                    new CourseCreatedEvent
-                    {
-                        CourseId = course.Id,
-                        Title = course.Title,
-                        CreatedByUserId = course.CreatedByUserId,
-                    },
-                    cancellationToken
+            if (user == null)
+            {
+                throw new UnauthorizedAccessException(
+                    $"User with ID {request.CreatedByUserId} does not exist."
                 );
+            }
 
-                var response = new CourseResponse
+            if (user.Role.Equals(UserRole.Student.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                throw new UnauthorizedAccessException(
+                    $"User with ID {request.CreatedByUserId} is not authorized to create courses."
+                );
+            }
+
+            string imageUrl = "";
+            if (request.ImageBytes != null && request.ImageBytes.Length > 0)
+            {
+                var uploadRequest = new UploadImageBytesRequest
                 {
-                    Id = course.Id,
-                    Code = course.Code,
+                    FileBytes = request.ImageBytes,
+                    FileName = $"{request.Slug}-image",
+                };
+                imageUrl = (await _cloudinaryService.UploadImageAsync(uploadRequest)).AssetUrl;
+            }
+
+            var course = new Domain.Entities.Course
+            {
+                Title = request.Title,
+                Code = request.Code,
+                ImageUrl = imageUrl,
+                Slug = request.Slug,
+                Description = request.Description,
+                Prerequisites = request.Prerequisites,
+                StudentTasks = request.StudentTasks,
+                Level = (Domain.Enums.CourseLevel)request.Level,
+                Status = Domain.Enums.CourseStatus.Draft,
+                CreatedByUserId = request.CreatedByUserId,
+                AgeRangeId = request.AgeRangeId,
+                KitId = request.KitId,
+                CurriculumCourses = request.CurriculumIds.Select(cid => new Domain.Entities.CurriculumCourse
+                {
+                    CurriculumId = cid
+                }).ToList(),
+            };
+
+            await _unitOfWork.Courses.AddAsync(course, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            await _publishEndpoint.Publish(
+                new CourseCreatedEvent
+                {
+                    CourseId = course.Id,
                     Title = course.Title,
-                    ImageUrl = course.ImageUrl,
-                    Slug = course.Slug,
-                    Description = course.Description,
-                    Prerequisites = course.Prerequisites,
-                    StudentTasks = course.StudentTasks,
-                    Duration = course.Duration,
-                    Status = (CourseStatus)course.Status,
-                    Level = (CourseLevel)course.Level,
-                    CreatedByUserId = course.CreatedByUserId.ToString(),
-                    ReviewedByUserId = course.ReviewedByUserId?.ToString(),
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                        course.CreatedDate
-                    ),
-                    KitId = course.KitId,
-                    ReviewedAt =
-                        course.ReviewedAt != null
-                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                course.ReviewedAt.Value
-                            )
-                            : null,
-                    AgeRangeId = course.AgeRangeId,
-                    CreatedByUserName = user.Name,
-                };
+                    CreatedByUserId = course.CreatedByUserId,
+                },
+                cancellationToken
+            );
 
-                return response;
-            }
-            catch (Exception ex)
+            var response = new CourseResponse
             {
-                throw new ApplicationException(
-                    $"An error occurred while creating the course: {ex.Message}",
-                    ex
-                );
-            }
+                Id = course.Id,
+                Code = course.Code,
+                Title = course.Title,
+                ImageUrl = course.ImageUrl,
+                Slug = course.Slug,
+                Description = course.Description,
+                Prerequisites = course.Prerequisites,
+                StudentTasks = course.StudentTasks,
+                Duration = course.Duration,
+                Status = (CourseStatus)course.Status,
+                Level = (CourseLevel)course.Level,
+                CreatedByUserId = course.CreatedByUserId.ToString(),
+                ReviewedByUserId = course.ReviewedByUserId?.ToString(),
+                CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                    course.CreatedDate
+                ),
+                KitId = course.KitId,
+                ReviewedAt =
+                    course.ReviewedAt != null
+                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                            course.ReviewedAt.Value
+                        )
+                        : null,
+                AgeRangeId = course.AgeRangeId,
+                CreatedByUserName = user.Name,
+            };
+
+            return response;
         }
     }
 }
