@@ -71,7 +71,7 @@ namespace Product.API.Services
 
             return result;
         }
-
+        // This method updates kit details including images
         public override async Task<KitResponse> UpdateKit(
             UpdateKitRequest request,
             ServerCallContext context
