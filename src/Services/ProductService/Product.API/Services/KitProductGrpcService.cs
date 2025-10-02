@@ -87,6 +87,7 @@ namespace Product.API.Services
                 StockQuantity = request.StockQuantity,
                 IsPreOrder = request.IsPreOrder,
                 AgeRangeId = request.AgeRangeId,
+                Price = request.Price,
                 Status = request.Status.ToEnumOrNull<Domain.Enums.KitProductStatus>(),
                 Images = request.Images.Select(img => new KitImageUploadDto
                 {
