@@ -36,6 +36,11 @@ namespace Product.Infrastructure.Configurations
             .HasMaxLength(50)
             .HasColumnType("varchar(50)");
 
+            builder.HasMany(c => c.KitComponents)
+               .WithOne(k => k.KitProduct)
+               .HasForeignKey(c => c.KitId)
+               .OnDelete(DeleteBehavior.Cascade);
+
         }
     }
 }

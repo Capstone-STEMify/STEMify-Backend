@@ -16,6 +16,7 @@ namespace Product.Infrastructure.Persistence
         public IKitProductRepository KitProducts { get; }
         public IKitImageRepository KitImages { get; }
         public IComponentRepository Components { get; }
+        public IKitComponentRepository KitComponents { get; }
 
 
         /// <summary>
@@ -30,7 +31,8 @@ namespace Product.Infrastructure.Persistence
             IEducationalProductRepository educationalProductRepository,
             IKitProductRepository kitProductRepository,
             IKitImageRepository kitImageRepository,
-            IComponentRepository componentRepository
+            IComponentRepository componentRepository,
+            IKitComponentRepository kitComponentRepository
         )
         {
             _context = context;
@@ -39,6 +41,7 @@ namespace Product.Infrastructure.Persistence
             KitProducts = kitProductRepository;
             KitImages = kitImageRepository;
             Components = componentRepository;
+            KitComponents = kitComponentRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()

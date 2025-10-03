@@ -10,4 +10,8 @@
     <ProjectReference Include="..\Product.Domain\Product.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\KitComponents\Queries\" />
+  </ItemGroup>
+
 </Project>

@@ -76,8 +76,6 @@ namespace Product.Application.Features.KitProducts.Commands.UpdateKitProduct
                 Id = kit.Id,
                 Name = kit.Name,
                 Description = kit.Description,
-                TotalComponents = kit.TotalComponents,
-
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     kit.CreatedDate
                 ),

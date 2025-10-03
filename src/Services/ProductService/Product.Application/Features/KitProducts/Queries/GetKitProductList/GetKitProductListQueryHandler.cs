@@ -50,7 +50,6 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductList
                 {
                     Id = kit.Id,
                     Name = kit.Name,
-                    TotalComponents = kit.TotalComponents,
                     Description = kit.Description,
                     Price = (long)kit.Price,
                     ImageUrl = kit.KitImages.OrderBy(x => x.Id).Select(x => x.ImageUrl).FirstOrDefault(),

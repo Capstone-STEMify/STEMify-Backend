@@ -45,9 +45,6 @@
     <Protobuf Include="Protos\Resource\lesson_asset.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\tag.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\program_learning_outcome.proto" GrpcServices="Both" />
-    <Protobuf Include="Protos\Resource\kit_image.proto" GrpcServices="Both" />
-    <Protobuf Include="Protos\Resource\kit.proto" GrpcServices="Both" />
-    <Protobuf Include="Protos\Resource\component.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Resource\standard.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\classrooms.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\course_enrollments.proto" GrpcServices="Both" />
@@ -57,5 +54,6 @@
     <Protobuf Include="Protos\Classroom\student_progress.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Product\educational_product.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Product\plan_product.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Product\kit_component.proto" GrpcServices="Both" />
   </ItemGroup>
 </Project>

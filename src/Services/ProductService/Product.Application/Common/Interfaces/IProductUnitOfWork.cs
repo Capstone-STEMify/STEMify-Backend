@@ -10,5 +10,6 @@ namespace Product.Application.Common.Interfaces
         IEducationalProductRepository EducationalProducts { get; }
         IKitImageRepository KitImages { get; }
         IComponentRepository Components { get; }
+        IKitComponentRepository KitComponents { get; }
     }
 }

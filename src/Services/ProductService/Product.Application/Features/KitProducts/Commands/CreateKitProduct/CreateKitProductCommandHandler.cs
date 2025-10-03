@@ -19,22 +19,6 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
 
         public async Task<KitResponse> Handle(CreateKitProductCommand request, CancellationToken cancellationToken)
         {
-            var components = new List<Domain.Entities.Component>();
-
-            foreach (var c in request.Components)
-            {
-                string imageUrl = await UploadComponentImageAsync(c.ImageBytes, c.Name, cancellationToken);
-
-                components.Add(new Domain.Entities.Component
-                {
-                    Quantity = c.Quantity,
-                    Name = c.Name,
-                    Description = c.Description,
-                    ImageUrl = imageUrl,
-                    IsMainComponent = c.IsMainComponent,
-                });
-            }
-
             var kit = new Domain.Entities.KitProduct
             {
                 Name = request.Name,
@@ -47,8 +31,6 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
                 Weight = request.Weight,
                 Sku = request.Sku,
                 Price = request.Price,
-                Components = components,
-                TotalComponents = components.Count,
             };
 
             kit.KitImages = await UploadKitImagesAsync(request, kit.Id, cancellationToken);
@@ -61,7 +43,7 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
                 Id = kit.Id,
                 Name = kit.Name,
                 Description = kit.Description,
-                TotalComponents = kit.TotalComponents,
+                TotalComponents = kit.KitComponents.Count(),
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     kit.CreatedDate
                 ),
@@ -109,19 +91,6 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
             return kitImages;
         }
 
-        private async Task<string> UploadComponentImageAsync(byte[] imageBytes, string name, CancellationToken cancellationToken)
-        {
-            if (imageBytes == null || imageBytes.Length == 0)
-                return string.Empty;
-
-            var uploadRequest = new UploadImageBytesRequest
-            {
-                FileBytes = imageBytes,
-                FileName = $"{name}-component"
-            };
-
-            var result = await _cloudinaryService.UploadImageAsync(uploadRequest);
-            return result.AssetUrl;
-        }
+        
     }
 }

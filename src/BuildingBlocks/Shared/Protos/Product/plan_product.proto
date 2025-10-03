@@ -10,7 +10,7 @@ import "google/protobuf/empty.proto";
 
 package product;
 
-service GrpcPlanProduct {
+service GrpcPlanProductService {
 	rpc CreatePlanProduct (CreatePlanProductRequest) returns (GrpcPlanProductResponse) {
 		option (google.api.http) = {
 			post: "/api/plan-products"

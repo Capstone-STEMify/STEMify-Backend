@@ -1,4 +1,4 @@
-syntax = "proto3";
+﻿syntax = "proto3";
 
 option csharp_namespace = "Shared.Protos.Product";
 
@@ -8,7 +8,7 @@ import "google/protobuf/wrappers.proto";
 
 package product;
 
-service ComponentService {
+service GrpcComponentService {
     rpc CreateComponent (CreateComponentRequest) returns (ComponentResponse) {
         option (google.api.http) = {
             post: "/api/components"
@@ -31,7 +31,6 @@ service ComponentService {
             delete: "/api/components/{id}"
         };
     }
-    rpc ListComponents (google.protobuf.Empty) returns (ComponentList);
     rpc QueryComponents (QueryComponentsRequest) returns (PagedComponentList) {
         option (google.api.http) = {
             get: "/api/components"
@@ -50,21 +49,16 @@ message Component {
 }
 
 message CreateComponentRequest {
-    int32 kitId = 1;
-    google.protobuf.StringValue name = 2;
+    string name = 1;
+    google.protobuf.StringValue description = 2;
     google.protobuf.BytesValue image = 3;
-    google.protobuf.StringValue description = 4;
-    bool isMainComponent = 5;
-    int32 quantity = 6;
 }
 
 message UpdateComponentRequest {
     int32 id = 1;
     google.protobuf.StringValue name = 2;
-    google.protobuf.BytesValue image = 3;
-    google.protobuf.StringValue description = 4;
-    google.protobuf.BoolValue isMainComponent = 5;
-    google.protobuf.Int32Value quantity = 6;
+    google.protobuf.StringValue description = 3;
+    google.protobuf.BytesValue image = 4;
 }
 
 message GetComponentRequest {
@@ -74,29 +68,22 @@ message GetComponentRequest {
 message DeleteComponentRequest {
     int32 id = 1;
 }
-
-message ComponentList {
-    repeated ComponentResponse components = 1;
-}
-
 message PagedComponentList {
     repeated ComponentResponse items = 1;
     int32 totalCount = 2;
-    int32 pageNumber = 3;
-    int32 pageSize = 4;
-    int32 totalPages = 5;
+	int32 pageNumber = 3;
+	int32 pageSize = 4;
+	int32 totalPages = 5;
 }
-
 message ComponentResponse {
     int32 id = 1;
-    int32 kitId = 2;
-    google.protobuf.StringValue name = 3;
-    google.protobuf.StringValue imageUrl = 4;
-    google.protobuf.StringValue description = 5;
-    int32 quantity = 6;
-    bool isMainComponent = 7;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue imageUrl = 3;
+    google.protobuf.StringValue description = 4;
 }
 
 message QueryComponentsRequest {
-    int32 kitId = 1;
+    google.protobuf.Int32Value pageNumber = 1;
+    google.protobuf.Int32Value pageSize = 2;
+    google.protobuf.StringValue search = 3;
 }
