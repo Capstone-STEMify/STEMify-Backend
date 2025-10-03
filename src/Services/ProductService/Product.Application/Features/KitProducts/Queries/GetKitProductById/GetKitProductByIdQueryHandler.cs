@@ -46,14 +46,13 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductById
                     ImageUrl = img.ImageUrl,
                     AltText = img.AltText
                 }) },
-                TotalComponents = kit.TotalComponents,
-                Components = { kit.Components.Select(c => new KitComponentDetail
+                Components = { kit.KitComponents.Select(c => new KitComponentDetail
                 {
                     Id = c.Id,
                     Quantity = c.Quantity,
-                    Name = c.Name,
-                    Description = c.Description,
-                    ImageUrl = c.ImageUrl,
+                    Name = c.Component.Name,
+                    Description = c.Component.Description,
+                    ImageUrl = c.Component.ImageUrl,
                     IsMainComponent = c.IsMainComponent
                 }) },
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(

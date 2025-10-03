@@ -24,16 +24,6 @@ namespace Product.Application.Features.Component.Handlers
 
             await _unitOfWork.Components.DeleteAsync(component, cancellationToken);
 
-            var kit = await _unitOfWork.KitProducts.FindByIdAsync(
-                component.KitId,
-                cancellationToken
-            );
-            if (kit != null)
-            {
-                kit.TotalComponents = Math.Max(0, kit.TotalComponents - 1);
-                await _unitOfWork.KitProducts.UpdateAsync(kit, cancellationToken);
-            }
-
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }

@@ -27,11 +27,9 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
 
                 components.Add(new Domain.Entities.Component
                 {
-                    Quantity = c.Quantity,
                     Name = c.Name,
                     Description = c.Description,
                     ImageUrl = imageUrl,
-                    IsMainComponent = c.IsMainComponent,
                 });
             }
 
@@ -47,8 +45,6 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
                 Weight = request.Weight,
                 Sku = request.Sku,
                 Price = request.Price,
-                Components = components,
-                TotalComponents = components.Count,
             };
 
             kit.KitImages = await UploadKitImagesAsync(request, kit.Id, cancellationToken);
@@ -61,7 +57,7 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
                 Id = kit.Id,
                 Name = kit.Name,
                 Description = kit.Description,
-                TotalComponents = kit.TotalComponents,
+                TotalComponents = kit.KitComponents.Count(),
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     kit.CreatedDate
                 ),

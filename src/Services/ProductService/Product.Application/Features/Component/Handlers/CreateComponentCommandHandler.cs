@@ -37,35 +37,21 @@ namespace Product.Application.Features.Component.Handlers
 
             var component = new Domain.Entities.Component
             {
-                KitId = request.KitId,
                 Name = request.Name,
                 ImageUrl = imageUrl,
                 Description = request.Description,
-                IsMainComponent = request.IsMainComponent,
-                Quantity = request.Quantity,
             };
 
             await _unitOfWork.Components.AddAsync(component, cancellationToken);
-
-            var kit = await _unitOfWork.KitProducts.FindByIdAsync(request.KitId, cancellationToken);
-            if (kit == null)
-            {
-                throw new KeyNotFoundException($"Kit with ID {request.KitId} not found.");
-            }
-            kit.TotalComponents += 1;
-            await _unitOfWork.KitProducts.UpdateAsync(kit, cancellationToken);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return new ComponentResponse()
             {
                 Id = component.Id,
-                KitId = component.KitId,
                 ImageUrl = component.ImageUrl,
                 Name = component.Name,
                 Description = component.Description,
-                IsMainComponent = component.IsMainComponent,
-                Quantity = component.Quantity,
             };
         }
     }

@@ -89,12 +89,9 @@ message PagedComponentList {
 
 message ComponentResponse {
     int32 id = 1;
-    int32 kitId = 2;
-    google.protobuf.StringValue name = 3;
-    google.protobuf.StringValue imageUrl = 4;
-    google.protobuf.StringValue description = 5;
-    int32 quantity = 6;
-    bool isMainComponent = 7;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue imageUrl = 3;
+    google.protobuf.StringValue description = 4;
 }
 
 message QueryComponentsRequest {
