@@ -158,6 +158,7 @@ jobs:
        azd env set REDIS_PASSWORD "${REDIS_PASSWORD}" || true
        azd env set REDIS_SSL "${REDIS_SSL}" || true
        azd env set REDIS_ABORT_ON_CONNECT_FAIL "${REDIS_ABORT_ON_CONNECT_FAIL}" || true
+       azd env set CLIENT_APP_URL "${CLIENT_APP_URL}" || true
 
        echo "🔍 RabbitMQ URL configured: ${RABBITMQ_URL:0:20}***"
        echo "✅ RabbitMQ environment configured"
