@@ -131,6 +131,25 @@ jobs:
         # Give extra time for health probes to stabilize
         sleep 30
 
+    - name: 🔧 Configure Environment
+      run: |
+         echo "🔧 Setting environment variables..."
+         azd env set RABBITMQ_URL "${RABBITMQ_URL:-amqp://guest:guest@localhost:5672}" || true
+         azd env set CLOUDINARY_CLOUDNAME "${CLOUDINARY_CLOUD_NAME}" || true
+         azd env set CLOUDINARY_APIKEY "${CLOUDINARY_API_KEY}" || true
+         azd env set CLOUDINARY_APISECRET "${CLOUDINARY_API_SECRET}" || true
+         azd env set SENDGRID_APIKEY "${SENDGRID_API_KEY}" || true
+         azd env set SENDGRID_FROMEMAIL "${SENDGRID_FROM_EMAIL}" || true
+         azd env set SENDGRID_FROMNAME "${SENDGRID_FROM_NAME}" || true
+         azd env set REDIS_HOST "${REDIS_HOST}" || true
+         azd env set REDIS_PORT "${REDIS_PORT}" || true
+         azd env set REDIS_PASSWORD "${REDIS_PASSWORD}" || true
+         azd env set REDIS_SSL "${REDIS_SSL}" || true
+         azd env set REDIS_ABORT_ON_CONNECT_FAIL "${REDIS_ABORT_ON_CONNECT_FAIL}" || true
+         azd env set CLIENT_APP_URL "${CLIENT_APP_URL}" || true
+  
+         echo "✅ environment configured"
+
     - name: 🔧 Deploy Core Services (Identity)
       run: |
         echo "🔧 Step 2: Deploy Identity services with database dependencies..."
@@ -143,25 +162,7 @@ jobs:
         
         echo "⏳ Waiting for Identity API readiness (30 seconds)..."
         sleep 30
-    - name: 🔧 Configure RabbitMQ Environment
-      run: |
-       echo "🔧 Setting RabbitMQ environment variables..."
-       azd env set RABBITMQ_URL "${RABBITMQ_URL:-amqp://guest:guest@localhost:5672}" || true
-       azd env set CLOUDINARY_CLOUDNAME "${CLOUDINARY_CLOUD_NAME}" || true
-       azd env set CLOUDINARY_APIKEY "${CLOUDINARY_API_KEY}" || true
-       azd env set CLOUDINARY_APISECRET "${CLOUDINARY_API_SECRET}" || true
-       azd env set SENDGRID_APIKEY "${SENDGRID_API_KEY}" || true
-       azd env set SENDGRID_FROMEMAIL "${SENDGRID_FROM_EMAIL}" || true
-       azd env set SENDGRID_FROMNAME "${SENDGRID_FROM_NAME}" || true
-       azd env set REDIS_HOST "${REDIS_HOST}" || true
-       azd env set REDIS_PORT "${REDIS_PORT}" || true
-       azd env set REDIS_PASSWORD "${REDIS_PASSWORD}" || true
-       azd env set REDIS_SSL "${REDIS_SSL}" || true
-       azd env set REDIS_ABORT_ON_CONNECT_FAIL "${REDIS_ABORT_ON_CONNECT_FAIL}" || true
-       azd env set CLIENT_APP_URL "${CLIENT_APP_URL}" || true
-
-       echo "🔍 RabbitMQ URL configured: ${RABBITMQ_URL:0:20}***"
-       echo "✅ RabbitMQ environment configured"
+    
 
     - name: 📊 Deploy Application Services (Force Redeploy)
       run: |
