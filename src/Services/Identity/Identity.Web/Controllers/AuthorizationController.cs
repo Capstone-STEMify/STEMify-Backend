@@ -81,7 +81,7 @@ public class AuthorizationController : ControllerBase
 
         // Log the authorization request details for debugging
         _logger.LogInformation(
-            "🔐 OAuth2 Authorization Request - Client: {ClientId}, User: {UserId}, Scopes: {Scopes}, RedirectUri: {RedirectUri}",
+            "OAuth2 Authorization Request - Client: {ClientId}, User: {UserId}, Scopes: {Scopes}, RedirectUri: {RedirectUri}",
             request.ClientId,
             user.Id,
             request.Scope,
@@ -118,7 +118,7 @@ public class AuthorizationController : ControllerBase
         var consentGranted = HttpContext.Request.Query["consent_granted"].ToString() == "true";
 
         _logger.LogInformation(
-            "🔍 Consent flow analysis - Client: {ClientId}, User: {UserId}, ConsentType: {ConsentType}, ExistingAuthorizations: {AuthCount}, ConsentGranted: {ConsentGranted}",
+            " Consent flow analysis - Client: {ClientId}, User: {UserId}, ConsentType: {ConsentType}, ExistingAuthorizations: {AuthCount}, ConsentGranted: {ConsentGranted}",
             request.ClientId,
             user.Id,
             consentType,
@@ -154,7 +154,7 @@ public class AuthorizationController : ControllerBase
                     authorizations.Add(newAuthorization);
 
                     _logger.LogInformation(
-                        "🔑 Automatically created authorization for implicit consent client {ClientId} and user {UserId}",
+                        "Automatically created authorization for implicit consent client {ClientId} and user {UserId}",
                         request.ClientId,
                         user.Id
                     );
@@ -163,7 +163,7 @@ public class AuthorizationController : ControllerBase
                 {
                     _logger.LogError(
                         ex,
-                        "❌ Failed to create authorization for implicit consent client {ClientId} and user {UserId}",
+                        "Failed to create authorization for implicit consent client {ClientId} and user {UserId}",
                         request.ClientId,
                         user.Id
                     );
@@ -176,7 +176,7 @@ public class AuthorizationController : ControllerBase
         else if (consentType != ConsentTypes.Implicit && !authorizations.Any() && !consentGranted)
         {
             _logger.LogInformation(
-                "⚠️ Explicit consent required for client {ClientId}, user {UserId}. Redirecting to consent page.",
+                "Explicit consent required for client {ClientId}, user {UserId}. Redirecting to consent page.",
                 request.ClientId,
                 user.Id
             );
@@ -264,7 +264,7 @@ public class AuthorizationController : ControllerBase
             principal.SetAuthorizationId(await _authorizationManager.GetIdAsync(newAuthorization));
 
             _logger.LogInformation(
-                "🔑 Created new authorization for user {UserId} and client {ClientId}",
+                "Created new authorization for user {UserId} and client {ClientId}",
                 user.Id,
                 request.ClientId
             );
@@ -275,7 +275,7 @@ public class AuthorizationController : ControllerBase
             principal.SetAuthorizationId(await _authorizationManager.GetIdAsync(authorization));
 
             _logger.LogInformation(
-                "🔑 Using existing authorization for user {UserId} and client {ClientId}",
+                "Using existing authorization for user {UserId} and client {ClientId}",
                 user.Id,
                 request.ClientId
             );
@@ -290,7 +290,7 @@ public class AuthorizationController : ControllerBase
         // Debug: Log claims to ensure subject is present
         var subjectClaim = principal.FindFirst(Claims.Subject);
         _logger.LogInformation(
-            "🔍 Principal claims - Subject: {Subject}, Total Claims: {ClaimCount}",
+            " Principal claims - Subject: {Subject}, Total Claims: {ClaimCount}",
             subjectClaim?.Value ?? "MISSING",
             principal.Claims.Count()
         );

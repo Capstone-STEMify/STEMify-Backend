@@ -4,17 +4,17 @@
 
 Đây là **industry standard** cho SPA (Single Page Applications) và được recommend bởi OAuth 2.1 specification.
 
-### **🔍 Tại Sao Authorization Code Flow + PKCE?**
+### ** Tại Sao Authorization Code Flow + PKCE?**
 
 | Aspect | Password Flow | Authorization Code + PKCE |
 |--------|---------------|---------------------------|
-| **Security** | ⚠️ Medium | ✅ Highest |
-| **Frontend Access Password** | ❌ Yes | ✅ No |
-| **CSRF Protection** | ⚠️ Limited | ✅ Built-in |
-| **Recommended By** | ⚠️ Legacy | ✅ OAuth 2.1 & OIDC |
-| **Production Ready** | ⚠️ Conditional | ✅ Always |
+| **Security** | Medium |  Highest |
+| **Frontend Access Password** | Yes |  No |
+| **CSRF Protection** | Limited |  Built-in |
+| **Recommended By** | Legacy |  OAuth 2.1 & OIDC |
+| **Production Ready** | Conditional |  Always |
 
-## 🛠️ **Complete Flow Diagram**
+## **Complete Flow Diagram**
 
 ```
 ┌─────────────────┐    ┌──────────────────────┐    ┌─────────────────┐
@@ -62,7 +62,7 @@
    ◄─────return data───────────────│                         │
 ```
 
-## 🚀 **Implementation Guide**
+## **Implementation Guide**
 
 ### **1. Install Dependencies**
 
@@ -112,7 +112,7 @@ export class PKCEAuthService {
   }
 
   /**
-   * 🔐 Step 1-3: Generate PKCE và redirect đến authorization server
+   * Step 1-3: Generate PKCE và redirect đến authorization server
    */
   async initiateLogin(): Promise<void> {
     // Generate PKCE parameters
@@ -190,7 +190,7 @@ export class PKCEAuthService {
   }
 
   /**
-   * 🔄 Refresh token
+   * Refresh token
    */
   async refreshToken(): Promise<TokenResponse | null> {
     const refreshToken = localStorage.getItem('refresh_token')
@@ -261,7 +261,7 @@ export class PKCEAuthService {
   }
 
   /**
-   * ✅ Check if authenticated
+   *  Check if authenticated
    */
   isAuthenticated(): boolean {
     const token = this.getAccessToken()
@@ -360,7 +360,7 @@ export default function LoginPage() {
 
             {/* Test Accounts Info */}
             <div className="test-accounts">
-              <div className="test-title">🔐 TEST ACCOUNTS:</div>
+              <div className="test-title">TEST ACCOUNTS:</div>
               <div className="test-list">
                 <strong>Admin:</strong> admin@stemify.com / Admin123!<br/>
                 <strong>Teacher:</strong> teacher@stemify.com / Teacher123!<br/>
@@ -379,9 +379,9 @@ export default function LoginPage() {
             
             {/* Security badges */}
             <div className="security-badges">
-              <div className="badge">🔒 OAuth 2.1</div>
+              <div className="badge">OAuth 2.1</div>
               <div className="badge">🛡️ PKCE</div>
-              <div className="badge">✅ Secure</div>
+              <div className="badge"> Secure</div>
             </div>
           </div>
         </div>
@@ -581,7 +581,7 @@ NEXT_PUBLIC_REDIRECT_URI=http://localhost:3000/auth/callback
 }
 ```
 
-## ✅ **Testing the Flow**
+##  **Testing the Flow**
 
 ### **1. Manual Testing:**
 1. Go to `http://localhost:3000/login`
@@ -609,15 +609,15 @@ http://localhost:3000/auth/callback?
   state=abc123
 ```
 
-## 🔒 **Security Benefits**
+## **Security Benefits**
 
 1. **🛡️ No Password Exposure:** Frontend never sees user credentials
-2. **🔐 PKCE Protection:** Prevents authorization code interception
+2. **PKCE Protection:** Prevents authorization code interception
 3. **🎯 State Parameter:** CSRF protection
 4. **⏰ Short-lived Codes:** Authorization codes expire quickly
-5. **🔄 Refresh Tokens:** Secure token renewal
+5. **Refresh Tokens:** Secure token renewal
 
-## 🚀 **Production Deployment**
+## **Production Deployment**
 
 ### **Update Redirect URIs:**
 ```typescript
@@ -641,9 +641,9 @@ NEXT_PUBLIC_REDIRECT_URI=https://app.stemify.com/auth/callback
 | Step | Password Flow | Authorization Code + PKCE |
 |------|---------------|----------------------------|
 | **User Experience** | Form in SPA | Redirect to IdServer |
-| **Security** | ⚠️ Medium | ✅ High |
-| **Implementation** | ⚠️ Simple | ✅ Standard |
-| **Production Ready** | ⚠️ Conditional | ✅ Always |
+| **Security** | Medium |  High |
+| **Implementation** | Simple |  Standard |
+| **Production Ready** | Conditional |  Always |
 
 ---
 

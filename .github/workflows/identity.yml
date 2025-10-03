@@ -101,6 +101,6 @@ jobs:
 
       - name: Summary
         run: |
-          echo "✅ Pushed:"
+          echo " Pushed:"
           echo " - ${{ env.IMAGE_NAME }}:latest"
           echo " - ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"

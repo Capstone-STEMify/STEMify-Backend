@@ -26,7 +26,7 @@ namespace Shared.Extensions
             {
                 var clientTypeName = typeof(T).Name;
                 Console.WriteLine(
-                    $"❌ ERROR: gRPC client {clientTypeName} address is null or empty!"
+                    $"ERROR: gRPC client {clientTypeName} address is null or empty!"
                 );
                 throw new ArgumentException(
                     $"gRPC client {clientTypeName} address cannot be null or empty",
@@ -35,7 +35,7 @@ namespace Shared.Extensions
             }
 
             Console.WriteLine(
-                $"🔧 Configuring gRPC client {typeof(T).Name} with address: {address}"
+                $"Configuring gRPC client {typeof(T).Name} with address: {address}"
             );
 
             services
@@ -48,44 +48,44 @@ namespace Shared.Extensions
                 {
                     var handler = new SocketsHttpHandler
                     {
-                        // 🔧 Enhanced connection pooling for better performance
+                        // Enhanced connection pooling for better performance
                         PooledConnectionIdleTimeout = Timeout.InfiniteTimeSpan,
                         KeepAlivePingDelay = TimeSpan.FromSeconds(60),
                         KeepAlivePingTimeout = TimeSpan.FromSeconds(30),
                         EnableMultipleHttp2Connections = true,
 
-                        // 🔧 Connection timeout settings
+                        // Connection timeout settings
                         ConnectTimeout = TimeSpan.FromSeconds(10),
                         PooledConnectionLifetime = TimeSpan.FromMinutes(10),
 
-                        // 🔧 Response timeout
+                        // Response timeout
                         ResponseDrainTimeout = TimeSpan.FromSeconds(5),
 
-                        // 🔧 Enable HTTP/2 without TLS for Azure Container Apps
+                        // Enable HTTP/2 without TLS for Azure Container Apps
                         UseProxy = false,
                         UseCookies = false,
 
-                        // 🔧 Automatic decompression
+                        // Automatic decompression
                         AutomaticDecompression =
                             System.Net.DecompressionMethods.GZip
                             | System.Net.DecompressionMethods.Deflate,
                     };
 
                     Console.WriteLine(
-                        $"🔧 {typeof(T).Name}: SocketsHttpHandler configured with HTTP/2 optimizations"
+                        $"{typeof(T).Name}: SocketsHttpHandler configured with HTTP/2 optimizations"
                     );
                     return handler;
                 })
                 .ConfigureChannel(c =>
                 {
-                    // 🔧 Enhanced channel configuration
+                    // Enhanced channel configuration
                     c.ServiceConfig = new ServiceConfig
                     {
                         MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() },
                         LoadBalancingConfigs = { new RoundRobinConfig() },
                     };
 
-                    // 🔧 Set channel options for better reliability
+                    // Set channel options for better reliability
                     c.MaxReceiveMessageSize = 4 * 1024 * 1024; // 4MB
                     c.MaxSendMessageSize = 4 * 1024 * 1024; // 4MB
                     c.MaxRetryAttempts = 3;
@@ -93,7 +93,7 @@ namespace Shared.Extensions
                     c.MaxRetryBufferPerCallSize = 1024 * 1024; // 1MB
 
                     Console.WriteLine(
-                        $"🔧 {typeof(T).Name}: Channel configured with retry policy and size limits"
+                        $"{typeof(T).Name}: Channel configured with retry policy and size limits"
                     );
                 });
 
@@ -115,7 +115,7 @@ namespace Shared.Extensions
                     InitialBackoff = TimeSpan.FromSeconds(1),
                     MaxBackoff = TimeSpan.FromSeconds(10),
                     BackoffMultiplier = 2,
-                    // 🔧 Only retry on transient errors
+                    // Only retry on transient errors
                     RetryableStatusCodes =
                     {
                         StatusCode.Unavailable,

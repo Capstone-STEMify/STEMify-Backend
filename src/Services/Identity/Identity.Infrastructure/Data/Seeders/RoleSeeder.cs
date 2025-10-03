@@ -30,7 +30,7 @@ public class RoleSeeder : IRoleSeeder
 
     public async Task SeedRolesAsync(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("🔐 Seeding system roles...");
+        _logger.LogInformation("Seeding system roles...");
 
         // Use domain constants instead of hardcoded values
         var roles = SeedDataConstants.DefaultRoles.All;
@@ -40,7 +40,7 @@ public class RoleSeeder : IRoleSeeder
             await SeedRole(roleData, cancellationToken);
         }
 
-        _logger.LogInformation("✅ Role seeding completed");
+        _logger.LogInformation(" Role seeding completed");
     }
 
     private async Task SeedRole(string roleName, CancellationToken cancellationToken)
@@ -62,13 +62,13 @@ public class RoleSeeder : IRoleSeeder
                 var result = await _roleManager.CreateAsync(role);
                 if (result.Succeeded)
                 {
-                    _logger.LogInformation("✅ Created role: {RoleName}", roleName);
+                    _logger.LogInformation("Created role: {RoleName}", roleName);
                 }
                 else
                 {
                     var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                     _logger.LogError(
-                        "❌ Failed to create role {RoleName}: {Errors}",
+                        "Failed to create role {RoleName}: {Errors}",
                         roleName,
                         errors
                     );
@@ -86,7 +86,7 @@ public class RoleSeeder : IRoleSeeder
         {
             _logger.LogError(
                 ex,
-                "❌ Unexpected error seeding role {RoleName}: {Message}",
+                "Unexpected error seeding role {RoleName}: {Message}",
                 roleName,
                 ex.Message
             );
@@ -109,7 +109,7 @@ public class RoleSeeder : IRoleSeeder
             catch (Exception ex)
             {
                 _logger.LogWarning(
-                    "⚠️ Role existence check attempt {Attempt}/{MaxRetries} failed for {RoleName}: {Message}",
+                    "Role existence check attempt {Attempt}/{MaxRetries} failed for {RoleName}: {Message}",
                     attempt,
                     maxRetries,
                     roleName,
@@ -119,7 +119,7 @@ public class RoleSeeder : IRoleSeeder
                 if (attempt == maxRetries)
                 {
                     _logger.LogError(
-                        "❌ Failed to check role existence for {RoleName} after {MaxRetries} attempts",
+                        "Failed to check role existence for {RoleName} after {MaxRetries} attempts",
                         roleName,
                         maxRetries
                     );

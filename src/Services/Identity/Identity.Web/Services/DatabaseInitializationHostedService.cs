@@ -211,7 +211,7 @@ public class DatabaseInitializationHostedService(
         CancellationToken cancellationToken
     )
     {
-        logger.LogInformation("🏗️ Creating database and applying migrations...");
+        logger.LogInformation("Creating database and applying migrations...");
 
         await context.Database.MigrateAsync(cancellationToken);
         logger.LogInformation("Database structure created");
