@@ -34,6 +34,21 @@ jobs:
       # pgAdmin password for database administration
       PGADMIN_PASSWORD: ${{ secrets.PGADMIN_PASSWORD || 'admin' }}
       RABBITMQ_URL: ${{ secrets.RABBITMQ_URL || 'amqp://guest:guest@localhost:5672' }}
+      CLIENT_APP_URL: ${{ secrets.CLIENT_APP_URL }}
+      # Cloudinary
+      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+      # SendGrid
+      SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+      SENDGRID_FROM_EMAIL: ${{ secrets.SENDGRID_FROM_EMAIL }}
+      SENDGRID_FROM_NAME: ${{ secrets.SENDGRID_FROM_NAME }}
+      # Redis
+      REDIS_HOST: ${{ secrets.REDIS_HOST || 'localhost' }}
+      REDIS_PORT: ${{ secrets.REDIS_PORT || '6379' }}
+      REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD || '' }}
+      REDIS_SSL: ${{ secrets.REDIS_SSL || 'false' }}
+      REDIS_ABORT_ON_CONNECT_FAIL: ${{ secrets.REDIS_ABORT_ON_CONNECT_FAIL || 'false' }}
 
     steps:
     - name: 📥 Checkout Code
