@@ -125,7 +125,7 @@ jobs:
         azd deploy stemify-postgres --no-prompt
         
         echo "⏳ Waiting for PostgreSQL to be fully ready (60 seconds)..."
-        sleep 60
+        sleep 20
         
         echo "🔍 Checking PostgreSQL health..."
         # Give extra time for health probes to stabilize
@@ -137,7 +137,7 @@ jobs:
         azd deploy identity --no-prompt
         
         echo "⏳ Waiting for Identity service readiness (45 seconds)..."
-        sleep 45
+        sleep 25
         
         azd deploy identity-api --no-prompt
         
@@ -147,7 +147,18 @@ jobs:
       run: |
        echo "🔧 Setting RabbitMQ environment variables..."
        azd env set RABBITMQ_URL "${RABBITMQ_URL:-amqp://guest:guest@localhost:5672}" || true
-    
+       azd env set CLOUDINARY_CLOUDNAME "${CLOUDINARY_CLOUD_NAME}" || true
+       azd env set CLOUDINARY_APIKEY "${CLOUDINARY_API_KEY}" || true
+       azd env set CLOUDINARY_APISECRET "${CLOUDINARY_API_SECRET}" || true
+       azd env set SENDGRID_APIKEY "${SENDGRID_API_KEY}" || true
+       azd env set SENDGRID_FROMEMAIL "${SENDGRID_FROM_EMAIL}" || true
+       azd env set SENDGRID_FROMNAME "${SENDGRID_FROM_NAME}" || true
+       azd env set REDIS_HOST "${REDIS_HOST}" || true
+       azd env set REDIS_PORT "${REDIS_PORT}" || true
+       azd env set REDIS_PASSWORD "${REDIS_PASSWORD}" || true
+       azd env set REDIS_SSL "${REDIS_SSL}" || true
+       azd env set REDIS_ABORT_ON_CONNECT_FAIL "${REDIS_ABORT_ON_CONNECT_FAIL}" || true
+
        echo "🔍 RabbitMQ URL configured: ${RABBITMQ_URL:0:20}***"
        echo "✅ RabbitMQ environment configured"
 
