@@ -55,6 +55,9 @@ properties:
             value: Http1AndHttp2
           - name: Kestrel__Endpoints__Http__Url
             value: http://+:{{ targetPortOrDefault 8084 }}
+          - name: ClientApp
+            value: {{ if .Env.CLIENT_APP_URL }}{{ .Env.CLIENT_APP_URL }}{{ else }}https://localhost:3000{{ end }}
+          
         # Add health probes to ensure proper startup order (within Azure limits)
         # probes:
         #   - type: Startup
