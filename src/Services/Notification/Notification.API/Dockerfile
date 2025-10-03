@@ -37,6 +37,11 @@ COPY src/Services/OrderService/Order.Application/Order.Application.csproj src/Se
 COPY src/Services/OrderService/Order.Domain/Order.Domain.csproj src/Services/OrderService/Order.Domain/Order.Domain.csproj
 COPY src/Services/OrderService/Order.Infrastructure/Order.Infrastructure.csproj src/Services/OrderService/Order.Infrastructure/Order.Infrastructure.csproj
 
+# Payment Service
+COPY src/Services/PaymentService/Payment.API/Payment.API.csproj src/Services/PaymentService/Payment.API/Payment.API.csproj
+COPY src/Services/PaymentService/Payment.Application/Payment.Application.csproj src/Services/PaymentService/Payment.Application/Payment.Application.csproj
+COPY src/Services/PaymentService/Payment.Domain/Payment.Domain.csproj src/Services/PaymentService/Payment.Domain/Payment.Domain.csproj
+COPY src/Services/PaymentService/Payment.Infrastructure/Payment.Infrastructure.csproj src/Services/PaymentService/Payment.Infrastructure/Payment.Infrastructure.csproj
 
 # Gateway Service
 COPY src/ApiGateways/ApiGateway/ApiGateway.csproj src/ApiGateways/ApiGateway/ApiGateway.csproj
