@@ -19,20 +19,6 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
 
         public async Task<KitResponse> Handle(CreateKitProductCommand request, CancellationToken cancellationToken)
         {
-            var components = new List<Domain.Entities.Component>();
-
-            foreach (var c in request.Components)
-            {
-                string imageUrl = await UploadComponentImageAsync(c.ImageBytes, c.Name, cancellationToken);
-
-                components.Add(new Domain.Entities.Component
-                {
-                    Name = c.Name,
-                    Description = c.Description,
-                    ImageUrl = imageUrl,
-                });
-            }
-
             var kit = new Domain.Entities.KitProduct
             {
                 Name = request.Name,
@@ -105,19 +91,6 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
             return kitImages;
         }
 
-        private async Task<string> UploadComponentImageAsync(byte[] imageBytes, string name, CancellationToken cancellationToken)
-        {
-            if (imageBytes == null || imageBytes.Length == 0)
-                return string.Empty;
-
-            var uploadRequest = new UploadImageBytesRequest
-            {
-                FileBytes = imageBytes,
-                FileName = $"{name}-component"
-            };
-
-            var result = await _cloudinaryService.UploadImageAsync(uploadRequest);
-            return result.AssetUrl;
-        }
+        
     }
 }

@@ -46,15 +46,6 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductById
                     ImageUrl = img.ImageUrl,
                     AltText = img.AltText
                 }) },
-                Components = { kit.KitComponents.Select(c => new KitComponentDetail
-                {
-                    Id = c.Id,
-                    Quantity = c.Quantity,
-                    Name = c.Component.Name,
-                    Description = c.Component.Description,
-                    ImageUrl = c.Component.ImageUrl,
-                    IsMainComponent = c.IsMainComponent
-                }) },
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     kit.CreatedDate
                 ),
@@ -65,6 +56,20 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductById
                         )
                         : null,
             };
+
+            // AddRange vào RepeatedField
+            response.Components.AddRange(
+                kit.KitComponents.Select(kc => new KitComponentModel
+                {
+                    Id = kc.Id,
+                    ComponentId = kc.ComponentId,
+                    Name = kc.Component.Name,
+                    Quantity = kc.Quantity,
+                    IsMainComponent = kc.IsMainComponent,
+                    Description = kc.Component.Description,
+                    ImageUrl = kc.Component.ImageUrl
+                })
+            );
 
             return response;
 

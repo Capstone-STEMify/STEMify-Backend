@@ -7,7 +7,7 @@ using Shared.Protos.Product;
 
 namespace Product.API.Services
 {
-    public class ComponentGrpcService : ComponentService.ComponentServiceBase
+    public class ComponentGrpcService : GrpcComponentService.GrpcComponentServiceBase
     {
         private readonly IMediator _mediator;
 
