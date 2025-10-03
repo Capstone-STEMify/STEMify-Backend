@@ -38,8 +38,11 @@ namespace Cart.Application.Features.Carts.Handlers
                 await _unitOfWork.Carts.DeleteCartInCookieAsync(userId);
             }
 
-            var getCartQuery = new GetCartQuery { UserId = request.UserId };
-            return await _mediator.Send(getCartQuery, cancellationToken);
+            return new CartResponse
+            {
+                UserId = userId,
+                TotalPrice = 0
+            };
         }
 
         private async Task ClearDatabaseCartAsync(string userId, CancellationToken cancellationToken)

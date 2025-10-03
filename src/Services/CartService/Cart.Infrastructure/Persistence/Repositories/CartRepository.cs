@@ -26,6 +26,175 @@ namespace Cart.Infrastructure.Persistence.Repositories
             _logger = logger;
         }
 
+        //public async Task<List<CartItemDTO>> SaveCartToCookieAsync(int productId, string? userId, int quantity = 1)
+        //{
+        //    try
+        //    {
+        //        var cartItems = await GetCookieCartAsDictionaryAsync(userId);
+
+        //        if (cartItems.TryGetValue(productId, out var item))
+        //        {
+        //            // Update quantity if item exists
+        //            item.Quantity = quantity;
+        //        }
+        //        else
+        //        {
+        //            // Add new item
+        //            item = new CartItemDTO
+        //            {
+        //                ItemId = productId,
+        //                Quantity = quantity
+        //            };
+        //            cartItems[productId] = item;
+        //        }
+
+        //        var updatedCartList = cartItems.Values.ToList();
+        //        await SaveCartItemsToCookieAsync(updatedCartList, userId);
+
+        //        _logger.LogInformation("Saved course {CourseId} with quantity {Quantity} to cookie cart for user {UserId}",
+        //            productId, quantity, userId);
+
+        //        return updatedCartList;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError(ex, "Error saving course {CourseId} to cookie cart for user {UserId}", productId, userId);
+        //        throw new Exception("An error occurred while saving the cart to cookie: " + ex.Message);
+        //    }
+        //}
+
+        public async Task<List<CartItemDTO>> AddToCookieCartAsync(int productId, string? userId, int quantityToAdd = 1)
+        {
+            try
+            {
+                var cartItems = await GetCookieCartAsDictionaryAsync(userId);
+
+                if (cartItems.TryGetValue(productId, out var item))
+                {
+                    // Increment quantity if item exists
+                    item.Quantity += quantityToAdd;
+                }
+                else
+                {
+                    // Add new item
+                    item = new CartItemDTO
+                    {
+                        ItemId = productId,
+                        Quantity = quantityToAdd
+                    };
+                    cartItems[productId] = item;
+                }
+
+                var updatedCartList = cartItems.Values.ToList();
+                await SaveCartItemsToCookieAsync(updatedCartList, userId);
+
+                _logger.LogInformation("Added {Quantity} of product {ProductId} to cookie cart for user {UserId}",
+                    quantityToAdd, productId, userId);
+
+                return updatedCartList;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error adding product {ProductId} to cookie cart for user {UserId}", productId, userId);
+                throw new Exception("An error occurred while adding to cart: " + ex.Message);
+            }
+        }
+
+        public async Task<List<CartItemDTO>> RemoveItemAndGetUpdatedCartAsync(int productId, string? userId)
+        {
+            try
+            {
+                var cartItems = await GetCookieCartAsDictionaryAsync(userId);
+                cartItems.Remove(productId);
+
+                var updatedCartList = cartItems.Values.ToList();
+                await SaveCartItemsToCookieAsync(updatedCartList, userId);
+
+                _logger.LogInformation("Removed product {ProductId} from cookie cart for user {UserId}", productId, userId);
+
+                return updatedCartList;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error removing product {ProductId} from cookie cart for user {UserId}", productId, userId);
+                throw new Exception("An error occurred while removing the item: " + ex.Message);
+            }
+        }
+
+        public async Task<List<CartItemDTO>> UpdateCookieCartItemAsync(int productId, string? userId, int quantityChange)
+        {
+            try
+            {
+                // Get current cart from cookie
+                var cartItems = await GetCookieCartAsDictionaryAsync(userId);
+
+                // Update quantity
+                if (cartItems.ContainsKey(productId))
+                {
+                    cartItems[productId].Quantity += quantityChange;
+
+                    if (cartItems[productId].Quantity <= 0)
+                    {
+                        cartItems.Remove(productId);
+                    }
+                }
+                else if (quantityChange > 0)
+                {
+                    cartItems[productId] = new CartItemDTO
+                    {
+                        ItemId = productId,
+                        Quantity = quantityChange
+                    };
+                }
+
+                // Save updated cart to cookie
+                var updatedCartList = cartItems.Values.ToList();
+                await SaveCartItemsToCookieAsync(updatedCartList, userId);
+
+                _logger.LogInformation("Updated cart item {ProductId} with quantity change {QuantityChange} for user {UserId}",
+                    productId, quantityChange, userId);
+
+                return updatedCartList;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating cookie cart item {ProductId} for user {UserId}", productId, userId);
+                throw new Exception("An error occurred while updating the cart item: " + ex.Message);
+            }
+        }
+
+        private async Task<Dictionary<int, CartItemDTO>> GetCookieCartAsDictionaryAsync(string? userId)
+        {
+            string savedCart;
+            if (string.IsNullOrEmpty(userId))
+            {
+                savedCart = _httpContextAccessor.HttpContext?.Request.Cookies["Cart"] ?? string.Empty;
+            }
+            else
+            {
+                savedCart = _httpContextAccessor.HttpContext?.Request.Cookies[$"Cart_{userId}"] ?? string.Empty;
+            }
+
+            if (string.IsNullOrEmpty(savedCart))
+            {
+                return new Dictionary<int, CartItemDTO>();
+            }
+
+            return await Task.FromResult(CartUtil.GetCartFromCookie(savedCart));
+        }
+
+        private async Task SaveCartItemsToCookieAsync(List<CartItemDTO> cartItems, string? userId)
+        {
+            var strItemsInCart = CartUtil.ConvertCartToString(cartItems);
+            CartUtil.SaveCartToCookie(
+                _httpContextAccessor.HttpContext.Request,
+                _httpContextAccessor.HttpContext.Response,
+                strItemsInCart,
+                userId);
+
+            await Task.CompletedTask;
+        }
+
         public async Task RemoveItemFromCookieCartAsync(int courseId, string? userId)
         {
             try

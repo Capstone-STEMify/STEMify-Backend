@@ -2,9 +2,11 @@
 using Cart.Application.Common.Interfaces.Cache;
 using Cart.Application.Features.Carts.Commands;
 using Cart.Application.Features.Carts.Queries;
+using Cart.Application.Models;
 using Cart.Application.Specifications;
 using MediatR;
 using Shared.Protos.Cart;
+using Shared.Protos.Product;
 
 namespace Cart.Application.Features.Carts.Handlers
 {
@@ -42,16 +44,75 @@ namespace Cart.Application.Features.Carts.Handlers
             {
                 // Update database cart for authenticated users
                 await UpdateDatabaseCartAsync(userId, request.ProductId, request.Quantity, cancellationToken);
+
+                var getCartQuery = new GetCartQuery { UserId = request.UserId };
+                return await _mediator.Send(getCartQuery, cancellationToken);
             }
             else
             {
                 // Update cookie cart for guest users
-                await UpdateCookieCartAsync(userId, request.ProductId, request.Quantity, cancellationToken);
+                var updatedCartItems = await _unitOfWork.Carts.UpdateCookieCartItemAsync(
+                    request.ProductId,
+                    userId,
+                    request.Quantity);
+
+                // Build and return response from updated data
+                return await BuildCookieCartResponseFromMemory(updatedCartItems, cancellationToken);
+            }
+        }
+
+        private async Task<CartResponse> BuildCookieCartResponseFromMemory(
+            List<CartItemDTO> cartItems,
+            CancellationToken cancellationToken)
+        {
+            if (!cartItems.Any())
+            {
+                return new CartResponse
+                {
+                    UserId = null,
+                    TotalPrice = 0
+                };
             }
 
-            // Return updated cart
-            var getCartQuery = new GetCartQuery { UserId = request.UserId };
-            return await _mediator.Send(getCartQuery, cancellationToken);
+            var productIds = cartItems.Select(ci => ci.ItemId).ToList();
+            var products = new List<ProductResponse>();
+            foreach (var productId in productIds)
+            {
+                var product = await _productCacheService.GetByIdAsync(productId, cancellationToken);
+                if (product != null)
+                    products.Add(product);
+            }
+
+            var cartItemResponses = new List<CartItemResponse>();
+            double totalPrice = 0;
+
+            foreach (var cartItem in cartItems)
+            {
+                var product = products.FirstOrDefault(p => p.Id == cartItem.ItemId);
+                if (product != null)
+                {
+                    var subtotal = product.Price * cartItem.Quantity;
+                    totalPrice += subtotal;
+
+                    cartItemResponses.Add(new CartItemResponse
+                    {
+                        ProductId = cartItem.ItemId,
+                        Name = product.Name,
+                        Description = product.Description ?? string.Empty,
+                        ImageUrl = product.ImageUrl ?? string.Empty,
+                        Quantity = cartItem.Quantity,
+                        UnitPrice = product.Price,
+                        Subtotal = subtotal
+                    });
+                }
+            }
+
+            return new CartResponse
+            {
+                UserId = null,
+                Items = { cartItemResponses },
+                TotalPrice = totalPrice
+            };
         }
 
         private async Task UpdateDatabaseCartAsync(string userId, int productId, int quantityChange, CancellationToken cancellationToken)
@@ -100,38 +161,6 @@ namespace Cart.Application.Features.Carts.Handlers
             // If quantityChange is negative and item doesn't exist, do nothing
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-        }
-
-        private async Task UpdateCookieCartAsync(string userId, int productId, int quantityChange, CancellationToken cancellationToken)
-        {
-            // Get current cookie cart
-            var cookieCartItems = await _unitOfWork.Carts.GetCookieCartAsync(userId);
-
-            // Find existing item
-            var existingItem = cookieCartItems.FirstOrDefault(ci => ci.ItemId == productId);
-
-            if (existingItem != null)
-            {
-                // Increment or decrement the quantity
-                existingItem.Quantity += quantityChange;
-
-                if (existingItem.Quantity <= 0)
-                {
-                    // Remove item if quantity becomes 0 or negative
-                    await _unitOfWork.Carts.RemoveItemFromCookieCartAsync(productId, userId);
-                }
-                else
-                {
-                    // Update with new quantity
-                    await _unitOfWork.Carts.SaveCartToCookieAsync(productId, userId, existingItem.Quantity);
-                }
-            }
-            else if (quantityChange > 0)
-            {
-                // Add new item only if quantityChange is positive
-                await _unitOfWork.Carts.SaveCartToCookieAsync(productId, userId, quantityChange);
-            }
-            // If quantityChange is negative and item doesn't exist, do nothing
         }
     }
 }

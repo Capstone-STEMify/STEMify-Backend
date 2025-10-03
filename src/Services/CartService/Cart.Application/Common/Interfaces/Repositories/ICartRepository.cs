@@ -10,5 +10,7 @@ namespace Cart.Application.Common.Interfaces.Repositories
         Task<int> NumberOfItemsInCookieCartAsync(string? userId);
         Task<List<CartItemDTO>> GetCookieCartAsync(string? userId);
         Task SaveCartToCookieAsync(int productId, string? userId, int quantity = 1);
+        Task<List<CartItemDTO>> UpdateCookieCartItemAsync(int productId, string? userId, int quantityChange);
+        Task<List<CartItemDTO>> RemoveItemAndGetUpdatedCartAsync(int productId, string? userId);
     }
 }
