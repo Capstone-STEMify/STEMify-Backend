@@ -1,9 +1,19 @@
 ﻿using Caching.Cache;
+using Cart.Application.Common.Interfaces;
+using Cart.Application.Common.Interfaces.Cache;
+using Cart.Application.Common.Interfaces.Grpc;
+using Cart.Application.Common.Interfaces.Repositories;
+using Cart.Infrastructure.Persistence;
+using Cart.Infrastructure.Persistence.Repositories;
+using Cart.Infrastructure.Services.Cache;
+using Cart.Infrastructure.Services.Grpc;
 using Contracts.Abstractions.Services;
+using Infrastructure.Abstractions.Services.Data;
 using Infrastructure.Abstractions.Services.File;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Extensions;
+using Shared.Protos.Product;
 using Shared.Protos.User;
 using Sieve.Services;
 
@@ -17,11 +27,16 @@ namespace Cart.Infrastructure.Extensions
         )
         {
             var grpcIdentityUrl = GetGrpcUrl(config, "GrpcIdentityUrl", "identity-api");
+            var grpcProductUrl = GetGrpcUrl(config, "GrpcProductUrl", "product-api");
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
-            //services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
+            services.AddScoped<ICartUnitOfWork, CartUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();
+            services.AddDistributedMemoryCache();
+            services.AddHttpContextAccessor();
+            services.AddScoped<ISerializeService, SerializeService>();
+            services.AddScoped<ICartRepository, CartRepository>();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];
@@ -36,10 +51,16 @@ namespace Cart.Infrastructure.Extensions
             {
                 options.Configuration = connectionString;
             });
+
             services.AddScoped<ICacheRedis, CacheRedis>();
+
             services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
-            //services.AddScoped<IUserCacheService, UserCacheService>();
-            //services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+            services.AddScoped<IUserCacheService, UserCacheService>();
+            services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+
+            services.AddConfiguredGrpcClient<ProductService.ProductServiceClient>(grpcProductUrl);
+            services.AddScoped<IProductCacheService, ProductCacheService>();
+            services.AddScoped<IGrpcProductClient, GrpcProductClient>();
 
             return services;
         }
@@ -76,6 +97,7 @@ namespace Cart.Infrastructure.Extensions
             {
                 "GrpcResourceUrl" => "https://localhost:7003",
                 "GrpcIdentityUrl" => "https://localhost:7002",
+                "GrpcProductUrl" => "https://localhost:7005",
                 _ => "http://localhost:8080",
             };
 

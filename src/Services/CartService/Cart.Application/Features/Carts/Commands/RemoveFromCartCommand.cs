@@ -7,7 +7,7 @@ namespace Cart.Application.Features.Carts.Commands
     public class RemoveFromCartCommand : IRequest<CartResponse>
     {
         public int ProductId { get; set; }
-        public string UserId { get; set; }
+        public string? UserId { get; set; }
     }
 
     public class RemoveFromCartCommandValidator : AbstractValidator<RemoveFromCartCommand>
@@ -16,8 +16,6 @@ namespace Cart.Application.Features.Carts.Commands
         {
             RuleFor(x => x.ProductId)
                 .GreaterThan(0).WithMessage("ProductId must be a positive integer.");
-            RuleFor(x => x.UserId)
-                .NotEmpty().WithMessage("User ID is required.");
         }
     }
 }

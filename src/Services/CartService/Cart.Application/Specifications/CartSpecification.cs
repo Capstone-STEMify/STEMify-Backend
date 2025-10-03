@@ -7,8 +7,9 @@ namespace Cart.Application.Specifications
         public CartByUserIdSpecification(string userId)
         {
             Query
-                .Where(c => c.UserId == userId && c.Status == Shared.Enums.CartStatus.Active)
-                .Include(c => c.CartItems);
+                .Include(c => c.CartItems)
+                    .Where(c => c.UserId == userId && c.Status == Shared.Enums.CartStatus.Active)
+                    .OrderByDescending(c => c.CreatedDate);
         }
     }
 }

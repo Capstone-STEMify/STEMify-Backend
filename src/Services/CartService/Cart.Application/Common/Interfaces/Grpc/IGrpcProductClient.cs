@@ -1,7 +1,9 @@
-﻿namespace Cart.Application.Common.Interfaces.Grpc
+﻿using Shared.Protos.Product;
+
+namespace Cart.Application.Common.Interfaces.Grpc
 {
     public interface IGrpcProductClient
     {
-        //Task<ProductDetail> GetProductByIdAsync(int productId);
+        Task<ProductResponse> GetProductByIdAsync(int productId);
     }
 }

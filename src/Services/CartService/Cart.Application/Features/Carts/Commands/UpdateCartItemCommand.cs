@@ -6,7 +6,7 @@ namespace Cart.Application.Features.Carts.Commands
 {
     public class UpdateCartItemCommand : IRequest<CartResponse>
     {
-        public string UserId { get; set; }
+        public string? UserId { get; set; }
         public int ProductId { get; set; }
         public int Quantity { get; set; } = 1;
     }
@@ -17,8 +17,6 @@ namespace Cart.Application.Features.Carts.Commands
         {
             RuleFor(x => x.ProductId)
                 .GreaterThan(0).WithMessage("ProductId must be a positive integer.");
-            RuleFor(x => x.UserId)
-                .NotEmpty().WithMessage("User ID is required.");
             RuleFor(x => x.Quantity)
                 .NotEmpty().WithMessage("Quantity is required.");
         }

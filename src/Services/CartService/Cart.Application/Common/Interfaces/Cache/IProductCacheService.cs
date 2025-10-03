@@ -1,7 +1,9 @@
-﻿namespace Cart.Application.Common.Interfaces.Cache
+﻿using Shared.Protos.Product;
+
+namespace Cart.Application.Common.Interfaces.Cache
 {
     public interface IProductCacheService
     {
-        //Task<ProductDetail> GetByIdAsync(int id, CancellationToken cancellationToken);
+        Task<ProductResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
     }
 }

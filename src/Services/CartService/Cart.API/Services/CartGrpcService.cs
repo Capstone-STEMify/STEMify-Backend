@@ -1,8 +1,7 @@
-﻿using Google.Protobuf.WellKnownTypes;
+﻿using Cart.Application.Features.Carts.Commands;
+using Cart.Application.Features.Carts.Queries;
 using Grpc.Core;
 using MediatR;
-using Cart.Application.Features.Carts.Commands;
-using Cart.Application.Features.Carts.Queries;
 using Shared.Protos.Cart;
 
 namespace Cart.API.Services
@@ -60,7 +59,6 @@ namespace Cart.API.Services
 
             return result;
         }
-
 
         public override async Task<CartResponse> ClearCart(
             ClearCartRequest request,
