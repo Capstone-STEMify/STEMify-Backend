@@ -57,6 +57,10 @@ properties:
             value: Production
           - name: Kestrel__Endpoints__Http__Protocols
             value: Http1AndHttp2
+          - name: Kestrel__Endpoints__Http__Url
+          value: http://0.0.0.0:{{ targetPortOrDefault 8083 }}
+          - name: ASPNETCORE_URLS
+          value: http://+:{{ targetPortOrDefault 8083 }}
         # Add health probes to ensure proper startup order
         # probes:
         #   - type: Startup

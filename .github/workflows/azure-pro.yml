@@ -65,6 +65,14 @@ jobs:
     - name: 🛠️ Install .NET Aspire Workload
       run: dotnet workload install aspire
 
+    - name: 📝 Regenerate Aspire Manifest
+      run: |
+        echo "📝 Regenerating manifest.json from Program.cs..."
+        dotnet run --project src/Services/STEMify-Backend/STEMify-Backend.AppHost \
+          --publisher manifest \
+          --output-path src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json
+        echo "✅ Manifest regenerated successfully"
+
     - name: 🔐 Azure Login
       uses: azure/login@v2
       with:
@@ -167,38 +175,30 @@ jobs:
     - name: 📊 Deploy Application Services (Force Redeploy)
       run: |
         echo "📊 Step 3: Deploy application services with updated passwords..."
-        
+
         # Check if we need to force redeploy due to password change
         if [ "$POSTGRES_PASSWORD" != "admin" ]; then
           echo "🔄 Force redeploying application services to ensure password sync..."
         fi
-        
-        # Deploy classroom and resource services in parallel since they don't depend on each other
-        azd deploy classroom-api --no-prompt &
-        azd deploy resource-api --no-prompt &
-        
-        # Wait for both to complete
-        wait
-        
+
+        # Deploy all application services
+        azd deploy classroom-api --no-prompt
+        azd deploy resource-api --no-prompt
+        azd deploy notification-api --no-prompt
+        azd deploy product-api --no-prompt
+        azd deploy order-api --no-prompt
+
         echo "⏳ Waiting for application services readiness (30 seconds)..."
         sleep 30
 
     - name: 🌐 Deploy Gateway and Supporting Services
       run: |
         echo "🌐 Step 4: Deploy gateway and supporting services..."
-        
-        # Deploy pgAdmin for database administration
-        azd deploy pgadmin --no-prompt &
-        
-        # Deploy saga orchestrator
-        azd deploy saga-orchestrator --no-prompt &
 
-        # Deploy notification service
-        azd deploy notification-api --no-prompt &
-        
-        # Wait for both to complete
-        wait
-        
+        # Deploy supporting services sequentially to avoid concurrent build/publish locks
+        azd deploy pgadmin --no-prompt
+        azd deploy saga-orchestrator --no-prompt
+
         echo "⏳ Waiting for supporting services readiness (20 seconds)..."
         sleep 20
     
@@ -232,7 +232,7 @@ jobs:
         echo "📋 Deployment Summary:"
         echo "1. ✅ PostgreSQL Database (with health probes)"
         echo "2. ✅ Identity Services (with database readiness checks)"
-        echo "3. ✅ Application Services (Classroom & Resource APIs)"
+        echo "3. ✅ Application Services (Classroom, Resource, Notification, Product, Order APIs)"
         echo "4. ✅ Supporting Services (pgAdmin & Saga Orchestrator)"
         echo "5. ✅ API Gateway (final routing layer)"
         echo ""
