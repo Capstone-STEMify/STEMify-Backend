@@ -37,24 +37,20 @@ properties:
             value: "true"
           - name: OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY
             value: in_memory
-          - name: services__classroom-api__http__0
-            value: https://classroom-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
-          - name: services__classroom-api__https__0
-            value: https://classroom-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
-          - name: services__identity__http__0
-            value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
-          - name: services__identity__https__0
-            value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
-          - name: services__resource-api__http__0
-            value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
-          - name: services__resource-api__https__0
-            value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
-          - name: GrpcClassroomUrl
-            value: http://classroom-api:8081
-          - name: GrpcResourceUrl
-            value: http://resource-api:8082
           - name: IdentityServiceUrl
             value: http://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          - name: ReverseProxy__Clusters__orderCluster__Destinations__d1__Address
+            value: https://order-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          - name: ReverseProxy__Clusters__productCluster__Destinations__d1__Address
+            value: https://product-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          - name: ReverseProxy__Clusters__identityCluster__Destinations__d1__Address
+            value: https://identity-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          - name: ReverseProxy__Clusters__notificationCluster__Destinations__d1__Address
+            value: https://notification-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          - name: ReverseProxy__Clusters__classroomCluster__Destinations__d1__Address
+            value: https://classroom-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          - name: ReverseProxy__Clusters__resourceCluster__Destinations__d1__Address
+            value: https://resource-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ClientApp
             value: {{ if .Env.CLIENT_APP_URL }}{{ .Env.CLIENT_APP_URL }}{{ else }}https://localhost:3000{{ end }}
           - name: RedisConfig__Host
@@ -63,8 +59,15 @@ properties:
             value: {{ if .Env.REDIS_PORT }}{{ .Env.REDIS_PORT }}{{ else }}6379{{ end }}
           - name: RedisConfig__Password
             value: {{ if .Env.REDIS_PASSWORD }}{{ .Env.REDIS_PASSWORD }}{{ else }}{{ end }}
+          - name: RedisConfig__Ssl
+            value: {{ if .Env.REDIS_SSL }}{{ .Env.REDIS_SSL }}{{ else }}false{{ end }}
+          - name: RedisConfig__AbortOnConnectFail
+            value: {{ if .Env.REDIS_ABORT_ON_CONNECT_FAIL }}{{ .Env.REDIS_ABORT_ON_CONNECT_FAIL }}{{ else }}false{{ end }}
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
+          - name: tenant
+            value: {{ if .Env.HAHA_TEST }}{{ .Env.HAHA_TEST }}{{ else }}default{{ end }}
+          
           # - name: ASPNETCORE_URLS
           #   value: http://+:{{ targetPortOrDefault 8085 }}
           #  Add environment variables to support dual protocol
