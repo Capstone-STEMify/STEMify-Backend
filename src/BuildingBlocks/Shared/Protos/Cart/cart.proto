@@ -15,26 +15,26 @@ service CartService {
     };
   }
 
-  rpc UpdateCartItem (UpdateCartItemRequest) returns (google.protobuf.Empty) {
+  rpc UpdateCartItem (UpdateCartItemRequest) returns (CartResponse) {
     option (google.api.http) = {
       post: "/api/carts/{userId}/items"
       body: "*"
     };
   }
 
-  rpc RemoveFromCart (RemoveFromCartRequest) returns (google.protobuf.Empty) {
+  rpc RemoveFromCart (RemoveFromCartRequest) returns (CartResponse) {
     option (google.api.http) = {
       delete: "/api/carts/{userId}/items/{productId}"
     };
   }
 
-  rpc ClearCart (ClearCartRequest) returns (google.protobuf.Empty) {
+  rpc ClearCart (ClearCartRequest) returns (CartResponse) {
     option (google.api.http) = {
       delete: "/api/carts/{userId}"
     };
   }
 
-  rpc CheckoutCart (CheckoutCartRequest) returns (CartResponse) {
+  rpc CheckoutCart (CheckoutCartRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
       post: "/api/carts/{userId}/checkout"
       body: "*"
@@ -50,16 +50,16 @@ enum CartStatus {
 }
 
 message CartItem {
-  string productId = 1;
+  int32 productId = 1;
   int32 quantity = 2;
   double unitPrice = 3;
   double subtotal = 4;
 }
 
 message CartResponse {
-  string id = 1;
+  int32 id = 1;
   string userId = 2;
-  CartStatus status = 3;
+  string status = 3;
   google.protobuf.Timestamp createdDate = 4;
   google.protobuf.Timestamp lastModifiedDate = 5;
   repeated CartItem items = 6;
@@ -72,13 +72,13 @@ message GetCartRequest {
 
 message UpdateCartItemRequest {
   string userId = 1;
-  string productId = 2;
+  int32 productId = 2;
   int32 quantity = 3;
 }
 
 message RemoveFromCartRequest {
   string userId = 1;
-  string productId = 2;
+  int32 productId = 2;
 }
 
 message ClearCartRequest {
