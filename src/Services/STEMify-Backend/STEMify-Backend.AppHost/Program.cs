@@ -11,9 +11,13 @@ var classroomDb = postgres.AddDatabase("stemifyclassroom");
 var resourceDb = postgres.AddDatabase("stemifyresource");
 
 var notificationDb = postgres.AddDatabase("stemifynotification");
+
 var productDb = postgres.AddDatabase("stemifyproduct");
+
 var orderDb = postgres.AddDatabase("stemifyorder");
 var paymentDb = postgres.AddDatabase("stemifypayment");
+
+var cartDb = postgres.AddDatabase("stemifycart");
 
 // // Add pgAdmin for database administration (Production)
 // var pgAdmin = builder
@@ -147,6 +151,13 @@ var paymentApiService = builder
     .WaitFor(paymentDb)
     .WaitFor(rabbitmq);
 
+var cartApiService = builder
+    .AddProject<Projects.Cart_API>("cart-api")
+    .WithExternalHttpEndpoints()
+    .WithReference(cartDb)
+    .WaitFor(postgres)
+    .WaitFor(cartDb);
+
 var apiGateway = builder
     .AddProject<Projects.ApiGateway>("apigateway")
     .WithExternalHttpEndpoints()
@@ -162,6 +173,7 @@ var apiGateway = builder
     .WaitFor(notificationApiService)
     .WaitFor(productApiService)
     .WaitFor(orderApiService)
+    .WaitFor(cartApiService)
     .WaitFor(paymentApiService);
 
 builder.Build().Run();

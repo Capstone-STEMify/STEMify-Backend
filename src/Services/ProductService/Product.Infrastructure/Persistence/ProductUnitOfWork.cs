@@ -16,6 +16,7 @@ namespace Product.Infrastructure.Persistence
         public IKitProductRepository KitProducts { get; }
         public IKitImageRepository KitImages { get; }
         public IComponentRepository Components { get; }
+        public IProductRepository Products { get; set; }
         public IKitComponentRepository KitComponents { get; }
 
 
@@ -31,6 +32,7 @@ namespace Product.Infrastructure.Persistence
             IEducationalProductRepository educationalProductRepository,
             IKitProductRepository kitProductRepository,
             IKitImageRepository kitImageRepository,
+            IProductRepository productRepository,
             IComponentRepository componentRepository,
             IKitComponentRepository kitComponentRepository
         )
@@ -41,6 +43,7 @@ namespace Product.Infrastructure.Persistence
             KitProducts = kitProductRepository;
             KitImages = kitImageRepository;
             Components = componentRepository;
+            Products = productRepository;
             KitComponents = kitComponentRepository;
         }
 

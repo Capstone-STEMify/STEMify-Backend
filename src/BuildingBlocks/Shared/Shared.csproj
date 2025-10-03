@@ -19,8 +19,12 @@
   <ItemGroup>
     <Protobuf Include="google\api\*.proto" GrpcServices="None" />
     <None Remove="Protos\Resource\curriculum_course.proto" />
+    <Protobuf Include="Protos\Cart\cart.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\certificates.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\curriculum_enrollments.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Product\product.proto">
+      <GrpcServices>Both</GrpcServices>
+    </Protobuf>
     <Protobuf Include="Protos\Product\component.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Product\kit.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Product\kit_image.proto" GrpcServices="Both" />

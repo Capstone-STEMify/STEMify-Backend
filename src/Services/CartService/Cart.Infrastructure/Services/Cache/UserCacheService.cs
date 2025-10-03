@@ -1,0 +1,57 @@
+﻿using Caching.Cache;
+using Cart.Application.Common.Interfaces.Cache;
+using Cart.Application.Common.Interfaces.Grpc;
+using Microsoft.Extensions.Logging;
+using Shared.Protos.User;
+
+namespace Cart.Infrastructure.Services.Cache
+{
+    public class UserCacheService : IUserCacheService
+    {
+        private readonly ICacheRedis _cache;
+        private readonly IGrpcUserClient _grpcUserClient;
+        private readonly ILogger<UserCacheService> _logger;
+        private readonly TimeSpan _defaultTtl = TimeSpan.FromDays(1);
+
+        public UserCacheService(
+            ICacheRedis cache,
+            IGrpcUserClient grpcUserClient,
+            ILogger<UserCacheService> logger
+        )
+        {
+            _grpcUserClient = grpcUserClient;
+            _cache = cache;
+            _logger = logger;
+        }
+
+        public async Task<GrpcUserResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+        {
+            var key = $"{CacheKeys.Key_User_By_Id}{id}";
+            _logger.LogInformation("Retrieving user with id {id} from cache", id);
+
+            // Check cache
+            var cached = await _cache.GetAsync<GrpcUserResponse>(key);
+            if (cached != null)
+            {
+                _logger.LogInformation("User {id} found in cache", id);
+                return cached;
+            }
+
+            _logger.LogInformation("user {id} not found in cache ==> calling gRPC", id);
+
+            // Call gRPC
+            var user = await _grpcUserClient.GetUserByIdAsync(id);
+            if (user == null)
+            {
+                _logger.LogWarning("User {id} not found via gRPC", id);
+                throw new InvalidOperationException($"User {id} not found from gRPC");
+            }
+
+            // Cache result
+            await _cache.SetAsync(key, user, _defaultTtl);
+            _logger.LogInformation("User {id} cached successfully", id);
+
+            return user;
+        }
+    }
+}
