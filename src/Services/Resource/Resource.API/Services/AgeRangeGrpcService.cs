@@ -141,7 +141,7 @@ namespace Resource.API.Services
             {
                 _logger.LogInformation("🎯 gRPC QueryAgeRanges received: {@Request}", request);
                 _logger.LogInformation(
-                    "🔍 Request metadata: {Headers}",
+                    " Request metadata: {Headers}",
                     string.Join(", ", context.RequestHeaders.Select(h => $"{h.Key}={h.Value}"))
                 );
 
@@ -159,7 +159,7 @@ namespace Resource.API.Services
                 var result = await _mediator.Send(query);
 
                 _logger.LogInformation(
-                    "✅ QueryAgeRanges completed successfully. Result count: {Count}",
+                    " QueryAgeRanges completed successfully. Result count: {Count}",
                     result?.Items?.Count ?? 0
                 );
 
@@ -169,7 +169,7 @@ namespace Resource.API.Services
             {
                 _logger.LogError(
                     ex,
-                    "❌ gRPC QueryAgeRanges failed: {Message} | StackTrace: {StackTrace} | InnerException: {Inner}",
+                    "gRPC QueryAgeRanges failed: {Message} | StackTrace: {StackTrace} | InnerException: {Inner}",
                     ex.Message,
                     ex.StackTrace,
                     ex.InnerException?.Message

@@ -90,7 +90,7 @@ message CreateCourseRequest {
     string createdByUserId = 9;
     int32 ageRangeId = 10;
     repeated int32 curriculumIds = 11;
-    int32 kitId = 12;
+    google.protobuf.Int32Value kitId = 12;
 }
 
 message UpdateCourseRequest {
@@ -189,7 +189,7 @@ message CourseDetail {
     string code = 22;
     string createdByUserName = 23;
     repeated int32 curriculumIds = 24;
-    CourseKitDetail kits = 25;
+    google.protobuf.Int32Value kitId = 25;
 }
 
 message PagedCourseList {

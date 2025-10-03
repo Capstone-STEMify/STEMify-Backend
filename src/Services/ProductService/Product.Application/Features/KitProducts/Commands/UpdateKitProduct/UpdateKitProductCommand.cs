@@ -15,6 +15,7 @@ namespace Product.Application.Features.KitProducts.Commands.UpdateKitProduct
         public string? Dimensions { get; set; }
         public bool? IsPreOrder { get; set; } 
         public int? AgeRangeId { get; set; }
+        public decimal? Price { get; set; }
         public List<KitImageUploadDto> Images { get; set; } = new();
         public KitProductStatus? Status { get; set; }
     }

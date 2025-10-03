@@ -71,7 +71,7 @@ namespace Product.API.Services
 
             return result;
         }
-
+        // This method updates kit details including images
         public override async Task<KitResponse> UpdateKit(
             UpdateKitRequest request,
             ServerCallContext context
@@ -87,6 +87,7 @@ namespace Product.API.Services
                 StockQuantity = request.StockQuantity,
                 IsPreOrder = request.IsPreOrder,
                 AgeRangeId = request.AgeRangeId,
+                Price = request.Price,
                 Status = request.Status.ToEnumOrNull<Domain.Enums.KitProductStatus>(),
                 Images = request.Images.Select(img => new KitImageUploadDto
                 {
@@ -110,6 +111,7 @@ namespace Product.API.Services
             return new Empty();
         }
 
+        // This method supports filtering, sorting, and pagination
         public override async Task<PagedKitList> QueryKits(
             QueryKitsRequest request,
             ServerCallContext context

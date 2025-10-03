@@ -113,7 +113,7 @@ public class IdentityUnitOfWorkTests
 /// </summary>
 public class LegacyUnitOfWorkExample
 {
-    // ❌ OLD APPROACH - Hard to test due to manual instantiation
+    // OLD APPROACH - Hard to test due to manual instantiation
     /*
     public class OldIdentityUnitOfWork : UnitOfWork<ApplicationDbContext>
     {
@@ -125,6 +125,6 @@ public class LegacyUnitOfWorkExample
     }
     */
 
-    // ✅ NEW APPROACH - Easy to test with dependency injection
+    //  NEW APPROACH - Easy to test with dependency injection
     // See IdentityUnitOfWorkTests above for examples
 }

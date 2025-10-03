@@ -21,8 +21,14 @@ namespace Product.Application.Features.KitProducts.Commands.DeleteKitProduct
             if (kit == null)
                 throw new KeyNotFoundException($"Kit with ID {request.Id} not found.");
 
-            kit.Status = Domain.Enums.KitProductStatus.Archived;
-            await _unitOfWork.KitProducts.UpdateAsync(kit, cancellationToken);
+            if(kit.Status == Domain.Enums.KitProductStatus.Draft)
+                await _unitOfWork.KitProducts.DeleteAsync(kit, cancellationToken);
+            else
+            {
+                // Soft delete by setting status to Archived
+                kit.Status = Domain.Enums.KitProductStatus.Archived;
+                await _unitOfWork.KitProducts.UpdateAsync(kit, cancellationToken);
+            }
             return (await _unitOfWork.SaveChangesAsync(cancellationToken)) > 0;
         }
     }

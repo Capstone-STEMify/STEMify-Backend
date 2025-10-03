@@ -15,6 +15,7 @@ var notificationDb = postgres.AddDatabase("stemifynotification");
 var productDb = postgres.AddDatabase("stemifyproduct");
 
 var orderDb = postgres.AddDatabase("stemifyorder");
+var paymentDb = postgres.AddDatabase("stemifypayment");
 
 var cartDb = postgres.AddDatabase("stemifycart");
 
@@ -30,11 +31,9 @@ var cartDb = postgres.AddDatabase("stemifycart");
 //     .WithEnvironment("PGADMIN_LISTEN_PORT", "5050")
 //     .WaitFor(postgres);
 
-// Add Identity Service with database reference and explicit postgres dependency
-// Add RabbitMQ for messaging
-//var username = builder.AddParameter("username", secret: true);
-//var password = builder.AddParameter("password", secret: true);
-//var rabbitmq = builder.AddRabbitMQ("messaging").WithManagementPlugin();
+// Add RabbitMQ for messaging (required for Payment Service Saga pattern)
+var rabbitmq = builder.AddRabbitMQ("messaging")
+    .WithManagementPlugin(); // Adds management UI at http://localhost:15672 (guest/guest)
 
 // External observability stack (production)
 // var prometheus = builder.AddContainer("prometheus", "prom/prometheus")
@@ -108,9 +107,10 @@ var classroomService = builder
     .AddProject<Projects.Classroom_API>("classroom-api")
     .WithExternalHttpEndpoints()
     .WithReference(classroomDb)
-    //.WithReference(rabbitmq)
+    .WithReference(rabbitmq)
     .WaitFor(postgres)
-    .WaitFor(classroomDb);
+    .WaitFor(classroomDb)
+    .WaitFor(rabbitmq);
 
 var resourceApiService = builder
     .AddProject<Projects.Resource_API>("resource-api")
@@ -137,8 +137,19 @@ var orderApiService = builder
     .AddProject<Projects.Order_API>("order-api")
     .WithExternalHttpEndpoints()
     .WithReference(orderDb)
+    .WithReference(rabbitmq)
     .WaitFor(postgres)
-    .WaitFor(orderDb);
+    .WaitFor(orderDb)
+    .WaitFor(rabbitmq);
+
+var paymentApiService = builder
+    .AddProject<Projects.Payment_API>("payment-api")
+    .WithExternalHttpEndpoints()
+    .WithReference(paymentDb)
+    .WithReference(rabbitmq)
+    .WaitFor(postgres)
+    .WaitFor(paymentDb)
+    .WaitFor(rabbitmq);
 
 var cartApiService = builder
     .AddProject<Projects.Cart_API>("cart-api")
@@ -163,6 +174,6 @@ var apiGateway = builder
     .WaitFor(productApiService)
     .WaitFor(orderApiService)
     .WaitFor(cartApiService)
-    ;
+    .WaitFor(paymentApiService);
 
 builder.Build().Run();

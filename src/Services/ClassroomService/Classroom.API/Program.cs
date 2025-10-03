@@ -30,7 +30,7 @@ builder.WebHost.ConfigureKestrel(options =>
     if (builder.Environment.IsProduction())
     {
         Console.WriteLine(
-            "🔧 Classroom API - Production mode: Configuring Azure Container Apps endpoints"
+            "Classroom API - Production mode: Configuring Azure Container Apps endpoints"
         );
 
         // HTTP endpoint for internal gRPC calls - Support both HTTP/1.1 and HTTP/2
@@ -47,7 +47,7 @@ builder.WebHost.ConfigureKestrel(options =>
         //             .Http1AndHttp2;
         //         listenOptions.UseConnectionLogging();
         //         Console.WriteLine(
-        //             "✅ Classroom API - Configured HTTP endpoint on port 8080 (HTTP/1.1 + HTTP/2)"
+        //             " Classroom API - Configured HTTP endpoint on port 8080 (HTTP/1.1 + HTTP/2)"
         //         );
         //     }
         // );
@@ -153,7 +153,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseMiddleware<ErrorWrappingMiddleware>();
 
-// 🔍 Azure Container Apps gRPC debugging middleware
+//  Azure Container Apps gRPC debugging middleware
 app.Use(
     async (context, next) =>
     {
@@ -161,7 +161,7 @@ app.Use(
 
         // Log all incoming requests for debugging
         logger.LogInformation(
-            "🌐 Classroom API - Incoming request: {Method} {Path} | Protocol: {Protocol} | Host: {Host} | RemoteIP: {RemoteIP}",
+            "Classroom API - Incoming request: {Method} {Path} | Protocol: {Protocol} | Host: {Host} | RemoteIP: {RemoteIP}",
             context.Request.Method,
             context.Request.Path,
             context.Request.Protocol,
@@ -176,7 +176,7 @@ app.Use(
         )
         {
             logger.LogInformation(
-                "🔧 gRPC Request - Path: {Path} | Content-Type: {ContentType} | User-Agent: {UserAgent}",
+                "gRPC Request - Path: {Path} | Content-Type: {ContentType} | User-Agent: {UserAgent}",
                 context.Request.Path,
                 context.Request.ContentType,
                 context.Request.Headers.UserAgent.ToString()
@@ -206,7 +206,7 @@ app.Use(
 //     {
 //         // Log security events for gRPC calls
 //         logger.LogInformation(
-//             "🔒 gRPC Security Check - Path: {Path}, Protocol: {Protocol}, RemoteIP: {RemoteIP}",
+//             "gRPC Security Check - Path: {Path}, Protocol: {Protocol}, RemoteIP: {RemoteIP}",
 //             context.Request.Path,
 //             context.Request.Protocol,
 //             context.Connection.RemoteIpAddress
@@ -220,7 +220,7 @@ app.Use(
 //         if (!isInternalRequest)
 //         {
 //             logger.LogWarning(
-//                 "⚠️ Potential external gRPC access attempt - UserAgent: {UserAgent}",
+//                 "Potential external gRPC access attempt - UserAgent: {UserAgent}",
 //                 userAgent
 //             );
 //         }
@@ -260,7 +260,7 @@ _ = Task.Run(async () =>
         try
         {
             logger.LogInformation(
-                "🔄 Classroom API - Database initialization attempt {RetryCount}/{MaxRetries}...",
+                "Classroom API - Database initialization attempt {RetryCount}/{MaxRetries}...",
                 retryCount,
                 maxRetries
             );
@@ -280,20 +280,20 @@ _ = Task.Run(async () =>
 
             // Migrate changes to the database
             await classroomDbContext.Database.MigrateAsync();
-            logger.LogInformation("✅ Classroom API - Database migrations completed");
+            logger.LogInformation(" Classroom API - Database migrations completed");
 
             // Seed the database with data
             await classroomDbSeed.SeedAsync();
-            logger.LogInformation("✅ Classroom API - Database seeding completed");
+            logger.LogInformation(" Classroom API - Database seeding completed");
 
-            logger.LogInformation("🎉 Classroom API - Database initialization successful!");
+            logger.LogInformation("Classroom API - Database initialization successful!");
             return;
         }
         catch (Exception ex)
         {
             logger.LogWarning(
                 ex,
-                "⚠️ Classroom API - Database initialization attempt {RetryCount} failed: {Message}",
+                "Classroom API - Database initialization attempt {RetryCount} failed: {Message}",
                 retryCount,
                 ex.Message
             );
@@ -301,7 +301,7 @@ _ = Task.Run(async () =>
             if (retryCount < maxRetries)
             {
                 logger.LogInformation(
-                    "⏳ Classroom API - Retrying in {Delay} seconds...",
+                    " Classroom API - Retrying in {Delay} seconds...",
                     retryDelayMs / 1000
                 );
                 await Task.Delay(retryDelayMs);
@@ -339,13 +339,13 @@ static async Task EnsureDatabaseExists(ClassroomDbContext context, ILogger logge
             "Database=postgres"
         );
 
-        logger.LogInformation("🏗️ Checking if database '{DatabaseName}' exists...", databaseName);
+        logger.LogInformation("Checking if database '{DatabaseName}' exists...", databaseName);
 
         // Connect to postgres database to check if target database exists
         using (var serverConnection = new NpgsqlConnection(serverConnectionString))
         {
             await serverConnection.OpenAsync();
-            logger.LogInformation("✅ Connected to PostgreSQL server");
+            logger.LogInformation("Connected to PostgreSQL server");
 
             // Check if database exists
             using (
@@ -374,7 +374,7 @@ static async Task EnsureDatabaseExists(ClassroomDbContext context, ILogger logge
                     {
                         await createCmd.ExecuteNonQueryAsync();
                         logger.LogInformation(
-                            "✅ Database '{DatabaseName}' created successfully",
+                            " Database '{DatabaseName}' created successfully",
                             databaseName
                         );
                     }
@@ -382,7 +382,7 @@ static async Task EnsureDatabaseExists(ClassroomDbContext context, ILogger logge
                 else
                 {
                     logger.LogInformation(
-                        "✅ Database '{DatabaseName}' already exists",
+                        " Database '{DatabaseName}' already exists",
                         databaseName
                     );
                 }
@@ -391,7 +391,7 @@ static async Task EnsureDatabaseExists(ClassroomDbContext context, ILogger logge
     }
     catch (Exception ex)
     {
-        logger.LogError(ex, "❌ Failed to ensure database exists: {Message}", ex.Message);
+        logger.LogError(ex, "Failed to ensure database exists: {Message}", ex.Message);
         throw;
     }
 }

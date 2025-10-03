@@ -39,7 +39,7 @@ function Write-ColorOutput {
 
 function Show-Banner {
     Write-ColorOutput @"
-🔐 STEMify Identity Service Runner
+STEMify Identity Service Runner
 ===================================
 Mode: $Mode
 Action: $Action
@@ -47,7 +47,7 @@ Action: $Action
 }
 
 function Start-AspireMode {
-    Write-ColorOutput "🚀 Starting Aspire Development Mode..." -Color $Green
+    Write-ColorOutput "Starting Aspire Development Mode..." -Color $Green
     Write-ColorOutput "Features: Auto PostgreSQL, Service Discovery, Monitoring" -Color $Yellow
     
     Set-Location "src/Services/STEMify-Backend/STEMify-Backend.AppHost"
@@ -57,7 +57,7 @@ function Start-AspireMode {
 }
 
 function Start-StandaloneMode {
-    Write-ColorOutput "🔧 Starting Standalone Development Mode..." -Color $Green
+    Write-ColorOutput "Starting Standalone Development Mode..." -Color $Green
     Write-ColorOutput "Features: Isolated Development, Direct DB Access" -Color $Yellow
     
     # Start PostgreSQL container
@@ -72,14 +72,14 @@ function Start-StandaloneMode {
         $ready = docker-compose -f docker-compose.dev.yml exec -T stemify-identity-postgres pg_isready -U postgres -d stemifyidentity
     } while ($LASTEXITCODE -ne 0)
     
-    Write-ColorOutput "✅ PostgreSQL is ready!" -Color $Green
+    Write-ColorOutput " PostgreSQL is ready!" -Color $Green
     
     # Start Identity service
     Write-ColorOutput "Starting Identity service..." -Color $Green
     Set-Location "Identity.Web"
     
     Write-ColorOutput @"
-🌐 Access URLs:
+Access URLs:
 - Identity Service: https://localhost:7001
 - PostgreSQL: localhost:5432
 - pgAdmin: http://localhost:8080 (admin@stemify.local / admin)
@@ -103,7 +103,7 @@ function Start-ProductionMode {
     }
     
     if ($missingVars.Count -gt 0) {
-        Write-ColorOutput "❌ Missing required environment variables:" -Color $Red
+        Write-ColorOutput "Missing required environment variables:" -Color $Red
         foreach ($var in $missingVars) {
             Write-ColorOutput "  - $var" -Color $Red
         }
@@ -129,7 +129,7 @@ function Stop-StandaloneMode {
     Set-Location "src/Services/Identity"
     docker-compose -f docker-compose.dev.yml down
     
-    Write-ColorOutput "✅ Standalone services stopped" -Color $Green
+    Write-ColorOutput " Standalone services stopped" -Color $Green
 }
 
 function Show-Logs {
@@ -151,15 +151,15 @@ function Show-Logs {
 function Show-Status {
     switch ($Mode) {
         "aspire" {
-            Write-ColorOutput "📊 Check Aspire Dashboard: https://localhost:17001" -Color $Blue
+            Write-ColorOutput "Check Aspire Dashboard: https://localhost:17001" -Color $Blue
         }
         "standalone" {
             Set-Location "src/Services/Identity"
-            Write-ColorOutput "📊 Standalone Services Status:" -Color $Blue
+            Write-ColorOutput "Standalone Services Status:" -Color $Blue
             docker-compose -f docker-compose.dev.yml ps
         }
         "production" {
-            Write-ColorOutput "📊 Check application logs and health endpoints" -Color $Blue
+            Write-ColorOutput "Check application logs and health endpoints" -Color $Blue
         }
     }
 }
@@ -197,6 +197,6 @@ try {
     }
 }
 catch {
-    Write-ColorOutput "❌ Error: $($_.Exception.Message)" -Color $Red
+    Write-ColorOutput "Error: $($_.Exception.Message)" -Color $Red
     exit 1
 } 

@@ -118,6 +118,8 @@ message KitResponseV2 {
     google.protobuf.Timestamp lastModifiedDate = 8;
     int64 price = 9;
     string status = 10;
+    string sku = 11;
+    int32 stockQuantity = 12;
 }
 
 message KitDetail {

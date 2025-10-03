@@ -86,6 +86,7 @@ jobs:
             docker ps -q --filter "publish=7002" | xargs -r docker stop || true
             docker ps -q --filter "publish=7003" | xargs -r docker stop || true
             docker ps -q --filter "publish=7004" | xargs -r docker stop || true
+            docker ps -q --filter "publish=7005" | xargs -r docker stop || true
             docker ps -q --filter "publish=5000" | xargs -r docker stop || true
             docker ps -q --filter "publish=5001" | xargs -r docker stop || true
             docker ps -q --filter "publish=5002" | xargs -r docker stop || true

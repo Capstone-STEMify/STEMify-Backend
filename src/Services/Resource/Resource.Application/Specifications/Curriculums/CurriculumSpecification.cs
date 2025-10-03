@@ -12,8 +12,6 @@ namespace Resource.Application.Specifications.Curriculums
                 .Include(c => c.ProgramLearningOutcomes)
                 .Include(c => c.CurriculumCourses)
                     .ThenInclude(cc => cc.Course)
-                        .ThenInclude(c => c.Kit)
-                            .ThenInclude(k => k.KitImages)
                 .Include(c => c.CurriculumCourses)
                     .ThenInclude(cc => cc.Course)
                         .ThenInclude(cc => cc.AgeRange)

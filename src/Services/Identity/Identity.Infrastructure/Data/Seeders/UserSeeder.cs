@@ -47,7 +47,7 @@ public class UserSeeder : IUserSeeder
             if (!userData.IsValid())
             {
                 _logger.LogWarning(
-                    "⚠️ Invalid user data for {DisplayName}, skipping",
+                    "Invalid user data for {DisplayName}, skipping",
                     userData.DisplayName
                 );
                 continue;
@@ -56,7 +56,7 @@ public class UserSeeder : IUserSeeder
             await SeedUser(userData, cancellationToken);
         }
 
-        _logger.LogInformation("✅ User seeding completed");
+        _logger.LogInformation(" User seeding completed");
     }
 
     private async Task SeedUser(UserSeedData userData, CancellationToken cancellationToken)
@@ -75,7 +75,7 @@ public class UserSeeder : IUserSeeder
                 {
                     await _userManager.AddToRoleAsync(user, userData.Role);
                     _logger.LogInformation(
-                        "✅ Created user: {Email} with role {Role}",
+                        " Created user: {Email} with role {Role}",
                         userData.Email,
                         userData.Role
                     );
@@ -84,7 +84,7 @@ public class UserSeeder : IUserSeeder
                 {
                     var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                     _logger.LogError(
-                        "❌ Failed to create user {Email}: {Errors}",
+                        "Failed to create user {Email}: {Errors}",
                         userData.Email,
                         errors
                     );
@@ -102,7 +102,7 @@ public class UserSeeder : IUserSeeder
         {
             _logger.LogError(
                 ex,
-                "❌ Unexpected error seeding user {Email}: {Message}",
+                "Unexpected error seeding user {Email}: {Message}",
                 userData.Email,
                 ex.Message
             );
@@ -122,7 +122,7 @@ public class UserSeeder : IUserSeeder
             if (!userData.IsValid())
             {
                 _logger.LogWarning(
-                    "⚠️ Invalid user data for {DisplayName}, skipping",
+                    "Invalid user data for {DisplayName}, skipping",
                     userData.DisplayName
                 );
                 continue;
@@ -131,7 +131,7 @@ public class UserSeeder : IUserSeeder
             await SeedUserV2(userData, cancellationToken);
         }
 
-        _logger.LogInformation("✅ User seeding completed");
+        _logger.LogInformation(" User seeding completed");
     }
 
     private async Task SeedUserV2(UserSeedDataV2 userData, CancellationToken cancellationToken)
@@ -150,7 +150,7 @@ public class UserSeeder : IUserSeeder
                 {
                     await _userManager.AddToRoleAsync(user, userData.Role);
                     _logger.LogInformation(
-                        "✅ Created user: {Email} with role {Role}",
+                        "Created user: {Email} with role {Role}",
                         userData.Email,
                         userData.Role
                     );
@@ -159,7 +159,7 @@ public class UserSeeder : IUserSeeder
                 {
                     var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                     _logger.LogError(
-                        "❌ Failed to create user {Email}: {Errors}",
+                        "Failed to create user {Email}: {Errors}",
                         userData.Email,
                         errors
                     );
@@ -177,7 +177,7 @@ public class UserSeeder : IUserSeeder
         {
             _logger.LogError(
                 ex,
-                "❌ Unexpected error seeding user {Email}: {Message}",
+                "Unexpected error seeding user {Email}: {Message}",
                 userData.Email,
                 ex.Message
             );
@@ -337,7 +337,7 @@ public class UserSeeder : IUserSeeder
             catch (Exception ex)
             {
                 _logger.LogWarning(
-                    "⚠️ User existence check attempt {Attempt}/{MaxRetries} failed for {Email}: {Message}",
+                    "User existence check attempt {Attempt}/{MaxRetries} failed for {Email}: {Message}",
                     attempt,
                     maxRetries,
                     email,
@@ -347,7 +347,7 @@ public class UserSeeder : IUserSeeder
                 if (attempt == maxRetries)
                 {
                     _logger.LogError(
-                        "❌ Failed to check user existence for {Email} after {MaxRetries} attempts",
+                        "Failed to check user existence for {Email} after {MaxRetries} attempts",
                         email,
                         maxRetries
                     );

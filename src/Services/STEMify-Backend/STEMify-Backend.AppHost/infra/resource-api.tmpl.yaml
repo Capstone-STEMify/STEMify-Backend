@@ -59,6 +59,16 @@ properties:
             value: '{{ targetPortOrDefault 8082 }}'
           - name: ASPNETCORE_HTTPS_PORTS
             value: ''
+          - name: RedisConfig__Host
+            value: {{ if .Env.REDIS_HOST }}{{ .Env.REDIS_HOST }}{{ else }}localhost{{ end }}
+          - name: RedisConfig__Port
+            value: {{ if .Env.REDIS_PORT }}{{ .Env.REDIS_PORT }}{{ else }}6379{{ end }}
+          - name: RedisConfig__Password
+            value: {{ if .Env.REDIS_PASSWORD }}{{ .Env.REDIS_PASSWORD }}{{ else }}{{ end }}
+          - name: RedisConfig__Ssl
+            value: {{ if .Env.REDIS_SSL }}{{ .Env.REDIS_SSL }}{{ else }}false{{ end }}
+          - name: RedisConfig__AbortOnConnectFail
+            value: {{ if .Env.REDIS_ABORT_ON_CONNECT_FAIL }}{{ .Env.REDIS_ABORT_ON_CONNECT_FAIL }}{{ else }}false{{ end }}
         # Add health probes to ensure proper startup order (within Azure limits)
         # probes:
         #   - type: Startup
