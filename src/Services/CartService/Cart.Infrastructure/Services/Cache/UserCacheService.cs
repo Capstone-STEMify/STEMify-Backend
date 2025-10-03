@@ -1,7 +1,7 @@
 ﻿using Caching.Cache;
-using Microsoft.Extensions.Logging;
 using Cart.Application.Common.Interfaces.Cache;
 using Cart.Application.Common.Interfaces.Grpc;
+using Microsoft.Extensions.Logging;
 using Shared.Protos.User;
 
 namespace Cart.Infrastructure.Services.Cache

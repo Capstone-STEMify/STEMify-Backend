@@ -2,7 +2,6 @@
 using Microsoft.Extensions.Logging;
 using Shared.Exceptions;
 using Shared.Protos.Product;
-using Shared.Protos.Resource;
 
 namespace Cart.Infrastructure.Services.Grpc
 {

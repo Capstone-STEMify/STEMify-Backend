@@ -35,12 +35,12 @@ service CartService {
     };
   }
 
-  rpc CheckoutCart (CheckoutCartRequest) returns (google.protobuf.Empty) {
-    option (google.api.http) = {
-      post: "/api/carts/checkout"
-      body: "*"
-    };
-  }
+  //rpc CheckoutCart (CheckoutCartRequest) returns (google.protobuf.Empty) {
+  //  option (google.api.http) = {
+  //    post: "/api/carts/checkout"
+  //    body: "*"
+  //  };
+  //}
 }
 
 enum CartStatus {

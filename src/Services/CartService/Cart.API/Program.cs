@@ -60,7 +60,7 @@ app.UseSwaggerUI(c =>
     c.RoutePrefix = "swagger";
 });
 
-app.MapDefaultEndpoints(); 
+app.MapDefaultEndpoints();
 
 app.MapHealthChecks("/health/ready");
 app.MapHealthChecks("/health/live");

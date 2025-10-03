@@ -1,5 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
-using Cart.Application.Common.Interfaces.Grpc;
+﻿using Cart.Application.Common.Interfaces.Grpc;
+using Microsoft.Extensions.Logging;
 using Shared.Exceptions;
 using Shared.Protos.User;
 

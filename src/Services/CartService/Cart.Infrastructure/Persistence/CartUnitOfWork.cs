@@ -1,7 +1,7 @@
-﻿using Contracts.Abstractions.Persistence.EfCore;
-using Microsoft.EntityFrameworkCore;
-using Cart.Application.Common.Interfaces;
+﻿using Cart.Application.Common.Interfaces;
 using Cart.Application.Common.Interfaces.Repositories;
+using Contracts.Abstractions.Persistence.EfCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace Cart.Infrastructure.Persistence
 {

@@ -1,5 +1,4 @@
-﻿using FluentValidation;
-using MediatR;
+﻿using MediatR;
 using Shared.Protos.Cart;
 
 namespace Cart.Application.Features.Carts.Queries

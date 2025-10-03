@@ -1,6 +1,5 @@
 ﻿using Cart.Application.Common.Interfaces;
 using Cart.Application.Features.Carts.Commands;
-using Cart.Application.Features.Carts.Queries;
 using Cart.Application.Specifications;
 using MediatR;
 using Shared.Protos.Cart;
