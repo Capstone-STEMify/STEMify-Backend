@@ -23,7 +23,7 @@ services:
       timeout: 10s
       retries: 3
 
-  # 🔧 pgAdmin for database management (optional)
+  # pgAdmin for database management (optional)
   stemify-identity-pgadmin:
     image: dpage/pgadmin4
     container_name: stemify-identity-pgadmin

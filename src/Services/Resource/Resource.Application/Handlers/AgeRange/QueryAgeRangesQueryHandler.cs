@@ -32,7 +32,7 @@ namespace Resource.Application.Handlers.AgeRange
             try
             {
                 _logger.LogTrace(
-                    "🔍 Processing QueryAgeRanges: Page={Page}, Size={Size}",
+                    " Processing QueryAgeRanges: Page={Page}, Size={Size}",
                     request.PageNumber,
                     request.PageSize
                 );
@@ -89,14 +89,14 @@ namespace Resource.Application.Handlers.AgeRange
                     response.Items.Add(AgeRangeResponse);
                 }
 
-                _logger.LogTrace("✅ QueryAgeRanges completed successfully");
+                _logger.LogTrace(" QueryAgeRanges completed successfully");
                 return response;
             }
             catch (Exception ex)
             {
                 _logger.LogError(
                     ex,
-                    "❌ QueryAgeRanges failed: {Message} | StackTrace: {StackTrace}",
+                    " QueryAgeRanges failed: {Message} | StackTrace: {StackTrace}",
                     ex.Message,
                     ex.StackTrace
                 );

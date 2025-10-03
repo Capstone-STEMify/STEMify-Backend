@@ -4,7 +4,7 @@
 
 Dự án STEMify Backend được xây dựng theo kiến trúc microservices với cấu trúc Clean Architecture và DDD (Domain-Driven Design).
 
-## 🏗️ Cấu Trúc Thư Mục Chính
+## Cấu Trúc Thư Mục Chính
 
 ```
 STEMify-Backend/
@@ -81,7 +81,7 @@ Infrastructure/
 #### 📁 `Common.Logging/`
 **Mục đích**: Logging configurations và utilities
 
-## 🚀 Services - Microservices
+## Services - Microservices
 
 ### 📂 `src/Services/`
 
@@ -151,7 +151,7 @@ Tạo cấu trúc Clean Architecture trong service folder
 - **Suffix**: Luôn có suffix "Controller"
 - **Plural**: Tên controller dùng số nhiều
 
-## 📊 Ví Dụ Cụ Thể - Product Service
+## Ví Dụ Cụ Thể - Product Service
 
 ### 1. DTOs Structure:
 ```
@@ -187,7 +187,7 @@ src/Services/ProductService/
         └── ProductRepository.cs
 ```
 
-## 🔧 Dependencies
+## Dependencies
 
 ### BuildingBlocks Dependencies:
 - `Shared` → Không depend vào project nào khác
@@ -226,7 +226,7 @@ src/Services/ProductService/
 - [ ] Unit tests được viết
 - [ ] Documentation được cập nhật
 
-## 🛠️ Development Tools & Commands
+## Development Tools & Commands
 
 ### Useful Commands:
 ```bash

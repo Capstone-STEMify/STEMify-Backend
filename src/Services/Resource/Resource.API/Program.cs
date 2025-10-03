@@ -47,7 +47,7 @@ public class Program
             });
         }
 
-        // 🔧 Enhanced logging configuration for debugging gRPC issues
+        // Enhanced logging configuration for debugging gRPC issues
         builder.Logging.ClearProviders();
         builder.Logging.AddConsole();
 
@@ -64,14 +64,14 @@ public class Program
         builder.Logging.SetMinimumLevel(LogLevel.Information);
 
         Console.WriteLine(
-            $"🔧 Resource API - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}"
+            $"Resource API - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}"
         );
-        Console.WriteLine($"🔧 Resource API - Kestrel dual protocol: ENABLED for all environments");
+        Console.WriteLine($"Resource API - Kestrel dual protocol: ENABLED for all environments");
         Console.WriteLine(
-            $"🔧 Resource API - Port: {builder.Configuration.GetValue("PORT", 8080)}"
+            $"Resource API - Port: {builder.Configuration.GetValue("PORT", 8080)}"
         );
         Console.WriteLine(
-            $"🔧 Resource API - Log Level: {builder.Configuration.GetValue("Logging:LogLevel:Default", "Information")}"
+            $"Resource API - Log Level: {builder.Configuration.GetValue("Logging:LogLevel:Default", "Information")}"
         );
 
         builder.AddNpgsqlDbContext<ResourceDbContext>(
@@ -143,7 +143,7 @@ public class Program
                 var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
 
                 // logger.LogInformation(
-                //     "📥 Incoming Request - Method: {Method}, Path: {Path}, Protocol: {Protocol}, ContentType: {ContentType}, UserAgent: {UserAgent}",
+                //     "Incoming Request - Method: {Method}, Path: {Path}, Protocol: {Protocol}, ContentType: {ContentType}, UserAgent: {UserAgent}",
                 //     context.Request.Method,
                 //     context.Request.Path,
                 //     context.Request.Protocol,
@@ -155,7 +155,7 @@ public class Program
                 if (context.Request.Headers.ContainsKey("grpc-encoding"))
                 {
                     logger.LogInformation(
-                        "🔧 gRPC headers detected - Encoding: {Encoding}, Timeout: {Timeout}",
+                        "gRPC headers detected - Encoding: {Encoding}, Timeout: {Timeout}",
                         context.Request.Headers["grpc-encoding"],
                         context.Request.Headers["grpc-timeout"]
                     );
@@ -169,7 +169,7 @@ public class Program
                 if (isGrpcRequest && context.Request.Protocol != "HTTP/2")
                 {
                     logger.LogWarning(
-                        "⚠️ gRPC request detected but protocol is {Protocol}, expected HTTP/2",
+                        "gRPC request detected but protocol is {Protocol}, expected HTTP/2",
                         context.Request.Protocol
                     );
 
@@ -177,7 +177,7 @@ public class Program
                     foreach (var header in context.Request.Headers)
                     {
                         logger.LogInformation(
-                            "🔍 Header: {Key} = {Value}",
+                            " Header: {Key} = {Value}",
                             header.Key,
                             header.Value
                         );
@@ -198,7 +198,7 @@ public class Program
                 {
                     logger.LogError(
                         ex,
-                        "❌ Request failed - Path: {Path}, Protocol: {Protocol}",
+                        "Request failed - Path: {Path}, Protocol: {Protocol}",
                         context.Request.Path,
                         context.Request.Protocol
                     );
@@ -207,7 +207,7 @@ public class Program
             }
         );
 
-        // 🔧 Add protocol validation middleware for gRPC endpoints
+        // Add protocol validation middleware for gRPC endpoints
         app.Use(
             async (context, next) =>
             {
@@ -222,7 +222,7 @@ public class Program
                     if (context.Request.Protocol != "HTTP/2")
                     {
                         logger.LogError(
-                            "❌ gRPC request received with wrong protocol: {Protocol}. Expected HTTP/2",
+                            "gRPC request received with wrong protocol: {Protocol}. Expected HTTP/2",
                             context.Request.Protocol
                         );
 
@@ -235,7 +235,7 @@ public class Program
                     }
 
                     logger.LogInformation(
-                        "✅ gRPC request validated - Protocol: {Protocol}",
+                        "gRPC request validated - Protocol: {Protocol}",
                         context.Request.Protocol
                     );
                 }
@@ -265,7 +265,7 @@ public class Program
         app.MapGrpcService<ExportGrpcService>();
         app.MapGrpcService<TagGrpcService>();
 
-        Console.WriteLine("🔧 Resource API - gRPC services mapped successfully");
+        Console.WriteLine("Resource API - gRPC services mapped successfully");
 
         // Add HTTP endpoints for HTTP/1.1 requests on specific routes to avoid conflicts
         app.MapGet(
@@ -353,7 +353,7 @@ public class Program
                 try
                 {
                     logger.LogInformation(
-                        "🔄 Resource API - Database initialization attempt {RetryCount}/{MaxRetries}...",
+                        "Resource API - Database initialization attempt {RetryCount}/{MaxRetries}...",
                         retryCount,
                         maxRetries
                     );
@@ -373,20 +373,20 @@ public class Program
 
                     // Migrate changes to the database
                     await resourceDbContext.Database.MigrateAsync();
-                    logger.LogInformation("✅ Resource API - Database migrations completed");
+                    logger.LogInformation(" Resource API - Database migrations completed");
 
                     // Seed the database with data
                     await resourceDbSeed.SeedAsync();
-                    logger.LogInformation("✅ Resource API - Database seeding completed");
+                    logger.LogInformation("Resource API - Database seeding completed");
 
-                    logger.LogInformation("🎉 Resource API - Database initialization successful!");
+                    logger.LogInformation("Resource API - Database initialization successful!");
                     return;
                 }
                 catch (Exception ex)
                 {
                     logger.LogWarning(
                         ex,
-                        "⚠️ Resource API - Database initialization attempt {RetryCount} failed: {Message}",
+                        "Resource API - Database initialization attempt {RetryCount} failed: {Message}",
                         retryCount,
                         ex.Message
                     );
@@ -394,7 +394,7 @@ public class Program
                     if (retryCount < maxRetries)
                     {
                         logger.LogInformation(
-                            "⏳ Resource API - Retrying in {Delay} seconds...",
+                            " Resource API - Retrying in {Delay} seconds...",
                             retryDelayMs / 1000
                         );
                         await Task.Delay(retryDelayMs);
@@ -433,7 +433,7 @@ public class Program
                 );
 
                 logger.LogInformation(
-                    "🏗️ Checking if database '{DatabaseName}' exists...",
+                    " Checking if database '{DatabaseName}' exists...",
                     databaseName
                 );
 
@@ -441,7 +441,7 @@ public class Program
                 using (var serverConnection = new NpgsqlConnection(serverConnectionString))
                 {
                     await serverConnection.OpenAsync();
-                    logger.LogInformation("✅ Connected to PostgreSQL server");
+                    logger.LogInformation("Connected to PostgreSQL server");
 
                     // Check if database exists
                     using (
@@ -456,7 +456,7 @@ public class Program
                         if (exists == null)
                         {
                             logger.LogInformation(
-                                "🔨 Database '{DatabaseName}' does not exist. Creating it...",
+                                "Database '{DatabaseName}' does not exist. Creating it...",
                                 databaseName
                             );
 
@@ -470,7 +470,7 @@ public class Program
                             {
                                 await createCmd.ExecuteNonQueryAsync();
                                 logger.LogInformation(
-                                    "✅ Database '{DatabaseName}' created successfully",
+                                    " Database '{DatabaseName}' created successfully",
                                     databaseName
                                 );
                             }
@@ -478,7 +478,7 @@ public class Program
                         else
                         {
                             logger.LogInformation(
-                                "✅ Database '{DatabaseName}' already exists",
+                                "Database '{DatabaseName}' already exists",
                                 databaseName
                             );
                         }
@@ -487,7 +487,7 @@ public class Program
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "❌ Failed to ensure database exists: {Message}", ex.Message);
+                logger.LogError(ex, "Failed to ensure database exists: {Message}", ex.Message);
                 throw;
             }
         }
