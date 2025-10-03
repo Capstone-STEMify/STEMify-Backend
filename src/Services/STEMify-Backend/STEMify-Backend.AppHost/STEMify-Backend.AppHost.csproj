@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Sdk Name="Aspire.AppHost.Sdk" Version="9.0.0" />
+  <Sdk Name="Aspire.AppHost.Sdk" Version="9.5.0" />
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
@@ -9,10 +9,10 @@
     <UserSecretsId>e0de6214-e76f-4fdb-8ddf-7bb5d75b3bd9</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.AppHost" Version="9.4.1" />
-    <PackageReference Include="Aspire.Hosting.Elasticsearch" Version="9.4.1" />
-    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="9.4.1" />
-    <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="9.4.1" />
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="9.5.0" />
+    <PackageReference Include="Aspire.Hosting.Elasticsearch" Version="9.5.0" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="9.5.0" />
+    <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="9.5.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\ApiGateways\ApiGateway\ApiGateway.csproj" />
@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\Identity\Identity.Web\Identity.Web.csproj" />
     <ProjectReference Include="..\..\Notification\Notification.API\Notification.API.csproj" />
     <ProjectReference Include="..\..\OrderService\Order.API\Order.API.csproj" />
+    <ProjectReference Include="..\..\PaymentService\Payment.API\Payment.API.csproj" />
     <ProjectReference Include="..\..\ProductService\Product.API\Product.API.csproj" />
     <ProjectReference Include="..\..\Resource\Resource.API\Resource.API.csproj" />
   </ItemGroup>

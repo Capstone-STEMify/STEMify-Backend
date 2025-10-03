@@ -3,6 +3,9 @@ using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.File;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Order.Application.Common.Interfaces;
+using Order.Infrastructure.Persistence;
+using Order.Infrastructure.Repositories;
 using Shared.Extensions;
 using Shared.Protos.User;
 using Sieve.Services;
@@ -46,6 +49,9 @@ namespace Order.Infrastructure.Extensions
             services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
             //services.AddScoped<IUserCacheService, UserCacheService>();
             //services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+
+            // Register repositories
+            services.AddScoped<IOrderRepository, OrderRepository>();
 
             return services;
         }
