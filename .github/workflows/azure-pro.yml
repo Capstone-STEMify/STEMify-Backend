@@ -164,6 +164,9 @@ jobs:
         
         # Deploy saga orchestrator
         azd deploy saga-orchestrator --no-prompt &
+
+        # Deploy notification service
+        azd deploy notification-api --no-prompt &
         
         # Wait for both to complete
         wait

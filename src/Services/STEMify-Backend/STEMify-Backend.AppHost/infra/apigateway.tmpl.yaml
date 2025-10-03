@@ -60,9 +60,9 @@ properties:
           - name: RedisConfig__Password
             value: {{ if .Env.REDIS_PASSWORD }}{{ .Env.REDIS_PASSWORD }}{{ else }}{{ end }}
           - name: RedisConfig__Ssl
-            value: {{ if .Env.REDIS_SSL }}{{ .Env.REDIS_SSL }}{{ else }}false{{ end }}
+            value: false
           - name: RedisConfig__AbortOnConnectFail
-            value: {{ if .Env.REDIS_ABORT_ON_CONNECT_FAIL }}{{ .Env.REDIS_ABORT_ON_CONNECT_FAIL }}{{ else }}false{{ end }}
+            value: false
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: tenant
