@@ -1,10 +1,10 @@
 ﻿using Cart.Application.Common.Interfaces;
 using Cart.Application.Common.Interfaces.Cache;
 using Cart.Application.Features.Carts.Queries;
-using Cart.Application.Models;
 using Cart.Application.Specifications;
 using MediatR;
 using Shared.Protos.Cart;
+using Shared.Protos.Product;
 
 namespace Cart.Application.Features.Carts.Handlers
 {
@@ -26,106 +26,132 @@ namespace Cart.Application.Features.Carts.Handlers
 
         public async Task<CartResponse> Handle(GetCartQuery request, CancellationToken cancellationToken)
         {
-            // Dictionary to track cart items and avoid duplicates
-            var cartItemsDict = new Dictionary<int, CartItemDTO>();
+            var userId = request.UserId;
+            var isAuthenticated = !string.IsNullOrEmpty(userId);
 
-            // Get cookie cart
-            var cookieCart = await _unitOfWork.Carts.GetCookieCartAsync(request.UserId);
-            if (cookieCart != null && cookieCart.Count > 0)
+            if (isAuthenticated)
             {
-                foreach (var item in cookieCart)
+                // Get cart from database for authenticated users
+                return await GetDatabaseCartAsync(userId, cancellationToken);
+            }
+            else
+            {
+                // Get cart from cookie for guest users
+                return await GetCookieCartAsync(userId, cancellationToken);
+            }
+        }
+
+        private async Task<CartResponse> GetDatabaseCartAsync(string userId, CancellationToken cancellationToken)
+        {
+            // Get cart from database
+            var spec = new CartByUserIdSpecification(userId);
+            var cart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
+
+            if (cart == null || !cart.CartItems.Any())
+            {
+                return new CartResponse
                 {
-                    cartItemsDict[item.ItemId] = item;
-                }
+                    UserId = userId,
+                    TotalPrice = 0
+                };
             }
 
-            // Process authenticated user cart
-            if (!string.IsNullOrEmpty(request.UserId))
+            // Get product details from cache
+            var productIds = cart.CartItems.Select(ci => ci.ProductId).ToList();
+            var products = new List<ProductResponse>();
+            foreach (var productId in productIds)
             {
-                if (!Guid.TryParse(request.UserId, out var userId))
-                {
-                    throw new Exception("Invalid user id");
-                }
-
-                var user = await _userCacheService.GetByIdAsync(userId, cancellationToken);
-                if (user == null)
-                {
-                    throw new Exception("Invalid user id");
-                }
-
-                var spec = new CartByUserIdSpecification(request.UserId);
-                var cart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
-
-                if (cart != null)
-                {
-                    // Merge database cart items with cookie cart
-                    foreach (var item in cart.CartItems)
-                    {
-                        var product = await _productCacheService.GetByIdAsync(item.ProductId, cancellationToken);
-                        if (product != null)
-                        {
-                            if (cartItemsDict.ContainsKey(item.ProductId))
-                            {
-                                // Item exists in cookie, merge quantities
-                                cartItemsDict[item.ProductId].Quantity += item.Quantity;
-                            }
-                            else
-                            {
-                                // Add new item from database cart
-                                cartItemsDict[item.ProductId] = new CartItemDTO
-                                {
-                                    ItemId = item.ProductId,
-                                    Quantity = item.Quantity
-                                };
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    // Create new cart if doesn't exist
-                    var newCart = new Domain.Entities.Cart
-                    {
-                        UserId = request.UserId,
-                        CartItems = new List<Domain.Entities.CartItem>()
-                    };
-                    await _unitOfWork.Carts.AddAsync(newCart, cancellationToken);
-                    await _unitOfWork.SaveChangesAsync(cancellationToken);
-                }
+                var product = await _productCacheService.GetByIdAsync(productId, cancellationToken);
+                if (product != null)
+                    products.Add(product);
             }
 
-            // Build CartResponse
-            var response = new CartResponse
-            {
-                UserId = request.UserId ?? string.Empty,
-                TotalPrice = 0
-            };
+            var cartItemResponses = new List<CartItemResponse>();
+            double totalPrice = 0;
 
-            // Map CartItemDTO to protobuf CartItem and calculate totals
-            foreach (var cartItem in cartItemsDict.Values)
+            foreach (var cartItem in cart.CartItems)
             {
-                var product = await _productCacheService.GetByIdAsync(cartItem.ItemId, cancellationToken);
+                var product = products.FirstOrDefault(p => p.Id == cartItem.ProductId);
                 if (product != null)
                 {
-                    var unitPrice = product.Price; // Assuming product has Price property
-                    var subtotal = unitPrice * cartItem.Quantity;
+                    var subtotal = product.Price * cartItem.Quantity;
+                    totalPrice += subtotal;
 
-                    response.Items.Add(new CartItemResponse
+                    cartItemResponses.Add(new CartItemResponse
                     {
-                        ProductId = cartItem.ItemId,
-                        Quantity = cartItem.Quantity,
-                        UnitPrice = unitPrice,
-                        Subtotal = subtotal,
+                        ProductId = cartItem.ProductId,
                         Name = product.Name,
-                        Description = product.Description,
-                        ImageUrl = product.ImageUrl
+                        Description = product.Description ?? string.Empty,
+                        ImageUrl = product.ImageUrl ?? string.Empty,
+                        Quantity = cartItem.Quantity,
+                        UnitPrice = product.Price,
+                        Subtotal = subtotal
                     });
-
-                    response.TotalPrice += subtotal;
                 }
             }
 
-            return response;
+            return new CartResponse
+            {
+                UserId = userId,
+                Items = { cartItemResponses },
+                TotalPrice = totalPrice
+            };
+        }
+
+        private async Task<CartResponse> GetCookieCartAsync(string userId, CancellationToken cancellationToken)
+        {
+            // Get cart items from cookie
+            var cookieCartItems = await _unitOfWork.Carts.GetCookieCartAsync(userId);
+
+            if (!cookieCartItems.Any())
+            {
+                return new CartResponse
+                {
+                    UserId = string.IsNullOrEmpty(userId) ? null : userId,
+                    TotalPrice = 0
+                };
+            }
+
+            // Get product details from cache
+            var productIds = cookieCartItems.Select(ci => ci.ItemId).ToList();
+            var products = new List<ProductResponse>();
+            foreach (var productId in productIds)
+            {
+                var product = await _productCacheService.GetByIdAsync(productId, cancellationToken);
+                if (product != null)
+                    products.Add(product);
+            }
+
+            var cartItemResponses = new List<CartItemResponse>();
+            double totalPrice = 0;
+
+            foreach (var cookieItem in cookieCartItems)
+            {
+                var product = products.FirstOrDefault(p => p.Id == cookieItem.ItemId);
+                if (product != null)
+                {
+                    var subtotal = product.Price * cookieItem.Quantity;
+                    totalPrice += subtotal;
+
+                    cartItemResponses.Add(new CartItemResponse
+                    {
+                        ProductId = cookieItem.ItemId,
+                        Name = product.Name,
+                        Description = product.Description ?? string.Empty,
+                        ImageUrl = product.ImageUrl ?? string.Empty,
+                        Quantity = cookieItem.Quantity,
+                        UnitPrice = product.Price,
+                        Subtotal = subtotal
+                    });
+                }
+            }
+
+            return new CartResponse
+            {
+                UserId = string.IsNullOrEmpty(userId) ? null : userId,
+                Items = { cartItemResponses },
+                TotalPrice = totalPrice
+            };
         }
     }
 }

@@ -26,12 +26,20 @@ namespace Cart.Infrastructure.Persistence.Repositories
             _logger = logger;
         }
 
-        public async Task RemoveCourseFromCookieCartAsync(int courseId, string? userId)
+        public async Task RemoveItemFromCookieCartAsync(int courseId, string? userId)
         {
             try
             {
                 Dictionary<int, CartItemDTO> cartItems = new Dictionary<int, CartItemDTO>();
-                var savedCart = _httpContextAccessor.HttpContext?.Request.Cookies[$"Cart_{userId}"] ?? string.Empty;
+                string savedCart;
+                if (string.IsNullOrEmpty(userId))
+                {
+                    savedCart = _httpContextAccessor.HttpContext?.Request.Cookies["Cart"] ?? string.Empty;
+                }
+                else
+                {
+                    savedCart = _httpContextAccessor.HttpContext?.Request.Cookies[$"Cart_{userId}"] ?? string.Empty;
+                }
 
                 if (!string.IsNullOrEmpty(savedCart))
                 {
@@ -100,7 +108,15 @@ namespace Cart.Infrastructure.Persistence.Repositories
         {
             try
             {
-                string savedCart = _httpContextAccessor.HttpContext.Request.Cookies[$"Cart_{userId}"];
+                string savedCart;
+                if (string.IsNullOrEmpty(userId))
+                {
+                    savedCart = _httpContextAccessor.HttpContext?.Request.Cookies["Cart"] ?? string.Empty;
+                }
+                else
+                {
+                    savedCart = _httpContextAccessor.HttpContext?.Request.Cookies[$"Cart_{userId}"] ?? string.Empty;
+                }
 
                 if (!string.IsNullOrEmpty(savedCart))
                 {
@@ -125,7 +141,15 @@ namespace Cart.Infrastructure.Persistence.Repositories
             {
                 Dictionary<int, CartItemDTO> cartItems = new Dictionary<int, CartItemDTO>();
 
-                var savedCart = _httpContextAccessor.HttpContext?.Request.Cookies[$"Cart_{userId}"] ?? string.Empty;
+                string savedCart;
+                if (string.IsNullOrEmpty(userId))
+                {
+                    savedCart = _httpContextAccessor.HttpContext?.Request.Cookies["Cart"] ?? string.Empty;
+                }
+                else
+                {
+                    savedCart = _httpContextAccessor.HttpContext?.Request.Cookies[$"Cart_{userId}"] ?? string.Empty;
+                }
 
                 if (!string.IsNullOrEmpty(savedCart))
                 {

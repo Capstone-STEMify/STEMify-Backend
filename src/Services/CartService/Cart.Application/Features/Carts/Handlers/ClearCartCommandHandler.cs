@@ -1,5 +1,6 @@
 ﻿using Cart.Application.Common.Interfaces;
 using Cart.Application.Features.Carts.Commands;
+using Cart.Application.Features.Carts.Queries;
 using Cart.Application.Specifications;
 using MediatR;
 using Shared.Protos.Cart;
@@ -23,34 +24,34 @@ namespace Cart.Application.Features.Carts.Handlers
             ClearCartCommand request,
             CancellationToken cancellationToken)
         {
-            // Clear cookie cart
-            await _unitOfWork.Carts.DeleteCartInCookieAsync(request.UserId);
+            var userId = request.UserId;
+            var isAuthenticated = !string.IsNullOrEmpty(userId);
 
-            // Clear database cart if user is authenticated
-            if (!string.IsNullOrEmpty(request.UserId))
+            if (isAuthenticated)
             {
-                if (!Guid.TryParse(request.UserId, out var userId))
-                {
-                    throw new Exception("Invalid user id");
-                }
-
-                var spec = new CartByUserIdSpecification(request.UserId);
-                var cart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
-
-                if (cart != null)
-                {
-                    // Clear all cart items
-                    cart.CartItems.Clear();
-                    await _unitOfWork.SaveChangesAsync(cancellationToken);
-                }
+                // Clear database cart
+                await ClearDatabaseCartAsync(userId, cancellationToken);
+            }
+            else
+            {
+                // Clear cookie cart
+                await _unitOfWork.Carts.DeleteCartInCookieAsync(userId);
             }
 
-            // Return empty cart
-            return new CartResponse
+            var getCartQuery = new GetCartQuery { UserId = request.UserId };
+            return await _mediator.Send(getCartQuery, cancellationToken);
+        }
+
+        private async Task ClearDatabaseCartAsync(string userId, CancellationToken cancellationToken)
+        {
+            var spec = new CartByUserIdSpecification(userId);
+            var cart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
+
+            if (cart != null)
             {
-                UserId = request.UserId ?? string.Empty,
-                TotalPrice = 0
-            };
+                cart.CartItems.Clear();
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
         }
     }
 }

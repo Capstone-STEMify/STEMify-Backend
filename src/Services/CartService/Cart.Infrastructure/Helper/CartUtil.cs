@@ -52,22 +52,23 @@ namespace Cart.Infrastructure.Helper
             return null;
         }
 
-        public static void SaveCartToCookie(HttpRequest request, HttpResponse response, string strItemsInCart, string userId)
+        public static void SaveCartToCookie(HttpRequest request, HttpResponse response, string strItemsInCart, string? userId)
         {
-            string cookieName = "Cart_" + userId;
+            string cookieName = string.IsNullOrEmpty(userId) ? "Cart" : "Cart_" + userId;
             CookieOptions options = new CookieOptions
             {
-                MaxAge = TimeSpan.FromMinutes(120),
+                MaxAge = TimeSpan.FromDays(30),
                 HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
                 IsEssential = true
             };
-
             response.Cookies.Append(cookieName, strItemsInCart, options);
         }
 
-        public static void DeleteCartToCookie(HttpRequest request, HttpResponse response, string userId)
+        public static void DeleteCartToCookie(HttpRequest request, HttpResponse response, string? userId)
         {
-            string cookieName = "Cart_" + userId;
+            string cookieName = string.IsNullOrEmpty(userId) ? "Cart" : "Cart_" + userId;
             CookieOptions options = new CookieOptions
             {
                 Expires = DateTime.Now.AddDays(-1),

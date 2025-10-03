@@ -1,5 +1,7 @@
-﻿using Cart.Application.Common.Interfaces;
+﻿// RemoveFromCartCommandHandler.cs
+using Cart.Application.Common.Interfaces;
 using Cart.Application.Features.Carts.Commands;
+using Cart.Application.Features.Carts.Queries;
 using Cart.Application.Specifications;
 using MediatR;
 using Shared.Protos.Cart;
@@ -23,34 +25,39 @@ namespace Cart.Application.Features.Carts.Handlers
             RemoveFromCartCommand request,
             CancellationToken cancellationToken)
         {
-            // Remove from cookie cart
-            await _unitOfWork.Carts.RemoveCourseFromCookieCartAsync(request.ProductId, request.UserId);
+            var userId = request.UserId;
+            var isAuthenticated = !string.IsNullOrEmpty(userId);
 
-            // Remove from database cart if user is authenticated
-            if (!string.IsNullOrEmpty(request.UserId))
+            if (isAuthenticated)
             {
-                if (!Guid.TryParse(request.UserId, out var userId))
-                {
-                    throw new Exception("Invalid user id");
-                }
-
-                var spec = new CartByUserIdSpecification(request.UserId);
-                var cart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
-
-                if (cart != null)
-                {
-                    var itemToRemove = cart.CartItems.FirstOrDefault(ci => ci.ProductId == request.ProductId);
-                    if (itemToRemove != null)
-                    {
-                        cart.CartItems.Remove(itemToRemove);
-                        await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    }
-                }
+                // Remove from database cart
+                await RemoveFromDatabaseCartAsync(userId, request.ProductId, cancellationToken);
+            }
+            else
+            {
+                // Remove from cookie cart
+                await _unitOfWork.Carts.RemoveItemFromCookieCartAsync(request.ProductId, userId);
             }
 
             // Return updated cart
-            var getCartQuery = new Queries.GetCartQuery { UserId = request.UserId };
+            var getCartQuery = new GetCartQuery { UserId = request.UserId };
             return await _mediator.Send(getCartQuery, cancellationToken);
+        }
+
+        private async Task RemoveFromDatabaseCartAsync(string userId, int productId, CancellationToken cancellationToken)
+        {
+            var spec = new CartByUserIdSpecification(userId);
+            var cart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
+
+            if (cart == null)
+                return;
+
+            var itemToRemove = cart.CartItems.FirstOrDefault(ci => ci.ProductId == productId);
+            if (itemToRemove != null)
+            {
+                cart.CartItems.Remove(itemToRemove);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
         }
     }
 }

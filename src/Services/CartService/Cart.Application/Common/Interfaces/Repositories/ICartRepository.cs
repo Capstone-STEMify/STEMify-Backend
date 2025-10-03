@@ -5,7 +5,7 @@ namespace Cart.Application.Common.Interfaces.Repositories
 {
     public interface ICartRepository : IRepositoryBaseAsync<Domain.Entities.Cart, int>
     {
-        Task RemoveCourseFromCookieCartAsync(int courseId, string? userId);
+        Task RemoveItemFromCookieCartAsync(int courseId, string? userId);
         Task DeleteCartInCookieAsync(string? userId);
         Task<int> NumberOfItemsInCookieCartAsync(string? userId);
         Task<List<CartItemDTO>> GetCookieCartAsync(string? userId);

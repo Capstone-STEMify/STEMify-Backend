@@ -12,7 +12,7 @@ package cart;
 service CartService {
   rpc GetCart (GetCartRequest) returns (CartResponse) {
     option (google.api.http) = {
-      get: "/api/carts/{userId}"
+      get: "/api/carts"
     };
   }
 
@@ -25,13 +25,13 @@ service CartService {
 
   rpc RemoveFromCart (RemoveFromCartRequest) returns (CartResponse) {
     option (google.api.http) = {
-      delete: "/api/carts/{userId}/items/{productId}"
+      delete: "/api/carts/items/{productId}"
     };
   }
 
   rpc ClearCart (ClearCartRequest) returns (CartResponse) {
     option (google.api.http) = {
-      delete: "/api/carts/{userId}"
+      delete: "/api/carts"
     };
   }
 
