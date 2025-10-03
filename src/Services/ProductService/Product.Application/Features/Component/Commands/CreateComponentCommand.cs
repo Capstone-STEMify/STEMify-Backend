@@ -9,10 +9,7 @@ namespace Product.Application.Features.Component.Commands
     {
         public string Name { get; set; } = string.Empty;
         public string? Description { get; set; }
-        public int Quantity { get; set; }
-        public int KitId { get; set; }
-        public byte[] ImageBytes { get; set; }
-        public bool IsMainComponent { get; set; } = false;
+        public byte[]? ImageBytes { get; set; } 
     }
 
     public class CreateComponentCommandValidator : AbstractValidator<CreateComponentCommand>
@@ -22,12 +19,6 @@ namespace Product.Application.Features.Component.Commands
             RuleFor(x => x.Name)
                 .NotEmpty().WithMessage("Component name is required.")
                 .MaximumLength(255).WithMessage("Component name must not exceed 255 characters.");
-
-            RuleFor(x => x.Quantity)
-                .GreaterThan(0).WithMessage("Quantity must be greater than zero.");
-
-            RuleFor(x => x.KitId)
-                .GreaterThan(0).WithMessage("KitId must be a positive integer.");
 
             RuleFor(x => x.ImageBytes)
                 .NotEmpty().WithMessage("Image is required.")

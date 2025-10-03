@@ -1,0 +1,55 @@
+﻿
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Product";
+
+import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
+
+package product;
+
+service GrpcKitComponentService {
+    rpc CreateKitComponent (CreateKitComponentRequest) returns (KitComponentResponse) {
+        option (google.api.http) = {
+            post: "/api/kit-components"
+            body: "*"
+        };
+    }
+    rpc UpdateKitComponent (UpdateKitComponentRequest) returns (KitComponentResponse) {
+        option (google.api.http) = {
+            patch: "/api/kit-components/{id}"
+            body: "*"
+        };
+    }
+    rpc DeleteKitComponent (DeleteKitComponentRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/kit-components/{id}"
+        };
+    }
+}
+
+message KitComponentResponse {
+    int32 id = 1;
+    int32 kitId = 2;
+    int32 componentId = 3;
+    int32 quantity = 4;
+    bool isMainComponent = 5;
+}
+
+message CreateKitComponentRequest {
+    int32 kitId = 1;
+    int32 componentId = 2;
+    int32 quantity = 3;
+    bool isMainComponent = 4;
+}
+
+message UpdateKitComponentRequest {
+    int32 id = 1;
+    google.protobuf.Int32Value quantity = 2;
+    google.protobuf.BoolValue isMainComponent = 3;
+}
+
+message DeleteKitComponentRequest {
+    int32 id = 1;
+}

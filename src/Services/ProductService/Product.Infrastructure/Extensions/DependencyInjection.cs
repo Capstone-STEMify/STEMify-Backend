@@ -43,6 +43,7 @@ namespace Product.Infrastructure.Extensions
             services.AddScoped<IKitImageRepository, KitImageRepository>();
             services.AddScoped<IComponentRepository, ComponentRepository>();
             services.AddScoped<IProductRepository, ProductRepository>();
+            services.AddScoped<IKitComponentRepository, KitComponentRepository>();
 
             services.AddScoped<ICacheRedis, CacheRedis>();
             services.AddScoped<ICourseCacheService, CourseCacheService>();

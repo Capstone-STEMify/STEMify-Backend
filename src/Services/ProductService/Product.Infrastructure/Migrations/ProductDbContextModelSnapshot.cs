@@ -18,7 +18,7 @@ namespace Product.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.16")
+                .HasAnnotation("ProductVersion", "8.0.20")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -35,32 +35,45 @@ namespace Product.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("ImageUrl")
-                        .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<bool>("IsMainComponent")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
-                    b.Property<int>("KitId")
-                        .HasColumnType("integer");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
-                    b.Property<int>("Quantity")
+                    b.HasKey("Id");
+
+                    b.ToTable("Components", (string)null);
+                });
+
+            modelBuilder.Entity("Product.Domain.Entities.KitComponent", b =>
+                {
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0);
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ComponentId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsMainComponent")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("KitId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ComponentId");
+
                     b.HasIndex("KitId");
 
-                    b.ToTable("Components", (string)null);
+                    b.ToTable("KitComponents", (string)null);
                 });
 
             modelBuilder.Entity("Product.Domain.Entities.KitImage", b =>
@@ -200,9 +213,6 @@ namespace Product.Infrastructure.Migrations
                     b.Property<int>("StockQuantity")
                         .HasColumnType("integer");
 
-                    b.Property<int>("TotalComponents")
-                        .HasColumnType("integer");
-
                     b.Property<decimal>("Weight")
                         .HasColumnType("numeric");
 
@@ -259,15 +269,23 @@ namespace Product.Infrastructure.Migrations
                     b.ToTable("PlanProducts", (string)null);
                 });
 
-            modelBuilder.Entity("Product.Domain.Entities.Component", b =>
+            modelBuilder.Entity("Product.Domain.Entities.KitComponent", b =>
                 {
-                    b.HasOne("Product.Domain.Entities.KitProduct", "Kit")
-                        .WithMany("Components")
+                    b.HasOne("Product.Domain.Entities.Component", "Component")
+                        .WithMany("KitComponents")
+                        .HasForeignKey("ComponentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Product.Domain.Entities.KitProduct", "KitProduct")
+                        .WithMany("KitComponents")
                         .HasForeignKey("KitId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Kit");
+                    b.Navigation("Component");
+
+                    b.Navigation("KitProduct");
                 });
 
             modelBuilder.Entity("Product.Domain.Entities.KitImage", b =>
@@ -308,9 +326,14 @@ namespace Product.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Product.Domain.Entities.Component", b =>
+                {
+                    b.Navigation("KitComponents");
+                });
+
             modelBuilder.Entity("Product.Domain.Entities.KitProduct", b =>
                 {
-                    b.Navigation("Components");
+                    b.Navigation("KitComponents");
 
                     b.Navigation("KitImages");
                 });

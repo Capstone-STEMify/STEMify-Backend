@@ -12,7 +12,8 @@ using Shared.Protos.Product;
 
 namespace Product.API.Services
 {
-    public class EducationalProductGrpcService : GrpcEducationalProduct.GrpcEducationalProductBase
+    public class EducationalProductGrpcService 
+        : GrpcEducationalProductService.GrpcEducationalProductServiceBase
     {
         private readonly IMediator _mediator;
         public EducationalProductGrpcService(IMediator mediator)
