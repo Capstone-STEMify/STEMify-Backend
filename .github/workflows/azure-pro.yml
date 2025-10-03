@@ -137,7 +137,7 @@ jobs:
         
         echo "🔍 Checking PostgreSQL health..."
         # Give extra time for health probes to stabilize
-        sleep 30
+        sleep 10
 
     - name: 🔧 Configure Environment
       run: |
@@ -163,13 +163,17 @@ jobs:
         echo "🔧 Step 2: Deploy Identity services with database dependencies..."
         azd deploy identity --no-prompt
         
-        echo "⏳ Waiting for Identity service readiness (45 seconds)..."
-        sleep 25
+        echo " Waiting for Identity service readiness (45 seconds)..."
+        sleep 15
         
         azd deploy identity-api --no-prompt
         
-        echo "⏳ Waiting for Identity API readiness (30 seconds)..."
-        sleep 30
+        echo " Waiting for Identity API readiness (30 seconds)..."
+        sleep 10
+    - name: Configure RabbitMQ Environment
+      run: |
+       echo "Setting RabbitMQ environment variables..."
+       azd env set RABBITMQ_URL "${RABBITMQ_URL:-amqp://guest:guest@localhost:5672}" || true
     
 
     - name: 📊 Deploy Application Services (Force Redeploy)
@@ -180,27 +184,32 @@ jobs:
         if [ "$POSTGRES_PASSWORD" != "admin" ]; then
           echo "🔄 Force redeploying application services to ensure password sync..."
         fi
-
-        # Deploy all application services
-        azd deploy classroom-api --no-prompt
-        azd deploy resource-api --no-prompt
-        azd deploy notification-api --no-prompt
-        azd deploy product-api --no-prompt
-        azd deploy order-api --no-prompt
-
-        echo "⏳ Waiting for application services readiness (30 seconds)..."
-        sleep 30
+        
+        # Deploy classroom and resource services in parallel since they don't depend on each other
+        azd deploy classroom-api --no-prompt &
+        azd deploy resource-api --no-prompt &
+        
+        # Wait for both to complete
+        wait
+        
+        echo " Waiting for application services readiness (30 seconds)..."
+        sleep 10
 
     - name: 🌐 Deploy Gateway and Supporting Services
       run: |
-        echo "🌐 Step 4: Deploy gateway and supporting services..."
-
-        # Deploy supporting services sequentially to avoid concurrent build/publish locks
-        azd deploy pgadmin --no-prompt
-        azd deploy saga-orchestrator --no-prompt
-
-        echo "⏳ Waiting for supporting services readiness (20 seconds)..."
-        sleep 20
+        echo " Step 4: Deploy gateway and supporting services..."
+        
+        # Deploy pgAdmin for database administration
+        azd deploy pgadmin --no-prompt &
+        
+        # Deploy saga orchestrator
+        azd deploy saga-orchestrator --no-prompt &
+        
+        # Wait for both to complete
+        wait
+        
+        echo " Waiting for supporting services readiness (20 seconds)..."
+        sleep 10
     
     - name: 🔧 Configure API Gateway Environment
       run: |
