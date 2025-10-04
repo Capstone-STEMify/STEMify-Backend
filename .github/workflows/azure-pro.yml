@@ -36,9 +36,9 @@ jobs:
       RABBITMQ_URL: ${{ secrets.RABBITMQ_URL || 'amqp://guest:guest@localhost:5672' }}
       CLIENT_APP_URL: ${{ secrets.CLIENT_APP_URL }}
       # Cloudinary
-      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
-      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
-      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+      CLOUDINARY_CLOUDNAME: ${{ secrets.CLOUDINARY_CLOUDNAME }}
+      CLOUDINARY_APIKEY: ${{ secrets.CLOUDINARY_APIKEY }}
+      CLOUDINARY_APISECRET: ${{ secrets.CLOUDINARY_APISECRET }}
       # SendGrid
       SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
       SENDGRID_FROM_EMAIL: ${{ secrets.SENDGRID_FROM_EMAIL }}
@@ -143,9 +143,9 @@ jobs:
       run: |
          echo "🔧 Setting environment variables..."
          azd env set RABBITMQ_URL "${RABBITMQ_URL:-amqp://guest:guest@localhost:5672}" || true
-         azd env set CLOUDINARY_CLOUDNAME "${CLOUDINARY_CLOUD_NAME}" || true
-         azd env set CLOUDINARY_APIKEY "${CLOUDINARY_API_KEY}" || true
-         azd env set CLOUDINARY_APISECRET "${CLOUDINARY_API_SECRET}" || true
+         azd env set CLOUDINARY_CLOUDNAME "${CLOUDINARY_CLOUDNAME}" || true
+         azd env set CLOUDINARY_APIKEY "${CLOUDINARY_APIKEY}" || true
+         azd env set CLOUDINARY_APISECRET "${CLOUDINARY_APISECRET}" || true
          azd env set SENDGRID_APIKEY "${SENDGRID_API_KEY}" || true
          azd env set SENDGRID_FROMEMAIL "${SENDGRID_FROM_EMAIL}" || true
          azd env set SENDGRID_FROMNAME "${SENDGRID_FROM_NAME}" || true
@@ -185,11 +185,14 @@ jobs:
           echo "🔄 Force redeploying application services to ensure password sync..."
         fi
         
-        # Deploy classroom and resource services in parallel since they don't depend on each other
+        # Deploy classroom, resource, notification, product and order services in parallel
         azd deploy classroom-api --no-prompt &
         azd deploy resource-api --no-prompt &
+        azd deploy notification-api --no-prompt &
+        azd deploy product-api --no-prompt &
+        azd deploy order-api --no-prompt &
         
-        # Wait for both to complete
+        # Wait for all to complete
         wait
         
         echo " Waiting for application services readiness (30 seconds)..."
@@ -238,12 +241,12 @@ jobs:
       run: |
         echo "🎉 Deployment completed successfully!"
         echo ""
-        echo "📋 Deployment Summary:"
-        echo "1. ✅ PostgreSQL Database (with health probes)"
-        echo "2. ✅ Identity Services (with database readiness checks)"
-        echo "3. ✅ Application Services (Classroom, Resource, Notification, Product, Order APIs)"
-        echo "4. ✅ Supporting Services (pgAdmin & Saga Orchestrator)"
-        echo "5. ✅ API Gateway (final routing layer)"
+         echo "📋 Deployment Summary:"
+         echo "1. ✅ PostgreSQL Database (with health probes)"
+         echo "2. ✅ Identity Services (Identity Web & Identity API)"
+         echo "3. ✅ Application Services (Classroom, Resource, Notification, Product, Order APIs)"
+         echo "4. ✅ Supporting Services (pgAdmin & Saga Orchestrator)"
+         echo "5. ✅ API Gateway (final routing layer)"
         echo ""
         echo "🔑 Password Status:"
         if [ "$POSTGRES_PASSWORD" != "admin" ]; then
