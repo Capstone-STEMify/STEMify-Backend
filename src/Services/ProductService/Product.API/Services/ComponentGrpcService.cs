@@ -60,7 +60,6 @@ namespace Product.API.Services
             return new Empty();
         }
 
-
         public override async Task<PagedComponentList> QueryComponents(
             QueryComponentsRequest request,
             ServerCallContext context
@@ -73,6 +72,16 @@ namespace Product.API.Services
                 Search = request.Search,
             };
 
+            var result = await _mediator.Send(query);
+            return result;
+        }
+
+        public override async Task<ComponentResponse> GetComponentById(
+            GetComponentRequest request,
+            ServerCallContext context
+        )
+        {
+            var query = new GetComponentByIdQuery { Id = request.Id };
             var result = await _mediator.Send(query);
             return result;
         }

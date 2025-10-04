@@ -5,7 +5,7 @@ using Shared.Protos.Product;
 
 namespace Product.Application.Features.KitComponents.Handlers
 {
-    public class UpdateKitComponentCommandHandler : IRequestHandler<UpdateKitComponentCommand, KitComponentResponse>
+    public class UpdateKitComponentCommandHandler : IRequestHandler<UpdateKitComponentCommand, bool>
     {
         private readonly IProductUnitOfWork _unitOfWork;
 
@@ -13,32 +13,40 @@ namespace Product.Application.Features.KitComponents.Handlers
         {
             _unitOfWork = unitOfWork;
         }
-        public async Task<KitComponentResponse> Handle(UpdateKitComponentCommand request, CancellationToken cancellationToken)
+        public async Task<bool> Handle(UpdateKitComponentCommand request, CancellationToken cancellationToken)
         {
-            var kitComponent = await _unitOfWork.KitComponents.FindByIdAsync(request.Id);
-            if (kitComponent == null)
+            var responses = new List<KitComponentResponse>();
+
+            foreach (var item in request.KitComponents)
             {
-                throw new KeyNotFoundException($"KitComponent with Id {request.Id} not found.");
-            }
-            if (request.Quantity.HasValue)
-            {
-                kitComponent.Quantity = request.Quantity.Value;
-            }
-            if (request.IsMainComponent.HasValue)
-            {
-                kitComponent.IsMainComponent = request.IsMainComponent.Value;
+                var kitComponent = await _unitOfWork.KitComponents.FindByIdAsync(item.Id, cancellationToken);
+                if (kitComponent == null)
+                {
+                    throw new KeyNotFoundException($"KitComponent with Id {item.Id} not found.");
+                }
+
+                if (item.Quantity.HasValue)
+                {
+                    kitComponent.Quantity = item.Quantity.Value;
+                }
+
+                if (item.IsMainComponent.HasValue)
+                {
+                    kitComponent.IsMainComponent = item.IsMainComponent.Value;
+                }
+
+                await _unitOfWork.KitComponents.UpdateAsync(kitComponent); // Nếu UpdateAsync là optional, có thể bỏ qua
+                responses.Add(new KitComponentResponse
+                {
+                    Id = kitComponent.Id,
+                    KitId = kitComponent.KitId,
+                    ComponentId = kitComponent.ComponentId,
+                    Quantity = kitComponent.Quantity,
+                    IsMainComponent = kitComponent.IsMainComponent
+                });
             }
 
-            await _unitOfWork.KitComponents.UpdateAsync(kitComponent);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return new KitComponentResponse()
-            {
-                Id = kitComponent.Id,
-                KitId = kitComponent.KitId,
-                ComponentId = kitComponent.ComponentId,
-                Quantity = kitComponent.Quantity,
-                IsMainComponent = kitComponent.IsMainComponent
-            };
+            return await _unitOfWork.SaveChangesAsync(cancellationToken) > 0;
         }
     }
 }

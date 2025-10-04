@@ -41,6 +41,7 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductById
                 IsPreOrder = kit.IsPreOrder,
                 StockQuantity = kit.StockQuantity,
                 Sku = kit.Sku,
+                TotalComponents = kit.KitComponents.Count(),
                 Images = { kit.KitImages.Select(img => new KitImageDetail
                 {
                     ImageUrl = img.ImageUrl,

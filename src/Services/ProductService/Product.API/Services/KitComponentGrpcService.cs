@@ -13,18 +13,21 @@ namespace Product.API.Services
         {
             _mediator = mediator;
         }
-        public override async Task<KitComponentResponse> CreateKitComponent
+        public override async Task<Empty> CreateKitComponent
             (CreateKitComponentRequest request, ServerCallContext context)
         {
             var command = new CreateKitComponentCommand
             {
                 KitId = request.KitId,
-                ComponentId = request.ComponentId,
-                Quantity = request.Quantity,
-                IsMainComponent = request.IsMainComponent
+                KitComponents = request.Components.Select(kc => new CreateKitComponentDto
+                {
+                    ComponentId = kc.ComponentId,
+                    Quantity = kc.Quantity,
+                    IsMainComponent = kc.IsMainComponent
+                }).ToList()
             };
             var result = await _mediator.Send(command);
-            return result;
+            return new Empty();
         }
 
         public override async Task<Empty> DeleteKitComponent
@@ -32,24 +35,28 @@ namespace Product.API.Services
         {
             var command = new DeleteKitComponentCommand
             {
-                Id = request.Id
+                Ids = request.Ids.ToList()
             };
             await _mediator.Send(command);
             return new Empty();
         }
 
-        public override async Task<KitComponentResponse> UpdateKitComponent
+        public override async Task<Empty> UpdateKitComponent
             (UpdateKitComponentRequest request, ServerCallContext context)
         {
             var query = new UpdateKitComponentCommand
             {
-                Id = request.Id,
-                Quantity = request.Quantity,
-                IsMainComponent = request.IsMainComponent
+               KitComponents = request.Components.Select(kc => new UpdateKitComponentDto
+               {
+                   Id = kc.Id,
+                   Quantity = kc.Quantity,
+                   IsMainComponent = kc.IsMainComponent
+               }).ToList()
             };
             var result = await _mediator.Send(query);
-            return result;
+            return new Empty();
         }
         
+
     }
 }
