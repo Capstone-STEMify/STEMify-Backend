@@ -15,7 +15,7 @@ service GrpcComponentService {
             body: "*"
         };
     }
-    rpc GetComponent (GetComponentRequest) returns (ComponentResponse) {
+    rpc GetComponentById (GetComponentRequest) returns (ComponentResponse) {
         option (google.api.http) = {
             get: "/api/components/{id}"
         };
