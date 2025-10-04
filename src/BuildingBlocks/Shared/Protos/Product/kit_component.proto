@@ -10,21 +10,22 @@ import "google/protobuf/wrappers.proto";
 package product;
 
 service GrpcKitComponentService {
-    rpc CreateKitComponent (CreateKitComponentRequest) returns (KitComponentResponse) {
+    rpc CreateKitComponent (CreateKitComponentRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
             post: "/api/kit-components"
             body: "*"
         };
     }
-    rpc UpdateKitComponent (UpdateKitComponentRequest) returns (KitComponentResponse) {
+    rpc UpdateKitComponent (UpdateKitComponentRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            patch: "/api/kit-components/{id}"
+            patch: "/api/kit-components"
             body: "*"
         };
     }
     rpc DeleteKitComponent (DeleteKitComponentRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
-            delete: "/api/kit-components/{id}"
+            delete: "/api/kit-components"
+            body: "*"
         };
     }
 }
@@ -39,17 +40,26 @@ message KitComponentResponse {
 
 message CreateKitComponentRequest {
     int32 kitId = 1;
-    int32 componentId = 2;
-    int32 quantity = 3;
-    bool isMainComponent = 4;
+    repeated CreateKitComponentItem components = 2;
+}
+
+message CreateKitComponentItem {
+    int32 componentId = 1;
+    int32 quantity = 2;
+    bool isMainComponent = 3;
 }
 
 message UpdateKitComponentRequest {
+    repeated UpdateKitComponentItem components = 1;
+}
+
+message UpdateKitComponentItem {
     int32 id = 1;
     google.protobuf.Int32Value quantity = 2;
     google.protobuf.BoolValue isMainComponent = 3;
+
 }
 
 message DeleteKitComponentRequest {
-    int32 id = 1;
+    repeated int32 ids = 1;
 }

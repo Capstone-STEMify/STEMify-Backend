@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Product.Application.Common.Interfaces;
 using Product.Application.Features.KitComponents.Commands;
+using Product.Domain.Entities;
 
 namespace Product.Application.Features.KitComponents.Handlers
 {
@@ -15,13 +16,26 @@ namespace Product.Application.Features.KitComponents.Handlers
 
         public async Task<bool> Handle(DeleteKitComponentCommand request, CancellationToken cancellationToken)
         {
-            var kitComponent = await _unitOfWork.KitComponents.FindByIdAsync(request.Id);
-            if (kitComponent == null)
+            var componentsToDelete = new List<KitComponent>();
+
+            foreach (var id in request.Ids)
             {
-                throw new KeyNotFoundException($"KitComponent with Id {request.Id} not found.");
+                var kitComponent = await _unitOfWork.KitComponents.FindByIdAsync(id, cancellationToken);
+                if (kitComponent == null)
+                {
+                    throw new KeyNotFoundException($"KitComponent with Id {id} not found.");
+                }
+
+                componentsToDelete.Add(kitComponent);
             }
-            await _unitOfWork.KitComponents.DeleteAsync(kitComponent);
-            return (await _unitOfWork.SaveChangesAsync(cancellationToken)) > 0;
+
+            if (componentsToDelete.Count > 0)
+            {
+                await _unitOfWork.KitComponents.DeleteRangeAsync(componentsToDelete, cancellationToken);
+                return (await _unitOfWork.SaveChangesAsync(cancellationToken)) > 0;
+            }
+
+            return false;
         }
     }
 }
