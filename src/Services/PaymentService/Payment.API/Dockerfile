@@ -43,6 +43,12 @@ COPY src/Services/PaymentService/Payment.Application/Payment.Application.csproj 
 COPY src/Services/PaymentService/Payment.Domain/Payment.Domain.csproj src/Services/PaymentService/Payment.Domain/Payment.Domain.csproj
 COPY src/Services/PaymentService/Payment.Infrastructure/Payment.Infrastructure.csproj src/Services/PaymentService/Payment.Infrastructure/Payment.Infrastructure.csproj
 
+# Cart Service
+COPY src/Services/CartService/Cart.API/Cart.API.csproj src/Services/CartService/Cart.API/Cart.API.csproj
+COPY src/Services/CartService/Cart.Application/Cart.Application.csproj src/Services/CartService/Cart.Application/Cart.Application.csproj
+COPY src/Services/CartService/Cart.Domain/Cart.Domain.csproj src/Services/CartService/Cart.Domain/Cart.Domain.csproj
+COPY src/Services/CartService/Cart.Infrastructure/Cart.Infrastructure.csproj src/Services/CartService/Cart.Infrastructure/Cart.Infrastructure.csproj
+
 # Gateway Service
 COPY src/ApiGateways/ApiGateway/ApiGateway.csproj src/ApiGateways/ApiGateway/ApiGateway.csproj
 
