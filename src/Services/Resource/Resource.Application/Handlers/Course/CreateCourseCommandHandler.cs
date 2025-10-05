@@ -89,6 +89,7 @@ namespace Resource.Application.Handlers.Course
                 {
                     CurriculumId = cid
                 }).ToList(),
+                Price = request.Price,
             };
 
             await _unitOfWork.Courses.AddAsync(course, cancellationToken);
@@ -131,6 +132,7 @@ namespace Resource.Application.Handlers.Course
                         : null,
                 AgeRangeId = course.AgeRangeId,
                 CreatedByUserName = user.Name,
+                Price = (long)course.Price,
             };
 
             return response;

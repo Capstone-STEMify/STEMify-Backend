@@ -23,36 +23,27 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new CreateCourseCommand
             {
-                var command = new CreateCourseCommand
-                {
-                    Title = request.Title,
-                    ImageBytes = request.Image?.ToByteArray(),
-                    Code = request.Code,
-                    StudentTasks = request.StudentTasks,
-                    Prerequisites = request.Prerequisites,
-                    Level =
-                        request.Level == CourseLevel.LevelUnspecified
-                            ? CourseLevel.Beginner
-                            : request.Level,
-                    Slug = request.Slug,
-                    Description = request.Description,
-                    CreatedByUserId = request.CreatedByUserId,
-                    AgeRangeId = request.AgeRangeId,
-                    KitId = request.KitId
-                };
+                Title = request.Title,
+                ImageBytes = request.Image?.ToByteArray(),
+                Code = request.Code,
+                StudentTasks = request.StudentTasks,
+                Prerequisites = request.Prerequisites,
+                Level =
+                    request.Level == CourseLevel.LevelUnspecified
+                        ? CourseLevel.Beginner
+                        : request.Level,
+                Slug = request.Slug,
+                Description = request.Description,
+                CreatedByUserId = request.CreatedByUserId,
+                AgeRangeId = request.AgeRangeId,
+                KitId = request.KitId,
+                Price = request.Price
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "CreateCourse failed");
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateCourse failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<CourseDetail> GetCourse(
@@ -102,7 +93,8 @@ namespace Resource.API.Services
                         request.Status == CourseStatus.StatusUnspecified ? null : request.Status,
                     Level = request.Level == CourseLevel.LevelUnspecified ? null : request.Level,
                     AgeRangeId = request.AgeRangeId,
-                    KitId = request.KitId
+                    KitId = request.KitId,
+                    Price = request.Price,
                 };
 
                 var result = await _mediator.Send(command);

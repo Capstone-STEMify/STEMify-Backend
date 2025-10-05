@@ -18,6 +18,7 @@ namespace Resource.Application.Commands.Course
         public CourseLevel? Level { get; set; }
         public int? AgeRangeId { get; set; }
         public int? KitId { get; set; }
+        public decimal? Price { get; set; }
         public List<int> CurriculumIds { get; set; } = new List<int>();
     }
 

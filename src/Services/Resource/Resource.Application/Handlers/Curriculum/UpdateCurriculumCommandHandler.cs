@@ -32,66 +32,56 @@ namespace Resource.Application.Handlers.Curriculum
             CancellationToken cancellationToken
         )
         {
-            try
+            var spec = new CurriculumByIdSpecification(request.Id);
+            var curriculum = await _unitOfWork.Curriculums.FirstOrDefaultAsync(spec, cancellationToken);
+            if (curriculum == null)
+                return null;
+            var currentStatus = curriculum.Status;
+
+            // Check for duplicate code if code is being updated
+            if (!string.IsNullOrWhiteSpace(request.Code) &&
+                !string.Equals(curriculum.Code, request.Code, StringComparison.OrdinalIgnoreCase))
             {
-                var spec = new CurriculumByIdSpecification(request.Id);
-                var curriculum = await _unitOfWork.Curriculums.FirstOrDefaultAsync(spec, cancellationToken);
-                if (curriculum == null)
-                    return null;
-                var currentStatus = curriculum.Status;
-
-                // Check for duplicate code if code is being updated
-                if (!string.IsNullOrWhiteSpace(request.Code) &&
-                    !string.Equals(curriculum.Code, request.Code, StringComparison.OrdinalIgnoreCase))
-                {
-                    var codeExists = await _unitOfWork.Curriculums.AnyAsync(
-                        c => c.Id != curriculum.Id && c.Code.ToLower() == request.Code.ToLower(),
-                        cancellationToken
-                    );
-                    if (codeExists)
-                    {
-                        throw new ApplicationException($"Curriculum code '{request.Code}' already exists.");
-                    }
-                }
-
-                await UpdateCurriculumFieldsAsync(curriculum, request, cancellationToken);
-
-                // If the curriculum is being published/reviewed, update all lessons to published/reviewed status
-                //if (request.Status.HasValue)
-                //{
-                //    await UpdateLessonStatusesAsync(curriculum.Id, currentStatus, request.Status.Value, cancellationToken);
-                //}
-
-                if (request.Status.HasValue && currentStatus == Domain.Enums.CurriculumStatus.Approved)
-                {
-                    curriculum.ApprovedAt = DateTime.UtcNow;
-                    // publish event to message queue
-                    var curriculumUpdated = new CurriculumUpdatedEvent
-                    {
-                        Id = curriculum.Id,
-                        Title = curriculum.Title,
-                        Status = curriculum.Status.ToString(),
-                        CreatedByUserId = curriculum.CreatedByUserId.ToString(),
-                    };
-                    await _publishEndpoint.Publish(curriculumUpdated);
-                }
-
-                // Save changes to the database
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-                var updatedCurriculum = await _unitOfWork.Curriculums.FirstOrDefaultAsync(
-                    spec,
+                var codeExists = await _unitOfWork.Curriculums.AnyAsync(
+                    c => c.Id != curriculum.Id && c.Code.ToLower() == request.Code.ToLower(),
                     cancellationToken
                 );
-                return updatedCurriculum != null ? MapToResponse(updatedCurriculum) : null;
+                if (codeExists)
+                {
+                    throw new ApplicationException($"Curriculum code '{request.Code}' already exists.");
+                }
             }
-            catch (Exception ex)
+
+            await UpdateCurriculumFieldsAsync(curriculum, request, cancellationToken);
+
+            // If the curriculum is being published/reviewed, update all lessons to published/reviewed status
+            //if (request.Status.HasValue)
+            //{
+            //    await UpdateLessonStatusesAsync(curriculum.Id, currentStatus, request.Status.Value, cancellationToken);
+            //}
+
+            if (request.Status.HasValue && currentStatus == Domain.Enums.CurriculumStatus.Approved)
             {
-                throw new ApplicationException(
-                    $"An error occurred while updating the curriculum: {ex.Message}",
-                    ex
-                );
+                curriculum.ApprovedAt = DateTime.UtcNow;
+                // publish event to message queue
+                var curriculumUpdated = new CurriculumUpdatedEvent
+                {
+                    Id = curriculum.Id,
+                    Title = curriculum.Title,
+                    Status = curriculum.Status.ToString(),
+                    CreatedByUserId = curriculum.CreatedByUserId.ToString(),
+                };
+                await _publishEndpoint.Publish(curriculumUpdated);
             }
+
+            // Save changes to the database
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var updatedCurriculum = await _unitOfWork.Curriculums.FirstOrDefaultAsync(
+                spec,
+                cancellationToken
+            );
+            return updatedCurriculum != null ? MapToResponse(updatedCurriculum) : null;
         }
 
         private async Task UpdateCurriculumFieldsAsync(
@@ -112,6 +102,7 @@ namespace Resource.Application.Handlers.Curriculum
             curriculum.Title = string.IsNullOrWhiteSpace(request.Title) ? curriculum.Title : request.Title;
             curriculum.Description = string.IsNullOrWhiteSpace(request.Description) ? curriculum.Description : request.Description;
             curriculum.Code = string.IsNullOrWhiteSpace(request.Code) ? curriculum.Code : request.Code;
+            curriculum.Price = request.Price.HasValue ? request.Price.Value : curriculum.Price;
 
             if (request.Status.HasValue)
                 curriculum.Status = (Domain.Enums.CurriculumStatus)(int)request.Status;
@@ -176,6 +167,7 @@ namespace Resource.Application.Handlers.Curriculum
                 ApprovedAt = curriculum.ApprovedAt.HasValue
                     ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(curriculum.ApprovedAt.Value)
                     : null,
+                Price = (long)curriculum.Price,
             };
 
             return response;

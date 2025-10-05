@@ -36,98 +36,90 @@ namespace Resource.Application.Handlers.Curriculum
             CancellationToken cancellationToken
         )
         {
-            try
+            if (await _unitOfWork.Curriculums.AnyAsync(
+                c => c.Code.ToLower() == request.Code.ToLower(),
+                cancellationToken))
             {
-                if (await _unitOfWork.Curriculums.AnyAsync(
-                    c => c.Code.ToLower() == request.Code.ToLower(),
-                    cancellationToken))
-                {
-                    throw new ApplicationException($"Curriculum code '{request.Code}' already exists.");
-                }
+                throw new ApplicationException($"Curriculum code '{request.Code}' already exists.");
+            }
 
-                // Validate the student exists
-                var user = await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
+            // Validate the student exists
+            var user = await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
 
-                if (user == null)
-                {
-                    throw new UnauthorizedAccessException(
-                        $"User with ID {request.CreatedByUserId} does not exist."
-                    );
-                }
-
-                if (user.Role.Equals(UserRole.Student.ToString(), StringComparison.OrdinalIgnoreCase))
-                {
-                    throw new UnauthorizedAccessException(
-                        $"User with ID {request.CreatedByUserId} is not authorized to create curriculums."
-                    );
-                }
-
-                string imageUrl = "";
-                if (request.ImageBytes != null && request.ImageBytes.Length > 0)
-                {
-                    var uploadRequest = new UploadImageBytesRequest
-                    {
-                        FileBytes = request.ImageBytes,
-                        FileName = $"{request.Title}-image",
-                    };
-                    imageUrl = (await _cloudinaryService.UploadImageAsync(uploadRequest)).AssetUrl;
-                }
-
-                var curriculum = new Domain.Entities.Curriculum
-                {
-                    Title = request.Title,
-                    Code = request.Code,
-                    ImageUrl = imageUrl,
-                    Description = request.Description,
-                    Status = Domain.Enums.CurriculumStatus.Draft,
-                    CreatedByUserId = request.CreatedByUserId,
-                };
-
-                await _unitOfWork.Curriculums.AddAsync(curriculum, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-                await _publishEndpoint.Publish(
-                    new CurriculumCreatedEvent
-                    {
-                        CurriculumId = curriculum.Id,
-                        Title = curriculum.Title,
-                        CreatedByUserId = curriculum.CreatedByUserId,
-                    },
-                    cancellationToken
+            if (user == null)
+            {
+                throw new UnauthorizedAccessException(
+                    $"User with ID {request.CreatedByUserId} does not exist."
                 );
+            }
 
-                var response = new CurriculumResponse
+            if (user.Role.Equals(UserRole.Student.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                throw new UnauthorizedAccessException(
+                    $"User with ID {request.CreatedByUserId} is not authorized to create curriculums."
+                );
+            }
+
+            string imageUrl = "";
+            if (request.ImageBytes != null && request.ImageBytes.Length > 0)
+            {
+                var uploadRequest = new UploadImageBytesRequest
                 {
-                    Id = curriculum.Id,
-                    Code = curriculum.Code,
+                    FileBytes = request.ImageBytes,
+                    FileName = $"{request.Title}-image",
+                };
+                imageUrl = (await _cloudinaryService.UploadImageAsync(uploadRequest)).AssetUrl;
+            }
+
+            var curriculum = new Domain.Entities.Curriculum
+            {
+                Title = request.Title,
+                Code = request.Code,
+                ImageUrl = imageUrl,
+                Description = request.Description,
+                Status = Domain.Enums.CurriculumStatus.Draft,
+                CreatedByUserId = request.CreatedByUserId,
+                Price = request.Price,
+            };
+
+            await _unitOfWork.Curriculums.AddAsync(curriculum, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            await _publishEndpoint.Publish(
+                new CurriculumCreatedEvent
+                {
+                    CurriculumId = curriculum.Id,
                     Title = curriculum.Title,
-                    ImageUrl = curriculum.ImageUrl,
-                    Description = curriculum.Description,
-                    Status = (CurriculumStatus)curriculum.Status,
-                    CreatedByUserId = curriculum.CreatedByUserId.ToString(),
-                    ApprovedByUserId = curriculum.ApprovedByUserId?.ToString(),
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                        curriculum.CreatedDate
-                    ),
+                    CreatedByUserId = curriculum.CreatedByUserId,
+                },
+                cancellationToken
+            );
 
-                    ApprovedAt =
-                        curriculum.ApprovedAt != null
-                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                curriculum.ApprovedAt.Value
-                            )
-                            : null,
-                    CreatedByUserName = user.Name,
-                };
-
-                return response;
-            }
-            catch (Exception ex)
+            var response = new CurriculumResponse
             {
-                throw new ApplicationException(
-                    $"An error occurred while creating the curriculum: {ex.Message}",
-                    ex
-                );
-            }
+                Id = curriculum.Id,
+                Code = curriculum.Code,
+                Title = curriculum.Title,
+                ImageUrl = curriculum.ImageUrl,
+                Description = curriculum.Description,
+                Status = (CurriculumStatus)curriculum.Status,
+                CreatedByUserId = curriculum.CreatedByUserId.ToString(),
+                ApprovedByUserId = curriculum.ApprovedByUserId?.ToString(),
+                Price = (long)curriculum.Price,
+                CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                    curriculum.CreatedDate
+                ),
+
+                ApprovedAt =
+                    curriculum.ApprovedAt != null
+                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                            curriculum.ApprovedAt.Value
+                        )
+                        : null,
+                CreatedByUserName = user.Name,
+            };
+
+            return response;
         }
     }
 }

@@ -50,7 +50,8 @@ namespace Resource.Application.Handlers.Curriculum
                     ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(curriculum.ApprovedAt.Value)
                     : null,
                 CreatedByUserName = user?.Name ?? curriculum.CreatedByUserId,
-                CourseCount = curriculum.CurriculumCourses.Count
+                CourseCount = curriculum.CurriculumCourses.Count,
+                Price = (long)curriculum.Price,
             };
 
             // Map related courses

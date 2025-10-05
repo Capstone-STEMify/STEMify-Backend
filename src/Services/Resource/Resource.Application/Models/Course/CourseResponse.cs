@@ -20,6 +20,7 @@ namespace Resource.Application.Models.Course
         public string? ReviewedByUserId { get; set; }
         public int AgeRangeId { get; set; }
         public int? KitId { get; set; }
+        public decimal Price { get; set; }
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? LastModifiedDate { get; set; }
         public DateTime? ReviewedAt { get; set; }
