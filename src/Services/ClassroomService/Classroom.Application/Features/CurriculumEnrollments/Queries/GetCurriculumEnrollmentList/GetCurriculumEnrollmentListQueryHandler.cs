@@ -46,7 +46,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                     && (
                         param.Status.HasValue
                             ? e.Status == param.Status.Value
-                            : true
+                            : e.Status != Domain.Enums.EnrollmentStatus.Dropped
                     ),
                 cancellationToken: cancellationToken
             );

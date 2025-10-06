@@ -45,7 +45,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Queries.GetCourseEnro
                     && (
                         param.Status.HasValue
                             ? e.Status == param.Status.Value
-                            : true
+                            : e.Status != Domain.Enums.EnrollmentStatus.Dropped
                     ),
                 cancellationToken: cancellationToken
             );
