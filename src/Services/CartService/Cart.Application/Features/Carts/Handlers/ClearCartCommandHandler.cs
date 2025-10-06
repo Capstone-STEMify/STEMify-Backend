@@ -3,6 +3,7 @@ using Cart.Application.Features.Carts.Commands;
 using Cart.Application.Specifications;
 using MediatR;
 using Shared.Protos.Cart;
+using Cart.Application.Common.Interfaces.Cart;
 
 namespace Cart.Application.Features.Carts.Handlers
 {
@@ -10,13 +11,19 @@ namespace Cart.Application.Features.Carts.Handlers
     {
         private readonly ICartUnitOfWork _unitOfWork;
         private readonly IMediator _mediator;
+        private readonly ICartStore _cartStore;
+        private readonly ICartSyncService _cartSyncService;
 
         public ClearCartCommandHandler(
             ICartUnitOfWork unitOfWork,
-            IMediator mediator)
+            IMediator mediator,
+            ICartStore cartStore,
+            ICartSyncService cartSyncService)
         {
             _unitOfWork = unitOfWork;
             _mediator = mediator;
+            _cartStore = cartStore;
+            _cartSyncService = cartSyncService;
         }
 
         public async Task<CartResponse> Handle(
@@ -28,8 +35,13 @@ namespace Cart.Application.Features.Carts.Handlers
 
             if (isAuthenticated)
             {
-                // Clear database cart
-                await ClearDatabaseCartAsync(userId, cancellationToken);
+                // Clear Redis cart
+                await _cartStore.RemoveAsync(userId!, cancellationToken);
+                await _cartSyncService.SyncAsync(userId!, new Common.Models.CartDocument
+                {
+                    UserId = userId!,
+                    Items = new List<Common.Models.CartItemDocument>()
+                }, cancellationToken);
             }
             else
             {
@@ -44,16 +56,6 @@ namespace Cart.Application.Features.Carts.Handlers
             };
         }
 
-        private async Task ClearDatabaseCartAsync(string userId, CancellationToken cancellationToken)
-        {
-            var spec = new CartByUserIdSpecification(userId);
-            var cart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
-
-            if (cart != null)
-            {
-                cart.CartItems.Clear();
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
-        }
+        // Database clear path removed in favor of Redis store for authenticated users
     }
 }

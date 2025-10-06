@@ -62,8 +62,8 @@ message CartResponse {
   repeated CartItemResponse items = 2;
   double totalPrice = 3;
   
-  string etag = 4;              // hash over cart content for change detection
-  int64 cartVersion = 5;        // monotonic-ish version (e.g., from content hash)
+  string etag = 4;              
+  int64 cartVersion = 5;        
 }
 
 message CartItemResponse {

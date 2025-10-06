@@ -7,6 +7,8 @@ using Cart.Application.Specifications;
 using MediatR;
 using Shared.Protos.Cart;
 using Shared.Protos.Product;
+using Cart.Application.Common.Interfaces.Cart;
+using Cart.Application.Common.Models;
 
 namespace Cart.Application.Features.Carts.Handlers
 {
@@ -15,15 +17,21 @@ namespace Cart.Application.Features.Carts.Handlers
         private readonly ICartUnitOfWork _unitOfWork;
         private readonly IMediator _mediator;
         private readonly IProductCacheService _productCacheService;
+        private readonly ICartStore _cartStore;
+        private readonly ICartSyncService _cartSyncService;
 
         public RemoveFromCartCommandHandler(
             ICartUnitOfWork unitOfWork,
             IProductCacheService productCacheService,
-            IMediator mediator)
+            IMediator mediator,
+            ICartStore cartStore,
+            ICartSyncService cartSyncService)
         {
             _unitOfWork = unitOfWork;
             _mediator = mediator;
             _productCacheService = productCacheService;
+            _cartStore = cartStore;
+            _cartSyncService = cartSyncService;
         }
 
         public async Task<CartResponse> Handle(
@@ -35,8 +43,20 @@ namespace Cart.Application.Features.Carts.Handlers
 
             if (isAuthenticated)
             {
-                // Remove from database cart
-                await RemoveFromDatabaseCartAsync(userId, request.ProductId, cancellationToken);
+                // Remove from Redis cart by merging negative quantity
+                var result = await _cartStore.MergeItemAsync(
+                    userId!,
+                    new CartItemDocument
+                    {
+                        ProductId = request.ProductId,
+                        Quantity = -Math.Abs(1),
+                        OptionsKey = null
+                    },
+                    ifMatchEtag: null,
+                    cancellationToken);
+
+                await _cartSyncService.SyncAsync(userId!, result.Cart, cancellationToken);
+
                 var getCartQuery = new GetCartQuery { UserId = request.UserId };
                 return await _mediator.Send(getCartQuery, cancellationToken);
             }
@@ -105,20 +125,6 @@ namespace Cart.Application.Features.Carts.Handlers
             };
         }
 
-        private async Task RemoveFromDatabaseCartAsync(string userId, int productId, CancellationToken cancellationToken)
-        {
-            var spec = new CartByUserIdSpecification(userId);
-            var cart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
-
-            if (cart == null)
-                return;
-
-            var itemToRemove = cart.CartItems.FirstOrDefault(ci => ci.ProductId == productId);
-            if (itemToRemove != null)
-            {
-                cart.CartItems.Remove(itemToRemove);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
-        }
+        // Database removal path removed in favor of Redis store for authenticated users
     }
 }

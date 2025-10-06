@@ -1,4 +1,6 @@
 ﻿using Cart.Application.Common.Interfaces;
+using Cart.Application.Common.Interfaces.Cart;
+using Cart.Application.Common.Models;
 using Cart.Application.Common.Interfaces.Cache;
 using Cart.Application.Features.Carts.Queries;
 using Cart.Application.Specifications;
@@ -15,15 +17,18 @@ namespace Cart.Application.Features.Carts.Handlers
         private readonly ICartUnitOfWork _unitOfWork;
         private readonly IProductCacheService _productCacheService;
         private readonly IUserCacheService _userCacheService;
+        private readonly ICartStore _cartStore;
 
         public GetCartQueryHandler(
             ICartUnitOfWork unitOfWork,
             IProductCacheService productCacheService,
-            IUserCacheService userCacheService)
+            IUserCacheService userCacheService,
+            ICartStore cartStore)
         {
             _unitOfWork = unitOfWork;
             _productCacheService = productCacheService;
             _userCacheService = userCacheService;
+            _cartStore = cartStore;
         }
 
         public async Task<CartResponse> Handle(GetCartQuery request, CancellationToken cancellationToken)
@@ -33,13 +38,36 @@ namespace Cart.Application.Features.Carts.Handlers
 
             if (isAuthenticated)
             {
-                // Get cart from database for authenticated users
-                return await GetDatabaseCartAsync(userId, cancellationToken);
+                // Redis-first for authenticated users; fallback to DB if missing
+                var redisCart = await _cartStore.GetAsync(userId!, cancellationToken);
+                if (redisCart != null)
+                {
+                    return await BuildResponseFromDocumentAsync(userId!, redisCart, cancellationToken);
+                }
+
+                var dbResponse = await GetDatabaseCartAsync(userId!, cancellationToken);
+
+                // Populate Redis for faster subsequent reads (TTL managed by store defaults)
+                var doc = new CartDocument
+                {
+                    UserId = dbResponse.UserId,
+                    Items = dbResponse.Items
+                        .Select(i => new CartItemDocument
+                        {
+                            ProductId = i.ProductId,
+                            Quantity = i.Quantity,
+                            OptionsKey = null
+                        }).ToList(),
+                    RuleId = null,
+                    UpdatedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                };
+                await _cartStore.PutAsync(userId!, doc, ttl: null, cancellationToken);
+                return dbResponse;
             }
             else
             {
                 // Get cart from cookie for guest users
-                return await GetCookieCartAsync(userId, cancellationToken);
+                return await GetCookieCartAsync(userId ?? string.Empty, cancellationToken);
             }
         }
 
@@ -105,6 +133,51 @@ namespace Cart.Application.Features.Carts.Handlers
             response.CartVersion = (cart.LastModifiedDate?.ToUnixTimeSeconds() ?? cart.CreatedDate.ToUnixTimeSeconds());
             response.Etag = ComputeEtag(userId, cartItemResponses, totalPrice);
 
+            return response;
+        }
+
+        private async Task<CartResponse> BuildResponseFromDocumentAsync(string userId, CartDocument doc, CancellationToken cancellationToken)
+        {
+            var productIds = doc.Items.Select(ci => ci.ProductId).ToList();
+            var products = new List<ProductResponse>();
+            foreach (var productId in productIds)
+            {
+                var product = await _productCacheService.GetByIdAsync(productId, cancellationToken);
+                if (product != null)
+                    products.Add(product);
+            }
+
+            var cartItemResponses = new List<CartItemResponse>();
+            double totalPrice = 0;
+            foreach (var item in doc.Items)
+            {
+                var product = products.FirstOrDefault(p => p.Id == item.ProductId);
+                if (product != null)
+                {
+                    var subtotal = product.Price * item.Quantity;
+                    totalPrice += subtotal;
+                    cartItemResponses.Add(new CartItemResponse
+                    {
+                        ProductId = item.ProductId,
+                        Name = product.Name,
+                        Description = product.Description ?? string.Empty,
+                        ImageUrl = product.ImageUrl ?? string.Empty,
+                        Quantity = item.Quantity,
+                        UnitPrice = product.Price,
+                        Subtotal = subtotal
+                    });
+                }
+            }
+
+            var response = new CartResponse
+            {
+                UserId = userId,
+                Items = { cartItemResponses },
+                TotalPrice = totalPrice
+            };
+
+            response.CartVersion = doc.UpdatedAtUnix;
+            response.Etag = ComputeEtag(userId, cartItemResponses, totalPrice);
             return response;
         }
 

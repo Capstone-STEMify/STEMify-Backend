@@ -1,0 +1,11 @@
+using Cart.Application.Common.Models;
+
+namespace Cart.Application.Common.Interfaces.Cart
+{
+    public interface ICartSyncService
+    {
+        Task SyncAsync(string userId, CartDocument cart, CancellationToken cancellationToken);
+    }
+}
+
+
