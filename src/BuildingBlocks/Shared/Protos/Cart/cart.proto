@@ -61,6 +61,9 @@ message CartResponse {
   google.protobuf.StringValue userId = 1;
   repeated CartItemResponse items = 2;
   double totalPrice = 3;
+  
+  string etag = 4;              // hash over cart content for change detection
+  int64 cartVersion = 5;        // monotonic-ish version (e.g., from content hash)
 }
 
 message CartItemResponse {

@@ -3,6 +3,8 @@ using Cart.Application.Common.Interfaces.Cache;
 using Cart.Application.Features.Carts.Queries;
 using Cart.Application.Specifications;
 using MediatR;
+using System.Security.Cryptography;
+using System.Text;
 using Shared.Protos.Cart;
 using Shared.Protos.Product;
 
@@ -52,7 +54,9 @@ namespace Cart.Application.Features.Carts.Handlers
                 return new CartResponse
                 {
                     UserId = userId,
-                    TotalPrice = 0
+                    TotalPrice = 0,
+                    Etag = ComputeEtag(userId, Array.Empty<CartItemResponse>(), 0),
+                    CartVersion = (cart?.LastModifiedDate?.ToUnixTimeSeconds() ?? cart?.CreatedDate.ToUnixTimeSeconds()) ?? DateTimeOffset.UtcNow.ToUnixTimeSeconds()
                 };
             }
 
@@ -90,12 +94,18 @@ namespace Cart.Application.Features.Carts.Handlers
                 }
             }
 
-            return new CartResponse
+            var response = new CartResponse
             {
                 UserId = userId,
                 Items = { cartItemResponses },
                 TotalPrice = totalPrice
             };
+
+            // Prefer DB timestamps for version when available
+            response.CartVersion = (cart.LastModifiedDate?.ToUnixTimeSeconds() ?? cart.CreatedDate.ToUnixTimeSeconds());
+            response.Etag = ComputeEtag(userId, cartItemResponses, totalPrice);
+
+            return response;
         }
 
         private async Task<CartResponse> GetCookieCartAsync(string userId, CancellationToken cancellationToken)
@@ -108,7 +118,9 @@ namespace Cart.Application.Features.Carts.Handlers
                 return new CartResponse
                 {
                     UserId = string.IsNullOrEmpty(userId) ? null : userId,
-                    TotalPrice = 0
+                    TotalPrice = 0,
+                    Etag = ComputeEtag(userId ?? string.Empty, Array.Empty<CartItemResponse>(), 0),
+                    CartVersion = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
                 };
             }
 
@@ -146,12 +158,33 @@ namespace Cart.Application.Features.Carts.Handlers
                 }
             }
 
-            return new CartResponse
+            var guestResponse = new CartResponse
             {
                 UserId = string.IsNullOrEmpty(userId) ? null : userId,
                 Items = { cartItemResponses },
                 TotalPrice = totalPrice
             };
+
+            // For guest carts, derive version from content hash timestamp fallback
+            guestResponse.Etag = ComputeEtag(userId ?? string.Empty, cartItemResponses, totalPrice);
+            guestResponse.CartVersion = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+            return guestResponse;
+        }
+
+        private static string ComputeEtag(string userId, IEnumerable<CartItemResponse> items, double totalPrice)
+        {
+            var sb = new StringBuilder();
+            sb.Append(userId);
+            foreach (var i in items.OrderBy(x => x.ProductId))
+            {
+                sb.Append('|').Append(i.ProductId).Append(':').Append(i.Quantity).Append(':').Append(i.UnitPrice).Append(':').Append(i.Subtotal);
+            }
+            sb.Append("|total:").Append(totalPrice);
+
+            using var sha = SHA256.Create();
+            var hash = sha.ComputeHash(Encoding.UTF8.GetBytes(sb.ToString()));
+            return Convert.ToHexString(hash);
         }
     }
 }
