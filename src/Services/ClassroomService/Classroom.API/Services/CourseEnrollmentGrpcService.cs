@@ -57,7 +57,7 @@ namespace Classroom.API.Services
             };
             return response;
         }
-
+        // Delete is a soft delete, sets status to Dropped
         public override async Task<DeleteCourseEnrollmentResponse> DeleteCourseEnrollment(
             DeleteCourseEnrollmentRequest request,
             ServerCallContext context
