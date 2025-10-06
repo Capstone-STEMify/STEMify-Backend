@@ -18,12 +18,12 @@ service GrpcCurriculumEnrollment {
     };
   }
 
-  //rpc UpdateCurriculumEnrollment (UpdateCurriculumEnrollmentRequest) returns (GrpcCurriculumEnrollmentResponse) {
-  //  option (google.api.http) = {
-  //    patch: "/api/curriculum-enrollments/{id}"
-  //    body: "*"
-  //  };
-  //}
+  rpc UpdateCurriculumEnrollment (UpdateCurriculumEnrollmentRequest) returns (GrpcCurriculumEnrollmentResponse) {
+    option (google.api.http) = {
+      patch: "/api/curriculum-enrollments/{id}"
+      body: "*"
+    };
+  }
 
   rpc DeleteCurriculumEnrollment (DeleteCurriculumEnrollmentRequest) returns (DeleteCurriculumEnrollmentResponse) {
     option (google.api.http) = {
@@ -47,11 +47,12 @@ service GrpcCurriculumEnrollment {
 message CreateCurriculumEnrollmentRequest {
   string studentId = 1;
   int32 curriculumId = 2;
+  string status = 3;
 }
 
 message UpdateCurriculumEnrollmentRequest {
   int32 id = 1;
-  string studentId = 2;
+  string status = 2;
   int32 curriculumId = 3;
 }
 

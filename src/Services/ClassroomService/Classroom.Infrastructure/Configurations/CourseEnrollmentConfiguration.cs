@@ -1,7 +1,7 @@
 ﻿using Classroom.Domain.Entities;
+using Classroom.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Shared.Enums;
 
 namespace Classroom.Infrastructure.Configurations;
 
@@ -24,9 +24,6 @@ public class CourseEnrollmentConfiguration : BaseIntEntityConfiguration<CourseEn
 
         // Configure enum properties
         ConfigureEnums(builder);
-
-        // Configure unique constraints
-        ConfigureConstraints(builder);
 
         // Configure indexes for performance
         ConfigureIndexes(builder);
@@ -73,18 +70,6 @@ public class CourseEnrollmentConfiguration : BaseIntEntityConfiguration<CourseEn
             )
             .HasColumnType("varchar(50)")
             .HasComment("Enrollment status (InProgress, Compeleted)");
-    }
-
-    /// <summary>
-    /// Configure unique constraints to prevent duplicate enrollments
-    /// </summary>
-    private static void ConfigureConstraints(EntityTypeBuilder<CourseEnrollment> builder)
-    {
-        // Ensure a student can only be enrolled once per classroom
-        builder
-            .HasIndex(e => new { e.CourseId, e.StudentId })
-            .IsUnique()
-            .HasDatabaseName("IX_Enrollments_CourseStudent_Unique");
     }
 
     /// <summary>

@@ -3,6 +3,8 @@ using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.CourseEnrollments;
 using Classroom.Domain.Entities;
+using Classroom.Domain.Enums;
+using Shared.Extensions;
 using Shared.Helper;
 using Shared.Protos.Classroom;
 
@@ -15,13 +17,17 @@ namespace Classroom.Application.Extensions.Mapping
         {
             if (command == null)
                 throw new ArgumentNullException(nameof(command));
-            return new CourseEnrollment { StudentId = command.StudentId, CourseId = command.CourseId };
+            return new CourseEnrollment { 
+                StudentId = command.StudentId, 
+                CourseId = command.CourseId, 
+                Status = command.Status 
+            }; 
         }
 
         // Mapping extension to convert CourseEnrollment entity to CourseEnrollmentModel
         public static CourseEnrollmentModel ToEnrollmentModel(
             this CourseEnrollment enrollment,
-            CourseModel? course,
+            CourseModel? course = null,
             Certificate? certificate = null
         )
         {
@@ -61,7 +67,7 @@ namespace Classroom.Application.Extensions.Mapping
                     : throw new FormatException("StudentId is not a valid GUID"),
                 CourseId = request.CourseId,
                 Status = !string.IsNullOrWhiteSpace(request.Status)
-                        ? System.Enum.Parse<Shared.Enums.EnrollmentStatus>(
+                        ? System.Enum.Parse<EnrollmentStatus>(
                             request.Status) : null,
             };
         }
@@ -77,6 +83,7 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 StudentId = Guid.Parse(request.StudentId),
                 CourseId = request.CourseId,
+                Status = request.Status.ToEnumOrNull<EnrollmentStatus>() ?? EnrollmentStatus.NotStarted
             };
         }
 

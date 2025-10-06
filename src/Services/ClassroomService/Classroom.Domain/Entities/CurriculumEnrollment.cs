@@ -1,5 +1,5 @@
-﻿using Contracts.Domains;
-using Shared.Enums;
+﻿using Classroom.Domain.Enums;
+using Contracts.Domains;
 using System.ComponentModel.DataAnnotations;
 
 namespace Classroom.Domain.Entities

@@ -3,6 +3,8 @@ using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.CurriculumEnrollments;
 using Classroom.Domain.Entities;
+using Classroom.Domain.Enums;
+using Shared.Extensions;
 using Shared.Helper;
 using Shared.Protos.Classroom;
 
@@ -55,7 +57,7 @@ namespace Classroom.Application.Extensions.Mapping
                     : throw new FormatException("StudentId is not a valid GUID"),
                 CurriculumId = request.CurriculumId,
                 Status = !string.IsNullOrWhiteSpace(request.Status)
-                        ? System.Enum.Parse<Shared.Enums.EnrollmentStatus>(
+                        ? System.Enum.Parse<EnrollmentStatus>(
                             request.Status) : null,
             };
         }
@@ -71,6 +73,7 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 StudentId = Guid.Parse(request.StudentId),
                 CurriculumId = request.CurriculumId,
+                Status = request.Status.ToEnumOrNull<EnrollmentStatus>() ?? EnrollmentStatus.NotStarted
             };
         }
 

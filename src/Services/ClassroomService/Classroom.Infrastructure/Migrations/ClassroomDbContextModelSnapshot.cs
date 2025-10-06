@@ -17,7 +17,7 @@ namespace Classroom.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.16")
+                .HasAnnotation("ProductVersion", "8.0.20")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -276,10 +276,6 @@ namespace Classroom.Infrastructure.Migrations
 
                     b.HasIndex("StudentId")
                         .HasDatabaseName("IX_Enrollments_StudentId");
-
-                    b.HasIndex("CourseId", "StudentId")
-                        .IsUnique()
-                        .HasDatabaseName("IX_Enrollments_CourseStudent_Unique");
 
                     b.ToTable("CourseEnrollments", (string)null);
                 });
