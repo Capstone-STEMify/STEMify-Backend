@@ -10,7 +10,7 @@ import "google/protobuf/empty.proto";
 
 package product;
 
-service GrpcEducationalProduct {
+service GrpcEducationalProductService {
 	rpc CreateEducationalProduct (CreateEducationalProductRequest) returns (GrpcEducationalProductResponse) {
 		option (google.api.http) = {
 			post: "/api/educational-products"

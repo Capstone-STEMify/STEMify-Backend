@@ -41,6 +41,9 @@ namespace Resource.Domain.Entities
         public int AgeRangeId { get; set; }
         public int? KitId { get; set; }
 
+        [Column(TypeName = "decimal(10,2)")]
+        public decimal Price { get; set; } = 0;
+
         // Navigation properties
         public virtual AgeRange AgeRange { get; set; }
         public virtual ICollection<Lesson> Lessons { get; set; } = [];

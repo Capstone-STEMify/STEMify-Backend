@@ -42,6 +42,8 @@ namespace Product.Application.Features.KitProducts.Commands.UpdateKitProduct
                 kit.AgeRangeId = request.AgeRangeId.Value;
             if (request.Price.HasValue)
                 kit.Price = request.Price.Value;
+            if (request.Status.HasValue)
+                kit.Status = request.Status.Value;
 
             if (request.Images != null && request.Images.Count > 0)
             {
@@ -76,8 +78,6 @@ namespace Product.Application.Features.KitProducts.Commands.UpdateKitProduct
                 Id = kit.Id,
                 Name = kit.Name,
                 Description = kit.Description,
-                TotalComponents = kit.TotalComponents,
-
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     kit.CreatedDate
                 ),

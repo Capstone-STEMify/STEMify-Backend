@@ -3,6 +3,9 @@ using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.File;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Order.Application.Common.Interfaces;
+using Order.Infrastructure.Persistence;
+using Order.Infrastructure.Repositories;
 using Shared.Extensions;
 using Shared.Protos.User;
 using Sieve.Services;
@@ -47,6 +50,9 @@ namespace Order.Infrastructure.Extensions
             //services.AddScoped<IUserCacheService, UserCacheService>();
             //services.AddScoped<IGrpcUserClient, GrpcUserClient>();
 
+            // Register repositories
+            services.AddScoped<IOrderRepository, OrderRepository>();
+
             return services;
         }
 
@@ -64,7 +70,7 @@ namespace Order.Infrastructure.Extensions
                 return configUrl;
             }
 
-            // ✅ Fallback 1: Try to construct from Azure Container Apps domain
+            // Fallback 1: Try to construct from Azure Container Apps domain
             var containerAppsDomain = Environment.GetEnvironmentVariable(
                 "AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN"
             );
@@ -72,12 +78,12 @@ namespace Order.Infrastructure.Extensions
             {
                 var azureUrl = $"http://{serviceName}.{containerAppsDomain}";
                 Console.WriteLine(
-                    $"⚠️ [{configKey}] not found in config. Using Azure fallback: {azureUrl}"
+                    $"[{configKey}] not found in config. Using Azure fallback: {azureUrl}"
                 );
                 return azureUrl;
             }
 
-            // ✅ Fallback 2: Development/localhost URLs
+            //  Fallback 2: Development/localhost URLs
             var fallbackUrl = configKey switch
             {
                 "GrpcResourceUrl" => "https://localhost:7003",
@@ -86,10 +92,10 @@ namespace Order.Infrastructure.Extensions
             };
 
             Console.WriteLine(
-                $"❌ [{configKey}] not found. Using development fallback: {fallbackUrl}"
+                $"[{configKey}] not found. Using development fallback: {fallbackUrl}"
             );
             Console.WriteLine(
-                $"🔍 Available config keys: {string.Join(", ", config.AsEnumerable().Select(c => c.Key))}"
+                $" Available config keys: {string.Join(", ", config.AsEnumerable().Select(c => c.Key))}"
             );
 
             return fallbackUrl;

@@ -71,7 +71,7 @@ jobs:
       - name: Install CSharpier Tool
         shell: bash
         run: |
-          echo "📦 Installing CSharpier"
+          echo "Installing CSharpier"
           dotnet tool install --global csharpier --version 1.0.2
           echo "Adding CSharpier to PATH"
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH

@@ -7,7 +7,7 @@ using Shared.Protos.Product;
 
 namespace Product.API.Services
 {
-    public class ComponentGrpcService : ComponentService.ComponentServiceBase
+    public class ComponentGrpcService : GrpcComponentService.GrpcComponentServiceBase
     {
         private readonly IMediator _mediator;
 
@@ -23,12 +23,9 @@ namespace Product.API.Services
         {
             var command = new CreateComponentCommand
             {
-                KitId = request.KitId,
                 ImageBytes = request.Image?.ToByteArray(),
                 Name = request.Name,
                 Description = request.Description,
-                IsMainComponent = request.IsMainComponent,
-                Quantity = request.Quantity,
             };
 
             var result = await _mediator.Send(command);
@@ -45,9 +42,7 @@ namespace Product.API.Services
                 Id = request.Id,
                 Name = request.Name,
                 Description = request.Description,
-                IsMainComponent = request.IsMainComponent,
                 ImageBytes = request.Image?.ToByteArray(),
-                Quantity = request.Quantity,
             };
 
             var result = await _mediator.Send(command);
@@ -65,7 +60,6 @@ namespace Product.API.Services
             return new Empty();
         }
 
-
         public override async Task<PagedComponentList> QueryComponents(
             QueryComponentsRequest request,
             ServerCallContext context
@@ -73,8 +67,21 @@ namespace Product.API.Services
         {
             var query = new GetComponentListQuery
             {
-                KitId = request.KitId,
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize,
+                Search = request.Search,
             };
+
+            var result = await _mediator.Send(query);
+            return result;
+        }
+
+        public override async Task<ComponentResponse> GetComponentById(
+            GetComponentRequest request,
+            ServerCallContext context
+        )
+        {
+            var query = new GetComponentByIdQuery { Id = request.Id };
             var result = await _mediator.Send(query);
             return result;
         }

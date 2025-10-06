@@ -42,6 +42,8 @@ namespace Product.Infrastructure.Extensions
             services.AddScoped<IKitProductRepository, KitProductRepository>();
             services.AddScoped<IKitImageRepository, KitImageRepository>();
             services.AddScoped<IComponentRepository, ComponentRepository>();
+            services.AddScoped<IProductRepository, ProductRepository>();
+            services.AddScoped<IKitComponentRepository, KitComponentRepository>();
 
             services.AddScoped<ICacheRedis, CacheRedis>();
             services.AddScoped<ICourseCacheService, CourseCacheService>();
@@ -92,7 +94,7 @@ namespace Product.Infrastructure.Extensions
                 return configUrl;
             }
 
-            // ✅ Fallback 1: Try to construct from Azure Container Apps domain
+            // Fallback 1: Try to construct from Azure Container Apps domain
             var containerAppsDomain = Environment.GetEnvironmentVariable(
                 "AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN"
             );
@@ -100,12 +102,12 @@ namespace Product.Infrastructure.Extensions
             {
                 var azureUrl = $"http://{serviceName}.{containerAppsDomain}";
                 Console.WriteLine(
-                    $"⚠️ [{configKey}] not found in config. Using Azure fallback: {azureUrl}"
+                    $"[{configKey}] not found in config. Using Azure fallback: {azureUrl}"
                 );
                 return azureUrl;
             }
 
-            // ✅ Fallback 2: Development/localhost URLs
+            // Fallback 2: Development/localhost URLs
             var fallbackUrl = configKey switch
             {
                 "GrpcResourceUrl" => "https://localhost:7003",
@@ -114,10 +116,10 @@ namespace Product.Infrastructure.Extensions
             };
 
             Console.WriteLine(
-                $"❌ [{configKey}] not found. Using development fallback: {fallbackUrl}"
+                $"[{configKey}] not found. Using development fallback: {fallbackUrl}"
             );
             Console.WriteLine(
-                $"🔍 Available config keys: {string.Join(", ", config.AsEnumerable().Select(c => c.Key))}"
+                $" Available config keys: {string.Join(", ", config.AsEnumerable().Select(c => c.Key))}"
             );
 
             return fallbackUrl;

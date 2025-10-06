@@ -5,6 +5,7 @@ using Order.Infrastructure.Extensions;
 using Order.Infrastructure.Persistence;
 
 namespace Order.API;
+
 public class Program
 {
     public static async Task Main(string[] args)

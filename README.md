@@ -1,4 +1,4 @@
-# 🚀 STEMify Backend - Comprehensive STEM Education Platform
+# STEMify Backend - Comprehensive STEM Education Platform
 
 [![Dynamic CI for Services](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/ci-script.yml/badge.svg)](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/ci-script.yml)
 [![Azure Deployment](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/azure-pro.yml/badge.svg)](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/azure-pro.yml)
@@ -82,7 +82,7 @@ await _hubContext.Clients.User(userId).SendAsync("ReceiveNotification", notifica
 - **Port Configuration**: Unique ports for each service in Azure Container Apps
 - **Protocol Support**: HTTP/1.1 + HTTP/2 (h2c) for gRPC compatibility
 
-## 🔧 Core Services Architecture
+## Core Services Architecture
 
 ### **Identity Service** - Authentication & Authorization Hub
 
@@ -410,7 +410,7 @@ resource postgresServer 'Microsoft.DBforPostgreSQL/servers@2023-06-01-preview' =
 - **FluentAssertions**: Readable assertions
 - **TestContainers**: Isolated test environments
 
-## 🔒 Security Implementation
+## Security Implementation
 
 ### **Authentication & Authorization**
 - **JWT Tokens**: Secure stateless authentication
@@ -432,7 +432,7 @@ app.UseHttpsRedirection();
 app.UseForwardedHeaders();
 ```
 
-## 📊 Monitoring & Observability
+## Monitoring & Observability
 
 ### **Health Checks**
 ```csharp
@@ -457,7 +457,7 @@ app.MapHealthChecks("/health/live");
 - **Custom Dashboards**: Real-time system visibility
 - **Automated Alerting**: Proactive issue detection
 
-## 🚀 Getting Started
+## Getting Started
 
 ### **Prerequisites**
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
@@ -523,7 +523,7 @@ azd up
 ```
 STEMify-Backend/
 ├── 📁 src/
-│   ├── 🏗️ BuildingBlocks/           # Shared components
+│   ├── BuildingBlocks/           # Shared components
 │   │   ├── Common.Logging/       # Centralized logging
 │   │   ├── Contracts/            # Domain contracts
 │   │   ├── EventBus.Messages/    # Event messaging
@@ -541,12 +541,12 @@ STEMify-Backend/
 │   └── ApiGateways/              # API Gateway
 │
 ├── 🧪 tests/                        # Comprehensive test suite
-├── 🚀 infra/                        # Infrastructure as Code
+├── infra/                        # Infrastructure as Code
 ├── 📚 docs/                         # Documentation
-└── 🔄 .github/workflows/            # CI/CD pipelines
+└── .github/workflows/            # CI/CD pipelines
 ```
 
-## 🔧 Configuration Management
+## Configuration Management
 
 ### **Environment-Specific Settings**
 ```json
@@ -654,9 +654,9 @@ STEMify revolutionizes STEM education by providing:
 
 ## 🔗 Quick Links
 
-- [🚀 Deploy to Azure](docs/deployment/azure.md)
-- [🔧 Development Setup](DEVELOPMENT_GUIDE.md)
-- [📊 API Documentation](docs/api/)
+- [Deploy to Azure](docs/deployment/azure.md)
+- [Development Setup](DEVELOPMENT_GUIDE.md)
+- [API Documentation](docs/api/)
 - [🧪 Testing Guide](docs/testing/)
-- [🔒 Security Guidelines](docs/security/)
+- [Security Guidelines](docs/security/)
 - [📈 Performance Monitoring](docs/monitoring/)

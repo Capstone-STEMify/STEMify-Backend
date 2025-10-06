@@ -4,10 +4,11 @@ using Product.Domain.Entities;
 
 namespace Product.Infrastructure.Configurations
 {
-    public class KitImageConfiguration : IEntityTypeConfiguration<KitImage>
+    public class KitImageConfiguration : BaseIntEntityConfiguration<KitImage>
     {
-        public void Configure(EntityTypeBuilder<KitImage> builder)
+        public override void Configure(EntityTypeBuilder<KitImage> builder)
         {
+            base.Configure(builder);
             builder.ToTable("KitImages");
 
             builder.Property(ki => ki.ImageUrl)

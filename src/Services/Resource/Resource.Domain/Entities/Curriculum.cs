@@ -1,6 +1,7 @@
 ﻿using Contracts.Domains;
 using Resource.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Resource.Domain.Entities
 {
@@ -27,6 +28,8 @@ namespace Resource.Domain.Entities
         public string? ApprovedByUserId { get; set; }
 
         public DateTime? ApprovedAt { get; set; }
+        [Column(TypeName = "decimal(10,2)")]
+        public decimal Price { get; set; } = 0;
 
         //[ForeignKey("AgeRange")]
         //public int AgeRangeId { get; set; }

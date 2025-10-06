@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   deploy:
-    name: 🌐 Deploy to Azure
+    name: Deploy to Azure
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment || 'production' }}
     env:
@@ -51,34 +51,26 @@ jobs:
       REDIS_ABORT_ON_CONNECT_FAIL: ${{ secrets.REDIS_ABORT_ON_CONNECT_FAIL || 'false' }}
 
     steps:
-    - name: 📥 Checkout Code
+    - name: Checkout Code
       uses: actions/checkout@v4
 
-    - name: 🔧 Setup .NET
+    - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: '8.0.x'
 
-    - name: 📦 Install Azure Developer CLI
+    - name: Install Azure Developer CLI
       uses: Azure/setup-azd@v2.1.0
 
-    - name: 🛠️ Install .NET Aspire Workload
+    - name: Install .NET Aspire Workload
       run: dotnet workload install aspire
 
-    - name: 📝 Regenerate Aspire Manifest
-      run: |
-        echo "📝 Regenerating manifest.json from Program.cs..."
-        dotnet run --project src/Services/STEMify-Backend/STEMify-Backend.AppHost \
-          --publisher manifest \
-          --output-path src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json
-        echo "✅ Manifest regenerated successfully"
-
-    - name: 🔐 Azure Login
+    - name: Azure Login
       uses: azure/login@v2
       with:
         creds: ${{ env.AZURE_CREDENTIALS }}
 
-    - name: 🔑 Azure Developer CLI Login
+    - name: Azure Developer CLI Login
       run: |
         $info = $Env:AZURE_CREDENTIALS | ConvertFrom-Json -AsHashtable
         azd auth login `
@@ -87,26 +79,26 @@ jobs:
           --tenant-id "$($info.tenantId)"
       shell: pwsh
 
-    - name: 🏗️ Provision Infrastructure
+    - name: Provision Infrastructure
       run: azd provision --no-prompt
       env:
         AZURE_ENV_NAME: ${{ env.AZURE_ENV_NAME }}
         AZURE_LOCATION: ${{ env.AZURE_LOCATION }}
         AZURE_SUBSCRIPTION_ID: ${{ env.AZURE_SUBSCRIPTION_ID }}
 
-    - name: 🔐 Configure Database Authentication
+    - name: Configure Database Authentication
       run: |
-        echo "🔐 Ensuring PostgreSQL password consistency..."
-        echo "🔍 Debug: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
-        echo "🔍 Debug: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
+        echo "Ensuring PostgreSQL password consistency..."
+        echo " Debug: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
+        echo " Debug: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
         
         # Explicitly export the environment variables for azd
         export POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-admin}"
         export PGADMIN_PASSWORD="${PGADMIN_PASSWORD:-admin}"
         
-        echo "🔍 After export: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
-        echo "🔍 After export: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
-        echo "🔍 POSTGRES_PASSWORD value: ${POSTGRES_PASSWORD:0:5}***"
+        echo " After export: POSTGRES_PASSWORD is set: $([ -n "$POSTGRES_PASSWORD" ] && echo "YES" || echo "NO")"
+        echo " After export: PGADMIN_PASSWORD is set: $([ -n "$PGADMIN_PASSWORD" ] && echo "YES" || echo "NO")"
+        echo " POSTGRES_PASSWORD value: ${POSTGRES_PASSWORD:0:5}***"
         
         # Set azd environment variables
         azd env set POSTGRES_PASSWORD "${POSTGRES_PASSWORD:-admin}" || true
@@ -114,28 +106,28 @@ jobs:
         
         # Check if password is not default 'admin' - if so, force ALL services redeploy
         if [ "$POSTGRES_PASSWORD" != "admin" ]; then
-          echo "🔄 Non-default password detected. Force redeploying ALL services to ensure password sync..."
+          echo "Non-default password detected. Force redeploying ALL services to ensure password sync..."
           echo "This ensures all services get the updated password from environment variables"
           
           # Force redeploy PostgreSQL first
           azd deploy stemify-postgres --no-prompt
           
           # Wait for PostgreSQL to be ready with new password
-          echo "⏳ Waiting for PostgreSQL to initialize with new password..."
+          echo " Waiting for PostgreSQL to initialize with new password..."
           sleep 90
         else
-          echo "✅ Using default password, no force redeploy needed"
+          echo " Using default password, no force redeploy needed"
         fi
 
-    - name: 🗄️ Deploy Database First (Ordered Deployment)
+    - name: Deploy Database First (Ordered Deployment)
       run: |
-        echo "🗄️ Step 1: Deploy PostgreSQL database first..."
+        echo "Step 1: Deploy PostgreSQL database first..."
         azd deploy stemify-postgres --no-prompt
         
-        echo "⏳ Waiting for PostgreSQL to be fully ready (60 seconds)..."
-        sleep 20
+        echo " Waiting for PostgreSQL to be fully ready (60 seconds)..."
+        sleep 60
         
-        echo "🔍 Checking PostgreSQL health..."
+        echo " Checking PostgreSQL health..."
         # Give extra time for health probes to stabilize
         sleep 10
 
@@ -158,31 +150,33 @@ jobs:
   
          echo "✅ environment configured"
 
-    - name: 🔧 Deploy Core Services (Identity)
+    - name: Deploy Core Services (Identity)
       run: |
-        echo "🔧 Step 2: Deploy Identity services with database dependencies..."
+        echo "Step 2: Deploy Identity services with database dependencies..."
         azd deploy identity --no-prompt
         
         echo " Waiting for Identity service readiness (45 seconds)..."
-        sleep 15
+        sleep 45
         
         azd deploy identity-api --no-prompt
         
         echo " Waiting for Identity API readiness (30 seconds)..."
-        sleep 10
+        sleep 30
     - name: Configure RabbitMQ Environment
       run: |
        echo "Setting RabbitMQ environment variables..."
        azd env set RABBITMQ_URL "${RABBITMQ_URL:-amqp://guest:guest@localhost:5672}" || true
     
+       echo " RabbitMQ URL configured: ${RABBITMQ_URL:0:20}***"
+       echo " RabbitMQ environment configured"
 
-    - name: 📊 Deploy Application Services (Force Redeploy)
+    - name: Deploy Application Services (Force Redeploy)
       run: |
-        echo "📊 Step 3: Deploy application services with updated passwords..."
-
+        echo "Step 3: Deploy application services with updated passwords..."
+        
         # Check if we need to force redeploy due to password change
         if [ "$POSTGRES_PASSWORD" != "admin" ]; then
-          echo "🔄 Force redeploying application services to ensure password sync..."
+          echo "Force redeploying application services to ensure password sync..."
         fi
         
         # Deploy classroom, resource, notification, product and order services in parallel
@@ -196,9 +190,9 @@ jobs:
         wait
         
         echo " Waiting for application services readiness (30 seconds)..."
-        sleep 10
+        sleep 30
 
-    - name: 🌐 Deploy Gateway and Supporting Services
+    - name: Deploy Gateway and Supporting Services
       run: |
         echo " Step 4: Deploy gateway and supporting services..."
         
@@ -212,11 +206,11 @@ jobs:
         wait
         
         echo " Waiting for supporting services readiness (20 seconds)..."
-        sleep 10
+        sleep 20
     
-    - name: 🔧 Configure API Gateway Environment
+    - name:  Configure API Gateway Environment
       run: |
-        echo "🔧 Setting API Gateway environment variables..."
+        echo " Setting API Gateway environment variables..."
         
         # Set client app URL
         azd env set CLIENT_APP_URL "${{ secrets.CLIENT_APP_URL }}" || echo "Using default client app URL"
@@ -227,28 +221,28 @@ jobs:
          azd env set REDIS_PASSWORD "${{ secrets.REDIS_PASSWORD }}"
         fi
         
-        echo "✅ API Gateway environment configured"
+        echo "API Gateway environment configured"
         
-    - name: 🚪 Deploy API Gateway (Final Step)
+    - name: Deploy API Gateway (Final Step)
       run: |
-        echo "🚪 Step 5: Deploy API Gateway as final step..."
+        echo "Step 5: Deploy API Gateway as final step..."
         azd deploy apigateway --no-prompt
         
-        echo "⏳ Waiting for API Gateway readiness (15 seconds)..."
+        echo "Waiting for API Gateway readiness (15 seconds)..."
         sleep 15
 
-    - name: 📊 Get Deployment Info
+    - name: Get Deployment Info
       run: |
-        echo "🎉 Deployment completed successfully!"
+        echo " Deployment completed successfully!"
         echo ""
-         echo "📋 Deployment Summary:"
-         echo "1. ✅ PostgreSQL Database (with health probes)"
-         echo "2. ✅ Identity Services (Identity Web & Identity API)"
-         echo "3. ✅ Application Services (Classroom, Resource, Notification, Product, Order APIs)"
-         echo "4. ✅ Supporting Services (pgAdmin & Saga Orchestrator)"
-         echo "5. ✅ API Gateway (final routing layer)"
+        echo " Deployment Summary:"
+        echo "1.  PostgreSQL Database (with health probes)"
+        echo "2.  Identity Services (with database readiness checks)"
+        echo "3.  Application Services (Classroom & Resource APIs)"
+        echo "4.  Supporting Services (pgAdmin & Saga Orchestrator)"
+        echo "5.  API Gateway (final routing layer)"
         echo ""
-        echo "🔑 Password Status:"
+        echo "Password Status:"
         if [ "$POSTGRES_PASSWORD" != "admin" ]; then
           echo "   - Used custom password: ${POSTGRES_PASSWORD:0:5}***"
           echo "   - All services redeployed with consistent passwords"

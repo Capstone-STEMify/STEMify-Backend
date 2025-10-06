@@ -37,12 +37,6 @@ namespace Product.Application.Features.Component.Handlers
             if (!string.IsNullOrEmpty(request.Description))
                 component.Description = request.Description;
 
-            if (request.Quantity.HasValue)
-                component.Quantity = request.Quantity.Value;
-
-            if (request.IsMainComponent.HasValue)
-                component.IsMainComponent = request.IsMainComponent.Value;
-
             string imageUrl = component.ImageUrl;
             if (request.ImageBytes != null && request.ImageBytes.Length > 0)
             {
@@ -61,11 +55,8 @@ namespace Product.Application.Features.Component.Handlers
             var response = new ComponentResponse()
             {
                 Id = component.Id,
-                KitId = component.KitId,
                 ImageUrl = component.ImageUrl,
                 Description = component.Description,
-                IsMainComponent = component.IsMainComponent,
-                Quantity = component.Quantity,
                 Name = component.Name,
             };
 

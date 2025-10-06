@@ -17,20 +17,34 @@ jobs:
         service:
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG1 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH1 }}
+            check_path: src/Services/ClassroomService
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG2 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH2 }}
+            check_path: src/Services/Resource
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG3 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH3 }}
+            check_path: src/Services/ApiGateways/ApiGateway
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG4 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH4 }}
+            check_path: src/Services/Identity
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG5 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH5 }}
+            check_path: src/Services/Identity
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG6 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH6 }}
+            check_path: src/Services/Notification
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG7 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH7 }}
+            check_path: src/Services/ProductService
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG8 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH8 }}
+            check_path: src/Services/OrderService
+          - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG9 }}
+            path: ${{ vars.DOCKERHUB_DOCKERFILEPATH9 }}
+            check_path: src/Services/CartService
+          - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG10 }}
+            path: ${{ vars.DOCKERHUB_DOCKERFILEPATH10 }}
+            check_path: src/Services/PaymentService
 
     steps:
       # Step 1: Checkout repository for source code

@@ -22,13 +22,14 @@ namespace Product.Application.Features.Component.Handlers
             CancellationToken cancellationToken
         )
         {
-            Expression<Func<Domain.Entities.Component, bool>> predicate = c => c.KitId == request.KitId;
+            Expression<Func<Domain.Entities.Component, bool>> predicate = c =>
+                (string.IsNullOrEmpty(request.Search) || c.Name.ToLower().Contains(request.Search));
 
             var paged = await _unitOfWork.Components.GetByPageFilter(
                 pageRequest: new PageRequest
                 {
-                    PageNumber = 1,
-                    PageSize = 50,
+                    PageNumber = request.PageNumber ?? 1,
+                    PageSize = request.PageSize ?? 50,
                 },
                 sortExpression: c => c.Id,
                 predicate: predicate,
@@ -49,11 +50,8 @@ namespace Product.Application.Features.Component.Handlers
                 var ComponentResponse = new ComponentResponse
                 {
                     Id = component.Id,
-                    KitId = component.KitId,
                     ImageUrl = component.ImageUrl,
                     Description = component.Description,
-                    IsMainComponent = component.IsMainComponent,
-                    Quantity = component.Quantity,
                     Name = component.Name,
                 };
 

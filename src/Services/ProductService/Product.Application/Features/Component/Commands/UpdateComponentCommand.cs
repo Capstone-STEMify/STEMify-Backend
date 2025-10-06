@@ -10,9 +10,7 @@ namespace Product.Application.Features.Component.Commands
         public int Id { get; set; }
         public string? Name { get; set; }
         public string? Description { get; set; }
-        public int? Quantity { get; set; }
         public byte[]? ImageBytes { get; set; }
-        public bool? IsMainComponent { get; set; }
     }
 
     public class UpdateComponentCommandValidator : AbstractValidator<UpdateComponentCommand>
@@ -28,12 +26,6 @@ namespace Product.Application.Features.Component.Commands
                 RuleFor(x => x.Name)
                     .NotEmpty().WithMessage("Component name cannot be empty if provided.")
                     .MaximumLength(255).WithMessage("Component name must not exceed 255 characters.");
-            });
-
-            When(x => x.Quantity.HasValue, () =>
-            {
-                RuleFor(x => x.Quantity.Value)
-                    .GreaterThan(0).WithMessage("Quantity must be greater than zero.");
             });
 
             When(x => x.ImageBytes != null, () =>

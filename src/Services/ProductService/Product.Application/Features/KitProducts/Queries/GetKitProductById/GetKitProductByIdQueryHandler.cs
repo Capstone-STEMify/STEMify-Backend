@@ -41,20 +41,11 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductById
                 IsPreOrder = kit.IsPreOrder,
                 StockQuantity = kit.StockQuantity,
                 Sku = kit.Sku,
+                TotalComponents = kit.KitComponents.Count(),
                 Images = { kit.KitImages.Select(img => new KitImageDetail
                 {
                     ImageUrl = img.ImageUrl,
                     AltText = img.AltText
-                }) },
-                TotalComponents = kit.TotalComponents,
-                Components = { kit.Components.Select(c => new KitComponentDetail
-                {
-                    Id = c.Id,
-                    Quantity = c.Quantity,
-                    Name = c.Name,
-                    Description = c.Description,
-                    ImageUrl = c.ImageUrl,
-                    IsMainComponent = c.IsMainComponent
                 }) },
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     kit.CreatedDate
@@ -66,6 +57,20 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductById
                         )
                         : null,
             };
+
+            // AddRange vào RepeatedField
+            response.Components.AddRange(
+                kit.KitComponents.Select(kc => new KitComponentModel
+                {
+                    Id = kc.Id,
+                    ComponentId = kc.ComponentId,
+                    Name = kc.Component.Name,
+                    Quantity = kc.Quantity,
+                    IsMainComponent = kc.IsMainComponent,
+                    Description = kc.Component.Description,
+                    ImageUrl = kc.Component.ImageUrl
+                })
+            );
 
             return response;
 

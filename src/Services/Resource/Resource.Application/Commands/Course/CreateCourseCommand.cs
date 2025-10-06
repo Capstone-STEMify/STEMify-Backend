@@ -18,6 +18,7 @@ namespace Resource.Application.Commands.Course
         public int? KitId { get; set; }
         public CourseLevel Level { get; set; } = CourseLevel.Beginner;
         public List<int> CurriculumIds { get; set; } = new List<int>();
+        public decimal Price { get; set; }
     }
 
     public class CreateCourseCommandValidator : AbstractValidator<CreateCourseCommand>
@@ -52,6 +53,8 @@ namespace Resource.Application.Commands.Course
             RuleFor(x => x.Level).IsInEnum().WithMessage("Status must be a valid enum value.");
 
             RuleFor(x => x.CreatedByUserId).NotEmpty().WithMessage("CreatedByUserId is required.");
+            RuleFor(x => x.Price)
+            .GreaterThanOrEqualTo(0).WithMessage("Price must be greater than or equal to 0.");
         }
     }
 }

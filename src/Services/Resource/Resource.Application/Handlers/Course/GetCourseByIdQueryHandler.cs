@@ -67,7 +67,8 @@ namespace Resource.Application.Handlers.Course
                             : null,
                     AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
                     CreatedByUserName = user?.Name ?? course.CreatedByUserId,
-                    KitId = course.KitId
+                    KitId = course.KitId,
+                    Price = (long)course.Price,
 
                 };
 

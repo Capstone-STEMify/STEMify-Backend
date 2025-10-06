@@ -9,7 +9,7 @@ import "google/protobuf/timestamp.proto";
 
 package product;
 
-service KitProductService {
+service GrpcKitProductService {
     rpc CreateKit (CreateKitRequest) returns (KitResponse) {
         option (google.api.http) = {
             post: "/api/kit-products"
@@ -61,7 +61,6 @@ message CreateKitRequest {
     string sku = 9;
     int32 ageRangeId = 10;
     string createdByUserId = 11;
-    repeated CreateKitComponentRequest components = 12;
 }
 
 message UpdateKitRequest {
@@ -128,7 +127,7 @@ message KitDetail {
     google.protobuf.StringValue description = 3;
     repeated KitImageDetail images = 4;
     int32 totalComponents = 5;
-    repeated KitComponentDetail components = 6;
+    repeated KitComponentModel components = 6;
     google.protobuf.Timestamp createdDate = 7;
     google.protobuf.Timestamp lastModifiedDate = 8;
     int32 stockQuantity = 9;
@@ -163,19 +162,13 @@ message KitImageDetail {
     string altText = 2;
 }
 
-message KitComponentDetail {
+message KitComponentModel {
     int32 id = 1;
-    google.protobuf.StringValue name = 2;
-    google.protobuf.StringValue imageUrl = 3;
-    google.protobuf.StringValue description = 4;
-    int32 quantity = 5;
-    bool isMainComponent = 6;
+    int32 componentId = 2;
+    int32 quantity = 3;
+    bool isMainComponent = 4;
+    string name = 5;
+    google.protobuf.StringValue description = 6;
+    google.protobuf.StringValue imageUrl = 7;
 }
 
-message CreateKitComponentRequest {
-    google.protobuf.StringValue name = 1;
-    google.protobuf.BytesValue imageUrl = 2;
-    google.protobuf.StringValue description = 3;
-    bool isMainComponent = 4;
-    int32 quantity = 5;
-}

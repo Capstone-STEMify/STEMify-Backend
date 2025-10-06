@@ -147,37 +147,37 @@ jobs:
     steps:
       - name: Test Summary
         run: |
-          echo "## 🧪 Build Results Summary" >> $GITHUB_STEP_SUMMARY
+          echo "##  Build Results Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
           if [ "${{ needs.saga_build.result }}" == "success" ]; then
-            echo "✅ **Saga.Orchestrator Build**: PASSED" >> $GITHUB_STEP_SUMMARY
+            echo " **Saga.Orchestrator Build**: PASSED" >> $GITHUB_STEP_SUMMARY
           elif [ "${{ needs.saga_build.result }}" == "failure" ]; then
-            echo "❌ **Saga.Orchestrator Build**: FAILED" >> $GITHUB_STEP_SUMMARY
+            echo " **Saga.Orchestrator Build**: FAILED" >> $GITHUB_STEP_SUMMARY
           else
-            echo "⏭️ **Saga.Orchestrator Build**: SKIPPED" >> $GITHUB_STEP_SUMMARY
+            echo " **Saga.Orchestrator Build**: SKIPPED" >> $GITHUB_STEP_SUMMARY
           fi
           
           if [ "${{ needs.hangfire_build.result }}" == "success" ]; then
-            echo "✅ **Hangfire.API Build**: PASSED" >> $GITHUB_STEP_SUMMARY
+            echo " **Hangfire.API Build**: PASSED" >> $GITHUB_STEP_SUMMARY
           elif [ "${{ needs.hangfire_build.result }}" == "failure" ]; then
-            echo "❌ **Hangfire.API Build**: FAILED" >> $GITHUB_STEP_SUMMARY
+            echo " **Hangfire.API Build**: FAILED" >> $GITHUB_STEP_SUMMARY
           else
-            echo "⏭️ **Hangfire.API Build**: SKIPPED" >> $GITHUB_STEP_SUMMARY
+            echo " **Hangfire.API Build**: SKIPPED" >> $GITHUB_STEP_SUMMARY
           fi
           
           if [ "${{ needs.identity_build_and_test.result }}" == "success" ]; then
-            echo "✅ **Identity Domain Tests**: PASSED" >> $GITHUB_STEP_SUMMARY
+            echo " **Identity Domain Tests**: PASSED" >> $GITHUB_STEP_SUMMARY
           elif [ "${{ needs.identity_build_and_test.result }}" == "failure" ]; then
-            echo "❌ **Identity Domain Tests**: FAILED" >> $GITHUB_STEP_SUMMARY
+            echo " **Identity Domain Tests**: FAILED" >> $GITHUB_STEP_SUMMARY
           else
-            echo "⏭️ **Identity Domain Tests**: SKIPPED" >> $GITHUB_STEP_SUMMARY
+            echo " **Identity Domain Tests**: SKIPPED" >> $GITHUB_STEP_SUMMARY
           fi
           
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📊 **Total Tests Run**: ~${{ steps.test_count.outputs.total_tests }} Domain Unit Tests" >> $GITHUB_STEP_SUMMARY
+          echo " **Total Tests Run**: ~${{ steps.test_count.outputs.total_tests }} Domain Unit Tests" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "🧪 **Test Categories**:" >> $GITHUB_STEP_SUMMARY
+          echo " **Test Categories**:" >> $GITHUB_STEP_SUMMARY
           echo "- **Value Objects**: Email, UserName, FullName (~70 tests)" >> $GITHUB_STEP_SUMMARY
           echo "- **Entities**: User, StudentProfile, TeacherProfile (~120 tests)" >> $GITHUB_STEP_SUMMARY
           echo "- **Domain Services**: UserDomainService, UserBusinessRules (~35 tests)" >> $GITHUB_STEP_SUMMARY
@@ -185,4 +185,4 @@ jobs:
           echo "- **Domain Invariants**: Business rules validation (~30 tests)" >> $GITHUB_STEP_SUMMARY
           echo "- **Unit of Work**: Repository patterns (~5 tests)" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "🎯 **Coverage includes**: Happy path, Edge cases, Business rules, Error handling" >> $GITHUB_STEP_SUMMARY
+          echo " **Coverage includes**: Happy path, Edge cases, Business rules, Error handling" >> $GITHUB_STEP_SUMMARY
