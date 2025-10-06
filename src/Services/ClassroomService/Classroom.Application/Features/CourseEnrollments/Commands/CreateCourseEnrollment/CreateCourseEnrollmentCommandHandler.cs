@@ -52,7 +52,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
 
             if (existingCourseEnrollment == null)
             {
-                courseEnrollment.Status = EnrollmentStatus.NotStarted;
+                courseEnrollment.Status = request.Status;
                 await _unitOfWork.CourseEnrollments.AddAsync(courseEnrollment, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 

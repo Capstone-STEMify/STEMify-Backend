@@ -80,7 +80,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
 
             if (existing == null)
             {
-                enrollment.Status = EnrollmentStatus.NotStarted;
+                enrollment.Status = request.Status;
                 await _unitOfWork.CurriculumEnrollments.AddAsync(enrollment, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
                 return enrollment;
