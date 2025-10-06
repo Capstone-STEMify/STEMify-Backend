@@ -1,4 +1,5 @@
 using Saga.Orchestrator.Extensions;
+using Infrastructure.Extensions;
 using Serilog;
 
 namespace Saga.Orchestrator;
@@ -18,7 +19,8 @@ public class Program
             builder.AddServiceDefaults();
 
             // Add services to the container.
-
+            builder.Services.AddInfrastructureServices(builder.Configuration);
+            builder.Services.AddInfrastructure(builder.Configuration);
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
