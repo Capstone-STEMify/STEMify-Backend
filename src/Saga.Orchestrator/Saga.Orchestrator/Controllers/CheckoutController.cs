@@ -5,6 +5,8 @@ using Saga.Orchestrator.Infrastructure.Repositories;
 using Shared.DTOs.Checkout;
 using Saga.Orchestrator.Infrastructure.Filters;
 using System.Net.Http.Json;
+using Infrastructure.Resilience;
+using System.Text.Json;
 
 namespace Saga.Orchestrator.Controllers;
 
@@ -15,12 +17,14 @@ public class CheckoutController : ControllerBase
     private readonly IIdempotencyService _idempotency;
     private readonly ICheckoutSagaRepository _repo;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IPollyResilienceService _resilience;
 
-    public CheckoutController(IIdempotencyService idempotency, ICheckoutSagaRepository repo, IHttpClientFactory httpClientFactory)
+    public CheckoutController(IIdempotencyService idempotency, ICheckoutSagaRepository repo, IHttpClientFactory httpClientFactory, IPollyResilienceService resilience)
     {
         _idempotency = idempotency;
         _repo = repo;
         _httpClientFactory = httpClientFactory;
+        _resilience = resilience;
     }
 
     [HttpPost("start")]
@@ -69,18 +73,44 @@ public class CheckoutController : ControllerBase
         if (saga is null) return NotFound();
         // Create order from quote
         var orderClient = _httpClientFactory.CreateClient("order");
-        var orderRes = await orderClient.PostAsJsonAsync("/orders", new CreateOrderFromQuoteRequest(request.QuoteId), ct);
-        orderRes.EnsureSuccessStatusCode();
-        var orderBody = await orderRes.Content.ReadFromJsonAsync<CreateOrderFromQuoteResponse>(cancellationToken: ct);
+        var orderBody = await _resilience.ExecuteAsync(async token =>
+        {
+            var orderRes = await orderClient.PostAsJsonAsync("/orders", new CreateOrderFromQuoteRequest(request.QuoteId), token);
+            orderRes.EnsureSuccessStatusCode();
+            return await orderRes.Content.ReadFromJsonAsync<CreateOrderFromQuoteResponse>(cancellationToken: token);
+        }, "order-create", ct);
         if (orderBody is null) return Problem("Invalid order response");
         saga.MoveToOrderCreated(orderBody.OrderId, orderBody.Currency, orderBody.TotalAmount);
 
-        // Reserve inventory (placeholder items; integrate with cart items later)
+        // Reserve inventory: retrieve cart items from CartService and map to reservation items
+        var cartClient = _httpClientFactory.CreateClient("cart");
+        var cartItems = await _resilience.ExecuteAsync(async token =>
+        {
+            var res = await cartClient.GetAsync($"/api/carts?userId={saga.UserId}", token);
+            res.EnsureSuccessStatusCode();
+            var doc = await res.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: token);
+            if (doc.TryGetProperty("items", out var itemsEl) && itemsEl.ValueKind == JsonValueKind.Array)
+            {
+                return itemsEl.EnumerateArray()
+                    .Select(el => new InventoryReservationItem(
+                        $"SKU-{el.GetProperty("productId").GetInt32()}",
+                        el.GetProperty("quantity").GetInt32()))
+                    .ToArray();
+            }
+            return Array.Empty<InventoryReservationItem>();
+        }, "cart-fetch", ct);
+        var reservationItems = cartItems;
+        if (reservationItems.Length == 0)
+            reservationItems = new[] { new InventoryReservationItem("SKU-EMPTY", 1) };
+
         var productClient = _httpClientFactory.CreateClient("product");
-        var reserveReq = new InventoryReserveRequest(orderBody.OrderId, new[] { new InventoryReservationItem("SKU-PLACEHOLDER", 1) }, 15 * 60);
-        var reserveRes = await productClient.PostAsJsonAsync("/inventory/reservations", reserveReq, ct);
-        reserveRes.EnsureSuccessStatusCode();
-        var reserveBody = await reserveRes.Content.ReadFromJsonAsync<InventoryReserveResponse>(cancellationToken: ct);
+        var reserveReq = new InventoryReserveRequest(orderBody.OrderId, reservationItems, 15 * 60);
+        var reserveBody = await _resilience.ExecuteAsync(async token =>
+        {
+            var reserveRes = await productClient.PostAsJsonAsync("/inventory/reservations", reserveReq, token);
+            reserveRes.EnsureSuccessStatusCode();
+            return await reserveRes.Content.ReadFromJsonAsync<InventoryReserveResponse>(cancellationToken: token);
+        }, "inventory-reserve", ct);
         if (reserveBody is null || !reserveBody.Reserved)
         {
             // TODO: optionally cancel order
@@ -103,9 +133,12 @@ public class CheckoutController : ControllerBase
             cancelUrl = "https://example.com/payment/cancel",
             metadata = new Dictionary<string, string> { { "sagaOrderId", orderBody.OrderId } }
         };
-        var paymentRes = await paymentClient.PostAsJsonAsync("/api/payments", paymentCreatePayload, ct);
-        paymentRes.EnsureSuccessStatusCode();
-        var paymentBody = await paymentRes.Content.ReadFromJsonAsync<dynamic>(cancellationToken: ct);
+        var paymentBody = await _resilience.ExecuteAsync(async token =>
+        {
+            var paymentRes = await paymentClient.PostAsJsonAsync("/api/payments", paymentCreatePayload, token);
+            paymentRes.EnsureSuccessStatusCode();
+            return await paymentRes.Content.ReadFromJsonAsync<dynamic>(cancellationToken: token);
+        }, "payment-create", ct);
         var paymentId = paymentBody?.paymentId?.ToString() ?? Guid.NewGuid().ToString("N");
         var redirectUrl = paymentBody?.paymentUrl?.ToString();
         saga.MoveToPaymentPending("payos", paymentId, DateTimeOffset.UtcNow.AddMinutes(15));

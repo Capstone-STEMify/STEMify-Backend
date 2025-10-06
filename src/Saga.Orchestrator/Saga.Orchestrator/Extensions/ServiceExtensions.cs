@@ -73,6 +73,19 @@ namespace Saga.Orchestrator.Extensions
                 PooledConnectionLifetime = TimeSpan.FromMinutes(5),
                 EnableMultipleHttp2Connections = true
             });
+            services.AddHttpClient("cart", (sp, client) =>
+            {
+                var options = sp.GetRequiredService<IOptions<ServiceEndpointsOptions>>().Value;
+                client.BaseAddress = new Uri(options.Cart.BaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(10);
+                client.DefaultRequestVersion = HttpVersion.Version20;
+                client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+            }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+                EnableMultipleHttp2Connections = true
+            });
             return services;
         }
 
