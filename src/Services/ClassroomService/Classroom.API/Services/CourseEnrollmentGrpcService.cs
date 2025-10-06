@@ -19,6 +19,7 @@ namespace Classroom.API.Services
             _mediator = mediator;
         }
 
+        // Get paged enrollments with optional filters: studentId, courseId, status, search (by student name or email)
         public override async Task<GrpcPagedCourseEnrollmentsResponse> GetPagedCourseEnrollments(
             GetCourseEnrollmentsRequest request,
             ServerCallContext context
