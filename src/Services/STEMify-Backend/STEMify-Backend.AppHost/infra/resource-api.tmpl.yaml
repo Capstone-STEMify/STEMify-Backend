@@ -69,6 +69,12 @@ properties:
             value: {{ if .Env.REDIS_SSL }}{{ .Env.REDIS_SSL }}{{ else }}false{{ end }}
           - name: RedisConfig__AbortOnConnectFail
             value: {{ if .Env.REDIS_ABORT_ON_CONNECT_FAIL }}{{ .Env.REDIS_ABORT_ON_CONNECT_FAIL }}{{ else }}false{{ end }}
+          - name: Cloudinary__CloudName
+            value: {{ .Env.CLOUDINARY_CLOUDNAME }}
+          - name: Cloudinary__ApiKey
+            value: {{ .Env.CLOUDINARY_APIKEY }}
+          - name: Cloudinary__ApiSecret
+            value: {{ .Env.CLOUDINARY_APISECRET }}
         # Add health probes to ensure proper startup order (within Azure limits)
         # probes:
         #   - type: Startup

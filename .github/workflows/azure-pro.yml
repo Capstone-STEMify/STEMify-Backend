@@ -34,6 +34,21 @@ jobs:
       # pgAdmin password for database administration
       PGADMIN_PASSWORD: ${{ secrets.PGADMIN_PASSWORD || 'admin' }}
       RABBITMQ_URL: ${{ secrets.RABBITMQ_URL || 'amqp://guest:guest@localhost:5672' }}
+      CLIENT_APP_URL: ${{ secrets.CLIENT_APP_URL }}
+      # Cloudinary
+      CLOUDINARY_CLOUDNAME: ${{ secrets.CLOUDINARY_CLOUDNAME }}
+      CLOUDINARY_APIKEY: ${{ secrets.CLOUDINARY_APIKEY }}
+      CLOUDINARY_APISECRET: ${{ secrets.CLOUDINARY_APISECRET }}
+      # SendGrid
+      SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+      SENDGRID_FROM_EMAIL: ${{ secrets.SENDGRID_FROM_EMAIL }}
+      SENDGRID_FROM_NAME: ${{ secrets.SENDGRID_FROM_NAME }}
+      # Redis
+      REDIS_HOST: ${{ secrets.REDIS_HOST || 'localhost' }}
+      REDIS_PORT: ${{ secrets.REDIS_PORT || '6379' }}
+      REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD || '' }}
+      REDIS_SSL: ${{ secrets.REDIS_SSL || 'false' }}
+      REDIS_ABORT_ON_CONNECT_FAIL: ${{ secrets.REDIS_ABORT_ON_CONNECT_FAIL || 'false' }}
 
     steps:
     - name: Checkout Code
@@ -114,7 +129,26 @@ jobs:
         
         echo " Checking PostgreSQL health..."
         # Give extra time for health probes to stabilize
-        sleep 30
+        sleep 10
+
+    - name: 🔧 Configure Environment
+      run: |
+         echo "🔧 Setting environment variables..."
+         azd env set RABBITMQ_URL "${RABBITMQ_URL:-amqp://guest:guest@localhost:5672}" || true
+         azd env set CLOUDINARY_CLOUDNAME "${CLOUDINARY_CLOUDNAME}" || true
+         azd env set CLOUDINARY_APIKEY "${CLOUDINARY_APIKEY}" || true
+         azd env set CLOUDINARY_APISECRET "${CLOUDINARY_APISECRET}" || true
+         azd env set SENDGRID_APIKEY "${SENDGRID_API_KEY}" || true
+         azd env set SENDGRID_FROMEMAIL "${SENDGRID_FROM_EMAIL}" || true
+         azd env set SENDGRID_FROMNAME "${SENDGRID_FROM_NAME}" || true
+         azd env set REDIS_HOST "${REDIS_HOST}" || true
+         azd env set REDIS_PORT "${REDIS_PORT}" || true
+         azd env set REDIS_PASSWORD "${REDIS_PASSWORD}" || true
+         azd env set REDIS_SSL "${REDIS_SSL}" || true
+         azd env set REDIS_ABORT_ON_CONNECT_FAIL "${REDIS_ABORT_ON_CONNECT_FAIL}" || true
+         azd env set CLIENT_APP_URL "${CLIENT_APP_URL}" || true
+  
+         echo "✅ environment configured"
 
     - name: Deploy Core Services (Identity)
       run: |
@@ -145,11 +179,14 @@ jobs:
           echo "Force redeploying application services to ensure password sync..."
         fi
         
-        # Deploy classroom and resource services in parallel since they don't depend on each other
+        # Deploy classroom, resource, notification, product and order services in parallel
         azd deploy classroom-api --no-prompt &
         azd deploy resource-api --no-prompt &
+        azd deploy notification-api --no-prompt &
+        azd deploy product-api --no-prompt &
+        azd deploy order-api --no-prompt &
         
-        # Wait for both to complete
+        # Wait for all to complete
         wait
         
         echo " Waiting for application services readiness (30 seconds)..."

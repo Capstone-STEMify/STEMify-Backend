@@ -20,10 +20,13 @@ namespace Notification.API.Extensions
                     "customPolicy",
                     b =>
                     {
+                        var clientAppBaseUrl = config["ClientApp:BaseUrl"] ?? string.Empty;
+                        var allowedOrigins = clientAppBaseUrl.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
                         b.AllowAnyHeader()
                             .AllowAnyMethod()
                             .AllowCredentials()
-                            .WithOrigins(config["ClientApp"]!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+                            .WithOrigins(allowedOrigins);
                     }
                 );
             });
