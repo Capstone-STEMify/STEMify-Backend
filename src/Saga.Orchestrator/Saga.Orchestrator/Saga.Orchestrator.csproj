@@ -14,8 +14,8 @@
     <ProjectReference Include="..\..\Services\STEMify-Backend\STEMify-Backend.ServiceDefaults\STEMify-Backend.ServiceDefaults.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="MassTransit" Version="8.2.5" />
-    <PackageReference Include="MassTransit.RabbitMQ" Version="8.2.5" />
+    <PackageReference Include="MassTransit" Version="8.5.0-develop.2302" />
+    <PackageReference Include="MassTransit.RabbitMQ" Version="8.5.0-develop.2302" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.20" />
   </ItemGroup>
   <ItemGroup>

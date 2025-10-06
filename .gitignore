@@ -423,3 +423,4 @@ docs/*
 .cursor\rules\codacy.mdc
 .cursor/rules/codacy.mdc
 /ai-docs
+src/Saga.Orchestrator/Saga.Orchestrator/appsettings.json
