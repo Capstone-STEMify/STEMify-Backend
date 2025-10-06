@@ -12,6 +12,9 @@ public interface ICheckoutSagaRepository
     Task<bool> TryAddProcessedEventAsync(string provider, string eventId, CancellationToken ct);
     Task AddAsync(CheckoutSaga saga, CancellationToken ct);
     Task SaveChangesAsync(CancellationToken ct);
+    Task<List<CheckoutSaga>> ListDueForQuoteExpiryAsync(DateTimeOffset now, CancellationToken ct);
+    Task<List<CheckoutSaga>> ListDueForReservationExpiryAsync(DateTimeOffset now, CancellationToken ct);
+    Task<List<CheckoutSaga>> ListDueForPaymentTimeoutAsync(DateTimeOffset now, CancellationToken ct);
 }
 
 public class CheckoutSagaRepository : ICheckoutSagaRepository
@@ -32,10 +35,7 @@ public class CheckoutSagaRepository : ICheckoutSagaRepository
     public Task<CheckoutSaga?> FindByPaymentIntentIdAsync(string paymentIntentId, CancellationToken ct) =>
         _db.CheckoutSagas.FirstOrDefaultAsync(x => x.PaymentIntentId == paymentIntentId, ct)!;
 
-    public async Task AddAsync(CheckoutSaga saga, CancellationToken ct)
-    {
-        await _db.CheckoutSagas.AddAsync(saga, ct);
-    }
+    public async Task AddAsync(CheckoutSaga saga, CancellationToken ct) => await _db.CheckoutSagas.AddAsync(saga, ct);
 
     public Task SaveChangesAsync(CancellationToken ct) => _db.SaveChangesAsync(ct);
 
@@ -52,6 +52,27 @@ public class CheckoutSagaRepository : ICheckoutSagaRepository
         }, ct);
         await _db.SaveChangesAsync(ct);
         return true;
+    }
+
+    public Task<List<CheckoutSaga>> ListDueForQuoteExpiryAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        return _db.CheckoutSagas
+            .Where(x => x.Status == CheckoutSagaStatus.Quoted && x.QuoteExpiresAt <= now)
+            .ToListAsync(ct);
+    }
+
+    public Task<List<CheckoutSaga>> ListDueForReservationExpiryAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        return _db.CheckoutSagas
+            .Where(x => x.Status == CheckoutSagaStatus.Reserved && x.ReservationExpiresAt <= now)
+            .ToListAsync(ct);
+    }
+
+    public Task<List<CheckoutSaga>> ListDueForPaymentTimeoutAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        return _db.CheckoutSagas
+            .Where(x => x.Status == CheckoutSagaStatus.PaymentPending && x.PaymentTimeoutAt <= now)
+            .ToListAsync(ct);
     }
 }
 

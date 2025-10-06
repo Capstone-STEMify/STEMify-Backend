@@ -16,19 +16,22 @@ namespace Payment.API.Controllers
         private readonly IPaymentRepository _paymentRepository;
         private readonly IMediator _mediator;
         private readonly IPaymentEventPublisher _eventPublisher;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         public WebhooksController(
             ILogger<WebhooksController> logger,
             IEnumerable<IPaymentGateway> paymentGateways,
             IPaymentRepository paymentRepository,
             IMediator mediator,
-            IPaymentEventPublisher eventPublisher)
+            IPaymentEventPublisher eventPublisher,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _paymentGateways = paymentGateways;
             _paymentRepository = paymentRepository;
             _mediator = mediator;
             _eventPublisher = eventPublisher;
+            _httpClientFactory = httpClientFactory;
         }
 
         /// <summary>
@@ -120,6 +123,25 @@ namespace Payment.API.Controllers
                                 return BadRequest(new { error = confirmResult.ErrorMessage });
                             }
                         }
+
+                        // Notify orchestrator callback
+                        try
+                        {
+                            var client = _httpClientFactory.CreateClient("orchestrator-callback");
+                            var callbackPayload = new
+                            {
+                                eventId = Guid.NewGuid().ToString("N"),
+                                orderId = payment.OrderId.ToString(),
+                                paymentIntentId = orderCode,
+                                status = "succeeded",
+                                failureReason = (string?)null
+                            };
+                            await client.PostAsJsonAsync("/webhooks/payment/callback", callbackPayload);
+                        }
+                        catch (Exception cbEx)
+                        {
+                            _logger.LogWarning(cbEx, "Failed to notify orchestrator callback for payment {PaymentId}", payment.Id);
+                        }
                         break;
 
                     case "CANCELLED":
@@ -143,6 +165,25 @@ namespace Payment.API.Controllers
                                 cancellationToken: default
                             );
                         }
+
+                        // Notify orchestrator callback as failed
+                        try
+                        {
+                            var client = _httpClientFactory.CreateClient("orchestrator-callback");
+                            var callbackPayload = new
+                            {
+                                eventId = Guid.NewGuid().ToString("N"),
+                                orderId = payment.OrderId.ToString(),
+                                paymentIntentId = orderCode,
+                                status = "failed",
+                                failureReason = "cancelled"
+                            };
+                            await client.PostAsJsonAsync("/webhooks/payment/callback", callbackPayload);
+                        }
+                        catch (Exception cbEx)
+                        {
+                            _logger.LogWarning(cbEx, "Failed to notify orchestrator callback for payment {PaymentId}", payment.Id);
+                        }
                         break;
 
                     case "EXPIRED":
@@ -165,6 +206,25 @@ namespace Payment.API.Controllers
                                 failedAt: DateTime.UtcNow,
                                 cancellationToken: default
                             );
+                        }
+
+                        // Notify orchestrator callback as expired
+                        try
+                        {
+                            var client = _httpClientFactory.CreateClient("orchestrator-callback");
+                            var callbackPayload = new
+                            {
+                                eventId = Guid.NewGuid().ToString("N"),
+                                orderId = payment.OrderId.ToString(),
+                                paymentIntentId = orderCode,
+                                status = "expired",
+                                failureReason = "expired"
+                            };
+                            await client.PostAsJsonAsync("/webhooks/payment/callback", callbackPayload);
+                        }
+                        catch (Exception cbEx)
+                        {
+                            _logger.LogWarning(cbEx, "Failed to notify orchestrator callback for payment {PaymentId}", payment.Id);
                         }
                         break;
 

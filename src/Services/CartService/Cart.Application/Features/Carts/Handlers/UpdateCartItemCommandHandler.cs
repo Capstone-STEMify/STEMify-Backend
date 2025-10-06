@@ -133,6 +133,52 @@ namespace Cart.Application.Features.Carts.Handlers
             };
         }
 
-        // Database update path removed in favor of Redis store for authenticated users
+        private async Task UpdateDatabaseCartAsync(string userId, int productId, int quantityChange, CancellationToken cancellationToken)
+        {
+            // Get or create cart
+            var spec = new CartByUserIdSpecification(userId);
+            var cart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
+
+            if (cart == null)
+            {
+                // Create new cart
+                cart = new Domain.Entities.Cart
+                {
+                    UserId = userId,
+                    CartItems = new List<Domain.Entities.CartItem>()
+                };
+                await _unitOfWork.Carts.AddAsync(cart, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+
+            // Check if item already exists
+            var existingItem = cart.CartItems.FirstOrDefault(ci => ci.ProductId == productId);
+
+            if (existingItem != null)
+            {
+                // Increment or decrement the quantity
+                existingItem.Quantity += quantityChange;
+
+                // Remove item if quantity becomes 0 or negative
+                if (existingItem.Quantity <= 0)
+                {
+                    cart.CartItems.Remove(existingItem);
+                }
+            }
+            else if (quantityChange > 0)
+            {
+                // Add new item only if quantityChange is positive
+                var newItem = new Domain.Entities.CartItem
+                {
+                    CartId = cart.Id,
+                    ProductId = productId,
+                    Quantity = quantityChange
+                };
+                cart.CartItems.Add(newItem);
+            }
+            // If quantityChange is negative and item doesn't exist, do nothing
+
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
     }
 }

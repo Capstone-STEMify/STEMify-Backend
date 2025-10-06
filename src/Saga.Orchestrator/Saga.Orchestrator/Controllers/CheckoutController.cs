@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Saga.Orchestrator.Domain;
 using Saga.Orchestrator.Infrastructure.Repositories;
 using Shared.DTOs.Checkout;
+using Saga.Orchestrator.Infrastructure.Filters;
+using System.Net.Http.Json;
 
 namespace Saga.Orchestrator.Controllers;
 
@@ -22,6 +24,7 @@ public class CheckoutController : ControllerBase
     }
 
     [HttpPost("start")]
+    [ServiceFilter(typeof(IdempotencyFilter))]
     public async Task<ActionResult<CheckoutStartResponse>> Start(
         [FromBody] CheckoutStartRequest request,
         CancellationToken ct
@@ -55,6 +58,7 @@ public class CheckoutController : ControllerBase
     }
 
     [HttpPost("confirm")]
+    [ServiceFilter(typeof(IdempotencyFilter))]
     public async Task<ActionResult<CheckoutConfirmResponse>> Confirm(
         [FromBody] CheckoutConfirmRequest request,
         CancellationToken ct
@@ -63,23 +67,57 @@ public class CheckoutController : ControllerBase
         // TODO: Use quoteId to create Order, soft-reserve inventory, create payment intent
         var saga = await _repo.FindByQuoteIdAsync(request.QuoteId, ct);
         if (saga is null) return NotFound();
-        // TODO: call OrderService to create order
-        var orderId = Guid.NewGuid().ToString("N");
-        saga.MoveToOrderCreated(orderId, saga.Currency, 115000);
-        // TODO: call ProductService to reserve inventory (TTL)
+        // Create order from quote
+        var orderClient = _httpClientFactory.CreateClient("order");
+        var orderRes = await orderClient.PostAsJsonAsync("/orders", new CreateOrderFromQuoteRequest(request.QuoteId), ct);
+        orderRes.EnsureSuccessStatusCode();
+        var orderBody = await orderRes.Content.ReadFromJsonAsync<CreateOrderFromQuoteResponse>(cancellationToken: ct);
+        if (orderBody is null) return Problem("Invalid order response");
+        saga.MoveToOrderCreated(orderBody.OrderId, orderBody.Currency, orderBody.TotalAmount);
+
+        // Reserve inventory (placeholder items; integrate with cart items later)
+        var productClient = _httpClientFactory.CreateClient("product");
+        var reserveReq = new InventoryReserveRequest(orderBody.OrderId, new[] { new InventoryReservationItem("SKU-PLACEHOLDER", 1) }, 15 * 60);
+        var reserveRes = await productClient.PostAsJsonAsync("/inventory/reservations", reserveReq, ct);
+        reserveRes.EnsureSuccessStatusCode();
+        var reserveBody = await reserveRes.Content.ReadFromJsonAsync<InventoryReserveResponse>(cancellationToken: ct);
+        if (reserveBody is null || !reserveBody.Reserved)
+        {
+            // TODO: optionally cancel order
+            return Conflict(new { message = reserveBody?.Message ?? "Reservation failed" });
+        }
         saga.MoveToReserved(DateTimeOffset.UtcNow.AddMinutes(15));
-        // TODO: call PaymentService to create intent (PayOS)
-        var intentId = Guid.NewGuid().ToString("N");
-        saga.MoveToPaymentPending("payos", intentId, DateTimeOffset.UtcNow.AddMinutes(15));
+
+        // Create payment via PaymentService (PayOS-first)
+        var paymentClient = _httpClientFactory.CreateClient("payment");
+        var paymentCreatePayload = new
+        {
+            orderId = int.TryParse(orderBody.OrderId, out var oid) ? oid : 0,
+            buyerId = Guid.Empty, // TODO: pass real user id if needed
+            orderNumber = orderBody.OrderId,
+            amount = orderBody.TotalAmount,
+            currency = orderBody.Currency,
+            provider = "PayOS",
+            method = "Card",
+            returnUrl = "https://example.com/payment/return",
+            cancelUrl = "https://example.com/payment/cancel",
+            metadata = new Dictionary<string, string> { { "sagaOrderId", orderBody.OrderId } }
+        };
+        var paymentRes = await paymentClient.PostAsJsonAsync("/api/payments", paymentCreatePayload, ct);
+        paymentRes.EnsureSuccessStatusCode();
+        var paymentBody = await paymentRes.Content.ReadFromJsonAsync<dynamic>(cancellationToken: ct);
+        var paymentId = paymentBody?.paymentId?.ToString() ?? Guid.NewGuid().ToString("N");
+        var redirectUrl = paymentBody?.paymentUrl?.ToString();
+        saga.MoveToPaymentPending("payos", paymentId, DateTimeOffset.UtcNow.AddMinutes(15));
         await _repo.SaveChangesAsync(ct);
 
         var response = new CheckoutConfirmResponse(
-            OrderId: orderId,
-            PaymentIntentId: intentId,
+            OrderId: orderBody.OrderId,
+            PaymentIntentId: paymentId,
             ClientSecret: null,
-            RedirectUrl: "https://payos.dev/redirect/mock"
+            RedirectUrl: redirectUrl
         );
-        return Created($"/checkout/{orderId}/status", response);
+        return Created($"/checkout/{orderBody.OrderId}/status", response);
     }
 
     [HttpGet("{orderId}/status")]

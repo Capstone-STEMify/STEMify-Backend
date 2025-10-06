@@ -9,16 +9,16 @@ namespace Payment.Application.Commands.CreatePayment
     public class CreatePaymentCommandHandler : IRequestHandler<CreatePaymentCommand, CreatePaymentResult>
     {
         private readonly IPaymentRepository _paymentRepository;
-        private readonly IEnumerable<IPaymentGateway> _paymentGateways;
+        private readonly IPaymentGatewayFactory _gatewayFactory;
         private readonly ILogger<CreatePaymentCommandHandler> _logger;
 
         public CreatePaymentCommandHandler(
             IPaymentRepository paymentRepository,
-            IEnumerable<IPaymentGateway> paymentGateways,
+            IPaymentGatewayFactory gatewayFactory,
             ILogger<CreatePaymentCommandHandler> logger)
         {
             _paymentRepository = paymentRepository;
-            _paymentGateways = paymentGateways;
+            _gatewayFactory = gatewayFactory;
             _logger = logger;
         }
 
@@ -34,11 +34,7 @@ namespace Payment.Application.Commands.CreatePayment
                 }
 
                 // Select payment gateway
-                var gateway = _paymentGateways.FirstOrDefault(g => g.Provider == request.Provider);
-                if (gateway == null)
-                {
-                    return new CreatePaymentResult(false, null, null, $"Payment provider {request.Provider} not supported");
-                }
+                var gateway = _gatewayFactory.Get(request.Provider);
 
                 // Create payment entity
                 var payment = new Domain.Entities.Payment

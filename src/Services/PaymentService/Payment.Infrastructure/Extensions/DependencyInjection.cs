@@ -28,6 +28,7 @@ namespace Payment.Infrastructure.Extensions
 
             // Payment Gateways
             services.AddScoped<IPaymentGateway, PayOSGateway>();
+            services.AddScoped<IPaymentGatewayFactory, PaymentGatewayFactory>();
             // services.AddScoped<IPaymentGateway, StripeGateway>();
 
             return services;

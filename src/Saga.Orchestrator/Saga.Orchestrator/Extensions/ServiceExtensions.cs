@@ -2,6 +2,9 @@
 using Microsoft.Extensions.Options;
 using Infrastructure.Extensions;
 using Saga.Orchestrator.Infrastructure.Options;
+using Saga.Orchestrator.Infrastructure.Filters;
+using System.Net;
+using System.Net.Http;
 using Saga.Orchestrator.Infrastructure;
 using Saga.Orchestrator.Infrastructure.Repositories;
 
@@ -25,6 +28,7 @@ namespace Saga.Orchestrator.Extensions
                 options.UseInMemoryDatabase("SagaOrchestrator");
             });
             services.AddScoped<ICheckoutSagaRepository, CheckoutSagaRepository>();
+            services.AddScoped<IdempotencyFilter>();
 
             // Bind service endpoints
             services.Configure<ServiceEndpointsOptions>(configuration.GetSection("Services"));
@@ -34,16 +38,40 @@ namespace Saga.Orchestrator.Extensions
             {
                 var options = sp.GetRequiredService<IOptions<ServiceEndpointsOptions>>().Value;
                 client.BaseAddress = new Uri(options.Order.BaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(20);
+                client.DefaultRequestVersion = HttpVersion.Version20;
+                client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+            }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+                EnableMultipleHttp2Connections = true
             });
             services.AddHttpClient("product", (sp, client) =>
             {
                 var options = sp.GetRequiredService<IOptions<ServiceEndpointsOptions>>().Value;
                 client.BaseAddress = new Uri(options.Product.BaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(20);
+                client.DefaultRequestVersion = HttpVersion.Version20;
+                client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+            }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+                EnableMultipleHttp2Connections = true
             });
             services.AddHttpClient("payment", (sp, client) =>
             {
                 var options = sp.GetRequiredService<IOptions<ServiceEndpointsOptions>>().Value;
                 client.BaseAddress = new Uri(options.Payment.BaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(20);
+                client.DefaultRequestVersion = HttpVersion.Version20;
+                client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+            }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+                EnableMultipleHttp2Connections = true
             });
             return services;
         }
