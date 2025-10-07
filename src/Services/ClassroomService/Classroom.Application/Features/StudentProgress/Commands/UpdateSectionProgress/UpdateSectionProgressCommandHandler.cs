@@ -5,12 +5,14 @@ using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgr
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Models.ProgressModels;
+using Classroom.Application.Specifications.StudentProgress;
 using Classroom.Domain.Entities;
 using Classroom.Domain.Enums;
 using EventBus.Messages;
 using MassTransit;
 using MediatR;
 using Shared.Enums;
+using Shared.Protos.Resource;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -82,9 +84,9 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
         }
 
         private async Task UpdateLessonAndCourseProgress(
-            int lessonProgressId,
-            CancellationToken cancellationToken
-        )
+    int lessonProgressId,
+    CancellationToken cancellationToken
+)
         {
             var notCompletedSection = await _unitOfWork.SectionProgress.AnyAsync(
                 sp =>
@@ -118,6 +120,25 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
             var student = await _userCache.GetByIdAsync(enrollment.StudentId, cancellationToken);
             var lesson = await _grpcLessonClient.GetLessonByIdAsync(lessonProgress.LessonId);
 
+            var course = await _grpcCourseClient.GetCourseByIdAsync(enrollment.CourseId);
+            int totalLessons = course.LessonIds?.Count ?? 0;
+            if (totalLessons > 0)
+            {
+                // Count completed lessons for this enrollment
+                var spec = new StudentCompletedLessonProgressByEnrollmentSpec(enrollment.Id);
+                var completedLessons = await _unitOfWork.LessonProgress.CountAsync(
+                    spec,
+                    cancellationToken
+                );
+                enrollment.ProgressPercentage = (int)Math.Round((completedLessons * 100.0) / totalLessons);
+            }
+            else
+            {
+                enrollment.ProgressPercentage = 0;
+            }
+
+            await _unitOfWork.CourseEnrollments.UpdateAsync(enrollment, cancellationToken);
+
             await _publishEndpoint.Publish(
                 new LessonCompletedEvent
                 {
@@ -150,7 +171,6 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
 
             await _unitOfWork.CourseEnrollments.UpdateAsync(enrollment, cancellationToken);
 
-            var course = await _grpcCourseClient.GetCourseByIdAsync(enrollment.CourseId);
             await _publishEndpoint.Publish(
                 new CourseCompletedEvent
                 {
