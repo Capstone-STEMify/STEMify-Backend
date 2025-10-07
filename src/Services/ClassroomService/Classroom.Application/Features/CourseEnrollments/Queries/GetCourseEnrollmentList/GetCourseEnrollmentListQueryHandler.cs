@@ -2,11 +2,9 @@
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.EnrollmentModels;
-using Classroom.Domain.Entities;
 using Infrastructure.Abstractions.Paging;
 using Infrastructure.Common.Paging;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 
 namespace Classroom.Application.Features.CourseEnrollments.Queries.GetCourseEnrollmentList
 {

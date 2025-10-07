@@ -17,11 +17,12 @@ namespace Classroom.Application.Extensions.Mapping
         {
             if (command == null)
                 throw new ArgumentNullException(nameof(command));
-            return new CourseEnrollment { 
-                StudentId = command.StudentId, 
-                CourseId = command.CourseId, 
-                Status = command.Status 
-            }; 
+            return new CourseEnrollment
+            {
+                StudentId = command.StudentId,
+                CourseId = command.CourseId,
+                Status = command.Status
+            };
         }
 
         // Mapping extension to convert CourseEnrollment entity to CourseEnrollmentModel
@@ -38,6 +39,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Id = enrollment.Id,
                 StudentId = enrollment.StudentId.ToString(),
                 CourseId = enrollment.CourseId,
+                ProgressPercentage = enrollment.ProgressPercentage,
                 EnrolledAt = enrollment.EnrolledAt,
                 CompletedAt = enrollment.CompletedAt,
                 Status = enrollment.Status.ToString(),
@@ -109,6 +111,7 @@ namespace Classroom.Application.Extensions.Mapping
                 FinalScore = model.FinalScore,
                 CertificateUrl = model.CertificateUrl,
                 VerificationCode = model.VerificationCode,
+                ProgressPercentage = model.ProgressPercentage,
                 CertificateId = model.CertificateId
             };
         }

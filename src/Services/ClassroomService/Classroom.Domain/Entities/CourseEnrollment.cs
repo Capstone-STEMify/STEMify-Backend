@@ -11,6 +11,7 @@ namespace Classroom.Domain.Entities
         public DateTime? CompletedAt { get; set; }
         public EnrollmentStatus Status { get; set; } = EnrollmentStatus.NotStarted;
         public int? FinalScore { get; set; }
+        public int ProgressPercentage { get; set; } = 0;
 
         public virtual Certificate? Certificate { get; set; }
         public virtual ICollection<StudentLessonProgress> LessonProgress { get; set; } = [];

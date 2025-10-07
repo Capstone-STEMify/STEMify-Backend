@@ -15,4 +15,13 @@ namespace Classroom.Application.Specifications.CourseEnrollments
                 .OrderByDescending(e => e.EnrolledAt);
         }
     }
+
+    public class GetCourseEnrollmentByIdSpecification : Specification<CourseEnrollment>
+    {
+        public GetCourseEnrollmentByIdSpecification(int enrollmentId)
+        {
+            Query
+                .Where(e => e.Id == enrollmentId);
+        }
+    }
 }

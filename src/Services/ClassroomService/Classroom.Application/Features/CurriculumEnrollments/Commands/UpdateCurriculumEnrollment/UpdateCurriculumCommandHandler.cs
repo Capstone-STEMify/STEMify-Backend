@@ -2,9 +2,7 @@
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.EnrollmentModels;
-using Classroom.Domain.Entities;
 using Classroom.Domain.Enums;
-using Contracts.Abstractions.Persistence;
 using MediatR;
 using Shared.Exceptions;
 
@@ -18,7 +16,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.UpdateCu
         private readonly ICurriculumCacheService _curriculumCache;
 
         public UpdateCurriculumEnrollmentCommandHandler(
-            IClassroomUnitOfWork unitOfWork, 
+            IClassroomUnitOfWork unitOfWork,
             ICourseCacheService courseCache,
             ICurriculumCacheService curriculumCache)
         {

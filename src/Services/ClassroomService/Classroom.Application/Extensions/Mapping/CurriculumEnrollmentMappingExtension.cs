@@ -111,6 +111,9 @@ namespace Classroom.Application.Extensions.Mapping
                 CurriculumTitle = model.CurriculumTitle,
                 CoverImageUrl = model.CoverImageUrl,
                 Description = model.Description,
+                CertificateUrl = model.CertificateUrl,
+                VerificationCode = model.VerificationCode,
+                CertificateId = model.CertificateId,
                 CourseEnrollments = { model.CourseEnrollments.Select(ce => ce.ToGrpcEnrollmentModel()) }
             };
         }

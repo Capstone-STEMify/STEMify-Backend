@@ -25,6 +25,12 @@ public class CourseEnrollmentConfiguration : BaseIntEntityConfiguration<CourseEn
         // Configure enum properties
         ConfigureEnums(builder);
 
+        builder
+        .Property(e => e.ProgressPercentage)
+        .IsRequired()
+        .HasDefaultValue(0)
+        .HasComment("Percentage of course completed (0-100)");
+
         // Configure indexes for performance
         ConfigureIndexes(builder);
 
