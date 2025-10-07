@@ -86,6 +86,9 @@ message GrpcCertificateModel {
   google.protobuf.Timestamp issueDate = 6;
   string verificationCode = 7;
   string certificateUrl = 8;
+  google.protobuf.StringValue userName = 9;
+  google.protobuf.StringValue title = 10;
+  google.protobuf.Timestamp completedAt = 11;
 }
 
 enum CertificateType {

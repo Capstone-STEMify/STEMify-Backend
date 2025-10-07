@@ -112,7 +112,10 @@ message GrpcCurriculumEnrollmentDetail {
   google.protobuf.Timestamp completedAt = 7;
   string status = 8;
   google.protobuf.StringValue coverImageUrl = 9;
-  repeated courseEnrollment.GrpcCourseEnrollmentModel courseEnrollments = 10;
+  google.protobuf.StringValue verificationCode = 10;
+  google.protobuf.StringValue certificateUrl = 11;
+  google.protobuf.Int32Value certificateId = 12;
+  repeated courseEnrollment.GrpcCourseEnrollmentModel courseEnrollments = 13;
 }
 
 enum CurriculumEnrollmentStatus {

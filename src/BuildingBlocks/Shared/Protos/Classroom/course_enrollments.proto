@@ -99,6 +99,7 @@ message GrpcCourseEnrollmentModel {
 	google.protobuf.StringValue verificationCode = 13;
 	google.protobuf.StringValue certificateUrl = 14;
 	google.protobuf.Int32Value certificateId = 15;
+	int32 progressPercentage = 16;
 }
 
 enum CourseEnrollmentStatus {

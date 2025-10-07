@@ -17,5 +17,6 @@
         public string? VerificationCode { get; set; }
         public string? CertificateUrl { get; set; }
         public int? CertificateId { get; set; }
+        public int ProgressPercentage { get; set; }
     }
 }

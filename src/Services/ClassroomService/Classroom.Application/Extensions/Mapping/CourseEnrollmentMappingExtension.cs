@@ -38,6 +38,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Id = enrollment.Id,
                 StudentId = enrollment.StudentId.ToString(),
                 CourseId = enrollment.CourseId,
+                ProgressPercentage = enrollment.ProgressPercentage,
                 EnrolledAt = enrollment.EnrolledAt,
                 CompletedAt = enrollment.CompletedAt,
                 Status = enrollment.Status.ToString(),

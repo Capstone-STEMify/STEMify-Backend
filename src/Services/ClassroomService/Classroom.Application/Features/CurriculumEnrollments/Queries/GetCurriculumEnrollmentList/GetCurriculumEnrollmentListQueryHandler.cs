@@ -94,6 +94,8 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
             {
                 var curriculum = curriculumTasks[enrollment.CurriculumId].Result;
                 var curriculumCertUrl = certByCurriculum.TryGetValue(enrollment.Id, out var cert) ? cert.CertificateUrl : null;
+                var curriculumCertId = certByCurriculum.TryGetValue(enrollment.Id, out var cert2) ? cert2.Id : (int?)null;
+                var curriculumCertCode = certByCurriculum.TryGetValue(enrollment.Id, out var cert3) ? cert3.VerificationCode : null;
 
                 var courses = curriculum?.Courses.Select(course =>
                 {
@@ -119,6 +121,8 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                         Status = courseEnrollment == null ? "not_enrolled" : courseEnrollment.Status.ToString(),
                         FinalScore = courseEnrollment?.FinalScore,
                         VerificationCode = courseCert?.VerificationCode,
+                        CertificateId = courseCert?.Id,
+                        ProgressPercentage = courseEnrollment?.ProgressPercentage ?? 0,
                         CertificateUrl = courseCertUrl
                     };
                 }).ToList() ?? new List<CourseEnrollmentModel>();
@@ -135,6 +139,8 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                     CompletedAt = enrollment.CompletedAt,
                     Status = enrollment.Status.ToString(),
                     CertificateUrl = curriculumCertUrl,
+                    CertificateId = curriculumCertId,
+                    VerificationCode = curriculumCertCode,
                     CourseEnrollments = courses
                 };
             }).ToList();

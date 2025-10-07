@@ -212,6 +212,8 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                 CertificateType = CertificateType.Course,
                 IssueDate = DateTime.UtcNow,
                 VerificationCode = GenerateVerificationCode(CertificateType.Course, student.UserId, course.Code ?? "COURSE", DateTime.UtcNow),
+                Title = course.Title,
+                UserName = student?.Name ?? student?.Email ?? "Unknown Student",
                 CertificateUrl = ""
             };
 
@@ -283,6 +285,8 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                         CurriculumEnrollmentId = curriculumEnrollment.Id,
                         CertificateType = CertificateType.Curriculum,
                         IssueDate = DateTime.UtcNow,
+                        UserName = student?.Name ?? student?.Email ?? "Unknown Student",
+                        Title = curriculum.Title,
                         VerificationCode = GenerateVerificationCode(CertificateType.Curriculum, student.UserId, curriculum.Code ?? "CURR", DateTime.UtcNow),
                         CertificateUrl = ""
                     };

@@ -32,6 +32,8 @@ namespace Classroom.Application.Features.Certificates.Queries.GetCertificateList
                 IssueDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                         c.IssueDate
                     ),
+                Title = c.Title,
+                UserName = c.UserName,
                 VerificationCode = c.VerificationCode,
                 CertificateUrl = c.CertificateUrl
             });
