@@ -82,7 +82,7 @@ namespace Classroom.API.Services
                 Id = request.Id,
                 CurriculumId = request.CurriculumId,
                 Status = request.Status.ToEnumOrNull<EnrollmentStatus>() ?? EnrollmentStatus.InProgress,
-            };  
+            };
             var result = await _mediator.Send(command);
             // Map result domain → gRPC
             var response = new GrpcCurriculumEnrollmentResponse

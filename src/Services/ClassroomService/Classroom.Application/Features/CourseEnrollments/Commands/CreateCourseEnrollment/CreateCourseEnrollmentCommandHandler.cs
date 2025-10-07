@@ -4,7 +4,6 @@ using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.CourseEnrollments;
 using Classroom.Domain.Entities;
-using Classroom.Domain.Enums;
 using EventBus.Messages;
 using MassTransit;
 using MediatR;

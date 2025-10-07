@@ -12,7 +12,6 @@ using EventBus.Messages;
 using MassTransit;
 using MediatR;
 using Shared.Enums;
-using Shared.Protos.Resource;
 using System.Security.Cryptography;
 using System.Text;
 

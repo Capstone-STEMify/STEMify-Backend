@@ -6,7 +6,6 @@ using Classroom.Domain.Entities;
 using Infrastructure.Abstractions.Paging;
 using Infrastructure.Common.Paging;
 using MediatR;
-using Shared.Enums;
 
 namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurriculumEnrollmentList
 {

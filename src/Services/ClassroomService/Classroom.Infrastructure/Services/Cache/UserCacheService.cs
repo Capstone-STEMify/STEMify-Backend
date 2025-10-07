@@ -2,7 +2,6 @@
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Models.EnrollmentModels;
-using Classroom.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
 namespace Classroom.Infrastructure.Services.Cache

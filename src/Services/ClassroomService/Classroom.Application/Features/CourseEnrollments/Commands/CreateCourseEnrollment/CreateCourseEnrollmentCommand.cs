@@ -8,6 +8,6 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
     {
         public Guid StudentId { get; set; }
         public int CourseId { get; set; }
-        public EnrollmentStatus Status { get; set; } 
+        public EnrollmentStatus Status { get; set; }
     }
 }

@@ -17,11 +17,12 @@ namespace Classroom.Application.Extensions.Mapping
         {
             if (command == null)
                 throw new ArgumentNullException(nameof(command));
-            return new CourseEnrollment { 
-                StudentId = command.StudentId, 
-                CourseId = command.CourseId, 
-                Status = command.Status 
-            }; 
+            return new CourseEnrollment
+            {
+                StudentId = command.StudentId,
+                CourseId = command.CourseId,
+                Status = command.Status
+            };
         }
 
         // Mapping extension to convert CourseEnrollment entity to CourseEnrollmentModel

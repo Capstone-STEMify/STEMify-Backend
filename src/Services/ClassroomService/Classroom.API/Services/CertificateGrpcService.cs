@@ -1,6 +1,4 @@
-﻿using Classroom.Application.Features.Certificates.Commands.CreateCertificate;
-using Classroom.Application.Features.Certificates.Commands.DeleteCertificate;
-using Classroom.Application.Features.Certificates.Queries.GetCertificateById;
+﻿using Classroom.Application.Features.Certificates.Queries.GetCertificateById;
 using Classroom.Application.Features.Certificates.Queries.GetCertificateList;
 using Grpc.Core;
 using MediatR;
