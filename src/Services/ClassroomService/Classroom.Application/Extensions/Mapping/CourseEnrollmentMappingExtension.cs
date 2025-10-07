@@ -48,7 +48,8 @@ namespace Classroom.Application.Extensions.Mapping
                 AgeRangeLabel = course?.AgeRangeLabel ?? String.Empty,
                 FinalScore = enrollment.FinalScore,
                 VerificationCode = certificate?.VerificationCode,
-                CertificateUrl = certificate?.CertificateUrl
+                CertificateUrl = certificate?.CertificateUrl,
+                CertificateId = certificate?.Id
             };
         }
 
@@ -105,7 +106,10 @@ namespace Classroom.Application.Extensions.Mapping
                 Description = model.Description,
                 Duration = model.Duration ?? 0,
                 AgeRangeLabel = model.AgeRangeLabel ?? "",
-                FinalScore = model.FinalScore
+                FinalScore = model.FinalScore,
+                CertificateUrl = model.CertificateUrl,
+                VerificationCode = model.VerificationCode,
+                CertificateId = model.CertificateId
             };
         }
     }
