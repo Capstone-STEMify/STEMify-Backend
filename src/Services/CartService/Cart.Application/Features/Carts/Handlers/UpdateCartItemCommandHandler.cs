@@ -9,6 +9,7 @@ using Shared.Protos.Cart;
 using Shared.Protos.Product;
 using Cart.Application.Common.Interfaces.Cart;
 using Cart.Application.Common.Models;
+using Microsoft.AspNetCore.Http;
 
 namespace Cart.Application.Features.Carts.Handlers
 {
@@ -68,69 +69,35 @@ namespace Cart.Application.Features.Carts.Handlers
             }
             else
             {
-                // Update cookie cart for guest users
-                var updatedCartItems = await _unitOfWork.Carts.UpdateCookieCartItemAsync(
-                    request.ProductId,
-                    userId,
-                    request.Quantity);
+                // Guest: use guest_sid subjectId from HttpContext via header
+                var subjectId = GetGuestSubjectId();
+                var result = await _cartStore.MergeItemAsync(
+                    subjectId,
+                    new CartItemDocument
+                    {
+                        ProductId = request.ProductId,
+                        Quantity = request.Quantity,
+                        OptionsKey = null
+                    },
+                    ifMatchEtag: null,
+                    cancellationToken);
 
-                // Build and return response from updated data
-                return await BuildCookieCartResponseFromMemory(updatedCartItems, cancellationToken);
+                // Use GetCartQuery to build enriched response
+                var getCartQuery = new GetCartQuery { UserId = null };
+                return await _mediator.Send(getCartQuery, cancellationToken);
             }
         }
 
-        private async Task<CartResponse> BuildCookieCartResponseFromMemory(
-            List<CartItemDTO> cartItems,
-            CancellationToken cancellationToken)
+        private static string GetGuestSubjectId()
         {
-            if (!cartItems.Any())
+            var httpContext = new HttpContextAccessor().HttpContext;
+            var sid = httpContext?.Items["GuestSid"] as string
+                ?? httpContext?.Request.Headers["X-Session-Id"].ToString();
+            if (string.IsNullOrEmpty(sid))
             {
-                return new CartResponse
-                {
-                    UserId = null,
-                    TotalPrice = 0
-                };
+                throw new InvalidOperationException("Guest session id not found. Ensure gateway cookie middleware is enabled.");
             }
-
-            var productIds = cartItems.Select(ci => ci.ItemId).ToList();
-            var products = new List<ProductResponse>();
-            foreach (var productId in productIds)
-            {
-                var product = await _productCacheService.GetByIdAsync(productId, cancellationToken);
-                if (product != null)
-                    products.Add(product);
-            }
-
-            var cartItemResponses = new List<CartItemResponse>();
-            double totalPrice = 0;
-
-            foreach (var cartItem in cartItems)
-            {
-                var product = products.FirstOrDefault(p => p.Id == cartItem.ItemId);
-                if (product != null)
-                {
-                    var subtotal = product.Price * cartItem.Quantity;
-                    totalPrice += subtotal;
-
-                    cartItemResponses.Add(new CartItemResponse
-                    {
-                        ProductId = cartItem.ItemId,
-                        Name = product.Name,
-                        Description = product.Description ?? string.Empty,
-                        ImageUrl = product.ImageUrl ?? string.Empty,
-                        Quantity = cartItem.Quantity,
-                        UnitPrice = product.Price,
-                        Subtotal = subtotal
-                    });
-                }
-            }
-
-            return new CartResponse
-            {
-                UserId = null,
-                Items = { cartItemResponses },
-                TotalPrice = totalPrice
-            };
+            return sid;
         }
 
         private async Task UpdateDatabaseCartAsync(string userId, int productId, int quantityChange, CancellationToken cancellationToken)

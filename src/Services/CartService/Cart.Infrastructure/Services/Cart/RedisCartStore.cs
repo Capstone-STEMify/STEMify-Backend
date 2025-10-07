@@ -57,16 +57,23 @@ namespace Cart.Infrastructure.Services.Cart
             var existing = cart.Items.FirstOrDefault(i => i.ProductId == item.ProductId && i.OptionsKey == item.OptionsKey);
             if (existing == null)
             {
-                cart.Items.Add(new CartItemDocument
+                if (item.Quantity > 0)
                 {
-                    ProductId = item.ProductId,
-                    Quantity = item.Quantity,
-                    OptionsKey = item.OptionsKey
-                });
+                    cart.Items.Add(new CartItemDocument
+                    {
+                        ProductId = item.ProductId,
+                        Quantity = item.Quantity,
+                        OptionsKey = item.OptionsKey
+                    });
+                }
             }
             else
             {
                 existing.Quantity += item.Quantity;
+                if (existing.Quantity <= 0)
+                {
+                    cart.Items.Remove(existing);
+                }
             }
 
             // Enforce max lines (keep earliest items, remove overflow at tail)

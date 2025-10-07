@@ -198,6 +198,9 @@ namespace ApiGateway
             app.UseAuthentication();
             app.UseAuthorization();
 
+            // Guest session cookie issuance
+            app.UseMiddleware<GuestSessionMiddleware>();
+
             app.UseRateLimiter(
                 new RateLimiterOptions
                 {
