@@ -110,6 +110,7 @@ namespace Classroom.Application.Extensions.Mapping
                 FinalScore = model.FinalScore,
                 CertificateUrl = model.CertificateUrl,
                 VerificationCode = model.VerificationCode,
+                ProgressPercentage = model.ProgressPercentage,
                 CertificateId = model.CertificateId
             };
         }

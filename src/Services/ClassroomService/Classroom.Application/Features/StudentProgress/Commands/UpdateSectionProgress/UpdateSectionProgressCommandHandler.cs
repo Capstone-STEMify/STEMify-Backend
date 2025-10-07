@@ -84,9 +84,9 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
         }
 
         private async Task UpdateLessonAndCourseProgress(
-    int lessonProgressId,
-    CancellationToken cancellationToken
-)
+            int lessonProgressId,
+            CancellationToken cancellationToken
+        )
         {
             var notCompletedSection = await _unitOfWork.SectionProgress.AnyAsync(
                 sp =>
@@ -111,6 +111,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
 
             await _unitOfWork.LessonProgress.UpdateAsync(lessonProgress, cancellationToken);
 
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             var enrollment = await _unitOfWork.CourseEnrollments.FindByIdAsync(
                 lessonProgress.EnrollmentId,
                 cancellationToken
