@@ -1,0 +1,35 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Agent";
+
+import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/timestamp.proto";
+
+package agent;
+
+service GrpcAgentService {
+    rpc GenerateCourseRecommendation (SendMessageRequest) returns (GenerateMessageResponse) {
+        option (google.api.http) = {
+            post: "/api/course-recommendations",
+            body: "*"
+        };
+    }
+    rpc AnswerGeneralStemQuestion (SendMessageRequest) returns (GenerateMessageResponse) {
+        option (google.api.http) = {
+            post: "/api/general-question",
+            body: "*"
+        };
+    }
+}
+
+
+message SendMessageRequest {
+    string userPrompt = 1;
+}
+
+message GenerateMessageResponse {
+    string message = 1;
+}
+
