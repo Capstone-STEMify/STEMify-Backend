@@ -1,6 +1,4 @@
-﻿using Classroom.API.Consumers;
-using Classroom.Infrastructure.Persistence;
-using IdentityModel;
+﻿using IdentityModel;
 using Infrastructure.Middlewares;
 using MassTransit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

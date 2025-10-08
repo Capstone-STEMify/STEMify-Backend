@@ -1,6 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
+using Classroom.Domain.Enums;
 using MediatR;
-using Shared.Enums;
 using Shared.Exceptions;
 
 namespace Classroom.Application.Features.CourseEnrollments.Commands.DeleteCourseEnrollment
