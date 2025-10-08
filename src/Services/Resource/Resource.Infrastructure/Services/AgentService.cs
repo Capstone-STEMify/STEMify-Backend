@@ -109,5 +109,37 @@ namespace Resource.Infrastructure.Services
                 return $"Unable to generate response: {ex.Message}";
             }
         }
+
+        public async Task<string> SummarizeSectionForPresentationAsync(string userPrompt, List<string> sectionContents)
+        {
+            var sectionsJoined = string.Join("\n\n===========================\n\n", sectionContents.Select((s, i) => $"Section {i + 1}:\n{s}"));
+            var prompt = $@"{SYSTEM_CONTEXT}
+                        Nhiệm vụ của bạn:
+                        - Bạn nhận được nhiều phần nội dung HTML của một bài học STEMify.
+                        - Hãy tóm tắt từng phần riêng biệt thành các slide ngắn gọn, rõ ràng và hấp dẫn.
+                        - Mỗi slide tương ứng với một phần (section), và trả về dưới dạng danh sách HTML.
+                        - Mỗi slide nên có:
+                          • Tiêu đề ngắn (dựa theo section nếu có)
+                          • Nội dung súc tích, 2–3 đoạn hoặc danh sách bullet
+                          • Giọng điệu thân thiện, dễ hiểu cho học sinh tiểu học
+                          • Không vượt quá 150 từ mỗi slide
+                        - Giữ định dạng HTML gọn gàng, có thể chèn trực tiếp vào trình chiếu web hoặc PowerPoint.
+
+                        Yêu cầu đặc biệt từ người dùng:
+                        {userPrompt}
+
+                        Dưới đây là các phần nội dung HTML của bài học:
+                        --------------------------
+                        {sectionsJoined}
+                        --------------------------
+
+                        Trả về danh sách các slide HTML theo dạng mảng JSON, ví dụ:
+                        [
+                          ""<section>...</section>"",
+                          ""<section>...</section>""
+                        ]
+                        ";
+            return await GenerateResponseAsync(prompt);
+        }
     }
 }
