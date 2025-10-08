@@ -12,13 +12,19 @@ package agent;
 service GrpcAgentService {
     rpc GenerateCourseRecommendation (SendMessageRequest) returns (GenerateMessageResponse) {
         option (google.api.http) = {
-            post: "/api/course-recommendations",
+            post: "/api/ai/course-recommendations",
             body: "*"
         };
     }
     rpc AnswerGeneralStemQuestion (SendMessageRequest) returns (GenerateMessageResponse) {
         option (google.api.http) = {
-            post: "/api/general-question",
+            post: "/api/ai/general-question",
+            body: "*"
+        };
+    }
+    rpc SummarizeLesson (SummarizeLessonRequest) returns (GenerateMessageResponse) {
+        option (google.api.http) = {
+            post: "/api/ai/lesson-summary",
             body: "*"
         };
     }
@@ -31,5 +37,9 @@ message SendMessageRequest {
 
 message GenerateMessageResponse {
     string message = 1;
+}
+
+message SummarizeLessonRequest {
+    int32 lessonId = 1;
 }
 
