@@ -7,6 +7,7 @@ using Resource.API.Services;
 using Resource.Application.Extensions;
 using Resource.Infrastructure.Extensions;
 using Resource.Infrastructure.Persistence;
+using Shared.Protos.Agent;
 
 namespace Resource.API;
 
@@ -264,6 +265,7 @@ public class Program
         app.MapGrpcService<LessonAssetGrpcService>();
         app.MapGrpcService<ExportGrpcService>();
         app.MapGrpcService<TagGrpcService>();
+        app.MapGrpcService<AgentGrpcService>();
 
         Console.WriteLine("Resource API - gRPC services mapped successfully");
 

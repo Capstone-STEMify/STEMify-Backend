@@ -15,6 +15,7 @@ using Resource.Infrastructure.Services.Grpc;
 using Shared.Protos.User;
 using Sieve.Services;
 using Infrastructure.Extensions;
+using Resource.Infrastructure.Services;
 
 namespace Resource.Infrastructure.Extensions
 {
@@ -54,6 +55,8 @@ namespace Resource.Infrastructure.Extensions
             services.AddScoped<ILessonAssetRepository, LessonAssetRepository>();
             services.AddScoped<ILessonAssetTagRepository, LessonAssetTagRepository>();
             services.AddScoped<ITagRepository, TagRepository>();
+
+            services.AddScoped<IAgentService, AgentService>();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];
