@@ -61,13 +61,32 @@ namespace Resource.Infrastructure.Extensions
             var redisPassword = config["RedisConfig:Password"];
             var redisSsl = config["RedisConfig:Ssl"];
 
-            var connectionString =
-                $"{redisHost}:{redisPort},password={redisPassword},ssl={redisSsl},abortConnect=false";
-
-            services.AddStackExchangeRedisCache(options =>
+            if (!string.IsNullOrEmpty(redisHost) && !string.IsNullOrEmpty(redisPort))
             {
-                options.Configuration = connectionString;
-            });
+                var connectionString = string.IsNullOrEmpty(redisPassword)
+                    ? $"{redisHost}:{redisPort},ssl={redisSsl},abortConnect=false,connectTimeout=2000,syncTimeout=2000,connectRetry=3,keepAlive=60,asyncTimeout=2000"
+                    : $"{redisHost}:{redisPort},password={redisPassword},ssl={redisSsl},abortConnect=false,connectTimeout=2000,syncTimeout=2000,connectRetry=3,keepAlive=60,asyncTimeout=2000";
+
+                try
+                {
+                    services.AddStackExchangeRedisCache(options =>
+                    {
+                        options.Configuration = connectionString;
+                    });
+                    Console.WriteLine("Redis cache configured successfully");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Failed to configure Redis: {ex.Message}. Falling back to in-memory cache.");
+                    services.AddDistributedMemoryCache();
+                }
+            }
+            else
+            {
+                services.AddDistributedMemoryCache();
+                Console.WriteLine("Redis not configured. Using in-memory cache as fallback.");
+            }
+
             services.AddScoped<ICacheRedis, CacheRedis>();
             services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
             services.AddScoped<IUserCacheService, UserCacheService>();

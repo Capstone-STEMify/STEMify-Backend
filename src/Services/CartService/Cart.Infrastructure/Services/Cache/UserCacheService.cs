@@ -27,29 +27,40 @@ namespace Cart.Infrastructure.Services.Cache
         public async Task<GrpcUserResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
         {
             var key = $"{CacheKeys.Key_User_By_Id}{id}";
-            _logger.LogInformation("Retrieving user with id {id} from cache", id);
 
-            // Check cache
-            var cached = await _cache.GetAsync<GrpcUserResponse>(key);
-            if (cached != null)
+            try
             {
-                _logger.LogInformation("User {id} found in cache", id);
-                return cached;
+                _logger.LogInformation("Retrieving user with id {UserId} from cache", id);
+                var cached = await _cache.GetAsync<GrpcUserResponse>(key);
+                if (cached != null)
+                {
+                    _logger.LogInformation("User {UserId} found in cache", id);
+                    return cached;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Cache retrieval failed for user {UserId}. Falling back to gRPC.", id);
             }
 
-            _logger.LogInformation("user {id} not found in cache ==> calling gRPC", id);
+            _logger.LogInformation("User {UserId} not found in cache ==> calling gRPC", id);
 
-            // Call gRPC
             var user = await _grpcUserClient.GetUserByIdAsync(id);
             if (user == null)
             {
-                _logger.LogWarning("User {id} not found via gRPC", id);
+                _logger.LogWarning("User {UserId} not found via gRPC", id);
                 throw new InvalidOperationException($"User {id} not found from gRPC");
             }
 
-            // Cache result
-            await _cache.SetAsync(key, user, _defaultTtl);
-            _logger.LogInformation("User {id} cached successfully", id);
+            try
+            {
+                await _cache.SetAsync(key, user, _defaultTtl);
+                _logger.LogInformation("User {UserId} cached successfully", id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to cache user {UserId}. Continuing without caching.", id);
+            }
 
             return user;
         }
