@@ -13,45 +13,51 @@ namespace Resource.API.Services
         {
             _mediator = mediator;
         }
-        public async override Task<GenerateMessageResponse> AnswerGeneralStemQuestion(SendMessageRequest request, ServerCallContext context)
+        public async override Task AnswerGeneralStemQuestion(SendMessageRequest request, IServerStreamWriter<GenerateMessageResponse> responseStream, ServerCallContext context)
         {
             var command = new AnswerGeneralStemQuestionCommand
             {
                 UserPrompt = request.UserPrompt
             };
-            var result = await _mediator.Send(command);
 
-            return new GenerateMessageResponse
+            await foreach (var chunk in await _mediator.Send(command))
             {
-                Message = result
-            };
-
+                await responseStream.WriteAsync(new GenerateMessageResponse
+                {
+                    Message = chunk
+                });
+            }
         }
-        public async override Task<GenerateMessageResponse> GenerateCourseRecommendation(SendMessageRequest request, ServerCallContext context)
+        public async override Task GenerateCourseRecommendation(SendMessageRequest request, IServerStreamWriter<GenerateMessageResponse> responseStream, ServerCallContext context)
         {
             var command = new GenerateCourseRecommendationCommand
             {
                 UserPrompt = request.UserPrompt
             };
-            var result = await _mediator.Send(command);
 
-            return new GenerateMessageResponse
+            await foreach (var chunk in await _mediator.Send(command))
             {
-                Message = result
-            };
+                await responseStream.WriteAsync(new GenerateMessageResponse
+                {
+                    Message = chunk
+                });
+            }
         }
 
-        public async override Task<GenerateMessageResponse> SummarizeLesson(SummarizeLessonRequest request, ServerCallContext context)
+        public async override Task SummarizeLesson(SummarizeLessonRequest request, IServerStreamWriter<GenerateMessageResponse> responseStream, ServerCallContext context)
         {
            var command = new SummaryLessonCommand
            {
                LessonId = request.LessonId
            };
-            var result = await _mediator.Send(command);
-            return new GenerateMessageResponse
+
+            await foreach (var chunk in await _mediator.Send(command))
             {
-                Message = result
-            };
+                await responseStream.WriteAsync(new GenerateMessageResponse
+                {
+                    Message = chunk
+                });
+            }
         }
     }
 }

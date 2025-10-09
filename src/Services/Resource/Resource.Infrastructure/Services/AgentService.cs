@@ -28,24 +28,27 @@ namespace Resource.Infrastructure.Services
             _config = config;
             _httpClient = httpClient;
         }
-        public async Task<string> AnswerGeneralStemQuestionAsync(string userPrompt)
+        public async IAsyncEnumerable<string> AnswerGeneralStemQuestionAsync(string userPrompt)
         {
             var prompt = $@"{SYSTEM_CONTEXT}
                 Người dùng vừa đặt câu hỏi hoặc đưa ra yêu cầu sau:
-                “{userPrompt}”
+                ""{userPrompt}""
                 Hãy:
-                1. Phân tích xem câu hỏi có liên quan đến các chủ đề STEM (khoa học, công nghệ, kỹ thuật, toán học, robot, lập trình, hoặc học tập STEMify) hay không.  
+                1. Phân tích xem câu hỏi có liên quan đến các chủ đề STEM (khoa học, công nghệ, kỹ thuật, toán học, robot, lập trình, hoặc học tập STEMify) hay không.
                 2. Nếu **có liên quan**, hãy:
                    - Giải thích ngắn gọn, dễ hiểu, bằng ngôn ngữ thân thiện như giáo viên hướng dẫn học sinh.
-                   - Nếu phù hợp, có thể gợi ý nội dung, bài học hoặc khóa học liên quan trên STEMify (ví dụ: {_config["ClientApp"]}/vi/resource/courses hoặc {_config["ClientApp"]}/vi/resource/lessons).  
-                   - Giữ câu trả lời ngắn gọn, rõ ràng (không quá 100 từ).  
+                   - Nếu phù hợp, có thể gợi ý nội dung, bài học hoặc khóa học liên quan trên STEMify (ví dụ: {{_config[""ClientApp""]}}/vi/resource/courses hoặc {{_config[""ClientApp""]}}/vi/resource/lessons).
+                   - Giữ câu trả lời ngắn gọn, rõ ràng (không quá 100 từ).
                 3. Nếu **không liên quan đến STEM hoặc nền tảng STEMify**, hãy lịch sự từ chối bằng câu:
-                   “Xin lỗi, tôi chỉ hỗ trợ các chủ đề liên quan đến STEM và nền tảng STEMify.”";
+                   ""Xin lỗi, tôi chỉ hỗ trợ các chủ đề liên quan đến STEM và nền tảng STEMify.""";
 
-            return await GenerateResponseAsync(prompt);
+            await foreach (var chunk in GenerateStreamingResponseAsync(prompt))
+            {
+                yield return chunk;
+            }
         }
 
-        public async Task<string> GenerateCourseRecommendationsAsync(string userPrompt, string courses)
+        public async IAsyncEnumerable<string> GenerateCourseRecommendationsAsync(string userPrompt, string courses)
         {
             var prompt = $@"{SYSTEM_CONTEXT}
                     Dựa trên hồ sơ người học STEMify:
@@ -59,16 +62,18 @@ namespace Resource.Infrastructure.Services
                     2. Giúp họ phát triển thêm kiến thức và kỹ năng trong các lĩnh vực STEM (Khoa học, Công nghệ, Kỹ thuật, Toán học).  
                     3. Liên quan đến sở thích cá nhân của họ nhưng vẫn nằm trong phạm vi học tập của nền tảng STEMify.  
                     4. Đề xuất lộ trình học hợp lý (ví dụ: cơ bản → trung cấp → nâng cao).  
-                    5. Gợi ý các khóa học phù hợp kèm đường dẫn theo định dạng:  
-                       {_config["ClientApp"]}/vi/resource/course/courseId — ẩn đường dẫn dài bằng alias là **tên khóa học**.
+                    5. Gợi ý các khóa học phù hợp kèm đường dẫn theo định dạng:
+                       {{_config[""ClientApp""]}}/vi/resource/course/courseId — ẩn đường dẫn dài bằng alias là **tên khóa học**.
 
                     Với mỗi gợi ý, hãy cung cấp:
-                    - Tên khóa học (kèm liên kết)  
-                    - 1–2 câu ngắn gọn giải thích vì sao phù hợp với người học  
+                    - Tên khóa học (kèm liên kết)
+                    - 1–2 câu ngắn gọn giải thích vì sao phù hợp với người học
                     - (Tùy chọn) Gợi ý khóa học tiếp theo nếu có.";
 
-
-            return await GenerateResponseAsync(prompt);
+            await foreach (var chunk in GenerateStreamingResponseAsync(prompt))
+            {
+                yield return chunk;
+            }
         }
 
         private async Task<string> GenerateResponseAsync(string prompt)
@@ -110,7 +115,7 @@ namespace Resource.Infrastructure.Services
             }
         }
 
-        public async Task<string> SummarizeSectionForPresentationAsync(string userPrompt, List<string> sectionContents)
+        public async IAsyncEnumerable<string> SummarizeSectionForPresentationAsync(string userPrompt, List<string> sectionContents)
         {
             var sectionsJoined = string.Join("\n\n===========================\n\n", sectionContents.Select((s, i) => $"Section {i + 1}:\n{s}"));
             var prompt = $@"{SYSTEM_CONTEXT}
@@ -139,7 +144,64 @@ namespace Resource.Infrastructure.Services
                           ""<section>...</section>""
                         ]
                         ";
-            return await GenerateResponseAsync(prompt);
+            await foreach (var chunk in GenerateStreamingResponseAsync(prompt))
+            {
+                yield return chunk;
+            }
+        }
+
+        private async IAsyncEnumerable<string> GenerateStreamingResponseAsync(string prompt)
+        {
+            var request = new ContentRequest
+            {
+                contents = new[]
+                {
+                    new Content
+                    {
+                        parts = new[]
+                        {
+                            new Part { text = prompt }
+                        }
+                    }
+                }
+            };
+
+            string jsonRequest = JsonConvert.SerializeObject(request);
+            var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
+
+            // Use Gemini streaming endpoint
+            var url = $"{_config["Gemini:BaseUrl"]}?key={_config["Gemini:ApiKey"]}&alt=sse";
+
+            var requestMessage = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = content
+            };
+
+            using var response = await _httpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead);
+            response.EnsureSuccessStatusCode();
+
+            using var stream = await response.Content.ReadAsStreamAsync();
+            using var reader = new StreamReader(stream);
+
+            string line;
+            while ((line = await reader.ReadLineAsync()) != null)
+            {
+                if (line.StartsWith("data: "))
+                {
+                    var jsonData = line.Substring(6); // Remove "data: " prefix
+                    if (jsonData == "[DONE]") break;
+
+                    var streamResponse = JsonConvert.DeserializeObject<Application.Models.Agent.ContentResponse.ContentResponse>(jsonData);
+                    if (streamResponse?.Candidates?.Length > 0)
+                    {
+                        var text = streamResponse.Candidates[0]?.Content?.Parts?[0]?.Text;
+                        if (!string.IsNullOrEmpty(text))
+                        {
+                            yield return text;
+                        }
+                    }
+                }
+            }
         }
     }
 }
