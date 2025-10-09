@@ -27,19 +27,24 @@ namespace Classroom.Infrastructure.Services.Cache
         public async Task<CurriculumModel> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
             var key = $"{CacheKeys.Key_Curriculum_By_Id}{id}";
-            _logger.LogInformation("Retrieving curriculum with id {CurriculumId} from cache", id);
 
-            // Check cache
-            var cached = await _cache.GetAsync<CurriculumModel>(key);
-            if (cached != null)
+            try
             {
-                _logger.LogInformation("Curriculum {CurriculumId} found in cache", id);
-                return cached;
+                _logger.LogInformation("Retrieving curriculum with id {CurriculumId} from cache", id);
+                var cached = await _cache.GetAsync<CurriculumModel>(key);
+                if (cached != null)
+                {
+                    _logger.LogInformation("Curriculum {CurriculumId} found in cache", id);
+                    return cached;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Cache retrieval failed for curriculum {CurriculumId}. Falling back to gRPC.", id);
             }
 
             _logger.LogInformation("Curriculum {CurriculumId} not found in cache ==> calling gRPC", id);
 
-            // Call gRPC
             var curriculum = await _grpcCurriculumClient.GetCurriculumByIdAsync(id);
             if (curriculum == null)
             {
@@ -47,9 +52,15 @@ namespace Classroom.Infrastructure.Services.Cache
                 throw new InvalidOperationException($"Curriculum {id} not found from gRPC");
             }
 
-            // Cache result
-            await _cache.SetAsync(key, curriculum, _defaultTtl);
-            _logger.LogInformation("Curriculum {CurriculumId} cached successfully", id);
+            try
+            {
+                await _cache.SetAsync(key, curriculum, _defaultTtl);
+                _logger.LogInformation("Curriculum {CurriculumId} cached successfully", id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to cache curriculum {CurriculumId}. Continuing without caching.", id);
+            }
 
             return curriculum;
         }

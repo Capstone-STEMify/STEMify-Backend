@@ -27,19 +27,24 @@ namespace Product.Infrastructure.Services.Cache
         public async Task<CourseDetail> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
             var key = $"{CacheKeys.Key_Course_By_Id}{id}";
-            _logger.LogInformation("Retrieving course with id {CourseId} from cache", id);
 
-            // Check cache
-            var cached = await _cache.GetAsync<CourseDetail>(key);
-            if (cached != null)
+            try
             {
-                _logger.LogInformation("Course {CourseId} found in cache", id);
-                return cached;
+                _logger.LogInformation("Retrieving course with id {CourseId} from cache", id);
+                var cached = await _cache.GetAsync<CourseDetail>(key);
+                if (cached != null)
+                {
+                    _logger.LogInformation("Course {CourseId} found in cache", id);
+                    return cached;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Cache retrieval failed for course {CourseId}. Falling back to gRPC.", id);
             }
 
             _logger.LogInformation("Course {CourseId} not found in cache ==> calling gRPC", id);
 
-            // Call gRPC
             var course = await _grpcCourseClient.GetCourseByIdAsync(id);
             if (course == null)
             {
@@ -47,9 +52,15 @@ namespace Product.Infrastructure.Services.Cache
                 throw new InvalidOperationException($"Course {id} not found from gRPC");
             }
 
-            // Cache result
-            await _cache.SetAsync(key, course, _defaultTtl);
-            _logger.LogInformation("Course {CourseId} cached successfully", id);
+            try
+            {
+                await _cache.SetAsync(key, course, _defaultTtl);
+                _logger.LogInformation("Course {CourseId} cached successfully", id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to cache course {CourseId}. Continuing without caching.", id);
+            }
 
             return course;
         }
