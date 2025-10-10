@@ -56,7 +56,19 @@ namespace Resource.Infrastructure.Extensions
             services.AddScoped<ILessonAssetTagRepository, LessonAssetTagRepository>();
             services.AddScoped<ITagRepository, TagRepository>();
 
-            services.AddScoped<IAgentService, AgentService>();
+            // Register AI services with HttpClient
+            services.AddHttpClient<IAgentService, AgentService>(client =>
+            {
+                client.Timeout = TimeSpan.FromMinutes(5);
+            });
+
+            services.AddHttpClient<IGeminiCacheService, GeminiCacheService>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+
+            // Add MemoryCache for caching Gemini cached content names
+            services.AddMemoryCache();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];

@@ -2,7 +2,7 @@
 
 namespace Resource.Application.Commands.Agent
 {
-    public class SummaryLessonCommand : IRequest<string>
+    public class SummaryLessonCommand : IRequest<IAsyncEnumerable<string>>
     {
         public int LessonId { get; set; }
     }
