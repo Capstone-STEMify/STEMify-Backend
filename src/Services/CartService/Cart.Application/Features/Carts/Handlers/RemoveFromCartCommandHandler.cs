@@ -9,6 +9,7 @@ using Shared.Protos.Cart;
 using Shared.Protos.Product;
 using Cart.Application.Common.Interfaces.Cart;
 using Cart.Application.Common.Models;
+using Microsoft.Extensions.Logging;
 
 namespace Cart.Application.Features.Carts.Handlers
 {
@@ -19,19 +20,22 @@ namespace Cart.Application.Features.Carts.Handlers
         private readonly IProductCacheService _productCacheService;
         private readonly ICartStore _cartStore;
         private readonly ICartSyncService _cartSyncService;
+        private readonly ILogger<RemoveFromCartCommandHandler> _logger;
 
         public RemoveFromCartCommandHandler(
             ICartUnitOfWork unitOfWork,
             IProductCacheService productCacheService,
             IMediator mediator,
             ICartStore cartStore,
-            ICartSyncService cartSyncService)
+            ICartSyncService cartSyncService,
+            ILogger<RemoveFromCartCommandHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _mediator = mediator;
             _productCacheService = productCacheService;
             _cartStore = cartStore;
             _cartSyncService = cartSyncService;
+            _logger = logger;
         }
 
         public async Task<CartResponse> Handle(
@@ -43,31 +47,86 @@ namespace Cart.Application.Features.Carts.Handlers
 
             if (isAuthenticated)
             {
-                // Remove from Redis cart by merging negative quantity
-                var result = await _cartStore.MergeItemAsync(
-                    userId!,
-                    new CartItemDocument
+                CartDocument? updatedCart = null;
+
+                try
+                {
+                    var currentCart = await _cartStore.GetAsync(userId!, cancellationToken);
+                    var existingItem = currentCart?.Items.FirstOrDefault(i => i.ProductId == request.ProductId);
+
+                    if (existingItem != null)
                     {
-                        ProductId = request.ProductId,
-                        Quantity = -Math.Abs(1),
-                        OptionsKey = null
-                    },
-                    ifMatchEtag: null,
-                    cancellationToken);
+                        var result = await _cartStore.MergeItemAsync(
+                            userId!,
+                            new CartItemDocument
+                            {
+                                ProductId = request.ProductId,
+                                Quantity = -existingItem.Quantity, // Remove all quantity
+                                OptionsKey = null
+                            },
+                            ifMatchEtag: null,
+                            cancellationToken);
 
-                await _cartSyncService.SyncAsync(userId!, result.Cart, cancellationToken);
+                        updatedCart = result.Cart;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to remove product {ProductId} from Redis cart for user {UserId}. Falling back to database.",
+                        request.ProductId, userId);
 
-                var getCartQuery = new GetCartQuery { UserId = request.UserId };
+                    await RemoveFromDatabaseCartAsync(userId!, request.ProductId, cancellationToken);
+                }
+
+                if (updatedCart != null)
+                {
+                    await _cartSyncService.SyncAsync(userId!, updatedCart, cancellationToken);
+                }
+
+                var getCartQuery = new GetCartQuery { UserId = userId };
                 return await _mediator.Send(getCartQuery, cancellationToken);
             }
             else
             {
                 // Remove from cookie cart
-                var updatedCartItems = await _unitOfWork.Carts.RemoveItemAndGetUpdatedCartAsync(
-                    request.ProductId,
-                    userId);
+                try
+                {
+                    var updatedCartItems = await _unitOfWork.Carts.RemoveItemAndGetUpdatedCartAsync(
+                        request.ProductId,
+                        userId);
 
-                return await BuildCookieCartResponseFromMemory(updatedCartItems, cancellationToken);
+                    return await BuildCookieCartResponseFromMemory(updatedCartItems, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to remove product {ProductId} from cookie cart", request.ProductId);
+                    throw;
+                }
+            }
+        }
+
+        private async Task RemoveFromDatabaseCartAsync(string userId, int productId, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var spec = new CartByUserIdSpecification(userId);
+                var cart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
+
+                if (cart != null)
+                {
+                    var itemToRemove = cart.CartItems.FirstOrDefault(ci => ci.ProductId == productId);
+                    if (itemToRemove != null)
+                    {
+                        cart.CartItems.Remove(itemToRemove);
+                        await _unitOfWork.SaveChangesAsync(cancellationToken);
+                        _logger.LogDebug("Removed product {ProductId} from database cart for user {UserId}", productId, userId);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to remove product {ProductId} from database cart for user {UserId}", productId, userId);
+                throw;
             }
         }
 
@@ -80,7 +139,9 @@ namespace Cart.Application.Features.Carts.Handlers
                 return new CartResponse
                 {
                     UserId = null,
-                    TotalPrice = 0
+                    TotalPrice = 0,
+                    Etag = string.Empty,
+                    CartVersion = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
                 };
             }
 
@@ -121,10 +182,10 @@ namespace Cart.Application.Features.Carts.Handlers
             {
                 UserId = null,
                 Items = { cartItemResponses },
-                TotalPrice = totalPrice
+                TotalPrice = totalPrice,
+                Etag = string.Empty,
+                CartVersion = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
             };
         }
-
-        // Database removal path removed in favor of Redis store for authenticated users
     }
 }

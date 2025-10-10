@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Shared.Protos.Cart;
 using Shared.Protos.Product;
+using Microsoft.Extensions.Logging;
 
 namespace Cart.Application.Features.Carts.Handlers
 {
@@ -16,19 +17,19 @@ namespace Cart.Application.Features.Carts.Handlers
     {
         private readonly ICartUnitOfWork _unitOfWork;
         private readonly IProductCacheService _productCacheService;
-        private readonly IUserCacheService _userCacheService;
         private readonly ICartStore _cartStore;
+        private readonly ILogger<GetCartQueryHandler> _logger;
 
         public GetCartQueryHandler(
             ICartUnitOfWork unitOfWork,
             IProductCacheService productCacheService,
-            IUserCacheService userCacheService,
-            ICartStore cartStore)
+            ICartStore cartStore,
+            ILogger<GetCartQueryHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _productCacheService = productCacheService;
-            _userCacheService = userCacheService;
             _cartStore = cartStore;
+            _logger = logger;
         }
 
         public async Task<CartResponse> Handle(GetCartQuery request, CancellationToken cancellationToken)
@@ -38,8 +39,17 @@ namespace Cart.Application.Features.Carts.Handlers
 
             if (isAuthenticated)
             {
-                // Redis-first for authenticated users; fallback to DB if missing
-                var redisCart = await _cartStore.GetAsync(userId!, cancellationToken);
+                // Redis-first for authenticated users; fallback to DB if missing or on error
+                CartDocument? redisCart = null;
+                try
+                {
+                    redisCart = await _cartStore.GetAsync(userId!, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to retrieve cart from Redis for user {UserId}. Falling back to database.", userId);
+                }
+
                 if (redisCart != null)
                 {
                     return await BuildResponseFromDocumentAsync(userId!, redisCart, cancellationToken);
@@ -48,20 +58,28 @@ namespace Cart.Application.Features.Carts.Handlers
                 var dbResponse = await GetDatabaseCartAsync(userId!, cancellationToken);
 
                 // Populate Redis for faster subsequent reads (TTL managed by store defaults)
-                var doc = new CartDocument
+                try
                 {
-                    UserId = dbResponse.UserId,
-                    Items = dbResponse.Items
-                        .Select(i => new CartItemDocument
-                        {
-                            ProductId = i.ProductId,
-                            Quantity = i.Quantity,
-                            OptionsKey = null
-                        }).ToList(),
-                    RuleId = null,
-                    UpdatedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
-                };
-                await _cartStore.PutAsync(userId!, doc, ttl: null, cancellationToken);
+                    var doc = new CartDocument
+                    {
+                        UserId = dbResponse.UserId,
+                        Items = dbResponse.Items
+                            .Select(i => new CartItemDocument
+                            {
+                                ProductId = i.ProductId,
+                                Quantity = i.Quantity,
+                                OptionsKey = null
+                            }).ToList(),
+                        RuleId = null,
+                        UpdatedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                    };
+                    await _cartStore.PutAsync(userId!, doc, ttl: null, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to populate Redis cache for user {UserId}. Continuing with database response.", userId);
+                }
+
                 return dbResponse;
             }
             else

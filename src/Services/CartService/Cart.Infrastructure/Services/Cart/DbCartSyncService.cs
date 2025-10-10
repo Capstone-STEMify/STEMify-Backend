@@ -1,11 +1,10 @@
 using Cart.Application.Common.Interfaces;
 using Cart.Application.Common.Interfaces.Cart;
 using Cart.Application.Common.Models;
+using Cart.Application.Specifications;
 using Cart.Infrastructure.Configurations;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Cart.Application.Specifications;
-using System.Collections.Generic;
 using CartDomain = Cart.Domain.Entities;
 
 namespace Cart.Infrastructure.Services.Cart
@@ -37,18 +36,27 @@ namespace Cart.Infrastructure.Services.Cart
             {
                 var spec = new CartByUserIdSpecification(userId);
                 var dbCart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
+
                 if (dbCart == null)
                 {
-                    dbCart = new CartDomain.Cart
+                    if (cart.Items.Any())
                     {
-                        UserId = userId,
-                        CartItems = new List<CartDomain.CartItem>()
-                    };
-                    await _unitOfWork.Carts.AddAsync(dbCart, cancellationToken);
+                        dbCart = new CartDomain.Cart
+                        {
+                            UserId = userId,
+                            CartItems = new List<CartDomain.CartItem>()
+                        };
+                        await _unitOfWork.Carts.AddAsync(dbCart, cancellationToken);
+                    }
+                    else
+                    {
+                        return;
+                    }
                 }
 
                 // Replace items with current cart snapshot
                 dbCart.CartItems.Clear();
+
                 foreach (var item in cart.Items)
                 {
                     dbCart.CartItems.Add(new CartDomain.CartItem
@@ -60,13 +68,41 @@ namespace Cart.Infrastructure.Services.Cart
                 }
 
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                _logger.LogDebug("Successfully synced cart to database for user {UserId} with {ItemCount} items",
+                    userId, cart.Items.Count);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error syncing cart to DB for user {userId}", userId);
+                _logger.LogError(ex, "Error syncing cart to DB for user {UserId}", userId);
+            }
+        }
+
+        public async Task ClearCartAsync(string userId, CancellationToken cancellationToken)
+        {
+            if (!_options.PersistLoggedInToDb)
+            {
+                return;
+            }
+
+            try
+            {
+                var spec = new CartByUserIdSpecification(userId);
+                var dbCart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
+
+                if (dbCart == null)
+                {
+                    return;
+                }
+
+                dbCart.Status = Shared.Enums.CartStatus.Abandoned;
+
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error clear cart to DB for user {UserId}", userId);
             }
         }
     }
 }
-
-

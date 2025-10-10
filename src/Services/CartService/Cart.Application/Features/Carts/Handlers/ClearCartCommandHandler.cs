@@ -1,9 +1,9 @@
 ﻿using Cart.Application.Common.Interfaces;
-using Cart.Application.Features.Carts.Commands;
-using Cart.Application.Specifications;
-using MediatR;
-using Shared.Protos.Cart;
 using Cart.Application.Common.Interfaces.Cart;
+using Cart.Application.Features.Carts.Commands;
+using MediatR;
+using Microsoft.Extensions.Logging;
+using Shared.Protos.Cart;
 
 namespace Cart.Application.Features.Carts.Handlers
 {
@@ -13,17 +13,20 @@ namespace Cart.Application.Features.Carts.Handlers
         private readonly IMediator _mediator;
         private readonly ICartStore _cartStore;
         private readonly ICartSyncService _cartSyncService;
+        private readonly ILogger<ClearCartCommandHandler> _logger;
 
         public ClearCartCommandHandler(
             ICartUnitOfWork unitOfWork,
             IMediator mediator,
             ICartStore cartStore,
-            ICartSyncService cartSyncService)
+            ICartSyncService cartSyncService,
+            ILogger<ClearCartCommandHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _mediator = mediator;
             _cartStore = cartStore;
             _cartSyncService = cartSyncService;
+            _logger = logger;
         }
 
         public async Task<CartResponse> Handle(
@@ -35,27 +38,37 @@ namespace Cart.Application.Features.Carts.Handlers
 
             if (isAuthenticated)
             {
-                // Clear Redis cart
-                await _cartStore.RemoveAsync(userId!, cancellationToken);
-                await _cartSyncService.SyncAsync(userId!, new Common.Models.CartDocument
+                try
                 {
-                    UserId = userId!,
-                    Items = new List<Common.Models.CartItemDocument>()
-                }, cancellationToken);
+                    await _cartStore.RemoveAsync(userId!, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to clear Redis cart for user {UserId}. Will still sync to database.", userId);
+                }
+
+                await _cartSyncService.ClearCartAsync(userId!, cancellationToken);
             }
             else
             {
                 // Clear cookie cart
-                await _unitOfWork.Carts.DeleteCartInCookieAsync(userId);
+                try
+                {
+                    await _unitOfWork.Carts.DeleteCartInCookieAsync(userId);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to clear cookie cart for guest user.");
+                }
             }
 
             return new CartResponse
             {
                 UserId = userId,
-                TotalPrice = 0
+                TotalPrice = 0,
+                Etag = string.Empty,
+                CartVersion = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
             };
         }
-
-        // Database clear path removed in favor of Redis store for authenticated users
     }
 }
