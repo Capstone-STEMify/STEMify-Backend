@@ -229,41 +229,21 @@ namespace Resource.Infrastructure.Services
             using var reader = new StreamReader(stream);
 
             string line;
+            var buffer = new StringBuilder();
+
             while ((line = await reader.ReadLineAsync()) != null)
             {
-                if (line.StartsWith("data: "))
-                {
-                    var jsonData = line.Substring(6);
-                    if (jsonData == "[DONE]") break;
+                if (!line.StartsWith("data: ")) continue;
 
-                    var streamResponse = JsonConvert.DeserializeObject<Application.Models.Agent.ContentResponse.ContentResponse>(jsonData);
-                    if (streamResponse?.Candidates?.Length > 0)
-                    {
-                        var text = streamResponse.Candidates[0]?.Content?.Parts?[0]?.Text;
-                        if (!string.IsNullOrEmpty(text))
-                        {
-                            // Character-by-character (smoothest)**
-                            //foreach (char c in text)
-                            //{
-                            //    yield return c.ToString();
-                            //}
+                var jsonData = line.Substring(6);
+                if (jsonData == "[DONE]") break;
 
-                            // Word-by-word (natural breaks)**
-                            var words = text.Split(' ');
-                            foreach (var word in words)
-                            {
-                                yield return word + " ";
-                            }
+                var streamResponse = JsonConvert.DeserializeObject<Application.Models.Agent.ContentResponse.ContentResponse>(jsonData);
+                var text = streamResponse?.Candidates?[0]?.Content?.Parts?[0]?.Text;
+                if (string.IsNullOrEmpty(text)) continue;
 
-                            // Sentence - by - sentence * *
-                            //var sentences = text.Split(new[] { '.', '!', '?' }, StringSplitOptions.RemoveEmptyEntries);
-                            //foreach (var sentence in sentences)
-                            //{
-                            //    yield return sentence.Trim() + ". ";
-                            //}
-                        }
-                    }
-                }
+                buffer.Append(text);
+                yield return text;
             }
         }
     }
