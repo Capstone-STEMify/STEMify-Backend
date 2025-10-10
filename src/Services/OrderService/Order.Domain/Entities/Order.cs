@@ -14,7 +14,7 @@ namespace Order.Domain.Entities
         public string? Notes { get; set; }
         public decimal Amount { get; set; }
 
-        public Guid? PaymentId { get; set; }
+        public int? PaymentId { get; set; }
 
         public ICollection<OrderHistory> OrderHistories { get; set; } = [];
         public ICollection<OrderItem> OrderItems { get; set; } = [];

@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Order";
+
+import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+
+package order;
+
+service OrderService {
+  // Create order from quote
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse) {
+    option (google.api.http) = {
+      post: "/orders"
+      body: "*"
+    };
+  }
+
+  // Mark order as paid
+  rpc MarkPaid(MarkOrderPaidRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/orders/{order_id}:mark-paid"
+      body: "*"
+    };
+  }
+
+  // Mark payment failed
+  rpc MarkPaymentFailed(MarkOrderPaymentFailedRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/orders/{order_id}:mark-payment-failed"
+      body: "*"
+    };
+  }
+
+  // Cancel order (compensation)
+  rpc CancelOrder(CancelOrderRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/orders/{order_id}:cancel"
+      body: "*"
+    };
+  }
+}
+
+message CreateOrderRequest {
+  int32 quoteId = 1;
+  string userId = 2;
+  int32 cartId = 3;
+}
+
+message CreateOrderResponse {
+  int32 orderId = 1;
+  string currency = 2;
+  double totalAmount = 3;
+}
+
+message MarkOrderPaidRequest {
+  int32 orderId = 1;
+  int32 transactionId = 2;
+}
+
+message MarkOrderPaymentFailedRequest {
+  int32 orderId = 1;
+  string reason = 2;  
+}
+
+message CancelOrderRequest {
+  int32 orderId = 1; 
+  string reason = 2;   
+}

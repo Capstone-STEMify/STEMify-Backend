@@ -26,10 +26,6 @@ namespace Order.Infrastructure.Configurations
                      .HasMaxLength(50)
                      .HasColumnType("varchar(50)");
 
-                     // PaymentId reference to Payment service
-                     builder.Property(o => o.PaymentId)
-                            .HasColumnType("uuid");
-
                      builder.Property(o => o.SubTotal)
                            .HasColumnType("decimal(18,2)")
                            .IsRequired();

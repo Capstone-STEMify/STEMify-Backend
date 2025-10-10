@@ -1,8 +1,8 @@
-using Order.Domain.Entities;
+using Contracts.Abstractions.Persistence;
 
 namespace Order.Application.Common.Interfaces
 {
-    public interface IOrderRepository
+    public interface IOrderRepository : IRepositoryBaseAsync<Domain.Entities.Order, int>
     {
         Task<Domain.Entities.Order?> GetByIdAsync(int id);
         Task<Domain.Entities.Order?> GetByOrderNumberAsync(string orderNumber);

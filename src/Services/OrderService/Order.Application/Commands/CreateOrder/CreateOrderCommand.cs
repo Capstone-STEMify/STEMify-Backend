@@ -29,7 +29,7 @@ namespace Order.Application.Commands.CreateOrder
     public record CreateOrderResponse(
         int OrderId,
         string OrderNumber,
-        Guid? PaymentId,
+        int? PaymentId,
         string? PaymentUrl,
         OrderStatus Status
     );

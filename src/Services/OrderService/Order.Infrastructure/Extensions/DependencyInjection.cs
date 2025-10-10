@@ -4,9 +4,15 @@ using Infrastructure.Abstractions.Services.File;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Order.Application.Common.Interfaces;
+using Order.Application.Common.Interfaces.Cache;
+using Order.Application.Common.Interfaces.Grpc;
 using Order.Infrastructure.Persistence;
 using Order.Infrastructure.Repositories;
+using Order.Infrastructure.Services.Cache;
+using Order.Infrastructure.Services.Grpc;
 using Shared.Extensions;
+using Shared.Protos.Cart;
+using Shared.Protos.Product;
 using Shared.Protos.User;
 using Sieve.Services;
 
@@ -20,17 +26,18 @@ namespace Order.Infrastructure.Extensions
         )
         {
             var grpcIdentityUrl = GetGrpcUrl(config, "GrpcIdentityUrl", "identity-api");
+            var grpcProductUrl = GetGrpcUrl(config, "GrpcProductUrl", "product-api");
+            var grpcCartUrl = GetGrpcUrl(config, "GrpcCartUrl", "cart-api");
             // services.AddDbContext<ResourceDbContext>(opt =>
             // {
             //     opt.UseNpgsql(config.GetConnectionString("stemifyresource"));
             // });
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
-            //services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
+            services.AddScoped<IOrderUnitOfWork, OrderUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();
             //services.AddScoped<ResourceDbContextSeed>();
-            //services.AddScoped<ICourseRepository, CourseRepository>();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];
@@ -66,8 +73,15 @@ namespace Order.Infrastructure.Extensions
 
             services.AddScoped<ICacheRedis, CacheRedis>();
             services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
-            //services.AddScoped<IUserCacheService, UserCacheService>();
-            //services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+            services.AddScoped<IUserCacheService, UserCacheService>();
+            services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+
+            services.AddConfiguredGrpcClient<ProductService.ProductServiceClient>(grpcProductUrl);
+            services.AddScoped<IProductCacheService, ProductCacheService>();
+            services.AddScoped<IGrpcProductClient, GrpcProductClient>();
+
+            services.AddConfiguredGrpcClient<CartService.CartServiceClient>(grpcCartUrl);
+            services.AddScoped<IGrpcCartClient, GrpcCartClient>();
 
             // Register repositories
             services.AddScoped<IOrderRepository, OrderRepository>();
@@ -107,6 +121,8 @@ namespace Order.Infrastructure.Extensions
             {
                 "GrpcResourceUrl" => "https://localhost:7003",
                 "GrpcIdentityUrl" => "https://localhost:7002",
+                "GrpcProductUrl" => "https://localhost:7005",
+                "GrpcCartUrl" => "https://localhost:7007",
                 _ => "http://localhost:8080",
             };
 
