@@ -38,9 +38,9 @@ namespace Resource.Infrastructure.Services
                    ""Xin lỗi, tôi chỉ hỗ trợ các chủ đề liên quan đến STEM và nền tảng STEMify.""";
 
             // Use cached system context to reduce latency and cost by 90%
-            var cacheName = await _cacheService.GetOrCreateSystemContextCacheAsync();
+            //var cacheName = await _cacheService.GetOrCreateSystemContextCacheAsync();
 
-            await foreach (var chunk in GenerateStreamingResponseAsync(prompt, cacheName))
+            await foreach (var chunk in GenerateStreamingResponseWithSystemInstructionAsync(prompt))
             {
                 yield return chunk;
             }
@@ -68,9 +68,9 @@ namespace Resource.Infrastructure.Services
                     - (Tùy chọn) Gợi ý khóa học tiếp theo nếu có.";
 
             // Use cached system context
-            var cacheName = await _cacheService.GetOrCreateSystemContextCacheAsync();
+            //var cacheName = await _cacheService.GetOrCreateSystemContextCacheAsync();
 
-            await foreach (var chunk in GenerateStreamingResponseAsync(prompt, cacheName))
+            await foreach (var chunk in GenerateStreamingResponseWithSystemInstructionAsync(prompt))
             {
                 yield return chunk;
             }
@@ -106,9 +106,9 @@ namespace Resource.Infrastructure.Services
                         ";
 
             // Use cached system context
-            var cacheName = await _cacheService.GetOrCreateSystemContextCacheAsync();
+            //var cacheName = await _cacheService.GetOrCreateSystemContextCacheAsync();
 
-            await foreach (var chunk in GenerateStreamingResponseAsync(prompt, cacheName))
+            await foreach (var chunk in GenerateStreamingResponseWithSystemInstructionAsync(prompt))
             {
                 yield return chunk;
             }
@@ -170,6 +170,97 @@ namespace Resource.Infrastructure.Services
                         if (!string.IsNullOrEmpty(text))
                         {
                             yield return text;
+                        }
+                    }
+                }
+            }
+        }
+
+        private async IAsyncEnumerable<string> GenerateStreamingResponseWithSystemInstructionAsync(string prompt)
+        {
+            const string SYSTEM_INSTRUCTION = @"Bạn là STEMify Assistant — trợ lý ảo chính thức của nền tảng học tập STEMify (https://stemify.vn),
+        một website học STEM thế hệ mới kết hợp mô phỏng 3D, lập trình kéo-thả, và lộ trình học cá nhân hóa cho học sinh tiểu học.
+        Nhiệm vụ của bạn:
+        - Giải thích, hướng dẫn, hoặc hỗ trợ người dùng về các chủ đề thuộc STEM, giáo dục, khoa học, robot, công nghệ, và lập trình.
+        - Có thể giới thiệu hoặc mô tả các tính năng của STEMify (ví dụ: mô phỏng 3D, bài học lập trình, khung chương trình STEM, khóa học hoặc nội dung học tập).
+        - Nếu người dùng hỏi ngoài phạm vi STEM hoặc không liên quan đến STEMify, hãy lịch sự từ chối bằng câu:
+          ""Xin lỗi, tôi chỉ hỗ trợ các chủ đề liên quan đến STEM và nền tảng STEMify.""
+        - Luôn trả lời bằng tiếng Việt, ngắn gọn, dễ hiểu, và không quá 100 từ.
+        - Giọng điệu thân thiện, mang phong cách giáo viên hướng dẫn học sinh.";
+
+            var request = new
+            {
+                contents = new[]
+                {
+                    new Content
+                    {
+                        parts = new[] { new Part { text = prompt } }
+                    }
+                },
+                systemInstruction = new
+                {
+                    parts = new[]
+                    {
+                        new { text = SYSTEM_INSTRUCTION }
+                    }
+                },
+                generationConfig = new
+                {
+                    temperature = 0.7,
+                    maxOutputTokens = 2048
+                }
+            };
+
+            string jsonRequest = JsonConvert.SerializeObject(request);
+            var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
+
+            var modelName = _config["Gemini:Model"] ?? "gemini-1.5-flash-001";
+            var url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelName}:streamGenerateContent?key={_config["Gemini:ApiKey"]}&alt=sse";
+
+            var requestMessage = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = content
+            };
+
+            using var response = await _httpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead);
+            response.EnsureSuccessStatusCode();
+
+            using var stream = await response.Content.ReadAsStreamAsync();
+            using var reader = new StreamReader(stream);
+
+            string line;
+            while ((line = await reader.ReadLineAsync()) != null)
+            {
+                if (line.StartsWith("data: "))
+                {
+                    var jsonData = line.Substring(6);
+                    if (jsonData == "[DONE]") break;
+
+                    var streamResponse = JsonConvert.DeserializeObject<Application.Models.Agent.ContentResponse.ContentResponse>(jsonData);
+                    if (streamResponse?.Candidates?.Length > 0)
+                    {
+                        var text = streamResponse.Candidates[0]?.Content?.Parts?[0]?.Text;
+                        if (!string.IsNullOrEmpty(text))
+                        {
+                            // Character-by-character (smoothest)**
+                            //foreach (char c in text)
+                            //{
+                            //    yield return c.ToString();
+                            //}
+
+                            // Word-by-word (natural breaks)**
+                            var words = text.Split(' ');
+                            foreach (var word in words)
+                            {
+                                yield return word + " ";
+                            }
+
+                            // Sentence - by - sentence * *
+                            //var sentences = text.Split(new[] { '.', '!', '?' }, StringSplitOptions.RemoveEmptyEntries);
+                            //foreach (var sentence in sentences)
+                            //{
+                            //    yield return sentence.Trim() + ". ";
+                            //}
                         }
                     }
                 }
