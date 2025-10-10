@@ -10,19 +10,19 @@ import "google/protobuf/timestamp.proto";
 package agent;
 
 service GrpcAgentService {
-    rpc GenerateCourseRecommendation (SendMessageRequest) returns (GenerateMessageResponse) {
+    rpc GenerateCourseRecommendation (SendMessageRequest) returns (stream GenerateMessageResponse) {
         option (google.api.http) = {
             post: "/api/ai/course-recommendations",
             body: "*"
         };
     }
-    rpc AnswerGeneralStemQuestion (SendMessageRequest) returns (GenerateMessageResponse) {
+    rpc AnswerGeneralStemQuestion (SendMessageRequest) returns (stream GenerateMessageResponse) {
         option (google.api.http) = {
             post: "/api/ai/general-question",
             body: "*"
         };
     }
-    rpc SummarizeLesson (SummarizeLessonRequest) returns (GenerateMessageResponse) {
+    rpc SummarizeLesson (SummarizeLessonRequest) returns (stream GenerateMessageResponse) {
         option (google.api.http) = {
             post: "/api/ai/lesson-summary",
             body: "*"

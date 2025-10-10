@@ -6,7 +6,7 @@ using Shared.Exceptions;
 
 namespace Resource.Application.Handlers.Agent
 {
-    public class SummarizeLessonCommandHandler : IRequestHandler<SummaryLessonCommand, string>
+    public class SummarizeLessonCommandHandler : IRequestHandler<SummaryLessonCommand, IAsyncEnumerable<string>>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly IAgentService _agentService;
@@ -15,7 +15,7 @@ namespace Resource.Application.Handlers.Agent
             _unitOfWork = unitOfWork;
             _agentService = agentService;
         }
-        public async Task<string> Handle(SummaryLessonCommand request, CancellationToken cancellationToken)
+        public async Task<IAsyncEnumerable<string>> Handle(SummaryLessonCommand request, CancellationToken cancellationToken)
         {
             var spec = new LessonByIdSpecification(request.LessonId);
             var lesson = await _unitOfWork.Lessons.FirstOrDefaultAsync(spec, cancellationToken);
@@ -27,7 +27,7 @@ namespace Resource.Application.Handlers.Agent
                                     .Where(s => s.Contents != null && s.Contents.Any())
                                     .Select(s => s.Contents.First().ContentBody)
                                     .ToList();
-            var summaryHtmlSlides = await _agentService.SummarizeSectionForPresentationAsync(
+            var summaryHtmlSlides = _agentService.SummarizeSectionForPresentationAsync(
                                         $"Tóm tắt bài học {lesson.Title} để tạo slide trình chiếu dễ hiểu.",
                                         sectionContents
                                     );
