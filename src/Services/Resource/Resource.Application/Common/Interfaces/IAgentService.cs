@@ -2,8 +2,8 @@
 {
     public interface IAgentService
     {
-        Task<string> GenerateCourseRecommendationsAsync(string userPrompt, string courses);
-        Task<string> AnswerGeneralStemQuestionAsync(string userPrompt);
-        Task<string> SummarizeSectionForPresentationAsync(string userPrompt, List<string> sectionContents);
+        IAsyncEnumerable<string> GenerateCourseRecommendationsAsync(string userPrompt, string courses);
+        IAsyncEnumerable<string> AnswerGeneralStemQuestionAsync(string userPrompt);
+        IAsyncEnumerable<string> SummarizeSectionForPresentationAsync(string userPrompt, List<string> sectionContents);
     }
 }

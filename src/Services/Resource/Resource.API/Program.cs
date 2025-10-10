@@ -104,6 +104,10 @@ public class Program
         builder.Services.AddApiServices(builder.Configuration);
         builder.Logging.SetMinimumLevel(LogLevel.Information);
         builder.Logging.AddConsole();
+
+        // Add Controllers support for REST API with streaming
+        builder.Services.AddControllers();
+
         // Configure gRPC services with enhanced logging
 
         builder.Services.AddGrpcSwagger();
@@ -268,6 +272,10 @@ public class Program
         app.MapGrpcService<AgentGrpcService>();
 
         Console.WriteLine("Resource API - gRPC services mapped successfully");
+
+        // Map REST API Controllers for streaming support
+        app.MapControllers();
+        Console.WriteLine("Resource API - REST Controllers mapped successfully");
 
         // Add HTTP endpoints for HTTP/1.1 requests on specific routes to avoid conflicts
         app.MapGet(

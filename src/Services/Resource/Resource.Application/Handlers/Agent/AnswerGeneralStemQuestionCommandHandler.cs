@@ -4,7 +4,7 @@ using Resource.Application.Common.Interfaces;
 
 namespace Resource.Application.Handlers.Agent
 {
-    public class AnswerGeneralStemQuestionCommandHandler : IRequestHandler<AnswerGeneralStemQuestionCommand, string>
+    public class AnswerGeneralStemQuestionCommandHandler : IRequestHandler<AnswerGeneralStemQuestionCommand, IAsyncEnumerable<string>>
     {
         private readonly IAgentService _agentService;
 
@@ -12,11 +12,11 @@ namespace Resource.Application.Handlers.Agent
         {
             _agentService = agentService;
         }
-        public async Task<string> Handle(AnswerGeneralStemQuestionCommand request, CancellationToken cancellationToken)
+        public Task<IAsyncEnumerable<string>> Handle(AnswerGeneralStemQuestionCommand request, CancellationToken cancellationToken)
         {
             // Call the AgentService
-            var result = await _agentService.AnswerGeneralStemQuestionAsync(request.UserPrompt);
-            return result;
+            var result = _agentService.AnswerGeneralStemQuestionAsync(request.UserPrompt);
+            return Task.FromResult(result);
         }
     }
 }
