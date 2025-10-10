@@ -7,6 +7,7 @@ using Resource.API.Services;
 using Resource.Application.Extensions;
 using Resource.Infrastructure.Extensions;
 using Resource.Infrastructure.Persistence;
+using Shared.Protos.Agent;
 
 namespace Resource.API;
 
@@ -103,6 +104,10 @@ public class Program
         builder.Services.AddApiServices(builder.Configuration);
         builder.Logging.SetMinimumLevel(LogLevel.Information);
         builder.Logging.AddConsole();
+
+        // Add Controllers support for REST API with streaming
+        builder.Services.AddControllers();
+
         // Configure gRPC services with enhanced logging
 
         builder.Services.AddGrpcSwagger();
@@ -264,8 +269,13 @@ public class Program
         app.MapGrpcService<LessonAssetGrpcService>();
         app.MapGrpcService<ExportGrpcService>();
         app.MapGrpcService<TagGrpcService>();
+        app.MapGrpcService<AgentGrpcService>();
 
         Console.WriteLine("Resource API - gRPC services mapped successfully");
+
+        // Map REST API Controllers for streaming support
+        app.MapControllers();
+        Console.WriteLine("Resource API - REST Controllers mapped successfully");
 
         // Add HTTP endpoints for HTTP/1.1 requests on specific routes to avoid conflicts
         app.MapGet(

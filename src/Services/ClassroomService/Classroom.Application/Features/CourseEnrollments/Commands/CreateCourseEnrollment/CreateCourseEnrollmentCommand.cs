@@ -1,4 +1,5 @@
 ﻿using Classroom.Application.Models.EnrollmentModels;
+using Classroom.Domain.Enums;
 using MediatR;
 
 namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourseEnrollment
@@ -7,5 +8,6 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
     {
         public Guid StudentId { get; set; }
         public int CourseId { get; set; }
+        public EnrollmentStatus Status { get; set; }
     }
 }

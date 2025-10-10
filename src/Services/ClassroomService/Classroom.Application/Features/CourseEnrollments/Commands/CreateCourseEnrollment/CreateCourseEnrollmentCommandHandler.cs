@@ -2,6 +2,7 @@
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.EnrollmentModels;
+using Classroom.Application.Specifications.CourseEnrollments;
 using Classroom.Domain.Entities;
 using EventBus.Messages;
 using MassTransit;
@@ -43,13 +44,14 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
             var course = await _courseCache.GetByIdAsync(request.CourseId, cancellationToken);
 
             var courseEnrollment = request.ToEnrollmentEntity();
-            var existingCourseEnrollment = await _unitOfWork.CourseEnrollments.FindOneAsync(
-                e => e.StudentId == courseEnrollment.StudentId && e.CourseId == courseEnrollment.CourseId,
-                cancellationToken
-            );
+            var spec = new GetLatestActiveCourseEnrollmentSpecification
+                            (request.StudentId, request.CourseId);
+            var existingCourseEnrollment = await _unitOfWork.CourseEnrollments
+                .FirstOrDefaultAsync(spec, cancellationToken);
 
             if (existingCourseEnrollment == null)
             {
+                courseEnrollment.Status = request.Status;
                 await _unitOfWork.CourseEnrollments.AddAsync(courseEnrollment, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -65,12 +67,12 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
                     await _unitOfWork.LessonProgress.AddAsync(lessonProgress, cancellationToken);
                 }
             }
-            else if (existingCourseEnrollment.Status == EnrollmentStatus.Dropped)
-            {
-                existingCourseEnrollment.Status = EnrollmentStatus.InProgress;
-                await _unitOfWork.CourseEnrollments.UpdateAsync(existingCourseEnrollment, cancellationToken);
-                courseEnrollment = existingCourseEnrollment;
-            }
+            //else if (existingCourseEnrollment.Status == EnrollmentStatus.Dropped)
+            //{
+            //    existingCourseEnrollment.Status = EnrollmentStatus.InProgress;
+            //    await _unitOfWork.CourseEnrollments.UpdateAsync(existingCourseEnrollment, cancellationToken);
+            //    courseEnrollment = existingCourseEnrollment;
+            //}
             // Prevent duplicate courseEnrollment
             else
             {

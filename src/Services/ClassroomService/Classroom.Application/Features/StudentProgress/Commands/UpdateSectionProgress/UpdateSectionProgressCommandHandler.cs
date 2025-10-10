@@ -5,6 +5,7 @@ using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgr
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Models.ProgressModels;
+using Classroom.Application.Specifications.StudentProgress;
 using Classroom.Domain.Entities;
 using Classroom.Domain.Enums;
 using EventBus.Messages;
@@ -109,6 +110,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
 
             await _unitOfWork.LessonProgress.UpdateAsync(lessonProgress, cancellationToken);
 
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             var enrollment = await _unitOfWork.CourseEnrollments.FindByIdAsync(
                 lessonProgress.EnrollmentId,
                 cancellationToken
@@ -117,6 +119,25 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                 return;
             var student = await _userCache.GetByIdAsync(enrollment.StudentId, cancellationToken);
             var lesson = await _grpcLessonClient.GetLessonByIdAsync(lessonProgress.LessonId);
+
+            var course = await _grpcCourseClient.GetCourseByIdAsync(enrollment.CourseId);
+            int totalLessons = course.LessonIds?.Count ?? 0;
+            if (totalLessons > 0)
+            {
+                // Count completed lessons for this enrollment
+                var spec = new StudentCompletedLessonProgressByEnrollmentSpec(enrollment.Id);
+                var completedLessons = await _unitOfWork.LessonProgress.CountAsync(
+                    spec,
+                    cancellationToken
+                );
+                enrollment.ProgressPercentage = (int)Math.Round((completedLessons * 100.0) / totalLessons);
+            }
+            else
+            {
+                enrollment.ProgressPercentage = 0;
+            }
+
+            await _unitOfWork.CourseEnrollments.UpdateAsync(enrollment, cancellationToken);
 
             await _publishEndpoint.Publish(
                 new LessonCompletedEvent
@@ -150,7 +171,6 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
 
             await _unitOfWork.CourseEnrollments.UpdateAsync(enrollment, cancellationToken);
 
-            var course = await _grpcCourseClient.GetCourseByIdAsync(enrollment.CourseId);
             await _publishEndpoint.Publish(
                 new CourseCompletedEvent
                 {
@@ -192,6 +212,8 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                 CertificateType = CertificateType.Course,
                 IssueDate = DateTime.UtcNow,
                 VerificationCode = GenerateVerificationCode(CertificateType.Course, student.UserId, course.Code ?? "COURSE", DateTime.UtcNow),
+                Title = course.Title,
+                UserName = student?.Name ?? student?.Email ?? "Unknown Student",
                 CertificateUrl = ""
             };
 
@@ -263,6 +285,8 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                         CurriculumEnrollmentId = curriculumEnrollment.Id,
                         CertificateType = CertificateType.Curriculum,
                         IssueDate = DateTime.UtcNow,
+                        UserName = student?.Name ?? student?.Email ?? "Unknown Student",
+                        Title = curriculum.Title,
                         VerificationCode = GenerateVerificationCode(CertificateType.Curriculum, student.UserId, curriculum.Code ?? "CURR", DateTime.UtcNow),
                         CertificateUrl = ""
                     };

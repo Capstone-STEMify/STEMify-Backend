@@ -1,8 +1,8 @@
-﻿namespace Shared.Enums
+﻿namespace Classroom.Domain.Enums
 {
     public enum EnrollmentStatus
     {
-        Unknown,
+        NotStarted,
         InProgress,
         Completed,
         Dropped,

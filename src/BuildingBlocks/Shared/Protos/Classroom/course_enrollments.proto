@@ -15,12 +15,12 @@ service GrpcCourseEnrollment {
 			body: "*"
 		};
 	}
-	//rpc UpdateCourseEnrollment (UpdateCourseEnrollmentRequest) returns (GrpcCourseEnrollmentResponse) {
-	//	option (google.api.http) = {
-	//		patch: "/api/course-enrollments/{id}"
-	//		body: "*"
-	//	};
-	//}
+	rpc UpdateCourseEnrollment (UpdateCourseEnrollmentRequest) returns (GrpcCourseEnrollmentResponse) {
+		option (google.api.http) = {
+			patch: "/api/course-enrollments/{id}"
+			body: "*"
+		};
+	}
 	rpc DeleteCourseEnrollment (DeleteCourseEnrollmentRequest) returns (DeleteCourseEnrollmentResponse) {
 		option (google.api.http) = {
 			delete: "/api/course-enrollments/{id}"
@@ -41,12 +41,12 @@ service GrpcCourseEnrollment {
 message CreateCourseEnrollmentRequest {
 	string studentId = 1;
 	int32 courseId = 2;
+	string status = 3;
 }
 
 message UpdateCourseEnrollmentRequest {
 	int32 id = 1;
-	string studentId = 3;
-	int32 classroomId = 4;
+	string status = 2;
 }
 
 message DeleteCourseEnrollmentRequest {
@@ -98,6 +98,8 @@ message GrpcCourseEnrollmentModel {
 	google.protobuf.Int32Value finalScore = 12;
 	google.protobuf.StringValue verificationCode = 13;
 	google.protobuf.StringValue certificateUrl = 14;
+	google.protobuf.Int32Value certificateId = 15;
+	int32 progressPercentage = 16;
 }
 
 enum CourseEnrollmentStatus {

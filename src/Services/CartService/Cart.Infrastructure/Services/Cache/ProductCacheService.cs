@@ -27,31 +27,42 @@ namespace Cart.Infrastructure.Services.Cache
         public async Task<ProductResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
             var key = $"{CacheKeys.Key_Product_By_Id}{id}";
-            _logger.LogInformation("Retrieving Product with id {ProductId} from cache", id);
 
-            // Check cache
-            var cached = await _cache.GetAsync<ProductResponse>(key);
-            if (cached != null)
+            try
             {
-                _logger.LogInformation("Product {ProductId} found in cache", id);
-                return cached;
+                _logger.LogInformation("Retrieving product with id {ProductId} from cache", id);
+                var cached = await _cache.GetAsync<ProductResponse>(key);
+                if (cached != null)
+                {
+                    _logger.LogInformation("Product {ProductId} found in cache", id);
+                    return cached;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Cache retrieval failed for product {ProductId}. Falling back to gRPC.", id);
             }
 
             _logger.LogInformation("Product {ProductId} not found in cache ==> calling gRPC", id);
 
-            // Call gRPC
-            var Product = await _grpcProductClient.GetProductByIdAsync(id);
-            if (Product == null)
+            var product = await _grpcProductClient.GetProductByIdAsync(id);
+            if (product == null)
             {
                 _logger.LogWarning("Product {ProductId} not found via gRPC", id);
                 throw new InvalidOperationException($"Product {id} not found from gRPC");
             }
 
-            // Cache result
-            await _cache.SetAsync(key, Product, _defaultTtl);
-            _logger.LogInformation("Product {ProductId} cached successfully", id);
+            try
+            {
+                await _cache.SetAsync(key, product, _defaultTtl);
+                _logger.LogInformation("Product {ProductId} cached successfully", id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to cache product {ProductId}. Continuing without caching.", id);
+            }
 
-            return Product;
+            return product;
         }
     }
 }

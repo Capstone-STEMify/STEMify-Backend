@@ -17,7 +17,7 @@ namespace Classroom.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.16")
+                .HasAnnotation("ProductVersion", "8.0.20")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -102,8 +102,16 @@ namespace Classroom.Infrastructure.Migrations
                     b.Property<DateTime>("IssueDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("VerificationCode")
                         .IsRequired()
@@ -257,6 +265,12 @@ namespace Classroom.Infrastructure.Migrations
                     b.Property<int?>("FinalScore")
                         .HasColumnType("integer");
 
+                    b.Property<int>("ProgressPercentage")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasComment("Percentage of course completed (0-100)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("varchar(50)")
@@ -276,10 +290,6 @@ namespace Classroom.Infrastructure.Migrations
 
                     b.HasIndex("StudentId")
                         .HasDatabaseName("IX_Enrollments_StudentId");
-
-                    b.HasIndex("CourseId", "StudentId")
-                        .IsUnique()
-                        .HasDatabaseName("IX_Enrollments_CourseStudent_Unique");
 
                     b.ToTable("CourseEnrollments", (string)null);
                 });

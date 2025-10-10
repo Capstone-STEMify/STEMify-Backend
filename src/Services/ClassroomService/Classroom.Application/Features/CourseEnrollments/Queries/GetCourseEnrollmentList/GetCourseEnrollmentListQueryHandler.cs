@@ -5,7 +5,6 @@ using Classroom.Application.Models.EnrollmentModels;
 using Infrastructure.Abstractions.Paging;
 using Infrastructure.Common.Paging;
 using MediatR;
-using Shared.Enums;
 
 namespace Classroom.Application.Features.CourseEnrollments.Queries.GetCourseEnrollmentList
 {
@@ -38,6 +37,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Queries.GetCourseEnro
                     PageNumber = param.PageNumber,
                     PageSize = param.PageSize,
                 },
+
                 sortExpression: e => e.EnrolledAt,
                 predicate: e =>
                     (!param.StudentId.HasValue || e.StudentId == param.StudentId)
@@ -45,7 +45,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Queries.GetCourseEnro
                     && (
                         param.Status.HasValue
                             ? e.Status == param.Status.Value
-                            : true
+                            : e.Status != Domain.Enums.EnrollmentStatus.Dropped
                     ),
                 cancellationToken: cancellationToken
             );
@@ -64,16 +64,6 @@ namespace Classroom.Application.Features.CourseEnrollments.Queries.GetCourseEnro
                 .Where(x => x.Value.Result != null)
                 .ToDictionary(x => x.Key, x => x.Value.Result);
 
-            var pagedEnrollmentModels = enrollments.MapTo(async enrollment =>
-            {
-                var course = courses.GetValueOrDefault(enrollment.CourseId);
-                var certificate = await _unitOfWork.Certificates.FindOneAsync(
-                    c => c.CourseEnrollmentId == enrollment.Id,
-                    cancellationToken
-                );
-
-                return enrollment.ToEnrollmentModel(course, certificate);
-            });
             // Map to tasks
             var enrollmentModels = new List<CourseEnrollmentModel>();
             foreach (var enrollment in enrollments.Items)

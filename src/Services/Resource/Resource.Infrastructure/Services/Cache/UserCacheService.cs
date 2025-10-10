@@ -27,17 +27,25 @@ namespace Resource.Infrastructure.Services.Cache
         public async Task<UserModel> GetByIdAsync(Guid id, CancellationToken cancellationToken)
         {
             var key = $"{CacheKeys.Key_User_By_Id}{id}";
-            _logger.LogInformation("Retrieving user with id {id} from cache", id);
 
-            // Check cache
-            var cached = await _cache.GetAsync<UserModel>(key);
-            if (cached != null)
+            try
             {
-                _logger.LogInformation("User {id} found in cache", id);
-                return cached;
+                _logger.LogInformation("Retrieving user with id {id} from cache", id);
+
+                // Check cache
+                var cached = await _cache.GetAsync<UserModel>(key);
+                if (cached != null)
+                {
+                    _logger.LogInformation("User {id} found in cache", id);
+                    return cached;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Cache retrieval failed for user {id}. Falling back to gRPC.", id);
             }
 
-            _logger.LogInformation("user {id} not found in cache ==> calling gRPC", id);
+            _logger.LogInformation("User {id} not found in cache ==> calling gRPC", id);
 
             // Call gRPC
             var user = await _grpcUserClient.GetUserByIdAsync(id);
@@ -47,9 +55,15 @@ namespace Resource.Infrastructure.Services.Cache
                 throw new InvalidOperationException($"User {id} not found from gRPC");
             }
 
-            // Cache result
-            await _cache.SetAsync(key, user, _defaultTtl);
-            _logger.LogInformation("User {id} cached successfully", id);
+            try
+            {
+                await _cache.SetAsync(key, user, _defaultTtl);
+                _logger.LogInformation("User {id} cached successfully", id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to cache user {id}. Continuing without caching.", id);
+            }
 
             return user;
         }

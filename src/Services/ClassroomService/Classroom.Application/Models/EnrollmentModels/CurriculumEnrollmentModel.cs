@@ -13,6 +13,7 @@
         public string Status { get; set; } = string.Empty;
         public string? VerificationCode { get; set; }
         public string? CertificateUrl { get; set; }
+        public int? CertificateId { get; set; }
         public List<CourseEnrollmentModel> CourseEnrollments { get; set; } = new();
     }
 }
