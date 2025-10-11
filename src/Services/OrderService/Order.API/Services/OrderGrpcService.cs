@@ -5,7 +5,7 @@ using Order.Application.Commands.CancelOrder;
 using Order.Application.Commands.CreateFromQuote;
 using Order.Application.Commands.MarkOrderFailed;
 using Order.Application.Commands.MarkPaidOrder;
-using Shared.DTOs.Checkout;
+using Order.Application.Queries.GetOrder;
 using Shared.Protos.Order;
 
 namespace Order.API.Services
@@ -73,6 +73,16 @@ namespace Order.API.Services
             await _mediator.Send(command, context.CancellationToken);
 
             return new Empty();
+        }
+
+        public override async Task<OrderResponse> GetOrder(GetOrderRequest request, ServerCallContext context)
+        {
+            var query = new GetOrderQuery
+            {
+                OrderId = request.OrderId,
+            };
+
+            return await _mediator.Send(query, context.CancellationToken);
         }
     }
 }
