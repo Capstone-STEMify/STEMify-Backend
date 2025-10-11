@@ -12,5 +12,6 @@ namespace Product.Application.Common.Interfaces
         IComponentRepository Components { get; }
         IProductRepository Products { get; }
         IKitComponentRepository KitComponents { get; }
+        IInventoryReservationRepository InventoryReservations { get; }
     }
 }

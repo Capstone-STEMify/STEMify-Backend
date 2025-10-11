@@ -17,6 +17,7 @@ namespace Product.Infrastructure.Persistence
         public virtual DbSet<Domain.Entities.Product> Products { get; set; }
         public virtual DbSet<Component> Components { get; set; }
         public virtual DbSet<KitImage> KitImages { get; set; }
+        public virtual DbSet<InventoryReservation> InventoryReservations { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

@@ -47,6 +47,42 @@ namespace Product.Infrastructure.Migrations
                     b.ToTable("Components", (string)null);
                 });
 
+            modelBuilder.Entity("Product.Domain.Entities.InventoryReservation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LastModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReservationStatus")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("InventoryReservations", (string)null);
+                });
+
             modelBuilder.Entity("Product.Domain.Entities.KitComponent", b =>
                 {
                     b.Property<int>("Id")
@@ -267,6 +303,17 @@ namespace Product.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.ToTable("PlanProducts", (string)null);
+                });
+
+            modelBuilder.Entity("Product.Domain.Entities.InventoryReservation", b =>
+                {
+                    b.HasOne("Product.Domain.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("Product.Domain.Entities.KitComponent", b =>
