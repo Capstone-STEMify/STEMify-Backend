@@ -39,6 +39,12 @@ service OrderService {
       body: "*"
     };
   }
+
+   rpc GetOrder (GetOrderRequest) returns (OrderResponse) {
+    option (google.api.http) = {
+        get: "/api/orders/{id}"
+    };
+  }
 }
 
 message CreateOrderRequest {
@@ -49,6 +55,18 @@ message CreateOrderRequest {
 
 message CreateOrderResponse {
   int32 orderId = 1;
+}
+
+message GetOrderRequest {
+  int32 orderId = 1;
+}
+
+message OrderResponse {
+  int32 orderId = 1;
+  string userId = 2;
+  string orderNumber = 3;
+  string status = 4;
+  double amount = 5;
 }
 
 message MarkOrderPaidRequest {
