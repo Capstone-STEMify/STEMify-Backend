@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Payment";
+
+import "google/protobuf/empty.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
+
+package payment;
+
+service PaymentService {
+  // Create a payment intent
+  rpc CreatePayment(CreatePaymentRequest) returns (CreatePaymentResponse) {
+    option (google.api.http) = {
+      post: "/api/payments"
+      body: "*"
+    };
+  }
+
+  // Cancel a payment (compensation)
+  rpc CancelPayment(CancelPaymentRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/payments/{paymentId}:cancel"
+    };
+  }
+}
+
+message CreatePaymentRequest {
+  int32 orderId = 1;
+  string orderNumber = 2;
+  double amount = 3;
+  string currency = 4;
+  string provider = 5;
+  string method = 6;
+  string returnUrl = 7;
+  string cancelUrl = 8;
+  map<string, string> metadata = 9;
+  string userId = 10;
+}
+
+message CreatePaymentResponse {
+  google.protobuf.Int32Value paymentId = 1;
+  string paymentUrl = 2;
+}
+
+message CancelPaymentRequest {
+  int32 paymentId = 1;
+}

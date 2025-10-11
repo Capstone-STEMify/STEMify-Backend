@@ -49,8 +49,6 @@ message CreateOrderRequest {
 
 message CreateOrderResponse {
   int32 orderId = 1;
-  string currency = 2;
-  double totalAmount = 3;
 }
 
 message MarkOrderPaidRequest {

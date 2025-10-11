@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Product";
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+
+package inventory_reservation;
+
+service InventoryService {
+  // Create reservation
+  rpc Reserve(ReserveInventoryRequest) returns (ReserveInventoryResponse) {
+    option (google.api.http) = {
+      post: "/inventory_reservation/reservations"
+      body: "*"
+    };
+  }
+
+  // Confirm reservation (convert to committed stock)
+  rpc ConfirmReservation(ConfirmReservationRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/inventory_reservation/reservations/{orderId}:confirm"
+    };
+  }
+
+  // Release reservation (compensation)
+  rpc ReleaseReservation(ReleaseReservationRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/inventory_reservation/reservations/{orderId}:release"
+    };
+  }
+}
+
+// Reserve inventory request
+message ReserveInventoryRequest {
+  int32 orderId = 1;
+  repeated InventoryReservationItem items = 2;
+  int32 ttlSeconds = 3;
+}
+
+// Reserve inventory response
+message ReserveInventoryResponse {
+  bool reserved = 1;          
+  google.protobuf.Int32Value reservationId = 2;    
+  string message = 3;         
+}
+
+// Item definition
+message InventoryReservationItem {
+  int32 productId = 1;
+  int32 quantity = 2;
+}
+
+// Confirm reservation request (path param only)
+message ConfirmReservationRequest {
+  int32 orderId = 1;
+}
+
+// Release reservation request (path param only)
+message ReleaseReservationRequest {
+  int32 orderId = 1;
+}

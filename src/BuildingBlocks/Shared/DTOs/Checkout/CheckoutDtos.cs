@@ -1,7 +1,7 @@
 namespace Shared.DTOs.Checkout;
 
 public record CheckoutStartRequest(
-    string CartId,
+    int CartId,
     string UserId,
     string ShippingMethod,
     string Address,
@@ -28,14 +28,14 @@ public record CheckoutStartResponse(
 public record CheckoutConfirmRequest(string QuoteId);
 
 public record CheckoutConfirmResponse(
-    string OrderId,
+    int OrderId,
     string PaymentIntentId,
     string? ClientSecret,
     string? RedirectUrl
 );
 
 public record CheckoutStatusResponse(
-    string OrderId,
+    int OrderId,
     string Status,
     string? LastError,
     string PaymentProvider,

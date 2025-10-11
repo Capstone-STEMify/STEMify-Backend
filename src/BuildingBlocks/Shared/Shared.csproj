@@ -22,6 +22,11 @@
     <Protobuf Include="Protos\Cart\cart.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\certificates.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\curriculum_enrollments.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Payment\payment.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Order\order.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Product\inventory_reservation.proto">
+      <GrpcServices>Both</GrpcServices>
+    </Protobuf>
     <Protobuf Include="Protos\Product\product.proto">
       <GrpcServices>Both</GrpcServices>
     </Protobuf>
