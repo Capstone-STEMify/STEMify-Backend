@@ -4,6 +4,7 @@ using Payment.Application.Common.Interfaces;
 using Payment.Infrastructure.Events;
 using Payment.Infrastructure.Gateways;
 using Payment.Infrastructure.Gateways.Settings;
+using Payment.Infrastructure.Persistence;
 using Payment.Infrastructure.Repositories;
 
 namespace Payment.Infrastructure.Extensions
@@ -19,6 +20,7 @@ namespace Payment.Infrastructure.Extensions
 
             // Repositories
             services.AddScoped<IPaymentRepository, PaymentRepository>();
+            services.AddScoped<IPaymentUnitOfWork, PaymentUnitOfWork>();
 
             // Event Publishers
             services.AddScoped<IPaymentEventPublisher, PaymentEventPublisher>();

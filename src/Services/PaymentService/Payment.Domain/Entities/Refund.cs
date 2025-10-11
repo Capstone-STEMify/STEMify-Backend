@@ -3,9 +3,9 @@ using Payment.Domain.Enums;
 
 namespace Payment.Domain.Entities
 {
-    public class Refund : EntityAuditBase<Guid>
+    public class Refund : EntityAuditBase<int>
     {
-        public Guid PaymentId { get; set; }
+        public int PaymentId { get; set; }
         public string RefundNumber { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "VND";

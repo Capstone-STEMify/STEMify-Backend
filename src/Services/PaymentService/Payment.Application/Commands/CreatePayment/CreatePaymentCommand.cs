@@ -19,7 +19,7 @@ namespace Payment.Application.Commands.CreatePayment
 
     public record CreatePaymentResult(
         bool Success,
-        Guid? PaymentId,
+        int? PaymentId,
         string? PaymentUrl,
         string? ErrorMessage = null
     );

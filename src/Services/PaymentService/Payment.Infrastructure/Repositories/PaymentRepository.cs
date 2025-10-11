@@ -1,20 +1,24 @@
+using Infrastructure.Abstractions.Persistence.EfCore;
 using Microsoft.EntityFrameworkCore;
 using Payment.Application.Common.Interfaces;
-using Payment.Domain.Enums;
 using Payment.Infrastructure.Persistence;
+using Sieve.Services;
 
 namespace Payment.Infrastructure.Repositories
 {
-    public class PaymentRepository : IPaymentRepository
+    public class PaymentRepository : EfRepositoryBase<PaymentDbContext, Domain.Entities.Payment, int>, IPaymentRepository
     {
         private readonly PaymentDbContext _context;
 
-        public PaymentRepository(PaymentDbContext context)
+        public PaymentRepository(
+            PaymentDbContext context,
+            ISieveProcessor sieveProcessor)
+            : base(context, sieveProcessor)
         {
             _context = context;
         }
 
-        public async Task<Domain.Entities.Payment?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        public async Task<Domain.Entities.Payment?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         {
             return await _context.Payments
                 .Include(p => p.Transactions)

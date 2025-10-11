@@ -3,7 +3,7 @@ namespace Payment.Application.Common.Interfaces
     public interface IPaymentEventPublisher
     {
         Task PublishPaymentCompletedAsync(
-            Guid paymentId,
+            int paymentId,
             int orderId,
             string orderNumber,
             Guid buyerId,
@@ -15,7 +15,7 @@ namespace Payment.Application.Common.Interfaces
             CancellationToken cancellationToken = default);
 
         Task PublishPaymentFailedAsync(
-            Guid paymentId,
+            int paymentId,
             int orderId,
             string orderNumber,
             Guid buyerId,
@@ -25,7 +25,7 @@ namespace Payment.Application.Common.Interfaces
             CancellationToken cancellationToken = default);
 
         Task PublishPaymentCancelledAsync(
-            Guid paymentId,
+            int paymentId,
             int orderId,
             string orderNumber,
             Guid buyerId,

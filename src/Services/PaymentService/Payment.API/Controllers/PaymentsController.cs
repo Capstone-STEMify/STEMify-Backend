@@ -50,11 +50,11 @@ namespace Payment.API.Controllers
         /// <summary>
         /// Get payment by ID
         /// </summary>
-        [HttpGet("{id:guid}")]
+        [HttpGet("{id:int}")]
         [ProducesResponseType(typeof(Domain.Entities.Payment), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<Domain.Entities.Payment>> GetPayment(
-            Guid id,
+            int id,
             CancellationToken cancellationToken)
         {
             var payment = await _paymentRepository.GetByIdAsync(id, cancellationToken);
@@ -103,11 +103,11 @@ namespace Payment.API.Controllers
         /// <summary>
         /// Confirm payment (internal use - called by webhook handler)
         /// </summary>
-        [HttpPost("{id:guid}/confirm")]
+        [HttpPost("{id:int}/confirm")]
         [ProducesResponseType(typeof(ConfirmPaymentResult), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<ConfirmPaymentResult>> ConfirmPayment(
-            Guid id,
+            int id,
             [FromBody] ConfirmPaymentRequest request,
             CancellationToken cancellationToken)
         {

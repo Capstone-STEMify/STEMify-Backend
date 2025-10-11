@@ -11,6 +11,8 @@ namespace Payment.Infrastructure.Configurations
 
             builder.HasKey(p => p.Id);
 
+            builder.Property(e => e.Id).ValueGeneratedOnAdd();
+
             builder.Property(p => p.OrderNumber)
                 .IsRequired()
                 .HasMaxLength(50);

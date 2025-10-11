@@ -12,6 +12,8 @@ namespace Payment.Infrastructure.Configurations
 
             builder.HasKey(t => t.Id);
 
+            builder.Property(e => e.Id).ValueGeneratedOnAdd();
+
             builder.Property(t => t.ProviderTransactionId)
                 .IsRequired()
                 .HasMaxLength(200);

@@ -4,7 +4,7 @@ namespace Payment.Application.Commands.ConfirmPayment
 {
     public record ConfirmPaymentCommand : IRequest<ConfirmPaymentResult>
     {
-        public Guid PaymentId { get; init; }
+        public int PaymentId { get; init; }
         public string ProviderTransactionId { get; init; } = string.Empty;
         public string? GatewayResponseCode { get; init; }
         public string? RawResponse { get; init; }

@@ -5,7 +5,7 @@ namespace Payment.Domain.Entities
 {
     public class PaymentTransaction : EntityAuditBase<Guid>
     {
-        public Guid PaymentId { get; set; }
+        public int PaymentId { get; set; }
         public string ProviderTransactionId { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "VND";

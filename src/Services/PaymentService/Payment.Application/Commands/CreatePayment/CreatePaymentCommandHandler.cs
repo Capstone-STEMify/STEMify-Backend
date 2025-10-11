@@ -39,7 +39,6 @@ namespace Payment.Application.Commands.CreatePayment
                 // Create payment entity
                 var payment = new Domain.Entities.Payment
                 {
-                    Id = Guid.NewGuid(),
                     OrderId = request.OrderId,
                     BuyerId = request.BuyerId,
                     OrderNumber = request.OrderNumber,
@@ -79,7 +78,6 @@ namespace Payment.Application.Commands.CreatePayment
                 {
                     var transaction = new Domain.Entities.PaymentTransaction
                     {
-                        Id = Guid.NewGuid(),
                         PaymentId = payment.Id,
                         ProviderTransactionId = gatewayResult.TransactionId,
                         Amount = request.Amount,

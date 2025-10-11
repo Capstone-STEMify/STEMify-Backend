@@ -12,6 +12,8 @@ namespace Payment.Infrastructure.Configurations
 
             builder.HasKey(r => r.Id);
 
+            builder.Property(e => e.Id).ValueGeneratedOnAdd();
+
             builder.Property(r => r.RefundNumber)
                 .IsRequired()
                 .HasMaxLength(50);

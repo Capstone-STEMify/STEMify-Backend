@@ -1,10 +1,10 @@
-using Payment.Domain.Enums;
+using Contracts.Abstractions.Persistence;
 
 namespace Payment.Application.Common.Interfaces
 {
-    public interface IPaymentRepository
+    public interface IPaymentRepository : IRepositoryBaseAsync<Domain.Entities.Payment, int>
     {
-        Task<Domain.Entities.Payment?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+        Task<Domain.Entities.Payment?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<Domain.Entities.Payment?> GetByOrderIdAsync(int orderId, CancellationToken cancellationToken = default);
         Task<Domain.Entities.Payment?> GetByProviderTransactionIdAsync(string providerTransactionId, CancellationToken cancellationToken = default);
         Task<List<Domain.Entities.Payment>> GetByBuyerIdAsync(Guid buyerId, CancellationToken cancellationToken = default);

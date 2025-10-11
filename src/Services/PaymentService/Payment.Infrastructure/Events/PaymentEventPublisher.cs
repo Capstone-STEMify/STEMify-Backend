@@ -19,7 +19,7 @@ namespace Payment.Infrastructure.Events
         }
 
         public async Task PublishPaymentCompletedAsync(
-            Guid paymentId,
+            int paymentId,
             int orderId,
             string orderNumber,
             Guid buyerId,
@@ -53,7 +53,7 @@ namespace Payment.Infrastructure.Events
         }
 
         public async Task PublishPaymentFailedAsync(
-            Guid paymentId,
+            int paymentId,
             int orderId,
             string orderNumber,
             Guid buyerId,
@@ -84,7 +84,7 @@ namespace Payment.Infrastructure.Events
         }
 
         public async Task PublishPaymentCancelledAsync(
-            Guid paymentId,
+            int paymentId,
             int orderId,
             string orderNumber,
             Guid buyerId,
@@ -97,7 +97,6 @@ namespace Payment.Infrastructure.Events
             {
                 PaymentId = paymentId,
                 OrderId = orderId,
-                OrderNumber = orderNumber,
                 BuyerId = buyerId,
                 CancellationReason = cancellationReason,
                 PaymentProvider = paymentProvider,
