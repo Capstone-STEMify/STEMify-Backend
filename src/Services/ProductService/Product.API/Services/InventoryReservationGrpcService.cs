@@ -3,6 +3,7 @@ using Grpc.Core;
 using MediatR;
 using Product.Application.Features.Component.Commands;
 using Product.Application.Features.InventoryReservation.Commands;
+using Product.Application.Features.InventoryReservation.Queries;
 using Shared.Protos.Product;
 
 namespace Product.API.Services
@@ -57,6 +58,18 @@ namespace Product.API.Services
             var command = new ReleaseReservationCommand(request.OrderId);
             await _mediator.Send(command, context.CancellationToken);
             return new Empty();
+        }
+
+        public override async Task<ReserveInventoryDetail> GetReservation(
+            GetReservationRequest request,
+            ServerCallContext context)
+        {
+            var query = new GetReservationQuery
+            {
+                OrderId = request.OrderId,
+                IsExpired = request.IsExpired
+            };
+            return await _mediator.Send(query, context.CancellationToken);
         }
     }
 }

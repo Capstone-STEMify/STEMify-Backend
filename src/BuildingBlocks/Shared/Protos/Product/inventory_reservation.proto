@@ -31,6 +31,12 @@ service InventoryService {
       post: "/inventory_reservation/reservations/{orderId}:release"
     };
   }
+
+  rpc GetReservation (GetReservationRequest) returns (ReserveInventoryDetail) {
+        option (google.api.http) = {
+            get: "/api/inventory_reservation"
+        };
+    }
 }
 
 // Reserve inventory request
@@ -38,6 +44,15 @@ message ReserveInventoryRequest {
   int32 orderId = 1;
   repeated InventoryReservationItem items = 2;
   int32 ttlSeconds = 3;
+}
+
+message ReserveInventoryDetail {
+  int32 id = 1;
+  int32 orderId = 2;
+  int32 productId = 3;
+  int32 quantity = 4;
+  google.protobuf.Timestamp expiresAt = 5;
+  string reservationStatus = 6;
 }
 
 // Reserve inventory response
@@ -61,4 +76,9 @@ message ConfirmReservationRequest {
 // Release reservation request (path param only)
 message ReleaseReservationRequest {
   int32 orderId = 1;
+}
+
+message GetReservationRequest {
+  google.protobuf.Int32Value orderId = 1;
+  google.protobuf.BoolValue isExpired = 2;
 }

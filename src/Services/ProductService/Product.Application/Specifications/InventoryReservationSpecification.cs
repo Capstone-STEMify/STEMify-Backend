@@ -10,4 +10,27 @@ namespace Product.Application.Specifications
             Query.Where(c => c.OrderId == id);
         }
     }
+
+    public class InventoryReservationByOrderIdAndStatusSpecification : Specification<InventoryReservation>
+    {
+        public InventoryReservationByOrderIdAndStatusSpecification(int? orderId, bool? isExpired)
+        {
+            if (orderId != null)
+            {
+                Query.Where(r => r.OrderId == orderId.Value);
+            }
+
+            if (isExpired != null)
+            {
+                if (isExpired.Value)
+                {
+                    Query.Where(r => r.ExpiresAt != null && r.ExpiresAt <= DateTime.UtcNow);
+                }
+                else
+                {
+                    Query.Where(r => r.ExpiresAt == null || r.ExpiresAt > DateTime.UtcNow);
+                }
+            }
+        }
+    }
 }

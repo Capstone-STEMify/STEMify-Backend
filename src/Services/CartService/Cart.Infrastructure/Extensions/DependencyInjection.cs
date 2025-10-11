@@ -1,15 +1,15 @@
 ﻿using Caching.Cache;
 using Cart.Application.Common.Interfaces;
 using Cart.Application.Common.Interfaces.Cache;
+using Cart.Application.Common.Interfaces.Cart;
 using Cart.Application.Common.Interfaces.Grpc;
 using Cart.Application.Common.Interfaces.Repositories;
-using Cart.Application.Common.Interfaces.Cart;
+using Cart.Infrastructure.Configurations;
 using Cart.Infrastructure.Persistence;
 using Cart.Infrastructure.Persistence.Repositories;
 using Cart.Infrastructure.Services.Cache;
-using Cart.Infrastructure.Services.Grpc;
 using Cart.Infrastructure.Services.Cart;
-using Cart.Infrastructure.Configurations;
+using Cart.Infrastructure.Services.Grpc;
 using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.Data;
 using Infrastructure.Abstractions.Services.File;
@@ -75,7 +75,7 @@ namespace Cart.Infrastructure.Extensions
 
             services.AddScoped<ICacheRedis, CacheRedis>();
 
-            
+
             services.Configure<CartStoreOptions>(config.GetSection("CartStore"));
             services.Configure<CartSyncOptions>(config.GetSection("CartSettings"));
             services.AddScoped<ICartStore, RedisCartStore>();
