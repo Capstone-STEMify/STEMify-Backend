@@ -214,7 +214,7 @@ namespace Resource.Infrastructure.Services
             string jsonRequest = JsonConvert.SerializeObject(request);
             var content = new StringContent(jsonRequest, Encoding.UTF8, "application/json");
 
-            var modelName = _config["Gemini:Model"] ?? "gemini-1.5-flash-001";
+            var modelName = _config["Gemini:Model"] ?? "gemini-2.5-flash";
             var url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelName}:streamGenerateContent?key={_config["Gemini:ApiKey"]}&alt=sse";
 
             Console.WriteLine(_config["Gemini:ApiKey"]);
