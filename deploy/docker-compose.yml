@@ -96,7 +96,8 @@ services:
       - RedisConfig__Password=secret
       - RedisConfig__Ssl=false
       - GrpcIdentityUrl=http://identity-api-service:5002
-      - ClientApp=https://stemifi.com
+      - ClientApp=https://www.stemifi.com,https://robotsteam.com.vn
+      - Cors__Origins=https://www.stemifi.com,https://robotsteam.com.vn
       - Gemini__BaseUrl=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
       - Gemini__ApiKey=${GEMINI_API_KEY}
     ports:
@@ -191,6 +192,7 @@ services:
       - ASPNETCORE_URLS=http://+:80
       - IdentityServiceUrl=http://identity-service
       - ClientApp=https://www.stemifi.com,https://robotsteam.com.vn
+      - Cors__Origins=https://www.stemifi.com,https://robotsteam.com.vn
     ports:
       - 6001:80
     restart: unless-stopped
@@ -204,6 +206,8 @@ services:
       - Kestrel__Endpoints__Grpc__Protocols=Http2
       - Kestrel__Endpoints__Grpc__Url=http://+:5002
       - ConnectionStrings__stemifyidentity=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=stemify_identity
+      - ClientApp=https://www.stemifi.com,https://robotsteam.com.vn
+      - Cors__Origins=https://www.stemifi.com,https://robotsteam.com.vn
     ports:
       - 7002:80
       - 5002:5002
