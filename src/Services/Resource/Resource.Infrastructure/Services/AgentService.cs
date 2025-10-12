@@ -217,6 +217,10 @@ namespace Resource.Infrastructure.Services
             var modelName = _config["Gemini:Model"] ?? "gemini-1.5-flash-001";
             var url = $"https://generativelanguage.googleapis.com/v1beta/models/{modelName}:streamGenerateContent?key={_config["Gemini:ApiKey"]}&alt=sse";
 
+            Console.WriteLine(_config["Gemini:ApiKey"]);
+            Console.WriteLine(modelName);
+            Console.WriteLine(url);
+
             var requestMessage = new HttpRequestMessage(HttpMethod.Post, url)
             {
                 Content = content
