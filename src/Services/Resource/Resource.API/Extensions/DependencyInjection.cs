@@ -14,6 +14,22 @@ namespace Resource.API.Extensions
 
             services.AddRouting(opt => opt.LowercaseUrls = true);
 
+            // *** Temporarily
+              
+            services.AddCors(options =>
+            {
+                options.AddPolicy(
+                    "customPolicy",
+                    b =>
+                    {
+                        b.AllowAnyHeader()
+                            .AllowAnyMethod()
+                            .AllowCredentials()
+                            .WithOrigins(config["ClientApp"]!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+                    }
+                );
+            });
+
             // Configure MassTransit
             services.AddMassTransit(x =>
             {
