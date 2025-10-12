@@ -132,6 +132,7 @@ public class Program
 
         var app = builder.Build();
 
+        app.UseCors("customPolicy");
         app.UseSwagger();
         app.UseSwaggerUI(c =>
         {

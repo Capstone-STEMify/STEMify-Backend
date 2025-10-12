@@ -41,14 +41,10 @@ public class AIController : ControllerBase
             await foreach (var chunk in stream)
             {
                 // Send as Server-Sent Event
-                var message = $"data: {chunk}\n\n";
-                await Response.WriteAsync(message, Encoding.UTF8);
+                //var message = $"data: {chunk}\n\n";
+                await Response.WriteAsync(chunk, Encoding.UTF8);
                 await Response.Body.FlushAsync();
             }
-
-            // Send completion event
-            await Response.WriteAsync("event: done\ndata: [DONE]\n\n");
-            await Response.Body.FlushAsync();
         }
         catch (Exception ex)
         {
@@ -80,13 +76,10 @@ public class AIController : ControllerBase
 
             await foreach (var chunk in stream)
             {
-                var message = $"data: {chunk}\n\n";
-                await Response.WriteAsync(message, Encoding.UTF8);
+                //var message = $"data: {chunk}\n\n";
+                await Response.WriteAsync(chunk, Encoding.UTF8);
                 await Response.Body.FlushAsync();
             }
-
-            await Response.WriteAsync("event: done\ndata: [DONE]\n\n");
-            await Response.Body.FlushAsync();
         }
         catch (Exception ex)
         {
@@ -118,13 +111,10 @@ public class AIController : ControllerBase
 
             await foreach (var chunk in stream)
             {
-                var message = $"data: {chunk}\n\n";
-                await Response.WriteAsync(message, Encoding.UTF8);
+                //var message = $"data: {chunk}\n\n";
+                await Response.WriteAsync(chunk, Encoding.UTF8);
                 await Response.Body.FlushAsync();
             }
-
-            await Response.WriteAsync("event: done\ndata: [DONE]\n\n");
-            await Response.Body.FlushAsync();
         }
         catch (Exception ex)
         {
