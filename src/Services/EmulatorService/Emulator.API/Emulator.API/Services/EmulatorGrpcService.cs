@@ -1,7 +1,8 @@
 using Grpc.Core;
 using Emulator.API.Protos;
-using Emulator.Core.Interfaces;
-using Emulator.Core.DTOs;
+using Emulator.Service.Interfaces;
+using Emulator.Repository.Models;
+using Shared.SeedWork;
 using System.Text.Json;
 
 namespace Emulator.API.Services;
@@ -31,9 +32,9 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
             // TODO: Extract userId from JWT token in context
             var userId = "temp_user_id"; // context.GetHttpContext().User.FindFirst("sub")?.Value
 
-            var definition = JsonSerializer.Deserialize<Core.Entities.EmulationDefinition>(request.DefinitionJson);
+            var definition = JsonSerializer.Deserialize<Emulator.Repository.Entities.EmulationDefinition>(request.DefinitionJson);
 
-            var createRequest = new Core.DTOs.CreateEmulationRequest
+            var createRequest = new Emulator.Repository.Models.CreateEmulationRequest
             {
                 Name = request.Name,
                 Description = request.Description,
@@ -43,15 +44,20 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
 
             var result = await _emulationService.CreateEmulationAsync(createRequest, userId);
 
+            if (!result.IsSucceeded)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, result.Message ?? "Failed to create emulation"));
+            }
+
             return new EmulationResponse
             {
                 Success = true,
-                EmulationId = result.EmulationId,
-                Name = result.Name,
-                Slug = result.Slug,
-                Version = result.Version,
-                Status = result.Status,
-                Message = "Emulation created successfully"
+                EmulationId = result.Data!.EmulationId,
+                Name = result.Data.Name,
+                Slug = result.Data.Slug,
+                Version = result.Data.Version,
+                Status = result.Data.Status,
+                Message = result.Message ?? "Emulation created successfully"
             };
         }
         catch (Exception ex)
@@ -74,22 +80,22 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
                 request.Version
             );
 
-            if (result == null)
+            if (!result.IsSucceeded || result.Data == null)
             {
-                throw new RpcException(new Status(StatusCode.NotFound, "Emulation not found"));
+                throw new RpcException(new Status(StatusCode.NotFound, result.Message ?? "Emulation not found"));
             }
 
             return new EmulationDetailResponse
             {
                 Success = true,
-                EmulationId = result.EmulationId,
-                Name = result.Name,
-                Slug = result.Slug,
-                Version = result.Version,
-                Status = result.Status,
-                DefinitionJson = JsonSerializer.Serialize(result.Definition),
-                CreatedAt = result.CreatedAt.ToString("O"),
-                UpdatedAt = result.UpdatedAt.ToString("O")
+                EmulationId = result.Data.EmulationId,
+                Name = result.Data.Name,
+                Slug = result.Data.Slug,
+                Version = result.Data.Version,
+                Status = result.Data.Status,
+                DefinitionJson = JsonSerializer.Serialize(result.Data.Definition),
+                CreatedAt = result.Data.CreatedAt.ToString("O"),
+                UpdatedAt = result.Data.UpdatedAt.ToString("O")
             };
         }
         catch (RpcException)
@@ -111,32 +117,37 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
         {
             var filters = new EmulationFilterParams
             {
-                Page = request.Page > 0 ? request.Page : 1,
-                Limit = request.Limit > 0 ? request.Limit : 20,
+                PageNumber = request.Page > 0 ? request.Page : 1,
+                PageSize = request.Limit > 0 ? request.Limit : 20,
                 Search = request.Search,
                 Difficulty = request.Difficulty,
                 Status = request.Status,
                 Visibility = request.Visibility,
-                SortBy = request.SortBy ?? "createdAt",
-                SortOrder = request.SortOrder ?? "desc",
+                OrderBy = request.SortBy ?? "createdAt",
+                SortDirection = request.SortOrder?.ToLower() == "asc" ? Shared.Enums.SortDirection.Asc : Shared.Enums.SortDirection.Desc,
                 Tags = request.Tags.ToList()
             };
 
             var result = await _emulationService.ListEmulationsAsync(filters);
+
+            if (!result.IsSucceeded)
+            {
+                throw new RpcException(new Status(StatusCode.Internal, result.Message ?? "Failed to list emulations"));
+            }
 
             var response = new PagedEmulationsResponse
             {
                 Success = true,
                 Pagination = new Protos.PaginationInfo
                 {
-                    Page = result.Pagination.Page,
-                    Limit = result.Pagination.Limit,
-                    Total = result.Pagination.Total,
-                    Pages = result.Pagination.Pages
+                    Page = result.Data.PageNumber,
+                    Limit = result.Data.PageSize,
+                    Total = result.Data.TotalCount,
+                    Pages = result.Data.TotalPages
                 }
             };
 
-            foreach (var item in result.Items)
+            foreach (var item in result.Data.Items)
             {
                 response.Items.Add(new EmulationListItem
                 {
@@ -152,6 +163,10 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
 
             return response;
         }
+        catch (RpcException)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error listing emulations");
@@ -165,13 +180,13 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
     {
         try
         {
-            Core.Entities.EmulationDefinition? definition = null;
+            Emulator.Repository.Entities.EmulationDefinition? definition = null;
             if (!string.IsNullOrEmpty(request.DefinitionJson))
             {
-                definition = JsonSerializer.Deserialize<Core.Entities.EmulationDefinition>(request.DefinitionJson);
+                definition = JsonSerializer.Deserialize<Emulator.Repository.Entities.EmulationDefinition>(request.DefinitionJson);
             }
 
-            var updateRequest = new Core.DTOs.UpdateEmulationRequest
+            var updateRequest = new Emulator.Repository.Models.UpdateEmulationRequest
             {
                 Name = request.Name,
                 Description = request.Description,
@@ -181,20 +196,25 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
 
             var result = await _emulationService.UpdateEmulationAsync(request.EmulationId, updateRequest);
 
+            if (!result.IsSucceeded)
+            {
+                throw new RpcException(new Status(StatusCode.NotFound, result.Message ?? "Emulation not found"));
+            }
+
             return new EmulationResponse
             {
                 Success = true,
-                EmulationId = result.EmulationId,
-                Name = result.Name,
-                Slug = result.Slug,
-                Version = result.Version,
-                Status = result.Status,
-                Message = "Emulation updated successfully"
+                EmulationId = result.Data!.EmulationId,
+                Name = result.Data.Name,
+                Slug = result.Data.Slug,
+                Version = result.Data.Version,
+                Status = result.Data.Status,
+                Message = result.Message ?? "Emulation updated successfully"
             };
         }
-        catch (KeyNotFoundException)
+        catch (RpcException)
         {
-            throw new RpcException(new Status(StatusCode.NotFound, "Emulation not found"));
+            throw;
         }
         catch (Exception ex)
         {
@@ -209,17 +229,22 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
     {
         try
         {
-            await _emulationService.DeleteEmulationAsync(request.EmulationId, request.Permanent);
+            var result = await _emulationService.DeleteEmulationAsync(request.EmulationId, request.Permanent);
+
+            if (!result.IsSucceeded)
+            {
+                throw new RpcException(new Status(StatusCode.NotFound, result.Message ?? "Emulation not found"));
+            }
 
             return new DeleteResponse
             {
                 Success = true,
-                Message = request.Permanent ? "Emulation permanently deleted" : "Emulation soft deleted"
+                Message = result.Message ?? (request.Permanent ? "Emulation permanently deleted" : "Emulation soft deleted")
             };
         }
-        catch (KeyNotFoundException)
+        catch (RpcException)
         {
-            throw new RpcException(new Status(StatusCode.NotFound, "Emulation not found"));
+            throw;
         }
         catch (Exception ex)
         {
@@ -236,6 +261,11 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
         {
             var result = await _emulationService.PublishEmulationAsync(request.EmulationId);
 
+            if (!result.IsSucceeded)
+            {
+                throw new RpcException(new Status(StatusCode.FailedPrecondition, result.Message ?? "Failed to publish emulation"));
+            }
+
             return new PublishResponse
             {
                 Success = true,
@@ -244,13 +274,9 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
                 PublishedAt = DateTime.UtcNow.ToString("O")
             };
         }
-        catch (InvalidOperationException ex)
+        catch (RpcException)
         {
-            throw new RpcException(new Status(StatusCode.FailedPrecondition, ex.Message));
-        }
-        catch (KeyNotFoundException)
-        {
-            throw new RpcException(new Status(StatusCode.NotFound, "Emulation not found"));
+            throw;
         }
         catch (Exception ex)
         {
@@ -267,13 +293,18 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
         {
             var result = await _emulationService.ValidateEmulationAsync(request.EmulationId);
 
+            if (!result.IsSucceeded)
+            {
+                throw new RpcException(new Status(StatusCode.NotFound, result.Message ?? "Emulation not found"));
+            }
+
             var response = new ValidationResultResponse
             {
                 Success = true,
-                Valid = result.Valid
+                Valid = result.Data!.Valid
             };
 
-            foreach (var error in result.Errors)
+            foreach (var error in result.Data.Errors)
             {
                 response.Errors.Add(new Protos.ValidationError
                 {
@@ -284,7 +315,7 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
                 });
             }
 
-            foreach (var warning in result.Warnings)
+            foreach (var warning in result.Data.Warnings)
             {
                 response.Warnings.Add(new Protos.ValidationError
                 {
@@ -297,9 +328,9 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
 
             return response;
         }
-        catch (KeyNotFoundException)
+        catch (RpcException)
         {
-            throw new RpcException(new Status(StatusCode.NotFound, "Emulation not found"));
+            throw;
         }
         catch (Exception ex)
         {
@@ -319,20 +350,25 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
 
             var result = await _emulationService.DuplicateEmulationAsync(request.EmulationId, userId);
 
+            if (!result.IsSucceeded)
+            {
+                throw new RpcException(new Status(StatusCode.NotFound, result.Message ?? "Emulation not found"));
+            }
+
             return new EmulationResponse
             {
                 Success = true,
-                EmulationId = result.EmulationId,
-                Name = result.Name,
-                Slug = result.Slug,
-                Version = result.Version,
-                Status = result.Status,
-                Message = "Emulation duplicated successfully"
+                EmulationId = result.Data!.EmulationId,
+                Name = result.Data.Name,
+                Slug = result.Data.Slug,
+                Version = result.Data.Version,
+                Status = result.Data.Status,
+                Message = result.Message ?? "Emulation duplicated successfully"
             };
         }
-        catch (KeyNotFoundException)
+        catch (RpcException)
         {
-            throw new RpcException(new Status(StatusCode.NotFound, "Emulation not found"));
+            throw;
         }
         catch (Exception ex)
         {

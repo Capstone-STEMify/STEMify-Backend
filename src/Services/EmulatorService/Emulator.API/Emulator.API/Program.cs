@@ -1,5 +1,5 @@
 using Emulator.API.Services;
-using Emulator.Infrastructure.Extensions;
+using Emulator.Service.Extensions;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,8 +13,8 @@ builder.WebHost.ConfigureKestrel(options =>
     });
 });
 
-// Add Infrastructure services (MongoDB, Redis, Repositories, Services)
-builder.Services.AddInfrastructureServices(builder.Configuration);
+// Add Service layer services
+builder.Services.AddServiceServices(builder.Configuration);
 
 // Add gRPC services
 builder.Services.AddGrpc(options =>
