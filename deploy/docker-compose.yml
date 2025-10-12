@@ -39,7 +39,7 @@ services:
     image: redis:latest
     ports:
       - 6379:6379
-    command: ['redis-server', '--appendonly', 'yes']
+    command: [ 'redis-server', '--appendonly', 'yes' ]
     volumes:
       - redis-data:/data
 
@@ -96,6 +96,9 @@ services:
       - RedisConfig__Password=secret
       - RedisConfig__Ssl=false
       - GrpcIdentityUrl=http://identity-api-service:5002
+      - ClientApp=https://stemifi.com
+      - Gemini__BaseUrl=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
+      - Gemini__ApiKey=${GEMINI_API_KEY}
     ports:
       - 7003:80
       - 5003:5003
