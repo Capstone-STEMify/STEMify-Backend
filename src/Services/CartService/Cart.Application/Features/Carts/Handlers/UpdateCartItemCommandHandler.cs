@@ -139,7 +139,7 @@ namespace Cart.Application.Features.Carts.Handlers
             if (existingItem != null)
             {
                 // Increment or decrement the quantity
-                existingItem.Quantity += quantityChange;
+                existingItem.Quantity = quantityChange;
 
                 // Remove item if quantity becomes 0 or negative
                 if (existingItem.Quantity <= 0)

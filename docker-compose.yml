@@ -29,7 +29,7 @@ services:
     image: redis:latest
     ports:
       - 6379:6379
-    command: [ 'redis-server', '--appendonly', 'yes' ]
+    command: ['redis-server', '--appendonly', 'yes']
     volumes:
       - redis-data:/data
   redis-commander:
@@ -256,6 +256,7 @@ services:
       - RedisConfig__Password=secret
       - RedisConfig__Ssl=false
       - GrpcIdentityUrl=http://identity-api-service:5002
+      - GrpcProductUrl=http://product-service:5005
     ports:
       - 7007:80
       - 5007:5007
@@ -288,7 +289,7 @@ services:
       - PaymentGateways__PayOS__ApiKey=${PAYOS_API_KEY}
       - PaymentGateways__PayOS__ChecksumKey=${PAYOS_CHECKSUM_KEY}
       - PaymentGateways__PayOS__BaseUrl=https://api-merchant.payos.vn
-      # Stripe configuration 
+      # Stripe configuration
       - PaymentGateways__Stripe__SecretKey=${STRIPE_SECRET_KEY}
       - PaymentGateways__Stripe__PublishableKey=${STRIPE_PUBLISH_KEY}
       - PaymentGateways__Stripe__WebhookSecret=${STRIPE_WEBHOOK_KEY}
