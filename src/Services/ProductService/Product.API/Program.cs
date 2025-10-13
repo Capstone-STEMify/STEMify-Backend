@@ -75,6 +75,7 @@ public class Program
         app.MapGrpcService<ComponentGrpcService>();
         app.MapGrpcService<ProductGrpcService>();
         app.MapGrpcService<KitComponentGrpcService>();
+        app.MapGrpcService<InventoryReservationGrpcService>();
 
         //app.UseAuthentication();
         //app.UseAuthorization();

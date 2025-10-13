@@ -47,7 +47,6 @@ namespace Payment.Application.Commands.ConfirmPayment
                 // Add transaction record
                 var transaction = new Domain.Entities.PaymentTransaction
                 {
-                    Id = Guid.NewGuid(),
                     PaymentId = payment.Id,
                     ProviderTransactionId = request.ProviderTransactionId,
                     Amount = payment.Amount,

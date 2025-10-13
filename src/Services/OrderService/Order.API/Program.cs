@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Order.API.Extensions;
+using Order.API.Services;
 using Order.Application.Extensions;
 using Order.Infrastructure.Extensions;
 using Order.Infrastructure.Persistence;
@@ -56,6 +57,8 @@ public class Program
         builder.Services.AddGrpc().AddJsonTranscoding();
 
         var app = builder.Build();
+
+        app.MapGrpcService<OrderGrpcService>();
 
         app.UseSwagger();
         app.UseSwaggerUI(c =>

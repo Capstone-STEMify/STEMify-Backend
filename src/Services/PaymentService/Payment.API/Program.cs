@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Payment.API.Extensions;
+using Payment.API.Services;
 using Payment.Application.Extensions;
 using Payment.Infrastructure.Extensions;
 using Payment.Infrastructure.Persistence;
@@ -53,6 +54,8 @@ public class Program
         builder.Services.AddGrpcSwagger();
 
         var app = builder.Build();
+
+        app.MapGrpcService<PaymentGrpcService>();
 
         // Configure HTTP request pipeline
         if (app.Environment.IsDevelopment())

@@ -9,6 +9,7 @@ namespace Payment.Domain.Enums
         Cancelled = 5,
         Expired = 6,
         Refunded = 7,
-        PartiallyRefunded = 8
+        PartiallyRefunded = 8,
+        RequiresAction = 9
     }
 }

@@ -3,7 +3,7 @@ using Payment.Domain.Enums;
 
 namespace Payment.Domain.Entities
 {
-    public class PaymentTransaction : EntityAuditBase<Guid>
+    public class PaymentTransaction : EntityAuditBase<int>
     {
         public int PaymentId { get; set; }
         public string ProviderTransactionId { get; set; } = string.Empty;

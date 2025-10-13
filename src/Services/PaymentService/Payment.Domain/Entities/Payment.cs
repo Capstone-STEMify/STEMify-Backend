@@ -1,5 +1,6 @@
 using Contracts.Domains;
 using Payment.Domain.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace Payment.Domain.Entities
 {
@@ -19,6 +20,11 @@ namespace Payment.Domain.Entities
         public DateTime? ExpiresAt { get; set; }
         public DateTime? CompletedAt { get; set; }
         public string? ErrorMessage { get; set; }
+        [StringLength(100)]
+        public string? SessionId { get; set; }
+        [StringLength(100)]
+        public string? PaymentIntentId { get; set; }
+
         public string? Metadata { get; set; } // JSON for additional data
         public ICollection<PaymentTransaction> Transactions { get; set; } = [];
         public ICollection<Refund> Refunds { get; set; } = [];
