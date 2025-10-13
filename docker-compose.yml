@@ -9,12 +9,22 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
-  rabbitmq:
-    image: rabbitmq:3-management-alpine
-    ports:
-      - 5672:5672
-      - 15672:15672
-    restart: unless-stopped
+  # RabbitMQ is now using CloudAMQP online service
+  # rabbitmq:
+  #   image: rabbitmq:3-management-alpine
+  #   ports:
+  #     - 5672:5672
+  #     - 15672:15672
+  #   environment:
+  #     - RABBITMQ_DEFAULT_USER=guest
+  #     - RABBITMQ_DEFAULT_PASS=guest
+  #   healthcheck:
+  #     test: ["CMD", "rabbitmq-diagnostics", "ping"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+  #     start_period: 30s
+  #   restart: unless-stopped
   redis:
     image: redis:latest
     ports:
@@ -39,7 +49,7 @@ services:
       dockerfile: src/Services/ClassroomService/Classroom.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
+      - RabbitMq__Url=${RABBITMQ_URL}
       - Kestrel__Endpoints__WebApi__Protocols=Http1
       - Kestrel__Endpoints__WebApi__Url=http://+:80
       - Kestrel__Endpoints__Grpc__Protocols=Http2
@@ -56,7 +66,7 @@ services:
       - 5001:5001
     depends_on:
       - postgres
-      - rabbitmq
+      #- rabbitmq
     restart: unless-stopped
   resource-service:
     image: rosie91/stemify:resource-service
@@ -65,7 +75,7 @@ services:
       dockerfile: src/Services/Resource/Resource.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
+      - RabbitMq__Url=${RABBITMQ_URL}
       - Kestrel__Endpoints__WebApi__Protocols=Http1
       - Kestrel__Endpoints__WebApi__Url=http://+:80
       - Kestrel__Endpoints__Grpc__Protocols=Http2
@@ -88,7 +98,7 @@ services:
       - 5003:5003
     depends_on:
       - postgres
-      - rabbitmq
+      #- rabbitmq
     restart: unless-stopped
   product-service:
     image: rosie91/stemify:product-service
@@ -97,7 +107,7 @@ services:
       dockerfile: src/Services/ProductService/Product.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
+      - RabbitMq__Url=${RABBITMQ_URL}
       - Kestrel__Endpoints__WebApi__Protocols=Http1
       - Kestrel__Endpoints__WebApi__Url=http://+:80
       - Kestrel__Endpoints__Grpc__Protocols=Http2
@@ -116,7 +126,7 @@ services:
       - 5005:5005
     depends_on:
       - postgres
-      - rabbitmq
+      #- rabbitmq
     restart: unless-stopped
   order-service:
     image: rosie91/stemify:order-service
@@ -125,7 +135,7 @@ services:
       dockerfile: src/Services/OrderService/Order.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
+      - RabbitMq__Url=${RABBITMQ_URL}
       - Kestrel__Endpoints__WebApi__Protocols=Http1
       - Kestrel__Endpoints__WebApi__Url=http://+:80
       - Kestrel__Endpoints__Grpc__Protocols=Http2
@@ -141,7 +151,7 @@ services:
       - 5006:5006
     depends_on:
       - postgres
-      - rabbitmq
+      #- rabbitmq
     restart: unless-stopped
   notification-service:
     image: rosie91/stemify:notification-service
@@ -150,7 +160,7 @@ services:
       dockerfile: src/Services/Notification/Notification.API/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - RabbitMq__Url=rabbitmq://guest:guest@rabbitmq/
+      - RabbitMq__Url=${RABBITMQ_URL}
       - Kestrel__Endpoints__WebApi__Protocols=Http1
       - Kestrel__Endpoints__WebApi__Url=http://+:80
       - Kestrel__Endpoints__Grpc__Protocols=Http2
@@ -170,7 +180,7 @@ services:
       - 5004:5004
     depends_on:
       - postgres
-      - rabbitmq
+      #- rabbitmq
     restart: unless-stopped
   gateway-service:
     image: rosie91/stemify:gateway-service
@@ -227,6 +237,68 @@ services:
       - 5000:80
     depends_on:
       - postgres
+    restart: unless-stopped
+  cart-service:
+    image: rosie91/stemify:cart-service
+    build:
+      context: .
+      dockerfile: src/Services/CartService/Cart.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - RabbitMq__Url=${RABBITMQ_URL}
+      - Kestrel__Endpoints__WebApi__Protocols=Http1
+      - Kestrel__Endpoints__WebApi__Url=http://+:80
+      - Kestrel__Endpoints__Grpc__Protocols=Http2
+      - Kestrel__Endpoints__Grpc__Url=http://+:5007
+      - ConnectionStrings__stemifycart=Server=postgres:5432;User Id=postgres;Password=${DB_PASSWORD};Database=stemify_cart
+      - RedisConfig__Host=redis
+      - RedisConfig__Port=6379
+      - RedisConfig__Password=secret
+      - RedisConfig__Ssl=false
+      - GrpcIdentityUrl=http://identity-api-service:5002
+    ports:
+      - 7007:80
+      - 5007:5007
+    depends_on:
+      - postgres
+      - redis
+      #- rabbitmq
+    restart: unless-stopped
+  payment-service:
+    image: rosie91/stemify:payment-service
+    build:
+      context: .
+      dockerfile: src/Services/PaymentService/Payment.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command=Warning
+      - RabbitMq__Url=${RABBITMQ_URL}
+      - Kestrel__Endpoints__WebApi__Protocols=Http1
+      - Kestrel__Endpoints__WebApi__Url=http://+:80
+      - Kestrel__Endpoints__Grpc__Protocols=Http2
+      - Kestrel__Endpoints__Grpc__Url=http://+:5008
+      - ConnectionStrings__stemifypayment=Server=postgres:5432;User Id=postgres;Password=${DB_PASSWORD};Database=stemify_payment
+      - RedisConfig__Host=redis
+      - RedisConfig__Port=6379
+      - RedisConfig__Password=secret
+      - RedisConfig__Ssl=false
+      - GrpcIdentityUrl=http://identity-api-service:5002
+      # PayOS configuration
+      - PaymentGateways__PayOS__ClientId=${PAYOS_CLIENT_ID}
+      - PaymentGateways__PayOS__ApiKey=${PAYOS_API_KEY}
+      - PaymentGateways__PayOS__ChecksumKey=${PAYOS_CHECKSUM_KEY}
+      - PaymentGateways__PayOS__BaseUrl=https://api-merchant.payos.vn
+      # Stripe configuration 
+      - PaymentGateways__Stripe__SecretKey=${STRIPE_SECRET_KEY}
+      - PaymentGateways__Stripe__PublishableKey=${STRIPE_PUBLISH_KEY}
+      - PaymentGateways__Stripe__WebhookSecret=${STRIPE_WEBHOOK_KEY}
+    ports:
+      - 7008:80
+      - 5008:5008
+    depends_on:
+      - postgres
+      - redis
+      #- rabbitmq
     restart: unless-stopped
 volumes:
   redis-data:
