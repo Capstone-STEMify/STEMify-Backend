@@ -113,6 +113,18 @@ namespace Cart.Application.Features.Carts.Handlers
 
                 try
                 {
+                    if (isSingleQuantity)
+                    {
+                        var guestCart = await _cartStore.GetAsync(subjectId, cancellationToken);
+                        var existingGuestItem = guestCart?.Items?.FirstOrDefault(i => i.ProductId == request.ProductId);
+
+                        if (existingGuestItem != null && request.Quantity > 0)
+                        {
+                            _logger.LogInformation("Guest cart already has product {ProductId} ({Type}), skipping increment beyond 1", request.ProductId, type);
+                            return await _mediator.Send(new GetCartQuery { UserId = null }, cancellationToken);
+                        }
+                    }
+
                     await _cartStore.MergeItemAsync(
                         subjectId,
                         new CartItemDocument
