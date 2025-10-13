@@ -8,7 +8,7 @@ services:
     container_name: stemify-postgres
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgrespw
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: postgres
     ports:
       - '5432:5432'
@@ -40,7 +40,7 @@ services:
     image: redis:latest
     ports:
       - 6379:6379
-    command: [ 'redis-server', '--appendonly', 'yes' ]
+    command: ['redis-server', '--appendonly', 'yes']
     volumes:
       - redis-data:/data
 
@@ -291,7 +291,7 @@ services:
       - PaymentGateways__PayOS__ApiKey=${PAYOS_API_KEY}
       - PaymentGateways__PayOS__ChecksumKey=${PAYOS_CHECKSUM_KEY}
       - PaymentGateways__PayOS__BaseUrl=https://api-merchant.payos.vn
-      # Stripe configuration 
+      # Stripe configuration
       - PaymentGateways__Stripe__SecretKey=${STRIPE_SECRET_KEY}
       - PaymentGateways__Stripe__PublishableKey=${STRIPE_PUBLISH_KEY}
       - PaymentGateways__Stripe__WebhookSecret=${STRIPE_WEBHOOK_KEY}
