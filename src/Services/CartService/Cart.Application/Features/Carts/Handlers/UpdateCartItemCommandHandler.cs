@@ -54,11 +54,28 @@ namespace Cart.Application.Features.Carts.Handlers
                 throw new ArgumentException($"Product with ID {request.ProductId} not found");
             }
 
+            var type = product.Type?.ToLowerInvariant();
+            bool isSingleQuantity = type == "plan" || type == "educational";
+            if (isSingleQuantity && request.Quantity > 1)
+            {
+                _logger.LogInformation("For product {ProductId} ({Type}), forcing quantity to 1 (max allowed)", request.ProductId, type);
+                request.Quantity = 1;
+            }
+
             if (isAuthenticated)
             {
                 CartDocument? updatedCart = null;
                 try
                 {
+                    var currentCart = await _cartStore.GetAsync(userId!, cancellationToken);
+                    var existingItem = currentCart?.Items?.FirstOrDefault(i => i.ProductId == request.ProductId);
+
+                    if (isSingleQuantity && existingItem != null && request.Quantity > 0)
+                    {
+                        _logger.LogInformation("Product {ProductId} ({Type}) already exists, skipping increment beyond 1", request.ProductId, type);
+                        return await _mediator.Send(new GetCartQuery { UserId = userId }, cancellationToken);
+                    }
+
                     var result = await _cartStore.MergeItemAsync(
                         userId!,
                         new CartItemDocument
@@ -71,6 +88,9 @@ namespace Cart.Application.Features.Carts.Handlers
                         cancellationToken);
 
                     updatedCart = result.Cart;
+                    await _cartSyncService.SyncAsync(userId!, updatedCart, cancellationToken);
+
+                    return await _mediator.Send(new GetCartQuery { UserId = userId }, cancellationToken);
                 }
                 catch (Exception ex)
                 {
