@@ -29,32 +29,68 @@ namespace Product.Application.Features.Products.Queries.GetProductById
             }
 
             decimal price = 0;
-
-            if (product is KitProduct kit)
+            var response = new ProductResponse
             {
+                Id = product.Id,
+                Name = product.Name ?? "",
+                Description = product.Description ?? "",
+                ImageUrl = product.ImageUrl ?? "",
+                Sku = product.Sku ?? "",
+            };
+
+            if (product is PlanProduct plan)
+            {
+                response.Type = "Plan";
+                response.PlanProduct = new PlanProductDetails
+                {
+                    MinSeats = plan.MinSeats,
+                    MaxSeats = plan.MaxSeats,
+                    PricePerSeat = (double)plan.PricePerSeat,
+                    BillingCycle = plan.BillingCycle.ToString(),
+                    AutoRenew = plan.AutoRenew,
+                    HasFreeTrial = plan.HasFreeTrial,
+                    TrialPeriodInDays = plan.TrialPeriodInDays ?? 0,
+                    Status = plan.Status.ToString(),
+                    AudienceType = plan.AudienceType.ToString()
+                };
+                price = plan.PricePerSeat;
+            }
+            else if (product is KitProduct kit)
+            {
+                response.Type = "Kit";
+                response.KitProduct = new KitProductDetails
+                {
+                    KitId = kit.KitId,
+                    Price = (double)kit.Price,
+                    StockQuantity = kit.StockQuantity,
+                    Weight = (double)kit.Weight,
+                    Dimensions = kit.Dimensions ?? "",
+                    IsPreOrder = kit.IsPreOrder,
+                    AgeRangeId = kit.AgeRangeId,
+                    Status = kit.Status.ToString()
+                };
                 price = kit.Price;
             }
             else if (product is EducationalProduct edu)
             {
+                response.Type = "Educational";
+                response.EducationalProduct = new EducationalProductDetails
+                {
+                    ResourceId = edu.ResourceId,
+                    ResourceType = edu.ResourceType.ToString(),
+                    Price = (double)edu.Price,
+                    Status = edu.Status.ToString()
+                };
                 price = edu.Price;
-            }
-            else if (product is PlanProduct plan)
-            {
-                price = plan.PricePerSeat;
             }
             else
             {
+                response.Type = "Unknown";
                 _logger.LogWarning("Unknown product type for product {ProductId}", request.Id);
             }
-            return new ProductResponse
-            {
-                Id = product.Id,
-                Name = product.Name,
-                Description = product.Description,
-                Price = (long)price,
-                ImageUrl = product.ImageUrl,
-                Sku = product.Sku,
-            };
+            response.Price = (double)price;
+
+            return response;
         }
     }
 }

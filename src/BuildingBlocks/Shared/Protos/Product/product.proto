@@ -22,6 +22,37 @@ message Product {
     google.protobuf.StringValue description = 3;
     google.protobuf.StringValue imageUrl = 4;
     double price = 5;
+    google.protobuf.StringValue sku = 6;
+}
+
+message PlanProductDetails {
+    int32 minSeats = 1;
+    int32 maxSeats = 2;
+    double pricePerSeat = 3;
+    string billingCycle = 4;
+    bool autoRenew = 5;
+    bool hasFreeTrial = 6;
+    int32 trialPeriodInDays = 7;
+    string status = 8;
+    string audienceType = 9;
+}
+
+message KitProductDetails {
+    int32 kitId = 1;
+    double price = 2;
+    int32 stockQuantity = 3;
+    double weight = 4;
+    google.protobuf.StringValue dimensions = 5;
+    bool isPreOrder = 6;
+    int32 ageRangeId = 7;
+    string status = 8;
+}
+
+message EducationalProductDetails {
+    int32 resourceId = 1;
+    string resourceType = 2;
+    double price = 3;
+    string status = 4;
 }
 
 message GetProductRequest {
@@ -35,4 +66,11 @@ message ProductResponse {
     google.protobuf.StringValue imageUrl = 4;
     double price = 5;
     google.protobuf.StringValue sku = 6;
+    string type = 7;
+
+    oneof productTypeDetails {
+        PlanProductDetails planProduct = 10;
+        KitProductDetails kitProduct = 11;
+        EducationalProductDetails educationalProduct = 12;
+    }
 }
