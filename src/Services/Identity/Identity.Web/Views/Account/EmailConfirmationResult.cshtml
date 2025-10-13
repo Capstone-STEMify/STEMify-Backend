@@ -13,324 +13,179 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @@keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
 
-        @@keyframes scaleIn {
-            from { opacity: 0; transform: scale(0.8); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        @@keyframes checkmark {
-            0% { transform: scale(0) rotate(0deg); }
-            50% { transform: scale(1.2) rotate(180deg); }
-            100% { transform: scale(1) rotate(360deg); }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .animate-fade-in {
-            animation: fadeIn 0.6s ease-out forwards;
+            animation: fadeIn 0.5s ease-out forwards;
         }
 
-        .animate-scale-in {
-            animation: scaleIn 0.5s ease-out forwards;
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
         }
-
-        .animate-checkmark {
-            animation: checkmark 0.6s ease-out forwards;
-        }
-
-        .delay-100 { animation-delay: 0.1s; opacity: 0; }
-        .delay-200 { animation-delay: 0.2s; opacity: 0; }
-        .delay-300 { animation-delay: 0.3s; opacity: 0; }
-        .delay-400 { animation-delay: 0.4s; opacity: 0; }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4 @(isSuccess ? "bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50" : "bg-gradient-to-br from-rose-50 via-pink-50 to-red-50")">
+<body class="min-h-screen bg-gray-50 flex flex-col">
 
-    <div class="w-full max-w-4xl">
-        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden animate-scale-in">
+    <!-- Main Content -->
+    <div class="flex-1 flex items-center justify-center p-8">
+        <div class="w-full max-w-2xl">
+            @if (isSuccess)
+            {
+                <!-- Success State - Card -->
+                <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-5 md:p-12 text-center animate-fade-in">
 
-            <!-- Header Section -->
-            <div class="@(isSuccess ? "bg-gradient-to-r from-emerald-500 to-teal-500" : "bg-gradient-to-r from-rose-500 to-red-500") px-8 py-12 text-center text-white relative overflow-hidden">
-                <div class="absolute inset-0 opacity-10">
-                    <div class="absolute top-0 left-0 w-64 h-64 bg-white rounded-full -translate-x-32 -translate-y-32"></div>
-                    <div class="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full translate-x-32 translate-y-32"></div>
-                </div>
-
-                <div class="relative z-10">
-                    <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-white/20 backdrop-blur-sm mb-6 animate-checkmark">
-                        <i class="fas @(isSuccess ? "fa-check-circle" : "fa-times-circle") text-5xl"></i>
+                    <!-- Icon -->
+                    <div class="mb-6">
+                        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-50">
+                            <i class="fas fa-check-circle text-4xl text-emerald-600"></i>
+                        </div>
                     </div>
 
-                    <h1 class="text-3xl font-bold mb-3">
-                        @(isSuccess ? "Xác nhận thành công!" : "Xác nhận thất bại")
+                    <!-- Title -->
+                    <h1 class="text-4xl font-bold text-gray-800 mb-4">
+                        Email đã được xác nhận
                     </h1>
 
-                    <p class="text-lg text-white/90">
-                        @(isSuccess ? "Tài khoản của bạn đã được kích hoạt" : "Có lỗi xảy ra trong quá trình xác nhận")
-                    </p>
-                </div>
-            </div>
-
-            <!-- Content Section -->
-            <div class="p-8 md:p-12">
-
-                @if (isSuccess)
-                {
-                    <!-- Success Icon -->
-                    <div class="text-center mb-6 animate-fade-in delay-100">
-                        <i class="fas fa-check-circle text-emerald-500" style="font-size: 4rem;"></i>
-                    </div>
-
-                    <!-- Success Message -->
-                    <div class="bg-emerald-50 border-l-4 border-emerald-500 rounded-lg p-6 mb-8 text-center animate-fade-in delay-100">
-                        <h5 class="text-emerald-900 font-semibold text-lg mb-2">
-                            <i class="fas fa-thumbs-up me-2"></i>@ViewBag.SuccessMessage
-                        </h5>
-                    </div>
-
+                    <!-- Description -->
                     @if (isAlreadyConfirmed)
                     {
-                        <div class="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-6 mb-8 animate-fade-in delay-200">
-                            <div class="flex items-center gap-4">
-                                <i class="fas fa-info-circle text-blue-500 text-2xl"></i>
-                                <div>
-                                    <p class="text-blue-700 mb-0">
-                                        Tài khoản của bạn đã được kích hoạt. Bạn có thể đăng nhập bất cứ lúc nào.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+                        <p class="text-lg text-gray-600 mb-8">
+                            Tài khoản của bạn đã được kích hoạt. Bạn có thể đăng nhập bất cứ lúc nào.
+                        </p>
                     }
                     else
                     {
-                        <div class="bg-emerald-50 border-l-4 border-emerald-500 rounded-lg p-6 mb-8 animate-fade-in delay-200">
-                            <div class="flex items-start gap-4">
-                                <i class="fas fa-gift text-emerald-500 text-2xl"></i>
-                                <div>
-                                    <h6 class="font-semibold text-emerald-900 mb-2">
-                                        <i class="fas fa-gift me-2"></i>Chào mừng bạn đến với STEMify!
-                                    </h6>
-                                    <p class="text-emerald-700 mb-0">
-                                        Tài khoản của bạn đã được kích hoạt thành công. 
-                                        Chúng tôi đã gửi email chào mừng với thông tin hướng dẫn sử dụng.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+                        <p class="text-lg text-gray-600 mb-2">
+                            @ViewBag.SuccessMessage
+                        </p>
+                        <p class="text-base text-gray-500 mb-8">
+                            Chúng tôi đã gửi email chào mừng với thông tin hướng dẫn sử dụng.
+                        </p>
                     }
 
                     <!-- Next Steps -->
-                    <div class="bg-gray-50 rounded-xl p-6 mb-8 animate-fade-in delay-300">
-                        <div class="flex items-start gap-4 mb-6">
-                            <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
-                                <i class="fas fa-rocket text-white text-xl"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-semibold text-gray-900 text-lg mb-1">Bước tiếp theo</h3>
-                                <p class="text-gray-600 text-sm">Bắt đầu hành trình học tập của bạn</p>
-                            </div>
-                        </div>
+                    <div class="bg-gray-50 rounded-lg p-6 mb-4 text-left max-w-xl mx-auto">
+                        <h3 class="font-medium text-gray-900 mb-4 flex items-center gap-2">
+                            <i class="fas fa-rocket text-blue-500"></i>
+                            Bước tiếp theo
+                        </h3>
+                        <ol class="space-y-3 text-sm text-gray-600">
+                            <li class="flex items-start gap-3">
+                                <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-medium flex-shrink-0 mt-0.5">1</span>
+                                <span>Đăng nhập vào tài khoản của bạn</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-medium flex-shrink-0 mt-0.5">2</span>
+                                <span>Hoàn thiện thông tin hồ sơ cá nhân</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-medium flex-shrink-0 mt-0.5">3</span>
+                                <span>Khám phá các tính năng của STEMify</span>
+                            </li>
+                        </ol>
+                    </div>
 
-                        <ul class="space-y-3">
-                            <li class="flex items-center gap-3 bg-white rounded-lg p-4 border border-gray-200">
-                                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-blue-500 text-white font-semibold text-sm flex-shrink-0">1</span>
-                                <span class="text-gray-700">Đăng nhập vào tài khoản của bạn</span>
+                    <!-- CTA Button -->
+                    <a asp-action="Login" class="inline-block bg-sky-500 hover:bg-sky-600 text-white font-medium px-10 py-3 rounded-lg transition-colors duration-200 text-base">
+                        Đăng nhập ngay
+                    </a>
+                </div>
+            }
+            else
+            {
+                <!-- Error State - Card -->
+                <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-5 md:p-12 text-center animate-fade-in">
+
+                    <!-- Icon -->
+                    <div class="mb-4">
+                        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-rose-50">
+                            <i class="fas fa-times-circle text-3xl text-rose-500"></i>
+                        </div>
+                    </div>
+
+                    <!-- Title -->
+                    <h1 class="text-2xl font-bold text-gray-800 mb-2">
+                        Liên kết xác nhận đã hết hạn
+                    </h1>
+
+                    <!-- Instructions -->
+                    <p class="text-base text-gray-600 max-w-xl mx-auto mb-6">
+                        Liên kết xác nhận email có thể đã hết hạn hoặc không hợp lệ.
+                        Vui lòng yêu cầu gửi lại email xác nhận mới.
+                    </p>
+
+                    <!-- Info Box -->
+                    <div class="bg-slate-50 rounded-lg p-6 mb-8 text-left max-w-xl mx-auto">
+                        <h3 class="font-medium text-gray-900 mb-3">Các nguyên nhân có thể:</h3>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-circle text-gray-400 text-xs mt-1.5"></i>
+                                <span>Liên kết đã hết hạn (sau 24 giờ)</span>
                             </li>
-                            <li class="flex items-center gap-3 bg-white rounded-lg p-4 border border-gray-200">
-                                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-emerald-500 text-white font-semibold text-sm flex-shrink-0">2</span>
-                                <span class="text-gray-700">Hoàn thiện thông tin hồ sơ cá nhân</span>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-circle text-gray-400 text-xs mt-1.5"></i>
+                                <span>Liên kết không chính xác hoặc bị hỏng</span>
                             </li>
-                            <li class="flex items-center gap-3 bg-white rounded-lg p-4 border border-gray-200">
-                                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-amber-500 text-white font-semibold text-sm flex-shrink-0">3</span>
-                                <span class="text-gray-700">Khám phá các tính năng của STEMify</span>
-                            </li>
-                            <li class="flex items-center gap-3 bg-white rounded-lg p-4 border border-gray-200">
-                                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-cyan-500 text-white font-semibold text-sm flex-shrink-0">4</span>
-                                <span class="text-gray-700">Bắt đầu hành trình học tập STEM</span>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-circle text-gray-400 text-xs mt-1.5"></i>
+                                <span>Email đã được xác nhận trước đó</span>
                             </li>
                         </ul>
                     </div>
 
-                    <!-- CTA Button -->
-                    <div class="text-center animate-fade-in delay-400">
-                        <a asp-action="Login" class="inline-flex items-center gap-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-semibold px-8 py-4 rounded-full hover:shadow-xl hover:scale-105 transition-all duration-300">
-                            <i class="fas fa-sign-in-alt"></i>
-                            <span>Đăng nhập ngay</span>
-                            <i class="fas fa-arrow-right"></i>
+                    <!-- Primary Action -->
+                    @if (!string.IsNullOrEmpty(ViewBag.UserId))
+                    {
+                        <a asp-action="EmailConfirmationSent" class="inline-block bg-sky-500 hover:bg-sky-600 text-white font-medium px-10 py-3 rounded-lg transition-colors duration-200 text-base mb-4">
+                            Gửi lại liên kết xác nhận
                         </a>
-                    </div>
-                }
-                else
-                {
-                    <!-- Error Message -->
-                    <div class="bg-rose-50 border-l-4 border-rose-500 rounded-lg p-6 mb-8 animate-fade-in delay-100">
-                        <div class="flex items-start gap-4">
-                            <i class="fas fa-exclamation-triangle text-rose-500 text-2xl mt-1"></i>
-                            <div>
-                                <h3 class="font-semibold text-rose-900 text-lg mb-1">Đã xảy ra lỗi</h3>
-                                <p class="text-rose-700">@ViewBag.ErrorMessage</p>
-                            </div>
-                        </div>
-                    </div>
+                    }
+                    else
+                    {
+                        <a asp-action="Register" class="inline-block bg-sky-500 hover:bg-sky-600 text-white font-medium px-10 py-3 rounded-lg transition-colors duration-200 text-base mb-4">
+                            Đăng ký lại
+                        </a>
+                    }
 
-                    <!-- Info Cards -->
-                    <div class="grid md:grid-cols-2 gap-6 mb-8 animate-fade-in delay-200">
-                        <div class="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-xl p-6 border border-amber-100">
-                            <div class="w-14 h-14 bg-amber-500 rounded-full flex items-center justify-center mb-4">
-                                <i class="fas fa-lightbulb text-white text-2xl"></i>
-                            </div>
-                            <h3 class="font-semibold text-gray-900 mb-3">Các nguyên nhân có thể:</h3>
-                            <ul class="space-y-2 text-sm text-gray-600">
-                                <li class="flex items-start gap-2">
-                                    <i class="fas fa-circle text-amber-400 text-xs mt-1.5"></i>
-                                    <span>Liên kết đã hết hạn (sau 24 giờ)</span>
-                                </li>
-                                <li class="flex items-start gap-2">
-                                    <i class="fas fa-circle text-amber-400 text-xs mt-1.5"></i>
-                                    <span>Liên kết không chính xác hoặc bị hỏng</span>
-                                </li>
-                                <li class="flex items-start gap-2">
-                                    <i class="fas fa-circle text-amber-400 text-xs mt-1.5"></i>
-                                    <span>Email đã được xác nhận trước đó</span>
-                                </li>
-                            </ul>
-                        </div>
-
-                        <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-6 border border-blue-100">
-                            <div class="w-14 h-14 bg-blue-500 rounded-full flex items-center justify-center mb-4">
-                                <i class="fas fa-tools text-white text-2xl"></i>
-                            </div>
-                            <h3 class="font-semibold text-gray-900 mb-3">Giải pháp:</h3>
-                            @if (!string.IsNullOrEmpty(ViewBag.UserId))
-                            {
-                                <p class="text-sm text-gray-600 mb-3">Bạn có thể yêu cầu gửi lại email xác nhận:</p>
-                                <div class="text-center">
-                                    <a asp-action="EmailConfirmationSent" class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold px-4 py-2 rounded-full hover:shadow-lg hover:scale-105 transition-all duration-300 text-sm">
-                                        <i class="fas fa-redo"></i>
-                                        <span>Yêu cầu email mới</span>
-                                    </a>
-                                </div>
-                            }
-                            else
-                            {
-                                <p class="text-sm text-gray-600 mb-2">Hãy thử các cách sau:</p>
-                                <ol class="space-y-2 text-sm text-gray-600 mb-0">
-                                    <li class="flex items-start gap-2">
-                                        <span class="flex items-center justify-center w-5 h-5 rounded-full bg-blue-500 text-white text-xs font-semibold flex-shrink-0 mt-0.5">1</span>
-                                        <span>Đăng ký lại với email khác</span>
-                                    </li>
-                                    <li class="flex items-start gap-2">
-                                        <span class="flex items-center justify-center w-5 h-5 rounded-full bg-blue-500 text-white text-xs font-semibold flex-shrink-0 mt-0.5">2</span>
-                                        <span>Kiểm tra email xác nhận mới nhất</span>
-                                    </li>
-                                    <li class="flex items-start gap-2">
-                                        <span class="flex items-center justify-center w-5 h-5 rounded-full bg-blue-500 text-white text-xs font-semibold flex-shrink-0 mt-0.5">3</span>
-                                        <span>Liên hệ bộ phận hỗ trợ</span>
-                                    </li>
-                                </ol>
-                            }
-                        </div>
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center animate-fade-in delay-300">
+                    <!-- Secondary Link -->
+                    <div class="text-base text-gray-600">
                         @if (!string.IsNullOrEmpty(ViewBag.UserId))
                         {
-                            <a asp-action="EmailConfirmationSent" class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold px-6 py-3 rounded-full hover:shadow-lg hover:scale-105 transition-all duration-300">
-                                <i class="fas fa-redo"></i>
-                                <span>Yêu cầu email mới</span>
-                            </a>
+                            <span>Bạn có thể </span>
+                            <a asp-action="Register" class="text-blue-500 hover:text-blue-700 font-medium transition-colors">nhập lại email</a>
+                            <span> nếu email đã nhập không chính xác.</span>
                         }
-
-                        <a href="mailto:support@stemify.com" class="inline-flex items-center gap-2 bg-white text-gray-700 font-semibold px-6 py-3 rounded-full border-2 border-gray-300 hover:border-gray-400 hover:shadow-lg hover:scale-105 transition-all duration-300">
-                            <i class="fas fa-envelope"></i>
-                            <span>Liên hệ hỗ trợ</span>
-                        </a>
+                        else
+                        {
+                            <span>Đã có tài khoản? </span>
+                            <a asp-action="Login" class="text-blue-500 hover:text-blue-700 font-medium transition-colors">Đăng nhập</a>
+                        }
                     </div>
-
-                    <!-- Secondary Actions -->
-                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mt-6 animate-fade-in delay-400">
-                        <a asp-action="Register" class="inline-flex items-center gap-2 text-blue-600 font-medium hover:text-blue-700 transition-colors">
-                            <i class="fas fa-user-plus"></i>
-                            <span>Đăng ký lại</span>
-                        </a>
-
-                        <span class="text-gray-400">hoặc</span>
-
-                        <a asp-action="Login" class="inline-flex items-center gap-2 text-blue-600 font-medium hover:text-blue-700 transition-colors">
-                            <i class="fas fa-sign-in-alt"></i>
-                            <span>Đăng nhập</span>
-                        </a>
-                    </div>
-                }
-
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <div class="text-center mt-8 text-gray-600 text-sm animate-fade-in delay-400">
-            <p>Cần trợ giúp? <a href="mailto:support@stemify.com" class="text-blue-600 hover:text-blue-700 font-medium">Liên hệ với chúng tôi</a></p>
+                </div>
+            }
         </div>
     </div>
 
+    <!-- Footer - Fixed at bottom -->
+    <footer>
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center text-sm text-gray-600">
+                <span>Cần trợ giúp?</span>
+                <a href="mailto:support@stemify.com" class="text-blue-500 hover:text-blue-700 font-medium transition-colors">
+                    Liên hệ hỗ trợ
+                </a>
+            </div>
+        </div>
+    </footer>
+
 </body>
 </html>
-
-<style>
-    .min-vh-100 {
-        min-height: 100vh !important;
-    }
-
-    .shadow-2xl {
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
-    }
-
-    .card {
-        border: none !important;
-    }
-
-    .btn {
-        border-radius: 25px !important;
-        font-weight: 600 !important;
-        transition: all 0.3s ease !important;
-    }
-
-    .btn:hover {
-        transform: translateY(-2px) !important;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
-    }
-
-    .btn-group .btn {
-        border-radius: 0 !important;
-    }
-
-    .btn-group .btn:first-child {
-        border-radius: 25px 0 0 25px !important;
-    }
-
-    .btn-group .btn:last-child {
-        border-radius: 0 25px 25px 0 !important;
-    }
-
-    .alert {
-        border-radius: 15px !important;
-        border: none !important;
-    }
-
-    .badge {
-        font-size: 0.75em !important;
-    }
-
-    @@keyframes pulse {
-        0% { transform: scale(1); }
-        50% { transform: scale(1.05); }
-        100% { transform: scale(1); }
-    }
-
-    .fa-check-circle, .fa-times-circle {
-        animation: pulse 2s infinite;
-    }
-</style>
-
