@@ -19,7 +19,7 @@ service OrderService {
   // Mark order as paid
   rpc MarkPaid(MarkOrderPaidRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
-      post: "/orders/{order_id}:mark-paid"
+      post: "/api/orders/{orderId}:mark-paid"
       body: "*"
     };
   }
@@ -27,7 +27,7 @@ service OrderService {
   // Mark payment failed
   rpc MarkPaymentFailed(MarkOrderPaymentFailedRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
-      post: "/orders/{order_id}:mark-payment-failed"
+      post: "/api/orders/{orderId}:mark-payment-failed"
       body: "*"
     };
   }
@@ -35,20 +35,20 @@ service OrderService {
   // Cancel order (compensation)
   rpc CancelOrder(CancelOrderRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
-      post: "/orders/{order_id}:cancel"
+      post: "/api/orders/{orderId}:cancel"
       body: "*"
     };
   }
 
    rpc GetOrder (GetOrderRequest) returns (OrderResponse) {
     option (google.api.http) = {
-        get: "/api/orders/{id}"
+        get: "/api/orders/{orderId}"
     };
   }
 }
 
 message CreateOrderRequest {
-  int32 quoteId = 1;
+  string quoteId = 1;
   string userId = 2;
   int32 cartId = 3;
 }
