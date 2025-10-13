@@ -1,4 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Encodings.Web;
+using Identity.Application.Common.Interfaces.Services;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication;
@@ -13,18 +15,21 @@ public class AccountController : Controller
     private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<ApplicationRole> _roleManager;
+    private readonly IEmailService _emailService;
     private readonly ILogger<AccountController> _logger;
 
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
         RoleManager<ApplicationRole> roleManager,
+        IEmailService emailService,
         ILogger<AccountController> logger
     )
     {
         _signInManager = signInManager;
         _userManager = userManager;
         _roleManager = roleManager;
+        _emailService = emailService;
         _logger = logger;
     }
 
@@ -55,6 +60,20 @@ public class AccountController : Controller
             || user.Status == Domain.Enums.UserStatus.Locked)
         {
             ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+            return View(model);
+        }
+
+        // Check if email is confirmed
+        if (!await _userManager.IsEmailConfirmedAsync(user))
+        {
+            _logger.LogWarning("Login attempt with unconfirmed email: {Email}", model.Email);
+            ModelState.AddModelError(string.Empty, 
+                "Bạn cần xác nhận email trước khi đăng nhập. Vui lòng kiểm tra hộp thư và nhấn vào liên kết xác nhận.");
+            
+            // Provide option to resend confirmation email
+            TempData["UnconfirmedEmail"] = model.Email;
+            TempData["ShowResendOption"] = true;
+            
             return View(model);
         }
 
@@ -204,31 +223,19 @@ public class AccountController : Controller
                     return View(model);
                 }
 
-                // Ensure role exists
+                // Verify role exists (roles should be seeded during app startup)
                 if (!await _roleManager.RoleExistsAsync(roleName))
                 {
-                    var createRole = await _roleManager.CreateAsync(
-                        new ApplicationRole
-                        {
-                            Id = Guid.NewGuid(),
-                            Name = roleName,
-                            NormalizedName = roleName.ToUpper(),
-                        }
+                    _logger.LogError(
+                        "Role {Role} does not exist! This indicates seeding failed during app startup. User registration cannot proceed.",
+                        roleName
                     );
-                    if (!createRole.Succeeded)
-                    {
-                        _logger.LogError(
-                            "Failed to create role {Role}: {Errors}",
-                            roleName,
-                            string.Join(", ", createRole.Errors.Select(e => e.Description))
-                        );
-                        await _userManager.DeleteAsync(user);
-                        ModelState.AddModelError(
-                            string.Empty,
-                            "Failed to prepare role. Please try again."
-                        );
-                        return View(model);
-                    }
+                    await _userManager.DeleteAsync(user);
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "System error: User role not available. Please contact administrator."
+                    );
+                    return View(model);
                 }
 
                 // Add user to role (creates AspNetUserRoles row)
@@ -255,14 +262,34 @@ public class AccountController : Controller
                     roleName
                 );
 
-                await _signInManager.SignInAsync(user, isPersistent: false);
+                // Generate email confirmation token
+                var emailToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+                
+                // Create confirmation callback URL
+                var callbackUrl = Url.Action(
+                    "ConfirmEmail", 
+                    "Account",
+                    new { userId = user.Id, code = emailToken },
+                    protocol: Request.Scheme
+                ) ?? throw new InvalidOperationException("Failed to generate confirmation URL");
 
-                if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-                {
-                    return Redirect(returnUrl);
-                }
+                // Send email confirmation
+                await _emailService.SendEmailConfirmationAsync(
+                    user.Email!, 
+                    emailToken, 
+                    callbackUrl
+                );
 
-                return RedirectToAction("Login", "Account");
+                _logger.LogInformation(
+                    "Email confirmation sent to {Email}",
+                    model.Email
+                );
+
+                // Redirect to email confirmation page instead of signing in
+                TempData["SuccessMessage"] = $"Tài khoản đã được tạo thành công! Vui lòng kiểm tra email {model.Email} để xác nhận tài khoản.";
+                TempData["UserEmail"] = model.Email;
+                
+                return RedirectToAction("EmailConfirmationSent", "Account");
             }
 
             foreach (var error in result.Errors)
@@ -369,6 +396,121 @@ public class AccountController : Controller
 
         _logger.LogWarning("Consent flow completed but no valid redirect URL found");
         return RedirectToAction("Index", "Home");
+    }
+
+    /// <summary>
+    /// Show email confirmation sent page
+    /// </summary>
+    [HttpGet]
+    public IActionResult EmailConfirmationSent()
+    {
+        ViewBag.SuccessMessage = TempData["SuccessMessage"];
+        ViewBag.UserEmail = TempData["UserEmail"];
+        return View();
+    }
+
+    /// <summary>
+    /// Confirm email address using token
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ConfirmEmail(string userId, string code)
+    {
+        if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(code))
+        {
+            ViewBag.ErrorMessage = "Liên kết xác nhận email không hợp lệ.";
+            return View("EmailConfirmationResult");
+        }
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null)
+        {
+            ViewBag.ErrorMessage = "Không tìm thấy người dùng.";
+            return View("EmailConfirmationResult");
+        }
+
+        if (user.EmailConfirmed)
+        {
+            ViewBag.SuccessMessage = "Email đã được xác nhận trước đó.";
+            ViewBag.IsAlreadyConfirmed = true;
+            return View("EmailConfirmationResult");
+        }
+
+        var result = await _userManager.ConfirmEmailAsync(user, code);
+        if (result.Succeeded)
+        {
+            _logger.LogInformation("Email confirmed for user {Email}", user.Email);
+
+            // Send welcome email after successful confirmation
+            await _emailService.SendWelcomeEmailAsync(
+                user.Email!,
+                user.FirstName,
+                user.Role.ToString()
+            );
+
+            ViewBag.SuccessMessage = "Email đã được xác nhận thành công! Bạn có thể đăng nhập ngay bây giờ.";
+            ViewBag.UserEmail = user.Email;
+            return View("EmailConfirmationResult");
+        }
+
+        ViewBag.ErrorMessage = "Có lỗi xảy ra khi xác nhận email. Liên kết có thể đã hết hạn.";
+        ViewBag.UserId = userId;
+        return View("EmailConfirmationResult");
+    }
+
+    /// <summary>
+    /// Resend email confirmation
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResendEmailConfirmation(string email)
+    {
+        if (string.IsNullOrEmpty(email))
+        {
+            TempData["ErrorMessage"] = "Vui lòng cung cấp địa chỉ email.";
+            return RedirectToAction("EmailConfirmationSent");
+        }
+
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user == null)
+        {
+            // Don't reveal that the user does not exist
+            TempData["SuccessMessage"] = "Nếu email tồn tại, email xác nhận đã được gửi lại.";
+            return RedirectToAction("EmailConfirmationSent");
+        }
+
+        if (user.EmailConfirmed)
+        {
+            TempData["InfoMessage"] = "Email đã được xác nhận trước đó.";
+            return RedirectToAction("Login");
+        }
+
+        try
+        {
+            var emailToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var callbackUrl = Url.Action(
+                "ConfirmEmail",
+                "Account",
+                new { userId = user.Id, code = emailToken },
+                protocol: Request.Scheme
+            ) ?? throw new InvalidOperationException("Failed to generate confirmation URL");
+
+            await _emailService.SendEmailConfirmationAsync(
+                user.Email!,
+                emailToken,
+                callbackUrl
+            );
+
+            _logger.LogInformation("Email confirmation resent to {Email}", user.Email);
+            TempData["SuccessMessage"] = $"Email xác nhận đã được gửi lại đến {email}.";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to resend email confirmation to {Email}", email);
+            TempData["ErrorMessage"] = "Có lỗi xảy ra khi gửi email. Vui lòng thử lại sau.";
+        }
+
+        TempData["UserEmail"] = email;
+        return RedirectToAction("EmailConfirmationSent");
     }
 }
 

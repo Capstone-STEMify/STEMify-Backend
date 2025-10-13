@@ -85,12 +85,7 @@ public class EmailService : IEmailService, IDisposable
         {
             _logger.LogError(ex, "Failed to send email to {Recipients} with subject: {Subject}", 
                 GetRecipientsString(mailRequest), mailRequest.Subject);
-            
-            // In development, log and continue; in production, rethrow
-            if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Development")
-            {
-                throw;
-            }
+            throw;
         }
     }
 

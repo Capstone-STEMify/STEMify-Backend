@@ -1,119 +1,237 @@
-@{
-    ViewData["Title"] = "Xác nhận Email";
-}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @@keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow-lg">
-                <div class="card-header bg-primary text-white text-center">
-                    <h3><i class="fas fa-envelope"></i> Kiểm tra Email của bạn</h3>
+        @@keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @@keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .animate-scale-in {
+            animation: scaleIn 0.5s ease-out forwards;
+        }
+
+        .animate-pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+
+    <div class="w-full max-w-4xl">
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden animate-scale-in">
+
+            <!-- Header Section -->
+            <div class="px-8 py-12 text-center text-white relative overflow-hidden" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="absolute inset-0 opacity-10">
+                    <div class="absolute top-0 left-0 w-64 h-64 bg-white rounded-full -translate-x-32 -translate-y-32"></div>
+                    <div class="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full translate-x-32 translate-y-32"></div>
                 </div>
-                <div class="card-body p-4">
-                    @if (!string.IsNullOrEmpty(ViewBag.SuccessMessage))
-                    {
-                        <div class="alert alert-success" role="alert">
-                            <i class="fas fa-check-circle"></i> @ViewBag.SuccessMessage
-                        </div>
-                    }
 
-                    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
-                    {
-                        <div class="alert alert-danger" role="alert">
-                            <i class="fas fa-exclamation-triangle"></i> @ViewBag.ErrorMessage
-                        </div>
-                    }
-
-                    <div class="text-center mb-4">
-                        <i class="fas fa-mail-bulk text-primary" style="font-size: 4rem;"></i>
+                <div class="relative z-10">
+                    <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-white/20 backdrop-blur-sm mb-6">
+                        <i class="fas fa-envelope-open-text text-5xl"></i>
                     </div>
 
+                    <h1 class="text-3xl font-bold mb-3">Kiểm tra Email của bạn</h1>
+
+                    <p class="text-lg text-white/90">
+                        Chúng tôi đã gửi liên kết xác nhận tài khoản
+                    </p>
+                </div>
+            </div>
+
+            <!-- Content Section -->
+            <div class="p-8 md:p-12">
+                @if (!string.IsNullOrEmpty(ViewBag.SuccessMessage))
+                {
+                    <div class="bg-emerald-50 border-l-4 border-emerald-500 rounded-lg p-6 mb-8 animate-fade-in">
+                        <div class="flex items-start gap-4">
+                            <i class="fas fa-check-circle text-emerald-500 text-2xl mt-1"></i>
+                            <div>@ViewBag.SuccessMessage</div>
+                        </div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+                {
+                    <div class="bg-rose-50 border-l-4 border-rose-500 rounded-lg p-6 mb-8 animate-fade-in">
+                        <div class="flex items-start gap-4">
+                            <i class="fas fa-exclamation-triangle text-rose-500 text-2xl mt-1"></i>
+                            <div>@ViewBag.ErrorMessage</div>
+                        </div>
+                    </div>
+                }
+
+                <div class="text-center mb-8">
+                    <div class="position-relative mb-6">
+                        <div class="w-32 h-32 rounded-full mx-auto mb-6 animate-pulse" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);">
+                            <i class="fas fa-paper-plane text-white text-4xl"></i>
+                        </div>
+                    </div>
+
+                    <h2 class="mb-4 text-2xl font-bold">Email xác nhận đã được gửi!</h2>
+                    @if (!string.IsNullOrEmpty(ViewBag.UserEmail))
+                    {
+                        <div class="mb-6 p-4 rounded-2xl" style="background: rgba(102, 126, 234, 0.1); border-left: 4px solid #667eea;">
+                            <p class="mb-2 text-gray-600">Đã gửi đến địa chỉ:</p>
+                            <h4 class="mb-0 text-blue-600 font-semibold">@ViewBag.UserEmail</h4>
+                        </div>
+                    }
+
+                </div>
+
+                <!-- Info Cards -->
+                <div class="grid md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-6 border border-blue-100">
+                        <div class="w-14 h-14 bg-blue-500 rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-search text-white text-2xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Tìm email</h3>
+                        <p class="text-gray-600 text-sm">Kiểm tra hộp thư đến hoặc thư mục spam</p>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-xl p-6 border border-amber-100">
+                        <div class="w-14 h-14 bg-amber-500 rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-clock text-white text-2xl"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Hiệu lực</h3>
+                        <p class="text-gray-600 text-sm">Liên kết hết hạn sau 24 giờ</p>
+                    </div>
+                </div>
+
+                <!-- Steps Card -->
+                <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-6 mb-8">
+                    <div class="flex items-start gap-4 mb-4">
+                        <i class="fas fa-lightbulb text-purple-500 text-2xl mt-1"></i>
+                        <div>
+                            <h3 class="font-semibold text-gray-900 text-lg mb-2">Các bước thực hiện:</h3>
+                            <ol class="space-y-2 text-sm text-gray-600">
+                                <li class="flex items-start gap-2">
+                                    <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-500 text-white text-xs font-semibold flex-shrink-0 mt-0.5">1</span>
+                                    <span>Kiểm tra hộp thư đến trong email của bạn</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-500 text-white text-xs font-semibold flex-shrink-0 mt-0.5">2</span>
+                                    <span>Tìm email từ <strong>STEMify Platform</strong></span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-500 text-white text-xs font-semibold flex-shrink-0 mt-0.5">3</span>
+                                    <span>Nhấn vào nút <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-purple-100 text-purple-800">Xác Nhận Email</span> trong email</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="flex items-center justify-center w-6 h-6 rounded-full bg-purple-500 text-white text-xs font-semibold flex-shrink-0 mt-0.5">4</span>
+                                    <span>Sau khi xác nhận, bạn có thể đăng nhập vào hệ thống</span>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Section -->
+                <div class="bg-gradient-to-br from-pink-50 to-rose-50 rounded-xl p-6 mb-8">
                     <div class="text-center mb-4">
-                        <h4>Email xác nhận đã được gửi!</h4>
+                        <i class="fas fa-question-circle text-pink-400 text-3xl mb-3"></i>
+                        <h3 class="font-semibold text-gray-900 text-lg mb-2">Không nhận được email?</h3>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
                         @if (!string.IsNullOrEmpty(ViewBag.UserEmail))
                         {
-                            <p class="text-muted">
-                                Chúng tôi đã gửi email xác nhận đến: <br>
-                                <strong>@ViewBag.UserEmail</strong>
-                            </p>
+                            <form asp-action="ResendEmailConfirmation" method="post" class="flex-1">
+                                <input type="hidden" name="email" value="@ViewBag.UserEmail" />
+                                <button type="submit" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold px-6 py-3 rounded-full hover:shadow-lg hover:scale-105 transition-all duration-300">
+                                    <i class="fas fa-redo me-2"></i>Gửi lại email xác nhận
+                                </button>
+                            </form>
                         }
-                    </div>
 
-                    <div class="alert alert-info">
-                        <h6><i class="fas fa-info-circle"></i> Hướng dẫn:</h6>
-                        <ol>
-                            <li>Kiểm tra hộp thư đến trong email của bạn</li>
-                            <li>Tìm email từ <strong>STEMify Platform</strong></li>
-                            <li>Nhấn vào liên kết <strong>"Xác Nhận Email"</strong> trong email</li>
-                            <li>Sau khi xác nhận, bạn có thể đăng nhập vào hệ thống</li>
-                        </ol>
-                    </div>
-
-                    <div class="alert alert-warning">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        <strong>Lưu ý:</strong> 
-                        <ul class="mb-0 mt-2">
-                            <li>Kiểm tra cả thư mục <strong>Spam/Junk</strong> nếu không thấy email</li>
-                            <li>Liên kết xác nhận có hiệu lực trong <strong>24 giờ</strong></li>
-                        </ul>
-                    </div>
-
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <div class="card bg-light">
-                                <div class="card-body">
-                                    <h6>Không nhận được email?</h6>
-                                    @if (!string.IsNullOrEmpty(ViewBag.UserEmail))
-                                    {
-                                        <form asp-action="ResendEmailConfirmation" method="post" class="d-inline">
-                                            <input type="hidden" name="email" value="@ViewBag.UserEmail" />
-                                            <button type="submit" class="btn btn-outline-primary btn-sm">
-                                                <i class="fas fa-redo"></i> Gửi lại email xác nhận
-                                            </button>
-                                        </form>
-                                    }
-                                    <div class="mt-2">
-                                        <small class="text-muted">
-                                            Hoặc liên hệ hỗ trợ: <strong>support@stemify.com</strong>
-                                        </small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="text-center mt-4">
-                        <a asp-action="Login" class="btn btn-secondary">
-                            <i class="fas fa-arrow-left"></i> Quay lại trang đăng nhập
+                        <a href="mailto:support@stemify.com" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white text-gray-700 font-semibold px-6 py-3 rounded-full border-2 border-gray-300 hover:border-gray-400 hover:shadow-lg hover:scale-105 transition-all duration-300">
+                            <i class="fas fa-envelope"></i>
+                            <span>Liên hệ hỗ trợ</span>
                         </a>
                     </div>
                 </div>
+
+                <!-- Back Button -->
+                <div class="text-center">
+                    <a asp-action="Login" class="inline-flex items-center gap-3 bg-gradient-to-r from-gray-500 to-gray-600 text-white font-semibold px-8 py-4 rounded-full hover:shadow-xl hover:scale-105 transition-all duration-300">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Quay lại trang đăng nhập</span>
+                    </a>
+                </div>
             </div>
         </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8 text-gray-600 text-sm">
+            <p>Cần trợ giúp? <a href="mailto:support@stemify.com" class="text-purple-600 hover:text-purple-700 font-medium">Liên hệ với chúng tôi</a></p>
+        </div>
     </div>
-</div>
+
+</body>
+</html>
 
 <style>
-    .container {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
+    .min-vh-100 {
+        min-height: 100vh !important;
     }
-    
+
+    .shadow-2xl {
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+    }
+
     .card {
-        border-radius: 15px;
-        border: none;
+        border: none !important;
     }
-    
-    .card-header {
-        border-radius: 15px 15px 0 0 !important;
-    }
-    
+
     .btn {
-        border-radius: 25px;
+        border-radius: 25px !important;
+        font-weight: 600 !important;
+        transition: all 0.3s ease !important;
     }
-    
+
+    .btn:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+    }
+
     .alert {
-        border-radius: 10px;
+        border-radius: 15px !important;
+        border: none !important;
+    }
+
+    .badge {
+        font-size: 0.75em !important;
+    }
+
+    @@keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    .fa-paper-plane {
+        animation: pulse 2s infinite;
     }
 </style>
+

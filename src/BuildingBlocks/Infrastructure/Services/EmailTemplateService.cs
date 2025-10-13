@@ -437,7 +437,7 @@ public class EmailTemplateService : IEmailTemplateService
 </html>");
 
         // Vietnamese welcome email template (from Identity service)
-        RegisterTemplate("welcome-vi", @"Chào mừng đến với STEMify Platform! 🎉
+        RegisterTemplate("welcome-vi", @"Chào mừng đến với STEMify Platform!
 <!DOCTYPE html>
 <html>
 <head>
