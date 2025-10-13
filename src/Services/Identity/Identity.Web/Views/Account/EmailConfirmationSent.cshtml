@@ -1,0 +1,119 @@
+@{
+    ViewData["Title"] = "Xác nhận Email";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3><i class="fas fa-envelope"></i> Kiểm tra Email của bạn</h3>
+                </div>
+                <div class="card-body p-4">
+                    @if (!string.IsNullOrEmpty(ViewBag.SuccessMessage))
+                    {
+                        <div class="alert alert-success" role="alert">
+                            <i class="fas fa-check-circle"></i> @ViewBag.SuccessMessage
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            <i class="fas fa-exclamation-triangle"></i> @ViewBag.ErrorMessage
+                        </div>
+                    }
+
+                    <div class="text-center mb-4">
+                        <i class="fas fa-mail-bulk text-primary" style="font-size: 4rem;"></i>
+                    </div>
+
+                    <div class="text-center mb-4">
+                        <h4>Email xác nhận đã được gửi!</h4>
+                        @if (!string.IsNullOrEmpty(ViewBag.UserEmail))
+                        {
+                            <p class="text-muted">
+                                Chúng tôi đã gửi email xác nhận đến: <br>
+                                <strong>@ViewBag.UserEmail</strong>
+                            </p>
+                        }
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> Hướng dẫn:</h6>
+                        <ol>
+                            <li>Kiểm tra hộp thư đến trong email của bạn</li>
+                            <li>Tìm email từ <strong>STEMify Platform</strong></li>
+                            <li>Nhấn vào liên kết <strong>"Xác Nhận Email"</strong> trong email</li>
+                            <li>Sau khi xác nhận, bạn có thể đăng nhập vào hệ thống</li>
+                        </ol>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Lưu ý:</strong> 
+                        <ul class="mb-0 mt-2">
+                            <li>Kiểm tra cả thư mục <strong>Spam/Junk</strong> nếu không thấy email</li>
+                            <li>Liên kết xác nhận có hiệu lực trong <strong>24 giờ</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6>Không nhận được email?</h6>
+                                    @if (!string.IsNullOrEmpty(ViewBag.UserEmail))
+                                    {
+                                        <form asp-action="ResendEmailConfirmation" method="post" class="d-inline">
+                                            <input type="hidden" name="email" value="@ViewBag.UserEmail" />
+                                            <button type="submit" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-redo"></i> Gửi lại email xác nhận
+                                            </button>
+                                        </form>
+                                    }
+                                    <div class="mt-2">
+                                        <small class="text-muted">
+                                            Hoặc liên hệ hỗ trợ: <strong>support@stemify.com</strong>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a asp-action="Login" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại trang đăng nhập
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+    }
+    
+    .card {
+        border-radius: 15px;
+        border: none;
+    }
+    
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+    }
+    
+    .btn {
+        border-radius: 25px;
+    }
+    
+    .alert {
+        border-radius: 10px;
+    }
+</style>

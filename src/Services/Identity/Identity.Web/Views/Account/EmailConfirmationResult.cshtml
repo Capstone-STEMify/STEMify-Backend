@@ -1,0 +1,173 @@
+@{
+    ViewData["Title"] = "Kết quả Xác nhận Email";
+    var isSuccess = !string.IsNullOrEmpty(ViewBag.SuccessMessage);
+    var isAlreadyConfirmed = ViewBag.IsAlreadyConfirmed == true;
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-header @(isSuccess ? "bg-success" : "bg-danger") text-white text-center">
+                    <h3>
+                        <i class="fas @(isSuccess ? "fa-check-circle" : "fa-times-circle")"></i> 
+                        @(isSuccess ? "Xác nhận thành công!" : "Xác nhận thất bại")
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    
+                    @if (isSuccess)
+                    {
+                        <div class="text-center mb-4">
+                            <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                        </div>
+                        
+                        <div class="alert alert-success text-center" role="alert">
+                            <h5><i class="fas fa-thumbs-up"></i> @ViewBag.SuccessMessage</h5>
+                        </div>
+
+                        @if (isAlreadyConfirmed)
+                        {
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                Tài khoản của bạn đã được kích hoạt. Bạn có thể đăng nhập bất cứ lúc nào.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-success">
+                                <h6><i class="fas fa-gift"></i> Chào mừng bạn đến với STEMify!</h6>
+                                <p class="mb-0">
+                                    Tài khoản của bạn đã được kích hoạt thành công. 
+                                    Chúng tôi đã gửi email chào mừng với thông tin hướng dẫn sử dụng.
+                                </p>
+                            </div>
+                        }
+
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6><i class="fas fa-rocket"></i> Bước tiếp theo:</h6>
+                                <ul class="mb-0">
+                                    <li>Đăng nhập vào tài khoản của bạn</li>
+                                    <li>Hoàn thiện thông tin hồ sơ cá nhân</li>
+                                    <li>Khám phá các tính năng của STEMify</li>
+                                    <li>Bắt đầu hành trình học tập STEM</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a asp-action="Login" class="btn btn-success btn-lg">
+                                <i class="fas fa-sign-in-alt"></i> Đăng nhập ngay
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center mb-4">
+                            <i class="fas fa-times-circle text-danger" style="font-size: 4rem;"></i>
+                        </div>
+
+                        <div class="alert alert-danger text-center" role="alert">
+                            <h5><i class="fas fa-exclamation-triangle"></i> @ViewBag.ErrorMessage</h5>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-lightbulb"></i> Các nguyên nhân có thể:</h6>
+                            <ul class="mb-0">
+                                <li>Liên kết đã hết hạn (sau 24 giờ)</li>
+                                <li>Liên kết không chính xác hoặc bị hỏng</li>
+                                <li>Email đã được xác nhận trước đó</li>
+                                <li>Có lỗi kỹ thuật tạm thời</li>
+                            </ul>
+                        </div>
+
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6><i class="fas fa-tools"></i> Giải pháp:</h6>
+                                @if (!string.IsNullOrEmpty(ViewBag.UserId))
+                                {
+                                    <p>Bạn có thể yêu cầu gửi lại email xác nhận:</p>
+                                    <div class="text-center">
+                                        <a asp-action="EmailConfirmationSent" class="btn btn-primary">
+                                            <i class="fas fa-redo"></i> Yêu cầu email mới
+                                        </a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p>Hãy thử các cách sau:</p>
+                                    <ol class="mb-0">
+                                        <li>Đăng ký lại với email khác</li>
+                                        <li>Kiểm tra email xác nhận mới nhất</li>
+                                        <li>Liên hệ bộ phận hỗ trợ</li>
+                                    </ol>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <div class="btn-group" role="group">
+                                <a asp-action="Register" class="btn btn-outline-primary">
+                                    <i class="fas fa-user-plus"></i> Đăng ký lại
+                                </a>
+                                <a asp-action="Login" class="btn btn-outline-secondary">
+                                    <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                                </a>
+                            </div>
+                        </div>
+                    }
+
+                    <hr class="my-4">
+                    
+                    <div class="text-center">
+                        <small class="text-muted">
+                            Cần hỗ trợ? Liên hệ: 
+                            <a href="mailto:support@stemify.com" class="text-decoration-none">
+                                <i class="fas fa-envelope"></i> support@stemify.com
+                            </a>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 20px 0;
+    }
+    
+    .card {
+        border-radius: 15px;
+        border: none;
+    }
+    
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+    }
+    
+    .btn {
+        border-radius: 25px;
+    }
+    
+    .alert {
+        border-radius: 10px;
+    }
+    
+    .btn-group .btn {
+        border-radius: 0;
+    }
+    
+    .btn-group .btn:first-child {
+        border-radius: 25px 0 0 25px;
+    }
+    
+    .btn-group .btn:last-child {
+        border-radius: 0 25px 25px 0;
+    }
+</style>
