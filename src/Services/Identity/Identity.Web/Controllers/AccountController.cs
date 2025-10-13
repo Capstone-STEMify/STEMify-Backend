@@ -50,7 +50,9 @@ public class AccountController : Controller
         }
 
         var user = await _userManager.FindByEmailAsync(model.Email);
-        if (user == null)
+        if (user == null || user.Status == Domain.Enums.UserStatus.Disabled 
+            || user.Status == Domain.Enums.UserStatus.Deleted 
+            || user.Status == Domain.Enums.UserStatus.Locked)
         {
             ModelState.AddModelError(string.Empty, "Invalid login attempt.");
             return View(model);
