@@ -12,7 +12,7 @@ using Payment.Infrastructure.Persistence;
 namespace Payment.Infrastructure.Migrations
 {
     [DbContext(typeof(PaymentDbContext))]
-    [Migration("20251010150228_Init")]
+    [Migration("20251013192136_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -245,6 +245,10 @@ namespace Payment.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("PaymentIntentId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("PaymentUrl")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -255,6 +259,10 @@ namespace Payment.Infrastructure.Migrations
                     b.Property<string>("ReturnUrl")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<string>("SessionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -274,9 +282,11 @@ namespace Payment.Infrastructure.Migrations
 
             modelBuilder.Entity("Payment.Domain.Entities.PaymentTransaction", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");

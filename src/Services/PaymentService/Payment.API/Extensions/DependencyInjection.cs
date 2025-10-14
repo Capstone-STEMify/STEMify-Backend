@@ -130,22 +130,22 @@ namespace Payment.API.Extensions
 
             // Orchestrator callback client
             services.Configure<OrchestratorOptions>(configuration.GetSection("Orchestrator"));
-            services.AddHttpClient("orchestrator-callback", (sp, client) =>
-            {
-                var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<OrchestratorOptions>>().Value;
-                if (!string.IsNullOrWhiteSpace(options.BaseUrl))
-                {
-                    client.BaseAddress = new Uri(options.BaseUrl);
-                }
-                client.Timeout = TimeSpan.FromSeconds(20);
-                client.DefaultRequestVersion = HttpVersion.Version20;
-                client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
-            }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
-            {
-                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
-                PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-                EnableMultipleHttp2Connections = true
-            });
+            //services.AddHttpClient("orchestrator-callback", (sp, client) =>
+            //{
+            //    var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<OrchestratorOptions>>().Value;
+            //    if (!string.IsNullOrWhiteSpace(options.BaseUrl))
+            //    {
+            //        client.BaseAddress = new Uri(options.BaseUrl);
+            //    }
+            //    client.Timeout = TimeSpan.FromSeconds(20);
+            //    client.DefaultRequestVersion = HttpVersion.Version20;
+            //    client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
+            //}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            //{
+            //    AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+            //    PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+            //    EnableMultipleHttp2Connections = true
+            //});
 
             return services;
         }

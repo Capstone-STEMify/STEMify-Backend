@@ -7,16 +7,16 @@ namespace Payment.Application.Commands.ConfirmPayment
 {
     public class ConfirmPaymentCommandHandler : IRequestHandler<ConfirmPaymentCommand, ConfirmPaymentResult>
     {
-        private readonly IPaymentRepository _paymentRepository;
+        private readonly IPaymentUnitOfWork _unitOfWork;
         private readonly IPaymentEventPublisher _eventPublisher;
         private readonly ILogger<ConfirmPaymentCommandHandler> _logger;
 
         public ConfirmPaymentCommandHandler(
-            IPaymentRepository paymentRepository,
+            IPaymentUnitOfWork unitOfWork,
             IPaymentEventPublisher eventPublisher,
             ILogger<ConfirmPaymentCommandHandler> logger)
         {
-            _paymentRepository = paymentRepository;
+            _unitOfWork = unitOfWork;
             _eventPublisher = eventPublisher;
             _logger = logger;
         }
@@ -25,7 +25,7 @@ namespace Payment.Application.Commands.ConfirmPayment
         {
             try
             {
-                var payment = await _paymentRepository.GetByIdAsync(request.PaymentId, cancellationToken);
+                var payment = await _unitOfWork.Payments.GetByIdAsync(request.PaymentId, cancellationToken);
                 if (payment == null)
                 {
                     return new ConfirmPaymentResult(false, "Payment not found");
@@ -42,7 +42,7 @@ namespace Payment.Application.Commands.ConfirmPayment
                 // Update payment status
                 payment.Status = PaymentStatus.Completed;
                 payment.CompletedAt = completedAt;
-                await _paymentRepository.UpdateAsync(payment, cancellationToken);
+                await _unitOfWork.Payments.UpdateAsync(payment, cancellationToken);
 
                 // Add transaction record
                 var transaction = new Domain.Entities.PaymentTransaction
@@ -56,7 +56,8 @@ namespace Payment.Application.Commands.ConfirmPayment
                     RawResponse = request.RawResponse,
                     ProcessedAt = completedAt
                 };
-                await _paymentRepository.AddTransactionAsync(transaction, cancellationToken);
+                await _unitOfWork.Payments.AddTransactionAsync(transaction, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 // Publish PaymentCompletedEvent via Outbox pattern
                 await _eventPublisher.PublishPaymentCompletedAsync(

@@ -67,6 +67,13 @@ message OrderResponse {
   string orderNumber = 3;
   string status = 4;
   double amount = 5;
+
+  repeated OrderDetail orderDetails = 6;
+}
+
+message OrderDetail {
+  int32 orderId = 1;
+  int32 productId = 2;
 }
 
 message MarkOrderPaidRequest {

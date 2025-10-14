@@ -3,7 +3,6 @@ using Product.Application.Common.Interfaces;
 using Product.Application.Features.InventoryReservation.Commands;
 using Product.Application.Specifications;
 using Product.Domain.Entities;
-using Shared.DTOs.Cloudinary;
 using Shared.Protos.Product;
 
 namespace Product.Application.Features.Component.Handlers
@@ -56,6 +55,7 @@ namespace Product.Application.Features.Component.Handlers
             var reservations = request.Items.Select(item => new Domain.Entities.InventoryReservation
             {
                 OrderId = request.OrderId,
+                ProductId = item.ProductId,
                 Quantity = item.Quantity,
                 ExpiresAt = DateTimeOffset.UtcNow.AddSeconds(request.TtlSeconds).UtcDateTime
             }).ToList();
@@ -68,7 +68,7 @@ namespace Product.Application.Features.Component.Handlers
                 var product = await _unitOfWork.Products.FindByIdAsync(item.ProductId, cancellationToken);
                 if (product != null)
                     if (product is KitProduct kit)
-                        kit.StockQuantity += item.Quantity;
+                        kit.StockQuantity -= item.Quantity;
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);

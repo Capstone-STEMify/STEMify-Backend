@@ -28,7 +28,7 @@ namespace Order.Application.Queries.GetOrder
                 return null;
             }
 
-            return new OrderResponse
+            var response = new OrderResponse
             {
                 OrderId = order.Id,
                 UserId = order.BuyerId.ToString(),
@@ -36,6 +36,20 @@ namespace Order.Application.Queries.GetOrder
                 Status = order.Status.ToString(),
                 OrderNumber = order.OrderNumber,
             };
+
+            // Add order details
+            if (order.OrderItems != null)
+            {
+                response.OrderDetails.AddRange(
+                    order.OrderItems.Select(item => new OrderDetail
+                    {
+                        OrderId = order.Id,
+                        ProductId = item.ProductId
+                    })
+                );
+            }
+
+            return response;
         }
     }
 }

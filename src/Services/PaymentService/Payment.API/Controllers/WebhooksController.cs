@@ -2,13 +2,15 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Payment.Application.Commands.ConfirmPayment;
 using Payment.Application.Common.Interfaces;
+using Payment.Application.Common.Interfaces.Stripe;
 using Payment.Domain.Enums;
+using Stripe;
 using System.Text.Json;
 
 namespace Payment.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/webhook")]
     public class WebhooksController : ControllerBase
     {
         private readonly ILogger<WebhooksController> _logger;
@@ -17,6 +19,7 @@ namespace Payment.API.Controllers
         private readonly IMediator _mediator;
         private readonly IPaymentEventPublisher _eventPublisher;
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IWebhookService _webhookService;
 
         public WebhooksController(
             ILogger<WebhooksController> logger,
@@ -24,6 +27,7 @@ namespace Payment.API.Controllers
             IPaymentRepository paymentRepository,
             IMediator mediator,
             IPaymentEventPublisher eventPublisher,
+            IWebhookService webhookService,
             IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
@@ -32,6 +36,7 @@ namespace Payment.API.Controllers
             _mediator = mediator;
             _eventPublisher = eventPublisher;
             _httpClientFactory = httpClientFactory;
+            _webhookService = webhookService;
         }
 
         /// <summary>
@@ -246,21 +251,52 @@ namespace Payment.API.Controllers
         /// Stripe webhook endpoint
         /// </summary>
         [HttpPost("stripe")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> StripeWebhook([FromBody] object payload)
+        public async Task<ActionResult> StripeWebhook()
         {
-            _logger.LogInformation("Received Stripe webhook");
+            try
+            {
+                var json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();
+                var signatureHeader = Request.Headers["Stripe-Signature"];
 
-            // TODO: Implement Stripe webhook handling
-            // 1. Verify webhook signature (use Stripe-Signature header)
-            // 2. Parse payload
-            // 3. Handle different event types
-            // 4. Update payment status
-            // 5. Publish events
+                _logger.LogDebug("Stripe webhook payload: {Payload}", json);
 
-            await Task.CompletedTask;
-            return Ok(new { message = "Webhook received" });
+                if (string.IsNullOrEmpty(signatureHeader))
+                {
+                    _logger.LogWarning("Stripe-Signature header is missing.");
+                    return BadRequest("Missing Stripe-Signature header.");
+                }
+
+                // Validate webhook signature first
+                var isValid = await _webhookService.ValidateWebhookSignatureAsync(json, signatureHeader.ToString());
+                if (!isValid)
+                {
+                    _logger.LogWarning("Invalid webhook signature");
+                    return BadRequest("Invalid webhook signature");
+                }
+
+                // Parse event to determine type
+                var stripeEvent = EventUtility.ParseEvent(json);
+
+                // Route to appropriate handler based on event type
+                var result = await _webhookService.HandleWebhookAsync(json, signatureHeader.ToString());
+
+                if (result.Success)
+                {
+                    _logger.LogInformation("Successfully processed webhook event: {EventType}", stripeEvent.Type);
+                    return Ok();
+                }
+                else
+                {
+                    _logger.LogWarning("Failed to process webhook event: {EventType}, Error: {Error}",
+                        stripeEvent.Type, result.Message);
+                    return StatusCode(500, result.Message);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing Stripe webhook");
+                return StatusCode(500);
+            }
         }
 
         ///// <summary>

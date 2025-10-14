@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Payment.Application.Common.Interfaces;
 using Payment.Application.Common.Interfaces.Grpc;
+using Payment.Application.Common.Interfaces.Stripe;
 using Payment.Infrastructure.Events;
 using Payment.Infrastructure.Gateways;
 using Payment.Infrastructure.Gateways.Settings;
@@ -28,6 +29,8 @@ namespace Payment.Infrastructure.Extensions
             services.AddScoped<IPaymentRepository, PaymentRepository>();
             services.AddScoped<IPaymentUnitOfWork, PaymentUnitOfWork>();
 
+            services.AddScoped<IWebhookService, StripeWebhookService>();
+
             services.AddScoped<ISieveProcessor, SieveProcessor>();
             // Event Publishers
             services.AddScoped<IPaymentEventPublisher, PaymentEventPublisher>();
@@ -37,8 +40,8 @@ namespace Payment.Infrastructure.Extensions
 
             // Payment Gateways
             services.AddScoped<IPaymentGateway, PayOSGateway>();
+            services.AddScoped<IPaymentGateway, StripeGateway>();
             services.AddScoped<IPaymentGatewayFactory, PaymentGatewayFactory>();
-            // services.AddScoped<IPaymentGateway, StripeGateway>();
 
             var grpcProductUrl = GetGrpcUrl(configuration, "GrpcProductUrl", "product-api");
             services.AddConfiguredGrpcClient<InventoryService.InventoryServiceClient>(grpcProductUrl);
@@ -46,7 +49,7 @@ namespace Payment.Infrastructure.Extensions
 
             var grpcOrderUrl = GetGrpcUrl(configuration, "GrpcOrderUrl", "order-api");
             services.AddConfiguredGrpcClient<OrderService.OrderServiceClient>(grpcOrderUrl);
-            services.AddScoped<IGrpcReservationClient, GrpcReservationClient>();
+            services.AddScoped<IGrpcOrderClient, GrpcOrderClient>();
 
             return services;
         }

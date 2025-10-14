@@ -1,5 +1,4 @@
-﻿using System.Net.Http;
-using Grpc.Core;
+﻿using Grpc.Core;
 using Grpc.Net.Client.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -82,7 +81,7 @@ namespace Shared.Extensions
                     c.ServiceConfig = new ServiceConfig
                     {
                         MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() },
-                        LoadBalancingConfigs = { new RoundRobinConfig() },
+                        //LoadBalancingConfigs = { new RoundRobinConfig() },
                     };
 
                     // Set channel options for better reliability

@@ -12,6 +12,7 @@ using Product.Infrastructure.Persistence.Repositories;
 using Product.Infrastructure.Services.Cache;
 using Product.Infrastructure.Services.Grpc;
 using Shared.Extensions;
+using Shared.Protos.Order;
 using Shared.Protos.Resource;
 using Shared.Protos.User;
 using Sieve.Services;
@@ -97,6 +98,10 @@ namespace Product.Infrastructure.Extensions
             services.AddScoped<ICacheRedis, CacheRedis>();
             services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
 
+            var grpcOrderUrl = GetGrpcUrl(config, "GrpcOrderUrl", "order-api");
+            services.AddConfiguredGrpcClient<OrderService.OrderServiceClient>(grpcOrderUrl);
+            services.AddScoped<IGrpcOrderClient, GrpcOrderClient>();
+
             return services;
         }
 
@@ -132,6 +137,7 @@ namespace Product.Infrastructure.Extensions
             {
                 "GrpcResourceUrl" => "https://localhost:7003",
                 "GrpcIdentityUrl" => "https://localhost:7002",
+                "GrpcOrderUrl" => "https://localhost:7006",
                 _ => "http://localhost:8080",
             };
 

@@ -34,7 +34,7 @@ namespace Payment.API.Services
                 Amount = (decimal)request.Amount,
                 Currency = request.Currency,
                 // Provider and Method mapping may need adjustment based on your enums
-                Provider = System.Enum.TryParse<PaymentProvider>(request.Provider, out var provider) ? provider : PaymentProvider.PayOS,
+                Provider = System.Enum.TryParse<PaymentProvider>(request.Provider, out var provider) ? provider : PaymentProvider.Stripe,
                 Method = System.Enum.TryParse<PaymentMethod>(request.Method, out var method) ? method : PaymentMethod.EWallet,
                 ReturnUrl = request.ReturnUrl,
                 CancelUrl = request.CancelUrl,

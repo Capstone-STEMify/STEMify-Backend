@@ -15,10 +15,11 @@ namespace Order.Application.Commands.CreateFromQuote
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly IGrpcCartClient _grpcCartClient;
 
-        public CreateFromQuoteCommandHandler(IOrderUnitOfWork orderUnitOfWork, IPublishEndpoint publishEndpoint)
+        public CreateFromQuoteCommandHandler(IOrderUnitOfWork orderUnitOfWork, IPublishEndpoint publishEndpoint, IGrpcCartClient grpcCartClient)
         {
             _orderUnitOfWork = orderUnitOfWork;
             _publishEndpoint = publishEndpoint;
+            _grpcCartClient = grpcCartClient;
         }
 
         public async Task<CreateOrderResponse> Handle(CreateFromQuoteCommand request, CancellationToken cancellationToken)
@@ -45,7 +46,6 @@ namespace Order.Application.Commands.CreateFromQuote
 
             order.OrderHistories.Add(new OrderHistory
             {
-                OrderId = order.Id,
                 OldStatus = OrderStatus.Pending,
                 NewStatus = OrderStatus.Pending,
                 Notes = "Order created from quote",

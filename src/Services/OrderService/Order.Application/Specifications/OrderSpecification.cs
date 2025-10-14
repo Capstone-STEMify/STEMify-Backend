@@ -6,7 +6,9 @@ namespace Order.Application.Specifications
     {
         public OrderByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id);
+            Query.Where(c => c.Id == id)
+                .Include(o => o.OrderItems)
+                ;
         }
     }
 }

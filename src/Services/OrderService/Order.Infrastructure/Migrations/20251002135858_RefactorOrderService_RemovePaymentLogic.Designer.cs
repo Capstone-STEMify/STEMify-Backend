@@ -60,8 +60,8 @@ namespace Order.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<Guid?>("PaymentId")
-                        .HasColumnType("uuid");
+                    b.Property<int?>("PaymentId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Status")
                         .IsRequired()

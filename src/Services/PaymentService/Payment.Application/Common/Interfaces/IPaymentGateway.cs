@@ -16,6 +16,8 @@ namespace Payment.Application.Common.Interfaces
     }
 
     public record CreatePaymentRequest(
+        Guid UserId,
+        int OrderId,
         string OrderNumber,
         decimal Amount,
         string Currency,

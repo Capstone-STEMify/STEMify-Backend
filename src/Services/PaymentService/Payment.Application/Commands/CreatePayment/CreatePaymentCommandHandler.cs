@@ -8,16 +8,16 @@ namespace Payment.Application.Commands.CreatePayment
 {
     public class CreatePaymentCommandHandler : IRequestHandler<CreatePaymentCommand, CreatePaymentResult>
     {
-        private readonly IPaymentRepository _paymentRepository;
+        private readonly IPaymentUnitOfWork _unitOfWork;
         private readonly IPaymentGatewayFactory _gatewayFactory;
         private readonly ILogger<CreatePaymentCommandHandler> _logger;
 
         public CreatePaymentCommandHandler(
-            IPaymentRepository paymentRepository,
+            IPaymentUnitOfWork paymentRepository,
             IPaymentGatewayFactory gatewayFactory,
             ILogger<CreatePaymentCommandHandler> logger)
         {
-            _paymentRepository = paymentRepository;
+            _unitOfWork = paymentRepository;
             _gatewayFactory = gatewayFactory;
             _logger = logger;
         }
@@ -27,7 +27,7 @@ namespace Payment.Application.Commands.CreatePayment
             try
             {
                 // Check if payment already exists for this order
-                var existingPayment = await _paymentRepository.GetByOrderIdAsync(request.OrderId, cancellationToken);
+                var existingPayment = await _unitOfWork.Payments.GetByOrderIdAsync(request.OrderId, cancellationToken);
                 if (existingPayment != null && existingPayment.Status == PaymentStatus.Completed)
                 {
                     return new CreatePaymentResult(false, null, null, "Payment already completed for this order");
@@ -54,6 +54,8 @@ namespace Payment.Application.Commands.CreatePayment
 
                 // Call payment gateway
                 var gatewayRequest = new CreatePaymentRequest(
+                    request.BuyerId,
+                    request.OrderId,
                     request.OrderNumber,
                     request.Amount,
                     request.Currency,
@@ -69,9 +71,11 @@ namespace Payment.Application.Commands.CreatePayment
                 payment.ExpiresAt = gatewayResult.ExpiresAt;
                 payment.Status = gatewayResult.Status;
                 payment.ErrorMessage = gatewayResult.ErrorMessage;
+                payment.SessionId = gatewayResult.TransactionId;
 
                 // Save payment
-                await _paymentRepository.AddAsync(payment, cancellationToken);
+                await _unitOfWork.Payments.AddAsync(payment, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 // Create transaction record
                 if (gatewayResult.TransactionId != null)
@@ -84,7 +88,7 @@ namespace Payment.Application.Commands.CreatePayment
                         Currency = request.Currency,
                         Status = gatewayResult.Status
                     };
-                    await _paymentRepository.AddTransactionAsync(transaction, cancellationToken);
+                    await _unitOfWork.Payments.AddTransactionAsync(transaction, cancellationToken);
                 }
 
                 _logger.LogInformation("Payment created successfully. PaymentId: {PaymentId}, OrderId: {OrderId}",

@@ -25,10 +25,10 @@ namespace Order.Infrastructure.Migrations
                 name: "PaymentStatus",
                 table: "Orders");
 
-            migrationBuilder.AddColumn<Guid>(
+            migrationBuilder.AddColumn<int>(
                 name: "PaymentId",
                 table: "Orders",
-                type: "uuid",
+                type: "integer",
                 nullable: true);
 
             migrationBuilder.CreateIndex(

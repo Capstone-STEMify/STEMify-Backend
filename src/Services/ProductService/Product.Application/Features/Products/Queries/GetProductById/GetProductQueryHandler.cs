@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
 using Product.Application.Common.Interfaces;
+using Product.Application.Specifications;
 using Product.Domain.Entities;
 using Shared.Protos.Product;
 
@@ -58,6 +59,9 @@ namespace Product.Application.Features.Products.Queries.GetProductById
             else if (product is KitProduct kit)
             {
                 response.Type = "Kit";
+                var spec = new KitByIdSpecification(product.Id);
+                var kitDetail = await _unitOfWork.KitProducts.FirstOrDefaultAsync(spec, cancellationToken);
+                response.ImageUrl = kitDetail?.KitImages.FirstOrDefault()?.ImageUrl ?? response.ImageUrl;
                 response.KitProduct = new KitProductDetails
                 {
                     KitId = kit.KitId,

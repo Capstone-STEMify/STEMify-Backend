@@ -48,7 +48,6 @@ public class Program
 
         // Add gRPC services
         builder.Services.AddGrpc().AddJsonTranscoding();
-        builder.Services.AddGrpcReflection();
 
         // Add gRPC Swagger
         builder.Services.AddGrpcSwagger();
@@ -83,12 +82,6 @@ public class Program
         // Health checks
         app.MapHealthChecks("/health/ready");
         app.MapHealthChecks("/health/live");
-
-        // gRPC reflection (for tools like grpcurl)
-        if (app.Environment.IsDevelopment())
-        {
-            app.MapGrpcReflectionService();
-        }
 
         // Default route
         app.MapGet("/", () => Results.Ok(new

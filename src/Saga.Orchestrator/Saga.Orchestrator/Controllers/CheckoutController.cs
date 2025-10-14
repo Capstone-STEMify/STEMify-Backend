@@ -1,175 +1,217 @@
-using Infrastructure.Idempotency;
 using Microsoft.AspNetCore.Mvc;
-using Saga.Orchestrator.Domain;
 using Saga.Orchestrator.Infrastructure.Repositories;
+using Saga.Orchestrator.Services;
 using Shared.DTOs.Checkout;
-using Saga.Orchestrator.Infrastructure.Filters;
-using System.Net.Http.Json;
-using Infrastructure.Resilience;
-using System.Text.Json;
 
 namespace Saga.Orchestrator.Controllers;
 
 [ApiController]
-[Route("checkout")]
+[Route("api/checkout")]
 public class CheckoutController : ControllerBase
 {
-    private readonly IIdempotencyService _idempotency;
+    private readonly ICheckoutSagaOrchestrator _orchestrator;
     private readonly ICheckoutSagaRepository _repo;
-    private readonly IHttpClientFactory _httpClientFactory;
-    private readonly IPollyResilienceService _resilience;
+    private readonly ILogger<CheckoutController> _logger;
 
-    public CheckoutController(IIdempotencyService idempotency, ICheckoutSagaRepository repo, IHttpClientFactory httpClientFactory, IPollyResilienceService resilience)
+    public CheckoutController(
+        ICheckoutSagaOrchestrator orchestrator,
+        ICheckoutSagaRepository repo,
+        ILogger<CheckoutController> logger)
     {
-        _idempotency = idempotency;
+        _orchestrator = orchestrator;
         _repo = repo;
-        _httpClientFactory = httpClientFactory;
-        _resilience = resilience;
+        _logger = logger;
     }
 
+    /// <summary>
+    /// Start a checkout process for a user's cart
+    /// </summary>
     [HttpPost("start")]
-    [ServiceFilter(typeof(IdempotencyFilter))]
+    [ProducesResponseType(typeof(CheckoutStartResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<CheckoutStartResponse>> Start(
         [FromBody] CheckoutStartRequest request,
-        CancellationToken ct
-    )
+        CancellationToken ct)
     {
-        // TODO: Idempotency for start (scope: checkout-start:{userId})
-        // For now, create a saga record and return a mock quote
-        var saga = new CheckoutSaga
+        try
         {
-            UserId = request.UserId,
-            CartId = request.CartId,
-        };
-        var quoteId = Guid.NewGuid().ToString("N");
-        var expiresAt = DateTimeOffset.UtcNow.AddMinutes(10);
-        saga.MoveToQuoted(quoteId, expiresAt);
-        await _repo.AddAsync(saga, ct);
-        await _repo.SaveChangesAsync(ct);
+            if (string.IsNullOrWhiteSpace(request.UserId) || request.CartId <= 0)
+            {
+                _logger.LogWarning("Invalid checkout start request: UserId={UserId}, CartId={CartId}",
+                    request.UserId, request.CartId);
+                return BadRequest(new { error = "Invalid user or cart" });
+            }
 
-        var response = new CheckoutStartResponse(
-            QuoteId: quoteId,
-            Totals: new QuoteTotalsDto(
-                new MoneyDto("VND", 100000),
-                new MoneyDto("VND", 15000),
-                new MoneyDto("VND", 0),
-                new MoneyDto("VND", 0),
-                new MoneyDto("VND", 115000)
-            ),
-            ExpiresAt: expiresAt
-        );
-        return Ok(response);
+            _logger.LogInformation("Starting checkout for user {UserId}, cart {CartId}",
+                request.UserId, request.CartId);
+
+            var saga = await _orchestrator.StartCheckoutAsync(request.UserId, request.CartId, request.PaymentProvider, ct);
+
+            var response = new CheckoutStartResponse(
+                QuoteId: saga.QuoteId!,
+                Totals: null,
+                ExpiresAt: saga.QuoteExpiresAt!.Value
+            );
+
+            _logger.LogInformation("Checkout started successfully. SagaId={SagaId}, QuoteId={QuoteId}",
+                saga.Id, saga.QuoteId);
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to start checkout for user {UserId}", request.UserId);
+            return Problem("Failed to start checkout", statusCode: 500);
+        }
     }
 
+    /// <summary>
+    /// Confirm checkout and proceed to payment
+    /// Moves saga from Quoted → OrderCreated → Reserved → PaymentPending
+    /// </summary>
     [HttpPost("confirm")]
-    [ServiceFilter(typeof(IdempotencyFilter))]
+    [ProducesResponseType(typeof(CheckoutConfirmResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<CheckoutConfirmResponse>> Confirm(
         [FromBody] CheckoutConfirmRequest request,
-        CancellationToken ct
-    )
+        CancellationToken ct)
     {
-        // TODO: Use quoteId to create Order, soft-reserve inventory, create payment intent
-        var saga = await _repo.FindByQuoteIdAsync(request.QuoteId, ct);
-        if (saga is null) return NotFound();
-        // Create order from quote
-        var orderClient = _httpClientFactory.CreateClient("order");
-        var orderBody = await _resilience.ExecuteAsync(async token =>
+        try
         {
-            var orderRes = await orderClient.PostAsJsonAsync("/orders", new CreateOrderFromQuoteRequest(request.QuoteId), token);
-            orderRes.EnsureSuccessStatusCode();
-            return await orderRes.Content.ReadFromJsonAsync<CreateOrderFromQuoteResponse>(cancellationToken: token);
-        }, "order-create", ct);
-        if (orderBody is null) return Problem("Invalid order response");
-        saga.MoveToOrderCreated(orderBody.OrderId, orderBody.Currency, orderBody.TotalAmount);
-
-        // Reserve inventory: retrieve cart items from CartService and map to reservation items
-        var cartClient = _httpClientFactory.CreateClient("cart");
-        var cartItems = await _resilience.ExecuteAsync(async token =>
-        {
-            var res = await cartClient.GetAsync($"/api/carts?userId={saga.UserId}", token);
-            res.EnsureSuccessStatusCode();
-            var doc = await res.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: token);
-            if (doc.TryGetProperty("items", out var itemsEl) && itemsEl.ValueKind == JsonValueKind.Array)
+            if (string.IsNullOrWhiteSpace(request.QuoteId))
             {
-                return itemsEl.EnumerateArray()
-                    .Select(el => new InventoryReservationItem(
-                        $"SKU-{el.GetProperty("productId").GetInt32()}",
-                        el.GetProperty("quantity").GetInt32()))
-                    .ToArray();
+                _logger.LogWarning("Confirm checkout request missing QuoteId");
+                return BadRequest(new { error = "QuoteId is required" });
             }
-            return Array.Empty<InventoryReservationItem>();
-        }, "cart-fetch", ct);
-        var reservationItems = cartItems;
-        if (reservationItems.Length == 0)
-            reservationItems = new[] { new InventoryReservationItem("SKU-EMPTY", 1) };
 
-        var productClient = _httpClientFactory.CreateClient("product");
-        var reserveReq = new InventoryReserveRequest(orderBody.OrderId, reservationItems, 15 * 60);
-        var reserveBody = await _resilience.ExecuteAsync(async token =>
-        {
-            var reserveRes = await productClient.PostAsJsonAsync("/inventory/reservations", reserveReq, token);
-            reserveRes.EnsureSuccessStatusCode();
-            return await reserveRes.Content.ReadFromJsonAsync<InventoryReserveResponse>(cancellationToken: token);
-        }, "inventory-reserve", ct);
-        if (reserveBody is null || !reserveBody.Reserved)
-        {
-            // TODO: optionally cancel order
-            return Conflict(new { message = reserveBody?.Message ?? "Reservation failed" });
+            _logger.LogInformation("Confirming checkout for quote {QuoteId}", request.QuoteId);
+
+            // Verify saga exists and get current state
+            var existingSaga = await _repo.FindByQuoteIdAsync(request.QuoteId, ct);
+            if (existingSaga == null)
+            {
+                _logger.LogWarning("Saga not found for quote {QuoteId}", request.QuoteId);
+                return NotFound(new { error = "Quote not found" });
+            }
+
+            // Check if quote has expired
+            if (existingSaga.QuoteExpiresAt < DateTimeOffset.UtcNow)
+            {
+                _logger.LogWarning("Quote {QuoteId} has expired", request.QuoteId);
+                return BadRequest(new { error = "Quote has expired" });
+            }
+
+            // Execute checkout confirmation
+            var success = await _orchestrator.ConfirmCheckoutAsync(request.QuoteId, ct);
+
+            if (!success)
+            {
+                _logger.LogWarning("Failed to confirm checkout for quote {QuoteId}", request.QuoteId);
+                return BadRequest(new { error = "Failed to confirm checkout" });
+            }
+
+            // Retrieve updated saga
+            var saga = await _repo.FindByQuoteIdAsync(request.QuoteId, ct);
+            if (saga == null)
+            {
+                _logger.LogError("Saga disappeared after confirmation: {QuoteId}", request.QuoteId);
+                return StatusCode(500, new { error = "Internal error" });
+            }
+
+            var response = new CheckoutConfirmResponse(
+                OrderId: saga.OrderId!.Value,
+                PaymentIntentId: saga.PaymentIntentId?.ToString() ?? "",
+                ClientSecret: null,
+                RedirectUrl: "",
+                PaymentUrl: saga.PaymentUrl ?? ""
+            );
+
+            _logger.LogInformation("Checkout confirmed successfully. SagaId={SagaId}, OrderId={OrderId}",
+                saga.Id, saga.OrderId);
+
+            return CreatedAtAction(nameof(GetStatus), new { orderId = saga.OrderId }, response);
         }
-        saga.MoveToReserved(DateTimeOffset.UtcNow.AddMinutes(15));
-
-        // Create payment via PaymentService (PayOS-first)
-        var paymentClient = _httpClientFactory.CreateClient("payment");
-        var paymentCreatePayload = new
+        catch (Exception ex)
         {
-            orderId = int.TryParse(orderBody.OrderId, out var oid) ? oid : 0,
-            buyerId = Guid.Empty, // TODO: pass real user id if needed
-            orderNumber = orderBody.OrderId,
-            amount = orderBody.TotalAmount,
-            currency = orderBody.Currency,
-            provider = "PayOS",
-            method = "Card",
-            returnUrl = "https://example.com/payment/return",
-            cancelUrl = "https://example.com/payment/cancel",
-            metadata = new Dictionary<string, string> { { "sagaOrderId", orderBody.OrderId } }
-        };
-        var paymentBody = await _resilience.ExecuteAsync(async token =>
-        {
-            var paymentRes = await paymentClient.PostAsJsonAsync("/api/payments", paymentCreatePayload, token);
-            paymentRes.EnsureSuccessStatusCode();
-            return await paymentRes.Content.ReadFromJsonAsync<dynamic>(cancellationToken: token);
-        }, "payment-create", ct);
-        var paymentId = paymentBody?.paymentId?.ToString() ?? Guid.NewGuid().ToString("N");
-        var redirectUrl = paymentBody?.paymentUrl?.ToString();
-        saga.MoveToPaymentPending("payos", paymentId, DateTimeOffset.UtcNow.AddMinutes(15));
-        await _repo.SaveChangesAsync(ct);
-
-        var response = new CheckoutConfirmResponse(
-            OrderId: orderBody.OrderId,
-            PaymentIntentId: paymentId,
-            ClientSecret: null,
-            RedirectUrl: redirectUrl
-        );
-        return Created($"/checkout/{orderBody.OrderId}/status", response);
+            _logger.LogError(ex, "Error confirming checkout for quote {QuoteId}", request.QuoteId);
+            return Problem("Failed to confirm checkout", statusCode: 500);
+        }
     }
 
+    /// <summary>
+    /// Get checkout status by order ID
+    /// </summary>
     [HttpGet("{orderId}/status")]
+    [ProducesResponseType(typeof(CheckoutStatusResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CheckoutStatusResponse>> GetStatus(
-        [FromRoute] string orderId,
-        CancellationToken ct
-    )
+        [FromRoute] int orderId,
+        CancellationToken ct)
     {
-        var saga = await _repo.FindByOrderIdAsync(orderId, ct);
-        if (saga is null) return NotFound();
-        var response = new CheckoutStatusResponse(
-            OrderId: orderId,
-            Status: saga.Status.ToString().ToUpperInvariant(),
-            LastError: saga.LastError,
-            PaymentProvider: saga.PaymentProvider ?? "",
-            RedirectUrl: saga.Status == CheckoutSagaStatus.PaymentPending ? "https://payos.dev/redirect/mock" : null
-        );
-        return Ok(response);
+        try
+        {
+            var saga = await _repo.FindByOrderIdAsync(orderId, ct);
+            if (saga == null)
+            {
+                _logger.LogWarning("Saga not found for order {OrderId}", orderId);
+                return NotFound(new { error = "Order not found" });
+            }
+
+            var response = new CheckoutStatusResponse(
+                OrderId: orderId,
+                Status: saga.Status.ToString().ToUpperInvariant(),
+                LastError: saga.LastError,
+                PaymentProvider: saga.PaymentProvider ?? "",
+                TotalAmount: saga.TotalAmount,
+                Currency: saga.Currency
+            );
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting checkout status for order {OrderId}", orderId);
+            return Problem("Failed to get checkout status", statusCode: 500);
+        }
+    }
+
+    /// <summary>
+    /// Get checkout status by quote ID
+    /// </summary>
+    [HttpGet("quote/{quoteId}/status")]
+    [ProducesResponseType(typeof(CheckoutStatusResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CheckoutStatusResponse>> GetStatusByQuote(
+        [FromRoute] string quoteId,
+        CancellationToken ct)
+    {
+        try
+        {
+            var saga = await _repo.FindByQuoteIdAsync(quoteId, ct);
+            if (saga == null)
+            {
+                _logger.LogWarning("Saga not found for quote {QuoteId}", quoteId);
+                return NotFound(new { error = "Quote not found" });
+            }
+
+            var response = new CheckoutStatusResponse(
+                OrderId: saga.OrderId,
+                Status: saga.Status.ToString().ToUpperInvariant(),
+                LastError: saga.LastError,
+                PaymentProvider: saga.PaymentProvider ?? "",
+                TotalAmount: saga.TotalAmount,
+                Currency: saga.Currency
+            );
+
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting checkout status for quote {QuoteId}", quoteId);
+            return Problem("Failed to get checkout status", statusCode: 500);
+        }
     }
 }
-
-

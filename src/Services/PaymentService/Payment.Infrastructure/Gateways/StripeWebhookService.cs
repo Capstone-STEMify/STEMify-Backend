@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using EventBus.Messages.Payment;
+using MassTransit;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Payment.Application.Common.Interfaces;
@@ -8,25 +10,25 @@ using Payment.Application.Specifications;
 using Stripe;
 using Stripe.Checkout;
 
-namespace Payment.Infrastructure.Services.StripeGateway
+namespace Payment.Infrastructure.Gateways
 {
     public class StripeWebhookService : IWebhookService
     {
         private readonly IPaymentUnitOfWork _unitOfWork;
         private readonly ILogger<StripeWebhookService> _logger;
         private readonly IConfiguration _configuration;
-        private readonly IOneTimePaymentService _oneTimePaymentService;
+        private readonly IPublishEndpoint _publishEndpoint;
 
         public StripeWebhookService(
             IPaymentUnitOfWork unitOfWork,
             IConfiguration configuration,
-            IOneTimePaymentService oneTimePaymentService,
+            IPublishEndpoint publishEndpoint,
             ILogger<StripeWebhookService> logger)
         {
             _unitOfWork = unitOfWork;
             _configuration = configuration;
-            _oneTimePaymentService = oneTimePaymentService;
             _logger = logger;
+            _publishEndpoint = publishEndpoint;
         }
 
         public async Task<WebhookProcessResult> HandleWebhookAsync(string json, string signature)
@@ -34,18 +36,6 @@ namespace Payment.Infrastructure.Services.StripeGateway
             try
             {
                 _logger.LogInformation("Processing Stripe webhook");
-
-                var isValid = await ValidateWebhookSignatureAsync(json, signature);
-                if (!isValid)
-                {
-                    _logger.LogWarning("Invalid webhook signature");
-                    return new WebhookProcessResult
-                    {
-                        Success = true,
-                        Message = "Invalid webhook signature",
-                        EventType = "unknown"
-                    };
-                }
 
                 var stripeEvent = EventUtility.ConstructEvent(json, signature, _configuration["Stripe:WebhookSecret"]);
                 _logger.LogInformation("Received Stripe webhook: {EventType}", stripeEvent.Type);
@@ -126,7 +116,7 @@ namespace Payment.Infrastructure.Services.StripeGateway
             }
         }
 
-        private async Task<WebhookProcessResult> ProcessWebhookEventAsync(Event stripeEvent)
+        private async Task<WebhookProcessResult> ProcessWebhookEventAsync(Stripe.Event stripeEvent)
         {
             try
             {
@@ -182,7 +172,7 @@ namespace Payment.Infrastructure.Services.StripeGateway
             }
         }
 
-        private string DetermineEventCategory(Event stripeEvent)
+        private string DetermineEventCategory(Stripe.Event stripeEvent)
         {
             switch (stripeEvent.Type)
             {
@@ -246,7 +236,7 @@ namespace Payment.Infrastructure.Services.StripeGateway
             }
         }
 
-        private async Task<WebhookProcessResult> HandleOneTimePaymentEvent(Event stripeEvent)
+        private async Task<WebhookProcessResult> HandleOneTimePaymentEvent(Stripe.Event stripeEvent)
         {
             _logger.LogInformation("Handling one-time payment event: {EventType}", stripeEvent.Type);
 
@@ -275,7 +265,7 @@ namespace Payment.Infrastructure.Services.StripeGateway
             }
         }
 
-        private async Task<WebhookProcessResult> HandleCustomerEvent(Event stripeEvent)
+        private async Task<WebhookProcessResult> HandleCustomerEvent(Stripe.Event stripeEvent)
         {
             _logger.LogInformation("Handling customer event: {EventType}", stripeEvent.Type);
 
@@ -291,7 +281,7 @@ namespace Payment.Infrastructure.Services.StripeGateway
 
         #region One-Time Payment Hanlders
 
-        private async Task<WebhookProcessResult> HandleOneTimeCheckoutSessionCompleted(Event stripeEvent)
+        private async Task<WebhookProcessResult> HandleOneTimeCheckoutSessionCompleted(Stripe.Event stripeEvent)
         {
             var session = stripeEvent.Data.Object as Session;
             if (session == null)
@@ -323,10 +313,42 @@ namespace Payment.Infrastructure.Services.StripeGateway
                         : null
                 };
 
-                var result = await _oneTimePaymentService.ProcessPaymentCompletionAsync(completionRequest);
+                var result = await ProcessPaymentCompletionAsync(completionRequest);
 
                 if (result.Success)
                 {
+                    try
+                    {
+                        // Get payment details to populate the event
+                        var spec = new PaymentBySessionIdSpecification(session.Id);
+                        var payment = await _unitOfWork.Payments.FirstOrDefaultAsync(spec);
+
+                        if (payment != null)
+                        {
+                            await _publishEndpoint.Publish(new PaymentCompletedEvent
+                            {
+                                PaymentId = payment.Id,
+                                OrderId = payment.OrderId,
+                                OrderNumber = payment.OrderNumber,
+                                BuyerId = payment.BuyerId,
+                                Amount = payment.Amount,
+                                Currency = payment.Currency,
+                                PaymentProvider = "Stripe",
+                                ProviderTransactionId = session.PaymentIntentId ?? session.Id,
+                                CompletedAt = DateTime.UtcNow
+                            });
+
+                            _logger.LogInformation(
+                                "Published PaymentCompletedEvent for payment {PaymentId}, order {OrderId}",
+                                payment.Id, payment.OrderId);
+                        }
+                    }
+                    catch (Exception publishEx)
+                    {
+                        _logger.LogError(publishEx,
+                            "Failed to publish PaymentCompletedEvent for session {SessionId}",
+                            session.Id);
+                    }
                     return new WebhookProcessResult
                     {
                         Success = true,
@@ -363,11 +385,6 @@ namespace Payment.Infrastructure.Services.StripeGateway
                         _logger.LogError(updateEx, "Failed to update payment status for session {SessionId}", session.Id);
                     }
 
-                    // Send alert for business logic failures that need manual review
-                    if (result.ErrorCode == "PAYMENT_CONFLICT_ORDER_EXISTS")
-                    {
-                    }
-
                     return new WebhookProcessResult
                     {
                         Success = true,
@@ -392,10 +409,10 @@ namespace Payment.Infrastructure.Services.StripeGateway
                     Message = "Database error - will retry",
                     EventType = "checkout.session.completed",
                     Data = new Dictionary<string, object>
-            {
-                {"SessionId", session.Id},
-                {"Error", "DatabaseError"}
-            }
+                    {
+                        {"SessionId", session.Id},
+                        {"Error", "DatabaseError"}
+                    }
                 };
             }
             catch (TimeoutException ex)
@@ -427,7 +444,7 @@ namespace Payment.Infrastructure.Services.StripeGateway
             }
         }
 
-        private async Task<WebhookProcessResult> HandleOneTimePaymentIntentSucceeded(Event stripeEvent)
+        private async Task<WebhookProcessResult> HandleOneTimePaymentIntentSucceeded(Stripe.Event stripeEvent)
         {
             var paymentIntent = stripeEvent.Data.Object as PaymentIntent;
             if (paymentIntent == null)
@@ -454,7 +471,7 @@ namespace Payment.Infrastructure.Services.StripeGateway
             };
         }
 
-        private async Task<WebhookProcessResult> HandleOneTimePaymentIntentFailed(Event stripeEvent)
+        private async Task<WebhookProcessResult> HandleOneTimePaymentIntentFailed(Stripe.Event stripeEvent)
         {
             var paymentIntent = stripeEvent.Data.Object as PaymentIntent;
             if (paymentIntent == null)
@@ -493,7 +510,29 @@ namespace Payment.Infrastructure.Services.StripeGateway
                 payment.Metadata = System.Text.Json.JsonSerializer.Serialize(errorDetails);
 
                 await _unitOfWork.Payments.UpdateAsync(payment);
+                try
+                {
+                    await _publishEndpoint.Publish(new PaymentFailedEvent
+                    {
+                        PaymentId = payment.Id,
+                        OrderId = payment.OrderId,
+                        OrderNumber = payment.OrderNumber,
+                        BuyerId = payment.BuyerId,
+                        FailureReason = errorInfo.UserFriendlyMessage,
+                        PaymentProvider = "Stripe",
+                        FailedAt = DateTime.UtcNow
+                    });
 
+                    _logger.LogInformation(
+                        "Published PaymentFailedEvent for payment {PaymentId}, order {OrderId}",
+                        payment.Id, payment.OrderId);
+                }
+                catch (Exception publishEx)
+                {
+                    _logger.LogError(publishEx,
+                        "Failed to publish PaymentFailedEvent for PaymentIntent {PaymentIntentId}",
+                        paymentIntent.Id);
+                }
                 _logger.LogWarning("Payment failed for {PaymentIntentId}: {ErrorCode} - {ErrorMessage}",
                     paymentIntent.Id, errorInfo.ErrorCode, errorInfo.TechnicalMessage);
             }
@@ -521,7 +560,7 @@ namespace Payment.Infrastructure.Services.StripeGateway
             return response;
         }
 
-        private async Task<WebhookProcessResult> HandleOneTimePaymentIntentRequiresAction(Event stripeEvent)
+        private async Task<WebhookProcessResult> HandleOneTimePaymentIntentRequiresAction(Stripe.Event stripeEvent)
         {
             var paymentIntent = stripeEvent.Data.Object as PaymentIntent;
             if (paymentIntent == null)
@@ -585,7 +624,7 @@ namespace Payment.Infrastructure.Services.StripeGateway
             return response;
         }
 
-        private async Task<WebhookProcessResult> HandleOneTimePaymentIntentCanceled(Event stripeEvent)
+        private async Task<WebhookProcessResult> HandleOneTimePaymentIntentCanceled(Stripe.Event stripeEvent)
         {
             var paymentIntent = stripeEvent.Data.Object as PaymentIntent;
             if (paymentIntent == null)
@@ -622,7 +661,29 @@ namespace Payment.Infrastructure.Services.StripeGateway
                 payment.Metadata = System.Text.Json.JsonSerializer.Serialize(cancelDetails);
 
                 await _unitOfWork.Payments.UpdateAsync(payment);
+                try
+                {
+                    await _publishEndpoint.Publish(new PaymentFailedEvent
+                    {
+                        PaymentId = payment.Id,
+                        OrderId = payment.OrderId,
+                        OrderNumber = payment.OrderNumber,
+                        BuyerId = payment.BuyerId,
+                        FailureReason = $"Payment canceled: {paymentIntent.CancellationReason ?? "Unknown"}",
+                        PaymentProvider = "Stripe",
+                        FailedAt = DateTime.UtcNow
+                    });
 
+                    _logger.LogInformation(
+                        "Published PaymentFailedEvent for canceled payment {PaymentId}",
+                        payment.Id);
+                }
+                catch (Exception publishEx)
+                {
+                    _logger.LogError(publishEx,
+                        "Failed to publish PaymentFailedEvent for canceled PaymentIntent {PaymentIntentId}",
+                        paymentIntent.Id);
+                }
                 _logger.LogInformation("Updated payment for payment intent {PaymentIntentId} to cancelled with reason: {CancellationReason}",
                     paymentIntent.Id, paymentIntent.CancellationReason);
             }
@@ -644,6 +705,228 @@ namespace Payment.Infrastructure.Services.StripeGateway
                 _logger.LogWarning("Failed to process payment intent canceled for {PaymentIntentId}", paymentIntent.Id);
             }
             return response;
+        }
+
+        private async Task<StripePaymentProcessResult> ProcessPaymentCompletionAsync(PaymentCompletionRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Processing payment completion for request");
+
+                // Validate request similar to PaymentsController.CompletePayment
+                if (request == null)
+                {
+                    return new StripePaymentProcessResult
+                    {
+                        Success = false,
+                        Message = "Payment completion request is required",
+                        ErrorCode = "INVALID_REQUEST"
+                    };
+                }
+
+                // Use SessionId if available, otherwise fall back to PaymentSessionId
+                var sessionId = request.SessionId ?? request.PaymentSessionId;
+                if (string.IsNullOrEmpty(sessionId))
+                {
+                    return new StripePaymentProcessResult
+                    {
+                        Success = false,
+                        Message = "Payment session ID is required",
+                        ErrorCode = "MISSING_SESSION_ID"
+                    };
+                }
+
+                _logger.LogInformation("Processing payment completion for session {SessionId}", sessionId);
+
+                var spec = new PaymentBySessionIdSpecification(sessionId);
+                var payment = await _unitOfWork.Payments.FirstOrDefaultAsync(spec);
+                if (payment?.Status == Domain.Enums.PaymentStatus.Completed)
+                {
+                    _logger.LogInformation(
+                        "Payment for session {SessionId} already completed with booking {OrderId}, returning cached result",
+                        sessionId, payment.OrderId);
+
+                    return new StripePaymentProcessResult
+                    {
+                        Success = true,
+                        Message = "Payment already processed",
+                        PaymentMethod = "Stripe",
+                        OrderId = payment.OrderId,
+                        Metadata = new Dictionary<string, object>
+                        {
+                            {"SessionId", sessionId},
+                            {"Status", "AlreadyCompleted"},
+                            {"OrderId", payment.OrderId},
+                            {"CompletedAt", payment.CreatedDate}
+                        }
+                    };
+                }
+
+                // Get session from Stripe
+                var service = new SessionService();
+                var session = await service.GetAsync(sessionId);
+
+                // Check if session exists
+                if (session == null)
+                {
+                    _logger.LogError("Stripe session {SessionId} not found", sessionId);
+                    return new StripePaymentProcessResult
+                    {
+                        Success = false,
+                        Message = "Payment session not found",
+                        ErrorCode = "SESSION_NOT_FOUND"
+                    };
+                }
+
+                // Check if session is expired
+                if (session.ExpiresAt < DateTime.UtcNow)
+                {
+                    return new StripePaymentProcessResult
+                    {
+                        Success = false,
+                        Message = "Payment session has expired",
+                        ErrorCode = "SESSION_EXPIRED"
+                    };
+                }
+
+                // Check payment status
+                if (session.PaymentStatus != "paid")
+                {
+                    _logger.LogInformation("Payment for session {SessionId} already completed", sessionId);
+                    return new StripePaymentProcessResult
+                    {
+                        Success = false,
+                        Message = $"Payment not completed. Status: {session.PaymentStatus}",
+                        ErrorCode = "PAYMENT_NOT_COMPLETED"
+                    };
+                }
+
+                if (payment == null)
+                {
+                    return new StripePaymentProcessResult
+                    {
+                        Success = false,
+                        Message = "Payment record not found",
+                        ErrorCode = "PAYMENT_RECORD_NOT_FOUND"
+                    };
+                }
+
+                // Check if payment is already completed
+                if (payment.Status == Domain.Enums.PaymentStatus.Completed)
+                {
+                    return new StripePaymentProcessResult
+                    {
+                        Success = false,
+                        Message = "Payment already completed",
+                        PaymentMethod = "Stripe",
+                        OrderId = payment.OrderId,
+                        Metadata = new Dictionary<string, object>
+                        {
+                            {"SessionId", sessionId},
+                            {"PaymentIntentId", session.PaymentIntentId ?? ""},
+                            {"Amount", (decimal)(session.AmountTotal)},
+                            {"Currency", session.Currency},
+                            {"Status", "AlreadyCompleted"}
+                        }
+                    };
+                }
+
+                // Extract ReservationIds from session metadata (can be comma-separated)
+                var reservationedIdStr = session.Metadata?.GetValueOrDefault("ReservationIds");
+                if (string.IsNullOrEmpty(reservationedIdStr))
+                {
+                    return new StripePaymentProcessResult
+                    {
+                        Success = false,
+                        Message = "ReservationIds not found in session metadata",
+                        ErrorCode = "MISSING_LOCKED_IDS"
+                    };
+                }
+
+                // Parse comma-separated reservation IDs
+                var reservationIdStrings = reservationedIdStr.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                var validReservationIds = new List<string>();
+
+                foreach (var reservationIdStr in reservationIdStrings)
+                {
+                    var trimmedId = reservationIdStr.Trim();
+                    if (Guid.TryParse(trimmedId, out var reservationId))
+                    {
+                        validReservationIds.Add(reservationId.ToString());
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Invalid reservation ID format: {ReservationId}", trimmedId);
+                    }
+                }
+
+                if (!validReservationIds.Any())
+                {
+                    return new StripePaymentProcessResult
+                    {
+                        Success = false,
+                        Message = "No valid reservation IDs found in session metadata",
+                        ErrorCode = "INVALID_LOCK_IDS"
+                    };
+                }
+
+                var paymentIntentService = new PaymentIntentService();
+                var getOptions = new PaymentIntentGetOptions
+                {
+                    Expand = new List<string> { "payment_method", "latest_charge", "latest_charge.payment_method_details" }
+                };
+                var pi = await paymentIntentService.GetAsync(session.PaymentIntentId, getOptions);
+
+                // Update payment record with booking ID and status
+                var orderId = request.OrderId;
+                payment.Status = Domain.Enums.PaymentStatus.Completed;
+                payment.PaymentIntentId = session.PaymentIntentId;
+
+                await _unitOfWork.Payments.UpdateAsync(payment);
+
+                _logger.LogInformation("Successfully completed payment and created booking for session {SessionId}, booking {OrderId}",
+                    sessionId, orderId);
+
+                return new StripePaymentProcessResult
+                {
+                    Success = true,
+                    Message = "Payment completed and booking created successfully",
+                    PaymentMethod = "Stripe",
+                    OrderId = orderId,
+                    Metadata = new Dictionary<string, object>
+                    {
+                        {"SessionId", sessionId},
+                        {"PaymentIntentId", session.PaymentIntentId ?? ""},
+                        {"Amount", (decimal)(session.AmountTotal)},
+                        {"Currency", session.Currency},
+                        {"CompletedAt", DateTime.UtcNow},
+                        {"ReservationIds", string.Join(",", validReservationIds)},
+                        {"TotalPrice", payment.Amount},
+                    }
+                };
+            }
+            catch (StripeException ex)
+            {
+                _logger.LogError(ex, "Stripe error processing payment completion: {StripeError}", ex.Message);
+                return new StripePaymentProcessResult
+                {
+                    Success = false,
+                    Message = $"Stripe error: {ex.Message}",
+                    ErrorCode = "STRIPE_ERROR",
+                    PaymentMethod = "Stripe"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing payment completion");
+                return new StripePaymentProcessResult
+                {
+                    Success = false,
+                    Message = "An unexpected error occurred during payment completion",
+                    ErrorCode = "INTERNAL_ERROR",
+                    PaymentMethod = "Stripe"
+                };
+            }
         }
 
         /// <summary>
@@ -746,22 +1029,6 @@ namespace Payment.Infrastructure.Services.StripeGateway
                 _ => "Your card was declined. Please contact your bank or use a different card."
             };
         }
-        private static string BuildErrorEmailBody(string title, object details)
-        {
-            try
-            {
-                var json = System.Text.Json.JsonSerializer.Serialize(details, new System.Text.Json.JsonSerializerOptions
-                {
-                    WriteIndented = true
-                });
-                return $"{title}\n\n{json}";
-            }
-            catch
-            {
-                return title;
-            }
-        }
-
 
         /// <summary>
         /// Information about payment failure

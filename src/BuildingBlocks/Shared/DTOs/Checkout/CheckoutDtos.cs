@@ -31,15 +31,17 @@ public record CheckoutConfirmResponse(
     int OrderId,
     string PaymentIntentId,
     string? ClientSecret,
-    string? RedirectUrl
+    string? RedirectUrl,
+    string? PaymentUrl
 );
 
 public record CheckoutStatusResponse(
-    int OrderId,
+    int? OrderId,
     string Status,
     string? LastError,
     string PaymentProvider,
-    string? RedirectUrl
+    decimal? TotalAmount,
+    string? Currency
 );
 
 

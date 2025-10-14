@@ -10,7 +10,7 @@ namespace Product.Application.Specifications
             Query.Where(c => c.Id == id)
                 .Include(c => c.KitImages)
                 .Include(c => c.KitComponents)
-                .ThenInclude(kc => kc.Component);
+                    .ThenInclude(kc => kc.Component);
         }
     }
 

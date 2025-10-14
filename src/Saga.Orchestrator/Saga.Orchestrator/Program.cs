@@ -1,8 +1,8 @@
-using Saga.Orchestrator.Extensions;
 using Infrastructure.Extensions;
-using Serilog;
-using Saga.Orchestrator.Background;
 using MassTransit;
+using Saga.Orchestrator.Background;
+using Saga.Orchestrator.Extensions;
+using Serilog;
 
 namespace Saga.Orchestrator;
 
