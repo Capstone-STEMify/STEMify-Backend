@@ -1,6 +1,6 @@
+using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using FluentValidation;
 using System.Reflection;
 
 namespace Payment.Application.Extensions

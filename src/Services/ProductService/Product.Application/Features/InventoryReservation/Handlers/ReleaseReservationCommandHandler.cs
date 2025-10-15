@@ -3,7 +3,6 @@ using Product.Application.Common.Interfaces;
 using Product.Application.Features.Component.Commands;
 using Product.Application.Specifications;
 using Product.Domain.Entities;
-using Shared.Protos.Product;
 
 namespace Product.Application.Features.Component.Handlers
 {

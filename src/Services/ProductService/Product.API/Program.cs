@@ -6,6 +6,7 @@ using Product.Infrastructure.Extensions;
 using Product.Infrastructure.Persistence;
 
 namespace Product.API;
+
 public class Program
 {
     public static async Task Main(string[] args)

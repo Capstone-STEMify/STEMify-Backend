@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using static Grpc.Core.Metadata;
 
 namespace Payment.Infrastructure.Configurations
 {
@@ -24,6 +25,18 @@ namespace Payment.Infrastructure.Configurations
             builder.Property(p => p.Currency)
                 .IsRequired()
                 .HasMaxLength(10);
+
+            builder
+                .Property(e => e.Status)
+                .HasConversion<string>();
+
+            builder
+                .Property(e => e.Provider)
+                .HasConversion<string>();
+
+            builder
+                .Property(e => e.Method)
+                .HasConversion<string>();
 
             builder.Property(p => p.PaymentUrl)
                 .HasMaxLength(500);

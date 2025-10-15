@@ -831,45 +831,6 @@ namespace Payment.Infrastructure.Gateways
                     };
                 }
 
-                // Extract ReservationIds from session metadata (can be comma-separated)
-                var reservationedIdStr = session.Metadata?.GetValueOrDefault("ReservationIds");
-                if (string.IsNullOrEmpty(reservationedIdStr))
-                {
-                    return new StripePaymentProcessResult
-                    {
-                        Success = false,
-                        Message = "ReservationIds not found in session metadata",
-                        ErrorCode = "MISSING_LOCKED_IDS"
-                    };
-                }
-
-                // Parse comma-separated reservation IDs
-                var reservationIdStrings = reservationedIdStr.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                var validReservationIds = new List<string>();
-
-                foreach (var reservationIdStr in reservationIdStrings)
-                {
-                    var trimmedId = reservationIdStr.Trim();
-                    if (Guid.TryParse(trimmedId, out var reservationId))
-                    {
-                        validReservationIds.Add(reservationId.ToString());
-                    }
-                    else
-                    {
-                        _logger.LogWarning("Invalid reservation ID format: {ReservationId}", trimmedId);
-                    }
-                }
-
-                if (!validReservationIds.Any())
-                {
-                    return new StripePaymentProcessResult
-                    {
-                        Success = false,
-                        Message = "No valid reservation IDs found in session metadata",
-                        ErrorCode = "INVALID_LOCK_IDS"
-                    };
-                }
-
                 var paymentIntentService = new PaymentIntentService();
                 var getOptions = new PaymentIntentGetOptions
                 {
@@ -900,7 +861,6 @@ namespace Payment.Infrastructure.Gateways
                         {"Amount", (decimal)(session.AmountTotal)},
                         {"Currency", session.Currency},
                         {"CompletedAt", DateTime.UtcNow},
-                        {"ReservationIds", string.Join(",", validReservationIds)},
                         {"TotalPrice", payment.Amount},
                     }
                 };

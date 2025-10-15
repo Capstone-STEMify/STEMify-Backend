@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using Shared.Protos.Product;
 
 namespace Product.Application.Features.KitComponents.Commands
 {

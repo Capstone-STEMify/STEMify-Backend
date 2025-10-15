@@ -2,6 +2,7 @@
 using Saga.Orchestrator.Infrastructure.Repositories;
 using Shared.Protos.Order;
 using Shared.Protos.Payment;
+using Shared.Protos.Cart;
 using Shared.Protos.Product;
 
 namespace Saga.Orchestrator.Services;
@@ -158,6 +159,8 @@ public class CheckoutSagaOrchestrator : ICheckoutSagaOrchestrator
 
             // Mark order as paid
             await MarkOrderPaidAsync(saga, transactionId, ct);
+
+            await MarkCheckedOutCartAsync(saga, ct);
 
             saga.MarkCompleted();
 
@@ -358,6 +361,18 @@ public class CheckoutSagaOrchestrator : ICheckoutSagaOrchestrator
         };
 
         await _orderClient.MarkPaid(request);
+    }
+
+    private async Task MarkCheckedOutCartAsync(CheckoutSaga saga, CancellationToken ct)
+    {
+        _logger.LogInformation("Marking order as paid via gRPC for saga {SagaId}", saga.Id);
+
+        var request = new MarkCheckedOutRequest
+        {
+            UserId = saga.UserId,
+        };
+
+        await _cartClient.MarkCheckedOut(request);
     }
 
     // Compensation methods using gRPC

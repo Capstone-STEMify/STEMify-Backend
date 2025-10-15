@@ -12,7 +12,7 @@ namespace Product.Infrastructure.Configurations
             builder.ToTable("KitImages");
 
             builder.Property(ki => ki.ImageUrl)
-               .HasMaxLength(500); 
+               .HasMaxLength(500);
 
             // AltText: Required
             builder.Property(ki => ki.AltText)
@@ -20,7 +20,7 @@ namespace Product.Infrastructure.Configurations
 
             // Foreign key: KitId → KitProduct
             builder.HasOne(ki => ki.Kit)
-                   .WithMany(k => k.KitImages) 
+                   .WithMany(k => k.KitImages)
                    .HasForeignKey(ki => ki.KitId)
                    .OnDelete(DeleteBehavior.Cascade);
         }

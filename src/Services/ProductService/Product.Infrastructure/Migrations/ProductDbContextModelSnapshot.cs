@@ -151,7 +151,9 @@ namespace Product.Infrastructure.Migrations
                         .HasComment("Foreign key to user (Identity service)");
 
                     b.Property<DateTimeOffset>("CreatedDate")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
@@ -161,7 +163,9 @@ namespace Product.Infrastructure.Migrations
                         .HasColumnType("character varying(500)");
 
                     b.Property<DateTimeOffset?>("LastModifiedDate")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
 
                     b.Property<string>("Name")
                         .IsRequired()

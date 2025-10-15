@@ -40,11 +40,11 @@ namespace Product.Application.Features.EducationalProducts.Commands.CreateEducat
                     $"Educational product already exists for {request.ResourceType} with ID {request.ResourceId}."
                 );
             }
-                
+
             var user = await _userCache.GetByIdAsync(Guid.Parse(request.CreatedByUserId), cancellationToken);
 
             var (title, description, imageUrl) = await GetResourceMetadataAsync((ResourceType)request.ResourceType, request.ResourceId, cancellationToken);
-            
+
             var educationalProduct = new Domain.Entities.EducationalProduct
             {
                 CreatedByUserId = Guid.Parse(request.CreatedByUserId),
@@ -66,7 +66,7 @@ namespace Product.Application.Features.EducationalProducts.Commands.CreateEducat
                 Id = educationalProduct.Id,
                 ResourceId = educationalProduct.ResourceId,
                 ResourceType = educationalProduct.ResourceType.ToString(),
-                Price = (long) educationalProduct.Price,
+                Price = (long)educationalProduct.Price,
                 Name = educationalProduct.Name,
                 Description = educationalProduct.Description,
                 ImageUrl = educationalProduct.ImageUrl,

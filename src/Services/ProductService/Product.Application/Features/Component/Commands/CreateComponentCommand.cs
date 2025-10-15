@@ -9,7 +9,7 @@ namespace Product.Application.Features.Component.Commands
     {
         public string Name { get; set; } = string.Empty;
         public string? Description { get; set; }
-        public byte[]? ImageBytes { get; set; } 
+        public byte[]? ImageBytes { get; set; }
     }
 
     public class CreateComponentCommandValidator : AbstractValidator<CreateComponentCommand>

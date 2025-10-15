@@ -6,13 +6,12 @@ using Product.Application.Features.EducationalProducts.Commands.DeleteKitProduct
 using Product.Application.Features.EducationalProducts.Commands.UpdateEducationalProduct;
 using Product.Application.Features.EducationalProducts.Queries.GetEducationalProductById;
 using Product.Application.Features.EducationalProducts.Queries.GetEducationalProductList;
-using Product.Domain.Enums;
 using Shared.Enums;
 using Shared.Protos.Product;
 
 namespace Product.API.Services
 {
-    public class EducationalProductGrpcService 
+    public class EducationalProductGrpcService
         : GrpcEducationalProductService.GrpcEducationalProductServiceBase
     {
         private readonly IMediator _mediator;

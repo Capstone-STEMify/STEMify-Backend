@@ -36,7 +36,7 @@ namespace Payment.Application.Models
     public class OneTimePaymentRequest
     {
         public int OrderId { get; set; }
-        
+
         public string SessionId { get; set; } = string.Empty;
 
         public string ReturnUrl { get; set; } = string.Empty;

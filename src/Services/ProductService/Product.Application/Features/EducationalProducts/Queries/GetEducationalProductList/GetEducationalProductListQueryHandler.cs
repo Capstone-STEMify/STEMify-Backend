@@ -3,7 +3,6 @@ using MediatR;
 using Product.Application.Common.Interfaces;
 using Product.Domain.Entities;
 using Shared.Protos.Product;
-using Shared.Protos.Resource;
 using System.Linq.Expressions;
 
 namespace Product.Application.Features.EducationalProducts.Queries.GetEducationalProductList

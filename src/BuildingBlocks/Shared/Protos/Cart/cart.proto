@@ -35,6 +35,12 @@ service CartService {
     };
   }
 
+  rpc MarkCheckedOut (MarkCheckedOutRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/carts/mark-checkedout"
+    };
+  }
+
   //rpc CheckoutCart (CheckoutCartRequest) returns (google.protobuf.Empty) {
   //  option (google.api.http) = {
   //    post: "/api/carts/checkout"
@@ -64,6 +70,7 @@ message CartResponse {
   
   string etag = 4;              
   int64 cartVersion = 5;        
+  google.protobuf.Int32Value cartId = 6;
 }
 
 message CartItemResponse {
@@ -96,5 +103,9 @@ message ClearCartRequest {
 }
 
 message CheckoutCartRequest {
+  string userId = 1;
+}
+
+message MarkCheckedOutRequest {
   string userId = 1;
 }

@@ -6,6 +6,7 @@ namespace Saga.Orchestrator.Services
     public interface IGrpcCartClient
     {
         Task<CartResponse> GetCartByUserIdAsync(string id);
+        Task MarkCheckedOut(MarkCheckedOutRequest request);
     }
 
 
@@ -34,6 +35,16 @@ namespace Saga.Orchestrator.Services
             }
 
             return response;
+        }
+
+        public async Task MarkCheckedOut(MarkCheckedOutRequest request)
+        {
+            if (request == null)
+            {
+                throw new ArgumentNullException(nameof(request));
+            }
+
+            await _client.MarkCheckedOutAsync(request);
         }
     }
 }

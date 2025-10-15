@@ -62,6 +62,7 @@ namespace Cart.Application.Features.Carts.Handlers
                 {
                     var doc = new CartDocument
                     {
+                        CartId = dbResponse.CartId,
                         UserId = dbResponse.UserId,
                         Items = dbResponse.Items
                             .Select(i => new CartItemDocument
@@ -142,6 +143,7 @@ namespace Cart.Application.Features.Carts.Handlers
 
             var response = new CartResponse
             {
+                CartId = cart.Id,
                 UserId = userId,
                 Items = { cartItemResponses },
                 TotalPrice = totalPrice

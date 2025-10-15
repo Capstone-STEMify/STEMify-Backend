@@ -1,10 +1,7 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.OpenApi.Models;
 using MassTransit;
-using Payment.Infrastructure.Persistence;
+using Microsoft.OpenApi.Models;
 using Payment.API.Infrastructure.Options;
-using System.Net;
-using System.Net.Http;
+using Payment.Infrastructure.Persistence;
 
 namespace Payment.API.Extensions
 {

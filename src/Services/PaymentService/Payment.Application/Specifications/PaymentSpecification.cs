@@ -9,7 +9,7 @@ namespace Payment.Application.Specifications
             Query.Where(c => c.Id == id);
         }
     }
-    
+
     public class PaymentBySessionIdSpecification : Specification<Domain.Entities.Payment>
     {
         public PaymentBySessionIdSpecification(string id)
@@ -17,7 +17,7 @@ namespace Payment.Application.Specifications
             Query.Where(c => c.SessionId == id);
         }
     }
-    
+
     public class PaymentByPaymentIntentIdSpecification : Specification<Domain.Entities.Payment>
     {
         public PaymentByPaymentIntentIdSpecification(string id)

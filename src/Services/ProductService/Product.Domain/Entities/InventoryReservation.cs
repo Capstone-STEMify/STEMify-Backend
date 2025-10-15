@@ -3,7 +3,7 @@ using Product.Domain.Enums;
 
 namespace Product.Domain.Entities
 {
-    public class InventoryReservation: EntityAuditBase<int>
+    public class InventoryReservation : EntityAuditBase<int>
     {
         public int OrderId { get; set; }
         public int ProductId { get; set; }

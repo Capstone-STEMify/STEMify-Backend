@@ -24,7 +24,8 @@ namespace Product.Application.Features.EducationalProducts.Queries.GetEducationa
                 _logger.LogWarning("Educational product {EducationalProductId} not found", request.Id);
                 throw new KeyNotFoundException($"Educational product with ID {request.Id} not found");
             }
-            return new GrpcEducationalProductResponse {
+            return new GrpcEducationalProductResponse
+            {
                 Id = educationalProduct.Id,
                 ResourceId = educationalProduct.ResourceId,
                 ResourceType = educationalProduct.ResourceType.ToString(),

@@ -1,8 +1,8 @@
+using Contracts.Domains.Interfaces;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Payment.Domain.Entities;
 using System.Reflection;
-using Contracts.Domains.Interfaces;
-using MassTransit;
 
 namespace Payment.Infrastructure.Persistence
 {

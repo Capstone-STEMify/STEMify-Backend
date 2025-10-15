@@ -1,6 +1,5 @@
 ﻿using FluentValidation;
 using MediatR;
-using Product.Domain.Enums;
 using Shared.Protos.Product;
 
 namespace Product.Application.Features.PlanProducts.Commands.UpdatePlanProduct
@@ -11,12 +10,12 @@ namespace Product.Application.Features.PlanProducts.Commands.UpdatePlanProduct
         public int? MinSeats { get; set; }
         public int? MaxSeats { get; set; }
         public decimal? PricePerSeat { get; set; }
-        public Domain.Enums.BillingCycle? BillingCycle { get; set; } 
-        public bool? AutoRenew { get; set; } 
-        public bool? HasFreeTrial { get; set; } 
+        public Domain.Enums.BillingCycle? BillingCycle { get; set; }
+        public bool? AutoRenew { get; set; }
+        public bool? HasFreeTrial { get; set; }
         public int? TrialPeriodInDays { get; set; }
-        public string? Name { get; set; } 
-        public string? Description { get; set; } 
+        public string? Name { get; set; }
+        public string? Description { get; set; }
         public string? ImageUrl { get; set; }
         public Domain.Enums.PlanProductStatus? Status { get; set; }
         public Domain.Enums.AudienceType? AudienceType { get; set; }

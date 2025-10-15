@@ -26,6 +26,10 @@ namespace Payment.Infrastructure.Configurations
                 .IsRequired()
                 .HasMaxLength(10);
 
+            builder
+                .Property(e => e.Status)
+                .HasConversion<string>();
+
             builder.Property(r => r.Reason)
                 .IsRequired()
                 .HasMaxLength(500);

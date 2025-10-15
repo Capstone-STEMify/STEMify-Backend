@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Product.Domain.Entities;
 
 namespace Product.Infrastructure.Configurations
 {
@@ -27,6 +26,13 @@ namespace Product.Infrastructure.Configurations
             .IsRequired()
             .HasComment("Foreign key to user (Identity service)"); ;
 
+            builder
+                .Property(e => e.CreatedDate)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
+
+            builder
+                .Property(e => e.LastModifiedDate)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
         }
     }
 }

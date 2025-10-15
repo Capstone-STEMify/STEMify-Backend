@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Payment.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class Init : Migration
+    public partial class InitDb : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -62,9 +62,9 @@ namespace Payment.Infrastructure.Migrations
                     OrderNumber = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     Amount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     Currency = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
-                    Status = table.Column<int>(type: "integer", nullable: false),
-                    Provider = table.Column<int>(type: "integer", nullable: false),
-                    Method = table.Column<int>(type: "integer", nullable: false),
+                    Status = table.Column<string>(type: "text", nullable: false),
+                    Provider = table.Column<string>(type: "text", nullable: false),
+                    Method = table.Column<string>(type: "text", nullable: false),
                     PaymentUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     ReturnUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     CancelUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
@@ -134,7 +134,7 @@ namespace Payment.Infrastructure.Migrations
                     ProviderTransactionId = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     Amount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     Currency = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
-                    Status = table.Column<int>(type: "integer", nullable: false),
+                    Status = table.Column<string>(type: "text", nullable: false),
                     GatewayResponseCode = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     GatewayResponseMessage = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     RawResponse = table.Column<string>(type: "text", nullable: true),
@@ -164,7 +164,7 @@ namespace Payment.Infrastructure.Migrations
                     RefundNumber = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     Amount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
                     Currency = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
-                    Status = table.Column<int>(type: "integer", nullable: false),
+                    Status = table.Column<string>(type: "text", nullable: false),
                     Reason = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
                     ProviderRefundId = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                     ProcessedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),

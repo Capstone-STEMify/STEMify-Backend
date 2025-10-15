@@ -22,6 +22,10 @@ namespace Payment.Infrastructure.Configurations
                 .IsRequired()
                 .HasColumnType("decimal(18,2)");
 
+            builder
+                .Property(e => e.Status)
+                .HasConversion<string>();
+
             builder.Property(t => t.Currency)
                 .IsRequired()
                 .HasMaxLength(10);
