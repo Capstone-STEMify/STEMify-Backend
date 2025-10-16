@@ -223,7 +223,7 @@ public class AccountController : Controller
                     return View(model);
                 }
 
-                // Verify role exists (roles should be seeded during app startup)
+                // Verify role exists 
                 if (!await _roleManager.RoleExistsAsync(roleName))
                 {
                     _logger.LogError(
@@ -285,7 +285,7 @@ public class AccountController : Controller
                     model.Email
                 );
 
-                // Redirect to email confirmation page instead of signing in
+                // Redirect to email confirmation page 
                 TempData["SuccessMessage"] = $"Tài khoản đã được tạo thành công! Vui lòng kiểm tra email {model.Email} để xác nhận tài khoản.";
                 TempData["UserEmail"] = model.Email;
                 
