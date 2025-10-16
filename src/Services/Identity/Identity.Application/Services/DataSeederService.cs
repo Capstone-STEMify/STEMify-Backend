@@ -95,8 +95,6 @@ public class DataSeederService : IDataSeeder
     {
         _logger.LogInformation("Starting sample data seeding for development...");
 
-        // In a real implementation, you would filter strategies that support sample data
-        // For now, we'll delegate to the main seeding operation
         await SeedAsync(cancellationToken);
 
         _logger.LogInformation("Sample data seeding completed!");

@@ -7,7 +7,6 @@ namespace Identity.Web.Services;
 
 /// <summary>
 /// Background service responsible for database initialization and seeding
-/// Follows clean architecture by separating concerns from Program.cs
 /// </summary>
 public class DatabaseInitializationHostedService(
     IServiceProvider serviceProvider,

@@ -131,7 +131,8 @@ public class Program
             .AddJsonTranscoding();
 
         var app = builder.Build();
-
+        
+        app.UseCors("customPolicy");
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();

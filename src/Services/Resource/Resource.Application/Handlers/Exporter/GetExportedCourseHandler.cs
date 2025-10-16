@@ -98,6 +98,11 @@ namespace Resource.Application.Handlers.Exporter
                 Topics = course.Lessons.SelectMany(l => l.LessonTopics).Select(t => t.Topic.Name.Trim()).ToList() ?? new List<string>(),
                 Lessons = course.Lessons
                     //.Where(l => l.Status == Domain.Enums.LessonStatus.Published)
+                    .Where(l =>
+                        l.Status != Domain.Enums.LessonStatus.Archived &&
+                        l.Status != Domain.Enums.LessonStatus.Rejected &&
+                        l.Status != Domain.Enums.LessonStatus.Deleted
+                    )
                     .OrderBy(l => l.OrderIndex)
                     .Select(l => new LessonExportModel
                     {
@@ -120,6 +125,10 @@ namespace Resource.Application.Handlers.Exporter
                                 Duration = s.Duration,
                                 Contents = s.Contents
                                     //.Where(c => c.Status == Domain.Enums.ContentStatus.Published)
+                                    .Where(l =>
+                                        l.Status != Domain.Enums.ContentStatus.Archived &&
+                                        l.Status != Domain.Enums.ContentStatus.Deleted
+                                    )
                                     .OrderByDescending(c => c.Id)
                                     .Take(1)
                                     .Select(c => new ContentExportModel
@@ -130,6 +139,10 @@ namespace Resource.Application.Handlers.Exporter
                                     }).ToList(),
                                 Quizzes = s.Quizzes
                                     //.Where(q => q.Status == Domain.Enums.QuizStatus.Published)
+                                    .Where(l =>
+                                        l.Status != Domain.Enums.QuizStatus.Archived &&
+                                        l.Status != Domain.Enums.QuizStatus.Deleted
+                                    )
                                     .OrderByDescending(c => c.Id)
                                     .Take(1)
                                     .Select(q => new QuizExportDataModel
