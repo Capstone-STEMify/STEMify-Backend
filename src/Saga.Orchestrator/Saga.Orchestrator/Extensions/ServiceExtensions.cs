@@ -21,7 +21,7 @@ namespace Saga.Orchestrator.Extensions
             services.AddControllers();
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen();
-            RedisConfig(services, configuration);
+            //RedisConfig(services, configuration);
             AddInFrastructureServices(services);
             // EF Core DbContext registration (in-memory for now; swap to real DB later)
             services.AddDbContext<SagaDbContext>(options =>
