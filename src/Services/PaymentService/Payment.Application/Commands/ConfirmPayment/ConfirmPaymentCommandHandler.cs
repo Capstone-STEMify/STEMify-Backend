@@ -60,18 +60,18 @@ namespace Payment.Application.Commands.ConfirmPayment
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 // Publish PaymentCompletedEvent via Outbox pattern
-                await _eventPublisher.PublishPaymentCompletedAsync(
-                     paymentId: payment.Id,
-                     orderId: payment.OrderId,
-                     orderNumber: payment.OrderNumber,
-                     buyerId: payment.BuyerId,
-                     amount: payment.Amount,
-                     currency: payment.Currency,
-                     providerTransactionId: request.ProviderTransactionId,
-                     paymentProvider: payment.Provider.ToString(),
-                     completedAt: completedAt,
-                     cancellationToken: cancellationToken
-                 );
+                //await _eventPublisher.PublishPaymentCompletedAsync(
+                //     paymentId: payment.Id,
+                //     orderId: payment.OrderId,
+                //     orderNumber: payment.OrderNumber,
+                //     buyerId: payment.BuyerId,
+                //     amount: payment.Amount,
+                //     currency: payment.Currency,
+                //     providerTransactionId: request.ProviderTransactionId,
+                //     paymentProvider: payment.Provider.ToString(),
+                //     completedAt: completedAt,
+                //     cancellationToken: cancellationToken
+                // );
 
                 _logger.LogInformation(
                     "Payment {PaymentId} confirmed successfully for Order {OrderNumber}",

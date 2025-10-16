@@ -101,7 +101,9 @@ var identityApiService = builder
 builder
     .AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
     .WithReference(identityService)
-    .WaitFor(identityService);
+    .WithReference(rabbitmq)
+    .WaitFor(identityService)
+    .WaitFor(rabbitmq);
 
 var classroomService = builder
     .AddProject<Projects.Classroom_API>("classroom-api")
@@ -116,22 +118,28 @@ var resourceApiService = builder
     .AddProject<Projects.Resource_API>("resource-api")
     .WithExternalHttpEndpoints()
     .WithReference(resourceDb)
+    .WithReference(rabbitmq)
     .WaitFor(postgres)
-    .WaitFor(resourceDb);
+    .WaitFor(resourceDb)
+    .WaitFor(rabbitmq);
 
 var notificationApiService = builder
     .AddProject<Projects.Notification_API>("notification-api")
     .WithExternalHttpEndpoints()
     .WithReference(notificationDb)
+    .WithReference(rabbitmq)
     .WaitFor(postgres)
-    .WaitFor(notificationDb);
+    .WaitFor(notificationDb)
+    .WaitFor(rabbitmq);
 
 var productApiService = builder
     .AddProject<Projects.Product_API>("product-api")
     .WithExternalHttpEndpoints()
     .WithReference(productDb)
+    .WithReference(rabbitmq)
     .WaitFor(postgres)
-    .WaitFor(productDb);
+    .WaitFor(productDb)
+    .WaitFor(rabbitmq);
 
 var orderApiService = builder
     .AddProject<Projects.Order_API>("order-api")
@@ -155,8 +163,10 @@ var cartApiService = builder
     .AddProject<Projects.Cart_API>("cart-api")
     .WithExternalHttpEndpoints()
     .WithReference(cartDb)
+    .WithReference(rabbitmq)
     .WaitFor(postgres)
-    .WaitFor(cartDb);
+    .WaitFor(cartDb)
+    .WaitFor(rabbitmq);
 
 var apiGateway = builder
     .AddProject<Projects.ApiGateway>("apigateway")

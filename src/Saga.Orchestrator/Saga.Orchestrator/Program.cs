@@ -1,6 +1,7 @@
 using Infrastructure.Extensions;
 using MassTransit;
 using Saga.Orchestrator.Background;
+using Saga.Orchestrator.Consumers;
 using Saga.Orchestrator.Extensions;
 using Serilog;
 
@@ -27,11 +28,21 @@ public class Program
             builder.Services.AddControllers();
             builder.Services.AddMassTransit(x =>
             {
-                x.AddConsumersFromNamespaceContaining<Saga.Orchestrator.Consumers.PaymentCompletedConsumer>();
+                x.AddConsumersFromNamespaceContaining<PaymentCompletedConsumer>();
+
+                x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("saga-orchestrator", false));
+
                 x.UsingRabbitMq((context, cfg) =>
                 {
-                    var rabbit = builder.Configuration.GetConnectionString("messaging") ?? "amqp://guest:guest@localhost:5672";
+                    var rabbit = builder.Configuration.GetConnectionString("messaging")
+                        ?? "amqp://guest:guest@localhost:5672";
                     cfg.Host(new Uri(rabbit));
+
+                    cfg.ReceiveEndpoint("saga-orchestrator-payment-completed", e =>
+                    {
+                        e.ConfigureConsumer<PaymentCompletedConsumer>(context);
+                    });
+
                     cfg.ConfigureEndpoints(context);
                 });
             });

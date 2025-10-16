@@ -1,6 +1,4 @@
-﻿using EventBus.Messages.Payment;
-using MassTransit;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Payment.Application.Common.Interfaces;
@@ -17,12 +15,12 @@ namespace Payment.Infrastructure.Gateways
         private readonly IPaymentUnitOfWork _unitOfWork;
         private readonly ILogger<StripeWebhookService> _logger;
         private readonly IConfiguration _configuration;
-        private readonly IPublishEndpoint _publishEndpoint;
+        private readonly IPaymentEventPublisher _publishEndpoint;
 
         public StripeWebhookService(
             IPaymentUnitOfWork unitOfWork,
             IConfiguration configuration,
-            IPublishEndpoint publishEndpoint,
+            IPaymentEventPublisher publishEndpoint,
             ILogger<StripeWebhookService> logger)
         {
             _unitOfWork = unitOfWork;
@@ -325,18 +323,17 @@ namespace Payment.Infrastructure.Gateways
 
                         if (payment != null)
                         {
-                            await _publishEndpoint.Publish(new PaymentCompletedEvent
-                            {
-                                PaymentId = payment.Id,
-                                OrderId = payment.OrderId,
-                                OrderNumber = payment.OrderNumber,
-                                BuyerId = payment.BuyerId,
-                                Amount = payment.Amount,
-                                Currency = payment.Currency,
-                                PaymentProvider = "Stripe",
-                                ProviderTransactionId = session.PaymentIntentId ?? session.Id,
-                                CompletedAt = DateTime.UtcNow
-                            });
+                            await _publishEndpoint.PublishPaymentCompletedAsync(
+                                paymentId: payment.Id,
+                                orderId: payment.OrderId,
+                                orderNumber: payment.OrderNumber,
+                                buyerId: payment.BuyerId,
+                                amount: payment.Amount,
+                                currency: payment.Currency,
+                                paymentProvider: "Stripe",
+                                providerTransactionId: session.PaymentIntentId ?? session.Id,
+                                completedAt: DateTime.UtcNow
+                            );
 
                             _logger.LogInformation(
                                 "Published PaymentCompletedEvent for payment {PaymentId}, order {OrderId}",
@@ -512,16 +509,15 @@ namespace Payment.Infrastructure.Gateways
                 await _unitOfWork.Payments.UpdateAsync(payment);
                 try
                 {
-                    await _publishEndpoint.Publish(new PaymentFailedEvent
-                    {
-                        PaymentId = payment.Id,
-                        OrderId = payment.OrderId,
-                        OrderNumber = payment.OrderNumber,
-                        BuyerId = payment.BuyerId,
-                        FailureReason = errorInfo.UserFriendlyMessage,
-                        PaymentProvider = "Stripe",
-                        FailedAt = DateTime.UtcNow
-                    });
+                    await _publishEndpoint.PublishPaymentFailedAsync(
+                        paymentId: payment.Id,
+                        orderId: payment.OrderId,
+                        orderNumber: payment.OrderNumber,
+                        buyerId: payment.BuyerId,
+                        failureReason: errorInfo.UserFriendlyMessage,
+                        paymentProvider: "Stripe",
+                        failedAt: DateTime.UtcNow
+                    );
 
                     _logger.LogInformation(
                         "Published PaymentFailedEvent for payment {PaymentId}, order {OrderId}",
@@ -663,16 +659,15 @@ namespace Payment.Infrastructure.Gateways
                 await _unitOfWork.Payments.UpdateAsync(payment);
                 try
                 {
-                    await _publishEndpoint.Publish(new PaymentFailedEvent
-                    {
-                        PaymentId = payment.Id,
-                        OrderId = payment.OrderId,
-                        OrderNumber = payment.OrderNumber,
-                        BuyerId = payment.BuyerId,
-                        FailureReason = $"Payment canceled: {paymentIntent.CancellationReason ?? "Unknown"}",
-                        PaymentProvider = "Stripe",
-                        FailedAt = DateTime.UtcNow
-                    });
+                    await _publishEndpoint.PublishPaymentCancelledAsync(
+                        paymentId: payment.Id,
+                        orderId: payment.OrderId,
+                        orderNumber: payment.OrderNumber,
+                        buyerId: payment.BuyerId,
+                        cancellationReason: $"Payment canceled: {paymentIntent.CancellationReason ?? "Unknown"}",
+                        paymentProvider: "Stripe",
+                        cancelledAt: DateTime.UtcNow
+                    );
 
                     _logger.LogInformation(
                         "Published PaymentFailedEvent for canceled payment {PaymentId}",

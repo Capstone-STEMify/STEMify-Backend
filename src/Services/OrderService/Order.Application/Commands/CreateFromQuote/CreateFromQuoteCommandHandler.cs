@@ -55,13 +55,13 @@ namespace Order.Application.Commands.CreateFromQuote
             await _orderUnitOfWork.Orders.AddAsync(order);
             await _orderUnitOfWork.SaveChangesAsync();
             // Publish event to initiate payment process
-            var paymentRequest = new OrderCreatedEvent
-            {
-                OrderId = order.Id,
-                BuyerId = Guid.Parse(request.UserId),
-                TotalAmount = order.Amount,
-            };
-            await _publishEndpoint.Publish(paymentRequest, cancellationToken);
+            //var paymentRequest = new OrderCreatedEvent
+            //{
+            //    OrderId = order.Id,
+            //    BuyerId = Guid.Parse(request.UserId),
+            //    TotalAmount = order.Amount,
+            //};
+            //await _publishEndpoint.Publish(paymentRequest, cancellationToken);
             return new CreateOrderResponse(
                 order.Id,
                 order.OrderNumber,
