@@ -1,5 +1,7 @@
 ﻿using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Application.Common.Interfaces.Services;
+using IdentityIEmailService = Identity.Application.Common.Interfaces.Services.IEmailService;
 using Identity.Application.Extensions;
 using Identity.Application.Services;
 using Identity.Domain.Entities;
@@ -13,6 +15,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Sieve.Services;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
@@ -158,6 +161,31 @@ public static class DependencyInjection
         services.AddScoped<IOpenIddictService, OpenIddictService>();
         services.AddScoped<IAuthorizationProcessingService, AuthorizationProcessingService>();
         services.AddScoped<ITokenExchangeService, TokenExchangeService>();
+        // Configure shared email service with mapped configuration
+        // Configure email settings using strongly-typed configuration
+        services.Configure<global::Infrastructure.Configurations.SMTPEmailSetting>(configuration.GetSection("EmailSettings"));
+
+        var check = configuration.GetSection("EmailSettings");
+
+        // Register shared email services with concrete implementation
+        services.AddSingleton<Contracts.Configurations.IEmailSettings>(provider =>
+        {
+            var settings = provider.GetRequiredService<IOptions<global::Infrastructure.Configurations.SMTPEmailSetting>>().Value;
+            return settings; // SMTPEmailSetting implements IEmailSettings
+        });
+        
+        // Fix: Register IOptions<IEmailSettings> for shared EmailService constructor
+        services.AddSingleton<IOptions<Contracts.Configurations.IEmailSettings>>(provider =>
+        {
+            var concreteSettings = provider.GetRequiredService<IOptions<global::Infrastructure.Configurations.SMTPEmailSetting>>();
+            return Options.Create<Contracts.Configurations.IEmailSettings>(concreteSettings.Value);
+        });
+        
+        services.AddSingleton<Contracts.Abstractions.Services.IEmailTemplateService, global::Infrastructure.Services.EmailTemplateService>();
+        services.AddScoped<Contracts.Abstractions.Services.IEmailService, global::Infrastructure.Services.EmailService>();
+        
+        // Register Identity-specific email service adapter
+        services.AddScoped<IdentityIEmailService, IdentityEmailServiceAdapter>();
         // Repository Pattern - Clean Architecture with TPT support
         // Application repository interfaces (Clean Architecture principle)
         services.AddScoped<IUserRepository, UserRepository>();
