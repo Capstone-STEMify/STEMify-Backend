@@ -1,5 +1,4 @@
-﻿using EventBus.Messages.Payment;
-using MassTransit;
+﻿using MassTransit;
 using MediatR;
 using Order.Application.Commands.CreateOrder;
 using Order.Application.Common.Interfaces;

@@ -80,7 +80,7 @@ namespace Cart.Infrastructure.Services.Cart
             if (cart.Items.Count > _options.MaxLines)
             {
                 cart.Items = cart.Items
-                    .OrderByDescending(i => i.Quantity) 
+                    .OrderByDescending(i => i.Quantity)
                     .Take(_options.MaxLines)
                     .ToList();
             }

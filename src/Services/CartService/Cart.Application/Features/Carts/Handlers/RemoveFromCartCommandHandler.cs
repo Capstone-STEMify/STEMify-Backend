@@ -1,15 +1,15 @@
 ﻿using Cart.Application.Common.Interfaces;
 using Cart.Application.Common.Interfaces.Cache;
+using Cart.Application.Common.Interfaces.Cart;
+using Cart.Application.Common.Models;
 using Cart.Application.Features.Carts.Commands;
 using Cart.Application.Features.Carts.Queries;
 using Cart.Application.Models;
 using Cart.Application.Specifications;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Shared.Protos.Cart;
 using Shared.Protos.Product;
-using Cart.Application.Common.Interfaces.Cart;
-using Cart.Application.Common.Models;
-using Microsoft.Extensions.Logging;
 
 namespace Cart.Application.Features.Carts.Handlers
 {

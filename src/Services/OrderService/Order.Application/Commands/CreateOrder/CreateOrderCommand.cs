@@ -1,6 +1,4 @@
 using MediatR;
-using Order.Application.Common.Interfaces;
-using Order.Domain.Entities;
 using Order.Domain.Enums;
 
 namespace Order.Application.Commands.CreateOrder

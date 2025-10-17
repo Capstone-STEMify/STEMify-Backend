@@ -1,5 +1,5 @@
-﻿using Order.Application.Common.Interfaces.Grpc;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
+using Order.Application.Common.Interfaces.Grpc;
 using Shared.Exceptions;
 using Shared.Protos.Product;
 

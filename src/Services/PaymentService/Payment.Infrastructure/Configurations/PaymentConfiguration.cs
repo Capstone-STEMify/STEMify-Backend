@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using static Grpc.Core.Metadata;
 
 namespace Payment.Infrastructure.Configurations
 {

@@ -1,8 +1,8 @@
 ﻿using Saga.Orchestrator.Domain;
 using Saga.Orchestrator.Infrastructure.Repositories;
+using Shared.Protos.Cart;
 using Shared.Protos.Order;
 using Shared.Protos.Payment;
-using Shared.Protos.Cart;
 using Shared.Protos.Product;
 
 namespace Saga.Orchestrator.Services;

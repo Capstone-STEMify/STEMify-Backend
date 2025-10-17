@@ -3,7 +3,6 @@ using Cart.Application.Common.Interfaces.Cart;
 using Cart.Application.Features.Carts.Commands;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using Shared.Protos.Cart;
 
 namespace Cart.Application.Features.Carts.Handlers
 {

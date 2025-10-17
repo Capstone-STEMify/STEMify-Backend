@@ -1,7 +1,6 @@
 using MassTransit;
 using Microsoft.OpenApi.Models;
 using Payment.API.Infrastructure.Options;
-using Payment.Infrastructure.Persistence;
 
 namespace Payment.API.Extensions
 {

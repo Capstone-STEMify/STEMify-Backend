@@ -1,9 +1,5 @@
 using Infrastructure.Abstractions.Persistence.EfCore;
-using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using Order.Application.Common.Interfaces;
-using Order.Domain.Entities;
 using Order.Infrastructure.Persistence;
 using Sieve.Services;
 

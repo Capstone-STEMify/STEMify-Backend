@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace EventBus.Messages.Payment
+﻿namespace EventBus.Messages.Payment
 {
     /// <summary>
     /// Event published when checkout completes successfully

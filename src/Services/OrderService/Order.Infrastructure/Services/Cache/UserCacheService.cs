@@ -1,7 +1,7 @@
 ﻿using Caching.Cache;
+using Microsoft.Extensions.Logging;
 using Order.Application.Common.Interfaces.Cache;
 using Order.Application.Common.Interfaces.Grpc;
-using Microsoft.Extensions.Logging;
 using Shared.Protos.User;
 
 namespace Order.Infrastructure.Services.Cache
