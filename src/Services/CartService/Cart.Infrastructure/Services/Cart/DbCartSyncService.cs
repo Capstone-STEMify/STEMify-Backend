@@ -104,5 +104,32 @@ namespace Cart.Infrastructure.Services.Cart
                 _logger.LogError(ex, "Error clear cart to DB for user {UserId}", userId);
             }
         }
+
+        public async Task MarkCheckedOutCartAsync(string userId, CancellationToken cancellationToken)
+        {
+            if (!_options.PersistLoggedInToDb)
+            {
+                return;
+            }
+
+            try
+            {
+                var spec = new CartByUserIdSpecification(userId);
+                var dbCart = await _unitOfWork.Carts.FirstOrDefaultAsync(spec, cancellationToken);
+
+                if (dbCart == null)
+                {
+                    return;
+                }
+
+                dbCart.Status = Shared.Enums.CartStatus.CheckedOut;
+
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error clear cart to DB for user {UserId}", userId);
+            }
+        }
     }
 }

@@ -69,7 +69,7 @@ public class PaymentCompletedConsumer : IConsumer<PaymentCompletedEvent>
             // Process payment completion via orchestrator
             var result = await _orchestrator.HandlePaymentCompletedAsync(
                 saga.PaymentIntentId!.Value,
-                message.ProviderTransactionId ?? message.PaymentId.ToString(),
+                message.PaymentId,
                 ct);
 
             if (result)

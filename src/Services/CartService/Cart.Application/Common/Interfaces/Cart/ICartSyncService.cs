@@ -6,6 +6,7 @@ namespace Cart.Application.Common.Interfaces.Cart
     {
         Task SyncAsync(string userId, CartDocument cart, CancellationToken cancellationToken);
         Task ClearCartAsync(string userId, CancellationToken cancellationToken);
+        Task MarkCheckedOutCartAsync(string userId, CancellationToken cancellationToken);
     }
 }
 

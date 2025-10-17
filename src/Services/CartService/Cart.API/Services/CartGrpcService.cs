@@ -1,5 +1,6 @@
 ﻿using Cart.Application.Features.Carts.Commands;
 using Cart.Application.Features.Carts.Queries;
+using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using MediatR;
 using Shared.Protos.Cart;
@@ -71,6 +72,19 @@ namespace Cart.API.Services
             };
             var result = await _mediator.Send(query);
             return result;
+        }
+
+        public override async Task<Empty> MarkCheckedOut(
+            MarkCheckedOutRequest request,
+            ServerCallContext context
+        )
+        {
+            var query = new MarkCheckedOutCartCommand
+            {
+                UserId = request.UserId,
+            };
+            await _mediator.Send(query);
+            return new Empty();
         }
     }
 }

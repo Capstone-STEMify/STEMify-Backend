@@ -31,17 +31,17 @@ namespace Payment.API.Extensions
                     x.AddConsumersFromNamespaceContaining<Payment.API.Consumers.OrderCreatedConsumer>();
 
                     // Enable the Entity Framework Outbox pattern
-                    x.AddEntityFrameworkOutbox<PaymentDbContext>(o =>
-                    {
-                        // How often to check for pending outbox messages
-                        o.QueryDelay = TimeSpan.FromSeconds(10);
+                    //x.AddEntityFrameworkOutbox<PaymentDbContext>(o =>
+                    //{
+                    //    // How often to check for pending outbox messages
+                    //    o.QueryDelay = TimeSpan.FromSeconds(10);
 
-                        // Use PostgreSQL for outbox storage
-                        o.UsePostgres();
+                    //    // Use PostgreSQL for outbox storage
+                    //    o.UsePostgres();
 
-                        // Use bus outbox to send messages via the bus
-                        o.UseBusOutbox();
-                    });
+                    //    // Use bus outbox to send messages via the bus
+                    //    o.UseBusOutbox();
+                    //});
 
                     x.UsingRabbitMq(
                         (context, cfg) =>
@@ -59,7 +59,7 @@ namespace Payment.API.Extensions
                             });
 
                             // Configure endpoints with Inbox pattern for idempotency
-                            cfg.ConfigureEndpoints(context, new KebabCaseEndpointNameFormatter("payment", false));
+                            cfg.ConfigureEndpoints(context);
                         }
                     );
                 });

@@ -11,7 +11,7 @@ public interface ICheckoutSagaOrchestrator
 {
     Task<CheckoutSaga> StartCheckoutAsync(string userId, int cartId, string provider, CancellationToken ct);
     Task<bool> ConfirmCheckoutAsync(string quoteId, CancellationToken ct);
-    Task<bool> HandlePaymentCompletedAsync(int paymentIntentId, string transactionId, CancellationToken ct);
+    Task<bool> HandlePaymentCompletedAsync(int paymentIntentId, int paymentId, CancellationToken ct);
     Task<bool> HandlePaymentFailedAsync(int paymentIntentId, string reason, CancellationToken ct);
     Task ProcessExpiredQuotesAsync(CancellationToken ct);
     Task ProcessExpiredReservationsAsync(CancellationToken ct);
@@ -137,7 +137,7 @@ public class CheckoutSagaOrchestrator : ICheckoutSagaOrchestrator
         }
     }
 
-    public async Task<bool> HandlePaymentCompletedAsync(int paymentIntentId, string transactionId, CancellationToken ct)
+    public async Task<bool> HandlePaymentCompletedAsync(int paymentIntentId, int paymentId, CancellationToken ct)
     {
         var saga = await _repo.FindByPaymentIntentIdAsync(paymentIntentId, ct);
         if (saga == null)
@@ -158,7 +158,7 @@ public class CheckoutSagaOrchestrator : ICheckoutSagaOrchestrator
             await ConfirmInventoryReservationAsync(saga, ct);
 
             // Mark order as paid
-            await MarkOrderPaidAsync(saga, transactionId, ct);
+            await MarkOrderPaidAsync(saga, paymentId, ct);
 
             await MarkCheckedOutCartAsync(saga, ct);
 
@@ -350,14 +350,14 @@ public class CheckoutSagaOrchestrator : ICheckoutSagaOrchestrator
         await _inventoryClient.ConfirmReservation(request);
     }
 
-    private async Task MarkOrderPaidAsync(CheckoutSaga saga, string transactionId, CancellationToken ct)
+    private async Task MarkOrderPaidAsync(CheckoutSaga saga, int transactionId, CancellationToken ct)
     {
         _logger.LogInformation("Marking order as paid via gRPC for saga {SagaId}", saga.Id);
 
         var request = new MarkOrderPaidRequest
         {
             OrderId = saga.OrderId!.Value,
-            TransactionId = int.Parse(transactionId)
+            TransactionId = transactionId
         };
 
         await _orderClient.MarkPaid(request);

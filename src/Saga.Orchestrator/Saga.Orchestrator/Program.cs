@@ -38,11 +38,6 @@ public class Program
                         ?? "amqp://guest:guest@localhost:5672";
                     cfg.Host(new Uri(rabbit));
 
-                    cfg.ReceiveEndpoint("saga-orchestrator-payment-completed", e =>
-                    {
-                        e.ConfigureConsumer<PaymentCompletedConsumer>(context);
-                    });
-
                     cfg.ConfigureEndpoints(context);
                 });
             });
