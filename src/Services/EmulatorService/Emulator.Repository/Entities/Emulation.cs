@@ -43,7 +43,13 @@ public class Emulation
     [BsonElement("versionHistory")]
     public List<VersionHistory> VersionHistory { get; set; } = new();
 
-    // Emulation Definition (Main Content from octahedron.json)
+    // Template References 
+    // References to reusable templates (not full definitions)
+    [BsonElement("templateReferences")]
+    [BsonIgnoreIfNull]
+    public TemplateReferences? TemplateReferences { get; set; }
+
+    // Emulation Definition
     [BsonElement("definition")]
     public EmulationDefinition Definition { get; set; } = new();
 
@@ -144,4 +150,22 @@ public class UsageStats
 
     [BsonElement("successRate")]
     public double SuccessRate { get; set; }
+}
+
+/// <summary>
+/// Stores only IDs, not full template definitions (for size optimization)
+/// </summary>
+public class TemplateReferences
+{
+    /// <summary>
+    /// List of material template IDs used in this emulation
+    /// </summary>
+    [BsonElement("materials")]
+    public List<string> Materials { get; set; } = [];
+
+    /// <summary>
+    /// List of component template IDs used in this emulation
+    /// </summary>
+    [BsonElement("components")]
+    public List<string> Components { get; set; } = [];
 }

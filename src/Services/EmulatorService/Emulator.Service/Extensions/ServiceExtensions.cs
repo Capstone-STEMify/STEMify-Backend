@@ -32,10 +32,12 @@ public static class ServiceExtensions
 
         // Repository registrations
         services.AddScoped<IEmulationRepository, EmulationRepository>();
+        services.AddScoped<ITemplateRepository, TemplateRepository>(); 
 
         // Service registrations
         services.AddScoped<IValidationService, ValidationService>();
         services.AddScoped<IEmulationService, EmulationService>();
+        services.AddScoped<ITemplateService, TemplateService>();
 
         return services;
     }

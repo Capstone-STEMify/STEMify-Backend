@@ -15,6 +15,7 @@
     <ProjectReference Include="..\Emulator.Repository\Emulator.Repository.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Shared\Shared.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Contracts\Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Caching\Caching.csproj" />
   </ItemGroup>
 
 </Project>

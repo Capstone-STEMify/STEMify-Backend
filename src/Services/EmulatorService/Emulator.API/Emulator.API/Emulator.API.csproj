@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <Protobuf Include="Protos\emulator.proto" GrpcServices="Server" />
+    <Protobuf Include="Protos\template.proto" GrpcServices="Server" />
   </ItemGroup>
 
   <PropertyGroup>
