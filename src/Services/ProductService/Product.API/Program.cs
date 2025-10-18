@@ -69,7 +69,6 @@ public class Program
         app.MapHealthChecks("/health/ready");
         app.MapHealthChecks("/health/live");
 
-        app.MapGrpcService<EducationalProductGrpcService>();
         app.MapGrpcService<PlanProductGrpcService>();
         app.MapGrpcService<KitProductGrpcService>();
         app.MapGrpcService<ComponentGrpcService>();

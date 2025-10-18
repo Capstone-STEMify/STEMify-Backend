@@ -1,5 +1,6 @@
 ﻿using Infrastructure.Middlewares;
 using MassTransit;
+using Microsoft.Extensions.Configuration;
 
 namespace Resource.API.Extensions
 {
@@ -43,7 +44,7 @@ namespace Resource.API.Extensions
                     (context, cfg) =>
                     {
                         cfg.Host(
-                            new Uri(config["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672")
+                            new Uri(config.GetConnectionString("messaging") ?? config["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672")
                         );
 
                         cfg.ConfigureEndpoints(context);

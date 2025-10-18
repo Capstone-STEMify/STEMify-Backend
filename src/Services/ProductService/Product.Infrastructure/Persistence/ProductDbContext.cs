@@ -13,7 +13,6 @@ namespace Product.Infrastructure.Persistence
 
         public virtual DbSet<PlanProduct> PlanProducts { get; set; }
         public virtual DbSet<KitProduct> KitProducts { get; set; }
-        public virtual DbSet<EducationalProduct> EducationalProducts { get; set; }
         public virtual DbSet<Domain.Entities.Product> Products { get; set; }
         public virtual DbSet<Component> Components { get; set; }
         public virtual DbSet<KitImage> KitImages { get; set; }

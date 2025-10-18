@@ -7,7 +7,6 @@ namespace Product.Application.Common.Interfaces
     {
         IPlanProductRepository PlanProducts { get; }
         IKitProductRepository KitProducts { get; }
-        IEducationalProductRepository EducationalProducts { get; }
         IKitImageRepository KitImages { get; }
         IComponentRepository Components { get; }
         IProductRepository Products { get; }

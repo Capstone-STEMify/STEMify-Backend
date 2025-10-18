@@ -34,10 +34,6 @@ namespace Product.Application.Features.Products.Queries.GetProductById
             {
                 price = kit.Price;
             }
-            else if (product is EducationalProduct edu)
-            {
-                price = edu.Price;
-            }
             else if (product is PlanProduct plan)
             {
                 price = plan.PricePerSeat;
