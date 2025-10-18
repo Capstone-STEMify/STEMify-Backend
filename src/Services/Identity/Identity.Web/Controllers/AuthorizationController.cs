@@ -131,7 +131,7 @@ public class AuthorizationController : ControllerBase
         if (consentType == ConsentTypes.Implicit)
         {
             _logger.LogInformation(
-                "🔓 Implicit consent client detected for {ClientId}, automatically accepting consent for user {UserId}",
+                "Implicit consent client detected for {ClientId}, automatically accepting consent for user {UserId}",
                 request.ClientId,
                 user.Id
             );
@@ -307,7 +307,6 @@ public class AuthorizationController : ControllerBase
 
     /// <summary>
     /// OAuth2 Token Endpoint
-    /// Handles steps 21-25 in the sequence diagram
     /// OpenIddict middleware automatically handles token generation
     /// </summary>
     [HttpPost("token")]
@@ -395,7 +394,7 @@ public class AuthorizationController : ControllerBase
                 claim.SetDestinations(GetDestinations(claim, newPrincipal));
             }
 
-            // Step 25: Return tokens (OpenIddict generates them automatically)
+            // Step 25: Return tokens (OpenIddict generates automatically)
             return SignIn(newPrincipal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
