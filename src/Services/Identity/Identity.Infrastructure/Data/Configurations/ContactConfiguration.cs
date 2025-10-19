@@ -1,4 +1,5 @@
 ﻿using Identity.Domain.Entities;
+using Identity.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -30,14 +31,18 @@ namespace Identity.Infrastructure.Data.Configurations
             builder.Property(c => c.OrganizationName)
                 .HasMaxLength(200);
 
-            builder.Property(c => c.OrganizationTypeId)
-                .IsRequired();
-
             builder.Property(c => c.JobRoleId)
                 .IsRequired();
 
             builder.Property(c => c.HandledByUserId)
                 .IsRequired();
+
+            builder
+            .Property(c => c.Status)
+            .IsRequired()
+            .HasConversion(
+                status => status.ToString(),
+                status => (ContactStatus)Enum.Parse(typeof(ContactStatus), status));
 
             // Relationships
             builder.HasOne(c => c.JobRole)
