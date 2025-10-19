@@ -56,6 +56,8 @@ namespace Classroom.Application.Extensions.Mapping
                     : Guid.TryParse(request.StudentId, out var guid) ? guid
                     : throw new FormatException("StudentId is not a valid GUID"),
                 CurriculumId = request.CurriculumId,
+                CertificateId = request.CertificateId,
+                VerificationCode = request.VerificationCode,
                 Status = !string.IsNullOrWhiteSpace(request.Status)
                         ? System.Enum.Parse<EnrollmentStatus>(
                             request.Status) : null,
@@ -104,6 +106,7 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 Id = model.Id,
                 StudentId = model.StudentId.ToString(),
+                StudentName = model.StudentName,
                 CurriculumId = model.CurriculumId,
                 EnrolledAt = model.EnrolledAt.ToUtcTimestamp(),
                 CompletedAt = model.CompletedAt?.ToUtcTimestamp(),

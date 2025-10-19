@@ -265,6 +265,11 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                     if (existingCertificate != null)
                         continue;
 
+                    curriculumEnrollment.Status = EnrollmentStatus.Completed;
+                    curriculumEnrollment.CompletedAt = DateTime.UtcNow;
+
+                    await _unitOfWork.CurriculumEnrollments.UpdateAsync(curriculumEnrollment);
+
                     await _publishEndpoint.Publish(
                         new CurricullumCompletedEvent
                         {

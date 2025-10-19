@@ -65,6 +65,7 @@ message GetCourseEnrollmentsRequest {
 	google.protobuf.StringValue studentId = 5; 
 	string status = 6;
 	google.protobuf.Int32Value courseId = 7;
+	google.protobuf.StringValue verificationCode = 8;
 }
 
 message GrpcCourseEnrollmentResponse {
@@ -100,6 +101,7 @@ message GrpcCourseEnrollmentModel {
 	google.protobuf.StringValue certificateUrl = 14;
 	google.protobuf.Int32Value certificateId = 15;
 	int32 progressPercentage = 16;
+	string studentName = 17;
 }
 
 enum CourseEnrollmentStatus {

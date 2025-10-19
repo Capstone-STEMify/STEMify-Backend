@@ -14,6 +14,8 @@ namespace Classroom.Application.Specifications.CurriculumEnrollments
         }
         public Guid? StudentId { get; set; }
         public int? CurriculumId { get; set; }
+        public int? CertificateId { get; set; }
+        public string? VerificationCode { get; set; }
         public EnrollmentStatus? Status { get; set; }
     }
 }
