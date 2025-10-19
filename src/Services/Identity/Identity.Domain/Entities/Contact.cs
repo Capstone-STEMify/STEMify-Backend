@@ -1,4 +1,5 @@
 ﻿using Contracts.Domains;
+using Identity.Domain.Enums;
 
 namespace Identity.Domain.Entities
 {
@@ -12,6 +13,7 @@ namespace Identity.Domain.Entities
         public int OrganizationTypeId { get; set; }
         public int JobRoleId { get; set; }
         public Guid HandledByUserId { get; set; }
+        public ContactStatus Status { get; set; }
 
         // Navigation Properties
         public virtual JobRole JobRole { get; set; } = null!;
