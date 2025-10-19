@@ -2,7 +2,7 @@
 {
     public enum BillingCycle
     {
-        SixMonths = 6,
-        TwelveMonths = 12
+        Semiannual = 6,
+        Annual = 12
     }
 }

@@ -38,6 +38,8 @@ namespace Product.Infrastructure.Extensions
 
             services.AddScoped<IFileReader, FileReader>();
             services.AddScoped<IPlanRepository, PlanRepository>();
+            services.AddScoped<IPlanBillingCycleRepository, PlanBillingCycleRepository>();
+            services.AddScoped<IPlanCurriculumRepository, PlanCurriculumRepository>();
             services.AddScoped<IKitProductRepository, KitProductRepository>();
             services.AddScoped<IKitImageRepository, KitImageRepository>();
             services.AddScoped<IComponentRepository, ComponentRepository>();

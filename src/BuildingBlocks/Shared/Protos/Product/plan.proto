@@ -1,0 +1,106 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Product";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+package product;
+
+service GrpcPlanService {
+    rpc CreatePlan (CreatePlanRequest) returns (GrpcPlanResponse) {
+        option (google.api.http) = {
+            post: "/api/plans"
+            body: "*"
+        };
+    }
+
+    rpc UpdatePlan (UpdatePlanRequest) returns (GrpcPlanResponse) {
+        option (google.api.http) = {
+            patch: "/api/plans/{id}"
+            body: "*"
+        };
+    }
+
+    rpc DeletePlan (DeletePlanRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/plans/{id}"
+        };
+    }
+
+    rpc GetPlanById (GetPlanRequest) returns (GrpcPlanResponse) {
+        option (google.api.http) = {
+            get: "/api/plans/{id}"
+        };
+    }
+
+    rpc GetPagedPlan (GetPlanParams) returns (GrpcPagedPlanResponse) {
+        option (google.api.http) = {
+            get: "/api/plans"
+        };
+    }
+}
+
+message CreatePlanRequest {
+    string name = 1;
+    google.protobuf.StringValue description = 2;
+    google.protobuf.StringValue accessSupportDetail = 3;
+    int32 curriculumCount = 4;
+    int32 minStudentSeats = 5;
+    int32 maxStudentSeats = 6;
+    repeated int32 curriculumIds = 7;
+}
+
+message UpdatePlanRequest {
+    int32 id = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue description = 3;
+    google.protobuf.StringValue accessSupportDetail = 4;
+    google.protobuf.Int32Value curriculumCount = 5;
+    google.protobuf.Int32Value minStudentSeats = 6;
+    google.protobuf.Int32Value maxStudentSeats = 7;
+    repeated int32 curriculumIds = 8;
+}
+
+message DeletePlanRequest {
+    int32 id = 1;
+}
+
+message GetPlanRequest {
+    int32 id = 1;
+}
+
+message GetPlanParams {
+    google.protobuf.Int32Value pageNumber = 1;
+    google.protobuf.Int32Value pageSize = 2;
+    google.protobuf.StringValue search = 3;
+    google.protobuf.StringValue orderBy = 4;
+    google.protobuf.StringValue sortDirection = 5;
+}
+
+message GrpcPlanResponse {
+    GrpcPlanModel plan = 1;
+}
+
+message GrpcPagedPlanResponse {
+    repeated GrpcPlanModel items = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}
+
+message GrpcPlanModel {
+    int32 id = 1;
+    string name = 2;
+    string description = 3;
+    string accessSupportDetail = 4;
+    int32 curriculumCount = 5;
+    int32 minStudentSeats = 6;
+    int32 maxStudentSeats = 7;
+    google.protobuf.Timestamp createdDate = 8;
+    google.protobuf.Timestamp lastModifiedDate = 9;
+    repeated int32 curriculumIds = 10;
+}

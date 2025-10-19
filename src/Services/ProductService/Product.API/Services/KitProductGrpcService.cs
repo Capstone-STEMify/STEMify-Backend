@@ -31,7 +31,6 @@ namespace Product.API.Services
             {
                 Name = request.Name,
                 Description = request.Description,
-                Sku = request.Sku,
                 AgeRangeId = request.AgeRangeId,
                 Weight = request.Weight,
                 Price = request.Price,

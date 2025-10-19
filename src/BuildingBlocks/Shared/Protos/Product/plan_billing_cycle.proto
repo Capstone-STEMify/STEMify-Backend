@@ -1,0 +1,124 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Product";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+package product;
+
+service GrpcPlanBillingCycleService {
+    rpc CreatePlanBillingCycle (CreatePlanBillingCycleRequest) returns (GrpcPlanBillingCycleResponse) {
+        option (google.api.http) = {
+            post: "/api/plan-billing-cycles"
+            body: "*"
+        };
+    }
+
+    rpc UpdatePlanBillingCycle (UpdatePlanBillingCycleRequest) returns (GrpcPlanBillingCycleResponse) {
+        option (google.api.http) = {
+            patch: "/api/plan-billing-cycles/{id}"
+            body: "*"
+        };
+    }
+
+    rpc DeletePlanBillingCycle (DeletePlanBillingCycleRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/plan-billing-cycles/{id}"
+        };
+    }
+
+    rpc GetPlanBillingCycleById (GetPlanBillingCycleRequest) returns (GrpcPlanBillingCycleDetail) {
+        option (google.api.http) = {
+            get: "/api/plan-billing-cycles/{id}"
+        };
+    }
+
+    rpc GetPagedPlanBillingCycle (GetPlanBillingCycleParams) returns (GrpcPagedPlanBillingCycleResponse) {
+        option (google.api.http) = {
+            get: "/api/plan-billing-cycles"
+        };
+    }
+}
+
+message CreatePlanBillingCycleRequest {
+    int32 planId = 1;
+    BillingCycle billingCycle = 2;
+    double price = 3;
+    google.protobuf.Int32Value minStudentSeats = 4;
+    google.protobuf.Int32Value maxStudentSeats = 5;
+    bool isAddOn = 6;
+    google.protobuf.Int32Value parentPlanBillingCycleId = 7;
+}
+
+message UpdatePlanBillingCycleRequest {
+    int32 id = 1;
+    BillingCycle billingCycle = 2;
+    google.protobuf.DoubleValue price = 3;
+    google.protobuf.Int32Value minStudentSeats = 4;
+    google.protobuf.Int32Value maxStudentSeats = 5;
+    google.protobuf.BoolValue isAddOn = 6;
+}
+
+message DeletePlanBillingCycleRequest {
+    int32 id = 1;
+}
+
+message GetPlanBillingCycleRequest {
+    int32 id = 1;
+}
+
+message GetPlanBillingCycleParams {
+    google.protobuf.Int32Value pageNumber = 1;
+    google.protobuf.Int32Value pageSize = 2;
+    google.protobuf.StringValue search = 3;
+    google.protobuf.StringValue orderBy = 4;
+    google.protobuf.StringValue sortDirection = 5;
+    google.protobuf.Int32Value planId = 6;
+    google.protobuf.Int32Value parentPlanBillingCycleId = 7;
+}
+
+message GrpcPlanBillingCycleResponse {
+    GrpcPlanBillingCycleModel planBillingCycle = 1;
+}
+
+message GrpcPagedPlanBillingCycleResponse {
+    repeated GrpcPlanBillingCycleModel items = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}
+
+message GrpcPlanBillingCycleModel {
+    int32 id = 1;
+    int32 planId = 2;
+    BillingCycle billingCycle = 3;
+    double price = 4;
+    google.protobuf.Int32Value minStudentSeats = 5;
+    google.protobuf.Int32Value maxStudentSeats = 6;
+    bool isAddOn = 7;
+    google.protobuf.Int32Value parentPlanBillingCycleId = 8;
+}
+
+message GrpcPlanBillingCycleDetail {
+    int32 id = 1;
+    int32 planId = 2;
+    BillingCycle billingCycle = 3;
+    double price = 4;
+    google.protobuf.Int32Value minStudentSeats = 5;
+    google.protobuf.Int32Value maxStudentSeats = 6;
+    bool isAddOn = 7;
+    google.protobuf.Int32Value parentPlanBillingCycleId = 8;
+
+    GrpcPlanBillingCycleModel parentPlanBillingCycle = 9;
+    repeated GrpcPlanBillingCycleModel addOnBillingCycles = 10;
+}
+
+enum BillingCycle {
+    BILLING_CYCLE_UNSPECIFIED = 0;
+    BILLING_CYCLE_SEMIANNUAL = 6;
+    BILLING_CYCLE_ANNUAL = 12;
+}

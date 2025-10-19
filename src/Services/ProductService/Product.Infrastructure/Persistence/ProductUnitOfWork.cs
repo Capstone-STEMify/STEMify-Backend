@@ -12,6 +12,8 @@ namespace Product.Infrastructure.Persistence
         public ProductDbContext DbContext => _context;
 
         public IPlanRepository Plans { get; }
+        public IPlanBillingCycleRepository PlanBillingCycles { get; }
+        public IPlanCurriculumRepository PlanCurriculums { get; }
         public IKitProductRepository KitProducts { get; }
         public IKitImageRepository KitImages { get; }
         public IComponentRepository Components { get; }
@@ -27,6 +29,8 @@ namespace Product.Infrastructure.Persistence
         public ProductUnitOfWork(
             ProductDbContext context,
             IPlanRepository planRepository,
+            IPlanBillingCycleRepository planBillingCycleRepository,
+            IPlanCurriculumRepository planCurriculumRepository,
             IKitProductRepository kitProductRepository,
             IKitImageRepository kitImageRepository,
             IComponentRepository componentRepository,
@@ -35,6 +39,8 @@ namespace Product.Infrastructure.Persistence
         {
             _context = context;
             Plans = planRepository;
+            PlanBillingCycles = planBillingCycleRepository;
+            PlanCurriculums = planCurriculumRepository;
             KitProducts = kitProductRepository;
             KitImages = kitImageRepository;
             Components = componentRepository;

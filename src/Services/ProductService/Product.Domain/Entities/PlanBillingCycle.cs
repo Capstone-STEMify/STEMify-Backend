@@ -6,7 +6,7 @@ namespace Product.Domain.Entities
     public class PlanBillingCycle : EntityBase<int>
     {
         public int PlanId { get; set; }
-        public BillingCycle BillingCycle { get; set; } = BillingCycle.SixMonths;
+        public BillingCycle BillingCycle { get; set; } = BillingCycle.Annual;
         public decimal Price { get; set; }
         public int? MaxStudentSeats { get; set; }
         public int? MinStudentSeats { get; set; }
