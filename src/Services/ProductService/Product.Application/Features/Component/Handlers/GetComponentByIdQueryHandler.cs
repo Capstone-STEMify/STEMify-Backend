@@ -1,5 +1,4 @@
-﻿using Contracts.Abstractions.Persistence;
-using MediatR;
+﻿using MediatR;
 using Product.Application.Common.Interfaces;
 using Product.Application.Features.Component.Queries;
 using Shared.Protos.Product;
@@ -26,7 +25,7 @@ namespace Product.Application.Features.Component.Handlers
                 Id = component.Id,
                 Name = component.Name,
                 Description = component.Description,
-                ImageUrl = component.ImageUrl 
+                ImageUrl = component.ImageUrl
             };
             return response;
         }

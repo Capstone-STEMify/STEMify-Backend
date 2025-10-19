@@ -7,7 +7,7 @@ namespace Product.Application.Models
     {
         public byte[] ImageBytes { get; set; } = [];
         public string Name { get; set; } = string.Empty;
-        public string? Description { get; set; } 
+        public string? Description { get; set; }
         public int Quantity { get; set; }
         public bool IsMainComponent { get; set; } = false;
     }

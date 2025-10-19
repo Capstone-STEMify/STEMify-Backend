@@ -37,7 +37,7 @@ namespace Product.Infrastructure.Extensions
             services.AddScoped<IProductUnitOfWork, ProductUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();
-            services.AddScoped<IPlanProductRepository, PlanProductRepository>();
+            services.AddScoped<IPlanRepository, PlanRepository>();
             services.AddScoped<IKitProductRepository, KitProductRepository>();
             services.AddScoped<IKitImageRepository, KitImageRepository>();
             services.AddScoped<IComponentRepository, ComponentRepository>();

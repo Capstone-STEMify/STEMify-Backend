@@ -3,6 +3,6 @@ using Product.Domain.Entities;
 
 namespace Product.Application.Common.Interfaces.Repositories
 {
-    public interface IPlanProductRepository : IRepositoryBaseAsync<PlanProduct, int> { }
+    public interface IPlanRepository : IRepositoryBaseAsync<Plan, int> { }
 
 }

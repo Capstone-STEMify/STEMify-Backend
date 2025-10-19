@@ -6,7 +6,6 @@ using Product.Domain.Entities;
 using Product.Domain.Enums;
 using Shared.Protos.Product;
 using System.Linq.Expressions;
-using System.Net.NetworkInformation;
 
 namespace Product.Application.Features.KitProducts.Queries.GetKitProductList
 {

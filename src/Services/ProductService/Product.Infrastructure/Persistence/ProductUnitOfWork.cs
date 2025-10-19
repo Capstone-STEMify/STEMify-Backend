@@ -11,7 +11,7 @@ namespace Product.Infrastructure.Persistence
 
         public ProductDbContext DbContext => _context;
 
-        public IPlanProductRepository PlanProducts { get; }
+        public IPlanRepository Plans { get; }
         public IKitProductRepository KitProducts { get; }
         public IKitImageRepository KitImages { get; }
         public IComponentRepository Components { get; }
@@ -26,7 +26,7 @@ namespace Product.Infrastructure.Persistence
         /// <param name="classroomRepository">Classroom repository</param>
         public ProductUnitOfWork(
             ProductDbContext context,
-            IPlanProductRepository planProductRepository,
+            IPlanRepository planRepository,
             IKitProductRepository kitProductRepository,
             IKitImageRepository kitImageRepository,
             IComponentRepository componentRepository,
@@ -34,7 +34,7 @@ namespace Product.Infrastructure.Persistence
         )
         {
             _context = context;
-            PlanProducts = planProductRepository;
+            Plans = planRepository;
             KitProducts = kitProductRepository;
             KitImages = kitImageRepository;
             Components = componentRepository;

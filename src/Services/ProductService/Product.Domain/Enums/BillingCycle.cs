@@ -2,8 +2,7 @@
 {
     public enum BillingCycle
     {
-        Monthly = 1,
-        Quarterly = 2,
-        Annual = 3
+        SixMonths = 6,
+        TwelveMonths = 12
     }
 }
