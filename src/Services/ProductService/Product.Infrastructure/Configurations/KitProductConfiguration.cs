@@ -10,9 +10,6 @@ namespace Product.Infrastructure.Configurations
         {
             builder.ToTable("KitProducts");
 
-            builder.Property(k => k.KitId)
-            .IsRequired();
-
             builder.Property(k => k.Price)
                 .HasColumnType("decimal(10,2)")
                 .IsRequired();

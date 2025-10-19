@@ -55,7 +55,6 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductList
                     ImageUrl = kit.KitImages.OrderBy(x => x.Id).Select(x => x.ImageUrl).FirstOrDefault(),
                     AltText = kit.KitImages.OrderBy(x => x.Id).Select(x => x.AltText).FirstOrDefault(),
                     Status = kit.Status.ToString(),
-                    Sku = kit.Sku,
                     StockQuantity = kit.StockQuantity,
                     CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                                 kit.CreatedDate

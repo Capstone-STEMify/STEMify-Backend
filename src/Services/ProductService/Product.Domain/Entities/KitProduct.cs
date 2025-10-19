@@ -1,10 +1,13 @@
-﻿using Product.Domain.Enums;
+﻿using Contracts.Domains;
+using Product.Domain.Enums;
 
 namespace Product.Domain.Entities
 {
-    public class KitProduct : Product
+    public class KitProduct : EntityAuditBase<int>
     {
-        public int KitId { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public Guid CreatedByUserId { get; set; }
         public decimal Price { get; set; }
         public int StockQuantity { get; set; }
         public decimal Weight { get; set; }
@@ -12,6 +15,8 @@ namespace Product.Domain.Entities
         public bool IsPreOrder { get; set; } = false;
         public int AgeRangeId { get; set; }
         public KitProductStatus Status { get; set; } = KitProductStatus.Draft;
+
+        // Navigation properties
         public virtual ICollection<KitComponent> KitComponents { get; set; } = [];
         public virtual ICollection<KitImage> KitImages { get; set; } = new List<KitImage>();
     }

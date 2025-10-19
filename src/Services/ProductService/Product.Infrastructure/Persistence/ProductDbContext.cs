@@ -13,14 +13,12 @@ namespace Product.Infrastructure.Persistence
 
         public virtual DbSet<PlanProduct> PlanProducts { get; set; }
         public virtual DbSet<KitProduct> KitProducts { get; set; }
-        public virtual DbSet<Domain.Entities.Product> Products { get; set; }
         public virtual DbSet<Component> Components { get; set; }
         public virtual DbSet<KitImage> KitImages { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Domain.Entities.Product>();
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         }
 

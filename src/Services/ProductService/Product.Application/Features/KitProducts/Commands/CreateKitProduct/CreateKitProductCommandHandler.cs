@@ -29,7 +29,6 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
                 IsPreOrder = request.IsPreOrder,
                 StockQuantity = request.StockQuantity,
                 Weight = request.Weight,
-                Sku = request.Sku,
                 Price = request.Price,
             };
 
