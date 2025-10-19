@@ -221,8 +221,8 @@ public static class DependencyInjection
         if (dbContextDescriptor == null && dbContextOptionsDescriptor == null)
         {
             var connectionString =
-                configuration.GetConnectionString("DefaultConnection")
-                ?? configuration.GetConnectionString("stemifyidentity")
+                configuration.GetConnectionString("stemifyidentity")
+    ?? configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException(
                     "No database connection string found. Please configure 'DefaultConnection' or 'stemifyidentity' connectionstring."
                 );
