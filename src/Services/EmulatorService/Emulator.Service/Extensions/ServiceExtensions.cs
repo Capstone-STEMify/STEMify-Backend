@@ -7,6 +7,7 @@ using Emulator.Repository.Implementations;
 using Emulator.Repository.Configuration;
 using MongoDB.Driver;
 using Microsoft.Extensions.Options;
+using Caching.Cache;
 
 namespace Emulator.Service.Extensions;
 
@@ -30,14 +31,63 @@ public static class ServiceExtensions
             return new MongoClient(mongoSettings.ConnectionString);
         });
 
+        services.AddScoped<IMongoDatabase>(sp =>
+        {
+            var client = sp.GetRequiredService<IMongoClient>();
+            var options = sp.GetRequiredService<IOptions<MongoDbSettings>>();
+            return client.GetDatabase(options.Value.DatabaseName);
+        });
+
+        // Phase 2: Redis Cache Configuration
+        var redisHost = configuration["RedisConfig:Host"];
+        var redisPort = configuration["RedisConfig:Port"];
+        var redisPassword = configuration["RedisConfig:Password"];
+        var redisSsl = configuration["RedisConfig:Ssl"];
+
+        if (!string.IsNullOrEmpty(redisHost) && !string.IsNullOrEmpty(redisPort))
+        {
+            // Phase 2: Redis configuration with fast-fail timeouts for graceful degradation
+            var connectionString = string.IsNullOrEmpty(redisPassword)
+                ? $"{redisHost}:{redisPort},ssl={redisSsl},abortConnect=false,connectTimeout=500,syncTimeout=500,connectRetry=2,keepAlive=30,asyncTimeout=500"
+                : $"{redisHost}:{redisPort},password={redisPassword},ssl={redisSsl},abortConnect=false,connectTimeout=500,syncTimeout=500,connectRetry=2,keepAlive=30,asyncTimeout=500";
+
+            try
+            {
+                services.AddStackExchangeRedisCache(options =>
+                {
+                    options.Configuration = connectionString;
+                });
+                Console.WriteLine("Emulator Service: Redis cache configured (localhost:6379)");
+                Console.WriteLine(" If Redis is not running, cache operations will fallback gracefully (500ms timeout)");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Emulator Service: Failed to configure Redis: {ex.Message}. Falling back to in-memory cache.");
+                services.AddDistributedMemoryCache();
+            }
+        }
+        else
+        {
+            services.AddDistributedMemoryCache();
+            Console.WriteLine("ℹEmulator Service: Redis not configured. Using in-memory cache as fallback.");
+        }
+
+        services.AddScoped<ICacheRedis, CacheRedis>();
+
         // Repository registrations
         services.AddScoped<IEmulationRepository, EmulationRepository>();
-        services.AddScoped<ITemplateRepository, TemplateRepository>(); 
+        services.AddScoped<ITemplateRepository, TemplateRepository>();
+
+        // Phase 3: Operation Repository (Delta Sync)
+        services.AddScoped<IOperationRepository, OperationRepository>();
 
         // Service registrations
         services.AddScoped<IValidationService, ValidationService>();
         services.AddScoped<IEmulationService, EmulationService>();
         services.AddScoped<ITemplateService, TemplateService>();
+
+        // Phase 3: Operation Service (Delta Sync)
+        services.AddScoped<IOperationService, OperationService>();
 
         return services;
     }

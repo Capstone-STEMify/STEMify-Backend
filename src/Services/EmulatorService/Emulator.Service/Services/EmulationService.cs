@@ -3,6 +3,8 @@ using Emulator.Service.Interfaces;
 using Emulator.Repository.Entities;
 using Shared.SeedWork;
 using Emulator.Repository.Interfaces;
+using Caching.Cache;
+using Microsoft.Extensions.Logging;
 
 namespace Emulator.Service.Services;
 
@@ -13,19 +15,32 @@ public class EmulationService : IEmulationService
 {
     private readonly IEmulationRepository _repository;
     private readonly IValidationService _validationService;
+    private readonly ICacheRedis _cache;
+    private readonly ILogger<EmulationService> _logger;
+
+    // - Published emulations: 1 hour
+    // - Draft emulations: 15 minutes
+    private static readonly TimeSpan PublishedEmulationCacheTTL = TimeSpan.FromHours(1);
+    private static readonly TimeSpan DraftEmulationCacheTTL = TimeSpan.FromMinutes(15);
 
     public EmulationService(
         IEmulationRepository repository,
-        IValidationService validationService)
+        IValidationService validationService,
+        ICacheRedis cache,
+        ILogger<EmulationService> logger)
     {
         _repository = repository;
         _validationService = validationService;
+        _cache = cache;
+        _logger = logger;
     }
 
     public async Task<ApiResult<EmulationDto>> CreateEmulationAsync(CreateEmulationRequest request, string userId)
     {
         try
         {
+            _logger.LogInformation("Creating emulation: {Name} for user: {UserId}", request.Name, userId);
+
             // Generate unique IDs
             var emulationId = $"emu_{Guid.NewGuid().ToString("N")[..12]}";
             var slug = GenerateSlug(request.Name);
@@ -50,10 +65,16 @@ public class EmulationService : IEmulationService
 
             await _repository.CreateAsync(emulation);
 
+            var cacheKey = $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}";
+            await _cache.SetAsync(cacheKey, emulation, DraftEmulationCacheTTL);
+            _logger.LogDebug("Cached emulation: {CacheKey} with TTL: {TTL}min", cacheKey, DraftEmulationCacheTTL.TotalMinutes);
+
+            _logger.LogInformation("Emulation created: {EmulationId}", emulationId);
             return ApiResult<EmulationDto>.Succeeded(MapToDto(emulation), "Emulation created successfully");
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Failed to create emulation: {Name}", request.Name);
             return ApiResult<EmulationDto>.Failed($"Failed to create emulation: {ex.Message}");
         }
     }
@@ -66,9 +87,36 @@ public class EmulationService : IEmulationService
     {
         try
         {
-            var emulation = await _repository.GetByIdAsync(emulationId);
-            if (emulation == null)
-                return ApiResult<EmulationDetailDto?>.Failed("Emulation not found", 404);
+            _logger.LogDebug("Getting emulation: {EmulationId}", emulationId);
+
+            var cacheKey = $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}";
+            var cachedEmulation = await _cache.GetAsync<Emulation>(cacheKey);
+
+            Emulation? emulation;
+            if (cachedEmulation != null)
+            {
+                _logger.LogDebug("Cache hit for emulation: {EmulationId}", emulationId);
+                emulation = cachedEmulation;
+            }
+            else
+            {
+                _logger.LogDebug("Cache miss for emulation: {EmulationId}", emulationId);
+
+                // Fetch from database
+                emulation = await _repository.GetByIdAsync(emulationId);
+
+                if (emulation == null)
+                    return ApiResult<EmulationDetailDto?>.Failed("Emulation not found", 404);
+
+                // Cache the result with appropriate TTL based on status
+                var cacheTTL = emulation.Status == "published"
+                    ? PublishedEmulationCacheTTL
+                    : DraftEmulationCacheTTL;
+
+                await _cache.SetAsync(cacheKey, emulation, cacheTTL);
+                _logger.LogDebug("Cached emulation from DB: {EmulationId} with TTL: {TTL}min",
+                    emulationId, cacheTTL.TotalMinutes);
+            }
 
             var result = new EmulationDetailDto
             {
@@ -92,6 +140,7 @@ public class EmulationService : IEmulationService
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Failed to get emulation: {EmulationId}", emulationId);
             return ApiResult<EmulationDetailDto?>.Failed($"Failed to get emulation: {ex.Message}");
         }
     }
@@ -136,6 +185,8 @@ public class EmulationService : IEmulationService
     {
         try
         {
+            _logger.LogInformation("Updating emulation: {EmulationId}", emulationId);
+
             var emulation = await _repository.GetByIdAsync(emulationId);
             if (emulation == null)
                 return ApiResult<EmulationDto>.Failed("Emulation not found", 404);
@@ -160,10 +211,16 @@ public class EmulationService : IEmulationService
 
             await _repository.UpdateAsync(emulation);
 
+            var cacheKey = $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}";
+            await _cache.ClearAsync(cacheKey);
+            _logger.LogDebug("Invalidated cache for emulation: {EmulationId}", emulationId);
+
+            _logger.LogInformation("Emulation updated: {EmulationId}", emulationId);
             return ApiResult<EmulationDto>.Succeeded(MapToDto(emulation), "Emulation updated successfully");
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Failed to update emulation: {EmulationId}", emulationId);
             return ApiResult<EmulationDto>.Failed($"Failed to update emulation: {ex.Message}");
         }
     }
@@ -172,16 +229,24 @@ public class EmulationService : IEmulationService
     {
         try
         {
+            _logger.LogInformation("Deleting emulation: {EmulationId} (permanent: {Permanent})", emulationId, permanent);
+
             var exists = await _repository.ExistsAsync(emulationId);
             if (!exists)
                 return ApiResult.Failed("Emulation not found", 404);
 
             await _repository.DeleteAsync(emulationId, permanent);
 
+            var cacheKey = $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}";
+            await _cache.ClearAsync(cacheKey);
+            _logger.LogDebug("Invalidated cache for deleted emulation: {EmulationId}", emulationId);
+
+            _logger.LogInformation("Emulation deleted: {EmulationId}", emulationId);
             return ApiResult.Success(permanent ? "Emulation permanently deleted" : "Emulation soft deleted");
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Failed to delete emulation: {EmulationId}", emulationId);
             return ApiResult.Failed($"Failed to delete emulation: {ex.Message}");
         }
     }
@@ -190,6 +255,8 @@ public class EmulationService : IEmulationService
     {
         try
         {
+            _logger.LogInformation("Publishing emulation: {EmulationId}", emulationId);
+
             var emulation = await _repository.GetByIdAsync(emulationId);
             if (emulation == null)
                 return ApiResult<object>.Failed("Emulation not found", 404);
@@ -205,6 +272,12 @@ public class EmulationService : IEmulationService
             emulation.PublishedAt = DateTime.UtcNow;
             await _repository.UpdateAsync(emulation);
 
+            var cacheKey = $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}";
+            await _cache.ClearAsync(cacheKey);
+            await _cache.SetAsync(cacheKey, emulation, PublishedEmulationCacheTTL);
+            _logger.LogDebug("Re-cached published emulation: {EmulationId} with TTL: {TTL}min",
+                emulationId, PublishedEmulationCacheTTL.TotalMinutes);
+
             var result = new
             {
                 emulation.EmulationId,
@@ -212,10 +285,12 @@ public class EmulationService : IEmulationService
                 emulation.PublishedAt
             };
 
+            _logger.LogInformation("Emulation published: {EmulationId}", emulationId);
             return ApiResult<object>.Succeeded(result, "Emulation published successfully");
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Failed to publish emulation: {EmulationId}", emulationId);
             return ApiResult<object>.Failed($"Failed to publish emulation: {ex.Message}");
         }
     }

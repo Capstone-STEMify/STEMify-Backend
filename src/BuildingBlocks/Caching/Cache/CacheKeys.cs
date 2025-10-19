@@ -20,5 +20,12 @@
         public static string Key_Notification_By_Id => "key_notification_by_id";
         public static string Key_Product_By_Id => "key_product_by_id";
         public static string Key_Cart_By_User_Id => "key_card_by_user_id";
+
+        // Emulator Service 
+        public static string Key_Component_Template_By_Id => "key_component_template_by_id";
+        public static string Key_Material_Template_By_Id => "key_material_template_by_id";
+        public static string Key_Emulation_By_Id => "key_emulation_by_id";
+        public static string Key_Component_Templates_List => "key_component_templates_list";
+        public static string Key_Material_Templates_List => "key_material_templates_list";
     }
 }

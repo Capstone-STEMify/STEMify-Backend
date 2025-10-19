@@ -133,4 +133,9 @@ public interface ITemplateService
     Task<(int componentCount, int materialCount)> ImportTemplatesFromOctahedronAsync(
         Dictionary<string, object> octahedronData,
         string? createdBy = null);
+
+    /// <summary>
+    /// </summary>
+    /// <param name="topCount">Number of top templates to preload (default: 20)</param>
+    Task WarmupHotTemplatesAsync(int topCount = 20);
 }

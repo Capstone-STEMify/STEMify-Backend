@@ -81,6 +81,67 @@ public class Emulation
 
     [BsonElement("deletedAt")]
     public DateTime? DeletedAt { get; set; }
+
+    // ============================================
+    // Phase 3: Delta Sync & Event Sourcing
+    // ============================================
+
+    /// <summary>
+    /// Current sequence number (latest operation seq)
+    /// Incremented with each operation appended
+    /// </summary>
+    [BsonElement("currentSeq")]
+    public long CurrentSeq { get; set; } = 0;
+
+    /// <summary>
+    /// Sequence number of last snapshot
+    /// Operations between lastSnapshotSeq and currentSeq need to be replayed
+    /// </summary>
+    [BsonElement("lastSnapshotSeq")]
+    public long LastSnapshotSeq { get; set; } = 0;
+
+    /// <summary>
+    /// When last snapshot was created
+    /// Used to trigger periodic snapshots (e.g., every 5 minutes)
+    /// </summary>
+    [BsonElement("lastSnapshotAt")]
+    [BsonIgnoreIfNull]
+    public DateTime? LastSnapshotAt { get; set; }
+
+    /// <summary>
+    /// Total number of operations (for metrics)
+    /// </summary>
+    [BsonElement("totalOperations")]
+    public long TotalOperations { get; set; } = 0;
+
+    /// <summary>
+    /// Published version metadata (snapshot info)
+    /// Used to track which seq was published
+    /// </summary>
+    [BsonElement("publishedVersion")]
+    [BsonIgnoreIfNull]
+    public PublishedVersionInfo? PublishedVersion { get; set; }
+}
+
+public class PublishedVersionInfo
+{
+    /// <summary>
+    /// Sequence number when published
+    /// </summary>
+    [BsonElement("seq")]
+    public long Seq { get; set; }
+
+    /// <summary>
+    /// Snapshot ID (for reference)
+    /// </summary>
+    [BsonElement("snapshotId")]
+    public string? SnapshotId { get; set; }
+
+    /// <summary>
+    /// When published
+    /// </summary>
+    [BsonElement("publishedAt")]
+    public DateTime PublishedAt { get; set; }
 }
 
 /// <summary>

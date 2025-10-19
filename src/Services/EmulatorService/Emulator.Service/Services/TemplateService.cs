@@ -9,7 +9,6 @@ namespace Emulator.Service.Services;
 
 /// <summary>
 /// Service for managing component and material templates with caching
-/// Phase 2: Redis caching implementation for 90% load reduction
 /// </summary>
 public class TemplateService : ITemplateService
 {
@@ -72,8 +71,10 @@ public class TemplateService : ITemplateService
 
         var created = await _templateRepository.CreateComponentTemplateAsync(template);
 
-        // TODO: Cache the template in Redis (Phase 2)
-        // await CacheComponentTemplateAsync(created);
+        // Cache the template in Redis (Phase 2: 24h TTL)
+        var cacheKey = $"{CacheKeys.Key_Component_Template_By_Id}:{templateId}";
+        await _cache.SetAsync(cacheKey, created, TemplateCacheTTL);
+        _logger.LogDebug("Cached component template: {CacheKey}", cacheKey);
 
         _logger.LogInformation("Component template created: {TemplateId}", templateId);
         return created;
@@ -83,35 +84,92 @@ public class TemplateService : ITemplateService
     {
         _logger.LogDebug("Getting component template: {TemplateId}", templateId);
 
-        // TODO: Check Redis cache first (Phase 2)
-        // if (useCache)
-        // {
-        //     var cached = await GetCachedComponentTemplateAsync(templateId);
-        //     if (cached != null) return cached;
-        // }
+        // Phase 2: Cache-aside pattern - Check Redis cache first
+        var cacheKey = $"{CacheKeys.Key_Component_Template_By_Id}:{templateId}";
+        if (useCache)
+        {
+            var cached = await _cache.GetAsync<ComponentTemplate>(cacheKey);
+            if (cached != null)
+            {
+                _logger.LogDebug("Cache hit for component template: {TemplateId}", templateId);
+                return cached;
+            }
+            _logger.LogDebug("Cache miss for component template: {TemplateId}", templateId);
+        }
 
+        // Fetch from database
         var template = await _templateRepository.GetComponentTemplateByIdAsync(templateId);
 
-        // TODO: Cache the result (Phase 2)
-        // if (template != null && useCache)
-        // {
-        //     await CacheComponentTemplateAsync(template);
-        // }
+        // Cache the result if found
+        if (template != null && useCache)
+        {
+            await _cache.SetAsync(cacheKey, template, TemplateCacheTTL);
+            _logger.LogDebug("Cached component template from DB: {TemplateId}", templateId);
+        }
 
         return template;
     }
 
     public async Task<List<ComponentTemplate>> GetComponentTemplatesAsync(List<string> templateIds, bool useCache = true)
     {
-        _logger.LogDebug("Getting {Count} component templates", templateIds.Count);
+        if (templateIds == null || templateIds.Count == 0)
+            return new List<ComponentTemplate>();
 
-        // TODO: Implement batch caching logic (Phase 2)
-        // 1. Check cache for all IDs
-        // 2. Fetch missing ones from DB
-        // 3. Cache the missing ones
-        // 4. Return combined results
+        _logger.LogDebug("Getting {Count} component templates with batch caching", templateIds.Count);
 
-        return await _templateRepository.GetComponentTemplatesByIdsAsync(templateIds);
+        if (!useCache)
+            return await _templateRepository.GetComponentTemplatesByIdsAsync(templateIds);
+
+        // Phase 2: Batch caching implementation
+        // Step 1: Batch GET from cache (parallel)
+        var cacheResults = await Task.WhenAll(
+            templateIds.Select(async (id, index) =>
+            {
+                var cacheKey = $"{CacheKeys.Key_Component_Template_By_Id}:{id}";
+                var cached = await _cache.GetAsync<ComponentTemplate>(cacheKey);
+                return new { Index = index, Id = id, Template = cached };
+            })
+        );
+
+        // Step 2: Separate cached vs missing
+        var cached = cacheResults
+            .Where(r => r.Template != null)
+            .Select(r => r.Template!)
+            .ToList();
+
+        var missingIds = cacheResults
+            .Where(r => r.Template == null)
+            .Select(r => r.Id)
+            .ToList();
+
+        _logger.LogDebug(
+            "Component batch cache: {Hits} hits, {Misses} misses ({HitRate:F1}%)",
+            cached.Count,
+            missingIds.Count,
+            cached.Count > 0 ? (cached.Count * 100.0 / templateIds.Count) : 0
+        );
+
+        // Step 3: Fetch missing from DB (single query)
+        if (missingIds.Count > 0)
+        {
+            var missing = await _templateRepository.GetComponentTemplatesByIdsAsync(missingIds);
+
+            // Step 4: Batch SET missing to cache (parallel)
+            await Task.WhenAll(
+                missing.Select(template =>
+                {
+                    var cacheKey = $"{CacheKeys.Key_Component_Template_By_Id}:{template.TemplateId}";
+                    return _cache.SetAsync(cacheKey, template, TemplateCacheTTL);
+                })
+            );
+
+            _logger.LogDebug("Cached {Count} missing component templates", missing.Count);
+
+            // Step 5: Merge & return
+            return cached.Concat(missing).ToList();
+        }
+
+        return cached;
     }
 
     public async Task<List<ComponentTemplate>> ListComponentTemplatesAsync(
@@ -153,11 +211,13 @@ public class TemplateService : ITemplateService
 
         var updated = await _templateRepository.UpdateComponentTemplateAsync(template);
 
-        // TODO: Invalidate cache (Phase 2)
-        // if (updated)
-        // {
-        //     await InvalidateCacheAsync($"template:component:{templateId}");
-        // }
+        // Phase 2: Invalidate cache on update
+        if (updated)
+        {
+            var cacheKey = $"{CacheKeys.Key_Component_Template_By_Id}:{templateId}";
+            await _cache.ClearAsync(cacheKey);
+            _logger.LogDebug("Invalidated cache for component template: {TemplateId}", templateId);
+        }
 
         _logger.LogInformation("Component template updated: {TemplateId}, success={Success}", templateId, updated);
         return updated;
@@ -169,11 +229,13 @@ public class TemplateService : ITemplateService
 
         var deleted = await _templateRepository.DeleteComponentTemplateAsync(templateId);
 
-        // TODO: Invalidate cache (Phase 2)
-        // if (deleted)
-        // {
-        //     await InvalidateCacheAsync($"template:component:{templateId}");
-        // }
+        // Phase 2: Invalidate cache on delete
+        if (deleted)
+        {
+            var cacheKey = $"{CacheKeys.Key_Component_Template_By_Id}:{templateId}";
+            await _cache.ClearAsync(cacheKey);
+            _logger.LogDebug("Invalidated cache for deleted component template: {TemplateId}", templateId);
+        }
 
         _logger.LogInformation("Component template deleted: {TemplateId}, success={Success}", templateId, deleted);
         return deleted;
@@ -219,7 +281,11 @@ public class TemplateService : ITemplateService
 
         var created = await _templateRepository.CreateMaterialTemplateAsync(template);
 
-        // TODO: Cache the template in Redis (Phase 2)
+        // Cache the template in Redis (Phase 2: 24h TTL)
+        var cacheKey = $"{CacheKeys.Key_Material_Template_By_Id}:{materialId}";
+        await _cache.SetAsync(cacheKey, created, TemplateCacheTTL);
+        _logger.LogDebug("Cached material template: {CacheKey}", cacheKey);
+
         _logger.LogInformation("Material template created: {MaterialId}", materialId);
         return created;
     }
@@ -228,19 +294,92 @@ public class TemplateService : ITemplateService
     {
         _logger.LogDebug("Getting material template: {MaterialId}", materialId);
 
-        // TODO: Check Redis cache first (Phase 2)
+        // Phase 2: Cache-aside pattern - Check Redis cache first
+        var cacheKey = $"{CacheKeys.Key_Material_Template_By_Id}:{materialId}";
+        if (useCache)
+        {
+            var cached = await _cache.GetAsync<MaterialTemplate>(cacheKey);
+            if (cached != null)
+            {
+                _logger.LogDebug("Cache hit for material template: {MaterialId}", materialId);
+                return cached;
+            }
+            _logger.LogDebug("Cache miss for material template: {MaterialId}", materialId);
+        }
+
+        // Fetch from database
         var template = await _templateRepository.GetMaterialTemplateByIdAsync(materialId);
 
-        // TODO: Cache the result (Phase 2)
+        // Cache the result if found
+        if (template != null && useCache)
+        {
+            await _cache.SetAsync(cacheKey, template, TemplateCacheTTL);
+            _logger.LogDebug("Cached material template from DB: {MaterialId}", materialId);
+        }
+
         return template;
     }
 
     public async Task<List<MaterialTemplate>> GetMaterialTemplatesAsync(List<string> materialIds, bool useCache = true)
     {
-        _logger.LogDebug("Getting {Count} material templates", materialIds.Count);
+        if (materialIds == null || materialIds.Count == 0)
+            return new List<MaterialTemplate>();
 
-        // TODO: Implement batch caching logic (Phase 2)
-        return await _templateRepository.GetMaterialTemplatesByIdsAsync(materialIds);
+        _logger.LogDebug("Getting {Count} material templates with batch caching", materialIds.Count);
+
+        if (!useCache)
+            return await _templateRepository.GetMaterialTemplatesByIdsAsync(materialIds);
+
+        // Phase 2: Batch caching implementation
+        // Step 1: Batch GET from cache (parallel)
+        var cacheResults = await Task.WhenAll(
+            materialIds.Select(async (id, index) =>
+            {
+                var cacheKey = $"{CacheKeys.Key_Material_Template_By_Id}:{id}";
+                var cached = await _cache.GetAsync<MaterialTemplate>(cacheKey);
+                return new { Index = index, Id = id, Template = cached };
+            })
+        );
+
+        // Step 2: Separate cached vs missing
+        var cached = cacheResults
+            .Where(r => r.Template != null)
+            .Select(r => r.Template!)
+            .ToList();
+
+        var missingIds = cacheResults
+            .Where(r => r.Template == null)
+            .Select(r => r.Id)
+            .ToList();
+
+        _logger.LogDebug(
+            "Material batch cache: {Hits} hits, {Misses} misses ({HitRate:F1}%)",
+            cached.Count,
+            missingIds.Count,
+            cached.Count > 0 ? (cached.Count * 100.0 / materialIds.Count) : 0
+        );
+
+        // Step 3: Fetch missing from DB (single query)
+        if (missingIds.Count > 0)
+        {
+            var missing = await _templateRepository.GetMaterialTemplatesByIdsAsync(missingIds);
+
+            // Step 4: Batch SET missing to cache (parallel)
+            await Task.WhenAll(
+                missing.Select(template =>
+                {
+                    var cacheKey = $"{CacheKeys.Key_Material_Template_By_Id}:{template.MaterialId}";
+                    return _cache.SetAsync(cacheKey, template, TemplateCacheTTL);
+                })
+            );
+
+            _logger.LogDebug("Cached {Count} missing material templates", missing.Count);
+
+            // Step 5: Merge & return
+            return cached.Concat(missing).ToList();
+        }
+
+        return cached;
     }
 
     public async Task<List<MaterialTemplate>> ListMaterialTemplatesAsync(
@@ -281,7 +420,14 @@ public class TemplateService : ITemplateService
 
         var updated = await _templateRepository.UpdateMaterialTemplateAsync(template);
 
-        // TODO: Invalidate cache (Phase 2)
+        // Phase 2: Invalidate cache on update
+        if (updated)
+        {
+            var cacheKey = $"{CacheKeys.Key_Material_Template_By_Id}:{materialId}";
+            await _cache.ClearAsync(cacheKey);
+            _logger.LogDebug("Invalidated cache for material template: {MaterialId}", materialId);
+        }
+
         _logger.LogInformation("Material template updated: {MaterialId}, success={Success}", materialId, updated);
         return updated;
     }
@@ -292,7 +438,14 @@ public class TemplateService : ITemplateService
 
         var deleted = await _templateRepository.DeleteMaterialTemplateAsync(materialId);
 
-        // TODO: Invalidate cache (Phase 2)
+        // Phase 2: Invalidate cache on delete
+        if (deleted)
+        {
+            var cacheKey = $"{CacheKeys.Key_Material_Template_By_Id}:{materialId}";
+            await _cache.ClearAsync(cacheKey);
+            _logger.LogDebug("Invalidated cache for deleted material template: {MaterialId}", materialId);
+        }
+
         _logger.LogInformation("Material template deleted: {MaterialId}, success={Success}", materialId, deleted);
         return deleted;
     }
@@ -438,5 +591,54 @@ public class TemplateService : ITemplateService
         }
 
         return (componentCount, materialCount);
+    }
+
+    /// <summary>
+    /// Preload hot templates to cache on startup
+    /// </summary>
+    public async Task WarmupHotTemplatesAsync(int topCount = 20)
+    {
+        try
+        {
+            _logger.LogInformation("Warming up hot templates cache (top {Count})...", topCount);
+
+            // Get top component templates by usage count
+            var hotComponents = await ListComponentTemplatesAsync(
+                type: null,
+                tags: null,
+                skip: 0,
+                limit: topCount
+            );
+
+            // Get top material templates
+            var hotMaterials = await ListMaterialTemplatesAsync(
+                tags: null,
+                skip: 0,
+                limit: topCount / 2  // Typically fewer material types
+            );
+
+            // Trigger cache by calling batch GET (which will cache missing ones)
+            if (hotComponents.Any())
+            {
+                var componentIds = hotComponents.Select(t => t.TemplateId).ToList();
+                await GetComponentTemplatesAsync(componentIds, useCache: true);
+            }
+
+            if (hotMaterials.Any())
+            {
+                var materialIds = hotMaterials.Select(t => t.MaterialId).ToList();
+                await GetMaterialTemplatesAsync(materialIds, useCache: true);
+            }
+
+            _logger.LogInformation(
+                "Cache warmed up: {ComponentCount} components, {MaterialCount} materials",
+                hotComponents.Count,
+                hotMaterials.Count
+            );
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to warmup templates cache. Cache will be populated on-demand.");
+        }
     }
 }
