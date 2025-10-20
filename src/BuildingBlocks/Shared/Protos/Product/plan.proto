@@ -6,6 +6,7 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
+import "Protos/Product/plan_billing_cycle.proto";
 
 package product;
 
@@ -30,7 +31,7 @@ service GrpcPlanService {
         };
     }
 
-    rpc GetPlanById (GetPlanRequest) returns (GrpcPlanResponse) {
+    rpc GetPlanById (GetPlanRequest) returns (GrpcPlanDetail) {
         option (google.api.http) = {
             get: "/api/plans/{id}"
         };
@@ -47,10 +48,13 @@ message CreatePlanRequest {
     string name = 1;
     google.protobuf.StringValue description = 2;
     google.protobuf.StringValue accessSupportDetail = 3;
-    int32 curriculumCount = 4;
-    int32 minStudentSeats = 5;
-    int32 maxStudentSeats = 6;
-    repeated int32 curriculumIds = 7;
+    int32 maxTeacherSeats = 4;
+    int32 maxStudentSeats = 5;
+    BillingCycle billingCycle = 6;
+    double price = 7;
+    bool isAddOn = 8;
+    google.protobuf.Int32Value parentPlanBillingCycleId = 9;
+    repeated int32 curriculumIds = 10;
 }
 
 message UpdatePlanRequest {
@@ -58,10 +62,13 @@ message UpdatePlanRequest {
     google.protobuf.StringValue name = 2;
     google.protobuf.StringValue description = 3;
     google.protobuf.StringValue accessSupportDetail = 4;
-    google.protobuf.Int32Value curriculumCount = 5;
-    google.protobuf.Int32Value minStudentSeats = 6;
-    google.protobuf.Int32Value maxStudentSeats = 7;
-    repeated int32 curriculumIds = 8;
+    google.protobuf.Int32Value maxTeacherSeats = 5;
+    google.protobuf.Int32Value maxStudentSeats = 6;
+    BillingCycle billingCycle = 7;
+    google.protobuf.DoubleValue price = 8;
+    google.protobuf.BoolValue isAddOn = 9;
+    google.protobuf.Int32Value parentPlanBillingCycleId = 10;
+    repeated int32 curriculumIds = 11;
 }
 
 message DeletePlanRequest {
@@ -78,6 +85,7 @@ message GetPlanParams {
     google.protobuf.StringValue search = 3;
     google.protobuf.StringValue orderBy = 4;
     google.protobuf.StringValue sortDirection = 5;
+    product.BillingCycle billingCycle = 6;
 }
 
 message GrpcPlanResponse {
@@ -85,7 +93,7 @@ message GrpcPlanResponse {
 }
 
 message GrpcPagedPlanResponse {
-    repeated GrpcPlanModel items = 1;
+    repeated GrpcPlanDetail items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;
@@ -95,12 +103,32 @@ message GrpcPagedPlanResponse {
 message GrpcPlanModel {
     int32 id = 1;
     string name = 2;
-    string description = 3;
-    string accessSupportDetail = 4;
+    google.protobuf.StringValue description = 3;
+    google.protobuf.StringValue accessSupportDetail = 4;
     int32 curriculumCount = 5;
-    int32 minStudentSeats = 6;
-    int32 maxStudentSeats = 7;
+    google.protobuf.Int32Value maxTeacherSeats = 6;
+    google.protobuf.Int32Value maxStudentSeats = 7;
     google.protobuf.Timestamp createdDate = 8;
     google.protobuf.Timestamp lastModifiedDate = 9;
     repeated int32 curriculumIds = 10;
+}
+
+message GrpcPlanDetail {
+    int32 id = 1;
+    string name = 2;
+    google.protobuf.StringValue description = 3;
+    google.protobuf.StringValue accessSupportDetail = 4;
+    int32 curriculumCount = 5;
+    google.protobuf.Int32Value maxTeacherSeats = 6;
+    google.protobuf.Int32Value maxStudentSeats = 7;
+    google.protobuf.Timestamp createdDate = 8;
+    google.protobuf.Timestamp lastModifiedDate = 9;
+    repeated GrpcPlanCurriculumModel curriculums = 10;
+    repeated product.GrpcPlanBillingCycleDetail planBillingCycles = 11;
+}
+
+message GrpcPlanCurriculumModel {
+    int32 id = 1;
+    string name = 2;
+    string imageUrl = 3;
 }

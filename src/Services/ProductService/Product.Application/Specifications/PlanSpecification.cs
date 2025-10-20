@@ -8,7 +8,8 @@ namespace Product.Application.Specifications
         public PlanByIdSpecification(int id)
         {
             Query.Where(c => c.Id == id)
-                .Include(c => c.PlanCurriculums);
+                .Include(c => c.PlanCurriculums)
+                .Include(c => c.PlanBillingCycles);
         }
     }
 

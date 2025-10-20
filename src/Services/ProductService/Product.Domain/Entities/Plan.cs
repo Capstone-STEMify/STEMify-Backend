@@ -8,8 +8,8 @@ namespace Product.Domain.Entities
         public string? Description { get; set; }
         public string? AccessSupportDetail { get; set; }
         public int CurriculumCount { get; set; } = 0;
-        public int MaxStudentSeats { get; set; } = 0;
-        public int MinStudentSeats { get; set; } = 0;
+        public int? MaxStudentSeats { get; set; }
+        public int? MaxTeacherSeats { get; set; }
 
         // Navigation Properties
         public ICollection<PlanCurriculum> PlanCurriculums { get; set; } = new List<PlanCurriculum>();

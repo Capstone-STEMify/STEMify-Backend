@@ -1,7 +1,9 @@
 ﻿using Google.Protobuf.WellKnownTypes;
 using MediatR;
 using Product.Application.Common.Interfaces;
+using Product.Application.Common.Interfaces.Cache;
 using Product.Domain.Entities;
+using Product.Domain.Enums;
 using Shared.Protos.Product;
 
 namespace Product.Application.Features.Plans.Commands.CreatePlan
@@ -9,36 +11,92 @@ namespace Product.Application.Features.Plans.Commands.CreatePlan
     public class CreatePlanCommandHandler : IRequestHandler<CreatePlanCommand, GrpcPlanModel>
     {
         private readonly IProductUnitOfWork _unitOfWork;
+        private readonly ICurriculumCacheService _curriculumCacheService;
 
-        public CreatePlanCommandHandler(IProductUnitOfWork unitOfWork)
+        public CreatePlanCommandHandler(IProductUnitOfWork unitOfWork, ICurriculumCacheService curriculumCacheService)
         {
             _unitOfWork = unitOfWork;
+            _curriculumCacheService = curriculumCacheService;
         }
 
         public async Task<GrpcPlanModel> Handle(CreatePlanCommand request, CancellationToken cancellationToken)
         {
+            if (request.CurriculumIds != null && request.CurriculumIds.Count > 0)
+            {
+                foreach (var curriculumId in request.CurriculumIds)
+                {
+                    var curriculumExists = await _curriculumCacheService.GetCurriculumByIdAsync(curriculumId, cancellationToken);
+                    if (curriculumExists == null)
+                    {
+                        throw new KeyNotFoundException($"Curriculum with ID {curriculumId} not found.");
+                    }
+                }
+            }
+
+            // Create Plan entity
             var plan = new Plan
             {
                 Name = request.Name,
                 Description = request.Description,
                 AccessSupportDetail = request.AccessSupportDetail,
-                CurriculumCount = request.CurriculumCount,
-                MinStudentSeats = request.MinStudentSeats,
-                MaxStudentSeats = request.MaxStudentSeats,
+                CurriculumCount = request.CurriculumIds?.Count ?? 0,
+                MaxStudentSeats = !request.IsAddOn ? request.MaxStudentSeats : null,
+                MaxTeacherSeats = !request.IsAddOn ? request.MaxTeacherSeats : null,
+                PlanCurriculums = request.CurriculumIds?.Select(cid => new PlanCurriculum
+                {
+                    CurriculumId = cid
+                }).ToList() ?? new List<PlanCurriculum>()
             };
 
-            if (request.CurriculumIds != null && request.CurriculumIds.Count > 0)
+            await _unitOfWork.Plans.AddAsync(plan, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var billingCycles = new List<PlanBillingCycle>();
+
+            if (request.IsAddOn && request.PlanBillingCycleId.HasValue)
             {
-                plan.PlanCurriculums = request.CurriculumIds
-                    .Where(id => id > 0)
-                    .Select(id => new PlanCurriculum
-                    {
-                        CurriculumId = id
-                    })
-                    .ToList();
+                var pbc = new PlanBillingCycle
+                {
+                    PlanId = plan.Id,
+                    BillingCycle = request.BillingCycle,
+                    Price = request.Price,
+                    MaxStudentSeats = request.MaxStudentSeats,
+                    MaxTeacherSeats = request.MaxTeacherSeats,
+                    IsAddOn = true,
+                    ParentPlanBillingCycleId = request.PlanBillingCycleId.Value
+                };
+                billingCycles.Add(pbc);
+            }
+            else
+            {
+                billingCycles.Add(new PlanBillingCycle
+                {
+                    PlanId = plan.Id,
+                    BillingCycle = Domain.Enums.BillingCycle.Annual,
+                    Price = request.Price,
+                    MaxStudentSeats = null,
+                    MaxTeacherSeats = null,
+                    IsAddOn = false,
+                    ParentPlanBillingCycleId = null
+                });
+
+                billingCycles.Add(new PlanBillingCycle
+                {
+                    PlanId = plan.Id,
+                    BillingCycle = Domain.Enums.BillingCycle.Semiannual,
+                    Price = request.Price,
+                    MaxStudentSeats = null,
+                    MaxTeacherSeats = null,
+                    IsAddOn = false,
+                    ParentPlanBillingCycleId = null
+                });
             }
 
-            await _unitOfWork.Plans.AddAsync(plan, cancellationToken);
+            foreach (var bc in billingCycles)
+            {
+                await _unitOfWork.PlanBillingCycles.AddAsync(bc, cancellationToken);
+            }
+
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             var response = new GrpcPlanModel
@@ -48,10 +106,10 @@ namespace Product.Application.Features.Plans.Commands.CreatePlan
                 Description = plan.Description ?? string.Empty,
                 AccessSupportDetail = plan.AccessSupportDetail ?? string.Empty,
                 CurriculumCount = plan.CurriculumCount,
-                MinStudentSeats = plan.MinStudentSeats,
-                MaxStudentSeats = plan.MaxStudentSeats,
+                MaxTeacherSeats = request.MaxTeacherSeats,
+                MaxStudentSeats = request.MaxStudentSeats,
                 CreatedDate = Timestamp.FromDateTimeOffset(plan.CreatedDate),
-                LastModifiedDate = plan.LastModifiedDate != null
+                LastModifiedDate = plan.LastModifiedDate.HasValue
                     ? Timestamp.FromDateTimeOffset(plan.LastModifiedDate.Value)
                     : null,
                 CurriculumIds = { plan.PlanCurriculums.Select(pc => pc.CurriculumId) }

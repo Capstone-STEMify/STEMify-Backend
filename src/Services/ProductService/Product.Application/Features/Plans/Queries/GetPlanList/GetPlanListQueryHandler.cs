@@ -3,6 +3,7 @@ using Infrastructure.Common.Paging;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Product.Application.Common.Interfaces;
+using Product.Application.Common.Interfaces.Cache;
 using Product.Domain.Entities;
 using Shared.Protos.Product;
 using System.Linq.Expressions;
@@ -13,10 +14,12 @@ namespace Product.Application.Features.Plans.Queries.GetPlanList
     : IRequestHandler<GetPlanListQuery, GrpcPagedPlanResponse>
     {
         private readonly IProductUnitOfWork _unitOfWork;
+        private readonly ICurriculumCacheService _curriculumCacheService;
 
-        public GetPlanListQueryHandler(IProductUnitOfWork unitOfWork)
+        public GetPlanListQueryHandler(IProductUnitOfWork unitOfWork, ICurriculumCacheService curriculumCacheService)
         {
             _unitOfWork = unitOfWork;
+            _curriculumCacheService = curriculumCacheService;
         }
 
         public async Task<GrpcPagedPlanResponse> Handle(
@@ -36,26 +39,27 @@ namespace Product.Application.Features.Plans.Queries.GetPlanList
                 request.OrderBy?.ToLower() switch
                 {
                     "name" => c => c.Name,
-                    _ => c => c.MinStudentSeats,
+                    _ => c => c.MaxTeacherSeats,
                 };
 
-            Func<IQueryable<Plan>, IQueryable<GrpcPlanModel>> projectionFunc = query =>
+            Func<IQueryable<Plan>, IQueryable<GrpcPlanDetail>> projectionFunc = query =>
                 query
                     .Include(p => p.PlanCurriculums)
-                    .Select(plan => new GrpcPlanModel
+                    .Include(p => p.PlanBillingCycles)
+                    .Select(plan => new GrpcPlanDetail
                     {
                         Id = plan.Id,
                         Name = plan.Name,
                         Description = plan.Description ?? string.Empty,
                         AccessSupportDetail = plan.AccessSupportDetail ?? string.Empty,
                         CurriculumCount = plan.CurriculumCount,
-                        MinStudentSeats = plan.MinStudentSeats,
-                        MaxStudentSeats = plan.MaxStudentSeats,
+                        MaxTeacherSeats = plan.MaxTeacherSeats ?? 0,
+                        MaxStudentSeats = plan.MaxStudentSeats ?? 0,
                         CreatedDate = Timestamp.FromDateTimeOffset(plan.CreatedDate),
                         LastModifiedDate = plan.LastModifiedDate != null
                             ? Timestamp.FromDateTimeOffset(plan.LastModifiedDate.Value)
                             : null,
-                        CurriculumIds = { plan.PlanCurriculums.Select(pc => pc.CurriculumId) }
+                        Curriculums = { plan.PlanCurriculums.Select(pc => new GrpcPlanCurriculumModel { Id = pc.CurriculumId }) },
                     });
 
             var paged = await _unitOfWork.Plans.GetByPageFilter(
@@ -71,6 +75,20 @@ namespace Product.Application.Features.Plans.Queries.GetPlanList
                 cancellationToken: cancellationToken
             );
 
+            var items = paged.Items.ToList();
+            var enrichmentTasks = new List<Task>();
+
+            foreach (var item in items)
+            {
+                foreach (var curr in item.Curriculums)
+                {
+                    enrichmentTasks.Add(EnrichCurriculumAsync(curr, cancellationToken));
+                }
+            }
+
+            if (enrichmentTasks.Count > 0)
+                await Task.WhenAll(enrichmentTasks);
+
             var response = new GrpcPagedPlanResponse
             {
                 TotalCount = paged.TotalCount,
@@ -78,9 +96,28 @@ namespace Product.Application.Features.Plans.Queries.GetPlanList
                 PageSize = paged.PageSize,
                 TotalPages = paged.TotalPages,
             };
-            response.Items.AddRange(paged.Items);
+
+            response.Items.AddRange(items);
 
             return response;
+        }
+
+        private async Task EnrichCurriculumAsync(GrpcPlanCurriculumModel curr, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var curriculum = await _curriculumCacheService.GetCurriculumByIdAsync(curr.Id, cancellationToken);
+                if (curriculum != null)
+                {
+                    curr.Name = curriculum.Title ?? "Unknown";
+                    curr.ImageUrl = curriculum.ImageUrl ?? string.Empty;
+                }
+            }
+            catch
+            {
+                curr.Name = curr.Name ?? "Unknown";
+                curr.ImageUrl = curr.ImageUrl ?? string.Empty;
+            }
         }
     }
 }

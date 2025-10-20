@@ -30,17 +30,20 @@ namespace Product.API.Services
                 Name = request.Name,
                 Description = request.Description,
                 AccessSupportDetail = request.AccessSupportDetail,
-                CurriculumCount = request.CurriculumCount,
-                MinStudentSeats = request.MinStudentSeats,
+                MaxTeacherSeats = request.MaxTeacherSeats,
                 MaxStudentSeats = request.MaxStudentSeats,
-                CurriculumIds = request.CurriculumIds?.ToList() ?? new List<int>()
+                CurriculumIds = request.CurriculumIds?.ToList() ?? new List<int>(),
+                BillingCycle = (Domain.Enums.BillingCycle)((int)request.BillingCycle),
+                IsAddOn = request.IsAddOn,
+                PlanBillingCycleId = request.ParentPlanBillingCycleId,
+                Price = (decimal)request.Price
             };
 
             var result = await _mediator.Send(command);
             return new GrpcPlanResponse { Plan = result };
         }
 
-        public override async Task<GrpcPlanResponse> GetPlanById(
+        public override async Task<GrpcPlanDetail> GetPlanById(
             GetPlanRequest request,
             ServerCallContext context
         )
@@ -51,7 +54,7 @@ namespace Product.API.Services
             };
             var result = await _mediator.Send(query);
 
-            return new GrpcPlanResponse { Plan = result };
+            return result;
         }
 
         public override async Task<GrpcPlanResponse> UpdatePlan(
@@ -65,10 +68,13 @@ namespace Product.API.Services
                 Name = request.Name,
                 Description = request.Description,
                 AccessSupportDetail = request.AccessSupportDetail,
-                CurriculumCount = request.CurriculumCount,
-                MinStudentSeats = request.MinStudentSeats,
+                MaxTeacherSeats = request.MaxTeacherSeats,
                 MaxStudentSeats = request.MaxStudentSeats,
-                CurriculumIds = request.CurriculumIds?.ToList()
+                CurriculumIds = request.CurriculumIds?.ToList(),
+                BillingCycle = (Domain.Enums.BillingCycle)((int)request.BillingCycle),
+                IsAddOn = request.IsAddOn,
+                PlanBillingCycleId = request.ParentPlanBillingCycleId,
+                Price = request.Price.HasValue ? (decimal?)request.Price.Value : null,
             };
 
             var result = await _mediator.Send(command);

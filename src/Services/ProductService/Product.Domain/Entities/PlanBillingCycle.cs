@@ -9,7 +9,7 @@ namespace Product.Domain.Entities
         public BillingCycle BillingCycle { get; set; } = BillingCycle.Annual;
         public decimal Price { get; set; }
         public int? MaxStudentSeats { get; set; }
-        public int? MinStudentSeats { get; set; }
+        public int? MaxTeacherSeats { get; set; }
         public bool IsAddOn { get; set; }
         public int? ParentPlanBillingCycleId { get; set; }
 
