@@ -60,7 +60,7 @@ namespace Product.Application.Features.Plans.Queries.GetPlanById
                 {
                     Id = pbc.Id,
                     PlanId = pbc.PlanId,
-                    BillingCycle = (Shared.Protos.Product.BillingCycle)(int)pbc.BillingCycle,
+                    BillingCycle = ((Shared.Protos.Product.BillingCycle)(int)pbc.BillingCycle).ToString(),
                     Price = (double)pbc.Price,
                     MaxTeacherSeats = pbc.MaxTeacherSeats,
                     MaxStudentSeats = pbc.MaxStudentSeats,

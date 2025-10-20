@@ -2,8 +2,8 @@
 using MediatR;
 using Product.Application.Common.Interfaces;
 using Product.Application.Common.Interfaces.Cache;
+using Product.Application.Specifications;
 using Product.Domain.Entities;
-using Product.Domain.Enums;
 using Shared.Protos.Product;
 
 namespace Product.Application.Features.Plans.Commands.CreatePlan
@@ -30,6 +30,15 @@ namespace Product.Application.Features.Plans.Commands.CreatePlan
                     {
                         throw new KeyNotFoundException($"Curriculum with ID {curriculumId} not found.");
                     }
+                }
+            }
+            if (request.IsAddOn && request.PlanBillingCycleId.HasValue)
+            {
+                var spec = new PlanBillingCycleByIdSpecification(request.PlanBillingCycleId.Value);
+                var parentPbc = await _unitOfWork.PlanBillingCycles.FirstOrDefaultAsync(spec, cancellationToken);
+                if (parentPbc == null)
+                {
+                    throw new KeyNotFoundException($"Parent PlanBillingCycle with ID {request.PlanBillingCycleId.Value} not found.");
                 }
             }
 

@@ -40,7 +40,7 @@ namespace Product.Application.Features.Plans.Commands.DeletePlan
             {
                 await _unitOfWork.PlanBillingCycles.DeleteRangeAsync(billingCycles.ToList(), cancellationToken);
             }
-
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             // Finally delete the plan itself
             await _unitOfWork.Plans.DeleteAsync(plan, cancellationToken);
 

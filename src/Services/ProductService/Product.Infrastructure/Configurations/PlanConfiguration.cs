@@ -15,9 +15,6 @@ namespace Product.Infrastructure.Configurations
                 .IsRequired()
                 .HasMaxLength(255);
 
-            builder.Property(p => p.MaxTeacherSeats).IsRequired();
-            builder.Property(p => p.MaxStudentSeats).IsRequired();
-
             builder.HasMany(p => p.PlanCurriculums)
                 .WithOne(pc => pc.Plan)
                 .HasForeignKey(pc => pc.PlanId)

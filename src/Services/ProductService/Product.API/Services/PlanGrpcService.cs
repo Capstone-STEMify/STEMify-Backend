@@ -25,6 +25,20 @@ namespace Product.API.Services
             ServerCallContext context
         )
         {
+            Domain.Enums.BillingCycle billingCycle = Domain.Enums.BillingCycle.Annual;
+            if (!string.IsNullOrWhiteSpace(request.BillingCycle))
+            {
+                if (
+                    System.Enum.TryParse<Domain.Enums.BillingCycle>(
+                        request.BillingCycle,
+                        true,
+                        out var parsedBillingCycle
+                    )
+                )
+                {
+                    billingCycle = parsedBillingCycle;
+                }
+            }
             var command = new CreatePlanCommand
             {
                 Name = request.Name,
@@ -33,7 +47,7 @@ namespace Product.API.Services
                 MaxTeacherSeats = request.MaxTeacherSeats,
                 MaxStudentSeats = request.MaxStudentSeats,
                 CurriculumIds = request.CurriculumIds?.ToList() ?? new List<int>(),
-                BillingCycle = (Domain.Enums.BillingCycle)((int)request.BillingCycle),
+                BillingCycle = billingCycle,
                 IsAddOn = request.IsAddOn,
                 PlanBillingCycleId = request.ParentPlanBillingCycleId,
                 Price = (decimal)request.Price
@@ -62,6 +76,20 @@ namespace Product.API.Services
             ServerCallContext context
         )
         {
+            Domain.Enums.BillingCycle billingCycle = Domain.Enums.BillingCycle.Annual;
+            if (!string.IsNullOrWhiteSpace(request.BillingCycle))
+            {
+                if (
+                    System.Enum.TryParse<Domain.Enums.BillingCycle>(
+                        request.BillingCycle,
+                        true,
+                        out var parsedBillingCycle
+                    )
+                )
+                {
+                    billingCycle = parsedBillingCycle;
+                }
+            }
             var command = new UpdatePlanCommand
             {
                 Id = request.Id,
@@ -71,7 +99,7 @@ namespace Product.API.Services
                 MaxTeacherSeats = request.MaxTeacherSeats,
                 MaxStudentSeats = request.MaxStudentSeats,
                 CurriculumIds = request.CurriculumIds?.ToList(),
-                BillingCycle = (Domain.Enums.BillingCycle)((int)request.BillingCycle),
+                BillingCycle = billingCycle,
                 IsAddOn = request.IsAddOn,
                 PlanBillingCycleId = request.ParentPlanBillingCycleId,
                 Price = request.Price.HasValue ? (decimal?)request.Price.Value : null,
@@ -97,6 +125,20 @@ namespace Product.API.Services
             ServerCallContext context
         )
         {
+            Domain.Enums.BillingCycle? billingCycle = null;
+            if (!string.IsNullOrWhiteSpace(request.BillingCycle))
+            {
+                if (
+                    System.Enum.TryParse<Domain.Enums.BillingCycle>(
+                        request.BillingCycle,
+                        true,
+                        out var parsedBillingCycle
+                    )
+                )
+                {
+                    billingCycle = parsedBillingCycle;
+                }
+            }
             var query = new GetPlanListQuery
             {
                 Search = request.Search,
@@ -104,6 +146,8 @@ namespace Product.API.Services
                 PageSize = request.PageSize,
                 OrderBy = request.OrderBy,
                 IsDescending = request.SortDirection != null && request.SortDirection == SortDirection.Desc.ToString(),
+                BillingCycle = billingCycle,
+                IsAddOn = request.IsAddOn,
             };
             var result = await _mediator.Send(query);
 

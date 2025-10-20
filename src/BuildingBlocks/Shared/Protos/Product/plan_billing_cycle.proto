@@ -12,7 +12,7 @@ package product;
 message GrpcPlanBillingCycleDetail {
     int32 id = 1;
     int32 planId = 2;
-    BillingCycle billingCycle = 3;
+    string billingCycle = 3;
     double price = 4;
     google.protobuf.Int32Value maxTeacherSeats = 5;
     google.protobuf.Int32Value maxStudentSeats = 6;

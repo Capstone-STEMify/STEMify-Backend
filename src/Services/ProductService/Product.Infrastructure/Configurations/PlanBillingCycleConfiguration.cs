@@ -15,6 +15,10 @@ namespace Product.Infrastructure.Configurations
                 .HasColumnType("decimal(18,2)")
                 .IsRequired();
 
+            builder
+                .Property(e => e.BillingCycle)
+                .HasConversion<string>();
+
             builder.HasOne(p => p.Plan)
                 .WithMany(p => p.PlanBillingCycles)
                 .HasForeignKey(p => p.PlanId)

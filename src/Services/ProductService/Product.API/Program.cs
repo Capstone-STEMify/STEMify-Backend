@@ -73,6 +73,7 @@ public class Program
         app.MapGrpcService<KitProductGrpcService>();
         app.MapGrpcService<ComponentGrpcService>();
         app.MapGrpcService<KitComponentGrpcService>();
+        app.MapGrpcService<PlanGrpcService>();
 
         //app.UseAuthentication();
         //app.UseAuthorization();
