@@ -21,6 +21,8 @@ public static class RepositoryExtensions
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITeacherRepository, TeacherRepository>();
         services.AddScoped<IStudentRepository, StudentRepository>();
+        services.AddScoped<IContactRepository, ContactRepository>();
+        services.AddScoped<IJobRoleRepository, JobRoleRepository>();
 
         // Base repository implementation is now handled through inheritance
 

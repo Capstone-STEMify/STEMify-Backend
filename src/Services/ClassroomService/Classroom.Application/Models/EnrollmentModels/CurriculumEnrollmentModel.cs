@@ -4,6 +4,7 @@
     {
         public int Id { get; set; }
         public string StudentId { get; set; } = string.Empty;
+        public string StudentName { get; set; } = string.Empty;
         public int CurriculumId { get; set; }
         public string CurriculumTitle { get; set; } = string.Empty;
         public string? CoverImageUrl { get; set; }

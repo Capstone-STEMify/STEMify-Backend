@@ -6,6 +6,7 @@ using Identity.Application.Extensions;
 using Identity.Infrastructure;
 using Infrastructure.Middlewares;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.IdentityModel.Tokens;
 
@@ -154,6 +155,9 @@ builder.Services.AddCors(options =>
         policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
     });
 });
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(@"/app/keys"))
+    .SetApplicationName("Stemify.Identity");
 
 builder
     .Services.AddGrpc(options =>
@@ -177,6 +181,8 @@ app.UseSwaggerUI(c =>
 });
 
 app.MapGrpcService<UserGrpcService>();
+app.MapGrpcService<JobRoleGrpcService>();
+app.MapGrpcService<ContactGrpcService>();
 
 app.UseHttpsRedirection();
 
