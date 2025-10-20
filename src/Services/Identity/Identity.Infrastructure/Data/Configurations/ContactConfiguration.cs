@@ -35,7 +35,7 @@ namespace Identity.Infrastructure.Data.Configurations
                 .IsRequired();
 
             builder.Property(c => c.HandledByUserId)
-                .IsRequired();
+                .IsRequired(false);
 
             builder
             .Property(c => c.Status)

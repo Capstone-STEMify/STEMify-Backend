@@ -168,7 +168,7 @@ namespace Identity.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<Guid>("HandledByUserId")
+                    b.Property<Guid?>("HandledByUserId")
                         .HasColumnType("uuid");
 
                     b.Property<int>("JobRoleId")
@@ -634,8 +634,7 @@ namespace Identity.Infrastructure.Migrations
                     b.HasOne("Identity.Domain.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("HandledByUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Identity.Domain.Entities.JobRole", "JobRole")
                         .WithMany()

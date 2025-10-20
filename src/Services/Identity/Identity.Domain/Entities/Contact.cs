@@ -11,7 +11,7 @@ namespace Identity.Domain.Entities
         public string PhoneNumber { get; set; } = string.Empty;
         public string OrganizationName { get; set; } = string.Empty;
         public int JobRoleId { get; set; }
-        public Guid HandledByUserId { get; set; }
+        public Guid? HandledByUserId { get; set; }
         public ContactStatus Status { get; set; }
 
         // Navigation Properties

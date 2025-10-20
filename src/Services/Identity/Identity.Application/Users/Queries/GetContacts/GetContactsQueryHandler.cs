@@ -20,7 +20,6 @@ namespace Identity.Application.Users.Queries.GetContacts
         {
             Expression<Func<Contact, bool>> predicate = c =>
                 (string.IsNullOrEmpty(request.Search) || c.Email.ToLower().Contains(request.Search) || c.PhoneNumber.Contains(request.Search) &&
-                (!request.Status.HasValue || c.Status == request.Status.Value) &&
                 (!request.Status.HasValue || c.Status == request.Status.Value));
 
             Expression<Func<Contact, object>>? sortExpression = c => c.CreatedDate;
@@ -39,7 +38,9 @@ namespace Identity.Application.Users.Queries.GetContacts
                     OrganizationName = c.OrganizationName,
                     JobRole = c.JobRole.Name,
                     CreatedAt = c.CreatedDate.ToString(),
-                    UpdatedAt = c.LastModifiedDate.HasValue ? c.LastModifiedDate.Value.ToString() : null
+                    UpdatedAt = c.LastModifiedDate.HasValue ? c.LastModifiedDate.Value.ToString() : "",
+                    JobRoleId = c.JobRoleId,
+                    Status = c.Status.ToString()
                 });
 
             var paged = await _unitOfWork.Contacts.GetByPageFilter(

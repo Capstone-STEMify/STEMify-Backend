@@ -9,7 +9,7 @@ import "google/api/annotations.proto";
 package user;
 
 service JobRoleService {
-    rpc CreateJobRole (CreateJobRoleRequest) returns (JobRoleResponse) {
+    rpc CreateJobRole (CreateJobRoleRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
             post: "/api/job-roles"
             body: "*"
@@ -23,7 +23,7 @@ service JobRoleService {
 }
 
 message CreateJobRoleRequest {
-    string name = 1;
+    repeated string names = 1;
 }
 
 message PagedJobRoleList {

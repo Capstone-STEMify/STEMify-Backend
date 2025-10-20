@@ -27,7 +27,8 @@ namespace Identity.Application.Users.Queries.GetContactById
                 JobRole = contact.JobRole.Name,
                 Status = contact.Status.ToString(),
                 CreatedAt = contact.CreatedDate.ToString("o"),
-                UpdatedAt = contact.LastModifiedDate?.ToString("o") ?? string.Empty
+                UpdatedAt = contact.LastModifiedDate?.ToString("o") ?? string.Empty,
+                JobRoleId = contact.JobRoleId
             };
             return response;
         }

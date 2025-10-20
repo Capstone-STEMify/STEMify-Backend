@@ -181,6 +181,8 @@ app.UseSwaggerUI(c =>
 });
 
 app.MapGrpcService<UserGrpcService>();
+app.MapGrpcService<JobRoleGrpcService>();
+app.MapGrpcService<ContactGrpcService>();
 
 app.UseHttpsRedirection();
 

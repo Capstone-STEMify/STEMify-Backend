@@ -191,6 +191,8 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITeacherRepository, TeacherRepository>();
         services.AddScoped<IStudentRepository, StudentRepository>();
+        services.AddScoped<IJobRoleRepository, JobRoleRepository>();
+        services.AddScoped<IContactRepository, ContactRepository>();
 
         // Base repository implementation is now handled through inheritance
 
