@@ -37,12 +37,12 @@ namespace Product.Infrastructure.Extensions
             services.AddScoped<IProductUnitOfWork, ProductUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();
-            services.AddScoped<IPlanProductRepository, PlanProductRepository>();
-            services.AddScoped<IEducationalProductRepository, EducationalProductRepository>();
+            services.AddScoped<IPlanRepository, PlanRepository>();
+            services.AddScoped<IPlanBillingCycleRepository, PlanBillingCycleRepository>();
+            services.AddScoped<IPlanCurriculumRepository, PlanCurriculumRepository>();
             services.AddScoped<IKitProductRepository, KitProductRepository>();
             services.AddScoped<IKitImageRepository, KitImageRepository>();
             services.AddScoped<IComponentRepository, ComponentRepository>();
-            services.AddScoped<IProductRepository, ProductRepository>();
             services.AddScoped<IKitComponentRepository, KitComponentRepository>();
 
             services.AddScoped<ICacheRedis, CacheRedis>();

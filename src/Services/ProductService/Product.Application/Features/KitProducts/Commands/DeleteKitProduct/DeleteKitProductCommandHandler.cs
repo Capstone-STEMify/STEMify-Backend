@@ -21,7 +21,7 @@ namespace Product.Application.Features.KitProducts.Commands.DeleteKitProduct
             if (kit == null)
                 throw new KeyNotFoundException($"Kit with ID {request.Id} not found.");
 
-            if(kit.Status == Domain.Enums.KitProductStatus.Draft)
+            if (kit.Status == Domain.Enums.KitProductStatus.Draft)
                 await _unitOfWork.KitProducts.DeleteAsync(kit, cancellationToken);
             else
             {

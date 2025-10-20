@@ -22,6 +22,7 @@
     <Protobuf Include="Protos\Cart\cart.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\certificates.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\curriculum_enrollments.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Product\plan_billing_cycle.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Product\product.proto">
       <GrpcServices>Both</GrpcServices>
     </Protobuf>
@@ -57,7 +58,7 @@
     <Protobuf Include="Protos\User\user.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\student_progress.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Product\educational_product.proto" GrpcServices="Both" />
-    <Protobuf Include="Protos\Product\plan_product.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Product\plan.proto" GrpcServices="Both" />
 	  <Protobuf Include="Protos\Product\kit_component.proto" GrpcServices="Both" />
 	  <Protobuf Include="Protos\Agent\agent.proto" GrpcServices="Both" />
 	  <Protobuf Include="Protos\User\job_role.proto" GrpcServices="Both" />

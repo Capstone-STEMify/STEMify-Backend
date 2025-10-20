@@ -11,12 +11,12 @@ namespace Product.Infrastructure.Persistence
 
         public ProductDbContext DbContext => _context;
 
-        public IPlanProductRepository PlanProducts { get; }
-        public IEducationalProductRepository EducationalProducts { get; }
+        public IPlanRepository Plans { get; }
+        public IPlanBillingCycleRepository PlanBillingCycles { get; }
+        public IPlanCurriculumRepository PlanCurriculums { get; }
         public IKitProductRepository KitProducts { get; }
         public IKitImageRepository KitImages { get; }
         public IComponentRepository Components { get; }
-        public IProductRepository Products { get; set; }
         public IKitComponentRepository KitComponents { get; }
 
 
@@ -28,22 +28,22 @@ namespace Product.Infrastructure.Persistence
         /// <param name="classroomRepository">Classroom repository</param>
         public ProductUnitOfWork(
             ProductDbContext context,
-            IPlanProductRepository planProductRepository,
-            IEducationalProductRepository educationalProductRepository,
+            IPlanRepository planRepository,
+            IPlanBillingCycleRepository planBillingCycleRepository,
+            IPlanCurriculumRepository planCurriculumRepository,
             IKitProductRepository kitProductRepository,
             IKitImageRepository kitImageRepository,
-            IProductRepository productRepository,
             IComponentRepository componentRepository,
             IKitComponentRepository kitComponentRepository
         )
         {
             _context = context;
-            PlanProducts = planProductRepository;
-            EducationalProducts = educationalProductRepository;
+            Plans = planRepository;
+            PlanBillingCycles = planBillingCycleRepository;
+            PlanCurriculums = planCurriculumRepository;
             KitProducts = kitProductRepository;
             KitImages = kitImageRepository;
             Components = componentRepository;
-            Products = productRepository;
             KitComponents = kitComponentRepository;
         }
 

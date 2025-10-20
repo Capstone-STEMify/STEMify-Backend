@@ -1,5 +1,6 @@
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Notification.API.Extensions;
 using Notification.API.Services;
 using Notification.Application.Common.Hubs;
@@ -55,6 +56,7 @@ public class Program
                 {
                     cfg.Host(
                         new Uri(
+                            builder.Configuration.GetConnectionString("messaging") ??
                             builder.Configuration["RabbitMq:Url"]
                                 ?? "amqp://guest:guest@localhost:5672"
                         )

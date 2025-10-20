@@ -46,17 +46,17 @@ namespace Product.API.Services
         {
             var query = new UpdateKitComponentCommand
             {
-               KitComponents = request.Components.Select(kc => new UpdateKitComponentDto
-               {
-                   Id = kc.Id,
-                   Quantity = kc.Quantity,
-                   IsMainComponent = kc.IsMainComponent
-               }).ToList()
+                KitComponents = request.Components.Select(kc => new UpdateKitComponentDto
+                {
+                    Id = kc.Id,
+                    Quantity = kc.Quantity,
+                    IsMainComponent = kc.IsMainComponent
+                }).ToList()
             };
             var result = await _mediator.Send(query);
             return new Empty();
         }
-        
+
 
     }
 }

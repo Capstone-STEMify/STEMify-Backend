@@ -6,6 +6,7 @@ using Product.Infrastructure.Extensions;
 using Product.Infrastructure.Persistence;
 
 namespace Product.API;
+
 public class Program
 {
     public static async Task Main(string[] args)
@@ -69,12 +70,10 @@ public class Program
         app.MapHealthChecks("/health/ready");
         app.MapHealthChecks("/health/live");
 
-        app.MapGrpcService<EducationalProductGrpcService>();
-        app.MapGrpcService<PlanProductGrpcService>();
         app.MapGrpcService<KitProductGrpcService>();
         app.MapGrpcService<ComponentGrpcService>();
-        app.MapGrpcService<ProductGrpcService>();
         app.MapGrpcService<KitComponentGrpcService>();
+        app.MapGrpcService<PlanGrpcService>();
 
         //app.UseAuthentication();
         //app.UseAuthorization();
