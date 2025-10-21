@@ -39,6 +39,7 @@ namespace Classroom.Application.Extensions.Mapping
                 CurriculumTitle = curriculum?.Title ?? String.Empty,
                 CoverImageUrl = curriculum?.ImageUrl,
                 Description = curriculum?.Description,
+                ProgressPercentage = enrollment.ProgressPercentage,
             };
         }
 
@@ -95,6 +96,7 @@ namespace Classroom.Application.Extensions.Mapping
                 CurriculumTitle = model.CurriculumTitle,
                 CoverImageUrl = model.CoverImageUrl,
                 Description = model.Description,
+                ProgressPercentage = model.ProgressPercentage,
             };
         }
 
@@ -109,6 +111,7 @@ namespace Classroom.Application.Extensions.Mapping
                 StudentName = model.StudentName,
                 CurriculumId = model.CurriculumId,
                 EnrolledAt = model.EnrolledAt.ToUtcTimestamp(),
+                ProgressPercentage = model.ProgressPercentage,
                 CompletedAt = model.CompletedAt?.ToUtcTimestamp(),
                 Status = model.Status,
                 CurriculumTitle = model.CurriculumTitle,

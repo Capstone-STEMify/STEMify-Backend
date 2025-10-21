@@ -141,6 +141,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                     CoverImageUrl = curriculum?.ImageUrl,
                     Description = curriculum?.Description,
                     EnrolledAt = enrollment.EnrolledAt,
+                    ProgressPercentage = enrollment.ProgressPercentage,
                     CompletedAt = enrollment.CompletedAt,
                     Status = enrollment.Status.ToString(),
                     CertificateUrl = curriculumCertUrl,
