@@ -21,6 +21,12 @@ namespace Classroom.Infrastructure.Configurations
             builder.Property(e => e.StudentId)
                 .IsRequired();
 
+            builder
+            .Property(e => e.ProgressPercentage)
+            .IsRequired()
+            .HasDefaultValue(0)
+            .HasComment("Percentage of curriculum completed (0-100)");
+
             // CurriculumEnrollmentId is required
             builder.Property(e => e.CurriculumId)
                 .IsRequired();

@@ -102,6 +102,7 @@ message GrpcCurriculumEnrollmentModel {
   google.protobuf.Timestamp completedAt = 7;
   string status = 8;
   google.protobuf.StringValue coverImageUrl = 9;
+  int32 progressPercentage = 10;
 }
 
 message GrpcCurriculumEnrollmentDetail {
@@ -119,6 +120,7 @@ message GrpcCurriculumEnrollmentDetail {
   google.protobuf.Int32Value certificateId = 12;
   repeated courseEnrollment.GrpcCourseEnrollmentModel courseEnrollments = 13;
   string studentName = 14;
+  int32 progressPercentage = 15;
 }
 
 enum CurriculumEnrollmentStatus {

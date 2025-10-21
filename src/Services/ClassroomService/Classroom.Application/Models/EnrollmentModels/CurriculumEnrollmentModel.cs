@@ -10,6 +10,7 @@
         public string? CoverImageUrl { get; set; }
         public string? Description { get; set; }
         public DateTime EnrolledAt { get; set; }
+        public int ProgressPercentage { get; set; }
         public DateTime? CompletedAt { get; set; }
         public string Status { get; set; } = string.Empty;
         public string? VerificationCode { get; set; }

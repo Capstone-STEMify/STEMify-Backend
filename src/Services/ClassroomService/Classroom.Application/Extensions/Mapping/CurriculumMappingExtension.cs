@@ -26,6 +26,7 @@ namespace Classroom.Application.Extensions.Mapping
                     Code = c.Code,
                     OrderIndex = c.CourseOrderIndex,
                     ImageUrl = c.ImageUrl,
+                    Status = c.Status
                 }).ToList(),
             };
         }
