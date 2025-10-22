@@ -37,6 +37,7 @@ namespace Resource.Application.Handlers.Quiz
                 DurationDays = request.DurationDays,
                 TimeLimitInMinutes = request.TimeLimitMinutes,
                 ContentId = content.Id,
+                Description = request.Description,
             };
 
             await _unitOfWork.Quizzes.AddAsync(quiz, cancellationToken);
