@@ -9,7 +9,8 @@ namespace Resource.Application.Specifications.Quizzes
         {
             Query.Where(c => c.Id == id)
                 .Include(c => c.Content)
-                .Include(c => c.Questions);
+                .Include(c => c.Questions)
+                    .ThenInclude(q => q.Answers);
         }
     }
 

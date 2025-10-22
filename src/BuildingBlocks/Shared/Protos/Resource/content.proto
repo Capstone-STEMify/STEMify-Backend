@@ -113,6 +113,12 @@ message ContentResponse {
     ContentStatus status = 6;
     int32 sectionId = 7;
     google.protobuf.Timestamp uploadDate = 8;
+    google.protobuf.StringValue quizTitle = 9;
+    google.protobuf.StringValue quizDescription = 10;
+    google.protobuf.Int64Value totalMarks = 11;
+    google.protobuf.Int64Value passingMarks = 12;
+    google.protobuf.Int32Value timeLimitInMinutes = 13;
+    google.protobuf.Int32Value quizId = 14;
 }
 
 message PagedContentList {

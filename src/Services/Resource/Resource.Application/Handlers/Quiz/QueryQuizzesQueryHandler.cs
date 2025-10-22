@@ -2,8 +2,8 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Quiz;
-using Resource.Application.Specifications.Quizzes;
 using Shared.Protos.Resource;
 using System.Linq.Expressions;
 
@@ -75,8 +75,8 @@ namespace Resource.Application.Handlers.Quiz
                     ContentId = quiz.ContentId,
                     TotalQuestions = quiz.Questions?.Count ?? 0
                 };
-                quizResponse.QuestionIds.AddRange(
-                    quiz.Questions?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+                quizResponse.Questions.AddRange(
+                    quiz.Questions?.Select(x => x.ToGrpcQuestionResponse()) ?? Enumerable.Empty<QuestionResponse>()
                 );
 
                 response.Items.Add(quizResponse);

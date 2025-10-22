@@ -39,9 +39,6 @@ namespace Resource.Application.Handlers.Quiz
                     ContentId = quiz.ContentId,
                     TotalQuestions = quiz.Questions?.Count ?? 0
                 };
-                response.QuestionIds.AddRange(
-                    quiz.Questions?.Select(x => x.Id) ?? Enumerable.Empty<int>()
-                );
 
                 list.Quizzes.Add(response);
             }
