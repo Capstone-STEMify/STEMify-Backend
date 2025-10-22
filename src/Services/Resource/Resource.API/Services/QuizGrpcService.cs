@@ -3,6 +3,8 @@ using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Quiz;
 using Resource.Application.Queries.Quiz;
+using Resource.Domain.Enums;
+using Shared.Extensions;
 using Shared.Protos.Resource;
 
 namespace Resource.API.Services
@@ -21,28 +23,19 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new CreateQuizCommand
             {
-                var command = new CreateQuizCommand
-                {
-                    Title = request.Title,
-                    TotalMarks = request.TotalMarks,
-                    PassingMarks = request.PassingMarks,
-                    SectionId = request.SectionId,
-                    Duration = request.Duration,
-                    Status = request.Status,
-                    CreatedByUserId = request.CreatedByUserId,
-                };
+                Title = request.Title,
+                TotalMarks = request.TotalMarks,
+                PassingMarks = request.PassingMarks,
+                SectionId = request.SectionId,
+                DurationDays = request.DurationDays,
+                Description = request.Description,
+                TimeLimitMinutes = request.TimeLimitMinutes,
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateQuiz failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<QuizResponse> GetQuiz(
@@ -50,24 +43,9 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var query = new GetQuizByIdQuery(request.Id);
-                var result = await _mediator.Send(query);
-
-                if (result == null)
-                    throw new RpcException(
-                        new Status(StatusCode.NotFound, $"Quiz with ID {request.Id} not found.")
-                    );
-
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"GetQuiz failed: {ex.Message}")
-                );
-            }
+            var query = new GetQuizByIdQuery(request.Id);
+            var result = await _mediator.Send(query);
+            return result;
         }
 
         public override async Task<QuizResponse> UpdateQuiz(
@@ -75,27 +53,20 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateQuizCommand
             {
-                var command = new UpdateQuizCommand
-                {
-                    Id = request.Id,
-                    Title = request.Title,
-                    TotalMarks = request.TotalMarks,
-                    PassingMarks = request.PassingMarks,
-                    Duration = request.Duration,
-                    Status = request.Status,
-                };
+                Id = request.Id,
+                Title = request.Title,
+                Description = request.Description,
+                TotalMarks = request.TotalMarks,
+                PassingMarks = request.PassingMarks,
+                DurationDays = request.DurationDays,
+                TimeLimitMinutes = request.TimeLimitMinutes,
+                Status = request.Status.ToEnumOrNull<Domain.Enums.ContentStatus>(),
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateQuiz failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<Empty> DeleteQuiz(
@@ -103,35 +74,16 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var command = new DeleteQuizCommand { Id = request.Id };
-                await _mediator.Send(command);
+            var command = new DeleteQuizCommand { Id = request.Id };
+            await _mediator.Send(command);
 
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"DeleteQuiz failed: {ex.Message}")
-                );
-            }
+            return new Empty();
         }
 
         public override async Task<QuizList> ListQuizzes(Empty request, ServerCallContext context)
         {
-            try
-            {
-                var result = await _mediator.Send(new GetQuizListQuery());
-
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"ListQuizs failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(new GetQuizListQuery());
+            return result;
         }
 
         public override async Task<PagedQuizList> QueryQuizzes(
@@ -139,42 +91,31 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            Domain.Enums.QuizStatus? status = null;
+            if (!string.IsNullOrWhiteSpace(request.Status))
             {
-                Domain.Enums.QuizStatus? status = null;
-                if (!string.IsNullOrWhiteSpace(request.Status))
-                {
-                    if (
-                        System.Enum.TryParse<Domain.Enums.QuizStatus>(
-                            request.Status,
-                            true,
-                            out var parsedStatus
-                        )
+                if (
+                    System.Enum.TryParse<Domain.Enums.QuizStatus>(
+                        request.Status,
+                        true,
+                        out var parsedStatus
                     )
-                    {
-                        status = parsedStatus;
-                    }
-                }
-
-                var query = new QueryQuizzesQuery
+                )
                 {
-                    Search = request.Search,
-                    PageNumber = request.PageNumber,
-                    PageSize = request.PageSize,
-                    OrderBy = request.OrderBy,
-                    CreatedByUserId = request.CreatedByUserId,
-                    Status = status,
-                    SectionId = request.SectionId,
-                };
-                var result = await _mediator.Send(query);
-                return result;
+                    status = parsedStatus;
+                }
             }
-            catch (Exception ex)
+
+            var query = new QueryQuizzesQuery
             {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"QueryQuizs failed: {ex.Message}")
-                );
-            }
+                Search = request.Search,
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize,
+                OrderBy = request.OrderBy,
+                Status = request.Status.ToEnumOrNull<Domain.Enums.ContentStatus>(),
+            };
+            var result = await _mediator.Send(query);
+            return result;
         }
     }
 }

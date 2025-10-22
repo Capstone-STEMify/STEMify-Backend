@@ -19,55 +19,51 @@ namespace Resource.Application.Handlers.Quiz
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var quiz = await _unitOfWork.Quizzes.FindByIdAsync(request.Id, cancellationToken);
-                if (quiz == null)
-                    return null;
+            // Retrieve the existing Quiz
+            var quiz = await _unitOfWork.Quizzes.FindByIdAsync(request.Id, cancellationToken);
+            if (quiz == null)
+                throw new KeyNotFoundException($"Quiz with ID {request.Id} not found.");
 
-                quiz.TotalMarks = request.TotalMarks;
-                quiz.PassingMarks = request.PassingMarks;
-                quiz.Duration = request.Duration;
-                quiz.Status = (Domain.Enums.QuizStatus)(int)request.Status;
+            // Retrieve the associated Content
+            var content = await _unitOfWork.Contents.FindByIdAsync( quiz.ContentId, cancellationToken);
+            if (content == null)
+                throw new KeyNotFoundException($"Content with ID {quiz.ContentId} not found.");
+
+            // Update fields if they are provided in the request
+            if (request.TimeLimitMinutes.HasValue)
+                quiz.TimeLimitInMinutes = request.TimeLimitMinutes.Value;
+            if(request.DurationDays.HasValue)
+                quiz.DurationDays = request.DurationDays.Value;
+            if(!string.IsNullOrEmpty(request.Description))
+                quiz.Description = request.Description;
+            if(request.TotalMarks.HasValue)
+                quiz.TotalMarks = request.TotalMarks.Value;
+            if (request.PassingMarks.HasValue)
+                quiz.PassingMarks = request.PassingMarks.Value;
+            if (!string.IsNullOrEmpty(request.Title))
                 quiz.Title = request.Title;
-                quiz.LastModifiedDate = DateTimeOffset.UtcNow;
 
-                await _unitOfWork.Quizzes.UpdateAsync(quiz, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            // Update Content status if provided
+            if (request.Status.HasValue)
+                content.Status = request.Status.Value;
 
-                var response = new QuizResponse
-                {
-                    Id = quiz.Id,
-                    TotalMarks = quiz.TotalMarks,
-                    PassingMarks = quiz.PassingMarks,
-                    Duration = quiz.Duration,
-                    Status = (QuizStatus)quiz.Status,
-                    Title = quiz.Title,
-                    SectionId = quiz.SectionId,
-                    CreatedByUserId = quiz.CreatedByUserId.ToString(),
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                        quiz.CreatedDate
-                    ),
-                    LastModifiedDate =
-                        quiz.LastModifiedDate != null
-                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                quiz.LastModifiedDate.Value
-                            )
-                            : null,
-                };
-                response.QuestionIds.AddRange(
-                    quiz.Questions?.Select(x => x.Id) ?? Enumerable.Empty<int>()
-                );
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return response;
-            }
-            catch (Exception ex)
+            var response = new QuizResponse
             {
-                throw new ApplicationException(
-                    $"An error occurred while updating the quiz: {ex.Message}",
-                    ex
-                );
-            }
+                Id = quiz.Id,
+                TotalMarks = quiz.TotalMarks,
+                PassingMarks = quiz.PassingMarks,
+                DurationDays = quiz.DurationDays,
+                TimeLimitMinutes = quiz.TimeLimitInMinutes,
+                Description = quiz.Description,
+                Status = content.Status.ToString(),
+                Title = quiz.Title,
+                ContentId = quiz.ContentId,
+                    
+            };
+
+            return response;
         }
     }
 }

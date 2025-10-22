@@ -10,7 +10,7 @@ namespace Resource.Application.Queries.Quiz
         public int PageSize { get; set; }
         public string OrderBy { get; set; }
         public string? CreatedByUserId { get; set; }
-        public Resource.Domain.Enums.QuizStatus? Status { get; set; }
+        public Domain.Enums.ContentStatus? Status { get; set; }
         public int? SectionId { get; set; }
     }
 }
