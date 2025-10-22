@@ -4,14 +4,55 @@ option csharp_namespace = "Emulator.API.Protos";
 
 package emulator;
 
+import "google/api/annotations.proto";
+
 // EmulatorService - gRPC service for managing 3D assembly emulations
 service EmulatorService {
-  rpc CreateEmulation (CreateEmulationRequest) returns (EmulationResponse);
-  rpc GetEmulation (GetEmulationRequest) returns (EmulationDetailResponse);
-  rpc ListEmulations (ListEmulationsRequest) returns (PagedEmulationsResponse);
-  rpc UpdateEmulation (UpdateEmulationRequest) returns (EmulationResponse);
-  rpc DeleteEmulation (DeleteEmulationRequest) returns (DeleteResponse);
-  rpc PublishEmulation (PublishEmulationRequest) returns (PublishResponse);
+  // Create
+  rpc CreateEmulation (CreateEmulationRequest) returns (EmulationResponse) {
+    option (google.api.http) = {
+      post: "/v1/emulations"
+      body: "*"
+    };
+  }
+
+  // Get by Id
+  rpc GetEmulation (GetEmulationRequest) returns (EmulationDetailResponse) {
+    option (google.api.http) = {
+      get: "/v1/emulations/{emulation_id}"
+    };
+  }
+
+  // List (with query params)
+  rpc ListEmulations (ListEmulationsRequest) returns (PagedEmulationsResponse) {
+    option (google.api.http) = {
+      get: "/v1/emulations"
+    };
+  }
+
+  // Update
+  rpc UpdateEmulation (UpdateEmulationRequest) returns (EmulationResponse) {
+    option (google.api.http) = {
+      patch: "/v1/emulations/{emulation_id}"
+      body: "*"
+    };
+  }
+
+  // Delete
+  rpc DeleteEmulation (DeleteEmulationRequest) returns (DeleteResponse) {
+    option (google.api.http) = {
+      delete: "/v1/emulations/{emulation_id}"
+    };
+  }
+
+  // Publish
+  rpc PublishEmulation (PublishEmulationRequest) returns (PublishResponse) {
+    option (google.api.http) = {
+      post: "/v1/emulations/{emulation_id}:publish"
+    };
+  }
+
+  // Extras (keep gRPC-only unless needed)
   rpc ValidateEmulation (ValidateEmulationRequest) returns (ValidationResultResponse);
   rpc DuplicateEmulation (DuplicateEmulationRequest) returns (EmulationResponse);
 }

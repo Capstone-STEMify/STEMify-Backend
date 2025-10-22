@@ -4,6 +4,8 @@ using Emulator.Service.Interfaces;
 using Emulator.Repository.Models;
 using Shared.SeedWork;
 using System.Text.Json;
+using MongoDB.Bson;
+using MongoDB.Bson.IO;
 
 namespace Emulator.API.Services;
 
@@ -73,6 +75,7 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
     {
         try
         {
+            // Phase 4 CQRS: Query with template resolution support
             var result = await _emulationService.GetEmulationByIdAsync(
                 request.EmulationId,
                 request.IncludeTemplates,
@@ -85,6 +88,22 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
                 throw new RpcException(new Status(StatusCode.NotFound, result.Message ?? "Emulation not found"));
             }
 
+            // Phase 4: Serialize definition to JSON with BsonDocument support
+            // Use MongoDB's ToJson() for proper BsonDocument serialization
+            string definitionJson;
+            if (result.Data.Definition != null)
+            {
+                var bsonDoc = result.Data.Definition.ToBsonDocument();
+                definitionJson = bsonDoc.ToJson(new JsonWriterSettings
+                {
+                    OutputMode = JsonOutputMode.RelaxedExtendedJson
+                });
+            }
+            else
+            {
+                definitionJson = "{}";
+            }
+
             return new EmulationDetailResponse
             {
                 Success = true,
@@ -93,7 +112,7 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
                 Slug = result.Data.Slug,
                 Version = result.Data.Version,
                 Status = result.Data.Status,
-                DefinitionJson = JsonSerializer.Serialize(result.Data.Definition),
+                DefinitionJson = definitionJson,
                 CreatedAt = result.Data.CreatedAt.ToString("O"),
                 UpdatedAt = result.Data.UpdatedAt.ToString("O")
             };

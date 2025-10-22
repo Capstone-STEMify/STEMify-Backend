@@ -158,6 +158,11 @@ var cartApiService = builder
     .WaitFor(postgres)
     .WaitFor(cartDb);
 
+// Emulator API (gRPC+REST via transcoding)
+var emulatorApiService = builder
+    .AddProject<Projects.Emulator_API>("emulator-api")
+    .WithExternalHttpEndpoints();
+
 var apiGateway = builder
     .AddProject<Projects.ApiGateway>("apigateway")
     .WithExternalHttpEndpoints()
@@ -166,6 +171,7 @@ var apiGateway = builder
     .WithReference(classroomService)
     .WithReference(resourceApiService)
     .WithReference(notificationApiService)
+    .WithReference(emulatorApiService)
     .WaitFor(identityService)
     .WaitFor(identityApiService)
     .WaitFor(resourceApiService)
@@ -174,6 +180,7 @@ var apiGateway = builder
     .WaitFor(productApiService)
     .WaitFor(orderApiService)
     .WaitFor(cartApiService)
+    .WaitFor(emulatorApiService)
     .WaitFor(paymentApiService);
 
 builder.Build().Run();

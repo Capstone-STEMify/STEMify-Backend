@@ -26,5 +26,6 @@
     <ProjectReference Include="..\..\PaymentService\Payment.API\Payment.API.csproj" />
     <ProjectReference Include="..\..\ProductService\Product.API\Product.API.csproj" />
     <ProjectReference Include="..\..\Resource\Resource.API\Resource.API.csproj" />
+    <ProjectReference Include="..\..\EmulatorService\Emulator.API\Emulator.API\Emulator.API.csproj" />
   </ItemGroup>
 </Project>

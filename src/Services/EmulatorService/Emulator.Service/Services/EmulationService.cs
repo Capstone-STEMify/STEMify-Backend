@@ -15,6 +15,7 @@ public class EmulationService : IEmulationService
 {
     private readonly IEmulationRepository _repository;
     private readonly IValidationService _validationService;
+    private readonly ITemplateService _templateService;
     private readonly ICacheRedis _cache;
     private readonly ILogger<EmulationService> _logger;
 
@@ -26,11 +27,13 @@ public class EmulationService : IEmulationService
     public EmulationService(
         IEmulationRepository repository,
         IValidationService validationService,
+        ITemplateService templateService,
         ICacheRedis cache,
         ILogger<EmulationService> logger)
     {
         _repository = repository;
         _validationService = validationService;
+        _templateService = templateService;
         _cache = cache;
         _logger = logger;
     }
@@ -87,37 +90,37 @@ public class EmulationService : IEmulationService
     {
         try
         {
-            _logger.LogDebug("Getting emulation: {EmulationId}", emulationId);
+            _logger.LogDebug("Getting emulation: {EmulationId}, includeTemplates: {IncludeTemplates}",
+                emulationId, includeTemplates);
 
-            var cacheKey = $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}";
-            var cachedEmulation = await _cache.GetAsync<Emulation>(cacheKey);
+            // Phase 4 CQRS: Separate cache keys for different query variations
+            var cacheKey = $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}:{version ?? "latest"}:{includeTemplates}";
 
-            Emulation? emulation;
-            if (cachedEmulation != null)
+            // Check cache first (Query-side optimization)
+            if (includeTemplates)
             {
-                _logger.LogDebug("Cache hit for emulation: {EmulationId}", emulationId);
-                emulation = cachedEmulation;
-            }
-            else
-            {
-                _logger.LogDebug("Cache miss for emulation: {EmulationId}", emulationId);
-
-                // Fetch from database
-                emulation = await _repository.GetByIdAsync(emulationId);
-
-                if (emulation == null)
-                    return ApiResult<EmulationDetailDto?>.Failed("Emulation not found", 404);
-
-                // Cache the result with appropriate TTL based on status
-                var cacheTTL = emulation.Status == "published"
-                    ? PublishedEmulationCacheTTL
-                    : DraftEmulationCacheTTL;
-
-                await _cache.SetAsync(cacheKey, emulation, cacheTTL);
-                _logger.LogDebug("Cached emulation from DB: {EmulationId} with TTL: {TTL}min",
-                    emulationId, cacheTTL.TotalMinutes);
+                var cachedDetail = await _cache.GetAsync<EmulationDetailDto>(cacheKey);
+                if (cachedDetail != null)
+                {
+                    _logger.LogDebug("Cache hit for emulation detail with templates: {EmulationId}", emulationId);
+                    return ApiResult<EmulationDetailDto?>.Succeeded(cachedDetail);
+                }
             }
 
+            // Fetch emulation from database
+            // TODO Phase 5: Implement version history support in repository
+            var emulation = await _repository.GetByIdAsync(emulationId);
+
+            if (emulation == null)
+                return ApiResult<EmulationDetailDto?>.Failed("Emulation not found", 404);
+
+            // Phase 4: Resolve templates if requested (CQRS Query optimization)
+            if (includeTemplates && emulation.Definition != null)
+            {
+                await ResolveTemplatesAsync(emulation);
+            }
+
+            // Map to DTO
             var result = new EmulationDetailDto
             {
                 EmulationId = emulation.EmulationId,
@@ -136,6 +139,18 @@ public class EmulationService : IEmulationService
                 }
             };
 
+            // Cache result (Query-side caching)
+            if (includeTemplates)
+            {
+                var cacheTTL = emulation.Status == "published"
+                    ? PublishedEmulationCacheTTL  // 1 hour for published
+                    : DraftEmulationCacheTTL;      // 15 minutes for drafts
+
+                await _cache.SetAsync(cacheKey, result, cacheTTL);
+                _logger.LogDebug("Cached emulation detail with templates: {EmulationId}, TTL: {TTL}min",
+                    emulationId, cacheTTL.TotalMinutes);
+            }
+
             return ApiResult<EmulationDetailDto?>.Succeeded(result);
         }
         catch (Exception ex)
@@ -143,6 +158,126 @@ public class EmulationService : IEmulationService
             _logger.LogError(ex, "Failed to get emulation: {EmulationId}", emulationId);
             return ApiResult<EmulationDetailDto?>.Failed($"Failed to get emulation: {ex.Message}");
         }
+    }
+
+    /// <summary>
+    /// Phase 4 CQRS: Resolve template references in emulation definition
+    /// Populates _resolved fields in TemplateReference objects
+    /// Uses batch loading with caching for optimal performance
+    /// </summary>
+    private async Task ResolveTemplatesAsync(Emulation emulation)
+    {
+        if (emulation.Definition?.Templates == null)
+            return;
+
+        // Extract all template IDs from definition
+        var materialIds = emulation.Definition.Templates.Materials
+            ?.Select(m => m.Id)
+            .Where(id => !string.IsNullOrEmpty(id))
+            .Distinct()
+            .ToList() ?? new List<string>();
+
+        var componentIds = emulation.Definition.Templates.Components
+            ?.Select(c => c.Id)
+            .Where(id => !string.IsNullOrEmpty(id))
+            .Distinct()
+            .ToList() ?? new List<string>();
+
+        if (!materialIds.Any() && !componentIds.Any())
+        {
+            _logger.LogDebug("No templates to resolve for emulation: {EmulationId}", emulation.EmulationId);
+            return;
+        }
+
+        _logger.LogDebug("Resolving {MaterialCount} materials and {ComponentCount} components for emulation: {EmulationId}",
+            materialIds.Count, componentIds.Count, emulation.EmulationId);
+
+        // Phase 4: Batch load templates with caching (already implemented in Phase 2!)
+        // This will use parallel cache GET/SET and single DB query if cache miss
+        var materialsTask = materialIds.Any()
+            ? _templateService.GetMaterialTemplatesAsync(materialIds, useCache: true)
+            : Task.FromResult(new List<MaterialTemplate>());
+
+        var componentsTask = componentIds.Any()
+            ? _templateService.GetComponentTemplatesAsync(componentIds, useCache: true)
+            : Task.FromResult(new List<ComponentTemplate>());
+
+        await Task.WhenAll(materialsTask, componentsTask);
+
+        var materials = await materialsTask;
+        var components = await componentsTask;
+
+        // Populate _resolved fields in template references
+        if (emulation.Definition.Templates.Materials != null)
+        {
+            foreach (var materialRef in emulation.Definition.Templates.Materials)
+            {
+                var template = materials.FirstOrDefault(m => m.MaterialId == materialRef.Id);
+                if (template != null)
+                {
+                    // Convert template definition to BsonDocument for _resolved field
+                    materialRef.Resolved = MongoDB.Bson.BsonDocument.Parse(
+                        System.Text.Json.JsonSerializer.Serialize(template.Definition)
+                    );
+
+                    _logger.LogTrace("Resolved material template: {MaterialId}", materialRef.Id);
+                }
+                else
+                {
+                    _logger.LogWarning("Material template not found: {MaterialId} for emulation: {EmulationId}",
+                        materialRef.Id, emulation.EmulationId);
+                }
+            }
+        }
+
+        if (emulation.Definition.Templates.Components != null)
+        {
+            foreach (var componentRef in emulation.Definition.Templates.Components)
+            {
+                var template = components.FirstOrDefault(c => c.TemplateId == componentRef.Id);
+                if (template != null)
+                {
+                    // Convert template definition to BsonDocument for _resolved field
+                    componentRef.Resolved = MongoDB.Bson.BsonDocument.Parse(
+                        System.Text.Json.JsonSerializer.Serialize(template.Definition)
+                    );
+
+                    _logger.LogTrace("Resolved component template: {TemplateId}", componentRef.Id);
+                }
+                else
+                {
+                    _logger.LogWarning("Component template not found: {TemplateId} for emulation: {EmulationId}",
+                        componentRef.Id, emulation.EmulationId);
+                }
+            }
+        }
+
+        _logger.LogInformation("Templates resolved for emulation: {EmulationId} - {MaterialCount} materials, {ComponentCount} components",
+            emulation.EmulationId, materials.Count, components.Count);
+    }
+
+    /// <summary>
+    /// Phase 4 CQRS: Invalidate all cache variations for an emulation
+    /// Must be called after any Write operation (Update, Delete, Publish)
+    /// Ensures Read cache stays consistent with Write operations
+    /// </summary>
+    private async Task InvalidateEmulationCacheAsync(string emulationId)
+    {
+        // Invalidate all cache key variations
+        // Pattern: key_emulation_by_id:{id}:{version}:{includeTemplates}
+        var cacheKeysToInvalidate = new[]
+        {
+            $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}",  // Old simple key
+            $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}:latest:true",  // With templates
+            $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}:latest:false", // Without templates
+            // Note: Version-specific caches will expire naturally via TTL
+        };
+
+        var invalidationTasks = cacheKeysToInvalidate.Select(key => _cache.ClearAsync(key));
+        await Task.WhenAll(invalidationTasks);
+
+        _logger.LogDebug("Invalidated {Count} cache entries for emulation: {EmulationId}",
+            cacheKeysToInvalidate.Length, emulationId);
     }
 
     public async Task<ApiResult<PagedResult<EmulationListDto>>> ListEmulationsAsync(EmulationFilterParams filters)
@@ -211,9 +346,8 @@ public class EmulationService : IEmulationService
 
             await _repository.UpdateAsync(emulation);
 
-            var cacheKey = $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}";
-            await _cache.ClearAsync(cacheKey);
-            _logger.LogDebug("Invalidated cache for emulation: {EmulationId}", emulationId);
+            // Phase 4 CQRS: Invalidate ALL cache variations (Command invalidates Read cache)
+            await InvalidateEmulationCacheAsync(emulationId);
 
             _logger.LogInformation("Emulation updated: {EmulationId}", emulationId);
             return ApiResult<EmulationDto>.Succeeded(MapToDto(emulation), "Emulation updated successfully");
@@ -237,9 +371,8 @@ public class EmulationService : IEmulationService
 
             await _repository.DeleteAsync(emulationId, permanent);
 
-            var cacheKey = $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}";
-            await _cache.ClearAsync(cacheKey);
-            _logger.LogDebug("Invalidated cache for deleted emulation: {EmulationId}", emulationId);
+            // Phase 4 CQRS: Invalidate all cache variations
+            await InvalidateEmulationCacheAsync(emulationId);
 
             _logger.LogInformation("Emulation deleted: {EmulationId}", emulationId);
             return ApiResult.Success(permanent ? "Emulation permanently deleted" : "Emulation soft deleted");
@@ -272,11 +405,8 @@ public class EmulationService : IEmulationService
             emulation.PublishedAt = DateTime.UtcNow;
             await _repository.UpdateAsync(emulation);
 
-            var cacheKey = $"{CacheKeys.Key_Emulation_By_Id}:{emulationId}";
-            await _cache.ClearAsync(cacheKey);
-            await _cache.SetAsync(cacheKey, emulation, PublishedEmulationCacheTTL);
-            _logger.LogDebug("Re-cached published emulation: {EmulationId} with TTL: {TTL}min",
-                emulationId, PublishedEmulationCacheTTL.TotalMinutes);
+            // Phase 4 CQRS: Invalidate all cache variations (status changed from draft to published)
+            await InvalidateEmulationCacheAsync(emulationId);
 
             var result = new
             {

@@ -6,26 +6,41 @@ package operation;
 
 import "google/protobuf/struct.proto";
 
-// OperationService - Phase 3: Delta Sync & Event Sourcing
-// Implements RFC 6902 (JSON Patch) over gRPC
+// OperationService - Phase 4: CQRS-optimized Delta Sync & Event Sourcing
+// Implements RFC 6902 (JSON Patch) over gRPC with Command/Query separation
 service OperationService {
+  // ==================== COMMAND API (Write Operations) ====================
+
   // Append single operation to emulation event log
+  // Returns lightweight acknowledgement (CQRS Command pattern)
   rpc AppendOperation (AppendOperationRequest) returns (AppendOperationResponse);
 
   // Execute batch of operations atomically
+  // Returns lightweight acknowledgement (CQRS Command pattern)
   rpc ExecuteBatchOperation (ExecuteBatchRequest) returns (BatchOperationResponse);
 
+  // ==================== QUERY API (Read Operations) ====================
+
   // Get operation history for delta sync
+  // Optimized read path with caching (CQRS Query pattern)
   rpc GetOperationHistory (GetOperationHistoryRequest) returns (OperationHistoryResponse);
 
   // Get operation statistics for monitoring
+  // Cached read operation
   rpc GetOperationStatistics (GetStatisticsRequest) returns (StatisticsResponse);
 
-  // Detect conflicts before appending
-  rpc DetectConflicts (DetectConflictsRequest) returns (ConflictDetectionResponse);
-
-  // Get latest sequence number
+  // Get latest sequence number (optimized for conflict detection)
+  // Fast read from cache
   rpc GetLatestSeq (GetLatestSeqRequest) returns (LatestSeqResponse);
+
+  // Get operations since a specific sequence (for client sync)
+  // Optimized for delta sync pattern
+  rpc GetOperationsSince (GetOperationsSinceRequest) returns (OperationHistoryResponse);
+
+  // ==================== UTILITY API ====================
+
+  // Detect conflicts before appending (validation query)
+  rpc DetectConflicts (DetectConflictsRequest) returns (ConflictDetectionResponse);
 }
 
 // ============================================================================
@@ -64,6 +79,12 @@ message GetOperationHistoryRequest {
   int64 since_seq = 2;        // Get operations after this seq
   int32 limit = 3;            // Optional: max operations to return
   bool include_deleted = 4;   // Optional: include soft-deleted ops
+}
+
+message GetOperationsSinceRequest {
+  string emulation_id = 1;
+  int64 since_seq = 2;        // Get operations with seq > since_seq
+  int32 limit = 3;            // Optional: max operations to return (default 100)
 }
 
 message GetStatisticsRequest {

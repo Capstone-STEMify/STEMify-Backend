@@ -351,6 +351,70 @@ public class OperationGrpcService : Protos.OperationService.OperationServiceBase
     }
 
     /// <summary>
+    /// Get operations since a specific sequence number
+    /// Phase 4 CQRS: Optimized query for client sync
+    /// </summary>
+    public override async Task<Protos.OperationHistoryResponse> GetOperationsSince(
+        Protos.GetOperationsSinceRequest request,
+        ServerCallContext context)
+    {
+        try
+        {
+            _logger.LogDebug("GetOperationsSince called for emulation: {EmulationId}, sinceSeq: {SinceSeq}, limit: {Limit}",
+                request.EmulationId, request.SinceSeq, request.Limit);
+
+            // Use existing service method
+            var result = await _operationService.GetOperationsSinceAsync(
+                request.EmulationId,
+                request.SinceSeq
+            );
+
+            if (!result.IsSucceeded)
+            {
+                _logger.LogWarning("Failed to get operations: {Message}", result.Message);
+                return new Protos.OperationHistoryResponse
+                {
+                    Success = false,
+                    EmulationId = request.EmulationId,
+                    LatestSeq = request.SinceSeq
+                };
+            }
+
+            // Apply limit if specified
+            var operations = result.Data ?? new List<EmulationOperation>();
+            var limit = request.Limit > 0 ? request.Limit : 100;  // Default 100
+            var limitedOperations = operations.Take(limit).ToList();
+
+            // Get current sequence
+            var currentSeqResult = await _operationService.GetCurrentSequenceAsync(request.EmulationId);
+
+            var response = new Protos.OperationHistoryResponse
+            {
+                Success = true,
+                EmulationId = request.EmulationId,
+                Operations = { limitedOperations.Select(MapOperationToProto) },
+                LatestSeq = currentSeqResult.Data,
+                TotalCount = limitedOperations.Count,
+                HasMore = operations.Count > limitedOperations.Count
+            };
+
+            _logger.LogDebug("Returning {Count} operations (hasMore: {HasMore}) for emulation: {EmulationId}",
+                limitedOperations.Count, response.HasMore, request.EmulationId);
+
+            return response;
+        }
+        catch (RpcException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting operations since seq for emulation: {EmulationId}", request.EmulationId);
+            throw new RpcException(new Status(StatusCode.Internal, $"Internal error: {ex.Message}"));
+        }
+    }
+
+    /// <summary>
     /// Get latest sequence number for emulation
     /// Used for sync status checking
     /// </summary>
