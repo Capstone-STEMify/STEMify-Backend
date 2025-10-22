@@ -1,0 +1,19 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Order.Domain.Entities;
+
+namespace Order.Infrastructure.Configurations
+{
+    public class SubscriptionOrderCurriculumConfiguration : BaseIntEntityConfiguration<SubscriptionOrderCurriculum>
+    {
+        public override void Configure(EntityTypeBuilder<SubscriptionOrderCurriculum> builder)
+        {
+            base.Configure(builder);
+            builder.ToTable("SubscriptionOrderCurriculums");
+
+            builder.HasOne(x => x.SubscriptionOrder)
+                   .WithMany(x => x.Curriculums)
+                   .HasForeignKey(x => x.OrganizationSubscriptionId);
+        }
+    }
+}
