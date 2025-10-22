@@ -2,6 +2,7 @@
 using MediatR;
 using Product.Application.Common.Interfaces;
 using Product.Application.Common.Interfaces.Cache;
+using Product.Application.Specifications;
 using Product.Domain.Entities;
 using Shared.Protos.Product;
 
@@ -20,14 +21,34 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
 
         public async Task<GrpcPlanModel> Handle(UpdatePlanCommand request, CancellationToken cancellationToken)
         {
-            var plan = await _unitOfWork.Plans.FindByIdAsync(request.Id, cancellationToken);
+            var planByIdSpecification = new PlanByIdSpecification(request.Id);
+            var plan = await _unitOfWork.Plans.FirstOrDefaultAsync(planByIdSpecification, cancellationToken);
             if (plan == null)
                 throw new KeyNotFoundException($"Plan with ID {request.Id} not found.");
 
-            var isUpdatingAddonStatus = request.IsAddOn.HasValue;
-            var newIsAddOn = request.IsAddOn ?? (await _unitOfWork.PlanBillingCycles.AnyAsync(
-                pb => pb.PlanId == plan.Id && pb.IsAddOn,
-                cancellationToken));
+            if (request.CurriculumIds != null && request.CurriculumIds.Count > 0)
+            {
+                foreach (var curriculumId in request.CurriculumIds)
+                {
+                    var curriculumExists = await _curriculumCacheService.GetCurriculumByIdAsync(
+                        curriculumId,
+                        cancellationToken);
+                    if (curriculumExists == null)
+                    {
+                        throw new KeyNotFoundException($"Curriculum with ID {curriculumId} not found.");
+                    }
+                }
+            }
+
+            if (request.IsAddOn == true && request.PlanBillingCycleId.HasValue)
+            {
+                var spec = new PlanBillingCycleByIdSpecification(request.PlanBillingCycleId.Value);
+                var parentPbc = await _unitOfWork.PlanBillingCycles.FirstOrDefaultAsync(spec, cancellationToken);
+                if (parentPbc == null)
+                {
+                    throw new KeyNotFoundException($"Parent PlanBillingCycle with ID {request.PlanBillingCycleId.Value} not found.");
+                }
+            }
 
             if (!string.IsNullOrEmpty(request.Name))
                 plan.Name = request.Name;
@@ -37,6 +58,11 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
 
             if (request.AccessSupportDetail != null)
                 plan.AccessSupportDetail = request.AccessSupportDetail;
+
+            bool isChangingAddonStatus = request.IsAddOn.HasValue;
+            bool newIsAddOn = request.IsAddOn ?? (await _unitOfWork.PlanBillingCycles.AnyAsync(
+                pb => pb.PlanId == plan.Id && pb.IsAddOn,
+                cancellationToken));
 
             if (!newIsAddOn)
             {
@@ -54,17 +80,6 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
 
             if (request.CurriculumIds != null)
             {
-                foreach (var curriculumId in request.CurriculumIds)
-                {
-                    var curriculumExists = await _curriculumCacheService.GetCurriculumByIdAsync(
-                        curriculumId,
-                        cancellationToken);
-                    if (curriculumExists == null)
-                    {
-                        throw new KeyNotFoundException($"Curriculum with ID {curriculumId} not found.");
-                    }
-                }
-
                 var newCurriculumIds = request.CurriculumIds.Distinct().Where(id => id > 0).ToList();
                 var existingCurriculumIds = plan.PlanCurriculums?.Select(pc => pc.CurriculumId).ToList() ?? new List<int>();
 
@@ -84,6 +99,7 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
                         await _unitOfWork.PlanCurriculums.DeleteAsync(pc, cancellationToken);
                     }
                 }
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 if (curriculumIdsToAdd.Any())
                 {
@@ -98,20 +114,19 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
                         await _unitOfWork.PlanCurriculums.AddAsync(newPlanCurriculum, cancellationToken);
                     }
                 }
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 plan.CurriculumCount = plan.PlanCurriculums?.Count ?? 0;
             }
 
-            // ===== UPDATE BILLING CYCLES (IF ADDON STATUS CHANGED OR FIELDS PROVIDED) =====
-            if (isUpdatingAddonStatus || request.BillingCycle.HasValue || request.Price.HasValue || request.PlanBillingCycleId.HasValue)
+            if (isChangingAddonStatus || request.BillingCycles != null)
             {
                 // Get existing billing cycles
                 var existingBillingCycles = await _unitOfWork.PlanBillingCycles
                     .FindAsync(pbc => pbc.PlanId == plan.Id, cancellationToken);
 
-                if (existingBillingCycles != null)
+                if (existingBillingCycles != null && existingBillingCycles.Any())
                 {
-                    // Delete old billing cycles
                     foreach (var bc in existingBillingCycles)
                     {
                         await _unitOfWork.PlanBillingCycles.DeleteAsync(bc, cancellationToken);
@@ -121,52 +136,42 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
 
                 var billingCycles = new List<PlanBillingCycle>();
 
-                // Determine addon status for new cycles
-                var finalIsAddOn = isUpdatingAddonStatus ? request.IsAddOn.Value : newIsAddOn;
-                var finalPrice = request.Price ?? (existingBillingCycles?.FirstOrDefault()?.Price ?? 0);
-                var finalBillingCycle = request.BillingCycle ?? Product.Domain.Enums.BillingCycle.Annual;
-                var finalMaxStudentSeats = request.MaxStudentSeats;
-                var finalMaxTeacherSeats = request.MaxTeacherSeats;
-
-                if (finalIsAddOn && request.PlanBillingCycleId.HasValue)
+                if (newIsAddOn)
                 {
                     // Create single addon billing cycle
-                    var pbc = new PlanBillingCycle
+                    if (request.BillingCycles != null && request.BillingCycles.Count > 0)
                     {
-                        PlanId = plan.Id,
-                        BillingCycle = finalBillingCycle,
-                        Price = finalPrice,
-                        MaxStudentSeats = finalMaxStudentSeats,
-                        MaxTeacherSeats = finalMaxTeacherSeats,
-                        IsAddOn = true,
-                        ParentPlanBillingCycleId = request.PlanBillingCycleId.Value
-                    };
-                    billingCycles.Add(pbc);
+                        var bcDto = request.BillingCycles.First();
+                        billingCycles.Add(new PlanBillingCycle
+                        {
+                            PlanId = plan.Id,
+                            BillingCycle = bcDto.BillingCycle,
+                            Price = bcDto.Price,
+                            MaxStudentSeats = request.MaxStudentSeats,
+                            MaxTeacherSeats = request.MaxTeacherSeats,
+                            IsAddOn = true,
+                            ParentPlanBillingCycleId = request.PlanBillingCycleId
+                        });
+                    }
                 }
-                else if (!finalIsAddOn)
+                else
                 {
-                    // Create both Annual and Semiannual cycles for non-addon plans
-                    billingCycles.Add(new PlanBillingCycle
+                    if (request.BillingCycles != null && request.BillingCycles.Count > 0)
                     {
-                        PlanId = plan.Id,
-                        BillingCycle = Product.Domain.Enums.BillingCycle.Annual,
-                        Price = finalPrice,
-                        MaxStudentSeats = null,
-                        MaxTeacherSeats = null,
-                        IsAddOn = false,
-                        ParentPlanBillingCycleId = null
-                    });
-
-                    billingCycles.Add(new PlanBillingCycle
-                    {
-                        PlanId = plan.Id,
-                        BillingCycle = Product.Domain.Enums.BillingCycle.Semiannual,
-                        Price = finalPrice,
-                        MaxStudentSeats = null,
-                        MaxTeacherSeats = null,
-                        IsAddOn = false,
-                        ParentPlanBillingCycleId = null
-                    });
+                        foreach (var bcDto in request.BillingCycles)
+                        {
+                            billingCycles.Add(new PlanBillingCycle
+                            {
+                                PlanId = plan.Id,
+                                BillingCycle = bcDto.BillingCycle,
+                                Price = bcDto.Price,
+                                MaxStudentSeats = null,
+                                MaxTeacherSeats = null,
+                                IsAddOn = false,
+                                ParentPlanBillingCycleId = null
+                            });
+                        }
+                    }
                 }
 
                 // Add new billing cycles

@@ -50,11 +50,15 @@ message CreatePlanRequest {
     google.protobuf.StringValue accessSupportDetail = 3;
     int32 maxTeacherSeats = 4;
     int32 maxStudentSeats = 5;
-    string billingCycle = 6;
-    double price = 7;
-    bool isAddOn = 8;
-    google.protobuf.Int32Value parentPlanBillingCycleId = 9;
-    repeated int32 curriculumIds = 10;
+    repeated CreateBillingCycleRequest billingCycles = 6;
+    bool isAddOn = 7;
+    google.protobuf.Int32Value parentPlanBillingCycleId = 8;
+    repeated int32 curriculumIds = 9;
+}
+
+message CreateBillingCycleRequest {
+    string billingCycle = 1;
+    double price = 2;
 }
 
 message UpdatePlanRequest {
@@ -64,11 +68,10 @@ message UpdatePlanRequest {
     google.protobuf.StringValue accessSupportDetail = 4;
     google.protobuf.Int32Value maxTeacherSeats = 5;
     google.protobuf.Int32Value maxStudentSeats = 6;
-    google.protobuf.StringValue billingCycle = 7;
-    google.protobuf.DoubleValue price = 8;
-    google.protobuf.BoolValue isAddOn = 9;
-    google.protobuf.Int32Value parentPlanBillingCycleId = 10;
-    repeated int32 curriculumIds = 11;
+    repeated CreateBillingCycleRequest billingCycles = 7;
+    google.protobuf.BoolValue isAddOn = 8;
+    google.protobuf.Int32Value parentPlanBillingCycleId = 9;
+    repeated int32 curriculumIds = 10;
 }
 
 message DeletePlanRequest {
