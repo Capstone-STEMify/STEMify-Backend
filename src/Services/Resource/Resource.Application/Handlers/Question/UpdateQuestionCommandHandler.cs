@@ -19,6 +19,12 @@ namespace Resource.Application.Handlers.Question
 
         public async Task<QuestionList> Handle(UpdateQuestionsCommand request, CancellationToken cancellationToken)
         {
+            var quiz = await _unitOfWork.Quizzes.FindByIdAsync(request.QuizId, cancellationToken);
+            if (quiz == null)
+            {
+                throw new KeyNotFoundException($"Quiz with ID {request.QuizId} not found.");
+            }
+
             var spec = new QuestionWithIncludesSpecification();
             var existingQuestions = await _unitOfWork.Questions
                 .GetAllAsync(spec, cancellationToken);

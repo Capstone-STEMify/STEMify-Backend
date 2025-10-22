@@ -19,6 +19,12 @@ namespace Resource.Application.Handlers.Question
 
         public async Task<QuestionList> Handle(CreateQuestionCommand request, CancellationToken cancellationToken)
         {
+            var quiz = await _unitOfWork.Quizzes.FindByIdAsync(request.QuizId, cancellationToken);
+            if (quiz == null)
+            {
+                throw new KeyNotFoundException($"Quiz with ID {request.QuizId} not found.");
+            }
+
             var responses = new QuestionList();
             var createdQuestions = new List<Domain.Entities.Question>();
 
