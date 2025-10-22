@@ -4,6 +4,7 @@ using Infrastructure.Abstractions.Services.File;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Order.Application.Common.Interfaces;
+using Order.Application.Common.Interfaces.Repositories;
 using Order.Infrastructure.Persistence;
 using Order.Infrastructure.Repositories;
 using Shared.Extensions;
@@ -26,7 +27,7 @@ namespace Order.Infrastructure.Extensions
             // });
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
-            //services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
+            services.AddScoped<IOrderUnitOfWork, OrderUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();
             //services.AddScoped<ResourceDbContextSeed>();

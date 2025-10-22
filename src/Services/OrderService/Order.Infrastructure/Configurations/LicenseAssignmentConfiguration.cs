@@ -19,9 +19,9 @@ namespace Order.Infrastructure.Configurations
                 .Property(e => e.LicenseType)
                 .HasConversion<string>();
 
-            builder.HasOne(x => x.SubscriptionOrder)
+            builder.HasOne(x => x.OrganizationSubscriptionOrder)
                    .WithMany(x => x.LicenseAssignments)
-                   .HasForeignKey(x => x.SubscriptionOrderId);
+                   .HasForeignKey(x => x.OrganizationSubscriptionOrderId);
         }
     }
 }

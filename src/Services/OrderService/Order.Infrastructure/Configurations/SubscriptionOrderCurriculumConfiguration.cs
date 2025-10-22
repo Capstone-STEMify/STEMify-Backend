@@ -11,9 +11,9 @@ namespace Order.Infrastructure.Configurations
             base.Configure(builder);
             builder.ToTable("SubscriptionOrderCurriculums");
 
-            builder.HasOne(x => x.SubscriptionOrder)
+            builder.HasOne(x => x.OrganizationSubscriptionOrder)
                    .WithMany(x => x.Curriculums)
-                   .HasForeignKey(x => x.OrganizationSubscriptionId);
+                   .HasForeignKey(x => x.OrganizationSubscriptionOrderId);
         }
     }
 }

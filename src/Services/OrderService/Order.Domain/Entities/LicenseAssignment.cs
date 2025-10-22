@@ -5,7 +5,7 @@ namespace Order.Domain.Entities
 {
     public class LicenseAssignment : EntityBase<int>
     {
-        public int SubscriptionOrderId { get; set; }
+        public int OrganizationSubscriptionOrderId { get; set; }
         public string UserId { get; set; }
         public DateTime AssignedAt { get; set; }
         public DateTime? RevokedAt { get; set; }
@@ -13,6 +13,6 @@ namespace Order.Domain.Entities
         public LicenseType LicenseType { get; set; }
 
         // Navigation property
-        public OrganizationSubscriptionOrder SubscriptionOrder { get; set; }
+        public OrganizationSubscriptionOrder OrganizationSubscriptionOrder { get; set; }
     }
 }
