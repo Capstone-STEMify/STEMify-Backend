@@ -78,8 +78,8 @@ namespace Product.Application.Features.Plans.Queries.GetPlanById
                 CurriculumCount = plan.CurriculumCount,
                 MaxTeacherSeats = plan.MaxTeacherSeats,
                 MaxStudentSeats = plan.MaxStudentSeats,
-                CreatedDate = Timestamp.FromDateTimeOffset(plan.CreatedDate),
-                LastModifiedDate = plan.LastModifiedDate != null
+                CreatedAt = Timestamp.FromDateTimeOffset(plan.CreatedDate),
+                UpdatedAt = plan.LastModifiedDate != null
                     ? Timestamp.FromDateTimeOffset(plan.LastModifiedDate.Value)
                     : null,
             };

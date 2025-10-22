@@ -113,8 +113,8 @@ namespace Product.Application.Features.Plans.Commands.CreatePlan
                 CurriculumCount = plan.CurriculumCount,
                 MaxTeacherSeats = request.MaxTeacherSeats,
                 MaxStudentSeats = request.MaxStudentSeats,
-                CreatedDate = Timestamp.FromDateTimeOffset(plan.CreatedDate),
-                LastModifiedDate = plan.LastModifiedDate.HasValue
+                CreatedAt = Timestamp.FromDateTimeOffset(plan.CreatedDate),
+                UpdatedAt = plan.LastModifiedDate.HasValue
                     ? Timestamp.FromDateTimeOffset(plan.LastModifiedDate.Value)
                     : null,
                 CurriculumIds = { plan.PlanCurriculums.Select(pc => pc.CurriculumId) }

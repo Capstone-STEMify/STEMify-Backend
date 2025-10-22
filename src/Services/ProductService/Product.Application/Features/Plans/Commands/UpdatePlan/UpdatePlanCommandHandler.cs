@@ -199,8 +199,8 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
                 CurriculumCount = plan.CurriculumCount,
                 MaxTeacherSeats = plan.MaxTeacherSeats ?? 0,
                 MaxStudentSeats = plan.MaxStudentSeats ?? 0,
-                CreatedDate = Timestamp.FromDateTimeOffset(plan.CreatedDate),
-                LastModifiedDate = plan.LastModifiedDate.HasValue
+                CreatedAt = Timestamp.FromDateTimeOffset(plan.CreatedDate),
+                UpdatedAt = plan.LastModifiedDate.HasValue
                     ? Timestamp.FromDateTimeOffset(plan.LastModifiedDate.Value)
                     : null,
                 CurriculumIds = { responseCurriculumIds }
