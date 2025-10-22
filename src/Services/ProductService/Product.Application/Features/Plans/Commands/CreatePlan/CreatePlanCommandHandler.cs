@@ -41,6 +41,10 @@ namespace Product.Application.Features.Plans.Commands.CreatePlan
                     throw new KeyNotFoundException($"Parent PlanBillingCycle with ID {request.PlanBillingCycleId.Value} not found.");
                 }
             }
+            if (request.BillingCycles == null || request.BillingCycles.Count == 0)
+            {
+                throw new ArgumentException("At least one billing cycle must be provided.");
+            }
 
             // Create Plan entity
             var plan = new Plan
@@ -62,43 +66,35 @@ namespace Product.Application.Features.Plans.Commands.CreatePlan
 
             var billingCycles = new List<PlanBillingCycle>();
 
-            if (request.IsAddOn && request.PlanBillingCycleId.HasValue)
+            if (request.IsAddOn)
             {
-                var pbc = new PlanBillingCycle
+                var bcDto = request.BillingCycles.First();
+                billingCycles.Add(new PlanBillingCycle
                 {
                     PlanId = plan.Id,
-                    BillingCycle = request.BillingCycle,
-                    Price = request.Price,
+                    BillingCycle = bcDto.BillingCycle,
+                    Price = bcDto.Price,
                     MaxStudentSeats = request.MaxStudentSeats,
                     MaxTeacherSeats = request.MaxTeacherSeats,
                     IsAddOn = true,
-                    ParentPlanBillingCycleId = request.PlanBillingCycleId.Value
-                };
-                billingCycles.Add(pbc);
+                    ParentPlanBillingCycleId = request.PlanBillingCycleId
+                });
             }
             else
             {
-                billingCycles.Add(new PlanBillingCycle
+                foreach (var bcDto in request.BillingCycles)
                 {
-                    PlanId = plan.Id,
-                    BillingCycle = Domain.Enums.BillingCycle.Annual,
-                    Price = request.Price,
-                    MaxStudentSeats = null,
-                    MaxTeacherSeats = null,
-                    IsAddOn = false,
-                    ParentPlanBillingCycleId = null
-                });
-
-                billingCycles.Add(new PlanBillingCycle
-                {
-                    PlanId = plan.Id,
-                    BillingCycle = Domain.Enums.BillingCycle.Semiannual,
-                    Price = request.Price,
-                    MaxStudentSeats = null,
-                    MaxTeacherSeats = null,
-                    IsAddOn = false,
-                    ParentPlanBillingCycleId = null
-                });
+                    billingCycles.Add(new PlanBillingCycle
+                    {
+                        PlanId = plan.Id,
+                        BillingCycle = bcDto.BillingCycle,
+                        Price = bcDto.Price,
+                        MaxStudentSeats = null,
+                        MaxTeacherSeats = null,
+                        IsAddOn = false,
+                        ParentPlanBillingCycleId = null
+                    });
+                }
             }
 
             foreach (var bc in billingCycles)

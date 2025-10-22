@@ -6,6 +6,7 @@ using Product.Application.Features.Plans.Commands.DeletePlan;
 using Product.Application.Features.Plans.Commands.UpdatePlan;
 using Product.Application.Features.Plans.Queries.GetPlanById;
 using Product.Application.Features.Plans.Queries.GetPlanList;
+using Product.Application.Models;
 using Shared.Enums;
 using Shared.Protos.Product;
 
@@ -25,20 +26,21 @@ namespace Product.API.Services
             ServerCallContext context
         )
         {
-            Domain.Enums.BillingCycle billingCycle = Domain.Enums.BillingCycle.Annual;
-            if (!string.IsNullOrWhiteSpace(request.BillingCycle))
+            var billingCycles = request.BillingCycles?.Select(bcReq =>
             {
-                if (
-                    System.Enum.TryParse<Domain.Enums.BillingCycle>(
-                        request.BillingCycle,
-                        true,
-                        out var parsedBillingCycle
-                    )
-                )
+                Domain.Enums.BillingCycle parsed = Domain.Enums.BillingCycle.Annual;
+                if (!string.IsNullOrWhiteSpace(bcReq.BillingCycle))
                 {
-                    billingCycle = parsedBillingCycle;
+                    System.Enum.TryParse<Domain.Enums.BillingCycle>(bcReq.BillingCycle, true, out parsed);
                 }
-            }
+
+                return new BillingCycleDto
+                {
+                    BillingCycle = parsed,
+                    Price = (decimal)bcReq.Price
+                };
+            }).ToList() ?? new List<BillingCycleDto>();
+
             var command = new CreatePlanCommand
             {
                 Name = request.Name,
@@ -47,10 +49,9 @@ namespace Product.API.Services
                 MaxTeacherSeats = request.MaxTeacherSeats,
                 MaxStudentSeats = request.MaxStudentSeats,
                 CurriculumIds = request.CurriculumIds?.ToList() ?? new List<int>(),
-                BillingCycle = billingCycle,
+                BillingCycles = billingCycles,
                 IsAddOn = request.IsAddOn,
-                PlanBillingCycleId = request.ParentPlanBillingCycleId,
-                Price = (decimal)request.Price
+                PlanBillingCycleId = request.ParentPlanBillingCycleId
             };
 
             var result = await _mediator.Send(command);
@@ -76,20 +77,21 @@ namespace Product.API.Services
             ServerCallContext context
         )
         {
-            Domain.Enums.BillingCycle billingCycle = Domain.Enums.BillingCycle.Annual;
-            if (!string.IsNullOrWhiteSpace(request.BillingCycle))
+            var billingCycles = request.BillingCycles?.Select(bcReq =>
             {
-                if (
-                    System.Enum.TryParse<Domain.Enums.BillingCycle>(
-                        request.BillingCycle,
-                        true,
-                        out var parsedBillingCycle
-                    )
-                )
+                Domain.Enums.BillingCycle parsed = Domain.Enums.BillingCycle.Annual;
+                if (!string.IsNullOrWhiteSpace(bcReq.BillingCycle))
                 {
-                    billingCycle = parsedBillingCycle;
+                    System.Enum.TryParse<Domain.Enums.BillingCycle>(bcReq.BillingCycle, true, out parsed);
                 }
-            }
+
+                return new BillingCycleDto
+                {
+                    BillingCycle = parsed,
+                    Price = (decimal)bcReq.Price
+                };
+            }).ToList();
+
             var command = new UpdatePlanCommand
             {
                 Id = request.Id,
@@ -99,10 +101,9 @@ namespace Product.API.Services
                 MaxTeacherSeats = request.MaxTeacherSeats,
                 MaxStudentSeats = request.MaxStudentSeats,
                 CurriculumIds = request.CurriculumIds?.ToList(),
-                BillingCycle = billingCycle,
+                BillingCycles = billingCycles,
                 IsAddOn = request.IsAddOn,
-                PlanBillingCycleId = request.ParentPlanBillingCycleId,
-                Price = request.Price.HasValue ? (decimal?)request.Price.Value : null,
+                PlanBillingCycleId = request.ParentPlanBillingCycleId
             };
 
             var result = await _mediator.Send(command);
