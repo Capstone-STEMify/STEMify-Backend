@@ -8,6 +8,7 @@ using Order.Application.Common.Interfaces.Repositories;
 using Order.Infrastructure.Persistence;
 using Order.Infrastructure.Repositories;
 using Shared.Extensions;
+using Shared.Protos.Resource;
 using Shared.Protos.User;
 using Sieve.Services;
 
@@ -21,17 +22,13 @@ namespace Order.Infrastructure.Extensions
         )
         {
             var grpcIdentityUrl = GetGrpcUrl(config, "GrpcIdentityUrl", "identity-api");
-            // services.AddDbContext<ResourceDbContext>(opt =>
-            // {
-            //     opt.UseNpgsql(config.GetConnectionString("stemifyresource"));
-            // });
+            var grpcResourceUrl = GetGrpcUrl(config, "GrpcResourceUrl", "resource-api");
+
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
             services.AddScoped<IOrderUnitOfWork, OrderUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();
-            //services.AddScoped<ResourceDbContextSeed>();
-            //services.AddScoped<ICourseRepository, CourseRepository>();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];
@@ -67,11 +64,17 @@ namespace Order.Infrastructure.Extensions
 
             services.AddScoped<ICacheRedis, CacheRedis>();
             services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
+            services.AddConfiguredGrpcClient<CurriculumService.CurriculumServiceClient>(grpcResourceUrl);
             //services.AddScoped<IUserCacheService, UserCacheService>();
             //services.AddScoped<IGrpcUserClient, GrpcUserClient>();
 
             // Register repositories
             services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<IContractRepository, ContractRepository>();
+            services.AddScoped<ILicenseAssignmentRepository, LicenseAssignmentRepository>();
+            services.AddScoped<IOrganizationRepository, OrganizationRepository>();
+            services.AddScoped<IOrganizationSubscriptionOrderRepository, OrganizationSubscriptionOrderRepository>();
+            services.AddScoped<IOrganizationTypeRepository, OrganizationTypeRepository>();
 
             return services;
         }

@@ -1,7 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Order.Application.Common.Interfaces;
-using Order.Application.Common.Interfaces.Repositories;
 using Order.Domain.Entities;
 using Order.Domain.Enums;
 

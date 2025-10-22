@@ -12,7 +12,11 @@ namespace Order.Infrastructure.Persistence
         public OrderDbContext DbContext => _context;
 
         public IOrderRepository Orders { get; }
-
+        public IContractRepository Contracts { get; }
+        public IOrganizationRepository Organizations { get; }
+        public ILicenseAssignmentRepository LicenseAssignments { get; }
+        public IOrganizationSubscriptionOrderRepository OrganizationSubscriptionOrders { get; }
+        public IOrganizationTypeRepository OrganizationTypes { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -20,11 +24,21 @@ namespace Order.Infrastructure.Persistence
         /// <param name="context">Database context</param>
         public OrderUnitOfWork(
             OrderDbContext context,
-            IOrderRepository OrderRepository
+            IOrderRepository OrderRepository,
+            IContractRepository ContractRepository,
+            IOrganizationRepository OrganizationRepository,
+            ILicenseAssignmentRepository LicenseAssignmentRepository,
+            IOrganizationSubscriptionOrderRepository OrganizationSubscriptionOrderRepository,
+            IOrganizationTypeRepository OrganizationTypeRepository
         )
         {
             _context = context;
             Orders = OrderRepository;
+            Contracts = ContractRepository;
+            Organizations = OrganizationRepository;
+            LicenseAssignments = LicenseAssignmentRepository;
+            OrganizationSubscriptionOrders = OrganizationSubscriptionOrderRepository;
+            OrganizationTypes = OrganizationTypeRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()

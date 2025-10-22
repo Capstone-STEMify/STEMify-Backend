@@ -11,8 +11,8 @@ namespace Order.Infrastructure.Configurations
             base.Configure(builder);
             builder.ToTable("OrganizationSubscriptionOrders");
 
-            builder.Property(x => x.PlanName).HasMaxLength(100).IsRequired(); 
-            
+            builder.Property(x => x.PlanName).HasMaxLength(100).IsRequired();
+
             builder
                 .Property(e => e.Status)
                 .HasConversion<string>();
