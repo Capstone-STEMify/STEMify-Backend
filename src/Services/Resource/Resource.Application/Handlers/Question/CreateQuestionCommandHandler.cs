@@ -1,12 +1,14 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Question;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Extensions.Mapping;
+using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Question
 {
     public class CreateQuestionCommandHandler
-        : IRequestHandler<CreateQuestionCommand, QuestionResponse>
+    : IRequestHandler<CreateQuestionCommand, QuestionList>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
 
@@ -15,42 +17,47 @@ namespace Resource.Application.Handlers.Question
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<QuestionResponse> Handle(
-            CreateQuestionCommand request,
-            CancellationToken cancellationToken
-        )
+        public async Task<QuestionList> Handle(CreateQuestionCommand request, CancellationToken cancellationToken)
         {
-            try
+            var quiz = await _unitOfWork.Quizzes.FindByIdAsync(request.QuizId, cancellationToken);
+            if (quiz == null)
+            {
+                throw new KeyNotFoundException($"Quiz with ID {request.QuizId} not found.");
+            }
+
+            var responses = new QuestionList();
+            var createdQuestions = new List<Domain.Entities.Question>();
+
+            foreach (var q in request.Questions)
             {
                 var question = new Domain.Entities.Question
                 {
-                    QuestionType = (Resource.Domain.Enums.QuestionType)request.QuestionType,
-                    Content = request.Content,
-                    OrderIndex = request.OrderIndex,
                     QuizId = request.QuizId,
+                    QuestionType = q.QuestionType,
+                    Content = q.Content,
+                    OrderIndex = q.OrderIndex,
+                    FileUrl = q.FileUrl,
+                    AnswerExplanation = q.AnswerExplanation,
+                    Points = q.Points,
+                    Answers = q.Answers.Select(a => new Domain.Entities.Answer
+                    {
+                        Content = a.Content,
+                        IsCorrect = a.IsCorrect
+                    }).ToList()
                 };
 
-                await _unitOfWork.Questions.AddAsync(question, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-                var response = new QuestionResponse
-                {
-                    Id = question.Id,
-                    OrderIndex = question.OrderIndex,
-                    Content = question.Content,
-                    QuestionType = (Shared.Protos.Resource.QuestionType)question.QuestionType,
-                    QuizId = question.QuizId,
-                };
-
-                return response;
+                createdQuestions.Add(question);
+                
             }
-            catch (Exception ex)
+            await _unitOfWork.Questions.AddRangeAsync(createdQuestions, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            foreach (var createdQuestion in createdQuestions)
             {
-                throw new ApplicationException(
-                    $"An error occurred while creating the question: {ex.Message}",
-                    ex
-                );
+                var questionResponse = createdQuestion.ToGrpcQuestionResponse();
+                responses.Questions.Add(questionResponse);
             }
+            return responses;
         }
     }
 }

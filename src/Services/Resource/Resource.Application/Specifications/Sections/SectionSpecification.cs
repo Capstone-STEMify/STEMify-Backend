@@ -7,7 +7,8 @@ namespace Resource.Application.Specifications.Sections
     {
         public SectionByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id).Include(c => c.Contents).Include(c => c.Quizzes);
+            Query.Where(c => c.Id == id).Include(c => c.Contents)
+                .ThenInclude(c => c.Quiz);
         }
     }
 
@@ -15,7 +16,7 @@ namespace Resource.Application.Specifications.Sections
     {
         public SectionWithIncludesSpecification()
         {
-            Query.Include(c => c.Contents).Include(c => c.Quizzes);
+            Query.Include(c => c.Contents).ThenInclude(c => c.Quiz);
         }
     }
 }

@@ -136,38 +136,38 @@ namespace Resource.Application.Handlers.Exporter
                                         Id = c.Id,
                                         ContentType = c.ContentType.ToString(),
                                         ContentBody = c.ContentBody
-                                    }).ToList(),
-                                Quizzes = s.Quizzes
-                                    //.Where(q => q.Status == Domain.Enums.QuizStatus.Published)
-                                    .Where(l =>
-                                        l.Status != Domain.Enums.QuizStatus.Archived &&
-                                        l.Status != Domain.Enums.QuizStatus.Deleted
-                                    )
-                                    .OrderByDescending(c => c.Id)
-                                    .Take(1)
-                                    .Select(q => new QuizExportDataModel
-                                    {
-                                        Id = q.Id,
-                                        Title = q.Title,
-                                        TotalMarks = q.TotalMarks,
-                                        PassingMarks = q.PassingMarks,
-                                        Duration = q.Duration,
-                                        Questions = q.Questions
-                                            .OrderBy(qu => qu.OrderIndex)
-                                            .Select(qu => new QuestionExportModel
-                                            {
-                                                Id = qu.Id,
-                                                Content = qu.Content,
-                                                QuestionType = qu.QuestionType.ToString(),
-                                                OrderIndex = qu.OrderIndex,
-                                                Answers = qu.Answers.Select(a => new AnswerExportModel
-                                                {
-                                                    Id = a.Id,
-                                                    Content = a.Content,
-                                                    IsCorrect = a.IsCorrect
-                                                }).ToList()
-                                            }).ToList()
                                     }).ToList()
+                                //Quizzes = s.Quizzes
+                                //    //.Where(q => q.Status == Domain.Enums.QuizStatus.Published)
+                                //    .Where(l =>
+                                //        l.Status != Domain.Enums.QuizStatus.Archived &&
+                                //        l.Status != Domain.Enums.QuizStatus.Deleted
+                                //    )
+                                //    .OrderByDescending(c => c.Id)
+                                //    .Take(1)
+                                //    .Select(q => new QuizExportDataModel
+                                //    {
+                                //        Id = q.Id,
+                                //        Title = q.Title,
+                                //        TotalMarks = q.TotalMarks,
+                                //        PassingMarks = q.PassingMarks,
+                                //        Duration = q.Duration,
+                                //        Questions = q.Questions
+                                //            .OrderBy(qu => qu.OrderIndex)
+                                //            .Select(qu => new QuestionExportModel
+                                //            {
+                                //                Id = qu.Id,
+                                //                Content = qu.Content,
+                                //                QuestionType = qu.QuestionType.ToString(),
+                                //                OrderIndex = qu.OrderIndex,
+                                //                Answers = qu.Answers.Select(a => new AnswerExportModel
+                                //                {
+                                //                    Id = a.Id,
+                                //                    Content = a.Content,
+                                //                    IsCorrect = a.IsCorrect
+                                //                }).ToList()
+                                //            }).ToList()
+                                //    }).ToList()
                             }).ToList()
                     }).ToList()
             };
