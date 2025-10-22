@@ -23,6 +23,8 @@
         options.EnableDetailedErrors = builder.Environment.IsDevelopment();
         options.MaxReceiveMessageSize = 4 * 1024 * 1024; // 4MB
         options.MaxSendMessageSize = 4 * 1024 * 1024; // 4MB
+        options.ResponseCompressionLevel = System.IO.Compression.CompressionLevel.Optimal;
+        options.ResponseCompressionAlgorithm = "gzip";
     }).AddJsonTranscoding();
 
     // Add gRPC reflection for development
@@ -46,6 +48,21 @@
     // Add health checks
     builder.Services.AddHealthChecks();
 
+    // Add response compression (Gzip)
+    builder.Services.AddResponseCompression(options =>
+    {
+        options.EnableForHttps = true;
+        options.Providers.Add<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProvider>();
+        options.MimeTypes = Microsoft.AspNetCore.ResponseCompression.ResponseCompressionDefaults.MimeTypes.Concat(
+            new[] { "application/json", "application/grpc" });
+    });
+
+    // Configure compression level
+    builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProviderOptions>(options =>
+    {
+        options.Level = System.IO.Compression.CompressionLevel.Optimal;
+    });
+
     var app = builder.Build();
 
     // Configure middleware
@@ -59,6 +76,9 @@
 
         app.MapGrpcReflectionService();
     }
+
+    // Enable response compression
+    app.UseResponseCompression();
 
     // Map gRPC services
     app.MapGrpcService<EmulatorGrpcService>();
@@ -168,7 +188,6 @@
         }
     });
 
-    // Phase 2: Warmup hot templates cache on application startup
     var lifetime = app.Services.GetRequiredService<IHostApplicationLifetime>();
     lifetime.ApplicationStarted.Register(() =>
     {

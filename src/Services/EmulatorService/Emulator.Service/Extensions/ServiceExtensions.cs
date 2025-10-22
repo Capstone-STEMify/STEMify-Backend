@@ -38,7 +38,6 @@ public static class ServiceExtensions
             return client.GetDatabase(options.Value.DatabaseName);
         });
 
-        // Phase 2: Redis Cache Configuration
         var redisHost = configuration["RedisConfig:Host"];
         var redisPort = configuration["RedisConfig:Port"];
         var redisPassword = configuration["RedisConfig:Password"];
@@ -46,7 +45,6 @@ public static class ServiceExtensions
 
         if (!string.IsNullOrEmpty(redisHost) && !string.IsNullOrEmpty(redisPort))
         {
-            // Phase 2: Redis configuration with fast-fail timeouts for graceful degradation
             var connectionString = string.IsNullOrEmpty(redisPassword)
                 ? $"{redisHost}:{redisPort},ssl={redisSsl},abortConnect=false,connectTimeout=500,syncTimeout=500,connectRetry=2,keepAlive=30,asyncTimeout=500"
                 : $"{redisHost}:{redisPort},password={redisPassword},ssl={redisSsl},abortConnect=false,connectTimeout=500,syncTimeout=500,connectRetry=2,keepAlive=30,asyncTimeout=500";
@@ -78,7 +76,7 @@ public static class ServiceExtensions
         services.AddScoped<IEmulationRepository, EmulationRepository>();
         services.AddScoped<ITemplateRepository, TemplateRepository>();
 
-        // Phase 3: Operation Repository (Delta Sync)
+        //  Operation Repository 
         services.AddScoped<IOperationRepository, OperationRepository>();
 
         // Service registrations
@@ -86,7 +84,7 @@ public static class ServiceExtensions
         services.AddScoped<IEmulationService, EmulationService>();
         services.AddScoped<ITemplateService, TemplateService>();
 
-        // Phase 3: Operation Service (Delta Sync)
+        // Operation Service 
         services.AddScoped<IOperationService, OperationService>();
 
         return services;

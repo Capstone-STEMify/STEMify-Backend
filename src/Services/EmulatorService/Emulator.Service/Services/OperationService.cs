@@ -8,7 +8,6 @@ using System.Text.RegularExpressions;
 namespace Emulator.Service.Services;
 
 /// <summary>
-/// Phase 3: Operation service implementation
 /// Provides business logic, validation, and conflict resolution for delta sync
 /// </summary>
 public class OperationService : IOperationService

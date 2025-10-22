@@ -71,7 +71,7 @@ public class TemplateService : ITemplateService
 
         var created = await _templateRepository.CreateComponentTemplateAsync(template);
 
-        // Cache the template in Redis (Phase 2: 24h TTL)
+        // Cache the template in Redis (24h TTL)
         var cacheKey = $"{CacheKeys.Key_Component_Template_By_Id}:{templateId}";
         await _cache.SetAsync(cacheKey, created, TemplateCacheTTL);
         _logger.LogDebug("Cached component template: {CacheKey}", cacheKey);
@@ -84,7 +84,7 @@ public class TemplateService : ITemplateService
     {
         _logger.LogDebug("Getting component template: {TemplateId}", templateId);
 
-        // Phase 2: Cache-aside pattern - Check Redis cache first
+        
         var cacheKey = $"{CacheKeys.Key_Component_Template_By_Id}:{templateId}";
         if (useCache)
         {
@@ -120,7 +120,6 @@ public class TemplateService : ITemplateService
         if (!useCache)
             return await _templateRepository.GetComponentTemplatesByIdsAsync(templateIds);
 
-        // Phase 2: Batch caching implementation
         // Step 1: Batch GET from cache (parallel)
         var cacheResults = await Task.WhenAll(
             templateIds.Select(async (id, index) =>
@@ -211,7 +210,6 @@ public class TemplateService : ITemplateService
 
         var updated = await _templateRepository.UpdateComponentTemplateAsync(template);
 
-        // Phase 2: Invalidate cache on update
         if (updated)
         {
             var cacheKey = $"{CacheKeys.Key_Component_Template_By_Id}:{templateId}";
@@ -229,7 +227,6 @@ public class TemplateService : ITemplateService
 
         var deleted = await _templateRepository.DeleteComponentTemplateAsync(templateId);
 
-        // Phase 2: Invalidate cache on delete
         if (deleted)
         {
             var cacheKey = $"{CacheKeys.Key_Component_Template_By_Id}:{templateId}";
@@ -294,7 +291,6 @@ public class TemplateService : ITemplateService
     {
         _logger.LogDebug("Getting material template: {MaterialId}", materialId);
 
-        // Phase 2: Cache-aside pattern - Check Redis cache first
         var cacheKey = $"{CacheKeys.Key_Material_Template_By_Id}:{materialId}";
         if (useCache)
         {
@@ -330,7 +326,6 @@ public class TemplateService : ITemplateService
         if (!useCache)
             return await _templateRepository.GetMaterialTemplatesByIdsAsync(materialIds);
 
-        // Phase 2: Batch caching implementation
         // Step 1: Batch GET from cache (parallel)
         var cacheResults = await Task.WhenAll(
             materialIds.Select(async (id, index) =>
@@ -420,7 +415,6 @@ public class TemplateService : ITemplateService
 
         var updated = await _templateRepository.UpdateMaterialTemplateAsync(template);
 
-        // Phase 2: Invalidate cache on update
         if (updated)
         {
             var cacheKey = $"{CacheKeys.Key_Material_Template_By_Id}:{materialId}";
@@ -438,7 +432,6 @@ public class TemplateService : ITemplateService
 
         var deleted = await _templateRepository.DeleteMaterialTemplateAsync(materialId);
 
-        // Phase 2: Invalidate cache on delete
         if (deleted)
         {
             var cacheKey = $"{CacheKeys.Key_Material_Template_By_Id}:{materialId}";

@@ -53,7 +53,6 @@ namespace Caching.Cache
             {
                 var json = await _distributedCache.GetStringAsync(cacheKey);
 
-                // Phase 2: Track cache hit/miss metrics
                 if (string.IsNullOrEmpty(json))
                 {
                     CacheMisses.AddOrUpdate(keyPrefix, 1, (_, count) => count + 1);
@@ -82,7 +81,6 @@ namespace Caching.Cache
                 {
                     try
                     {
-                        // Phase 2: Track cache hit
                         CacheHits.AddOrUpdate(keyPrefix, 1, (_, count) => count + 1);
                         return json.FromJson<T>();
                     }
@@ -94,7 +92,6 @@ namespace Caching.Cache
                     }
                 }
 
-                // Phase 2: Track cache miss
                 CacheMisses.AddOrUpdate(keyPrefix, 1, (_, count) => count + 1);
                 return default!;
             }
@@ -124,7 +121,6 @@ namespace Caching.Cache
                     new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = timeLive }
                 );
 
-                // Phase 2: Track cache set operations
                 CacheSets.AddOrUpdate(keyPrefix, 1, (_, count) => count + 1);
             }
             catch (Exception ex)
@@ -161,7 +157,6 @@ namespace Caching.Cache
             {
                 await _distributedCache.RemoveAsync(cacheKey);
 
-                // Phase 2: Track cache clear operations
                 CacheClears.AddOrUpdate(keyPrefix, 1, (_, count) => count + 1);
             }
             catch (Exception ex)

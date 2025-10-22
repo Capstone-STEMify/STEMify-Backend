@@ -83,7 +83,7 @@ public class Emulation
     public DateTime? DeletedAt { get; set; }
 
     // ============================================
-    // Phase 3: Delta Sync & Event Sourcing
+    // Delta Sync & Event Sourcing
     // ============================================
 
     /// <summary>
