@@ -19,41 +19,31 @@ namespace Resource.Application.Handlers.Content
             CancellationToken cancellationToken
         )
         {
-            try
+            var content = await _unitOfWork.Contents.FindByIdAsync(
+                request.Id,
+                cancellationToken
+            );
+
+            if (content == null)
+                throw new KeyNotFoundException($"Content with ID {request.Id} not found.");
+
+            var response = new ContentResponse
             {
-                var content = await _unitOfWork.Contents.FindByIdAsync(
-                    request.Id,
-                    cancellationToken
-                );
+                Id = content.Id,
+                ContentBody = content.ContentBody,
+                ContentType = content.ContentType.ToString(),
+                FileName = content.FileName,
+                FileUrl = content.FileUrl,
+                UploadDate = content.UploadDate.HasValue
+                    ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        content.UploadDate.Value
+                    )
+                    : null,
+                Status = content.Status.ToString(),
+                SectionId = content.SectionId,
+            };
 
-                if (content == null)
-                    throw new KeyNotFoundException($"Content with ID {request.Id} not found.");
-
-                var response = new ContentResponse
-                {
-                    Id = content.Id,
-                    ContentBody = content.ContentBody,
-                    ContentType = (ContentType)content.ContentType,
-                    FileName = content.FileName,
-                    FileUrl = content.FileUrl,
-                    UploadDate = content.UploadDate.HasValue
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                            content.UploadDate.Value
-                        )
-                        : null,
-                    Status = (ContentStatus)content.Status,
-                    SectionId = content.SectionId,
-                };
-
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the content: {ex.Message}",
-                    ex
-                );
-            }
+            return response;
         }
     }
 }

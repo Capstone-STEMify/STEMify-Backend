@@ -73,9 +73,9 @@ namespace Resource.Application.Handlers.Content
                 var contentResponse = new ContentResponse
                 {
                     Id = content.Id,
-                    Status = (ContentStatus)content.Status,
+                    Status = content.Status.ToString(),
                     ContentBody = content.ContentBody,
-                    ContentType = (ContentType)content.ContentType,
+                    ContentType = content.ContentType.ToString(),
                     FileName = content.FileName,
                     FileUrl = content.FileUrl ?? "",
                     UploadDate = content.UploadDate.HasValue

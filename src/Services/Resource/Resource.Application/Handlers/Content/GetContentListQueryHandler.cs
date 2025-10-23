@@ -28,7 +28,7 @@ namespace Resource.Application.Handlers.Content
                 {
                     Id = content.Id,
                     ContentBody = content.ContentBody,
-                    ContentType = (ContentType)content.ContentType,
+                    ContentType = content.ContentType.ToString(),
                     FileName = content.FileName,
                     FileUrl = content.FileUrl,
                     UploadDate = content.UploadDate.HasValue
@@ -37,7 +37,7 @@ namespace Resource.Application.Handlers.Content
                         )
                         : null,
                     SectionId = content.SectionId,
-                    Status = (ContentStatus)content.Status,
+                    Status = content.Status.ToString(),
                 };
 
                 list.Contents.Add(response);

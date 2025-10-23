@@ -106,11 +106,11 @@ message ContentList {
 
 message ContentResponse {
     int32 id = 1;
-    ContentType contentType = 2;
+    string contentType = 2;
     string contentBody = 3;
     string fileName = 4;
     string fileUrl = 5;
-    ContentStatus status = 6;
+    string status = 6;
     int32 sectionId = 7;
     google.protobuf.Timestamp uploadDate = 8;
     google.protobuf.StringValue quizTitle = 9;
