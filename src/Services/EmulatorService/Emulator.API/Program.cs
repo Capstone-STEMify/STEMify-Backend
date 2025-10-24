@@ -233,7 +233,7 @@ lifetime.ApplicationStarted.Register(() =>
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "⚠️ Failed to warmup templates cache on startup. Templates will be cached on-demand.");
+            logger.LogWarning(ex, "Failed to warmup templates cache on startup. Templates will be cached on-demand.");
         }
     });
 });
