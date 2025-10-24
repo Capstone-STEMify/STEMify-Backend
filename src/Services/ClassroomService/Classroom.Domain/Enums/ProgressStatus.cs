@@ -1,10 +1,8 @@
-﻿namespace Shared.Enums
+﻿namespace Classroom.Domain.Enums
 {
     public enum ProgressStatus
     {
-        NotStarted,
         InProgress,
-        Submitted,
         Completed,
         Failed,
     }

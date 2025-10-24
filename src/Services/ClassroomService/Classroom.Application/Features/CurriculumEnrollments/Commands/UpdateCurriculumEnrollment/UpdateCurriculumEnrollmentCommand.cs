@@ -8,6 +8,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.UpdateCu
     {
         public int Id { get; set; }
         public int CurriculumId { get; set; }
-        public EnrollmentStatus Status { get; set; }
+        public int ProgressPercentage { get; set; }
+        public EnrollmentStatus? Status { get; set; }
     }
 }

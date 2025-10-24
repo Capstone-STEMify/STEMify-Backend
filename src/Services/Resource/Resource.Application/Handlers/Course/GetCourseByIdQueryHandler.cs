@@ -68,8 +68,6 @@ namespace Resource.Application.Handlers.Course
                     AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
                     CreatedByUserName = user?.Name ?? course.CreatedByUserId,
                     KitId = course.KitId,
-                    Price = (long)course.Price,
-
                 };
 
                 response.SkillNames.AddRange(

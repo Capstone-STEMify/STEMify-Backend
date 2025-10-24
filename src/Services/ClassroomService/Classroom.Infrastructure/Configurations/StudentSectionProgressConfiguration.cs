@@ -1,7 +1,7 @@
 ﻿using Classroom.Domain.Entities;
+using Classroom.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Shared.Enums;
 
 namespace Classroom.Infrastructure.Configurations
 {

@@ -11,19 +11,16 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
         : IRequestHandler<CreateCertificateCommand, GrpcCertificateResponse>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly IUserCacheService _userCache;
         private readonly ICourseCacheService _courseCache;
         private readonly ICurriculumCacheService _curriculumCache;
 
         public CreateCertificateCommandHandler(
             IClassroomUnitOfWork unitOfWork,
-            IUserCacheService userCache,
             ICurriculumCacheService curriculumCache,
             ICourseCacheService courseCache
         )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
-            _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
             _curriculumCache = curriculumCache ?? throw new ArgumentNullException(nameof(curriculumCache));
             _courseCache = courseCache ?? throw new ArgumentNullException(nameof(courseCache));
         }
@@ -33,16 +30,11 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             CancellationToken cancellationToken
         )
         {
-            // Get student info
-            var student = await _userCache.GetByIdAsync(request.UserId, cancellationToken);
-            if (student == null)
-                throw new ArgumentException("Student not found.");
-
             int? enrollmentId = null;
             string certificateName;
             string code;
 
-            if (request.CertificateType == CertificateType.Course)
+            if (request.CertificateType == Domain.Enums.CertificateType.Course)
             {
                 if (!request.CourseEnrollmentId.HasValue)
                     throw new ArgumentException("EnrollmentId is required for course certificate.");
@@ -57,7 +49,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
                 certificateName = course?.Title ?? "Course Certificate";
                 code = course?.Code ?? "COURSE";
             }
-            else if (request.CertificateType == CertificateType.Curriculum)
+            else if (request.CertificateType == Domain.Enums.CertificateType.Curriculum)
             {
                 if (!request.CurriculumEnrollmentId.HasValue)
                     throw new ArgumentException("CurriculumId is required for curriculum certificate.");
@@ -81,24 +73,24 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
 
             var verificationCode = GenerateVerificationCode(
                 request.CertificateType,
-                student.UserId,
+                request.User.UserId,
                 code,
                 issuedAt
             );
 
             // Create certificate entity
-            var certificate = new Classroom.Domain.Entities.Certificate
+            var certificate = new Domain.Entities.Certificate
             {
-                UserId = request.UserId,
+                UserId = Guid.Parse(request.User.UserId),
                 VerificationCode = verificationCode,
                 CourseEnrollmentId = enrollmentId,
-                CertificateType = MapCertificateType(request.CertificateType)
+                CertificateType = request.CertificateType
             };
-            if (request.CertificateType == CertificateType.Course)
+            if (request.CertificateType == Domain.Enums.CertificateType.Course)
             {
                 certificate.CourseEnrollmentId = enrollmentId;
             }
-            else if (request.CertificateType == CertificateType.Curriculum)
+            else if (request.CertificateType == Domain.Enums.CertificateType.Curriculum)
             {
                 certificate.CurriculumEnrollmentId = enrollmentId;
             }
@@ -118,7 +110,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
                     UserId = certificate.UserId.ToString(),
                     CourseEnrollmentId = certificate.CourseEnrollmentId,
                     CurriculumEnrollmentId = certificate.CurriculumEnrollmentId,
-                    CertificateType = request.CertificateType,
+                    CertificateType = request.CertificateType.ToString(),
                     IssueDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                         certificate.IssueDate
                     ),
@@ -128,7 +120,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
         }
 
         private string GenerateVerificationCode(
-            CertificateType type,
+            Domain.Enums.CertificateType type,
             string userId,
             string code,
             DateTime issuedAt)
@@ -154,22 +146,13 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
 
             var prefix = type switch
             {
-                CertificateType.Course => "C",
-                CertificateType.Curriculum => "CR",
+                Domain.Enums.CertificateType.Course => "C",
+                Domain.Enums.CertificateType.Curriculum => "CR",
                 _ => "X"
             };
 
             return $"{prefix}-{sb.ToString().PadLeft(12, '0')}";
         }
 
-        private Classroom.Domain.Enums.CertificateType MapCertificateType(Shared.Protos.Classroom.CertificateType protoType)
-        {
-            return protoType switch
-            {
-                Shared.Protos.Classroom.CertificateType.Course => Classroom.Domain.Enums.CertificateType.Course,
-                Shared.Protos.Classroom.CertificateType.Curriculum => Classroom.Domain.Enums.CertificateType.Curriculum,
-                _ => throw new ArgumentOutOfRangeException(nameof(protoType), protoType, null)
-            };
-        }
     }
 }

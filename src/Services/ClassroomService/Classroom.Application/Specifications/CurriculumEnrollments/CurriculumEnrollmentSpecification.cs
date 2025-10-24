@@ -11,7 +11,7 @@ namespace Classroom.Application.Specifications.CurriculumEnrollments
             Query
                 .Where(e => e.StudentId == studentId
                          && e.CurriculumId == curriculumId
-                         && e.Status != EnrollmentStatus.Dropped)
+                         && e.Status != EnrollmentStatus.Dropped && e.Status != EnrollmentStatus.Failed)
                 .OrderByDescending(e => e.EnrolledAt);
         }
     }

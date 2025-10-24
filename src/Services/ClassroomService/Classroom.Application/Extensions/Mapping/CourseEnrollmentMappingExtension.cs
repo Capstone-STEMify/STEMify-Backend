@@ -21,7 +21,8 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 StudentId = command.StudentId,
                 CourseId = command.CourseId,
-                Status = command.Status
+                Status = command.Status,
+                CurriculumEnrollmentId = command.CurriculumEnrollmentId
             };
         }
 
@@ -87,7 +88,8 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 StudentId = Guid.Parse(request.StudentId),
                 CourseId = request.CourseId,
-                Status = request.Status.ToEnumOrNull<EnrollmentStatus>() ?? EnrollmentStatus.NotStarted
+                Status = request.Status.ToEnumOrNull<EnrollmentStatus>()
+                         ?? EnrollmentStatus.InProgress
             };
         }
 
@@ -102,7 +104,7 @@ namespace Classroom.Application.Extensions.Mapping
                 StudentId = model.StudentId.ToString(),
                 StudentName = model.StudentName,
                 CourseId = model.CourseId,
-                EnrolledAt = model.EnrolledAt.ToUtcTimestamp(),
+                EnrolledAt = model.EnrolledAt?.ToUtcTimestamp(),
                 CompletedAt = model.CompletedAt?.ToUtcTimestamp(),
                 Status = model.Status,
                 CourseTitle = model.CourseTitle,

@@ -1,6 +1,6 @@
 ﻿using Ardalis.Specification;
 using Classroom.Domain.Entities;
-using Shared.Enums;
+using Classroom.Domain.Enums;
 
 namespace Classroom.Application.Specifications.StudentProgress
 {

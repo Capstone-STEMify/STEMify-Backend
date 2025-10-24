@@ -291,6 +291,9 @@ namespace Classroom.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasComment("Foreign key to course");
 
+                    b.Property<int>("CurriculumEnrollmentId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("EnrolledAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -316,6 +319,8 @@ namespace Classroom.Infrastructure.Migrations
 
                     b.HasIndex("CourseId")
                         .HasDatabaseName("IX_Enrollments_CourseId");
+
+                    b.HasIndex("CurriculumEnrollmentId");
 
                     b.HasIndex("Status")
                         .HasDatabaseName("IX_Enrollments_Status");
@@ -459,7 +464,7 @@ namespace Classroom.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)")
-                        .HasComment("Progress status: NotStarted, InProgress, Completed, Submitted, Failed.");
+                        .HasComment("Progress status: InProgress, Completed, Failed.");
 
                     b.HasKey("Id");
 
@@ -789,6 +794,17 @@ namespace Classroom.Infrastructure.Migrations
                     b.Navigation("Classroom");
                 });
 
+            modelBuilder.Entity("Classroom.Domain.Entities.CourseEnrollment", b =>
+                {
+                    b.HasOne("Classroom.Domain.Entities.CurriculumEnrollment", "CurriculumEnrollment")
+                        .WithMany("CourseEnrollments")
+                        .HasForeignKey("CurriculumEnrollmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CurriculumEnrollment");
+                });
+
             modelBuilder.Entity("Classroom.Domain.Entities.QuizAttempt", b =>
                 {
                     b.HasOne("Classroom.Domain.Entities.StudentQuiz", "StudentQuiz")
@@ -871,6 +887,8 @@ namespace Classroom.Infrastructure.Migrations
             modelBuilder.Entity("Classroom.Domain.Entities.CurriculumEnrollment", b =>
                 {
                     b.Navigation("Certificates");
+
+                    b.Navigation("CourseEnrollments");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.QuizAttempt", b =>

@@ -131,9 +131,6 @@ namespace Resource.Application.Handlers.Course
             else if (request.KitId.HasValue && request.KitId.Value > 0)
                 course.KitId = request.KitId.Value;
 
-            if (request.Price.HasValue)
-                course.Price = request.Price.Value;
-
             course.LastModifiedDate = DateTimeOffset.UtcNow;
 
             if (request.CurriculumIds != null && request.CurriculumIds.Any())
@@ -215,7 +212,6 @@ namespace Resource.Application.Handlers.Course
                     : null,
                 AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
                 KitId = course.KitId,
-                Price = (long)course.Price,
             };
 
             response.LessonIds.AddRange(course.Lessons?.Select(l => l.Id) ?? Enumerable.Empty<int>());

@@ -7,6 +7,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
     public class CreateCourseEnrollmentCommand : IRequest<CourseEnrollmentModel>
     {
         public Guid StudentId { get; set; }
+        public int CurriculumEnrollmentId { get; set; }
         public int CourseId { get; set; }
         public EnrollmentStatus Status { get; set; }
     }

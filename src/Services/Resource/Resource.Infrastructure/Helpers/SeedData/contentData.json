@@ -33,7 +33,7 @@
     "SectionId": 4
   },
   {
-    "ContentType": "Video",
+    "ContentType": "Text",
     "ContentBody": "How to Make Moving Parts",
     "FileName": "",
     "FileUrl": "",
@@ -60,7 +60,7 @@
     "SectionId": 7
   },
   {
-    "ContentType": "Document",
+    "ContentType": "Text",
     "ContentBody": "Sample micro:bit Program",
     "FileName": "microbit_sample.pdf",
     "FileUrl": "/files/microbit_sample.pdf",
@@ -78,7 +78,7 @@
     "SectionId": 9
   },
   {
-    "ContentType": "Document",
+    "ContentType": "Text",
     "ContentBody": "Decorating Examples",
     "FileName": "city_decor.jpg",
     "FileUrl": "/files/city_decor.jpg",

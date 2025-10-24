@@ -39,7 +39,6 @@ namespace Resource.API.Services
                 CreatedByUserId = request.CreatedByUserId,
                 AgeRangeId = request.AgeRangeId,
                 KitId = request.KitId,
-                Price = request.Price
             };
 
             var result = await _mediator.Send(command);
@@ -94,7 +93,6 @@ namespace Resource.API.Services
                     Level = request.Level == CourseLevel.LevelUnspecified ? null : request.Level,
                     AgeRangeId = request.AgeRangeId,
                     KitId = request.KitId,
-                    Price = request.Price,
                 };
 
                 var result = await _mediator.Send(command);

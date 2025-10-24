@@ -71,7 +71,7 @@ namespace Classroom.Application.Features.Certificates.Queries.GetCertificateById
                     UserId = certificate.UserId.ToString(),
                     CourseEnrollmentId = certificate.CourseEnrollmentId,
                     CurriculumEnrollmentId = certificate.CurriculumEnrollmentId,
-                    CertificateType = MapToProtoCertificateType(certificate.CertificateType),
+                    CertificateType = certificate.CertificateType.ToString(),
                     IssueDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                         certificate.IssueDate
                     ),
