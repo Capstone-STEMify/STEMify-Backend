@@ -6,6 +6,7 @@ using Classroom.Domain.Entities;
 using Infrastructure.Abstractions.Paging;
 using Infrastructure.Common.Paging;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurriculumEnrollmentList
 {
@@ -39,8 +40,11 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                     PageSize = param.PageSize,
                 },
                 sortExpression: e => e.EnrolledAt,
+                projectionFunc: e => e.Include(c => c.Certificates),
                 predicate: e =>
                     (!param.StudentId.HasValue || e.StudentId == param.StudentId)
+                    && (!param.CertificateId.HasValue || e.Certificates.Any(c => c.Id == param.CertificateId))
+                    && (string.IsNullOrEmpty(param.VerificationCode) || e.Certificates.Any(c => c.VerificationCode == param.VerificationCode))
                     && (!param.CurriculumId.HasValue || e.CurriculumId == param.CurriculumId)
                     && (
                         param.Status.HasValue
@@ -111,6 +115,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                     {
                         Id = courseEnrollment?.Id ?? 0,
                         StudentId = studentId.ToString(),
+                        StudentName = enrollment.Certificates.FirstOrDefault()?.UserName ?? "",
                         CourseId = course.Id,
                         CourseTitle = course.Title,
                         CoverImageUrl = course.ImageUrl,
@@ -130,11 +135,13 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                 {
                     Id = enrollment.Id,
                     StudentId = enrollment.StudentId.ToString(),
+                    StudentName = enrollment.Certificates.FirstOrDefault()?.UserName ?? "",
                     CurriculumId = curriculum?.Id ?? 0,
                     CurriculumTitle = curriculum?.Title ?? "",
                     CoverImageUrl = curriculum?.ImageUrl,
                     Description = curriculum?.Description,
                     EnrolledAt = enrollment.EnrolledAt,
+                    ProgressPercentage = enrollment.ProgressPercentage,
                     CompletedAt = enrollment.CompletedAt,
                     Status = enrollment.Status.ToString(),
                     CertificateUrl = curriculumCertUrl,

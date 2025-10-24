@@ -1,8 +1,9 @@
 ﻿using Infrastructure.Common.Paging;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Extensions.Mapping;
 using Resource.Application.Queries.Quiz;
-using Resource.Application.Specifications.Quizzes;
 using Shared.Protos.Resource;
 using System.Linq.Expressions;
 
@@ -22,94 +23,66 @@ namespace Resource.Application.Handlers.Quiz
             CancellationToken cancellationToken
         )
         {
-            try
+            var pageRequest = new PageRequest
             {
-                var filter = new QuizParams
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize,
+            };
+
+            Expression<Func<Domain.Entities.Quiz, bool>> predicate = c =>
+                (
+                    string.IsNullOrEmpty(request.Search)
+                    || c.Title.ToLower().Contains(request.Search)
+                )
+                && (request.Status.HasValue ? c.Content.Status == request.Status.Value : c.Content.Status != Domain.Enums.ContentStatus.Archived)
+                && (!request.SectionId.HasValue || c.Content.SectionId == request.SectionId.Value);
+
+            Expression<Func<Domain.Entities.Quiz, object>>? sortExpression =
+                request.OrderBy?.ToLower() switch
                 {
-                    Search = request.Search,
-                    PageNumber = request.PageNumber < 1 ? 1 : request.PageNumber,
-                    PageSize = request.PageSize < 1 ? 10 : request.PageSize,
-                    OrderBy = request.OrderBy,
-                    Status = request.Status,
-                    SectionId = request.SectionId,
-                    CreatedByUserId = request.CreatedByUserId,
+                    "title" => c => c.Title,
+                    _ => c => c.Id,
                 };
 
-                var pageRequest = filter.ToPageRequest();
+            var paged = await _unitOfWork.Quizzes.GetByPageFilter(
+                pageRequest,
+                projectionFunc: c => c.Include(c => c.Content),
+                sortExpression: sortExpression,
+                predicate: predicate,
+                cancellationToken: cancellationToken
+            );
 
-                Expression<Func<Domain.Entities.Quiz, bool>> predicate = c =>
-                    (
-                        string.IsNullOrEmpty(filter.Search)
-                        || c.Title.ToLower().Contains(filter.Search)
-                    )
-                    && (!filter.Status.HasValue || c.Status == filter.Status.Value)
-                    && (!filter.SectionId.HasValue || c.SectionId == filter.SectionId.Value)
-                    && (
-                        string.IsNullOrEmpty(filter.CreatedByUserId)
-                        || c.CreatedByUserId == filter.CreatedByUserId
-                    );
-
-                Expression<Func<Domain.Entities.Quiz, object>>? sortExpression =
-                    request.OrderBy?.ToLower() switch
-                    {
-                        "title" => c => c.Title,
-                        "createddate" => c => c.CreatedDate,
-                        _ => c => c.CreatedDate,
-                    };
-
-                var paged = await _unitOfWork.Quizzes.GetByPageFilter(
-                    pageRequest,
-                    sortExpression: sortExpression,
-                    predicate: predicate,
-                    cancellationToken: cancellationToken
-                );
-
-                var response = new PagedQuizList
-                {
-                    TotalCount = paged.TotalCount,
-                    PageNumber = paged.PageNumber,
-                    PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages,
-                };
-
-                foreach (var quiz in paged.Items)
-                {
-                    var quizResponse = new QuizResponse
-                    {
-                        Id = quiz.Id,
-                        TotalMarks = quiz.TotalMarks,
-                        PassingMarks = quiz.PassingMarks,
-                        Duration = quiz.Duration,
-                        Status = (QuizStatus)quiz.Status,
-                        Title = quiz.Title,
-                        CreatedByUserId = quiz.CreatedByUserId.ToString(),
-                        SectionId = quiz.SectionId,
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                            quiz.CreatedDate
-                        ),
-                        LastModifiedDate =
-                            quiz.LastModifiedDate != null
-                                ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                    quiz.LastModifiedDate.Value
-                                )
-                                : null,
-                    };
-                    quizResponse.QuestionIds.AddRange(
-                        quiz.Questions?.Select(x => x.Id) ?? Enumerable.Empty<int>()
-                    );
-
-                    response.Items.Add(quizResponse);
-                }
-
-                return response;
-            }
-            catch (Exception ex)
+            var response = new PagedQuizList
             {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the quiz list: {ex.Message}",
-                    ex
+                TotalCount = paged.TotalCount,
+                PageNumber = paged.PageNumber,
+                PageSize = paged.PageSize,
+                TotalPages = paged.TotalPages,
+            };
+
+            foreach (var quiz in paged.Items)
+            {
+                var quizResponse = new QuizResponse
+                {
+                    Id = quiz.Id,
+                    TotalMarks = quiz.TotalMarks,
+                    PassingMarks = quiz.PassingMarks,
+                    DurationDays = quiz.DurationDays,
+                    TimeLimitMinutes = quiz.TimeLimitInMinutes,
+                    Status = quiz.Content.Status.ToString(),
+                    Title = quiz.Title,
+                    Description = quiz.Description,
+                    ContentId = quiz.ContentId,
+                    TotalQuestions = quiz.Questions?.Count ?? 0
+                };
+                quizResponse.Questions.AddRange(
+                    quiz.Questions?.Select(x => x.ToGrpcQuestionResponse()) ?? Enumerable.Empty<QuestionResponse>()
                 );
+
+                response.Items.Add(quizResponse);
             }
+
+            return response;
         }
     }
 }

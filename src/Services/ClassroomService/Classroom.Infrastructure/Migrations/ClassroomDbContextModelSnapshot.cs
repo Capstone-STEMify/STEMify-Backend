@@ -311,6 +311,12 @@ namespace Classroom.Infrastructure.Migrations
                     b.Property<DateTime>("EnrolledAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("ProgressPercentage")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasComment("Percentage of curriculum completed (0-100)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text");

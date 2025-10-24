@@ -19,6 +19,8 @@ namespace Classroom.Domain.Entities
 
         public DateTime? CompletedAt { get; set; }
 
+        public int ProgressPercentage { get; set; } = 0;
+
         // Navigation
         public ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();
     }

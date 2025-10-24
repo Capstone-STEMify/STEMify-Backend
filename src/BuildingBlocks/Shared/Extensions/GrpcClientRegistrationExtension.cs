@@ -1,5 +1,4 @@
-﻿using System.Net.Http;
-using Grpc.Core;
+﻿using Grpc.Core;
 using Grpc.Net.Client.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 

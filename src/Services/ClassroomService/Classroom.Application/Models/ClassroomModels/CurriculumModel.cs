@@ -18,5 +18,6 @@
         public string? ImageUrl { get; set; }
         public string Code { get; set; } = string.Empty;
         public int OrderIndex { get; set; }
+        public string Status { get; set; } = string.Empty;
     }
 }

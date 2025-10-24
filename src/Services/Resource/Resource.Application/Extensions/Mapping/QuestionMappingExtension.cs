@@ -1,4 +1,4 @@
-﻿using Contracts.Abstractions.Paging;
+﻿using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Extensions.Mapping
@@ -6,44 +6,35 @@ namespace Resource.Application.Extensions.Mapping
     public static class QuestionMappingExtension
     {
         // Map Domain QuestionResponse to gRPC QuestionResponse
-        public static Shared.Protos.Resource.QuestionResponse ToGrpcQuestionResponse(
-            this Resource.Application.Models.Question.QuestionResponse model
+        public static QuestionResponse ToGrpcQuestionResponse(
+            this Question question
         )
         {
-            var grpcQuestion = new Shared.Protos.Resource.QuestionResponse
+            var grpcQuestion = new QuestionResponse
             {
-                Id = model.Id,
-                QuestionType = (Shared.Protos.Resource.QuestionType)model.QuestionType,
-                Content = model.Content ?? string.Empty,
-                QuizId = model.QuizId,
-                OrderIndex = model.OrderIndex,
+                Id = question.Id,
+                Content = question.Content,
+                QuestionType = question.QuestionType.ToString(),
+                OrderIndex = question.OrderIndex,
+                FileUrl = question.FileUrl ?? string.Empty,
+                AnswerExplanation = question.AnswerExplanation ?? string.Empty,
+                Points = question.Points,
             };
 
-            if (model.Answers != null)
+            // Add Answers separately
+            if (question.Answers != null)
             {
-                grpcQuestion.Answers.AddRange(model.Answers.Select(a => a.ToGrpcAnswerDTO()));
+                grpcQuestion.Answers.AddRange(
+                    question.Answers.Select(a => new AnswerDTO
+                    {
+                        Id = a.Id,
+                        Content = a.Content,
+                        IsCorrect = a.IsCorrect
+                    })
+                );
             }
 
             return grpcQuestion;
-        }
-
-        // Map a page of Domain QuestionResponse to gRPC PagedQuestionList
-        public static PagedQuestionList ToGrpcPagedQuestionList<T>(
-            this IPageList<T> paged,
-            Func<T, Shared.Protos.Resource.QuestionResponse> mapper
-        )
-            where T : class
-        {
-            var response = new PagedQuestionList
-            {
-                TotalCount = paged.TotalCount,
-                PageNumber = paged.PageNumber,
-                PageSize = paged.PageSize,
-                TotalPages = paged.TotalPages,
-            };
-
-            response.Items.AddRange(paged.Items.Select(mapper));
-            return response;
         }
     }
 }

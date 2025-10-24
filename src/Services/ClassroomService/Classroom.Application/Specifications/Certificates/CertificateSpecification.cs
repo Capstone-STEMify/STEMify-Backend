@@ -34,6 +34,8 @@ namespace Classroom.Application.Specifications.Certificates
                 Query.Where(c => c.CurriculumEnrollmentId == param.CurriculumEnrollmentId.Value);
             }
 
+
+
             // Paging
             Query.Skip((param.PageNumber - 1) * param.PageSize)
                  .Take(param.PageSize);

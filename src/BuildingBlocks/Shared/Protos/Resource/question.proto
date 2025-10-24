@@ -9,77 +9,45 @@ import "google/api/annotations.proto";
 package resource;
 
 service QuestionService {
-    rpc CreateQuestion (CreateQuestionRequest) returns (QuestionResponse) {
+    rpc CreateQuestion (CreateQuestionRequest) returns (QuestionList) {
         option (google.api.http) = {
-            post: "/api/questions"
+            post: "/api/quizzes/{quizId}/questions"
             body: "*"
         };
     }
-    rpc GetQuestion (GetQuestionRequest) returns (QuestionResponse) {
+    rpc UpdateQuestion (UpdateQuestionRequest) returns (QuestionList) {
         option (google.api.http) = {
-            get: "/api/questions/{id}"
-        };
-    }
-    rpc UpdateQuestion (UpdateQuestionRequest) returns (QuestionResponse) {
-        option (google.api.http) = {
-            patch: "/api/questions/{id}"
+            patch: "/api/quizzes/{quizId}/questions"
             body: "*"
         };
     }
-    rpc DeleteQuestion (DeleteQuestionRequest) returns (google.protobuf.Empty) {
-        option (google.api.http) = {
-            delete: "/api/questions/{id}"
-        };
-    }
-    rpc ListQuestions (google.protobuf.Empty) returns (QuestionList);
-    rpc QueryQuestions (QueryQuestionsRequest) returns (PagedQuestionList) {
-        option (google.api.http) = {
-            get: "/api/questions"
-        };
-    }
-}
-
-enum QuestionType {
-    MULTIPLE_CHOICE = 0;
-    TRUE_FALSE = 1;
-}
-
-message Question {
-    int32 id = 1;
-    QuestionType questionType = 2;
-    string content = 3;
-    int32 orderIndex = 4;
-    int32 quizId = 5;
 }
 
 message CreateQuestionRequest {
-    QuestionType questionType = 1;
+    int32 quizId = 1;
+    repeated UpsertQuestionModel questions = 2;
+}
+
+message UpsertQuestionModel {
+    string questionType = 1;
     string content = 2;
     int32 orderIndex = 3;
-    int32 quizId = 4;
+    google.protobuf.StringValue fileUrl = 4;
+    google.protobuf.StringValue answerExplanation = 5;
+    int32 points = 6;
+    repeated UpsertAnswerModel answers = 7;
+    google.protobuf.Int32Value id = 8;
+}
+
+message UpsertAnswerModel {
+    string content = 1;
+    bool isCorrect = 2;
+    google.protobuf.Int32Value id = 3;
 }
 
 message UpdateQuestionRequest {
-    int32 id = 1;
-    QuestionType questionType = 2;
-    string content = 3;
-    int32 orderIndex = 4;
-}
-
-message GetQuestionRequest {
-    int32 id = 1;
-}
-
-message DeleteQuestionRequest {
-    int32 id = 1;
-}
-
-message QueryQuestionsRequest {
-    string search = 1;
-    int32 pageNumber = 2;
-    int32 pageSize = 3;
-    string orderBy = 4;
-    google.protobuf.Int32Value quizId = 5;
+    int32 quizId = 1;
+    repeated UpsertQuestionModel questions = 2;
 }
 
 message QuestionList {
@@ -88,24 +56,17 @@ message QuestionList {
 
 message QuestionResponse {
     int32 id = 1;
-    QuestionType questionType = 2;
+    string questionType = 2;
     string content = 3;
     int32 orderIndex = 4;
-    int32 quizId = 5;
-    repeated AnswerDTO answers = 6;
-}
-
-message PagedQuestionList {
-    repeated QuestionResponse items = 1;
-    int32 totalCount = 2;
-    int32 pageNumber = 3;
-    int32 pageSize = 4;
-    int32 totalPages = 5;
+    repeated AnswerDTO answers = 5;
+    google.protobuf.StringValue fileUrl = 6;
+    google.protobuf.StringValue answerExplanation = 7;
+    int32 points = 8;
 }
 
 message AnswerDTO {
     int32 id = 1;
     string content = 2;
     bool isCorrect = 3;
-    int32 questionId = 4;
 }

@@ -58,7 +58,6 @@ message CreateKitRequest {
     int64 weight = 6;
     google.protobuf.StringValue dimensions = 7;
     int64 price = 8;
-    string sku = 9;
     int32 ageRangeId = 10;
     string createdByUserId = 11;
 }
@@ -117,7 +116,6 @@ message KitResponseV2 {
     google.protobuf.Timestamp lastModifiedDate = 8;
     int64 price = 9;
     string status = 10;
-    string sku = 11;
     int32 stockQuantity = 12;
 }
 
@@ -136,7 +134,6 @@ message KitDetail {
     google.protobuf.StringValue dimensions = 12;
     int64 price = 13;
     string status = 14;
-    string sku = 15;
 }
 
 message QueryKitsRequest {

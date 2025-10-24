@@ -1,32 +1,30 @@
-﻿using FluentValidation;
-using MediatR;
+﻿using MediatR;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Commands.Question
 {
-    public class UpdateQuestionCommand : IRequest<QuestionResponse>
+    public class UpdateQuestionsCommand : IRequest<QuestionList>
     {
-        public int Id { get; set; }
-        public QuestionType QuestionType { get; set; }
-        public string Content { get; set; }
-        public int OrderIndex { get; set; }
+        public int QuizId { get; set; }
+        public List<UpdateQuestionModel> Questions { get; set; } = [];
     }
 
-    public class UpdateQuestionCommandValidator : AbstractValidator<UpdateQuestionCommand>
+    public class UpdateQuestionModel
     {
-        public UpdateQuestionCommandValidator()
-        {
-            RuleFor(x => x.Id).GreaterThan(0).WithMessage("Question ID must be greater than 0.");
+        public int? Id { get; set; }
+        public Domain.Enums.QuestionType QuestionType { get; set; }
+        public string Content { get; set; } = string.Empty;
+        public int OrderIndex { get; set; }
+        public string? FileUrl { get; set; }
+        public string? AnswerExplanation { get; set; }
+        public int Points { get; set; }
+        public List<UpdateAnswerModel> Answers { get; set; } = [];
+    }
 
-            RuleFor(x => x.QuestionType)
-                .IsInEnum()
-                .WithMessage("QuestionType must be a valid enum value.");
-
-            RuleFor(x => x.Content).NotEmpty().WithMessage("Content is required.");
-
-            RuleFor(x => x.OrderIndex)
-                .GreaterThanOrEqualTo(0)
-                .WithMessage("OrderIndex must be 0 or greater.");
-        }
+    public class UpdateAnswerModel
+    {
+        public int? Id { get; set; }
+        public string Content { get; set; } = string.Empty;
+        public bool IsCorrect { get; set; }
     }
 }

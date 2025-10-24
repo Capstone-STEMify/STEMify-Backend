@@ -1,7 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Common.Interfaces.Grpc;
-using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Models.ProgressModels;
@@ -15,7 +14,7 @@ using Shared.Enums;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionProgress
+namespace Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress
 {
     public class UpdateSectionProgressCommandHandler
         : IRequestHandler<UpdateSectionProgressCommand, StudentSectionProgressModel>
@@ -238,8 +237,9 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                 if (curriculum == null || curriculum.Courses == null || curriculum.Courses.Count == 0)
                     continue;
 
-                // For each course in the curriculum, check if the user has a completed course enrollment
-                bool allCoursesCompleted = true;
+                int totalCourses = curriculum.Courses.Count;
+                int completedCourses = 0;
+
                 foreach (var course in curriculum.Courses)
                 {
                     var courseEnrollment = await _unitOfWork.CourseEnrollments.FindOneAsync(
@@ -248,12 +248,20 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                             && ce.Status == EnrollmentStatus.Completed,
                         cancellationToken
                     );
-                    if (courseEnrollment == null)
+                    if (courseEnrollment != null)
                     {
-                        allCoursesCompleted = false;
-                        break;
+                        completedCourses++;
                     }
                 }
+
+                curriculumEnrollment.ProgressPercentage = totalCourses > 0
+                    ? (int)Math.Round((completedCourses * 100.0) / totalCourses)
+                    : 0;
+
+                await _unitOfWork.CurriculumEnrollments.UpdateAsync(curriculumEnrollment, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                bool allCoursesCompleted = totalCourses > 0 && completedCourses == totalCourses;
 
                 if (allCoursesCompleted)
                 {
@@ -264,6 +272,11 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                     );
                     if (existingCertificate != null)
                         continue;
+
+                    curriculumEnrollment.Status = EnrollmentStatus.Completed;
+                    curriculumEnrollment.CompletedAt = DateTime.UtcNow;
+
+                    await _unitOfWork.CurriculumEnrollments.UpdateAsync(curriculumEnrollment, cancellationToken);
 
                     await _publishEndpoint.Publish(
                         new CurricullumCompletedEvent

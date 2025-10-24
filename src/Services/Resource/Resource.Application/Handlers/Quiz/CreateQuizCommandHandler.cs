@@ -19,52 +19,44 @@ namespace Resource.Application.Handlers.Quiz
             CancellationToken cancellationToken
         )
         {
-            try
+            // Create Content first
+            var content = new Domain.Entities.Content
             {
-                var quiz = new Domain.Entities.Quiz
-                {
-                    Title = request.Title,
-                    TotalMarks = request.TotalMarks,
-                    PassingMarks = request.PassingMarks,
-                    Duration = request.Duration,
-                    Status = (Domain.Enums.QuizStatus)(int)request.Status,
-                    CreatedByUserId = request.CreatedByUserId,
-                    SectionId = request.SectionId,
-                };
+                SectionId = request.SectionId,
+                ContentType = Domain.Enums.ContentType.Quiz,
+            };
+            await _unitOfWork.Contents.AddAsync(content, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                await _unitOfWork.Quizzes.AddAsync(quiz, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-                var response = new QuizResponse
-                {
-                    Id = quiz.Id,
-                    TotalMarks = quiz.TotalMarks,
-                    PassingMarks = quiz.PassingMarks,
-                    Duration = quiz.Duration,
-                    Status = (QuizStatus)quiz.Status,
-                    Title = quiz.Title,
-                    CreatedByUserId = quiz.CreatedByUserId.ToString(),
-                    SectionId = quiz.SectionId,
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                        quiz.CreatedDate
-                    ),
-                    LastModifiedDate =
-                        quiz.LastModifiedDate != null
-                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                quiz.LastModifiedDate.Value
-                            )
-                            : null,
-                };
-
-                return response;
-            }
-            catch (Exception ex)
+            // Then create Quiz linked to the Content
+            var quiz = new Domain.Entities.Quiz
             {
-                throw new ApplicationException(
-                    $"An error occurred while creating the quiz: {ex.Message}",
-                    ex
-                );
-            }
+                Title = request.Title,
+                TotalMarks = request.TotalMarks,
+                PassingMarks = request.PassingMarks,
+                DurationDays = request.DurationDays,
+                TimeLimitInMinutes = request.TimeLimitMinutes,
+                ContentId = content.Id,
+                Description = request.Description,
+            };
+
+            await _unitOfWork.Quizzes.AddAsync(quiz, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var response = new QuizResponse
+            {
+                Id = quiz.Id,
+                TotalMarks = quiz.TotalMarks,
+                PassingMarks = quiz.PassingMarks,
+                DurationDays = quiz.DurationDays,
+                Status =quiz.Content.Status.ToString(),
+                Title = quiz.Title,
+                Description = quiz.Description,
+                TimeLimitMinutes = quiz.TimeLimitInMinutes,
+                ContentId = quiz.ContentId,
+            };
+
+            return response;
         }
     }
 }

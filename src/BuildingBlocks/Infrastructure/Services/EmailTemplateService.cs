@@ -327,11 +327,11 @@ public class EmailTemplateService : IEmailTemplateService
     <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background-color: #4CAF50; color: white; padding: 20px; text-align: center; }
+        .header { background-color: #7dd3fc; color: white; padding: 20px; text-align: center; }
         .content { padding: 30px 20px; }
         .button { 
             display: inline-block; 
-            background-color: #4CAF50; 
+            background-color: #7dd3fc; 
             color: white; 
             padding: 12px 30px; 
             text-decoration: none; 
@@ -384,11 +384,11 @@ public class EmailTemplateService : IEmailTemplateService
     <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background-color: #FF6B6B; color: white; padding: 20px; text-align: center; }
+        .header { background-color: #7dd3fc; color: white; padding: 20px; text-align: center; }
         .content { padding: 30px 20px; }
         .button { 
             display: inline-block; 
-            background-color: #FF6B6B; 
+            background-color: #7dd3fc; 
             color: white; 
             padding: 12px 30px; 
             text-decoration: none; 
@@ -447,7 +447,7 @@ public class EmailTemplateService : IEmailTemplateService
     <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background-color: #4CAF50; color: white; padding: 20px; text-align: center; }
+        .header { background-color: #7dd3fc; color: white; padding: 20px; text-align: center; }
         .content { padding: 30px 20px; }
         .welcome-box { background-color: #f0f9ff; padding: 20px; border-radius: 10px; margin: 20px 0; text-align: center; }
         .features { background-color: #f9f9f9; padding: 20px; border-radius: 5px; margin: 20px 0; }
@@ -479,7 +479,7 @@ public class EmailTemplateService : IEmailTemplateService
             <p>Hãy bắt đầu hành trình học tập STEM tuyệt vời cùng chúng tôi!</p>
             
             <div style='text-align: center; margin: 30px 0;'>
-                <a href='{{DashboardUrl}}' style='display: inline-block; background-color: #4CAF50; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px;'>
+                <a href='{{DashboardUrl}}' style='display: inline-block; background-color: #7dd3fc; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px;'>
                      Đi đến Dashboard
                 </a>
             </div>

@@ -37,7 +37,7 @@
 
     <!-- Main Content -->
     <div class="flex-1 flex items-center justify-center p-8">
-        <div class="w-full max-w-2xl">
+        <div class="w-full max-w-xl">
             @if (isSuccess)
             {
                 <!-- Success State - Card -->
@@ -73,26 +73,26 @@
                     }
 
                     <!-- Next Steps -->
-                    <div class="bg-gray-50 rounded-lg p-6 mb-4 text-left max-w-xl mx-auto">
-                        <h3 class="font-medium text-gray-900 mb-4 flex items-center gap-2">
-                            <i class="fas fa-rocket text-blue-500"></i>
-                            Bước tiếp theo
-                        </h3>
-                        <ol class="space-y-3 text-sm text-gray-600">
-                            <li class="flex items-start gap-3">
-                                <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-medium flex-shrink-0 mt-0.5">1</span>
-                                <span>Đăng nhập vào tài khoản của bạn</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-medium flex-shrink-0 mt-0.5">2</span>
-                                <span>Hoàn thiện thông tin hồ sơ cá nhân</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-medium flex-shrink-0 mt-0.5">3</span>
-                                <span>Khám phá các tính năng của STEMify</span>
-                            </li>
-                        </ol>
-                    </div>
+                    @* <div class="bg-gray-50 rounded-lg p-6 mb-4 text-left max-w-xl mx-auto"> *@
+                    @*     <h3 class="font-medium text-gray-900 mb-4 flex items-center gap-2"> *@
+                    @*         <i class="fas fa-rocket text-blue-500"></i> *@
+                    @*         Bước tiếp theo *@
+                    @*     </h3> *@
+                    @*     <ol class="space-y-3 text-sm text-gray-600"> *@
+                    @*         <li class="flex items-start gap-3"> *@
+                    @*             <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-medium flex-shrink-0 mt-0.5">1</span> *@
+                    @*             <span>Đăng nhập vào tài khoản của bạn</span> *@
+                    @*         </li> *@
+                    @*         <li class="flex items-start gap-3"> *@
+                    @*             <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-medium flex-shrink-0 mt-0.5">2</span> *@
+                    @*             <span>Hoàn thiện thông tin hồ sơ cá nhân</span> *@
+                    @*         </li> *@
+                    @*         <li class="flex items-start gap-3"> *@
+                    @*             <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-500 text-white text-xs font-medium flex-shrink-0 mt-0.5">3</span> *@
+                    @*             <span>Khám phá các tính năng của STEMify</span> *@
+                    @*         </li> *@
+                    @*     </ol> *@
+                    @* </div> *@
 
                     <!-- CTA Button -->
                     <a asp-action="Login" class="inline-block bg-sky-500 hover:bg-sky-600 text-white font-medium px-10 py-3 rounded-lg transition-colors duration-200 text-base">
