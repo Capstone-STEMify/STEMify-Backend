@@ -9,6 +9,16 @@ namespace Emulator.API.Utilities;
 public static class JsonElementConverter
 {
     /// <summary>
+    /// Reusable JsonSerializerOptions for all gRPC services
+    /// Cached to avoid creating new instances per request (CA1869)
+    /// </summary>
+    public static readonly JsonSerializerOptions DefaultOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true
+    };
+    /// <summary>
     /// Converts a Dictionary containing JsonElement values to a Dictionary with primitive values
     /// </summary>
     public static Dictionary<string, object> ConvertJsonElementsToPrimitives(Dictionary<string, object> input)

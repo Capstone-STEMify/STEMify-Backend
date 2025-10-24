@@ -80,6 +80,50 @@ public class TemplateService : ITemplateService
         return created;
     }
 
+    /// <summary>
+    /// Upsert component template (insert if not exists, update if exists)
+    /// Frontend can call this multiple times with same template ID without error
+    /// </summary>
+    public async Task<(ComponentTemplate template, bool wasCreated)> UpsertComponentTemplateAsync(
+        string templateId,
+        string type,
+        string version,
+        Dictionary<string, object> definition,
+        string? name = null,
+        string? description = null,
+        List<string>? tags = null,
+        string? createdBy = null,
+        string? organizationId = null)
+    {
+        _logger.LogInformation("Upserting component template: {TemplateId}", templateId);
+
+        var template = new ComponentTemplate
+        {
+            TemplateId = templateId,
+            Type = type,
+            Version = version,
+            Name = name ?? templateId,
+            Description = description,
+            Definition = definition,
+            Tags = tags,
+            CreatedBy = createdBy,
+            OrganizationId = organizationId,
+            IsPublished = true
+        };
+
+        // Upsert in repository (handles CreatedAt/UpdatedAt timestamps)
+        var (upserted, wasCreated) = await _templateRepository.UpsertComponentTemplateAsync(template);
+
+        // Update cache
+        var cacheKey = $"{CacheKeys.Key_Component_Template_By_Id}:{templateId}";
+        await _cache.SetAsync(cacheKey, upserted, TemplateCacheTTL);
+
+        var action = wasCreated ? "created" : "updated";
+        _logger.LogInformation("Component template {Action}: {TemplateId}", action, templateId);
+
+        return (upserted, wasCreated);
+    }
+
     public async Task<ComponentTemplate?> GetComponentTemplateAsync(string templateId, bool useCache = true)
     {
         _logger.LogDebug("Getting component template: {TemplateId}", templateId);
@@ -285,6 +329,48 @@ public class TemplateService : ITemplateService
 
         _logger.LogInformation("Material template created: {MaterialId}", materialId);
         return created;
+    }
+
+    /// <summary>
+    /// Upsert material template (insert if not exists, update if exists)
+    /// Frontend can call this multiple times with same template ID without error
+    /// </summary>
+    public async Task<(MaterialTemplate template, bool wasCreated)> UpsertMaterialTemplateAsync(
+        string materialId,
+        string version,
+        Dictionary<string, object> definition,
+        string? name = null,
+        string? description = null,
+        List<string>? tags = null,
+        string? createdBy = null,
+        string? organizationId = null)
+    {
+        _logger.LogInformation("Upserting material template: {MaterialId}", materialId);
+
+        var template = new MaterialTemplate
+        {
+            MaterialId = materialId,
+            Version = version,
+            Name = name ?? materialId,
+            Description = description,
+            Definition = definition,
+            Tags = tags,
+            CreatedBy = createdBy,
+            OrganizationId = organizationId,
+            IsPublished = true
+        };
+
+        // Upsert in repository (handles CreatedAt/UpdatedAt timestamps)
+        var (upserted, wasCreated) = await _templateRepository.UpsertMaterialTemplateAsync(template);
+
+        // Update cache
+        var cacheKey = $"{CacheKeys.Key_Material_Template_By_Id}:{materialId}";
+        await _cache.SetAsync(cacheKey, upserted, TemplateCacheTTL);
+
+        var action = wasCreated ? "created" : "updated";
+        _logger.LogInformation("Material template {Action}: {MaterialId}", action, materialId);
+
+        return (upserted, wasCreated);
     }
 
     public async Task<MaterialTemplate?> GetMaterialTemplateAsync(string materialId, bool useCache = true)

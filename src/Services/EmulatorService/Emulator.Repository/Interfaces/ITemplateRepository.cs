@@ -17,6 +17,11 @@ public interface ITemplateRepository
     Task<ComponentTemplate> CreateComponentTemplateAsync(ComponentTemplate template);
 
     /// <summary>
+    /// Upsert component template (insert if not exists, replace if exists)
+    /// </summary>
+    Task<(ComponentTemplate template, bool wasCreated)> UpsertComponentTemplateAsync(ComponentTemplate template);
+
+    /// <summary>
     /// Get component template by ID
     /// </summary>
     Task<ComponentTemplate?> GetComponentTemplateByIdAsync(string templateId);
@@ -63,6 +68,11 @@ public interface ITemplateRepository
     /// Create a new material template
     /// </summary>
     Task<MaterialTemplate> CreateMaterialTemplateAsync(MaterialTemplate template);
+
+    /// <summary>
+    /// Upsert material template (insert if not exists, replace if exists)
+    /// </summary>
+    Task<(MaterialTemplate template, bool wasCreated)> UpsertMaterialTemplateAsync(MaterialTemplate template);
 
     /// <summary>
     /// Get material template by ID

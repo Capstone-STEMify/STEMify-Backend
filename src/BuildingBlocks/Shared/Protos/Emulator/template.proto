@@ -4,21 +4,67 @@ option csharp_namespace = "Emulator.API.Protos";
 
 package template;
 
+import "google/api/annotations.proto";
+
 // Template management service for component and material templates
 service TemplateService {
   // Component Template Operations
-  rpc CreateComponentTemplate (CreateComponentTemplateRequest) returns (ComponentTemplateResponse);
-  rpc GetComponentTemplate (GetTemplateRequest) returns (ComponentTemplateResponse);
-  rpc ListComponentTemplates (ListComponentTemplatesRequest) returns (ComponentTemplateListResponse);
-  rpc UpdateComponentTemplate (UpdateComponentTemplateRequest) returns (OperationResponse);
-  rpc DeleteComponentTemplate (DeleteTemplateRequest) returns (OperationResponse);
+  rpc CreateComponentTemplate (CreateComponentTemplateRequest) returns (ComponentTemplateResponse) {
+    option (google.api.http) = {
+      post: "/v1/templates/components"
+      body: "*"
+    };
+  }
+  rpc GetComponentTemplate (GetTemplateRequest) returns (ComponentTemplateResponse) {
+    option (google.api.http) = {
+      get: "/v1/templates/components/{id}"
+    };
+  }
+  rpc ListComponentTemplates (ListComponentTemplatesRequest) returns (ComponentTemplateListResponse) {
+    option (google.api.http) = {
+      get: "/v1/templates/components"
+    };
+  }
+  rpc UpdateComponentTemplate (UpdateComponentTemplateRequest) returns (OperationResponse) {
+    option (google.api.http) = {
+      put: "/v1/templates/components/{template_id}"
+      body: "*"
+    };
+  }
+  rpc DeleteComponentTemplate (DeleteTemplateRequest) returns (OperationResponse) {
+    option (google.api.http) = {
+      delete: "/v1/templates/components/{id}"
+    };
+  }
 
   // Material Template Operations
-  rpc CreateMaterialTemplate (CreateMaterialTemplateRequest) returns (MaterialTemplateResponse);
-  rpc GetMaterialTemplate (GetTemplateRequest) returns (MaterialTemplateResponse);
-  rpc ListMaterialTemplates (ListMaterialTemplatesRequest) returns (MaterialTemplateListResponse);
-  rpc UpdateMaterialTemplate (UpdateMaterialTemplateRequest) returns (OperationResponse);
-  rpc DeleteMaterialTemplate (DeleteTemplateRequest) returns (OperationResponse);
+  rpc CreateMaterialTemplate (CreateMaterialTemplateRequest) returns (MaterialTemplateResponse) {
+    option (google.api.http) = {
+      post: "/v1/templates/materials"
+      body: "*"
+    };
+  }
+  rpc GetMaterialTemplate (GetTemplateRequest) returns (MaterialTemplateResponse) {
+    option (google.api.http) = {
+      get: "/v1/templates/materials/{id}"
+    };
+  }
+  rpc ListMaterialTemplates (ListMaterialTemplatesRequest) returns (MaterialTemplateListResponse) {
+    option (google.api.http) = {
+      get: "/v1/templates/materials"
+    };
+  }
+  rpc UpdateMaterialTemplate (UpdateMaterialTemplateRequest) returns (OperationResponse) {
+    option (google.api.http) = {
+      put: "/v1/templates/materials/{material_id}"
+      body: "*"
+    };
+  }
+  rpc DeleteMaterialTemplate (DeleteTemplateRequest) returns (OperationResponse) {
+    option (google.api.http) = {
+      delete: "/v1/templates/materials/{id}"
+    };
+  }
 
   // Batch Operations
   rpc GetTemplatesByIds (GetTemplatesByIdsRequest) returns (TemplatesBatchResponse);

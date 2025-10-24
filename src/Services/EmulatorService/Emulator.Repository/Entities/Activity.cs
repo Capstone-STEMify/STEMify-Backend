@@ -54,7 +54,7 @@ public class ActivityStep
 
     [BsonElement("hints")]
     [BsonIgnoreIfNull]
-    public List<object>? Hints { get; set; } // Can be string or Hint object
+    public List<Hint>? Hints { get; set; } // List of Hint objects
 
     [BsonElement("validation")]
     [BsonIgnoreIfNull]

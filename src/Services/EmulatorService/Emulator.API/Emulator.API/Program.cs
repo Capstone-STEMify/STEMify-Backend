@@ -5,12 +5,12 @@
 
     var builder = WebApplication.CreateBuilder(args);
 
-    // Configure Kestrel for HTTP/2 (gRPC)
+    // Configure Kestrel for HTTP/2 (gRPC) and HTTP/1.1 
     builder.WebHost.ConfigureKestrel(options =>
     {
         options.ListenAnyIP(8080, listenOptions =>
         {
-            listenOptions.Protocols = HttpProtocols.Http2;
+            listenOptions.Protocols = HttpProtocols.Http1AndHttp2; 
         });
     });
 
@@ -41,7 +41,7 @@
         {
             Title = "Emulator Service API",
             Version = "v1",
-            Description = "gRPC service for managing 3D assembly emulations"
+            Description = "gRPC service for managing 3D assembly emulations with HTTP/JSON transcoding support"
         });
     });
 
@@ -76,6 +76,26 @@
 
         app.MapGrpcReflectionService();
     }
+
+    // Add middleware to handle missing Content-Type and empty body for gRPC JSON transcoding
+    app.Use(async (context, next) =>
+    {
+        var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+        
+        
+
+        // Handle empty body for POST requests that expect JSON
+        if (context.Request.Method == "POST" && 
+            context.Request.Path.StartsWithSegments("/v1"))
+        {
+                       
+            // Enable buffering to read the body multiple times
+            context.Request.EnableBuffering();
+          
+        }
+        
+        await next();
+    });
 
     // Enable response compression
     app.UseResponseCompression();
@@ -178,13 +198,20 @@
         Status = "Running",
         Protocols = new[] { "HTTP/1.1", "HTTP/2 (gRPC)" },
         Environment = app.Environment.EnvironmentName,
+        Transcoding = "Enabled (gRPC to HTTP/JSON)",
         Endpoints = new
         {
             Health = "/health",
             CacheMetrics = "/metrics/cache",
             SeedOctahedron = "GET|POST /admin/seed-octahedron",
             Swagger = "/swagger",
-            GrpcReflection = app.Environment.IsDevelopment() ? "/grpc.reflection.v1alpha.ServerReflection" : null
+            GrpcReflection = app.Environment.IsDevelopment() ? "/grpc.reflection.v1alpha.ServerReflection" : null,
+            HttpApi = new
+            {
+                Emulations = "/v1/emulations",
+                Templates = "/v1/templates",
+                Operations = "/v1/operations"
+            }
         }
     });
 

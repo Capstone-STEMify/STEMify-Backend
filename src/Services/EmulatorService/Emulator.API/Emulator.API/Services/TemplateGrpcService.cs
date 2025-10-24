@@ -32,16 +32,27 @@ public class TemplateGrpcService : Protos.TemplateService.TemplateServiceBase
     {
         try
         {
-            _logger.LogInformation("Creating component template: {TemplateId}", request.TemplateId);
+            _logger.LogInformation("Creating/Upserting component template: {TemplateId}", request.TemplateId);
+
+            // Handle empty or null definition JSON
+            if (string.IsNullOrEmpty(request.DefinitionJson))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "definition_json is required"));
+            }
 
             // Parse definition JSON
-            var definitionRaw = JsonSerializer.Deserialize<Dictionary<string, object>>(request.DefinitionJson)
-                ?? throw new RpcException(new Status(StatusCode.InvalidArgument, "Invalid definition JSON"));
+            var definitionRaw = JsonSerializer.Deserialize<Dictionary<string, object>>(request.DefinitionJson);
+
+            if (definitionRaw == null)
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "Invalid definition JSON format"));
+            }
 
             // Convert JsonElement objects to primitives for MongoDB compatibility
             var definition = JsonElementConverter.ConvertJsonElementsToPrimitives(definitionRaw);
 
-            var template = await _templateService.CreateComponentTemplateAsync(
+            // Use Upsert instead of Create to allow frontend to send same template multiple times
+            var (template, wasCreated) = await _templateService.UpsertComponentTemplateAsync(
                 templateId: request.TemplateId,
                 type: request.Type,
                 version: request.Version,
@@ -52,24 +63,18 @@ public class TemplateGrpcService : Protos.TemplateService.TemplateServiceBase
                 createdBy: request.CreatedBy,
                 organizationId: request.OrganizationId);
 
+            _logger.LogInformation("Component template {Action}: {TemplateId}",
+                wasCreated ? "created" : "updated", request.TemplateId);
+
             return new ComponentTemplateResponse
             {
                 Success = true,
                 Template = MapToProtoComponentTemplate(template)
             };
         }
-        catch (InvalidOperationException ex)
-        {
-            _logger.LogWarning(ex, "Component template creation failed: {Message}", ex.Message);
-            return new ComponentTemplateResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
-        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error creating component template");
+            _logger.LogError(ex, "Error upserting component template");
             throw new RpcException(new Status(StatusCode.Internal, $"Internal error: {ex.Message}"));
         }
     }
@@ -209,15 +214,26 @@ public class TemplateGrpcService : Protos.TemplateService.TemplateServiceBase
     {
         try
         {
-            _logger.LogInformation("Creating material template: {MaterialId}", request.MaterialId);
+            _logger.LogInformation("Creating/Upserting material template: {MaterialId}", request.MaterialId);
 
-            var definitionRaw = JsonSerializer.Deserialize<Dictionary<string, object>>(request.DefinitionJson)
-                ?? throw new RpcException(new Status(StatusCode.InvalidArgument, "Invalid definition JSON"));
+            // Handle empty or null definition JSON
+            if (string.IsNullOrEmpty(request.DefinitionJson))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "definition_json is required"));
+            }
+
+            var definitionRaw = JsonSerializer.Deserialize<Dictionary<string, object>>(request.DefinitionJson);
+
+            if (definitionRaw == null)
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "Invalid definition JSON format"));
+            }
 
             // Convert JsonElement objects to primitives for MongoDB compatibility
             var definition = JsonElementConverter.ConvertJsonElementsToPrimitives(definitionRaw);
 
-            var template = await _templateService.CreateMaterialTemplateAsync(
+            // Use Upsert instead of Create to allow frontend to send same template multiple times
+            var (template, wasCreated) = await _templateService.UpsertMaterialTemplateAsync(
                 materialId: request.MaterialId,
                 version: request.Version,
                 definition: definition,
@@ -227,24 +243,18 @@ public class TemplateGrpcService : Protos.TemplateService.TemplateServiceBase
                 createdBy: request.CreatedBy,
                 organizationId: request.OrganizationId);
 
+            _logger.LogInformation("Material template {Action}: {MaterialId}",
+                wasCreated ? "created" : "updated", request.MaterialId);
+
             return new MaterialTemplateResponse
             {
                 Success = true,
                 Template = MapToProtoMaterialTemplate(template)
             };
         }
-        catch (InvalidOperationException ex)
-        {
-            _logger.LogWarning(ex, "Material template creation failed: {Message}", ex.Message);
-            return new MaterialTemplateResponse
-            {
-                Success = false,
-                ErrorMessage = ex.Message
-            };
-        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error creating material template");
+            _logger.LogError(ex, "Error upserting material template");
             throw new RpcException(new Status(StatusCode.Internal, $"Internal error: {ex.Message}"));
         }
     }

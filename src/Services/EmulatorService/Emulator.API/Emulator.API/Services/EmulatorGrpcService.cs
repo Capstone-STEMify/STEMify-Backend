@@ -6,6 +6,7 @@ using Shared.SeedWork;
 using System.Text.Json;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
+using Emulator.API.Utilities;
 
 namespace Emulator.API.Services;
 
@@ -32,16 +33,30 @@ public class EmulatorGrpcService : Protos.EmulatorService.EmulatorServiceBase
         try
         {
             // TODO: Extract userId from JWT token in context
-            var userId = "temp_user_id"; // context.GetHttpContext().User.FindFirst("sub")?.Value
+            var userId = "64fa3b9c8e4a2f6c1d0b9e37"; // context.GetHttpContext().User.FindFirst("sub")?.Value
 
-            var definition = JsonSerializer.Deserialize<Emulator.Repository.Entities.EmulationDefinition>(request.DefinitionJson);
+            // Handle empty or null definition_json
+            if (string.IsNullOrEmpty(request.DefinitionJson))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "definition_json is required"));
+            }
+
+            // Use shared JsonSerializerOptions from JsonElementConverter utility
+            var definition = JsonSerializer.Deserialize<Emulator.Repository.Entities.EmulationDefinition>(
+                request.DefinitionJson,
+                JsonElementConverter.DefaultOptions);
+
+            if (definition == null)
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "Invalid definition_json format"));
+            }
 
             var createRequest = new Emulator.Repository.Models.CreateEmulationRequest
             {
                 Name = request.Name,
                 Description = request.Description,
                 Visibility = request.Visibility,
-                Definition = definition!
+                Definition = definition
             };
 
             var result = await _emulationService.CreateEmulationAsync(createRequest, userId);

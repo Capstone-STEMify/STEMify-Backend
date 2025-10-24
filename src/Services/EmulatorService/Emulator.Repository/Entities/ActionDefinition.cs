@@ -18,7 +18,7 @@ public class ActionDefinition
 
     [BsonElement("targets")]
     [BsonIgnoreIfNull]
-    public object? Targets { get; set; } // Can be List<string> or string
+    public List<string>? Targets { get; set; } // List of target IDs
 
     [BsonElement("connectionGroup")]
     [BsonIgnoreIfNull]

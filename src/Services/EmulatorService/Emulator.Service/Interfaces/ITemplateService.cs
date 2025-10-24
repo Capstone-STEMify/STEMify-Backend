@@ -26,6 +26,20 @@ public interface ITemplateService
         string? organizationId = null);
 
     /// <summary>
+    /// Upsert component template (insert if not exists, update if exists)
+    /// </summary>
+    Task<(ComponentTemplate template, bool wasCreated)> UpsertComponentTemplateAsync(
+        string templateId,
+        string type,
+        string version,
+        Dictionary<string, object> definition,
+        string? name = null,
+        string? description = null,
+        List<string>? tags = null,
+        string? createdBy = null,
+        string? organizationId = null);
+
+    /// <summary>
     /// Get component template by ID with optional caching
     /// </summary>
     Task<ComponentTemplate?> GetComponentTemplateAsync(string templateId, bool useCache = true);
@@ -68,6 +82,19 @@ public interface ITemplateService
     /// Create a new material template
     /// </summary>
     Task<MaterialTemplate> CreateMaterialTemplateAsync(
+        string materialId,
+        string version,
+        Dictionary<string, object> definition,
+        string? name = null,
+        string? description = null,
+        List<string>? tags = null,
+        string? createdBy = null,
+        string? organizationId = null);
+
+    /// <summary>
+    /// Upsert material template (insert if not exists, update if exists)
+    /// </summary>
+    Task<(MaterialTemplate template, bool wasCreated)> UpsertMaterialTemplateAsync(
         string materialId,
         string version,
         Dictionary<string, object> definition,

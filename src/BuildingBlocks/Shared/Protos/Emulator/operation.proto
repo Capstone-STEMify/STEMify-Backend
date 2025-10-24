@@ -5,6 +5,7 @@ option csharp_namespace = "Emulator.API.Protos";
 package operation;
 
 import "google/protobuf/struct.proto";
+import "google/api/annotations.proto";
 
 // OperationService - Phase 4: CQRS-optimized Delta Sync & Event Sourcing
 // Implements RFC 6902 (JSON Patch) over gRPC with Command/Query separation
@@ -13,34 +14,65 @@ service OperationService {
 
   // Append single operation to emulation event log
   // Returns lightweight acknowledgement (CQRS Command pattern)
-  rpc AppendOperation (AppendOperationRequest) returns (AppendOperationResponse);
+  rpc AppendOperation (AppendOperationRequest) returns (AppendOperationResponse) {
+    option (google.api.http) = {
+      post: "/v1/operations/append"
+      body: "*"
+    };
+  }
 
   // Execute batch of operations atomically
   // Returns lightweight acknowledgement (CQRS Command pattern)
-  rpc ExecuteBatchOperation (ExecuteBatchRequest) returns (BatchOperationResponse);
+  rpc ExecuteBatchOperation (ExecuteBatchRequest) returns (BatchOperationResponse) {
+    option (google.api.http) = {
+      post: "/v1/operations/batch"
+      body: "*"
+    };
+  }
 
   // ==================== QUERY API (Read Operations) ====================
 
   // Get operation history for delta sync
   // Optimized read path with caching (CQRS Query pattern)
-  rpc GetOperationHistory (GetOperationHistoryRequest) returns (OperationHistoryResponse);
+  rpc GetOperationHistory (GetOperationHistoryRequest) returns (OperationHistoryResponse) {
+    option (google.api.http) = {
+      get: "/v1/operations/history/{emulation_id}"
+    };
+  }
 
   // Get operation statistics for monitoring
   // Cached read operation
-  rpc GetOperationStatistics (GetStatisticsRequest) returns (StatisticsResponse);
+  rpc GetOperationStatistics (GetStatisticsRequest) returns (StatisticsResponse) {
+    option (google.api.http) = {
+      get: "/v1/operations/statistics/{emulation_id}"
+    };
+  }
 
   // Get latest sequence number (optimized for conflict detection)
   // Fast read from cache
-  rpc GetLatestSeq (GetLatestSeqRequest) returns (LatestSeqResponse);
+  rpc GetLatestSeq (GetLatestSeqRequest) returns (LatestSeqResponse) {
+    option (google.api.http) = {
+      get: "/v1/operations/latest-seq/{emulation_id}"
+    };
+  }
 
   // Get operations since a specific sequence (for client sync)
   // Optimized for delta sync pattern
-  rpc GetOperationsSince (GetOperationsSinceRequest) returns (OperationHistoryResponse);
+  rpc GetOperationsSince (GetOperationsSinceRequest) returns (OperationHistoryResponse) {
+    option (google.api.http) = {
+      get: "/v1/operations/since/{emulation_id}"
+    };
+  }
 
   // ==================== UTILITY API ====================
 
   // Detect conflicts before appending (validation query)
-  rpc DetectConflicts (DetectConflictsRequest) returns (ConflictDetectionResponse);
+  rpc DetectConflicts (DetectConflictsRequest) returns (ConflictDetectionResponse) {
+    option (google.api.http) = {
+      post: "/v1/operations/detect-conflicts"
+      body: "*"
+    };
+  }
 }
 
 // ============================================================================

@@ -33,6 +33,32 @@ public class TemplateRepository : ITemplateRepository
         return template;
     }
 
+    public async Task<(ComponentTemplate template, bool wasCreated)> UpsertComponentTemplateAsync(ComponentTemplate template)
+    {
+        // Check if template exists to preserve CreatedAt and _id
+        var existing = await GetComponentTemplateByIdAsync(template.TemplateId);
+
+        if (existing != null)
+        {
+            template.Id = existing.Id;  
+            template.CreatedAt = existing.CreatedAt;
+            template.UpdatedAt = DateTime.UtcNow;
+        }
+        else
+        {
+            template.Id = null;
+            template.CreatedAt = DateTime.UtcNow;
+            template.UpdatedAt = DateTime.UtcNow;
+        }
+
+        var filter = Builders<ComponentTemplate>.Filter.Eq(t => t.TemplateId, template.TemplateId);
+        var options = new ReplaceOptions { IsUpsert = true };
+
+        await _componentTemplates.ReplaceOneAsync(filter, template, options);
+
+        return (template, existing == null);
+    }
+
     public async Task<ComponentTemplate?> GetComponentTemplateByIdAsync(string templateId)
     {
         var filter = Builders<ComponentTemplate>.Filter.Eq(t => t.TemplateId, templateId);
@@ -119,6 +145,34 @@ public class TemplateRepository : ITemplateRepository
         template.UpdatedAt = DateTime.UtcNow;
         await _materialTemplates.InsertOneAsync(template);
         return template;
+    }
+
+    public async Task<(MaterialTemplate template, bool wasCreated)> UpsertMaterialTemplateAsync(MaterialTemplate template)
+    {
+        // Check if template exists to preserve CreatedAt and _id
+        var existing = await GetMaterialTemplateByIdAsync(template.MaterialId);
+
+        if (existing != null)
+        {
+            // Update: preserve _id and CreatedAt, update UpdatedAt
+            template.Id = existing.Id;  // CRITICAL: Preserve MongoDB _id to avoid "immutable field '_id' was altered" error!
+            template.CreatedAt = existing.CreatedAt;
+            template.UpdatedAt = DateTime.UtcNow;
+        }
+        else
+        {
+            // Insert: MongoDB will auto-generate _id, set both timestamps
+            template.Id = null;  // Let MongoDB generate _id for new documents
+            template.CreatedAt = DateTime.UtcNow;
+            template.UpdatedAt = DateTime.UtcNow;
+        }
+
+        var filter = Builders<MaterialTemplate>.Filter.Eq(t => t.MaterialId, template.MaterialId);
+        var options = new ReplaceOptions { IsUpsert = true };
+
+        await _materialTemplates.ReplaceOneAsync(filter, template, options);
+
+        return (template, existing == null);
     }
 
     public async Task<MaterialTemplate?> GetMaterialTemplateByIdAsync(string materialId)

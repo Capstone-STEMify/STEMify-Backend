@@ -37,7 +37,7 @@ public class OperationGrpcService : Protos.OperationService.OperationServiceBase
             _logger.LogDebug("AppendOperation called for emulation: {EmulationId}, op: {Op}, path: {Path}",
                 request.EmulationId, request.Op, request.Path);
 
-            var serviceRequest = new Emulator.Service.Interfaces.AppendOperationRequest
+            var serviceRequest = new AppendOperationRequest
             {
                 EmulationId = request.EmulationId,
                 Op = request.Op,
