@@ -108,8 +108,8 @@ message ContentResponse {
     int32 id = 1;
     string contentType = 2;
     string contentBody = 3;
-    string fileName = 4;
-    string fileUrl = 5;
+    google.protobuf.StringValue fileName = 4;
+    google.protobuf.StringValue fileUrl = 5;
     string status = 6;
     int32 sectionId = 7;
     google.protobuf.Timestamp uploadDate = 8;
