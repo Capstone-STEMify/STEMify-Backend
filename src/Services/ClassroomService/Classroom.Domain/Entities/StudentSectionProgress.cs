@@ -12,5 +12,6 @@ namespace Classroom.Domain.Entities
 
         /// Navigation properties
         public virtual StudentLessonProgress LessonProgress { get; set; } = null!;
+        public ICollection<StudentQuiz> StudentQuizzes { get; set; } = [];
     }
 }
