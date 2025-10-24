@@ -25,7 +25,7 @@ builder.Services.AddGrpc(options =>
     options.MaxReceiveMessageSize = 4 * 1024 * 1024; // 4MB
     options.MaxSendMessageSize = 4 * 1024 * 1024; // 4MB
     options.ResponseCompressionLevel = System.IO.Compression.CompressionLevel.Optimal;
-    options.ResponseCompressionAlgorithm = "gzip";
+    //options.ResponseCompressionAlgorithm = "gzip";
 }).AddJsonTranscoding();
 
 // Add gRPC reflection for development
@@ -50,15 +50,15 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddHealthChecks();
 
 // Add response compression (Gzip)
-builder.Services.AddResponseCompression(options =>
-{
-    options.EnableForHttps = true;
-    options.Providers.Add<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProvider>();
-    options.MimeTypes = Microsoft.AspNetCore.ResponseCompression.ResponseCompressionDefaults.MimeTypes.Concat(
-        new[] { "application/json", "application/grpc" });
-});
+// builder.Services.AddResponseCompression(options =>
+// {
+//     options.EnableForHttps = true;
+//     options.Providers.Add<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProvider>();
+//     options.MimeTypes = Microsoft.AspNetCore.ResponseCompression.ResponseCompressionDefaults.MimeTypes.Concat(
+//         new[] { "application/json", "application/grpc" });
+// });
 
-// Configure compression level
+// // Configure compression level
 builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProviderOptions>(options =>
 {
     options.Level = System.IO.Compression.CompressionLevel.Optimal;
@@ -99,7 +99,7 @@ app.Use(async (context, next) =>
 });
 
 // Enable response compression
-app.UseResponseCompression();
+//app.UseResponseCompression();
 
 // Map gRPC services
 app.MapGrpcService<EmulatorGrpcService>();
