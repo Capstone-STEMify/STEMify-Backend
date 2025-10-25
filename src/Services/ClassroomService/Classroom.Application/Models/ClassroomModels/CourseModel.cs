@@ -10,5 +10,6 @@
         public string AgeRangeLabel { get; set; } = string.Empty;
         public string Code { get; set; } = string.Empty;
         public IReadOnlyList<int> LessonIds { get; set; } = [];
+        public IReadOnlyList<int> QuizIds { get; set; } = [];
     }
 }

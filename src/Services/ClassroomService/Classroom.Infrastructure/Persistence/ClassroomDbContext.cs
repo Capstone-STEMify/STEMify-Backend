@@ -12,7 +12,6 @@ namespace Classroom.Infrastructure.Persistence
 
         // DbSet properties for your entities go here
         public DbSet<Domain.Entities.Classroom> Classrooms { get; set; }
-        public DbSet<ClassroomResource> ClassroomResources { get; set; }
         public DbSet<Annoucement> Annoucements { get; set; }
         public DbSet<CourseEnrollment> CourseEnrollments { get; set; }
         public DbSet<StudentSectionProgress> StudentSectionProgress { get; set; }
@@ -23,6 +22,7 @@ namespace Classroom.Infrastructure.Persistence
         public DbSet<QuizAttempt> QuizAttempts { get; set; }
         public DbSet<QuizQuestionAttempt> QuizQuestionAttempts { get; set; }
         public DbSet<AnswerAttempt> AnswerAttempts { get; set; }
+        public DbSet<ClassroomStudent> ClassroomStudents { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

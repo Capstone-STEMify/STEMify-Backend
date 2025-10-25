@@ -11,6 +11,7 @@ namespace Classroom.Domain.Entities
 
         [Required]
         public int CurriculumId { get; set; }
+        public int? ClassroomId { get; set; }
 
         public DateTime EnrolledAt { get; set; } = DateTime.UtcNow;
 

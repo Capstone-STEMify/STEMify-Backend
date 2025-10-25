@@ -8,11 +8,11 @@ namespace Classroom.Application.Common.Interfaces
         IAnnoucementRepository Annoucements { get; }
         IClassroomRepository Classrooms { get; }
         ICourseEnrollmentRepository CourseEnrollments { get; }
-        IClassroomResourceRepository ClassroomResources { get; }
         ILessonProgressRepository LessonProgress { get; }
         ISectionProgressRepository SectionProgress { get; }
         ICurriculumEnrollmentRepository CurriculumEnrollments { get; }
         ICertificateRepository Certificates { get; }
         IStudentQuizRepository StudentQuizzes { get; }
+        IQuizAttemptRepository QuizAttempts { get; }
     }
 }

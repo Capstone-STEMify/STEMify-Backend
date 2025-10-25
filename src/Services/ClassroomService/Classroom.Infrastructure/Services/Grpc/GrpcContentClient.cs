@@ -1,5 +1,4 @@
 ﻿using Classroom.Application.Common.Interfaces.Grpc;
-using Classroom.Application.Models.ClassroomModels;
 using Microsoft.Extensions.Logging;
 using Shared.Protos.Resource;
 

@@ -190,6 +190,8 @@ message CourseDetail {
     string createdByUserName = 23;
     repeated int32 curriculumIds = 24;
     google.protobuf.Int32Value kitId = 25;
+    repeated int32 quizIds = 26;
+
 }
 
 message PagedCourseList {

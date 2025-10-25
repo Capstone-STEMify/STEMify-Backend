@@ -24,4 +24,19 @@ namespace Classroom.Application.Specifications.CurriculumEnrollments
                 .Where(e => e.Id == enrollmentId);
         }
     }
+
+    public class GetCurriculumEnrollmentByClassroomIdSpecification : Specification<CurriculumEnrollment>
+    {
+        public GetCurriculumEnrollmentByClassroomIdSpecification(int classroomId)
+        {
+            Query
+                .Where(e => e.ClassroomId == classroomId)
+                .Include(e => e.CourseEnrollments)
+                    .ThenInclude(ce => ce.LessonProgress)
+                        .ThenInclude(lp => lp.SectionProgress)
+                            .ThenInclude(sp => sp.StudentQuiz!)
+                                .ThenInclude(sq => sq.QuizAttempts)
+                                    .ThenInclude(qa => qa.QuestionAttempts);
+        }
+    }
 }

@@ -5,6 +5,7 @@ option csharp_namespace = "Shared.Protos.Classroom";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
+import "Protos/Classroom/quiz_attempt.proto";
 
 package studentQuiz;
 
@@ -14,7 +15,7 @@ service GrpcStudentQuiz {
 			get: "/api/student-quizzes/{id}"
 		};
 	}
-	rpc GetPagedStudentQuizzes (GetStudentQuizParams) returns (GrpcPagedStudentQuizzesResponse) {
+	rpc GetPagedStudentQuizByClassroom (GetStudentQuizParams) returns (GrpcPagedStudentQuizzesResponse) {
 		option (google.api.http) = {
 			get: "/api/student-quizzes"
 		};
@@ -27,15 +28,10 @@ message GetStudentQuizByIdRequest {
 }
 
 message GetStudentQuizParams {
-	int32 pageNumber = 1;
-	int32 pageSize = 2;
-	google.protobuf.StringValue search = 3;
-	google.protobuf.StringValue orderBy = 4;
-	google.protobuf.StringValue studentId = 5; 
-	string status = 6;
-	google.protobuf.Int32Value courseId = 7;
-	google.protobuf.Int32Value classroomId = 8;
-	google.protobuf.Int32Value quizId = 9;
+	google.protobuf.Int32Value pageNumber = 1;
+	google.protobuf.Int32Value pageSize = 2;
+	google.protobuf.StringValue status = 3;
+	int32 classroomId = 4;
 }
 
 message GrpcStudentQuizResponse {
@@ -44,17 +40,56 @@ message GrpcStudentQuizResponse {
 	string studentId = 3;
 	string status = 4;
 	google.protobuf.Int64Value finalScore= 5;
-	google.protobuf.Timestamp assignedAt = 6;
-	google.protobuf.Timestamp dueDate = 7;
+	google.protobuf.StringValue assignedAt = 6;
+	google.protobuf.StringValue dueDate = 7;
 	google.protobuf.Int32Value maxAttemptAllowed = 8;
 	google.protobuf.Int32Value attemptCount = 9;
 	google.protobuf.Int32Value timeLimitMinutes = 10;
+	repeated quizAttempt.GrpcQuizAttemptResponse attempts = 11;
 }
 
 message GrpcPagedStudentQuizzesResponse {
-	repeated GrpcStudentQuizResponse items = 1;
+	repeated GrpcQuizStatisticResponse items = 1;
 	int32 totalCount = 2;
 	int32 pageNumber = 3;
 	int32 pageSize = 4;
 	int32 totalPages = 5;
+}
+
+message GrpcQuizStatisticResponse {
+	int32 quizId = 1;
+	string quizName = 2;
+	google.protobuf.Int32Value timeLimitMinutes = 3;
+	int32 submissions = 4;
+	google.protobuf.Int64Value averageScore = 5;
+	google.protobuf.Int64Value passRate = 6;
+	int32 totalQuestions = 7;
+	repeated GrpcStudentStatisticResponse studentStatistics = 8;
+	repeated GrpcQuestionStatisticResponse questionStatistics = 9;
+}
+
+message GrpcStudentStatisticResponse {
+  string studentId = 1;
+  string studentName = 2;
+  google.protobuf.StringValue imageUrl = 3;
+
+  google.protobuf.Int64Value totalScore = 4;                 
+  string status = 5;               
+
+  repeated GrpcQuestionResultResponse questionResults = 6; 
+}
+
+message GrpcQuestionStatisticResponse {
+  int32 questionId = 1;
+  string questionTitle = 2;
+  double correctRate = 3;      
+  int32 totalCorrectAnswers = 4;
+  int32 totalIncorrectAnswers = 5;
+  string questionType = 6;
+}
+
+message GrpcQuestionResultResponse {
+  int32 questionId = 1;
+  bool isCorrect = 2;
+  double score = 3;           
 }

@@ -10,13 +10,6 @@ namespace Classroom.Application.Features.StudentProgress.Commands.UpdateSectionP
         public int LessonId { get; set; }
         public int SectionId { get; set; }
         public ProgressStatus Status { get; set; }
-
-        public UpdateSectionProgressCommand(int enrollmentId, int lessonId, int sectionId, ProgressStatus status)
-        {
-            EnrollmentId = enrollmentId;
-            LessonId = lessonId;
-            SectionId = sectionId;
-            Status = status;
-        }
+        public int? SectionProgressId { get; set; }
     }
 }

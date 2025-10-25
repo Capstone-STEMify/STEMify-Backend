@@ -1,6 +1,7 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Features.StudentProgress.Commands.UpdateLessonProgress;
 using Classroom.Application.Models.ProgressModels;
+using Classroom.Domain.Entities;
 using Classroom.Domain.Enums;
 using MediatR;
 
@@ -26,13 +27,23 @@ namespace Classroom.Application.Features.StudentProgress.Commands.UpdateSectionP
             CancellationToken cancellationToken
         )
         {
-            var sectionProgress = await _unitOfWork.SectionProgress.FindOneAsync(
+            StudentSectionProgress? sectionProgress = null;
+            if(request.SectionProgressId.HasValue)
+            {
+                sectionProgress = await _unitOfWork.SectionProgress.FindByIdAsync(
+                    request.SectionProgressId.Value,
+                    cancellationToken
+                );
+            } else
+            {
+                sectionProgress = await _unitOfWork.SectionProgress.FindOneAsync(
                 sp =>
                     sp.LessonProgress.EnrollmentId == request.EnrollmentId
                     && sp.LessonProgress.LessonId == request.LessonId
                     && sp.SectionId == request.SectionId,
                 cancellationToken
             );
+            }
 
             if (sectionProgress == null)
                 throw new InvalidOperationException("Section progress not found.");

@@ -109,12 +109,12 @@ namespace Classroom.API.Services
         )
         {
             // Map request gRPC → domain model
-            var command = new UpdateSectionProgressCommand(
-                request.EnrollmentId,
-                request.LessonId,
-                request.SectionId,
-                request.Status.ToEnumOrDefault(Domain.Enums.ProgressStatus.InProgress)
-            );
+            var command = new UpdateSectionProgressCommand { 
+                EnrollmentId = request.EnrollmentId,
+                LessonId = request.LessonId,
+                SectionId = request.SectionId,
+                Status = request.Status.ToEnumOrDefault(Domain.Enums.ProgressStatus.InProgress)
+            };
 
             var result = await _mediator.Send(command);
 

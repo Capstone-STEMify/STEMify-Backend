@@ -63,5 +63,7 @@
 	  <Protobuf Include="Protos\Agent\agent.proto" GrpcServices="Both" />
 	  <Protobuf Include="Protos\User\job_role.proto" GrpcServices="Both" />
 	  <Protobuf Include="Protos\User\contact.proto" GrpcServices="Both" />
+	  <Protobuf Include="Protos\Classroom\student_quiz.proto" GrpcServices="Both" />
+	  <Protobuf Include="Protos\Classroom\quiz_attempt.proto" GrpcServices="Both" />
   </ItemGroup>
 </Project>
