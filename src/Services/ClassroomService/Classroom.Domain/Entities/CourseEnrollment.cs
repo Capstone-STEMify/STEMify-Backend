@@ -7,7 +7,7 @@ namespace Classroom.Domain.Entities
     {
         public Guid StudentId { get; set; }
         public int CourseId { get; set; }
-        public int CurriculumEnrollmentId { get; set; }
+        public int? CurriculumEnrollmentId { get; set; }
         public DateTime EnrolledAt { get; set; } = DateTime.UtcNow;
         public DateTime? CompletedAt { get; set; }
         public EnrollmentStatus Status { get; set; }

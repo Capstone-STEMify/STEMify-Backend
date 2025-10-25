@@ -154,7 +154,8 @@ namespace Classroom.Infrastructure.Migrations
                     b.HasIndex("CourseEnrollmentId")
                         .IsUnique();
 
-                    b.HasIndex("CurriculumEnrollmentId");
+                    b.HasIndex("CurriculumEnrollmentId")
+                        .IsUnique();
 
                     b.HasIndex("VerificationCode")
                         .IsUnique();
@@ -291,7 +292,7 @@ namespace Classroom.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasComment("Foreign key to course");
 
-                    b.Property<int>("CurriculumEnrollmentId")
+                    b.Property<int?>("CurriculumEnrollmentId")
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("EnrolledAt")
@@ -773,8 +774,8 @@ namespace Classroom.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Classroom.Domain.Entities.CurriculumEnrollment", "CurriculumEnrollment")
-                        .WithMany("Certificates")
-                        .HasForeignKey("CurriculumEnrollmentId")
+                        .WithOne("Certificate")
+                        .HasForeignKey("Classroom.Domain.Entities.Certificate", "CurriculumEnrollmentId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("CourseEnrollment");
@@ -799,8 +800,7 @@ namespace Classroom.Infrastructure.Migrations
                     b.HasOne("Classroom.Domain.Entities.CurriculumEnrollment", "CurriculumEnrollment")
                         .WithMany("CourseEnrollments")
                         .HasForeignKey("CurriculumEnrollmentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("CurriculumEnrollment");
                 });
@@ -886,7 +886,7 @@ namespace Classroom.Infrastructure.Migrations
 
             modelBuilder.Entity("Classroom.Domain.Entities.CurriculumEnrollment", b =>
                 {
-                    b.Navigation("Certificates");
+                    b.Navigation("Certificate");
 
                     b.Navigation("CourseEnrollments");
                 });
