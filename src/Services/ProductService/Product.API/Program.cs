@@ -74,6 +74,7 @@ public class Program
         app.MapGrpcService<ComponentGrpcService>();
         app.MapGrpcService<KitComponentGrpcService>();
         app.MapGrpcService<PlanGrpcService>();
+        app.MapGrpcService<PlanBillingCycleGrpcService>();
 
         //app.UseAuthentication();
         //app.UseAuthorization();

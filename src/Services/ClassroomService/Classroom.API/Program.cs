@@ -311,7 +311,7 @@ _ = Task.Run(async () =>
             {
                 logger.LogError(
                     ex,
-                    "🔥 Classroom API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.",
+                    "Classroom API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.",
                     maxRetries
                 );
             }

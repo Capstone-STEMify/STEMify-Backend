@@ -2,7 +2,6 @@
 using MediatR;
 using Resource.Application.Commands.Agent;
 using Shared.Protos.Agent;
-using System.Runtime.CompilerServices;
 
 namespace Resource.API.Services
 {
@@ -46,10 +45,10 @@ namespace Resource.API.Services
 
         public async override Task SummarizeLesson(SummarizeLessonRequest request, IServerStreamWriter<GenerateMessageResponse> responseStream, ServerCallContext context)
         {
-           var command = new SummaryLessonCommand
-           {
-               LessonId = request.LessonId
-           };
+            var command = new SummaryLessonCommand
+            {
+                LessonId = request.LessonId
+            };
 
             await foreach (var chunk in await _mediator.Send(command))
             {

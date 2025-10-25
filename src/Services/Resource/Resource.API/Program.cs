@@ -7,7 +7,6 @@ using Resource.API.Services;
 using Resource.Application.Extensions;
 using Resource.Infrastructure.Extensions;
 using Resource.Infrastructure.Persistence;
-using Shared.Protos.Agent;
 
 namespace Resource.API;
 
@@ -387,7 +386,7 @@ public class Program
                     logger.LogInformation(" Resource API - Database migrations completed");
 
                     // Seed the database with data
-                    if(app.Environment.IsDevelopment())
+                    if (app.Environment.IsDevelopment())
                     {
                         logger.LogInformation("Resource API - Development environment detected, seeding sample data...");
                         await resourceDbSeed.SeedAsync();

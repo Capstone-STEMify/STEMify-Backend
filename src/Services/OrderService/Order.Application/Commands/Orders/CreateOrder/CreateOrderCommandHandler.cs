@@ -4,19 +4,19 @@ using Order.Application.Common.Interfaces;
 using Order.Domain.Entities;
 using Order.Domain.Enums;
 
-namespace Order.Application.Commands.CreateOrder
+namespace Order.Application.Commands.Orders.CreateOrder
 {
     public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, CreateOrderResponse>
     {
-        private readonly IOrderRepository _orderRepository;
+        private readonly IOrderUnitOfWork _unitOfWork;
         private readonly ILogger<CreateOrderCommandHandler> _logger;
 
         public CreateOrderCommandHandler(
-            IOrderRepository orderRepository,
+            IOrderUnitOfWork unitOfWork,
 
             ILogger<CreateOrderCommandHandler> logger)
         {
-            _orderRepository = orderRepository;
+            _unitOfWork = unitOfWork;
 
             _logger = logger;
         }
@@ -69,7 +69,7 @@ namespace Order.Application.Commands.CreateOrder
             };
 
             // Save order to database
-            var createdOrder = await _orderRepository.CreateAsync(order);
+            var createdOrder = await _unitOfWork.Orders.AddAsync(order);
             _logger.LogInformation("Order {OrderId} created with number {OrderNumber}", createdOrder.Id, createdOrder.OrderNumber);
 
             try
@@ -111,7 +111,7 @@ namespace Order.Application.Commands.CreateOrder
 
                 // Update order status to indicate payment creation failed
                 createdOrder.Status = OrderStatus.PaymentFailed;
-                await _orderRepository.UpdateAsync(createdOrder);
+                await _unitOfWork.Orders.UpdateAsync(createdOrder);
 
                 return new CreateOrderResponse(
                     createdOrder.Id,

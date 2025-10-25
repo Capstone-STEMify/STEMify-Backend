@@ -79,5 +79,25 @@
 
             return false;
         }
+
+        public static string GetDocumentExtension(byte[]? bytes)
+        {
+            if (bytes == null || bytes.Length < 4)
+                return ".bin";
+
+            // PDF
+            if (bytes[0] == 0x25 && bytes[1] == 0x50 && bytes[2] == 0x44 && bytes[3] == 0x46)
+                return ".pdf";
+
+            // DOC (OLE)
+            if (bytes[0] == 0xD0 && bytes[1] == 0xCF && bytes[2] == 0x11 && bytes[3] == 0xE0)
+                return ".doc"; // could also be .xls or .ppt, but .doc is most common
+
+            // DOCX / XLSX / PPTX (ZIP)
+            if (bytes[0] == 0x50 && bytes[1] == 0x4B && bytes[2] == 0x03 && bytes[3] == 0x04)
+                return ".docx"; // default guess; these are zipped XML files
+
+            return ".bin";
+        }
     }
 }

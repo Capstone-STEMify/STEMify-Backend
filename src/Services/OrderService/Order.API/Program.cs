@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Order.API.Extensions;
+using Order.API.Services;
 using Order.Application.Extensions;
 using Order.Infrastructure.Extensions;
 using Order.Infrastructure.Persistence;
@@ -69,7 +70,10 @@ public class Program
         app.MapHealthChecks("/health/ready");
         app.MapHealthChecks("/health/live");
 
-        //app.MapGrpcService<NotificationGrpcService>();
+        app.MapGrpcService<ContractGrpcService>();
+        app.MapGrpcService<OrganizationGrpcService>();
+        app.MapGrpcService<OrganizationSubscriptionOrderGrpcService>();
+        app.MapGrpcService<OrganizationTypeGrpcService>();
 
         //app.UseAuthentication();
         //app.UseAuthorization();

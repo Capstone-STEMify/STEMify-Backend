@@ -1,6 +1,4 @@
-﻿using Resource.Domain.Enums;
-
-namespace Resource.Application.Models.Lesson
+﻿namespace Resource.Application.Models.Lesson
 {
     public class CreateLessonAssetRequest
     {
