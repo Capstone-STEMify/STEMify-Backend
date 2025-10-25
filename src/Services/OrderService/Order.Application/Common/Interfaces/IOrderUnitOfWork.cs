@@ -11,5 +11,6 @@ namespace Order.Application.Common.Interfaces
         ILicenseAssignmentRepository LicenseAssignments { get; }
         IOrganizationSubscriptionOrderRepository OrganizationSubscriptionOrders { get; }
         IOrganizationTypeRepository OrganizationTypes { get; }
+        ISubscriptionOrderCurriculumRepository SubscriptionOrderCurriculums { get; }
     }
 }

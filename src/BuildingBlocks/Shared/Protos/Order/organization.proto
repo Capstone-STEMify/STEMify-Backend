@@ -1,0 +1,126 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Order";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+package order;
+
+service GrpcOrganizationService {
+    rpc CreateOrganization (CreateOrganizationRequest) returns (GrpcOrganizationResponse) {
+        option (google.api.http) = {
+            post: "/api/organizations"
+            body: "*"
+        };
+    }
+
+    rpc UpdateOrganization (UpdateOrganizationRequest) returns (GrpcOrganizationResponse) {
+        option (google.api.http) = {
+            patch: "/api/organizations/{id}"
+            body: "*"
+        };
+    }
+
+    rpc DeleteOrganization (DeleteOrganizationRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/organizations/{id}"
+        };
+    }
+
+    rpc GetOrganizationById (GetOrganizationRequest) returns (GrpcOrganizationDetail) {
+        option (google.api.http) = {
+            get: "/api/organizations/{id}"
+        };
+    }
+
+    rpc GetPagedOrganization (GetOrganizationParams) returns (GrpcPagedOrganizationResponse) {
+        option (google.api.http) = {
+            get: "/api/organizations"
+        };
+    }
+}
+
+message CreateOrganizationRequest {
+    string name = 1;
+    int32 organizationTypeId = 2;
+    google.protobuf.StringValue description = 3;
+    google.protobuf.BytesValue image = 4;
+}
+
+message UpdateOrganizationRequest {
+    int32 id = 1;
+    google.protobuf.StringValue name = 2;
+    google.protobuf.StringValue description = 3;
+    google.protobuf.Int32Value organizationTypeId = 4;
+    google.protobuf.BytesValue image = 5;
+    OrganizationStatus status = 6;
+}
+
+message DeleteOrganizationRequest {
+    int32 id = 1;
+}
+
+message GetOrganizationRequest {
+    int32 id = 1;
+}
+
+message GetOrganizationParams {
+    google.protobuf.Int32Value pageNumber = 1;
+    google.protobuf.Int32Value pageSize = 2;
+    google.protobuf.StringValue search = 3;
+    google.protobuf.StringValue orderBy = 4;
+    google.protobuf.StringValue sortDirection = 5;
+    google.protobuf.Int32Value organizationTypeId = 6;
+    OrganizationStatus status = 7;
+}
+
+message GrpcOrganizationResponse {
+    GrpcOrganizationModel organization = 1;
+}
+
+message GrpcPagedOrganizationResponse {
+    repeated GrpcOrganizationDetail items = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}
+
+message GrpcOrganizationModel {
+    int32 id = 1;
+    int32 organizationTypeId = 2;
+    string name = 3;
+    google.protobuf.StringValue description = 4;
+    google.protobuf.StringValue imageUrl = 5;
+    string status = 6;
+    google.protobuf.Timestamp createdDate = 7;
+    google.protobuf.Timestamp lastModifiedDate = 8;
+}
+
+message GrpcOrganizationDetail {
+    int32 id = 1;
+    string organizationType = 2;
+    string name = 3;
+    google.protobuf.StringValue description = 4;
+    google.protobuf.StringValue imageUrl = 5;
+    string status = 6;
+    google.protobuf.Timestamp createdDate = 7;
+    google.protobuf.Timestamp lastModifiedDate = 8;
+}
+
+enum OrganizationStatus {
+    ORGANIZATION_STATUS_UNSPECIFIED = 0;
+    ORGANIZATION_STATUS_ACTIVE = 1;
+    ORGANIZATION_STATUS_INACTIVE = 2;
+    ORGANIZATION_STATUS_ARCHIVED = 3;
+}
+
+message GrpcOrganizationInformation {
+    int32 id = 1;
+    string organizationType = 2;
+    string name = 3;
+    google.protobuf.StringValue imageUrl = 4;
+}

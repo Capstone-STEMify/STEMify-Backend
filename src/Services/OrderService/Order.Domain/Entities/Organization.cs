@@ -9,7 +9,7 @@ namespace Order.Domain.Entities
         public string Name { get; set; } = null!;
         public string? ImageUrl { get; set; }
         public string? Description { get; set; }
-        public OrganizationStatus Status { get; set; }
+        public OrganizationStatus Status { get; set; } = OrganizationStatus.Active;
 
         // Navigation properties
         public OrganizationType OrganizationType { get; set; }

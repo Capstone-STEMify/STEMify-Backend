@@ -1,0 +1,188 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Order";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "Protos/Order/organization.proto";
+import "Protos/Order/contract.proto";
+import "Protos/Resource/curriculum.proto";
+import "Protos/Product/plan_billing_cycle.proto";
+
+package order;
+
+service GrpcOrganizationSubscriptionOrderService {
+    rpc CreateOrganizationSubscriptionOrder (CreateOrganizationSubscriptionOrderRequest) returns (GrpcOrganizationSubscriptionOrderModel) {
+        option (google.api.http) = {
+            post: "/api/organization-subscription-orders"
+            body: "*"
+        };
+    }
+
+    rpc UpdateOrganizationSubscriptionOrder (UpdateOrganizationSubscriptionOrderRequest) returns (GrpcOrganizationSubscriptionOrderModel) {
+        option (google.api.http) = {
+            patch: "/api/organization-subscription-orders/{id}"
+            body: "*"
+        };
+    }
+
+    rpc DeleteOrganizationSubscriptionOrder (DeleteOrganizationSubscriptionOrderRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/organization-subscription-orders/{id}"
+        };
+    }
+
+    rpc GetOrganizationSubscriptionOrderById (GetOrganizationSubscriptionOrderRequest) returns (GrpcOrganizationSubscriptionOrderDetail) {
+        option (google.api.http) = {
+            get: "/api/organization-subscription-orders/{id}"
+        };
+    }
+
+    rpc GetPagedOrganizationSubscriptionOrder (GetOrganizationSubscriptionOrderParams) returns (GrpcPagedOrganizationSubscriptionOrderResponse) {
+        option (google.api.http) = {
+            get: "/api/organization-subscription-orders"
+        };
+    }
+}
+
+message CreateOrganizationSubscriptionOrderRequest {
+    int32 organizationId = 1;
+    int32 planBillingCycleId = 2;
+    int32 contractId = 3;
+    google.protobuf.Int32Value parentSubscriptionId = 4;
+    string planName = 5;
+    double grossAmount = 6;
+    double netAmount = 7;
+    double discountPercent = 8;    
+    google.protobuf.Timestamp startDate = 9;
+    google.protobuf.Timestamp endDate = 10;
+    int32 maxStudentSeats = 11;
+    int32 maxTeacherSeats = 12;
+    repeated int32 curriculumIds = 13;
+}
+
+message UpdateOrganizationSubscriptionOrderRequest {
+    int32 id = 1;
+    //int32 organizationId = 2;
+    //int32 planBillingCycleId = 3;
+    //int32 contractId = 4;
+    //google.protobuf.Int32Value parentSubscriptionId = 5;
+    google.protobuf.StringValue planName = 6;
+    google.protobuf.DoubleValue grossAmount = 7;
+    google.protobuf.DoubleValue netAmount = 8;
+    google.protobuf.DoubleValue discountPercent = 9;
+    OrganizationSubscriptionOrderStatus status = 10;
+    google.protobuf.Timestamp startDate = 11;
+    google.protobuf.Timestamp endDate = 12;
+    google.protobuf.Int32Value maxStudentSeats = 13;
+    google.protobuf.Int32Value maxTeacherSeats = 14;
+    repeated int32 curriculumIds = 15;
+}
+
+message DeleteOrganizationSubscriptionOrderRequest {
+    int32 id = 1;
+}
+
+message GetOrganizationSubscriptionOrderRequest {
+    int32 id = 1;
+}
+
+message GetOrganizationSubscriptionOrderParams {
+    google.protobuf.Int32Value pageNumber = 1;
+    google.protobuf.Int32Value pageSize = 2;
+    google.protobuf.StringValue search = 3;
+    google.protobuf.StringValue orderBy = 4;
+    google.protobuf.StringValue sortDirection = 5;
+    google.protobuf.Int32Value organizationId = 6;
+    google.protobuf.Int32Value planBillingCycleId = 7;
+    google.protobuf.Int32Value contractId = 8;
+    google.protobuf.Int32Value parentSubscriptionId = 9;
+    OrganizationSubscriptionOrderStatus status = 10;
+}
+
+message GrpcPagedOrganizationSubscriptionOrderResponse {
+    repeated GrpcOrganizationSubscriptionOrderResponse items = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}
+
+message GrpcOrganizationSubscriptionOrderModel {
+    int32 id = 1;
+    int32 organizationId = 2;
+    int32 planBillingCycleId = 3;
+    int32 contractId = 4;
+    google.protobuf.Int32Value parentSubscriptionId = 5;
+    string planName = 6;
+    double grossAmount = 7;
+    double netAmount = 8;
+    double discountPercent = 9;
+    string status = 10;
+    google.protobuf.Timestamp startDate = 11;
+    google.protobuf.Timestamp endDate = 12;
+    int32 maxStudentSeats = 13;
+    int32 maxTeacherSeats = 14;
+    int32 curriculumCount = 15;
+    google.protobuf.Timestamp createdDate = 16;
+    google.protobuf.Timestamp lastModifiedDate = 17;
+}
+
+message GrpcOrganizationSubscriptionOrderResponse {
+    int32 id = 1;
+    int32 organizationId = 2;
+    int32 planBillingCycleId = 3;
+    int32 contractId = 4;
+    google.protobuf.Int32Value parentSubscriptionId = 5;
+    string planName = 6;
+    double grossAmount = 7;
+    double netAmount = 8;
+    double discountPercent = 9;
+    string status = 10;
+    google.protobuf.Timestamp startDate = 11;
+    google.protobuf.Timestamp endDate = 12;
+    int32 maxStudentSeats = 13;
+    int32 maxTeacherSeats = 14;
+    int32 curriculumCount = 15;
+    int32 currentStudentSeats = 16;
+    int32 currentTeacherSeats = 17;
+    google.protobuf.Timestamp createdDate = 18;
+    google.protobuf.Timestamp lastModifiedDate = 19;
+}
+
+message GrpcOrganizationSubscriptionOrderDetail {
+    int32 id = 1;
+    int32 organizationId = 2;
+    int32 planBillingCycleId = 3;
+    int32 contractId = 4;
+    google.protobuf.Int32Value parentSubscriptionId = 5;
+    string planName = 6;
+    double grossAmount = 7;
+    double netAmount = 8;
+    double discountPercent = 9;
+    string status = 10;
+    google.protobuf.Timestamp startDate = 11;
+    google.protobuf.Timestamp endDate = 12;
+    int32 maxStudentSeats = 13;
+    int32 maxTeacherSeats = 14;
+    int32 curriculumCount = 15;
+    int32 currentStudentSeats = 16;
+    int32 currentTeacherSeats = 17;
+    google.protobuf.Timestamp createdDate = 18;
+    google.protobuf.Timestamp lastModifiedDate = 19;
+    order.GrpcOrganizationInformation organization = 20;
+    repeated resource.GrpcCurriculumInformation curriculums = 21;
+    order.GrpcContractInformation contract = 22;
+    product.GrpcPlanBillingCycleModel planBillingCycle = 23;
+}
+
+enum OrganizationSubscriptionOrderStatus {
+    UNSPECIFIED = 0;
+    PENDING = 1;
+    ACTIVE = 2;
+    CANCELED = 3;
+    EXPIRED = 4;
+    ARCHIVED = 5;
+}

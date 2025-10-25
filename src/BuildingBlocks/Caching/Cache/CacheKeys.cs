@@ -20,5 +20,6 @@
         public static string Key_Notification_By_Id => "key_notification_by_id";
         public static string Key_Product_By_Id => "key_product_by_id";
         public static string Key_Cart_By_User_Id => "key_card_by_user_id";
+        public static string Key_Plan_Billing_Cycle_By_Id => "key_plan_billing_cycle_by_id";
     }
 }

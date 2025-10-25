@@ -12,7 +12,7 @@ namespace Order.Infrastructure.Configurations
             builder.ToTable("SubscriptionOrderCurriculums");
 
             builder.HasOne(x => x.OrganizationSubscriptionOrder)
-                   .WithMany(x => x.Curriculums)
+                   .WithMany(x => x.SubscriptionOrderCurriculums)
                    .HasForeignKey(x => x.OrganizationSubscriptionOrderId);
         }
     }

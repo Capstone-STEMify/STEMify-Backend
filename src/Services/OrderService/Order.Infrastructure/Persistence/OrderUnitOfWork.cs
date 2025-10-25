@@ -17,6 +17,7 @@ namespace Order.Infrastructure.Persistence
         public ILicenseAssignmentRepository LicenseAssignments { get; }
         public IOrganizationSubscriptionOrderRepository OrganizationSubscriptionOrders { get; }
         public IOrganizationTypeRepository OrganizationTypes { get; }
+        public ISubscriptionOrderCurriculumRepository SubscriptionOrderCurriculums { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -29,6 +30,7 @@ namespace Order.Infrastructure.Persistence
             IOrganizationRepository OrganizationRepository,
             ILicenseAssignmentRepository LicenseAssignmentRepository,
             IOrganizationSubscriptionOrderRepository OrganizationSubscriptionOrderRepository,
+            ISubscriptionOrderCurriculumRepository SubscriptionOrderCurriculumRepository,
             IOrganizationTypeRepository OrganizationTypeRepository
         )
         {
@@ -39,6 +41,7 @@ namespace Order.Infrastructure.Persistence
             LicenseAssignments = LicenseAssignmentRepository;
             OrganizationSubscriptionOrders = OrganizationSubscriptionOrderRepository;
             OrganizationTypes = OrganizationTypeRepository;
+            SubscriptionOrderCurriculums = SubscriptionOrderCurriculumRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()

@@ -1,0 +1,37 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Order";
+
+import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
+
+package order;
+
+service GrpcOrganizationTypeService {
+    rpc GetPagedOrganizationType (GetOrganizationTypeParams) returns (GrpcPagedOrganizationTypeResponse) {
+        option (google.api.http) = {
+            get: "/api/organization-types"
+        };
+    }
+}
+
+message GetOrganizationTypeParams {
+    google.protobuf.Int32Value pageNumber = 1;
+    google.protobuf.Int32Value pageSize = 2;
+    google.protobuf.StringValue search = 3;
+    google.protobuf.StringValue orderBy = 4;
+    google.protobuf.StringValue sortDirection = 5;
+}
+
+message GrpcPagedOrganizationTypeResponse {
+    repeated GrpcOrganizationTypeModel items = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}
+
+message GrpcOrganizationTypeModel {
+    int32 id = 1;
+    string name = 2;
+}
