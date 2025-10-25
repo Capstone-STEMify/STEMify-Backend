@@ -1,9 +1,7 @@
 using MediatR;
-using Order.Application.Common.Interfaces;
-using Order.Domain.Entities;
 using Order.Domain.Enums;
 
-namespace Order.Application.Commands.CreateOrder
+namespace Order.Application.Commands.Orders.CreateOrder
 {
     public record CreateOrderCommand(
         Guid BuyerId,

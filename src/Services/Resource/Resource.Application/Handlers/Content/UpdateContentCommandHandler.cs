@@ -52,7 +52,6 @@ namespace Resource.Application.Handlers.Content
                     {
                         FileBytes = request.FileBytes,
                         FileName = request.FileName ?? "Document",
-                        ContentType = "application/pdf",
                     };
                     fileUrl = (await _cloudinaryService.UploadDocumentAsync(uploadRequest)).AssetUrl;
                     duration = 3;

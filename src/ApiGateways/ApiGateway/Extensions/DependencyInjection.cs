@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.OpenApi.Models;
 
 namespace ApiGateway.Extensions
 {
@@ -12,7 +11,7 @@ namespace ApiGateway.Extensions
         {
             // Change routing urls to lowercase
             services.AddRouting(opt => opt.LowercaseUrls = true);
-           
+
             services.AddCors(options =>
             {
                 options.AddPolicy(

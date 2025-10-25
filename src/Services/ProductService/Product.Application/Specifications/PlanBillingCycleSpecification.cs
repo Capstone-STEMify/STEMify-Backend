@@ -8,6 +8,7 @@ namespace Product.Application.Specifications
         public PlanBillingCycleByIdSpecification(int id)
         {
             Query.Where(c => c.Id == id)
+                .Include(c => c.Plan)
                 .Include(c => c.ParentPlanBillingCycle)
                 .Include(c => c.AddOnBillingCycles);
         }

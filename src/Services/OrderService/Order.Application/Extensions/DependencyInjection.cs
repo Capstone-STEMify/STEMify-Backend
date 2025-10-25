@@ -5,7 +5,6 @@ using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Order.Application.Common.Behaviors;
-using Order.Application.Common.Interfaces;
 using System.Reflection;
 
 namespace Order.Application.Extensions

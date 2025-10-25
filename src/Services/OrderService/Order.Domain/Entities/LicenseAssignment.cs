@@ -1,0 +1,18 @@
+﻿using Contracts.Domains;
+using Order.Domain.Enums;
+
+namespace Order.Domain.Entities
+{
+    public class LicenseAssignment : EntityBase<int>
+    {
+        public int OrganizationSubscriptionOrderId { get; set; }
+        public string UserId { get; set; }
+        public DateTime AssignedAt { get; set; }
+        public DateTime? RevokedAt { get; set; }
+        public LicenseAssignmentStatus Status { get; set; }
+        public LicenseType LicenseType { get; set; }
+
+        // Navigation property
+        public OrganizationSubscriptionOrder OrganizationSubscriptionOrder { get; set; }
+    }
+}

@@ -17,7 +17,7 @@ namespace Resource.Application.Handlers.LessonAsset
         public async Task<bool> Handle(CreateLessonAssetTagsCommand request, CancellationToken cancellationToken)
         {
             var lessonAssetTagList = new List<LessonAssetTag>();
-            var tagList = new List<Tag>();  
+            var tagList = new List<Tag>();
 
             var lessonAsset = await _unitOfWork.LessonAssets.FindByIdAsync(request.LessonAssetId, cancellationToken);
             if (lessonAsset == null)
