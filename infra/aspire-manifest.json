@@ -262,6 +262,39 @@
         }
       }
     },
+    "emulator-api": {
+      "type": "project.v0",
+      "path": "../../../Services/EmulatorService/Emulator.API/Emulator.API/Emulator.API.csproj",
+      "env": {
+        "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EXCEPTION_LOG_ATTRIBUTES": "true",
+        "OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES": "true",
+        "OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY": "in_memory",
+        "ASPNETCORE_FORWARDEDHEADERS_ENABLED": "true",
+        "HTTP_PORTS": "8080",
+        "MongoDb__ConnectionString": "mongodb://localhost:27017",
+        "MongoDb__DatabaseName": "stemify-emulator",
+        "RedisConfig__Host": "localhost",
+        "RedisConfig__Port": "6379",
+        "RedisConfig__Password": "",
+        "RedisConfig__Ssl": "false"
+      },
+      "bindings": {
+        "http": {
+          "scheme": "http",
+          "protocol": "tcp",
+          "transport": "http2",
+          "external": true,
+          "targetPort": 8080
+        },
+        "https": {
+          "scheme": "https",
+          "protocol": "tcp",
+          "transport": "http2",
+          "external": true,
+          "targetPort": 8080
+        }
+      }
+    },
     "stemify-postgres-password": {
       "type": "parameter.v0",
       "value": "{stemify-postgres-password.inputs.value}",

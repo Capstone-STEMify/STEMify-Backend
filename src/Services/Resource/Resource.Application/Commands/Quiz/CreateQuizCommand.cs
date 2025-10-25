@@ -6,12 +6,12 @@ namespace Resource.Application.Commands.Quiz
 {
     public class CreateQuizCommand : IRequest<QuizResponse>
     {
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
         public double TotalMarks { get; set; }
         public double PassingMarks { get; set; }
-        public int Duration { get; set; }
-        public string CreatedByUserId { get; set; }
-        public QuizStatus Status { get; set; }
+        public int DurationDays { get; set; }
+        public int? TimeLimitMinutes { get; set; }
         public int SectionId { get; set; }
     }
 
@@ -25,13 +25,9 @@ namespace Resource.Application.Commands.Quiz
                 .MaximumLength(255)
                 .WithMessage("Title must not exceed 255 characters.");
 
-            RuleFor(x => x.Duration)
-                .GreaterThanOrEqualTo(0)
-                .WithMessage("Duration must be 0 or greater.");
-
-            RuleFor(x => x.Status).IsInEnum().WithMessage("Status must be a valid enum value.");
-
-            RuleFor(x => x.CreatedByUserId).NotEmpty().WithMessage("CreatedByUserId is required.");
+            RuleFor(x => x.DurationDays)
+                .GreaterThanOrEqualTo(1)
+                .WithMessage("Duration must be 1 or greater.");
 
             RuleFor(x => x.SectionId)
                 .GreaterThan(0)

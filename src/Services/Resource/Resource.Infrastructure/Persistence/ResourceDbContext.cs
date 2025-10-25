@@ -308,22 +308,14 @@ public partial class ResourceDbContext : DbContext
 
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
 
-            entity
-                .Property(e => e.CreatedDate)
-                .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
-
-            entity
-                .Property(e => e.LastModifiedDate)
-                .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
-
-            entity
-                .Property(e => e.Status)
-                .HasDefaultValue(Resource.Domain.Enums.QuizStatus.Draft)
-                .HasConversion<string>();
-
             entity.Property(e => e.TotalMarks).HasDefaultValue(100);
 
             entity.Property(e => e.PassingMarks).HasDefaultValue(80);
+
+            entity.Property(e => e.TimeLimitInMinutes).IsRequired(false);
+
+            entity.Property(e => e.Description).IsRequired(false).HasMaxLength(255);
+            entity.Property(e => e.Title).IsRequired(true).HasMaxLength(100);
         });
 
         modelBuilder.Entity<Question>(entity =>
@@ -334,8 +326,13 @@ public partial class ResourceDbContext : DbContext
 
             entity
                 .Property(e => e.QuestionType)
-                .HasDefaultValue(Resource.Domain.Enums.QuestionType.MultipleChoice)
-                .HasConversion<string>();
+                .HasDefaultValue(Domain.Enums.QuestionType.MultipleChoice)
+                .HasConversion<string>()
+                .HasMaxLength(20);
+
+            entity.Property(e => e.Content).IsRequired(true).HasMaxLength(255);
+            entity.Property(e => e.AnswerExplanation).IsRequired(false).HasMaxLength(255);
+            entity.Property(e => e.FileUrl).IsRequired(false).HasMaxLength(255);
         });
 
         modelBuilder.Entity<Answer>(entity =>
@@ -343,6 +340,8 @@ public partial class ResourceDbContext : DbContext
             entity.HasKey(e => e.Id);
 
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.Property(e => e.Content).IsRequired(true).HasMaxLength(255);
+            entity.Property(e => e.IsCorrect).HasDefaultValue(false);
         });
     }
 }

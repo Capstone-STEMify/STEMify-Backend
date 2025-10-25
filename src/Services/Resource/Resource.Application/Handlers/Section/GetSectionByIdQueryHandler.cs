@@ -20,44 +20,33 @@ namespace Resource.Application.Handlers.Section
             CancellationToken cancellationToken
         )
         {
-            try
+            var spec = new SectionByIdSpecification(request.Id);
+            var section = await _unitOfWork.Sections.FirstOrDefaultAsync(
+                spec,
+                cancellationToken
+            );
+
+            if (section == null)
+                throw new KeyNotFoundException($"Section with ID {request.Id} not found.");
+
+            var response = new SectionResponse
             {
-                var spec = new SectionByIdSpecification(request.Id);
-                var section = await _unitOfWork.Sections.FirstOrDefaultAsync(
-                    spec,
-                    cancellationToken
-                );
+                Id = section.Id,
+                Title = section.Title,
+                Description = section.Description,
+                Duration = section.Duration,
+                Status = (SectionStatus)section.Status,
+                OrderIndex = section.OrderIndex,
+                LessonId = section.LessonId,
+                IsVisibleToStudent = section.IsVisibleToStudent
+            };
 
-                if (section == null)
-                    throw new KeyNotFoundException($"Section with ID {request.Id} not found.");
+            response.ContentIds.AddRange(
+                section.Contents?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+            );
 
-                var response = new SectionResponse
-                {
-                    Id = section.Id,
-                    Title = section.Title,
-                    Description = section.Description,
-                    Duration = section.Duration,
-                    Status = (SectionStatus)section.Status,
-                    OrderIndex = section.OrderIndex,
-                    LessonId = section.LessonId,
-                    IsVisibleToStudent = section.IsVisibleToStudent
-                };
-                response.QuizIds.AddRange(
-                    section.Quizzes?.Select(x => x.Id) ?? Enumerable.Empty<int>()
-                );
-                response.ContentIds.AddRange(
-                    section.Contents?.Select(x => x.Id) ?? Enumerable.Empty<int>()
-                );
+            return response;
 
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the section: {ex.Message}",
-                    ex
-                );
-            }
         }
     }
 }

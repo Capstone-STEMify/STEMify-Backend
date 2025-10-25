@@ -106,8 +106,8 @@ namespace Product.Application.Features.Plans.Queries.GetPlanList
                     CurriculumCount = dto.CurriculumCount,
                     MaxTeacherSeats = dto.MaxTeacherSeats,
                     MaxStudentSeats = dto.MaxStudentSeats,
-                    CreatedDate = Timestamp.FromDateTimeOffset(dto.CreatedDate),
-                    LastModifiedDate = dto.LastModifiedDate.HasValue
+                    CreatedAt = Timestamp.FromDateTimeOffset(dto.CreatedDate),
+                    UpdatedAt = dto.LastModifiedDate.HasValue
                         ? Timestamp.FromDateTimeOffset(dto.LastModifiedDate.Value)
                         : null
                 };

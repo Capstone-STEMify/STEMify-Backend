@@ -20,50 +20,30 @@ namespace Resource.Application.Handlers.Quiz
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var spec = new QuizWithIncludesSpecification();
-                var quizzes = await _unitOfWork.Quizzes.GetAllAsync(spec, cancellationToken);
+            var spec = new QuizWithIncludesSpecification();
+            var quizzes = await _unitOfWork.Quizzes.GetAllAsync(spec, cancellationToken);
 
-                var list = new QuizList();
-                foreach (var quiz in quizzes)
+            var list = new QuizList();
+            foreach (var quiz in quizzes)
+            {
+                var response = new QuizResponse
                 {
-                    var response = new QuizResponse
-                    {
-                        Id = quiz.Id,
-                        TotalMarks = quiz.TotalMarks,
-                        PassingMarks = quiz.PassingMarks,
-                        Duration = quiz.Duration,
-                        Status = (QuizStatus)quiz.Status,
-                        Title = quiz.Title,
-                        CreatedByUserId = quiz.CreatedByUserId.ToString(),
-                        SectionId = quiz.SectionId,
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                            quiz.CreatedDate
-                        ),
-                        LastModifiedDate =
-                            quiz.LastModifiedDate != null
-                                ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                    quiz.LastModifiedDate.Value
-                                )
-                                : null,
-                    };
-                    response.QuestionIds.AddRange(
-                        quiz.Questions?.Select(x => x.Id) ?? Enumerable.Empty<int>()
-                    );
+                    Id = quiz.Id,
+                    TotalMarks = quiz.TotalMarks,
+                    PassingMarks = quiz.PassingMarks,
+                    DurationDays = quiz.DurationDays,
+                    TimeLimitMinutes = quiz.TimeLimitInMinutes,
+                    Status = quiz.Content.Status.ToString(),
+                    Title = quiz.Title,
+                    Description = quiz.Description,
+                    ContentId = quiz.ContentId,
+                    TotalQuestions = quiz.Questions?.Count ?? 0
+                };
 
-                    list.Quizzes.Add(response);
-                }
+                list.Quizzes.Add(response);
+            }
 
-                return list;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the quiz list: {ex.Message}",
-                    ex
-                );
-            }
+            return list;
         }
     }
 }
