@@ -11,7 +11,7 @@ import "Protos/Order/contract.proto";
 import "Protos/Resource/curriculum.proto";
 import "Protos/Product/plan_billing_cycle.proto";
 
-package order;
+package organization_subscription_order;
 
 service GrpcOrganizationSubscriptionOrderService {
     rpc CreateOrganizationSubscriptionOrder (CreateOrganizationSubscriptionOrderRequest) returns (GrpcOrganizationSubscriptionOrderModel) {
@@ -56,8 +56,8 @@ message CreateOrganizationSubscriptionOrderRequest {
     double grossAmount = 6;
     double netAmount = 7;
     double discountPercent = 8;    
-    google.protobuf.Timestamp startDate = 9;
-    google.protobuf.Timestamp endDate = 10;
+    string startDate = 9;
+    string endDate = 10;
     int32 maxStudentSeats = 11;
     int32 maxTeacherSeats = 12;
     repeated int32 curriculumIds = 13;
@@ -74,8 +74,8 @@ message UpdateOrganizationSubscriptionOrderRequest {
     google.protobuf.DoubleValue netAmount = 8;
     google.protobuf.DoubleValue discountPercent = 9;
     OrganizationSubscriptionOrderStatus status = 10;
-    google.protobuf.Timestamp startDate = 11;
-    google.protobuf.Timestamp endDate = 12;
+    string startDate = 11;
+    string endDate = 12;
     google.protobuf.Int32Value maxStudentSeats = 13;
     google.protobuf.Int32Value maxTeacherSeats = 14;
     repeated int32 curriculumIds = 15;
@@ -172,9 +172,9 @@ message GrpcOrganizationSubscriptionOrderDetail {
     int32 currentTeacherSeats = 17;
     google.protobuf.Timestamp createdDate = 18;
     google.protobuf.Timestamp lastModifiedDate = 19;
-    order.GrpcOrganizationInformation organization = 20;
+    organization.GrpcOrganizationInformation organization = 20;
     repeated resource.GrpcCurriculumInformation curriculums = 21;
-    order.GrpcContractInformation contract = 22;
+    contract.GrpcContractInformation contract = 22;
     product.GrpcPlanBillingCycleModel planBillingCycle = 23;
 }
 

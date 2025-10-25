@@ -7,7 +7,7 @@ import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
 
-package order;
+package organization;
 
 service GrpcOrganizationService {
     rpc CreateOrganization (CreateOrganizationRequest) returns (GrpcOrganizationResponse) {
@@ -113,9 +113,9 @@ message GrpcOrganizationDetail {
 
 enum OrganizationStatus {
     ORGANIZATION_STATUS_UNSPECIFIED = 0;
-    ORGANIZATION_STATUS_ACTIVE = 1;
-    ORGANIZATION_STATUS_INACTIVE = 2;
-    ORGANIZATION_STATUS_ARCHIVED = 3;
+    ACTIVE = 1;
+    INACTIVE = 2;
+    ARCHIVED = 3;
 }
 
 message GrpcOrganizationInformation {

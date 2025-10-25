@@ -22,6 +22,7 @@ namespace Order.Application.Commands.Contracts.DeleteContract
             }
 
             contract.Status = Domain.Enums.ContractStatus.Archived;
+            contract.LastModifiedDate = DateTimeOffset.UtcNow;
 
             await _unitOfWork.Contracts.UpdateAsync(contract, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

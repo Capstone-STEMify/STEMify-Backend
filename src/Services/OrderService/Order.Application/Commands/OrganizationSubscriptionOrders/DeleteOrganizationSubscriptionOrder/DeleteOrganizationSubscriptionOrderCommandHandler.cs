@@ -21,7 +21,10 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.DeleteOrgani
             if (organizationSubscriptionOrder == null)
                 throw new KeyNotFoundException($"OrganizationSubscriptionOrder with ID {request.Id} not found.");
 
-            await _unitOfWork.OrganizationSubscriptionOrders.DeleteAsync(organizationSubscriptionOrder, cancellationToken);
+            organizationSubscriptionOrder.Status = Domain.Enums.OrganizationSubscriptionOrderStatus.Archived;
+            organizationSubscriptionOrder.LastModifiedDate = DateTimeOffset.UtcNow;
+
+            await _unitOfWork.OrganizationSubscriptionOrders.UpdateAsync(organizationSubscriptionOrder, cancellationToken);
 
             return (await _unitOfWork.SaveChangesAsync(cancellationToken)) > 0;
         }

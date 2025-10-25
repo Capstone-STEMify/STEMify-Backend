@@ -4,6 +4,7 @@ using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
 using Order.Domain.Entities;
 using Shared.Protos.Order;
+using Shared.Protos.Resource;
 
 namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrganizationSubscriptionOrder
 {
@@ -11,11 +12,13 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
     {
         private readonly IOrderUnitOfWork _unitOfWork;
         private readonly ICurriculumCacheService _curriculumCacheService;
+        private readonly IPlanBillingCycleCacheService _planBillingCycleCacheService;
 
-        public CreateOrganizationSubscriptionOrderCommandHandler(IOrderUnitOfWork unitOfWork, ICurriculumCacheService curriculumCacheService)
+        public CreateOrganizationSubscriptionOrderCommandHandler(IOrderUnitOfWork unitOfWork, ICurriculumCacheService curriculumCacheService, IPlanBillingCycleCacheService planBillingCycleCacheService)
         {
             _unitOfWork = unitOfWork;
             _curriculumCacheService = curriculumCacheService;
+            _planBillingCycleCacheService = planBillingCycleCacheService;
         }
 
         public async Task<GrpcOrganizationSubscriptionOrderModel> Handle(CreateOrganizationSubscriptionOrderCommand request, CancellationToken cancellationToken)
@@ -30,6 +33,12 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
                         throw new KeyNotFoundException($"Curriculum with ID {curriculumId} not found.");
                     }
                 }
+            }
+
+            var planBillingCycle = await _planBillingCycleCacheService.GetPlanBillingCycleByIdAsync(request.PlanBillingCycleId, cancellationToken);
+            if (planBillingCycle == null)
+            {
+                throw new KeyNotFoundException($"Plan Billing Cycle with ID {request.PlanBillingCycleId} not found.");
             }
 
             var oso = new Domain.Entities.OrganizationSubscriptionOrder

@@ -59,13 +59,13 @@ namespace Order.Application.Commands.Contracts.UpdateContract
 
             When(x => x.FileBytes != null, () =>
             {
-                RuleFor(x => x.FileBytes!)
-                    .Must(bytes => bytes.Length > 0)
-                    .WithMessage("Image is required.")
-                    .Must(bytes => bytes.Length <= MaxImageBytes)
-                    .WithMessage($"Image must not exceed {MaxImageBytes / 1024 / 1024} MB.")
-                    .Must(bytes => FileTypeHelper.IsImage(bytes!))
-                    .WithMessage("Invalid image file format.");
+                RuleFor(x => x.FileBytes)
+                    .Must(bytes => bytes != null && bytes.Length > 0)
+                    .WithMessage("File is required.")
+                    .Must(bytes => bytes != null && bytes.Length <= MaxImageBytes)
+                    .WithMessage($"File must not exceed {MaxImageBytes / 1024 / 1024} MB.")
+                    .Must(bytes => FileTypeHelper.IsDocument(bytes!))
+                    .WithMessage("Invalid docs file format.");
             });
 
             When(x => x.Status.HasValue, () =>

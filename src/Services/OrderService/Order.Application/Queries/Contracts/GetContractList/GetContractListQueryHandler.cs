@@ -29,6 +29,7 @@ namespace Order.Application.Queries.Contracts.GetContractList
 
             Expression<Func<Contract, bool>> predicate = c =>
                 (string.IsNullOrEmpty(search) || c.Name.ToLowerInvariant().Contains(search)) &&
+                (!request.Status.HasValue || c.Status == request.Status.Value) &&
                 (!request.OrganizationId.HasValue || c.OrganizationId == request.OrganizationId.Value);
 
             Expression<Func<Contract, object>>? sortExpression =
@@ -48,6 +49,7 @@ namespace Order.Application.Queries.Contracts.GetContractList
                        Id = organization.Id,
                        Name = organization.Name,
                        Description = organization.Description ?? string.Empty,
+                       Status = organization.Status.ToString(),
                        FileUrl = organization.FileUrl,
                        OrganizationId = organization.Organization.Id,
                        OrganizationType = organization.Organization.OrganizationType.Name,
@@ -78,6 +80,7 @@ namespace Order.Application.Queries.Contracts.GetContractList
                     Id = dto.Id,
                     Name = dto.Name,
                     Description = dto.Description,
+                    Status = dto.Status,
                     FileUrl = dto.FileUrl,
                     Organization = new GrpcOrganizationInformation
                     {

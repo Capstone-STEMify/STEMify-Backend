@@ -8,6 +8,7 @@ using Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizationSu
 using Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizationSubscriptionOrderList;
 using Shared.Enums;
 using Shared.Protos.Order;
+using System.Globalization;
 
 namespace Order.API.Services
 {
@@ -25,6 +26,10 @@ namespace Order.API.Services
             ServerCallContext context
         )
         {
+            // Validate and parse date-only strings (expected yyyy-MM-dd)
+            var start = ParseDateOnlyOrThrow(request.StartDate, nameof(request.StartDate));
+            var end = ParseDateOnlyOrThrow(request.EndDate, nameof(request.EndDate));
+
             var command = new CreateOrganizationSubscriptionOrderCommand
             {
                 ContractId = request.ContractId,
@@ -33,13 +38,13 @@ namespace Order.API.Services
                 ParentSubscriptionId = request.ParentSubscriptionId,
                 CurriculumIds = request.CurriculumIds.ToList(),
                 DiscountPercent = (decimal)request.DiscountPercent,
-                EndDate = request.EndDate.ToDateTime(),
+                EndDate = end,
                 GrossAmount = (decimal)request.GrossAmount,
                 MaxStudentSeats = request.MaxStudentSeats,
                 MaxTeacherSeats = request.MaxTeacherSeats,
                 NetAmount = (decimal)request.NetAmount,
                 PlanName = request.PlanName,
-                StartDate = request.StartDate.ToDateTime()
+                StartDate = start
             };
 
             var result = await _mediator.Send(command);
@@ -65,17 +70,34 @@ namespace Order.API.Services
             ServerCallContext context
         )
         {
+            DateTime? start = null;
+            DateTime? end = null;
+
+            if (!string.IsNullOrWhiteSpace(request.StartDate))
+            {
+                start = TryParseDateOnly(request.StartDate);
+                if (!start.HasValue)
+                    throw new RpcException(new Status(StatusCode.InvalidArgument, $"Invalid StartDate value: {request.StartDate}. Expected format: yyyy-MM-dd"));
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.EndDate))
+            {
+                end = TryParseDateOnly(request.EndDate);
+                if (!end.HasValue)
+                    throw new RpcException(new Status(StatusCode.InvalidArgument, $"Invalid EndDate value: {request.EndDate}. Expected format: yyyy-MM-dd"));
+            }
+
             var command = new UpdateOrganizationSubscriptionOrderCommand
             {
                 Id = request.Id,
-                NetAmount = request.GrossAmount.HasValue ? (decimal?)request.GrossAmount.Value : null,
+                NetAmount = request.NetAmount.HasValue ? (decimal?)request.NetAmount.Value : null,
                 GrossAmount = request.GrossAmount.HasValue ? (decimal?)request.GrossAmount.Value : null,
                 DiscountPercent = request.DiscountPercent.HasValue ? (decimal?)request.DiscountPercent.Value : null,
                 MaxStudentSeats = request.MaxStudentSeats,
                 MaxTeacherSeats = request.MaxTeacherSeats,
-                CurriculumIds = request.CurriculumIds.ToList(),
-                StartDate = request.StartDate != null ? request.StartDate.ToDateTime() : null,
-                EndDate = request.EndDate != null ? request.EndDate.ToDateTime() : null,
+                CurriculumIds = request.CurriculumIds?.ToList() ?? new List<int>(),
+                StartDate = start,
+                EndDate = end,
                 PlanName = string.IsNullOrEmpty(request.PlanName) ? null : request.PlanName,
                 Status = request.Status != Shared.Protos.Order.OrganizationSubscriptionOrderStatus.Unspecified
                     ? (Domain.Enums.OrganizationSubscriptionOrderStatus)request.Status
@@ -120,6 +142,41 @@ namespace Order.API.Services
             var result = await _mediator.Send(query);
 
             return result;
+        }
+
+        private static DateTime ParseDateOnlyOrThrow(string? dateStr, string fieldName)
+        {
+            if (string.IsNullOrWhiteSpace(dateStr))
+                throw new RpcException(new Status(StatusCode.InvalidArgument, $"{fieldName} is required and must be in yyyy-MM-dd format."));
+
+            // Accept exactly "yyyy-MM-dd" (date-only). Adjust formats array if you want to accept more.
+            if (DateOnly.TryParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d))
+            {
+                // Convert to UTC midnight
+                return d.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+            }
+
+            // Try ISO parse as fallback (e.g. "2025-10-25T00:00:00Z")
+            if (DateTime.TryParse(dateStr, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var dt))
+            {
+                return DateTime.SpecifyKind(dt.Date, DateTimeKind.Utc);
+            }
+
+            throw new RpcException(new Status(StatusCode.InvalidArgument, $"Invalid {fieldName} value: {dateStr}. Expected format: yyyy-MM-dd"));
+        }
+
+        private static DateTime? TryParseDateOnly(string? dateStr)
+        {
+            if (string.IsNullOrWhiteSpace(dateStr))
+                return null;
+
+            if (DateOnly.TryParseExact(dateStr, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d))
+                return d.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+
+            if (DateTime.TryParse(dateStr, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var dt))
+                return DateTime.SpecifyKind(dt.Date, DateTimeKind.Utc);
+
+            return null;
         }
     }
 }

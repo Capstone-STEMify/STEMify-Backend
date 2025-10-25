@@ -22,6 +22,82 @@ namespace Order.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Order.Domain.Entities.Contract", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("FileUrl")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("LastModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.ToTable("Contracts", (string)null);
+                });
+
+            modelBuilder.Entity("Order.Domain.Entities.LicenseAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LicenseType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("OrganizationSubscriptionOrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationSubscriptionOrderId");
+
+                    b.ToTable("LicenseAssignments", (string)null);
+                });
+
             modelBuilder.Entity("Order.Domain.Entities.Order", b =>
                 {
                     b.Property<int>("Id")
@@ -181,6 +257,177 @@ namespace Order.Infrastructure.Migrations
                     b.ToTable("OrderItems", (string)null);
                 });
 
+            modelBuilder.Entity("Order.Domain.Entities.Organization", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("LastModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("OrganizationTypeId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationTypeId");
+
+                    b.ToTable("Organizations", (string)null);
+                });
+
+            modelBuilder.Entity("Order.Domain.Entities.OrganizationSubscriptionOrder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ContractId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CurriculumCount")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("DiscountPercent")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("GrossAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTimeOffset?>("LastModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MaxStudentSeats")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaxTeacherSeats")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("NetAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ParentSubscriptionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PlanBillingCycleId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PlanName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContractId");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("ParentSubscriptionId");
+
+                    b.ToTable("OrganizationSubscriptionOrders", (string)null);
+                });
+
+            modelBuilder.Entity("Order.Domain.Entities.OrganizationType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OrganizationTypes", (string)null);
+                });
+
+            modelBuilder.Entity("Order.Domain.Entities.SubscriptionOrderCurriculum", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CurriculumId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OrganizationSubscriptionOrderId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationSubscriptionOrderId");
+
+                    b.ToTable("SubscriptionOrderCurriculums", (string)null);
+                });
+
+            modelBuilder.Entity("Order.Domain.Entities.Contract", b =>
+                {
+                    b.HasOne("Order.Domain.Entities.Organization", "Organization")
+                        .WithMany("Contracts")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Organization");
+                });
+
+            modelBuilder.Entity("Order.Domain.Entities.LicenseAssignment", b =>
+                {
+                    b.HasOne("Order.Domain.Entities.OrganizationSubscriptionOrder", "OrganizationSubscriptionOrder")
+                        .WithMany("LicenseAssignments")
+                        .HasForeignKey("OrganizationSubscriptionOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OrganizationSubscriptionOrder");
+                });
+
             modelBuilder.Entity("Order.Domain.Entities.OrderHistory", b =>
                 {
                     b.HasOne("Order.Domain.Entities.Order", "Order")
@@ -203,11 +450,85 @@ namespace Order.Infrastructure.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("Order.Domain.Entities.Organization", b =>
+                {
+                    b.HasOne("Order.Domain.Entities.OrganizationType", "OrganizationType")
+                        .WithMany("Organizations")
+                        .HasForeignKey("OrganizationTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OrganizationType");
+                });
+
+            modelBuilder.Entity("Order.Domain.Entities.OrganizationSubscriptionOrder", b =>
+                {
+                    b.HasOne("Order.Domain.Entities.Contract", "Contract")
+                        .WithMany("SubscriptionOrders")
+                        .HasForeignKey("ContractId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired();
+
+                    b.HasOne("Order.Domain.Entities.Organization", "Organization")
+                        .WithMany("SubscriptionOrders")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Order.Domain.Entities.OrganizationSubscriptionOrder", "ParentSubscription")
+                        .WithMany("ChildSubscriptions")
+                        .HasForeignKey("ParentSubscriptionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Contract");
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("ParentSubscription");
+                });
+
+            modelBuilder.Entity("Order.Domain.Entities.SubscriptionOrderCurriculum", b =>
+                {
+                    b.HasOne("Order.Domain.Entities.OrganizationSubscriptionOrder", "OrganizationSubscriptionOrder")
+                        .WithMany("SubscriptionOrderCurriculums")
+                        .HasForeignKey("OrganizationSubscriptionOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OrganizationSubscriptionOrder");
+                });
+
+            modelBuilder.Entity("Order.Domain.Entities.Contract", b =>
+                {
+                    b.Navigation("SubscriptionOrders");
+                });
+
             modelBuilder.Entity("Order.Domain.Entities.Order", b =>
                 {
                     b.Navigation("OrderHistories");
 
                     b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("Order.Domain.Entities.Organization", b =>
+                {
+                    b.Navigation("Contracts");
+
+                    b.Navigation("SubscriptionOrders");
+                });
+
+            modelBuilder.Entity("Order.Domain.Entities.OrganizationSubscriptionOrder", b =>
+                {
+                    b.Navigation("ChildSubscriptions");
+
+                    b.Navigation("LicenseAssignments");
+
+                    b.Navigation("SubscriptionOrderCurriculums");
+                });
+
+            modelBuilder.Entity("Order.Domain.Entities.OrganizationType", b =>
+                {
+                    b.Navigation("Organizations");
                 });
 #pragma warning restore 612, 618
         }

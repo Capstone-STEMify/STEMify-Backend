@@ -8,7 +8,7 @@ import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
 import "Protos/Order/organization.proto";
 
-package order;
+package contract;
 
 service GrpcContractService {
     rpc CreateContract (CreateContractRequest) returns (GrpcContractResponse) {
@@ -57,6 +57,7 @@ message UpdateContractRequest {
     google.protobuf.StringValue description = 3;
     //google.protobuf.Int32Value organizationId = 4;
     google.protobuf.BytesValue file = 5;
+    ContractStatus status = 6;
 }
 
 message DeleteContractRequest {
@@ -74,6 +75,7 @@ message GetContractParams {
     google.protobuf.StringValue orderBy = 4;
     google.protobuf.StringValue sortDirection = 5;
     google.protobuf.Int32Value organizationId = 6;
+    ContractStatus status = 7;
 }
 
 message GrpcContractResponse {
@@ -96,20 +98,29 @@ message GrpcContractModel {
     google.protobuf.StringValue fileUrl = 5;
     google.protobuf.Timestamp createdDate = 6;
     google.protobuf.Timestamp lastModifiedDate = 7;
+    string status = 8;
 }
 
 message GrpcContractDetail {
     int32 id = 1;
-    order.GrpcOrganizationInformation organization = 2;
+    organization.GrpcOrganizationInformation organization = 2;
     string name = 3;
     google.protobuf.StringValue description = 4;
     google.protobuf.StringValue fileUrl = 5;
     google.protobuf.Timestamp createdDate = 6;
     google.protobuf.Timestamp lastModifiedDate = 7;
+    string status = 8;
 }
 
 message GrpcContractInformation {
     int32 id = 1;
     string name = 2;
     google.protobuf.StringValue fileUrl = 3;
+}
+
+enum ContractStatus {
+    CONTRACT_STATUS_UNSPECIFIED = 0;
+    ACTIVE = 1;
+    EXPIRED = 2;
+    ARCHIVED = 3;
 }

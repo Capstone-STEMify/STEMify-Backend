@@ -39,13 +39,15 @@ namespace Order.Application.Commands.Contracts.UpdateContract
             if (request.Description != null)
                 contract.Description = request.Description;
 
+            if (request.Status.HasValue)
+                contract.Status = request.Status.Value;
+
             if (request.FileBytes != null && request.FileBytes.Length > 0)
             {
                 var uploadRequest = new UploadDocumentBytesRequest
                 {
                     FileBytes = request.FileBytes,
                     FileName = $"{contract.Name}-{Guid.NewGuid()}",
-                    ContentType = "application/pdf",
                 };
 
                 var uploadResult = await _cloudinaryService.UploadDocumentAsync(uploadRequest);
@@ -55,6 +57,8 @@ namespace Order.Application.Commands.Contracts.UpdateContract
                 }
             }
 
+            contract.LastModifiedDate = DateTimeOffset.UtcNow;
+
             await _unitOfWork.Contracts.UpdateAsync(contract, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -63,6 +67,7 @@ namespace Order.Application.Commands.Contracts.UpdateContract
                 Id = contract.Id,
                 Name = contract.Name,
                 Description = contract.Description,
+                Status = contract.Status.ToString(),
                 FileUrl = contract.FileUrl,
                 OrganizationId = contract.OrganizationId,
                 CreatedDate = Timestamp.FromDateTimeOffset(contract.CreatedDate),

@@ -20,11 +20,11 @@ namespace Order.Application.Commands.Contracts.CreateContract
 
         public async Task<GrpcContractModel> Handle(CreateContractCommand request, CancellationToken cancellationToken)
         {
-            var org = await _unitOfWork.Contracts.FindByIdAsync(request.OrganizationId, cancellationToken);
+            var org = await _unitOfWork.Organizations.FindByIdAsync(request.OrganizationId, cancellationToken);
             if (org == null)
                 throw new KeyNotFoundException($"Organization with ID {request.OrganizationId} not found.");
 
-            var organization = new Domain.Entities.Contract
+            var contract = new Domain.Entities.Contract
             {
                 Name = request.Name,
                 Description = request.Description,
@@ -37,29 +37,29 @@ namespace Order.Application.Commands.Contracts.CreateContract
                 {
                     FileBytes = request.FileBytes,
                     FileName = $"{request.Name}-{Guid.NewGuid()}",
-                    ContentType = "application/pdf",
                 };
 
                 var uploadResult = await _cloudinaryService.UploadDocumentAsync(uploadRequest);
                 if (uploadResult != null)
                 {
-                    organization.FileUrl = uploadResult.AssetUrl;
+                    contract.FileUrl = uploadResult.AssetUrl;
                 }
             }
 
-            await _unitOfWork.Contracts.AddAsync(organization, cancellationToken);
+            await _unitOfWork.Contracts.AddAsync(contract, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             var response = new GrpcContractModel()
             {
-                Id = organization.Id,
-                Name = organization.Name,
-                Description = organization.Description,
-                FileUrl = organization.FileUrl,
-                OrganizationId = organization.OrganizationId,
-                CreatedDate = Timestamp.FromDateTimeOffset(organization.CreatedDate),
-                LastModifiedDate = organization.LastModifiedDate != null
-                    ? Timestamp.FromDateTimeOffset(organization.LastModifiedDate.Value)
+                Id = contract.Id,
+                Name = contract.Name,
+                Description = contract.Description,
+                Status = contract.Status.ToString(),
+                FileUrl = contract.FileUrl,
+                OrganizationId = contract.OrganizationId,
+                CreatedDate = Timestamp.FromDateTimeOffset(contract.CreatedDate),
+                LastModifiedDate = contract.LastModifiedDate != null
+                    ? Timestamp.FromDateTimeOffset(contract.LastModifiedDate.Value)
                     : null,
             };
 

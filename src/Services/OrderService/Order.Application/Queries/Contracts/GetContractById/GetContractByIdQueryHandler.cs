@@ -35,6 +35,7 @@ namespace Order.Application.Queries.Contracts.GetContractById
                 Id = contract.Id,
                 Name = contract.Name,
                 Description = contract.Description ?? string.Empty,
+                Status = contract.Status.ToString(),
                 FileUrl = contract.FileUrl ?? string.Empty,
                 Organization = new GrpcOrganizationInformation
                 {

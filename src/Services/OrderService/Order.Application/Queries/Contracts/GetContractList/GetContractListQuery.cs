@@ -11,5 +11,6 @@ namespace Order.Application.Queries.Contracts.GetContractList
         public string? OrderBy { get; set; }
         public bool IsDescending { get; set; }
         public int? OrganizationId { get; set; }
+        public Domain.Enums.ContractStatus? Status { get; set; }
     }
 }

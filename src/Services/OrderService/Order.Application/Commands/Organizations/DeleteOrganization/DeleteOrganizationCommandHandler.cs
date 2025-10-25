@@ -22,6 +22,7 @@ namespace Order.Application.Commands.Organizations.DeleteOrganization
             }
 
             organization.Status = Domain.Enums.OrganizationStatus.Archived;
+            organization.LastModifiedDate = DateTimeOffset.UtcNow;
 
             await _unitOfWork.Organizations.UpdateAsync(organization, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

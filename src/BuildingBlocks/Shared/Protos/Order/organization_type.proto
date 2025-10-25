@@ -5,7 +5,7 @@ option csharp_namespace = "Shared.Protos.Order";
 import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
 
-package order;
+package organization_type;
 
 service GrpcOrganizationTypeService {
     rpc GetPagedOrganizationType (GetOrganizationTypeParams) returns (GrpcPagedOrganizationTypeResponse) {

@@ -117,6 +117,7 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
 
                 order.CurriculumCount = order.SubscriptionOrderCurriculums?.Count ?? 0;
             }
+            order.LastModifiedDate = DateTimeOffset.UtcNow;
 
             // persist changes
             await _unitOfWork.OrganizationSubscriptionOrders.UpdateAsync(order, cancellationToken);

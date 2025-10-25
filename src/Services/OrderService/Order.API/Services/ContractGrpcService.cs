@@ -62,6 +62,9 @@ namespace Order.API.Services
                 Name = request.Name,
                 Description = request.Description,
                 FileBytes = request.File?.ToByteArray(),
+                Status = request.Status != Shared.Protos.Order.ContractStatus.Unspecified
+                    ? (Domain.Enums.ContractStatus)request.Status
+                    : null
                 //OrganizationId = request.OrganizationId
             };
 
@@ -93,6 +96,9 @@ namespace Order.API.Services
                 OrderBy = request.OrderBy,
                 IsDescending = request.SortDirection != null && request.SortDirection == SortDirection.Desc.ToString(),
                 OrganizationId = request.OrganizationId,
+                Status = request.Status != Shared.Protos.Order.ContractStatus.Unspecified
+                    ? (Domain.Enums.ContractStatus?)request.Status
+                    : null
             };
             var result = await _mediator.Send(query);
 
