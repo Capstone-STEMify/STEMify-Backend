@@ -5,7 +5,7 @@ using Sieve.Services;
 
 namespace Resource.Infrastructure.Persistence.Repositories
 {
-    public class LessonAssetRepository 
+    public class LessonAssetRepository
         : EfRepositoryBase<ResourceDbContext, LessonAsset, int>,
         ILessonAssetRepository
     {

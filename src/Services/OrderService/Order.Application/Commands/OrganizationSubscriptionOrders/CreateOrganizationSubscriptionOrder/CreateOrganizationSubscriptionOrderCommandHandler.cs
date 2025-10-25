@@ -4,7 +4,6 @@ using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
 using Order.Domain.Entities;
 using Shared.Protos.Order;
-using Shared.Protos.Resource;
 
 namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrganizationSubscriptionOrder
 {

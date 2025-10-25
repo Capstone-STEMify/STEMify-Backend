@@ -1,11 +1,10 @@
-using System.Security.Claims;
-using System.Threading.RateLimiting;
 using ApiGateway.Extensions;
 using ApiGateway.Middleware;
 using Microsoft.AspNetCore.RateLimiting;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
-using Yarp.ReverseProxy.Configuration;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
 using Yarp.ReverseProxy.Transforms;
 
 namespace ApiGateway

@@ -1,6 +1,5 @@
 ﻿using Infrastructure.Middlewares;
 using MassTransit;
-using Microsoft.Extensions.Configuration;
 
 namespace Resource.API.Extensions
 {
@@ -16,7 +15,7 @@ namespace Resource.API.Extensions
             services.AddRouting(opt => opt.LowercaseUrls = true);
 
             // *** Temporarily
-              
+
             services.AddCors(options =>
             {
                 options.AddPolicy(
