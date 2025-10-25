@@ -11,4 +11,14 @@ namespace Classroom.Application.Specifications.StudentProgress
             Query.Where(lp => lp.EnrollmentId == enrollmentId && lp.Status == ProgressStatus.Completed);
         }
     }
+
+    public class GetStudentSectionProgressByIdSpec : Specification<StudentSectionProgress>
+    {
+        public GetStudentSectionProgressByIdSpec(int id)
+        {
+            Query.Where(sp => sp.Id == id)
+                .Include(sp => sp.LessonProgress)
+                    .ThenInclude(lp => lp.Enrollment);
+        }
+    }
 }

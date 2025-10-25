@@ -13,5 +13,6 @@ namespace Classroom.Application.Common.Interfaces
         ISectionProgressRepository SectionProgress { get; }
         ICurriculumEnrollmentRepository CurriculumEnrollments { get; }
         ICertificateRepository Certificates { get; }
+        IStudentQuizRepository StudentQuizzes { get; }
     }
 }
