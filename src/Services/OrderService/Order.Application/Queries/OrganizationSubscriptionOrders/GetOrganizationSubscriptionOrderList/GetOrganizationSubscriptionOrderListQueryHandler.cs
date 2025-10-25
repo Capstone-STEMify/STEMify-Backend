@@ -95,6 +95,7 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
                 {
                     Id = dto.Id,
                     PlanName = dto.PlanName,
+                    OrganizationId = dto.OrganizationId,
                     PlanBillingCycleId = dto.PlanBillingCycleId,
                     ContractId = dto.ContractId,
                     ParentSubscriptionId = dto.ParentSubscriptionId ?? 0,
