@@ -523,7 +523,8 @@ namespace Classroom.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StudentSectionProgressId");
+                    b.HasIndex("StudentSectionProgressId")
+                        .IsUnique();
 
                     b.HasIndex("QuizId", "StudentSectionProgressId")
                         .IsUnique()
@@ -841,9 +842,9 @@ namespace Classroom.Infrastructure.Migrations
             modelBuilder.Entity("Classroom.Domain.Entities.StudentQuiz", b =>
                 {
                     b.HasOne("Classroom.Domain.Entities.StudentSectionProgress", null)
-                        .WithMany("StudentQuizzes")
-                        .HasForeignKey("StudentSectionProgressId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .WithOne("StudentQuiz")
+                        .HasForeignKey("Classroom.Domain.Entities.StudentQuiz", "StudentSectionProgressId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -913,7 +914,7 @@ namespace Classroom.Infrastructure.Migrations
 
             modelBuilder.Entity("Classroom.Domain.Entities.StudentSectionProgress", b =>
                 {
-                    b.Navigation("StudentQuizzes");
+                    b.Navigation("StudentQuiz");
                 });
 #pragma warning restore 612, 618
         }

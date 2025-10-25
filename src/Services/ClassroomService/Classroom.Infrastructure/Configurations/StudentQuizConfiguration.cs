@@ -41,10 +41,10 @@ namespace Classroom.Infrastructure.Configurations
                 .HasDefaultValue(0);
 
             // Relationships
-            builder.HasOne<StudentSectionProgress>() 
-                .WithMany(s => s.StudentQuizzes)
-                .HasForeignKey(sq => sq.StudentSectionProgressId)
-                .OnDelete(DeleteBehavior.Cascade);
+            builder.HasOne<StudentSectionProgress>()
+                .WithOne(s => s.StudentQuiz)
+                .HasForeignKey<StudentQuiz>(sq => sq.StudentSectionProgressId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Indexes
             builder.HasIndex(sq => new { sq.QuizId, sq.StudentSectionProgressId })
