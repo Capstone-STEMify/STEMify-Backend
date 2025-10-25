@@ -4,6 +4,7 @@ using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Features.StudentProgress.Commands.CreateLessonProgress;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.CourseEnrollments;
+using Classroom.Application.Specifications.CurriculumEnrollments;
 using Classroom.Domain.Entities;
 using Classroom.Domain.Enums;
 using Contracts.Abstractions.Persistence;
@@ -53,10 +54,10 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
             // Validate the course exists
             var course = await _courseCache.GetByIdAsync(request.CourseId, cancellationToken);
 
-            var spec = new GetLatestActiveCourseEnrollmentSpecification
-                            (request.StudentId, request.CourseId);
+            var courseEnrollmentSpec = new GetLatestActiveCourseEnrollmentSpecification
+                            (request.StudentId, request.CourseId, request.CurriculumEnrollmentId);
             var existingCourseEnrollment = await _unitOfWork.CourseEnrollments
-                .FirstOrDefaultAsync(spec, cancellationToken);
+                .FirstOrDefaultAsync(courseEnrollmentSpec, cancellationToken);
 
             if (existingCourseEnrollment != null)
                 throw new InvalidOperationException(
@@ -90,14 +91,24 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
 
             _logger.LogInformation("Created course enrollment with ID {CourseEnrollmentId}", courseEnrollment.Id);
 
-            foreach (var lessonId in course.LessonIds)
+            //await Parallel.ForEachAsync(course.LessonIds, cancellationToken, async (lessonId, ct) =>
+            //{
+            //    await _mediator.Send(new CreateLessonProgressCommand
+            //    {
+            //        CourseEnrollmentId = courseEnrollment.Id,
+            //        LessonId = lessonId,
+            //        Status = ProgressStatus.InProgress
+            //    }, ct);
+            //});
+
+            foreach(var lessonId in course.LessonIds)
             {
                 await _mediator.Send(new CreateLessonProgressCommand
                 {
                     CourseEnrollmentId = courseEnrollment.Id,
                     LessonId = lessonId,
                     Status = ProgressStatus.InProgress
-                }, cancellationToken);
+                });
             }
 
             var enrollmentModel = courseEnrollment.ToEnrollmentModel(course);

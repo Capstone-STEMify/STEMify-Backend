@@ -6,11 +6,12 @@ namespace Classroom.Application.Specifications.CourseEnrollments
 {
     public class GetLatestActiveCourseEnrollmentSpecification : Specification<CourseEnrollment>
     {
-        public GetLatestActiveCourseEnrollmentSpecification(Guid studentId, int courseId)
+        public GetLatestActiveCourseEnrollmentSpecification(Guid studentId, int courseId, int? curriculumEnrollmentId = null)
         {
             Query
                 .Where(e => e.StudentId == studentId
                          && e.CourseId == courseId
+                         && (curriculumEnrollmentId.HasValue ? e.CurriculumEnrollmentId == curriculumEnrollmentId : e.CurriculumEnrollmentId == null)
                          && e.Status != EnrollmentStatus.Dropped && e.Status != EnrollmentStatus.Failed)
                 .OrderByDescending(e => e.EnrolledAt);
         }

@@ -53,6 +53,11 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.UpdateCu
             // Update status curriculum enrollment
             if (request.Status.HasValue)
                 enrollment.Status = (EnrollmentStatus)request.Status;
+            if (request.ProgressPercentage.HasValue)
+                enrollment.ProgressPercentage = request.ProgressPercentage.Value;
+            if (request.Status.HasValue && request.Status.Value == EnrollmentStatus.Completed)
+                enrollment.CompletedAt = DateTime.UtcNow;
+
             await _unitOfWork.CurriculumEnrollments.UpdateAsync(enrollment, cancellationToken);
 
             // Nếu là InProgress thì update course enrollment đầu tiên

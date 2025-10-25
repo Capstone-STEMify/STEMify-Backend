@@ -45,7 +45,19 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateLessonPr
             ).SectionIds;
 
             // Add section progress for each section in the lesson
-            foreach (var sectionId in sectionIds)
+            //await Parallel.ForEachAsync(sectionIds, cancellationToken, async (sectionId, ct) =>
+            //{
+            //    var createSectionProgressCommand = new CreateSectionProgressCommand
+            //    {
+            //        StudentLessonProgressId = lessonProgress.Id,
+            //        SectionId = sectionId,
+            //        Status = request.Status,
+            //    };
+
+            //    await _mediator.Send(createSectionProgressCommand, ct);
+            //});
+
+            foreach(var sectionId in sectionIds)
             {
                 var createSectionProgressCommand = new CreateSectionProgressCommand
                 {
@@ -53,9 +65,8 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateLessonPr
                     SectionId = sectionId,
                     Status = request.Status,
                 };
-                await _mediator.Send(createSectionProgressCommand, cancellationToken);
+                await _mediator.Send(createSectionProgressCommand);
             }
-
             return Unit.Value;
         }
     }

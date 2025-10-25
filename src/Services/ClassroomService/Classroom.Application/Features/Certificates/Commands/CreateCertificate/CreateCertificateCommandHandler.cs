@@ -83,7 +83,6 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             {
                 UserId = Guid.Parse(request.User.UserId),
                 VerificationCode = verificationCode,
-                CourseEnrollmentId = enrollmentId,
                 CertificateType = request.CertificateType
             };
             if (request.CertificateType == Domain.Enums.CertificateType.Course)
