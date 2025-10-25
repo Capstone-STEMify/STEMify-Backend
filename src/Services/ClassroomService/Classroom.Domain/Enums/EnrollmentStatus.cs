@@ -2,9 +2,10 @@
 {
     public enum EnrollmentStatus
     {
-        NotStarted,
+        NotEnrolled,
         InProgress,
         Completed,
+        Failed,
         Dropped,
     }
 }

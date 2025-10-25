@@ -95,7 +95,6 @@ namespace Resource.Application.Handlers.Course
                                 AgeRangeId = course.AgeRangeId,
                                 CreatedDate = course.CreatedDate,
                                 LastModifiedDate = course.LastModifiedDate,
-                                Price = course.Price,
                                 AgeRangeLabel =
                                     course.AgeRange != null
                                         ? course.AgeRange.AgeRangeLabel

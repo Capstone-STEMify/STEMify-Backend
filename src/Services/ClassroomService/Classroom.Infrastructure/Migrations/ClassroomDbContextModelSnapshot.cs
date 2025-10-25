@@ -77,6 +77,38 @@ namespace Classroom.Infrastructure.Migrations
                     b.ToTable("Announcement", (string)null);
                 });
 
+            modelBuilder.Entity("Classroom.Domain.Entities.AnswerAttempt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnswerId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSelected")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("QuestionAttemptId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionAttemptId")
+                        .HasDatabaseName("IX_AnswerAttempt_QuestionAttempt");
+
+                    b.HasIndex("QuestionAttemptId", "AnswerId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_AnswerAttempt_QuestionAttempt_Answer");
+
+                    b.ToTable("AnswerAttempt", (string)null);
+                });
+
             modelBuilder.Entity("Classroom.Domain.Entities.Certificate", b =>
                 {
                     b.Property<int>("Id")
@@ -122,7 +154,8 @@ namespace Classroom.Infrastructure.Migrations
                     b.HasIndex("CourseEnrollmentId")
                         .IsUnique();
 
-                    b.HasIndex("CurriculumEnrollmentId");
+                    b.HasIndex("CurriculumEnrollmentId")
+                        .IsUnique();
 
                     b.HasIndex("VerificationCode")
                         .IsUnique();
@@ -154,6 +187,9 @@ namespace Classroom.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP")
                         .HasComment("Record creation timestamp");
+
+                    b.Property<int>("CurriculumId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
@@ -213,7 +249,7 @@ namespace Classroom.Infrastructure.Migrations
                     b.ToTable("Classroom", (string)null);
                 });
 
-            modelBuilder.Entity("Classroom.Domain.Entities.ClassroomResource", b =>
+            modelBuilder.Entity("Classroom.Domain.Entities.ClassroomStudent", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -222,26 +258,22 @@ namespace Classroom.Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("ClassroomId")
-                        .HasColumnType("integer")
-                        .HasComment("Foreign key to classroom");
+                        .HasColumnType("integer");
 
-                    b.Property<int>("CourseId")
-                        .HasColumnType("integer")
-                        .HasComment("Foreign key to course");
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasComment("Identifier for the student");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClassroomId")
-                        .HasDatabaseName("IX_ClassroomResources_ClassroomId");
+                    b.HasIndex("ClassroomId");
 
-                    b.HasIndex("CourseId")
-                        .HasDatabaseName("IX_ClassroomResources_ResourceId");
-
-                    b.HasIndex("ClassroomId", "CourseId")
-                        .IsUnique()
-                        .HasDatabaseName("IX_ClassroomResources_ClassroomResource_Unique");
-
-                    b.ToTable("ClassroomResource", (string)null);
+                    b.ToTable("ClassroomStudent", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.CourseEnrollment", b =>
@@ -258,6 +290,9 @@ namespace Classroom.Infrastructure.Migrations
                     b.Property<int>("CourseId")
                         .HasColumnType("integer")
                         .HasComment("Foreign key to course");
+
+                    b.Property<int?>("CurriculumEnrollmentId")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("EnrolledAt")
                         .HasColumnType("timestamp with time zone");
@@ -285,6 +320,8 @@ namespace Classroom.Infrastructure.Migrations
                     b.HasIndex("CourseId")
                         .HasDatabaseName("IX_Enrollments_CourseId");
 
+                    b.HasIndex("CurriculumEnrollmentId");
+
                     b.HasIndex("Status")
                         .HasDatabaseName("IX_Enrollments_Status");
 
@@ -301,6 +338,9 @@ namespace Classroom.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ClassroomId")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("timestamp with time zone");
@@ -331,6 +371,78 @@ namespace Classroom.Infrastructure.Migrations
                     b.ToTable("CurriculumEnrollments", (string)null);
                 });
 
+            modelBuilder.Entity("Classroom.Domain.Entities.QuizAttempt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttemptNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<int>("StudentQuizId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("TotalScore")
+                        .HasColumnType("numeric(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentQuizId")
+                        .HasDatabaseName("IX_QuizAttempt_StudentQuiz");
+
+                    b.HasIndex("StudentQuizId", "AttemptNumber")
+                        .IsUnique()
+                        .HasDatabaseName("IX_QuizAttempt_StudentQuiz_AttemptNumber");
+
+                    b.ToTable("QuizAttempt", (string)null);
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.QuizQuestionAttempt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("QuizAttemptId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("Score")
+                        .HasColumnType("numeric(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuizAttemptId")
+                        .HasDatabaseName("IX_QuizQuestionAttempt_QuizAttempt");
+
+                    b.HasIndex("QuizAttemptId", "QuestionId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_QuizQuestionAttempt_QuizAttempt_Question");
+
+                    b.ToTable("QuizQuestionAttempt", (string)null);
+                });
+
             modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>
                 {
                     b.Property<int>("Id")
@@ -354,7 +466,7 @@ namespace Classroom.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)")
-                        .HasComment("Progress status: NotStarted, InProgress, Completed, Submitted, Failed.");
+                        .HasComment("Progress status: InProgress, Completed, Failed.");
 
                     b.HasKey("Id");
 
@@ -364,6 +476,62 @@ namespace Classroom.Infrastructure.Migrations
                         .HasDatabaseName("IX_StudentLessonProgress_Status");
 
                     b.ToTable("StudentLessonProgress", (string)null);
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentQuiz", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("AttemptCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal?>("FinalScore")
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<int?>("MaxAttemptAllowed")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("QuizId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("StudentSectionProgressId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TimeLimitMinutes")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentSectionProgressId")
+                        .IsUnique();
+
+                    b.HasIndex("QuizId", "StudentSectionProgressId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_StudentQuiz_Quiz_SectionProgress");
+
+                    b.ToTable("StudentQuiz", (string)null);
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.StudentSectionProgress", b =>
@@ -589,6 +757,17 @@ namespace Classroom.Infrastructure.Migrations
                     b.Navigation("Classroom");
                 });
 
+            modelBuilder.Entity("Classroom.Domain.Entities.AnswerAttempt", b =>
+                {
+                    b.HasOne("Classroom.Domain.Entities.QuizQuestionAttempt", "QuestionAttempt")
+                        .WithMany("AnswerAttempts")
+                        .HasForeignKey("QuestionAttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("QuestionAttempt");
+                });
+
             modelBuilder.Entity("Classroom.Domain.Entities.Certificate", b =>
                 {
                     b.HasOne("Classroom.Domain.Entities.CourseEnrollment", "CourseEnrollment")
@@ -597,8 +776,8 @@ namespace Classroom.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Classroom.Domain.Entities.CurriculumEnrollment", "CurriculumEnrollment")
-                        .WithMany("Certificates")
-                        .HasForeignKey("CurriculumEnrollmentId")
+                        .WithOne("Certificate")
+                        .HasForeignKey("Classroom.Domain.Entities.Certificate", "CurriculumEnrollmentId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("CourseEnrollment");
@@ -606,16 +785,48 @@ namespace Classroom.Infrastructure.Migrations
                     b.Navigation("CurriculumEnrollment");
                 });
 
-            modelBuilder.Entity("Classroom.Domain.Entities.ClassroomResource", b =>
+            modelBuilder.Entity("Classroom.Domain.Entities.ClassroomStudent", b =>
                 {
                     b.HasOne("Classroom.Domain.Entities.Classroom", "Classroom")
-                        .WithMany("Resources")
+                        .WithMany("ClassroomStudents")
                         .HasForeignKey("ClassroomId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("FK_ClassroomResources_Classroom");
+                        .HasConstraintName("FK_ClassroomStudents_Classroom");
 
                     b.Navigation("Classroom");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.CourseEnrollment", b =>
+                {
+                    b.HasOne("Classroom.Domain.Entities.CurriculumEnrollment", "CurriculumEnrollment")
+                        .WithMany("CourseEnrollments")
+                        .HasForeignKey("CurriculumEnrollmentId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("CurriculumEnrollment");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.QuizAttempt", b =>
+                {
+                    b.HasOne("Classroom.Domain.Entities.StudentQuiz", "StudentQuiz")
+                        .WithMany("QuizAttempts")
+                        .HasForeignKey("StudentQuizId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StudentQuiz");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.QuizQuestionAttempt", b =>
+                {
+                    b.HasOne("Classroom.Domain.Entities.QuizAttempt", "QuizAttempt")
+                        .WithMany("QuestionAttempts")
+                        .HasForeignKey("QuizAttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("QuizAttempt");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>
@@ -627,6 +838,15 @@ namespace Classroom.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Enrollment");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentQuiz", b =>
+                {
+                    b.HasOne("Classroom.Domain.Entities.StudentSectionProgress", null)
+                        .WithOne("StudentQuiz")
+                        .HasForeignKey("Classroom.Domain.Entities.StudentQuiz", "StudentSectionProgressId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.StudentSectionProgress", b =>
@@ -656,7 +876,7 @@ namespace Classroom.Infrastructure.Migrations
                 {
                     b.Navigation("Annoucements");
 
-                    b.Navigation("Resources");
+                    b.Navigation("ClassroomStudents");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.CourseEnrollment", b =>
@@ -668,12 +888,34 @@ namespace Classroom.Infrastructure.Migrations
 
             modelBuilder.Entity("Classroom.Domain.Entities.CurriculumEnrollment", b =>
                 {
-                    b.Navigation("Certificates");
+                    b.Navigation("Certificate");
+
+                    b.Navigation("CourseEnrollments");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.QuizAttempt", b =>
+                {
+                    b.Navigation("QuestionAttempts");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.QuizQuestionAttempt", b =>
+                {
+                    b.Navigation("AnswerAttempts");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.StudentLessonProgress", b =>
                 {
                     b.Navigation("SectionProgress");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentQuiz", b =>
+                {
+                    b.Navigation("QuizAttempts");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.StudentSectionProgress", b =>
+                {
+                    b.Navigation("StudentQuiz");
                 });
 #pragma warning restore 612, 618
         }

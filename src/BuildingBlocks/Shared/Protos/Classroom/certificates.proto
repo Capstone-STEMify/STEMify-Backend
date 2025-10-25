@@ -82,7 +82,7 @@ message GrpcCertificateModel {
   string userId = 2;
   google.protobuf.Int32Value courseEnrollmentId = 3;
   google.protobuf.Int32Value curriculumEnrollmentId = 4;
-  CertificateType certificateType = 5;
+  string certificateType = 5;
   google.protobuf.Timestamp issueDate = 6;
   string verificationCode = 7;
   string certificateUrl = 8;

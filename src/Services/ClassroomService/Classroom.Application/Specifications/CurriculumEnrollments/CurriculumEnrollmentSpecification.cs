@@ -11,7 +11,7 @@ namespace Classroom.Application.Specifications.CurriculumEnrollments
             Query
                 .Where(e => e.StudentId == studentId
                          && e.CurriculumId == curriculumId
-                         && e.Status != EnrollmentStatus.Dropped)
+                         && e.Status != EnrollmentStatus.Dropped && e.Status != EnrollmentStatus.Failed)
                 .OrderByDescending(e => e.EnrolledAt);
         }
     }
@@ -22,6 +22,21 @@ namespace Classroom.Application.Specifications.CurriculumEnrollments
         {
             Query
                 .Where(e => e.Id == enrollmentId);
+        }
+    }
+
+    public class GetCurriculumEnrollmentByClassroomIdSpecification : Specification<CurriculumEnrollment>
+    {
+        public GetCurriculumEnrollmentByClassroomIdSpecification(int classroomId)
+        {
+            Query
+                .Where(e => e.ClassroomId == classroomId)
+                .Include(e => e.CourseEnrollments)
+                    .ThenInclude(ce => ce.LessonProgress)
+                        .ThenInclude(lp => lp.SectionProgress)
+                            .ThenInclude(sp => sp.StudentQuiz!)
+                                .ThenInclude(sq => sq.QuizAttempts)
+                                    .ThenInclude(qa => qa.QuestionAttempts);
         }
     }
 }

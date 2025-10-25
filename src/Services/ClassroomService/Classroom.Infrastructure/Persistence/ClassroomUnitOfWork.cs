@@ -27,11 +27,6 @@ namespace Classroom.Infrastructure.Persistence
         public ICourseEnrollmentRepository CourseEnrollments { get; }
 
         /// <summary>
-        /// Classroom resource repository - injected via DI
-        /// </summary>
-        public IClassroomResourceRepository ClassroomResources { get; }
-
-        /// <summary>
         /// Lesson progress repository - injected via DI
         /// </summary>
         public ILessonProgressRepository LessonProgress { get; }
@@ -43,6 +38,8 @@ namespace Classroom.Infrastructure.Persistence
 
         public ICurriculumEnrollmentRepository CurriculumEnrollments { get; }
         public ICertificateRepository Certificates { get; }
+        public IStudentQuizRepository StudentQuizzes { get; }
+        public IQuizAttemptRepository QuizAttempts { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -55,11 +52,12 @@ namespace Classroom.Infrastructure.Persistence
             IAnnoucementRepository annoucementRepository,
             IClassroomRepository classroomRepository,
             ICourseEnrollmentRepository enrollmentRepository,
-            IClassroomResourceRepository classroomResourceRepository,
             ILessonProgressRepository lessonProgressRepository,
             ICurriculumEnrollmentRepository curriculumEnrollmentRepository,
             ICertificateRepository certificateRepository,
-            ISectionProgressRepository sectionProgressRepository
+            ISectionProgressRepository sectionProgressRepository,
+            IStudentQuizRepository studentQuizRepository,
+            IQuizAttemptRepository quizAttemptRepository
         )
         {
             _context = context;
@@ -74,9 +72,6 @@ namespace Classroom.Infrastructure.Persistence
             CourseEnrollments =
                 enrollmentRepository
                 ?? throw new ArgumentNullException(nameof(enrollmentRepository));
-            ClassroomResources =
-                classroomResourceRepository
-                ?? throw new ArgumentNullException(nameof(classroomResourceRepository));
             LessonProgress =
                 lessonProgressRepository
                 ?? throw new ArgumentNullException(nameof(lessonProgressRepository));
@@ -89,6 +84,8 @@ namespace Classroom.Infrastructure.Persistence
             Certificates =
                 certificateRepository
                 ?? throw new ArgumentNullException(nameof(certificateRepository));
+            StudentQuizzes = studentQuizRepository;
+            QuizAttempts = quizAttemptRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()

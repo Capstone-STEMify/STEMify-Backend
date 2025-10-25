@@ -49,8 +49,8 @@ enum ContentStatus {
 
 enum ContentType {
     TEXT = 0;
-    VIDEO = 1;
-    DOCUMENT = 2;
+    QUIZ = 1;
+    ASSIGNMENT = 2;
 }
 
 message Content {
@@ -119,6 +119,7 @@ message ContentResponse {
     google.protobuf.Int64Value passingMarks = 12;
     google.protobuf.Int32Value timeLimitInMinutes = 13;
     google.protobuf.Int32Value quizId = 14;
+    google.protobuf.Int32Value durationDays = 15;
 }
 
 message PagedContentList {

@@ -1,5 +1,5 @@
-﻿using Contracts.Domains;
-using Shared.Enums;
+﻿using Classroom.Domain.Enums;
+using Contracts.Domains;
 
 namespace Classroom.Domain.Entities
 {
@@ -7,7 +7,7 @@ namespace Classroom.Domain.Entities
     {
         public int EnrollmentId { get; set; }
         public int LessonId { get; set; }
-        public ProgressStatus Status { get; set; } = ProgressStatus.NotStarted;
+        public ProgressStatus Status { get; set; }
         public DateTime? CompletedAt { get; set; }
 
         /// Navigation properties

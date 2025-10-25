@@ -11,6 +11,7 @@ namespace Classroom.Domain.Entities
 
         [Required]
         public int CurriculumId { get; set; }
+        public int? ClassroomId { get; set; }
 
         public DateTime EnrolledAt { get; set; } = DateTime.UtcNow;
 
@@ -22,6 +23,7 @@ namespace Classroom.Domain.Entities
         public int ProgressPercentage { get; set; } = 0;
 
         // Navigation
-        public ICollection<Certificate> Certificates { get; set; } = new List<Certificate>();
+        public Certificate? Certificate { get; set; } 
+        public virtual ICollection<CourseEnrollment> CourseEnrollments { get; set; } = [];
     }
 }

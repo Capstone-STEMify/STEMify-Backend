@@ -48,53 +48,53 @@ namespace Resource.Application.Commands.Content
                                 context.AddFailure("For Text content, no file should be uploaded.");
                             }
                         }
-                        else if (command.ContentType == ContentType.Video)
-                        {
-                            if (
-                                string.IsNullOrEmpty(command.FileName)
-                                || command.FileBytes == null
-                                || command.FileBytes.Length == 0
-                            )
-                            {
-                                context.AddFailure("For Video content, a file must be uploaded.");
-                            }
-                            else if (
-                                ext != ".mp4"
-                                && ext != ".avi"
-                                && ext != ".mov"
-                                && ext != ".mkv"
-                            )
-                            {
-                                context.AddFailure(
-                                    "Video content must be a common video file (.mp4, .avi, .mov, .mkv)."
-                                );
-                            }
-                        }
-                        else if (command.ContentType == ContentType.Document)
-                        {
-                            if (
-                                string.IsNullOrEmpty(command.FileName)
-                                || command.FileBytes == null
-                                || command.FileBytes.Length == 0
-                            )
-                            {
-                                context.AddFailure(
-                                    "For Document content, a file must be uploaded."
-                                );
-                            }
-                            else if (
-                                ext != ".pdf"
-                                && ext != ".doc"
-                                && ext != ".docx"
-                                && ext != ".ppt"
-                                && ext != ".pptx"
-                            )
-                            {
-                                context.AddFailure(
-                                    "Document content must be a document file (.pdf, .doc, .docx, .ppt, .pptx)."
-                                );
-                            }
-                        }
+                        //else if (command.ContentType == ContentType.Video)
+                        //{
+                        //    if (
+                        //        string.IsNullOrEmpty(command.FileName)
+                        //        || command.FileBytes == null
+                        //        || command.FileBytes.Length == 0
+                        //    )
+                        //    {
+                        //        context.AddFailure("For Video content, a file must be uploaded.");
+                        //    }
+                        //    else if (
+                        //        ext != ".mp4"
+                        //        && ext != ".avi"
+                        //        && ext != ".mov"
+                        //        && ext != ".mkv"
+                        //    )
+                        //    {
+                        //        context.AddFailure(
+                        //            "Video content must be a common video file (.mp4, .avi, .mov, .mkv)."
+                        //        );
+                        //    }
+                        //}
+                        //else if (command.ContentType == ContentType.Document)
+                        //{
+                        //    if (
+                        //        string.IsNullOrEmpty(command.FileName)
+                        //        || command.FileBytes == null
+                        //        || command.FileBytes.Length == 0
+                        //    )
+                        //    {
+                        //        context.AddFailure(
+                        //            "For Document content, a file must be uploaded."
+                        //        );
+                        //    }
+                        //    else if (
+                        //        ext != ".pdf"
+                        //        && ext != ".doc"
+                        //        && ext != ".docx"
+                        //        && ext != ".ppt"
+                        //        && ext != ".pptx"
+                        //    )
+                        //    {
+                        //        context.AddFailure(
+                        //            "Document content must be a document file (.pdf, .doc, .docx, .ppt, .pptx)."
+                        //        );
+                        //    }
+                        //}
                     }
                 );
         }

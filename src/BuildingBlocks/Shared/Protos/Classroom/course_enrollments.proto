@@ -42,6 +42,7 @@ message CreateCourseEnrollmentRequest {
 	string studentId = 1;
 	int32 courseId = 2;
 	string status = 3;
+	google.protobuf.Int32Value curriculumEnrollmentId = 4;
 }
 
 message UpdateCourseEnrollmentRequest {
