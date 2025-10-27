@@ -43,6 +43,11 @@ COPY src/Services/PaymentService/Payment.Application/Payment.Application.csproj 
 COPY src/Services/PaymentService/Payment.Domain/Payment.Domain.csproj src/Services/PaymentService/Payment.Domain/Payment.Domain.csproj
 COPY src/Services/PaymentService/Payment.Infrastructure/Payment.Infrastructure.csproj src/Services/PaymentService/Payment.Infrastructure/Payment.Infrastructure.csproj
 
+# Emulator Service
+COPY src/Services/EmulatorService/Emulator.API/Emulator.API.csproj src/Services/EmulatorService/Emulator.API/Emulator.API.csproj
+COPY src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj
+COPY src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj
+
 # Cart Service
 COPY src/Services/CartService/Cart.API/Cart.API.csproj src/Services/CartService/Cart.API/Cart.API.csproj
 COPY src/Services/CartService/Cart.Application/Cart.Application.csproj src/Services/CartService/Cart.Application/Cart.Application.csproj
