@@ -1,0 +1,123 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Order";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "Protos/Order/organization.proto";
+
+package license_assignment;
+
+service GrpcLicenseAssignmentService {
+    rpc CreateLicenseAssignment (CreateLicenseAssignmentRequest) returns (GrpcLicenseAssignmentResponse) {
+        option (google.api.http) = {
+            post: "/api/license-assignments"
+            body: "*"
+        };
+    }
+
+    rpc UpdateLicenseAssignment (UpdateLicenseAssignmentRequest) returns (GrpcLicenseAssignmentResponse) {
+        option (google.api.http) = {
+            patch: "/api/license-assignments/{id}"
+            body: "*"
+        };
+    }
+
+    rpc DeleteLicenseAssignment (DeleteLicenseAssignmentRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/license-assignments/{id}"
+        };
+    }
+
+    rpc GetLicenseAssignmentById (GetLicenseAssignmentRequest) returns (GrpcLicenseAssignmentDetail) {
+        option (google.api.http) = {
+            get: "/api/license-assignments/{id}"
+        };
+    }
+
+    rpc GetPagedLicenseAssignment (GetLicenseAssignmentParams) returns (GrpcPagedLicenseAssignmentResponse) {
+        option (google.api.http) = {
+            get: "/api/license-assignments"
+        };
+    }
+}
+
+message CreateLicenseAssignmentRequest {
+    int32 organizationSubscriptionOrderId = 1;
+    string userId = 2;
+    LicenseType type = 3;
+}
+
+message UpdateLicenseAssignmentRequest {
+    int32 id = 1;
+    LicenseAssignmentStatus status = 2;
+}
+
+message DeleteLicenseAssignmentRequest {
+    int32 id = 1;
+}
+
+message GetLicenseAssignmentRequest {
+    int32 id = 1;
+}
+
+message GetLicenseAssignmentParams {
+    google.protobuf.Int32Value pageNumber = 1;
+    google.protobuf.Int32Value pageSize = 2;
+    google.protobuf.StringValue search = 3;
+    google.protobuf.StringValue orderBy = 4;
+    google.protobuf.StringValue sortDirection = 5;
+    google.protobuf.Int32Value organizationSubscriptionOrderId = 6;
+    google.protobuf.StringValue userId = 7;
+    LicenseAssignmentStatus status = 8;
+    LicenseType type = 9;
+}
+
+message GrpcLicenseAssignmentResponse {
+    GrpcLicenseAssignmentModel licenseAssignment = 1;
+}
+
+message GrpcPagedLicenseAssignmentResponse {
+    repeated GrpcLicenseAssignmentModel items = 1;
+    int32 totalCount = 2;
+    int32 pageNumber = 3;
+    int32 pageSize = 4;
+    int32 totalPages = 5;
+}
+
+message GrpcLicenseAssignmentModel {
+    int32 id = 1;
+    int32 organizationSubscriptionOrderId = 2;
+    string userId = 3;
+    google.protobuf.Timestamp assignedAt = 4;
+    google.protobuf.Timestamp revokedAt = 5;
+    string status = 6;
+    string type = 7;
+}
+
+message GrpcLicenseAssignmentDetail {
+    int32 id = 1;
+    int32 organizationSubscriptionOrderId = 2;
+    string userId = 3;
+    google.protobuf.Timestamp assignedAt = 4;
+    google.protobuf.Timestamp revokedAt = 5;
+    string status = 6;
+    string type = 7;
+}
+
+enum LicenseAssignmentStatus {
+    LICENSE_STATUS_UNSPECIFIED = 0;
+    PENDING = 1;
+    ACTIVE = 2;
+    REVOKED = 3;
+    EXPIRED = 4;
+}
+
+enum LicenseType {
+    LICENSE_TYPE_UNSPECIFIED = 0;
+    STUDENT = 1;
+    TEACHER = 2;
+    ORGANIZATIONADMIN = 3;
+}

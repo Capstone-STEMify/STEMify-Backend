@@ -3,7 +3,6 @@ using MediatR;
 using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
 using Order.Application.Specifications;
-using Order.Domain.Enums;
 using Shared.Protos.Order;
 using Shared.Protos.Product;
 using Shared.Protos.Resource;
@@ -71,13 +70,13 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
             {
                 currentStudentSeats = organization.LicenseAssignments.Count(la =>
                     la.OrganizationSubscriptionOrderId == organization.Id &&
-                    la.LicenseType == LicenseType.Student &&
-                    (la.Status == LicenseAssignmentStatus.Active || la.Status == LicenseAssignmentStatus.Pending));
+                    la.LicenseType == Domain.Enums.LicenseType.Student &&
+                    (la.Status == Domain.Enums.LicenseAssignmentStatus.Active || la.Status == Domain.Enums.LicenseAssignmentStatus.Pending));
 
                 currentTeacherSeats = organization.LicenseAssignments.Count(la =>
                     la.OrganizationSubscriptionOrderId == organization.Id &&
-                    la.LicenseType == LicenseType.Teacher &&
-                    (la.Status == LicenseAssignmentStatus.Active || la.Status == LicenseAssignmentStatus.Pending));
+                    la.LicenseType == Domain.Enums.LicenseType.Teacher &&
+                    (la.Status == Domain.Enums.LicenseAssignmentStatus.Active || la.Status == Domain.Enums.LicenseAssignmentStatus.Pending));
             }
 
             grpcOrganizationSubscriptionOrder.CurrentStudentSeats = currentStudentSeats;
