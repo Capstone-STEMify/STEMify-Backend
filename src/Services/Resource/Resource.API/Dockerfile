@@ -38,6 +38,11 @@ COPY src/Services/OrderService/Order.Application/Order.Application.csproj src/Se
 COPY src/Services/OrderService/Order.Domain/Order.Domain.csproj src/Services/OrderService/Order.Domain/Order.Domain.csproj
 COPY src/Services/OrderService/Order.Infrastructure/Order.Infrastructure.csproj src/Services/OrderService/Order.Infrastructure/Order.Infrastructure.csproj
 
+# Emulator Service
+COPY src/Services/EmulatorService/Emulator.API/Emulator.API.csproj src/Services/EmulatorService/Emulator.API/Emulator.API.csproj
+COPY src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj
+COPY src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj
+
 # Payment Service
 COPY src/Services/PaymentService/Payment.API/Payment.API.csproj src/Services/PaymentService/Payment.API/Payment.API.csproj
 COPY src/Services/PaymentService/Payment.Application/Payment.Application.csproj src/Services/PaymentService/Payment.Application/Payment.Application.csproj
