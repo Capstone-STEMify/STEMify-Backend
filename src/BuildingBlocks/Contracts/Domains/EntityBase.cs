@@ -1,6 +1,4 @@
-﻿using Contracts.Domains.Interfaces;
-
-namespace Contracts.Domains
+﻿namespace Contracts.Domains
 {
     public abstract class EntityBase<TKey> : Interfaces.EntityBase<TKey>
     {

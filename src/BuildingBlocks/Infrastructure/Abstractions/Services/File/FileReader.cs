@@ -1,5 +1,5 @@
-﻿using System.Text;
-using Contracts.Abstractions.Services;
+﻿using Contracts.Abstractions.Services;
+using System.Text;
 using SystemFile = System.IO;
 
 namespace Infrastructure.Abstractions.Services.File

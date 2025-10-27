@@ -65,13 +65,13 @@ public static class ServiceCollectionExtensions
     {
         // Configure email settings
         services.Configure<IEmailSettings>(configuration.GetSection(sectionName));
-        
+
         // Validate configuration on startup
         services.AddSingleton<IValidateOptions<IEmailSettings>, ValidateEmailSettings>();
-        
+
         // Register email template service
         services.AddSingleton<IEmailTemplateService, EmailTemplateService>();
-        
+
         // Register email service
         services.AddScoped<IEmailService, EmailService>();
 
@@ -90,16 +90,16 @@ public static class ServiceCollectionExtensions
     {
         var emailSettings = new SMTPEmailSetting();
         configureSettings(emailSettings);
-        
+
         // Validate settings
         emailSettings.Validate();
-        
+
         // Register as singleton
         services.AddSingleton<IEmailSettings>(emailSettings);
-        
+
         // Register email template service
         services.AddSingleton<IEmailTemplateService, EmailTemplateService>();
-        
+
         // Register email service
         services.AddScoped<IEmailService, EmailService>();
 
@@ -114,7 +114,7 @@ public static class ServiceCollectionExtensions
         services.AddPollyResilience(configuration);
         services.AddCustomHealthChecks();
         services.AddIdempotency();
-        
+
         // Add email service if configuration exists
         if (configuration.GetSection(SMTPEmailSetting.SectionName).Exists())
         {

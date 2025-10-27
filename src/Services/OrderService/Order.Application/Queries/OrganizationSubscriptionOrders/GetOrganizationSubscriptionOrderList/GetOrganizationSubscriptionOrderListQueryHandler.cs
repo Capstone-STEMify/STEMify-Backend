@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Order.Application.Common.Interfaces;
 using Order.Application.Models;
 using Order.Domain.Entities;
-using Order.Domain.Enums;
 using Shared.Protos.Order;
 using System.Linq.Expressions;
 
@@ -65,12 +64,12 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
                        Status = o.Status,
                        CurrentStudentSeats = o.LicenseAssignments.Count(la =>
                            la.OrganizationSubscriptionOrderId == o.Id &&
-                           la.LicenseType == LicenseType.Student &&
-                           (la.Status == LicenseAssignmentStatus.Active || la.Status == LicenseAssignmentStatus.Pending)),
+                           la.LicenseType == Domain.Enums.LicenseType.Student &&
+                           (la.Status == Domain.Enums.LicenseAssignmentStatus.Active || la.Status == Domain.Enums.LicenseAssignmentStatus.Pending)),
                        CurrentTeacherSeats = o.LicenseAssignments.Count(la =>
                            la.OrganizationSubscriptionOrderId == o.Id &&
-                           la.LicenseType == LicenseType.Teacher &&
-                           (la.Status == LicenseAssignmentStatus.Active || la.Status == LicenseAssignmentStatus.Pending)),
+                           la.LicenseType == Domain.Enums.LicenseType.Teacher &&
+                           (la.Status == Domain.Enums.LicenseAssignmentStatus.Active || la.Status == Domain.Enums.LicenseAssignmentStatus.Pending)),
                        CreatedDate = o.CreatedDate,
                        LastModifiedDate = o.LastModifiedDate,
                    });
