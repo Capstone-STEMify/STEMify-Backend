@@ -1,6 +1,4 @@
 using System.Diagnostics.Metrics;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace Common.Logging.Extensions;
 
@@ -15,7 +13,7 @@ public static class MetricsExtensions
     );
 
     public static readonly Counter<long> UserLogins = _meter.CreateCounter<long>(
-        "user_logins_total", 
+        "user_logins_total",
         "Total number of user logins"
     );
 
@@ -117,7 +115,7 @@ public static class MetricsExtensions
     // Helper methods for common operations
     public static void RecordUserRegistration(string userId, string userType)
     {
-        UserRegistrations.Add(1, new KeyValuePair<string, object?>("user_id", userId), 
+        UserRegistrations.Add(1, new KeyValuePair<string, object?>("user_id", userId),
                                     new KeyValuePair<string, object?>("user_type", userType));
     }
 

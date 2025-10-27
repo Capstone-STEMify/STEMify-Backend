@@ -18,7 +18,7 @@ public class EmailTemplateService : IEmailTemplateService
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _templates = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         _placeholderRegex = new Regex(@"\{\{(\w+)\}\}", RegexOptions.Compiled);
-        
+
         LoadDefaultTemplates();
     }
 
@@ -32,9 +32,9 @@ public class EmailTemplateService : IEmailTemplateService
 
         var template = _templates[templateName];
         var processedTemplate = await ProcessTemplateContentAsync(template, templateData ?? new Dictionary<string, object>());
-        
+
         _logger.LogDebug("Processed template '{TemplateName}' with {DataCount} data items", templateName, templateData?.Count ?? 0);
-        
+
         return processedTemplate;
     }
 
@@ -75,7 +75,7 @@ public class EmailTemplateService : IEmailTemplateService
             {
                 var templateName = Path.GetFileNameWithoutExtension(filePath);
                 var templateContent = await File.ReadAllTextAsync(filePath);
-                
+
                 RegisterTemplate(templateName, templateContent);
             }
 
@@ -100,12 +100,12 @@ public class EmailTemplateService : IEmailTemplateService
             var result = _placeholderRegex.Replace(template, match =>
             {
                 var key = match.Groups[1].Value;
-                
+
                 if (data.ContainsKey(key))
                 {
                     return data[key]?.ToString() ?? string.Empty;
                 }
-                
+
                 // If no data found, keep the placeholder for debugging
                 _logger.LogDebug("Template placeholder '{Key}' not found in data", key);
                 return match.Value;
