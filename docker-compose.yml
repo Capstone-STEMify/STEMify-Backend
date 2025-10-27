@@ -26,14 +26,14 @@ services:
   #     start_period: 30s
   #   restart: unless-stopped
   mongo:
-        image: mongo
-        environment:
-            - MONGO_INITDB_ROOT_USERNAME=root
-            - MONGO_INITDB_ROOT_PASSWORD=mongopw
-        ports:
-            - 27017:27017
-        volumes:
-            - mongodata:/var/lib/mongodb/data
+    image: mongo
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=mongopw
+    ports:
+      - 27017:27017
+    volumes:
+      - mongodata:/var/lib/mongodb/data
   redis:
     image: redis:latest
     ports:
