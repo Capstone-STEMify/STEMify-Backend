@@ -38,7 +38,7 @@ services:
     image: redis:latest
     ports:
       - 6379:6379
-    command: [ 'redis-server', '--appendonly', 'yes' ]
+    command: ['redis-server', '--appendonly', 'yes']
     volumes:
       - redis-data:/data
   redis-commander:
@@ -156,6 +156,11 @@ services:
       - RedisConfig__Password=secret
       - RedisConfig__Ssl=false
       - GrpcIdentityUrl=http://identity-api-service:5002
+      - GrpcResourceUrl=http://resource-service:5003
+      - GrpcProductUrl=http://product-service:5005
+      - Cloudinary__CloudName=${CLOUDINARY_CLOUD_NAME}
+      - Cloudinary__ApiKey=${CLOUDINARY_API_KEY}
+      - Cloudinary__ApiSecret=${CLOUDINARY_API_SECRET}
     ports:
       - 7006:80
       - 5006:5006
