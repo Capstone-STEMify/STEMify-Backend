@@ -77,10 +77,9 @@ namespace Classroom.Application.Features.StudentQuiz.Commands.UpdateStudentQuizA
             QuizResponse quiz,
             List<QuestionAttemptCommand> requestAttempts)
         {
-            var attempts = new List<QuizQuestionAttempt>();
-            decimal totalPoints = 0;
+            var questionAttempts = new List<QuizQuestionAttempt>();
+            decimal totalPoints = 0m;
             decimal quizTotalPoints = quiz.Questions.Sum(q => q.Points);
-            decimal totalScore = 0;
 
             foreach (var req in requestAttempts)
             {
@@ -88,25 +87,47 @@ namespace Classroom.Application.Features.StudentQuiz.Commands.UpdateStudentQuizA
                 if (quizQuestion == null)
                     continue;
 
-                bool isCorrect = CheckAnswerCorrectness(quizQuestion, req.AnswerIds);
-                decimal score = isCorrect ? quizQuestion.Points : 0;
-
-                attempts.Add(new QuizQuestionAttempt
+                // Tạo danh sách AnswerAttempt cho từng answer được chọn
+                var answerAttempts = new List<AnswerAttempt>();
+                foreach (var answer in quizQuestion.Answers)
                 {
-                    QuestionId = req.QuestionId,
-                    IsCorrect = isCorrect,
-                    Score = score
-                });
+                    bool isSelected = req.AnswerIds.Contains(answer.Id);
+                    bool isCorrect = answer.IsCorrect;
 
+                    answerAttempts.Add(new AnswerAttempt
+                    {
+                        AnswerId = answer.Id,
+                        IsSelected = isSelected,
+                        IsCorrect = isCorrect
+                    });
+                }
+
+                // Kiểm tra đúng sai ở cấp độ câu hỏi
+                bool isQuestionCorrect = CheckAnswerCorrectness(quizQuestion, req.AnswerIds);
+
+                // Tính điểm
+                decimal score = isQuestionCorrect ? quizQuestion.Points : 0;
                 totalPoints += score;
+
+                // Gộp thành QuestionAttempt
+                var questionAttempt = new QuizQuestionAttempt
+                {
+                    QuestionId = quizQuestion.Id,
+                    IsCorrect = isQuestionCorrect,
+                    Score = score,
+                    AnswerAttempts = answerAttempts
+                };
+
+                questionAttempts.Add(questionAttempt);
             }
 
-            totalScore = quizTotalPoints == 0 ? 0 : Math.Round(totalPoints / quizTotalPoints * 100, 2);
+            // Tổng điểm (%)
+            decimal totalScore = quizTotalPoints == 0 ? 0 : Math.Round(totalPoints / quizTotalPoints * 100, 2);
 
-            return (attempts, totalScore);
+            return (questionAttempts, totalScore);
         }
 
-        private static bool CheckAnswerCorrectness(QuestionResponse quizQuestion, List<int> answerIds)
+        private static bool CheckAnswerCorrectness(QuestionResponse quizQuestion, List<int> selectedAnswerIds)
         {
             var correctIds = quizQuestion.Answers
                 .Where(a => a.IsCorrect)
@@ -114,7 +135,9 @@ namespace Classroom.Application.Features.StudentQuiz.Commands.UpdateStudentQuizA
                 .OrderBy(id => id)
                 .ToList();
 
-            var submittedIds = answerIds.OrderBy(id => id).ToList();
+            var submittedIds = selectedAnswerIds.OrderBy(id => id).ToList();
+
+            // Chỉ đúng nếu chọn đúng và đủ tất cả đáp án đúng, không chọn thừa
             return correctIds.SequenceEqual(submittedIds);
         }
 
