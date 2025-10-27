@@ -3,6 +3,7 @@ using CloudinaryDotNet.Actions;
 using Contracts.Abstractions.Services;
 using Microsoft.Extensions.Configuration;
 using Shared.DTOs.Cloudinary;
+using Shared.Helper;
 
 namespace Infrastructure.Abstractions.Services.Cloudinary
 {
@@ -19,7 +20,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
                     configuration["Cloudinary:ApiSecret"]
                 )
             );
-        }       
+        }
 
         public async Task DeleteVideoAsync(string publicId)
         {
@@ -77,18 +78,32 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
             {
                 using (var stream = new MemoryStream(request.FileBytes))
                 {
+                    var extension = FileTypeHelper.GetDocumentExtension(request.FileBytes);
+
+                    var fileName = $"{Path.GetFileNameWithoutExtension(request.FileName)}{extension}";
+
+                    stream.Position = 0;
+
+                    var publicId = Path.GetFileNameWithoutExtension(fileName);
+
                     var uploadParams = new RawUploadParams
                     {
-                        File = new FileDescription(request.FileName, stream),
+                        File = new FileDescription(fileName, stream),
+                        PublicId = publicId,
                         Overwrite = true,
-                        PublicId = Path.GetFileName(request.FileName),
+                        UseFilename = true,
+                        UniqueFilename = false,
                     };
 
                     var uploadResult = await _cloudinary.UploadAsync(uploadParams);
+
+                    // Cloudinary returns SecureUrl (https) and Url (http)
+                    var fileUrl = uploadResult.SecureUrl?.ToString() ?? uploadResult.Url?.ToString();
+
                     return new UploadAssetResponse
                     {
-                        AssetUrl = uploadResult.Url.ToString(),
-                        Format = Path.GetExtension(request.FileName).Trim('.'),
+                        AssetUrl = fileUrl,
+                        Format = Path.GetExtension(fileName).Trim('.'),
                         Type = "raw",
                         Size = request.FileBytes.Length,
                         PublicId = uploadResult.PublicId
@@ -97,7 +112,7 @@ namespace Infrastructure.Abstractions.Services.Cloudinary
             }
             catch (Exception ex)
             {
-                throw new Exception($"Error uploading document: {ex.Message}");
+                throw new Exception($"Error uploading document: {ex.Message}", ex);
             }
         }
 

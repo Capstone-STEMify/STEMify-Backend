@@ -3,7 +3,6 @@ using Resource.Application.Common.Interfaces;
 using Resource.Application.Common.Interfaces.Cache;
 using Resource.Application.Queries.Curriculum;
 using Resource.Application.Specifications.Curriculums;
-using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Curriculum
@@ -51,7 +50,6 @@ namespace Resource.Application.Handlers.Curriculum
                     : null,
                 CreatedByUserName = user?.Name ?? curriculum.CreatedByUserId,
                 CourseCount = curriculum.CurriculumCourses.Count,
-                Price = (long)curriculum.Price,
             };
 
             // Map related courses

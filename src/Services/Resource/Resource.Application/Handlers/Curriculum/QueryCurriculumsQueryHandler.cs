@@ -82,7 +82,6 @@ namespace Resource.Application.Handlers.Curriculum
                             CreatedDate = curriculum.CreatedDate,
                             LastModifiedDate = curriculum.LastModifiedDate,
                             CourseCount = curriculum.CurriculumCourses.Count,
-                            Price = (long)curriculum.Price,
                         }),
                 sortExpression: sortExpression,
                 descending: descending,

@@ -41,6 +41,7 @@ message UpdateSectionProgressRequest {
 	int32 enrollmentId = 1;
 	int32 lessonId = 2;
 	int32 sectionId = 3;
+	string status = 4;
 }
 
 message GetLessonProgressRequest {

@@ -17,6 +17,7 @@ SERVICES=(
   ["order"]="src/Services/OrderService/Order.API order-service"
   ["cart"]="src/Services/CartService/Cart.API cart-service"
   ["payment"]="src/Services/PaymentService/Payment.API payment_service"
+  ["emulator"]="src/Services/EmulatorService/Emulator.API emulator-service"
 )
 
 # Function Build & Push
@@ -58,6 +59,7 @@ else
   echo "Usage:"
   echo "./build_and_push.sh all         (build & push tất cả)"
   echo "./build_and_push.sh classroom   (build 1 service)"
+  echo "./build_and_push.sh emulator    (build emulator service)"
   echo ""
   echo "Available services:"
   for k in "${!SERVICES[@]}"; do echo " - $k"; done

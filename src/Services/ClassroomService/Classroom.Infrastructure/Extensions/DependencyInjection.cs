@@ -40,11 +40,12 @@ namespace Classroom.Infrastructure.Extensions
             services.AddScoped<IAnnoucementRepository, AnnoucementRepository>();
             services.AddScoped<IClassroomRepository, ClassroomRepository>();
             services.AddScoped<ICourseEnrollmentRepository, CourseEnrollmentRepository>();
-            services.AddScoped<IClassroomResourceRepository, ClassroomResourceRepository>();
             services.AddScoped<ILessonProgressRepository, LessonProgressRepository>();
             services.AddScoped<ISectionProgressRepository, SectionProgressRepository>();
             services.AddScoped<ICurriculumEnrollmentRepository, CurriculumEnrollmentRepository>();
             services.AddScoped<ICertificateRepository, CertificateRepository>();
+            services.AddScoped<IStudentQuizRepository, StudentQuizRepository>();
+            services.AddScoped<IQuizAttemptRepository, QuizAttemptRepository>();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];
@@ -88,11 +89,15 @@ namespace Classroom.Infrastructure.Extensions
             services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
             services.AddConfiguredGrpcClient<LessonService.LessonServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<CurriculumService.CurriculumServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<ContentService.ContentServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<QuizService.QuizServiceClient>(grpcResourceUrl);
 
             services.AddScoped<IGrpcCourseClient, GrpcCourseClient>();
             services.AddScoped<IGrpcUserClient, GrpcUserClient>();
             services.AddScoped<IGrpcLessonClient, GrpcLessonClient>();
             services.AddScoped<IGrpcCurriculumClient, GrpcCurriculumClient>();
+            services.AddScoped<IGrpcContentClient, GrpcContentClient>();
+            services.AddScoped<IGrpcQuizClient, GrpcQuizClient>();
 
             return services;
         }

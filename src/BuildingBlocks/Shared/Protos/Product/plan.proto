@@ -131,6 +131,20 @@ message GrpcPlanDetail {
     repeated product.GrpcPlanBillingCycleDetail planBillingCycles = 11;
 }
 
+message GrpcPlanInformation {
+    int32 id = 1;
+    string name = 2;
+    google.protobuf.StringValue description = 3;
+    google.protobuf.StringValue accessSupportDetail = 4;
+    int32 curriculumCount = 5;
+    google.protobuf.Int32Value maxTeacherSeats = 6;
+    google.protobuf.Int32Value maxStudentSeats = 7;
+    google.protobuf.Timestamp createdDate = 8;
+    google.protobuf.Timestamp lastModifiedDate = 9;
+    repeated GrpcPlanCurriculumModel curriculums = 10;
+    repeated product.GrpcPlanBillingCycleDetail planBillingCycles = 11;
+}
+
 message GrpcPlanCurriculumModel {
     int32 id = 1;
     string name = 2;

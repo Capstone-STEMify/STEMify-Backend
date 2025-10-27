@@ -1,12 +1,20 @@
 ﻿using Caching.Cache;
 using Contracts.Abstractions.Services;
+using Infrastructure.Abstractions.Services.Cloudinary;
 using Infrastructure.Abstractions.Services.File;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Order.Application.Common.Interfaces;
+using Order.Application.Common.Interfaces.Cache;
+using Order.Application.Common.Interfaces.Grpc;
+using Order.Application.Common.Interfaces.Repositories;
 using Order.Infrastructure.Persistence;
 using Order.Infrastructure.Repositories;
+using Order.Infrastructure.Services.Cache;
+using Order.Infrastructure.Services.Grpc;
 using Shared.Extensions;
+using Shared.Protos.Product;
+using Shared.Protos.Resource;
 using Shared.Protos.User;
 using Sieve.Services;
 
@@ -20,17 +28,14 @@ namespace Order.Infrastructure.Extensions
         )
         {
             var grpcIdentityUrl = GetGrpcUrl(config, "GrpcIdentityUrl", "identity-api");
-            // services.AddDbContext<ResourceDbContext>(opt =>
-            // {
-            //     opt.UseNpgsql(config.GetConnectionString("stemifyresource"));
-            // });
+            var grpcResourceUrl = GetGrpcUrl(config, "GrpcResourceUrl", "resource-api");
+            var grpcProductUrl = GetGrpcUrl(config, "GrpcProductUrl", "product-api");
+
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
-            //services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
+            services.AddScoped<IOrderUnitOfWork, OrderUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();
-            //services.AddScoped<ResourceDbContextSeed>();
-            //services.AddScoped<ICourseRepository, CourseRepository>();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];
@@ -66,11 +71,27 @@ namespace Order.Infrastructure.Extensions
 
             services.AddScoped<ICacheRedis, CacheRedis>();
             services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
-            //services.AddScoped<IUserCacheService, UserCacheService>();
-            //services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+            services.AddConfiguredGrpcClient<CurriculumService.CurriculumServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<GrpcPlanBillingCycleService.GrpcPlanBillingCycleServiceClient>(grpcProductUrl);
 
+            services.AddScoped<ICloudinaryService, CloudinaryService>();
+
+            services.AddScoped<IPlanBillingCycleCacheService, PlanBillingCycleCacheService>();
+            services.AddScoped<IGrpcPlanBillingCycleClient, GrpcPlanBillingCycleClient>();
+
+            services.AddScoped<IUserCacheService, UserCacheService>();
+            services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+
+            services.AddScoped<ICurriculumCacheService, CurriculumCacheService>();
+            services.AddScoped<IGrpcCurriculumClient, GrpcCurriculumClient>();
             // Register repositories
             services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<IContractRepository, ContractRepository>();
+            services.AddScoped<ILicenseAssignmentRepository, LicenseAssignmentRepository>();
+            services.AddScoped<IOrganizationRepository, OrganizationRepository>();
+            services.AddScoped<IOrganizationSubscriptionOrderRepository, OrganizationSubscriptionOrderRepository>();
+            services.AddScoped<IOrganizationTypeRepository, OrganizationTypeRepository>();
+            services.AddScoped<ISubscriptionOrderCurriculumRepository, SubscriptionOrderCurriculumRepository>();
 
             return services;
         }
@@ -107,6 +128,7 @@ namespace Order.Infrastructure.Extensions
             {
                 "GrpcResourceUrl" => "https://localhost:7003",
                 "GrpcIdentityUrl" => "https://localhost:7002",
+                "GrpcProductUrl" => "https://localhost:7005",
                 _ => "http://localhost:8080",
             };
 

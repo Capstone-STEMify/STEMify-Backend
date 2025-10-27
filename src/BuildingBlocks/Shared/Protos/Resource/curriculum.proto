@@ -71,7 +71,6 @@ message CreateCurriculumRequest {
     google.protobuf.BytesValue image = 3;
     string description = 4;
     string createdByUserId = 5;
-    int64 price = 6;
 }
 
 message UpdateCurriculumRequest {
@@ -81,7 +80,6 @@ message UpdateCurriculumRequest {
     google.protobuf.BytesValue image = 4;
     google.protobuf.StringValue description = 5;
     CurriculumStatus status = 6;
-    google.protobuf.Int64Value price = 7;
 }
 
 message GetCurriculumRequest {
@@ -122,7 +120,6 @@ message CurriculumResponse {
     string createdByUserName = 12;
     repeated int32 kitIds = 13;
     int32 courseCount = 14;
-    int64 price = 15;
 }
 
 message PagedCurriculumList {
@@ -151,7 +148,6 @@ message CurriculumDetails {
     repeated int32 kitIds = 15;
     repeated string skills = 16;
     repeated string topics = 17;
-    int64 price = 18;
 }
 
 message CourseDetails {
@@ -180,4 +176,10 @@ message KitImageDetails {
     int32 id = 1;
     string imageUrl = 2;
     string altText = 3;
+}
+
+message GrpcCurriculumInformation {
+    int32 id = 1;
+    string title = 2;
+    string imageUrl = 3;
 }

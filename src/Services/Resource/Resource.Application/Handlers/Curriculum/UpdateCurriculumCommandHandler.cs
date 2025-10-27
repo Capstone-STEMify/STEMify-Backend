@@ -102,7 +102,6 @@ namespace Resource.Application.Handlers.Curriculum
             curriculum.Title = string.IsNullOrWhiteSpace(request.Title) ? curriculum.Title : request.Title;
             curriculum.Description = string.IsNullOrWhiteSpace(request.Description) ? curriculum.Description : request.Description;
             curriculum.Code = string.IsNullOrWhiteSpace(request.Code) ? curriculum.Code : request.Code;
-            curriculum.Price = request.Price.HasValue ? request.Price.Value : curriculum.Price;
 
             if (request.Status.HasValue)
                 curriculum.Status = (Domain.Enums.CurriculumStatus)(int)request.Status;
@@ -167,7 +166,6 @@ namespace Resource.Application.Handlers.Curriculum
                 ApprovedAt = curriculum.ApprovedAt.HasValue
                     ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(curriculum.ApprovedAt.Value)
                     : null,
-                Price = (long)curriculum.Price,
             };
 
             return response;

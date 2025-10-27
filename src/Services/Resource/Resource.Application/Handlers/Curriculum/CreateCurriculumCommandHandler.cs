@@ -79,7 +79,6 @@ namespace Resource.Application.Handlers.Curriculum
                 Description = request.Description,
                 Status = Domain.Enums.CurriculumStatus.Draft,
                 CreatedByUserId = request.CreatedByUserId,
-                Price = request.Price,
             };
 
             await _unitOfWork.Curriculums.AddAsync(curriculum, cancellationToken);
@@ -105,7 +104,6 @@ namespace Resource.Application.Handlers.Curriculum
                 Status = (CurriculumStatus)curriculum.Status,
                 CreatedByUserId = curriculum.CreatedByUserId.ToString(),
                 ApprovedByUserId = curriculum.ApprovedByUserId?.ToString(),
-                Price = (long)curriculum.Price,
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     curriculum.CreatedDate
                 ),

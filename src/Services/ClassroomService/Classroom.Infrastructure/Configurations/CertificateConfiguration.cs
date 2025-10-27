@@ -39,10 +39,10 @@ namespace Classroom.Infrastructure.Configurations
 
             builder.HasIndex(c => c.CourseEnrollmentId).IsUnique();
 
-            // CurriculumEnrollment 1–N
+            // CurriculumEnrollment 1–1
             builder.HasOne(c => c.CurriculumEnrollment)
-                .WithMany(e => e.Certificates)
-                .HasForeignKey(c => c.CurriculumEnrollmentId)
+                .WithOne(e => e.Certificate)
+                .HasForeignKey<Domain.Entities.Certificate>(c => c.CurriculumEnrollmentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Check constraint to enforce business rules:
