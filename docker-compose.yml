@@ -335,3 +335,4 @@ services:
 volumes:
   redis-data:
   postgres_data:
+  mongodata:
