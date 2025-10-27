@@ -176,18 +176,18 @@ namespace Product.Application.Features.Plans.Queries.GetPlanList
                 var curriculum = await _curriculumCacheService.GetCurriculumByIdAsync(curr.Id, cancellationToken);
                 if (curriculum != null)
                 {
-                    curr.Name = curriculum.Title ?? "Unknown";
+                    curr.Title = curriculum.Title ?? "Unknown";
                     curr.ImageUrl = curriculum.ImageUrl ?? string.Empty;
                 }
                 else
                 {
-                    curr.Name = "Unknown";
+                    curr.Title = "Unknown";
                     curr.ImageUrl = string.Empty;
                 }
             }
             catch
             {
-                curr.Name = "Unknown";
+                curr.Title = "Unknown";
                 curr.ImageUrl = string.Empty;
             }
         }
