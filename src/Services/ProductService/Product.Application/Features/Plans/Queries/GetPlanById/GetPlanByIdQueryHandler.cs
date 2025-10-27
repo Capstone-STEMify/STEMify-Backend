@@ -43,7 +43,7 @@ namespace Product.Application.Features.Plans.Queries.GetPlanById
                         return new GrpcPlanCurriculumModel
                         {
                             Id = pc.CurriculumId,
-                            Name = cur?.Title ?? string.Empty,
+                            Title = cur?.Title ?? string.Empty,
                             ImageUrl = cur?.ImageUrl ?? string.Empty
                         };
                     })
