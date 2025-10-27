@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Net;
 using System.Net.Mail;
-using System.Text.Json;
 
 namespace Infrastructure.Services;
 
@@ -22,16 +21,16 @@ public class EmailService : IEmailService, IDisposable
 
     public EmailService(
         ILogger<EmailService> logger,
-        IOptions<IEmailSettings> emailSettings, 
+        IOptions<IEmailSettings> emailSettings,
         IEmailTemplateService templateService)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _emailSettings = emailSettings?.Value ?? throw new ArgumentNullException(nameof(emailSettings));
         _templateService = templateService ?? throw new ArgumentNullException(nameof(templateService));
-        
+
         // Configure SMTP client
         _smtpClient = ConfigureSmtpClient();
-        
+
         // Load templates from directory if specified
         if (!string.IsNullOrWhiteSpace(_emailSettings.TemplateDirectory))
         {
@@ -53,7 +52,7 @@ public class EmailService : IEmailService, IDisposable
     {
         if (string.IsNullOrWhiteSpace(to))
             throw new ArgumentException("Recipient email is required", nameof(to));
-        
+
         if (string.IsNullOrWhiteSpace(subject))
             throw new ArgumentException("Subject is required", nameof(subject));
 
@@ -77,13 +76,13 @@ public class EmailService : IEmailService, IDisposable
         {
             using var mailMessage = CreateMailMessage(mailRequest);
             await _smtpClient.SendMailAsync(mailMessage);
-            
-            _logger.LogInformation("Email sent successfully to {Recipients} with subject: {Subject}", 
+
+            _logger.LogInformation("Email sent successfully to {Recipients} with subject: {Subject}",
                 GetRecipientsString(mailRequest), mailRequest.Subject);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send email to {Recipients} with subject: {Subject}", 
+            _logger.LogError(ex, "Failed to send email to {Recipients} with subject: {Subject}",
                 GetRecipientsString(mailRequest), mailRequest.Subject);
             throw;
         }
@@ -107,8 +106,8 @@ public class EmailService : IEmailService, IDisposable
         });
 
         await Task.WhenAll(tasks);
-        
-        _logger.LogInformation("Bulk email sent to {Count} recipients with subject: {Subject}", 
+
+        _logger.LogInformation("Bulk email sent to {Count} recipients with subject: {Subject}",
             toAddresses.Count(), subject);
     }
 
@@ -116,7 +115,7 @@ public class EmailService : IEmailService, IDisposable
     {
         if (string.IsNullOrWhiteSpace(to))
             throw new ArgumentException("Recipient email is required", nameof(to));
-        
+
         if (string.IsNullOrWhiteSpace(templateName))
             throw new ArgumentException("Template name is required", nameof(templateName));
 
@@ -125,16 +124,16 @@ public class EmailService : IEmailService, IDisposable
 
         // Add default template data
         var enrichedTemplateData = EnrichTemplateData(templateData ?? new Dictionary<string, object>());
-        
+
         var processedTemplate = await _templateService.ProcessTemplateAsync(templateName, enrichedTemplateData);
-        
+
         // Extract subject from template (first line should be subject)
         var lines = processedTemplate.Split('\n', 2);
         var subject = lines.Length > 0 ? lines[0].Trim() : $"Email from {_emailSettings.DisplayName}";
         var body = lines.Length > 1 ? lines[1].Trim() : processedTemplate;
 
         await SendEmailAsync(to, subject, body, true);
-        
+
         _logger.LogInformation("Templated email '{TemplateName}' sent to {Email}", templateName, to);
     }
 
@@ -236,13 +235,13 @@ public class EmailService : IEmailService, IDisposable
     private string GetRecipientsString(MailRequest mailRequest)
     {
         var recipients = new List<string>();
-        
+
         if (!string.IsNullOrWhiteSpace(mailRequest.ToAddress))
             recipients.Add(mailRequest.ToAddress);
-            
+
         if (mailRequest.ToAddresses != null)
             recipients.AddRange(mailRequest.ToAddresses.Where(e => !string.IsNullOrWhiteSpace(e)));
-            
+
         return string.Join(", ", recipients);
     }
 

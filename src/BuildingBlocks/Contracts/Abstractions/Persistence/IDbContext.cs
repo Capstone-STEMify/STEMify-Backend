@@ -1,6 +1,6 @@
-﻿using System.Data;
-using Contracts.Abstractions.Persistence.EfCore;
+﻿using Contracts.Abstractions.Persistence.EfCore;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace Contracts.Abstractions.Persistence
 {

@@ -74,6 +74,7 @@ public class Program
         app.MapGrpcService<OrganizationGrpcService>();
         app.MapGrpcService<OrganizationSubscriptionOrderGrpcService>();
         app.MapGrpcService<OrganizationTypeGrpcService>();
+        app.MapGrpcService<LicenseAssignmentGrpcService>();
 
         //app.UseAuthentication();
         //app.UseAuthorization();
