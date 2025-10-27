@@ -25,6 +25,15 @@ services:
   #     retries: 5
   #     start_period: 30s
   #   restart: unless-stopped
+  mongo:
+        image: mongo
+        environment:
+            - MONGO_INITDB_ROOT_USERNAME=root
+            - MONGO_INITDB_ROOT_PASSWORD=mongopw
+        ports:
+            - 27017:27017
+        volumes:
+            - mongodata:/var/lib/mongodb/data
   redis:
     image: redis:latest
     ports:
@@ -299,6 +308,36 @@ services:
       - 5008:5008
     depends_on:
       - postgres
+      - redis
+      #- rabbitmq
+    restart: unless-stopped
+  emulator-service:
+    image: rosie91/stemify:emulator-service
+    build:
+      context: .
+      dockerfile: src/Services/EmulatorService/Emulator.API/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - RabbitMq__Url=${RABBITMQ_URL}
+      - Kestrel__Endpoints__WebApi__Protocols=Http1
+      - Kestrel__Endpoints__WebApi__Url=http://+:80
+      - Kestrel__Endpoints__Grpc__Protocols=Http2
+      - Kestrel__Endpoints__Grpc__Url=http://+:5009
+      # MongoDB configuration
+      - MongoDb__ConnectionString=${MONGODB_CONNECTION_STRING}
+      - MongoDb__DatabaseName=stemify_emulator
+      # Redis configuration
+      - RedisConfig__Host=redis
+      - RedisConfig__Port=6379
+      - RedisConfig__Password=secret
+      - RedisConfig__Ssl=false
+      # gRPC endpoints
+      - GrpcIdentityUrl=http://identity-api-service:5002
+      - GrpcResourceUrl=http://resource-service:5003
+    ports:
+      - 7009:80
+      - 5009:5009
+    depends_on:
       - redis
       #- rabbitmq
     restart: unless-stopped
