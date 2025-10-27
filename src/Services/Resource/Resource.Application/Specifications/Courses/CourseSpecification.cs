@@ -19,7 +19,11 @@ namespace Resource.Application.Specifications.Courses
                 .Include(c => c.Lessons)
                 .ThenInclude(l => l.LessonTopics)
                 .ThenInclude(st => st.Topic)
-                .Include(st => st.CurriculumCourses);
+                .Include(st => st.CurriculumCourses)
+                .Include(c => c.Lessons)
+                    .ThenInclude(l => l.Sections)
+                    .ThenInclude(s => s.Contents)
+                    .ThenInclude(c => c.Quiz);
         }
     }
 

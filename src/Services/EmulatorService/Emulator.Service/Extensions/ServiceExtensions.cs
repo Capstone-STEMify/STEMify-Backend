@@ -67,7 +67,7 @@ public static class ServiceExtensions
         else
         {
             services.AddDistributedMemoryCache();
-            Console.WriteLine("ℹEmulator Service: Redis not configured. Using in-memory cache as fallback.");
+            Console.WriteLine("Emulator Service: Redis not configured. Using in-memory cache as fallback.");
         }
 
         services.AddScoped<ICacheRedis, CacheRedis>();

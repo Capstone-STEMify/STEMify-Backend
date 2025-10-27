@@ -6,6 +6,7 @@
         public string StudentId { get; set; } = string.Empty;
         public string StudentName { get; set; } = string.Empty;
         public int CurriculumId { get; set; }
+        public int? ClassroomId { get; set; }
         public string CurriculumTitle { get; set; } = string.Empty;
         public string? CoverImageUrl { get; set; }
         public string? Description { get; set; }

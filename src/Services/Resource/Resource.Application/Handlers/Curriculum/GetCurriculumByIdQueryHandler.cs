@@ -50,7 +50,6 @@ namespace Resource.Application.Handlers.Curriculum
                     : null,
                 CreatedByUserName = user?.Name ?? curriculum.CreatedByUserId,
                 CourseCount = curriculum.CurriculumCourses.Count,
-                Price = (long)curriculum.Price,
             };
 
             // Map related courses

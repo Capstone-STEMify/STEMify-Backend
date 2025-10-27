@@ -1,4 +1,5 @@
 ﻿using Classroom.Application.Models.ProgressModels;
+using Classroom.Domain.Enums;
 using MediatR;
 
 namespace Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress
@@ -8,12 +9,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.UpdateSectionP
         public int EnrollmentId { get; set; }
         public int LessonId { get; set; }
         public int SectionId { get; set; }
-
-        public UpdateSectionProgressCommand(int enrollmentId, int lessonId, int sectionId)
-        {
-            EnrollmentId = enrollmentId;
-            LessonId = lessonId;
-            SectionId = sectionId;
-        }
+        public ProgressStatus Status { get; set; }
+        public int? SectionProgressId { get; set; }
     }
 }

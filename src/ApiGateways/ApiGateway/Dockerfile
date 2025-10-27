@@ -37,6 +37,11 @@ COPY src/Services/OrderService/Order.Application/Order.Application.csproj src/Se
 COPY src/Services/OrderService/Order.Domain/Order.Domain.csproj src/Services/OrderService/Order.Domain/Order.Domain.csproj
 COPY src/Services/OrderService/Order.Infrastructure/Order.Infrastructure.csproj src/Services/OrderService/Order.Infrastructure/Order.Infrastructure.csproj
 
+# Emulator Service
+COPY src/Services/EmulatorService/Emulator.API/Emulator.API.csproj src/Services/EmulatorService/Emulator.API/Emulator.API.csproj
+COPY src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj
+COPY src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj
+
 # Payment Service
 COPY src/Services/PaymentService/Payment.API/Payment.API.csproj src/Services/PaymentService/Payment.API/Payment.API.csproj
 COPY src/Services/PaymentService/Payment.Application/Payment.Application.csproj src/Services/PaymentService/Payment.Application/Payment.Application.csproj
@@ -79,11 +84,21 @@ COPY tests/Identity/Domain.UnitTests/Domain.UnitTests.csproj tests/Identity/Doma
 # Saga 
 COPY src/Saga.Orchestrator/Saga.Orchestrator/Saga.Orchestrator.csproj src/Saga.Orchestrator/Saga.Orchestrator/Saga.Orchestrator.csproj
 
+# Emulator Service
+COPY src/Services/EmulatorService/Emulator.API/Emulator.API.csproj src/Services/EmulatorService/Emulator.API/Emulator.API.csproj
+COPY src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj
+COPY src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj
+
 # Restore package deps
 RUN dotnet restore STEMify-Backend.sln
 
 # Copy the app folders over
 COPY src/ApiGateways/ApiGateway src/ApiGateways/ApiGateway
+
+# Emulator Service
+COPY src/Services/EmulatorService/Emulator.API src/Services/EmulatorService/Emulator.API
+COPY src/Services/EmulatorService/Emulator.Service src/Services/EmulatorService/Emulator.Service
+COPY src/Services/EmulatorService/Emulator.Repository src/Services/EmulatorService/Emulator.Repository
 
 COPY src/BuildingBlocks/Caching src/BuildingBlocks/Caching
 COPY src/BuildingBlocks/Contracts src/BuildingBlocks/Contracts

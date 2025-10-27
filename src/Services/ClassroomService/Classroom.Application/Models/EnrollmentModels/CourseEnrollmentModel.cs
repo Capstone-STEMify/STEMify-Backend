@@ -11,7 +11,7 @@
         public string? Description { get; set; }
         public int? Duration { get; set; }
         public string? AgeRangeLabel { get; set; }
-        public DateTime EnrolledAt { get; set; }
+        public DateTime? EnrolledAt { get; set; }
         public DateTime? CompletedAt { get; set; }
         public string Status { get; set; } = string.Empty;
         public int? FinalScore { get; set; }

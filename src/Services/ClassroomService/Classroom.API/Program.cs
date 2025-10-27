@@ -236,10 +236,11 @@ app.Use(
 
 app.MapGrpcService<ClassroomGrpcService>();
 app.MapGrpcService<CourseEnrollmentGrpcService>();
-app.MapGrpcService<ClassroomResourceGrpcService>();
 app.MapGrpcService<StudentProgressGrpcService>();
 app.MapGrpcService<CurriculumEnrollmentGrpcService>();
 app.MapGrpcService<CertificateGrpcService>();
+app.MapGrpcService<StudentQuizGrpcService>();
+app.MapGrpcService<QuizAttemptGrpcService>();
 
 //app.MapControllers();
 

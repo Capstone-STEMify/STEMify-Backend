@@ -16,9 +16,8 @@ namespace Classroom.Domain.Entities
         public string ClassCode { get; set; } = string.Empty;
         public string? CoverImageUrl { get; set; }
         public ClassroomStatus Status { get; set; } = ClassroomStatus.Active;
-
-        // Navigation properties
-        public virtual ICollection<ClassroomResource> Resources { get; set; } = [];
+        public int CurriculumId { get; set; }
         public virtual ICollection<Annoucement> Annoucements { get; set; } = [];
+        public virtual ICollection<ClassroomStudent> ClassroomStudents { get; set; } = [];
     }
 }

@@ -1,12 +1,17 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Extensions.Mapping;
+using Classroom.Application.Features.StudentProgress.Commands.CreateLessonProgress;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.CourseEnrollments;
+using Classroom.Application.Specifications.CurriculumEnrollments;
 using Classroom.Domain.Entities;
+using Classroom.Domain.Enums;
+using Contracts.Abstractions.Persistence;
 using EventBus.Messages;
 using MassTransit;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Shared.Enums;
 
 namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourseEnrollment
@@ -18,12 +23,16 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
         private readonly IUserCacheService _userCache;
         private readonly ICourseCacheService _courseCache;
         private readonly IPublishEndpoint _publishEndpoint;
+        private readonly IMediator _mediator;
+        private readonly ILogger<CreateCourseEnrollmentCommandHandler> _logger;
 
         public CreateCourseEnrollmentCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             IUserCacheService userCache,
             IPublishEndpoint publishEndpoint,
-            ICourseCacheService courseCache
+            ICourseCacheService courseCache,
+            IMediator mediator,
+            ILogger<CreateCourseEnrollmentCommandHandler> logger
         )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
@@ -31,6 +40,8 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
             _courseCache = courseCache ?? throw new ArgumentNullException(nameof(courseCache));
             _publishEndpoint =
                 publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
+            _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
         public async Task<CourseEnrollmentModel> Handle(
@@ -43,43 +54,64 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
             // Validate the course exists
             var course = await _courseCache.GetByIdAsync(request.CourseId, cancellationToken);
 
-            var courseEnrollment = request.ToEnrollmentEntity();
-            var spec = new GetLatestActiveCourseEnrollmentSpecification
-                            (request.StudentId, request.CourseId);
+            var courseEnrollmentSpec = new GetLatestActiveCourseEnrollmentSpecification
+                            (request.StudentId, request.CourseId, request.CurriculumEnrollmentId);
             var existingCourseEnrollment = await _unitOfWork.CourseEnrollments
-                .FirstOrDefaultAsync(spec, cancellationToken);
+                .FirstOrDefaultAsync(courseEnrollmentSpec, cancellationToken);
 
-            if (existingCourseEnrollment == null)
-            {
-                courseEnrollment.Status = request.Status;
-                await _unitOfWork.CourseEnrollments.AddAsync(courseEnrollment, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-                // Add lesson progress since this is a new courseEnrollment
-                foreach (var lessonId in course.LessonIds)
-                {
-                    var lessonProgress = new StudentLessonProgress
-                    {
-                        EnrollmentId = courseEnrollment.Id,
-                        LessonId = lessonId,
-                        Status = ProgressStatus.NotStarted,
-                    };
-                    await _unitOfWork.LessonProgress.AddAsync(lessonProgress, cancellationToken);
-                }
-            }
-            //else if (existingCourseEnrollment.Status == EnrollmentStatus.Dropped)
-            //{
-            //    existingCourseEnrollment.Status = EnrollmentStatus.InProgress;
-            //    await _unitOfWork.CourseEnrollments.UpdateAsync(existingCourseEnrollment, cancellationToken);
-            //    courseEnrollment = existingCourseEnrollment;
-            //}
-            // Prevent duplicate courseEnrollment
-            else
-            {
+            if (existingCourseEnrollment != null)
                 throw new InvalidOperationException(
                     $"The student is already enrolled in this course."
                 );
+
+            //var enrollmentModel = await _unitOfWork.ExecuteTransactionalAsync(async () =>
+            //{
+            //    var courseEnrollment = request.ToEnrollmentEntity();
+            //    courseEnrollment.Status = request.Status;
+
+            //    await _unitOfWork.CourseEnrollments.AddAsync(courseEnrollment, cancellationToken);
+            //    await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            //    foreach (var lessonId in course.LessonIds)
+            //    {
+            //        await _mediator.Send(new CreateLessonProgressCommand
+            //        {
+            //            CourseEnrollmentId = courseEnrollment.Id,
+            //            LessonId = lessonId,
+            //            Status = ProgressStatus.InProgress
+            //        }, cancellationToken);
+            //    }
+
+            //    return courseEnrollment.ToEnrollmentModel(course);
+            //}, cancellationToken);
+
+            var courseEnrollment = request.ToEnrollmentEntity();
+            await _unitOfWork.CourseEnrollments.AddAsync(courseEnrollment, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            _logger.LogInformation("Created course enrollment with ID {CourseEnrollmentId}", courseEnrollment.Id);
+
+            //await Parallel.ForEachAsync(course.LessonIds, cancellationToken, async (lessonId, ct) =>
+            //{
+            //    await _mediator.Send(new CreateLessonProgressCommand
+            //    {
+            //        CourseEnrollmentId = courseEnrollment.Id,
+            //        LessonId = lessonId,
+            //        Status = ProgressStatus.InProgress
+            //    }, ct);
+            //});
+
+            foreach(var lessonId in course.LessonIds)
+            {
+                await _mediator.Send(new CreateLessonProgressCommand
+                {
+                    CourseEnrollmentId = courseEnrollment.Id,
+                    LessonId = lessonId,
+                    Status = ProgressStatus.InProgress
+                });
             }
+
+            var enrollmentModel = courseEnrollment.ToEnrollmentModel(course);
 
             // Publish events to queue
             var enrollmentCreated = new CourseEnrollmentCreatedEvent
@@ -96,8 +128,6 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
 
             // Save all changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            var enrollmentModel = courseEnrollment.ToEnrollmentModel(course);
 
             return enrollmentModel;
         }

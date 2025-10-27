@@ -37,10 +37,15 @@ namespace Classroom.Infrastructure.Configurations
                 .HasConversion<string>(); // store enum as string (safer for readability)
 
             // Relationships
-            builder.HasMany(e => e.Certificates)
+            builder.HasOne(e => e.Certificate)
+                .WithOne(c => c.CurriculumEnrollment)
+                .HasForeignKey<Certificate>(c => c.CurriculumEnrollmentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasMany(e => e.CourseEnrollments)
                 .WithOne(c => c.CurriculumEnrollment)
                 .HasForeignKey(c => c.CurriculumEnrollmentId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
             // Optional: Add index for quick lookups
             builder.HasIndex(e => new { e.StudentId, e.CurriculumId })

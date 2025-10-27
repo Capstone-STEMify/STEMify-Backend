@@ -142,14 +142,6 @@ public class ClassroomConfiguration : BaseIntEntityConfiguration<Domain.Entities
     /// </summary>
     private static void ConfigureRelationships(EntityTypeBuilder<Domain.Entities.Classroom> builder)
     {
-        // One-to-many: Classroom -> Resources
-        builder
-            .HasMany(c => c.Resources)
-            .WithOne(r => r.Classroom)
-            .HasForeignKey(r => r.ClassroomId)
-            .OnDelete(DeleteBehavior.Cascade) // When classroom deleted, delete resources
-            .HasConstraintName("FK_ClassroomResources_Classroom");
-
         // One-to-many: Classroom -> Announcements
         builder
             .HasMany(c => c.Annoucements)
@@ -157,6 +149,14 @@ public class ClassroomConfiguration : BaseIntEntityConfiguration<Domain.Entities
             .HasForeignKey(a => a.ClassroomId)
             .OnDelete(DeleteBehavior.Cascade) // When classroom deleted, delete announcements
             .HasConstraintName("FK_Announcements_Classroom");
+
+        // one-to-many: classroom -> classroomStudents
+        builder
+            .HasMany(c => c.ClassroomStudents)
+            .WithOne(cs => cs.Classroom)
+            .HasForeignKey(cs => cs.ClassroomId)
+            .OnDelete(DeleteBehavior.Cascade) // When classroom deleted, delete classroomStudents
+            .HasConstraintName("FK_ClassroomStudents_Classroom");
     }
 
     /// <summary>
