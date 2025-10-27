@@ -71,6 +71,20 @@ message GrpcQuizAttemptResponse {
 	google.protobuf.Int64Value totalScore = 5;
 	string status = 6;
 	google.protobuf.Int32Value attemptNumber = 7;
+	repeated GrpcQuestionAttemptResponse questionAttempts = 8;
+}
+
+message GrpcQuestionAttemptResponse {
+  int32 questionId = 1;
+  bool isCorrect = 2;
+  double score = 3;   
+  repeated GrpcAnswerAttemptResponse answerAttempts = 4;
+}
+
+message GrpcAnswerAttemptResponse {
+  int32 answerId = 1;
+  bool isSelected = 2;
+  bool isCorrect = 3;
 }
 
 message GrpcPagedQuizAttemptsResponse {
