@@ -63,7 +63,6 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
                 UserId = request.UserId,
                 AssignedAt = DateTime.UtcNow,
                 RevokedAt = null,
-                Status = Domain.Enums.LicenseAssignmentStatus.Active,
                 LicenseType = request.LicenseType
             };
 

@@ -9,7 +9,7 @@ namespace Order.Domain.Entities
         public string UserId { get; set; }
         public DateTime AssignedAt { get; set; }
         public DateTime? RevokedAt { get; set; }
-        public LicenseAssignmentStatus Status { get; set; }
+        public LicenseAssignmentStatus Status { get; set; } = LicenseAssignmentStatus.Pending;
         public LicenseType LicenseType { get; set; }
 
         // Navigation property
