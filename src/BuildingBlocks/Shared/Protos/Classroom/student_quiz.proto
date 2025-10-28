@@ -74,8 +74,12 @@ message GrpcStudentStatisticResponse {
 
   google.protobuf.Int64Value totalScore = 4;                 
   string status = 5;               
+  int32 totalCorrectAnswers = 6;
+  int32 totalIncorrectAnswers = 7;
+  int32 totalSkipAnswers = 8;
+  int32 totalAnswers = 9;
 
-  repeated GrpcQuestionResultResponse questionResults = 6; 
+  repeated GrpcQuestionResultResponse questionResults = 10; 
 }
 
 message GrpcQuestionStatisticResponse {
@@ -85,10 +89,21 @@ message GrpcQuestionStatisticResponse {
   int32 totalCorrectAnswers = 4;
   int32 totalIncorrectAnswers = 5;
   string questionType = 6;
+  double point = 7;
+  repeated GrpcAnswerStatisticResponse answerStatistics = 8;
+}
+
+message GrpcAnswerStatisticResponse {
+	int32 answerId = 1;
+	string content = 2;
+	int32 selectionCount = 3;
 }
 
 message GrpcQuestionResultResponse {
   int32 questionId = 1;
-  bool isCorrect = 2;
-  double score = 3;           
+  string questionTitle = 2;
+  string questionType = 3;
+  bool isCorrect = 4;
+  double point = 5;   
+  string correctAnswer = 6;
 }
