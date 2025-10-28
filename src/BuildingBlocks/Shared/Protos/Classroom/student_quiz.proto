@@ -88,9 +88,10 @@ message GrpcQuestionStatisticResponse {
   double correctRate = 3;      
   int32 totalCorrectAnswers = 4;
   int32 totalIncorrectAnswers = 5;
-  string questionType = 6;
-  double point = 7;
-  repeated GrpcAnswerStatisticResponse answerStatistics = 8;
+  int32 totalSkipAnswers = 6;
+  string questionType = 7;
+  double point = 8;
+  repeated GrpcAnswerStatisticResponse answerStatistics = 9;
 }
 
 message GrpcAnswerStatisticResponse {
