@@ -9,9 +9,9 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
         public int PlanBillingCycleId { get; set; }
         public int ContractId { get; set; }
         public int? ParentSubscriptionId { get; set; }
-        public string PlanName { get; set; }
-        public decimal GrossAmount { get; set; }
-        public decimal NetAmount { get; set; }
+        //public string PlanName { get; set; }
+        //public decimal GrossAmount { get; set; }
+        //public decimal NetAmount { get; set; }
         public decimal DiscountPercent { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
@@ -45,21 +45,21 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
                     .WithMessage("ParentSubscriptionId must be greater than 0 when provided.");
             });
 
-            RuleFor(x => x.PlanName)
-                .NotEmpty()
-                .WithMessage("PlanName is required.")
-                .MaximumLength(MaxPlanNameLength)
-                .WithMessage($"PlanName must not exceed {MaxPlanNameLength} characters.");
+            //RuleFor(x => x.PlanName)
+            //    .NotEmpty()
+            //    .WithMessage("PlanName is required.")
+            //    .MaximumLength(MaxPlanNameLength)
+            //    .WithMessage($"PlanName must not exceed {MaxPlanNameLength} characters.");
 
-            RuleFor(x => x.GrossAmount)
-                .GreaterThan(0)
-                .WithMessage("GrossAmount must be greater than 0.");
+            //RuleFor(x => x.GrossAmount)
+            //    .GreaterThan(0)
+            //    .WithMessage("GrossAmount must be greater than 0.");
 
-            RuleFor(x => x.NetAmount)
-                .GreaterThanOrEqualTo(0)
-                .WithMessage("NetAmount must be greater than or equal to 0.")
-                .LessThanOrEqualTo(x => x.GrossAmount)
-                .WithMessage("NetAmount must be less than or equal to GrossAmount.");
+            //RuleFor(x => x.NetAmount)
+            //    .GreaterThanOrEqualTo(0)
+            //    .WithMessage("NetAmount must be greater than or equal to 0.")
+            //    .LessThanOrEqualTo(x => x.GrossAmount)
+            //    .WithMessage("NetAmount must be less than or equal to GrossAmount.");
 
             RuleFor(x => x.DiscountPercent)
                 .InclusiveBetween(0m, 100m)

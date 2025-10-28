@@ -57,7 +57,7 @@ message UpdateContractRequest {
     google.protobuf.StringValue description = 3;
     //google.protobuf.Int32Value organizationId = 4;
     google.protobuf.BytesValue file = 5;
-    ContractStatus status = 6;
+    google.protobuf.StringValue status = 6;
 }
 
 message DeleteContractRequest {
@@ -75,7 +75,7 @@ message GetContractParams {
     google.protobuf.StringValue orderBy = 4;
     google.protobuf.StringValue sortDirection = 5;
     google.protobuf.Int32Value organizationId = 6;
-    ContractStatus status = 7;
+    google.protobuf.StringValue status = 7;
 }
 
 message GrpcContractResponse {

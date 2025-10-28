@@ -1,8 +1,10 @@
 ﻿using Google.Protobuf.WellKnownTypes;
 using MediatR;
 using Order.Application.Common.Interfaces;
+using Order.Application.Common.Interfaces.Cache;
 using Order.Application.Specifications;
 using Shared.Protos.Order;
+using Shared.Protos.User;
 
 namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentById
 {
@@ -10,10 +12,12 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentById
         : IRequestHandler<GetLicenseAssignmentByIdQuery, GrpcLicenseAssignmentDetail>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
+        private readonly IUserCacheService _userCacheService;
 
-        public GetLicenseAssignmentByIdQueryHandler(IOrderUnitOfWork unitOfWork)
+        public GetLicenseAssignmentByIdQueryHandler(IOrderUnitOfWork unitOfWork, IUserCacheService userCacheService)
         {
             _unitOfWork = unitOfWork;
+            _userCacheService = userCacheService;
         }
 
         public async Task<GrpcLicenseAssignmentDetail> Handle(
@@ -30,6 +34,12 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentById
                 throw new KeyNotFoundException($"LicenseAssignment with ID {request.Id} not found.");
             }
 
+            GrpcUserResponse? user = null;
+            if (Guid.TryParse(licenseAssignment.UserId, out var userGuid))
+            {
+                user = await _userCacheService.GetByIdAsync(userGuid, cancellationToken);
+            }
+
             var grpcLicenseAssignment = new GrpcLicenseAssignmentDetail
             {
                 Id = licenseAssignment.Id,
@@ -37,10 +47,11 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentById
                 UserId = licenseAssignment.UserId,
                 Status = licenseAssignment.Status.ToString(),
                 Type = licenseAssignment.LicenseType.ToString(),
-                AssignedAt = Timestamp.FromDateTimeOffset(licenseAssignment.AssignedAt),
+                AssignedAt = Timestamp.FromDateTimeOffset(new DateTimeOffset(licenseAssignment.AssignedAt)),
                 RevokedAt = licenseAssignment.RevokedAt.HasValue
-                        ? Timestamp.FromDateTimeOffset(licenseAssignment.RevokedAt.Value)
-                        : null
+                        ? Timestamp.FromDateTimeOffset(new DateTimeOffset(licenseAssignment.RevokedAt.Value))
+                        : null,
+                User = user
             };
 
             return grpcLicenseAssignment;

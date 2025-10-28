@@ -6,6 +6,7 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
+import "Protos/User/user.proto";
 
 package license_assignment;
 
@@ -46,12 +47,12 @@ service GrpcLicenseAssignmentService {
 message CreateLicenseAssignmentRequest {
     int32 organizationSubscriptionOrderId = 1;
     string userId = 2;
-    LicenseType type = 3;
+    google.protobuf.StringValue type = 3;
 }
 
 message UpdateLicenseAssignmentRequest {
     int32 id = 1;
-    LicenseAssignmentStatus status = 2;
+    google.protobuf.StringValue status = 2;
 }
 
 message DeleteLicenseAssignmentRequest {
@@ -70,8 +71,8 @@ message GetLicenseAssignmentParams {
     google.protobuf.StringValue sortDirection = 5;
     google.protobuf.Int32Value organizationSubscriptionOrderId = 6;
     google.protobuf.StringValue userId = 7;
-    LicenseAssignmentStatus status = 8;
-    LicenseType type = 9;
+    google.protobuf.StringValue status = 8;
+    google.protobuf.StringValue type = 9;
 }
 
 message GrpcLicenseAssignmentResponse {
@@ -79,7 +80,7 @@ message GrpcLicenseAssignmentResponse {
 }
 
 message GrpcPagedLicenseAssignmentResponse {
-    repeated GrpcLicenseAssignmentModel items = 1;
+    repeated GrpcLicenseAssignmentDetail items = 1;
     int32 totalCount = 2;
     int32 pageNumber = 3;
     int32 pageSize = 4;
@@ -104,6 +105,7 @@ message GrpcLicenseAssignmentDetail {
     google.protobuf.Timestamp revokedAt = 5;
     string status = 6;
     string type = 7;
+    user.GrpcUserResponse user = 8;
 }
 
 enum LicenseAssignmentStatus {

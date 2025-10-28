@@ -13,11 +13,13 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
     {
         private readonly IOrderUnitOfWork _unitOfWork;
         private readonly ICurriculumCacheService _curriculumCacheService;
+        private readonly IPlanBillingCycleCacheService _planBillingCycleCacheService;
 
-        public UpdateOrganizationSubscriptionOrderCommandHandler(IOrderUnitOfWork unitOfWork, ICurriculumCacheService curriculumCacheService)
+        public UpdateOrganizationSubscriptionOrderCommandHandler(IOrderUnitOfWork unitOfWork, ICurriculumCacheService curriculumCacheService, IPlanBillingCycleCacheService planBillingCycleCacheService)
         {
             _unitOfWork = unitOfWork;
             _curriculumCacheService = curriculumCacheService;
+            _planBillingCycleCacheService = planBillingCycleCacheService;
         }
 
         public async Task<GrpcOrganizationSubscriptionOrderModel> Handle(UpdateOrganizationSubscriptionOrderCommand request, CancellationToken cancellationToken)
@@ -51,17 +53,27 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
             //if (request.ParentSubscriptionId.HasValue)
             //    order.ParentSubscriptionId = request.ParentSubscriptionId;
 
-            if (!string.IsNullOrEmpty(request.PlanName))
-                order.PlanName = request.PlanName;
+            //if (!string.IsNullOrEmpty(request.PlanName))
+            //    order.PlanName = request.PlanName;
 
-            if (request.GrossAmount.HasValue)
-                order.GrossAmount = request.GrossAmount.Value;
+            //if (request.GrossAmount.HasValue)
+            //    order.GrossAmount = request.GrossAmount.Value;
 
-            if (request.NetAmount.HasValue)
-                order.NetAmount = request.NetAmount.Value;
+            //if (request.NetAmount.HasValue)
+            //    order.NetAmount = request.NetAmount.Value;
 
             if (request.DiscountPercent.HasValue)
+            {
                 order.DiscountPercent = request.DiscountPercent.Value;
+                var planBillingCycle = await _planBillingCycleCacheService.GetPlanBillingCycleByIdAsync(order.PlanBillingCycleId, cancellationToken);
+                if (planBillingCycle != null)
+                {
+                    var grossAmount = (decimal)planBillingCycle.Price;
+                    order.GrossAmount = grossAmount;
+                    var discountAmount = grossAmount * (order.DiscountPercent / 100);
+                    order.NetAmount = (grossAmount - discountAmount);
+                }
+            }
 
             if (request.Status.HasValue)
                 order.Status = request.Status.Value;

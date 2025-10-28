@@ -6,6 +6,7 @@ using Order.Application.Commands.LicenseAssignments.DeleteLicenseAssignment;
 using Order.Application.Commands.LicenseAssignments.UpdateLicenseAssignment;
 using Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentById;
 using Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList;
+using ServiceStack;
 using Shared.Enums;
 using Shared.Protos.Order;
 
@@ -27,7 +28,7 @@ namespace Order.API.Services
         {
             var command = new CreateLicenseAssignmentCommand
             {
-                LicenseType = (Domain.Enums.LicenseType)request.Type,
+                LicenseType = request.Type.ToEnumOrDefault(Domain.Enums.LicenseType.Student),
                 SubscriptionOrderId = request.OrganizationSubscriptionOrderId,
                 UserId = request.UserId
             };
@@ -58,9 +59,7 @@ namespace Order.API.Services
             var command = new UpdateLicenseAssignmentCommand
             {
                 Id = request.Id,
-                Status = request.Status != Shared.Protos.Order.LicenseAssignmentStatus.LicenseStatusUnspecified
-                    ? (Domain.Enums.LicenseAssignmentStatus)request.Status
-                    : null
+                Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.LicenseAssignmentStatus.Active)
             };
 
             var result = await _mediator.Send(command);
@@ -92,12 +91,8 @@ namespace Order.API.Services
                 IsDescending = request.SortDirection != null && request.SortDirection == SortDirection.Desc.ToString(),
                 OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
                 UserId = request.UserId,
-                Type = request.Type != Shared.Protos.Order.LicenseType.Unspecified
-                    ? (Domain.Enums.LicenseType?)request.Type
-                    : null,
-                Status = request.Status != Shared.Protos.Order.LicenseAssignmentStatus.LicenseStatusUnspecified
-                    ? (Domain.Enums.LicenseAssignmentStatus?)request.Status
-                    : null
+                Type = string.IsNullOrEmpty(request.Type) ? null : request.Type.ToEnumOrDefault(Domain.Enums.LicenseType.Student),
+                Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.LicenseAssignmentStatus.Active)
             };
             var result = await _mediator.Send(query);
 

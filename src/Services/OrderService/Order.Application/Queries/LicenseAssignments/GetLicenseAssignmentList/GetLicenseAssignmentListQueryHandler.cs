@@ -2,8 +2,10 @@
 using Infrastructure.Common.Paging;
 using MediatR;
 using Order.Application.Common.Interfaces;
+using Order.Application.Common.Interfaces.Cache;
 using Order.Domain.Entities;
 using Shared.Protos.Order;
+using Shared.Protos.User;
 using System.Linq.Expressions;
 
 namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
@@ -12,10 +14,12 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
         : IRequestHandler<GetLicenseAssignmentListQuery, GrpcPagedLicenseAssignmentResponse>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
+        private readonly IUserCacheService _userCacheService;
 
-        public GetLicenseAssignmentListQueryHandler(IOrderUnitOfWork unitOfWork)
+        public GetLicenseAssignmentListQueryHandler(IOrderUnitOfWork unitOfWork, IUserCacheService userCacheService)
         {
             _unitOfWork = unitOfWork;
+            _userCacheService = userCacheService;
         }
 
         public async Task<GrpcPagedLicenseAssignmentResponse> Handle(
@@ -61,7 +65,13 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
 
             foreach (var item in paged.Items)
             {
-                var licenseAssignment = new GrpcLicenseAssignmentModel
+                GrpcUserResponse? user = null;
+                if (Guid.TryParse(item.UserId, out var userGuid))
+                {
+                    user = await _userCacheService.GetByIdAsync(userGuid, cancellationToken);
+                }
+
+                var licenseAssignment = new GrpcLicenseAssignmentDetail
                 {
                     Id = item.Id,
                     OrganizationSubscriptionOrderId = item.OrganizationSubscriptionOrderId,
@@ -72,8 +82,8 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
                     RevokedAt = item.RevokedAt.HasValue
                         ? Timestamp.FromDateTimeOffset(item.RevokedAt.Value)
                         : null,
+                    User = user
                 };
-
                 response.Items.Add(licenseAssignment);
             }
 

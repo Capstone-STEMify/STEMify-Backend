@@ -6,6 +6,7 @@ using Order.Application.Commands.Organizations.DeleteOrganization;
 using Order.Application.Commands.Organizations.UpdateOrganization;
 using Order.Application.Queries.Organizations.GetOrganizationById;
 using Order.Application.Queries.Organizations.GetOrganizationList;
+using ServiceStack;
 using Shared.Enums;
 using Shared.Protos.Order;
 
@@ -63,9 +64,7 @@ namespace Order.API.Services
                 Description = request.Description,
                 ImageBytes = request.Image?.ToByteArray(),
                 OrganizationTypeId = request.OrganizationTypeId,
-                Status = request.Status != Shared.Protos.Order.OrganizationStatus.Unspecified
-                    ? (Domain.Enums.OrganizationStatus)request.Status
-                    : null
+                Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.OrganizationStatus.Active)
             };
 
             var result = await _mediator.Send(command);
@@ -96,9 +95,7 @@ namespace Order.API.Services
                 OrderBy = request.OrderBy,
                 IsDescending = request.SortDirection != null && request.SortDirection == SortDirection.Desc.ToString(),
                 OrganizationTypeId = request.OrganizationTypeId,
-                Status = request.Status != Shared.Protos.Order.OrganizationStatus.Unspecified
-                    ? (Domain.Enums.OrganizationStatus?)request.Status
-                    : null
+                Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.OrganizationStatus.Active)
             };
             var result = await _mediator.Send(query);
 
