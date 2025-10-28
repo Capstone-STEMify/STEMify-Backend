@@ -118,8 +118,8 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
                 : (double)group.Count(sq => sq.Status == StudentQuizStatus.Passed) / submissions * 100;
 
             // Build chi tiết
-            var studentStats = await BuildStudentStatisticsAsync(group);
-            var questionStats = BuildQuestionStatistics(latestAttempts, quiz.Questions?.ToList() ?? new List<QuestionResponse>());
+            var studentStats = await BuildStudentStatisticsAsync(group, quiz.Questions?.ToList() ?? []);
+            var questionStats = BuildQuestionStatistics(latestAttempts, quiz.Questions?.ToList() ?? []);
 
             var quizStat = new GrpcQuizStatisticResponse
             {
@@ -139,7 +139,7 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
         }
 
         private async Task<List<GrpcStudentStatisticResponse>> BuildStudentStatisticsAsync(
-            IGrouping<int, Domain.Entities.StudentQuiz> group)
+            IGrouping<int, Domain.Entities.StudentQuiz> group, List<QuestionResponse> questions)
         {
             var tasks = group.Select(async sq =>
             {
@@ -148,14 +148,28 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
                     .OrderByDescending(qa => qa.CompletedAt)
                     .FirstOrDefault();
 
+                // Thống kê số câu đúng / sai / bỏ qua
+                var totalCorrect = latestAttempt?.QuestionAttempts?.Count(q => q.IsCorrect) ?? 0;
+                var totalIncorrect = latestAttempt?.QuestionAttempts?.Count(q => !q.IsCorrect) ?? 0;
+                var totalSkip = (latestAttempt?.QuestionAttempts?.Count() ?? 0) - (totalCorrect + totalIncorrect);
+                var totalAnswers = latestAttempt?.QuestionAttempts?.Count() ?? 0;
+
                 var questionResults = latestAttempt?.QuestionAttempts?
-                    .Select(qa => new GrpcQuestionResultResponse
+                    .Select(qa =>
                     {
-                        QuestionId = qa.QuestionId,
-                        IsCorrect = qa.IsCorrect,
-                        Score = (double)(qa.Score ?? 0)
+                        var question = questions.FirstOrDefault(q => q.Id == qa.QuestionId);
+                        return new GrpcQuestionResultResponse
+                        {
+                            QuestionId = qa.QuestionId,
+                            QuestionTitle = question?.Content ?? "Unknown",
+                            QuestionType = question?.QuestionType ?? "Unknown",
+                            IsCorrect = qa.IsCorrect,
+                            Point = (double)(qa.Score ?? 0),
+                            CorrectAnswer = string.Join(", ",
+                                question?.Answers?.Where(a => a.IsCorrect).Select(a => a.Content) ?? [])
+                        };
                     })
-                    .ToList() ?? new List<GrpcQuestionResultResponse>();
+                    .ToList() ?? [];
 
                 return new GrpcStudentStatisticResponse
                 {
@@ -164,6 +178,10 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
                     ImageUrl = student?.ImageUrl ?? "",
                     TotalScore = (long?)sq.FinalScore,
                     Status = sq.Status.ToString(),
+                    TotalCorrectAnswers = totalCorrect,
+                    TotalIncorrectAnswers = totalIncorrect,
+                    TotalSkipAnswers = totalSkip,
+                    TotalAnswers = totalAnswers,
                     QuestionResults = { questionResults }
                 };
             });
@@ -176,24 +194,39 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
             List<QuizAttempt> latestAttempts, List<QuestionResponse> questions)
         {
             return latestAttempts
-                .SelectMany(a => a!.QuestionAttempts ?? new List<QuizQuestionAttempt>())
+                .SelectMany(a => a!.QuestionAttempts ?? [])
                 .GroupBy(qa => qa.QuestionId)
                 .Select(g =>
                 {
                     var question = questions.FirstOrDefault(q => q.Id == g.Key);
+                    var totalCorrect = g.Count(x => x.IsCorrect);
+                    var totalIncorrect = g.Count(x => !x.IsCorrect);
+                    var correctRate = g.Any() ? (double)totalCorrect / g.Count() * 100 : 0;
+
+                    // Thống kê answer (tần suất chọn)
+                    var answerStats = question?.Answers?
+                        .Select(a => new GrpcAnswerStatisticResponse
+                        {
+                            AnswerId = a.Id,
+                            Content = a.Content,
+                            SelectionCount = g.SelectMany(x => x.AnswerAttempts ?? [])
+                                .Count(aa => aa.AnswerId == a.Id && aa.IsSelected)
+                        })
+                        .ToList() ?? [];
+
                     return new GrpcQuestionStatisticResponse
                     {
                         QuestionId = g.Key,
                         QuestionTitle = question?.Content ?? "Unknown",
                         QuestionType = question?.QuestionType ?? "Unknown",
-                        TotalCorrectAnswers = g.Count(x => x.IsCorrect),
-                        TotalIncorrectAnswers = g.Count(x => !x.IsCorrect),
-                        CorrectRate = g.Any() ? (double)g.Count(x => x.IsCorrect) / g.Count() * 100 : 0
+                        TotalCorrectAnswers = totalCorrect,
+                        TotalIncorrectAnswers = totalIncorrect,
+                        CorrectRate = correctRate,
+                        Point = (double)(question?.Points ?? 0),
+                        AnswerStatistics = { answerStats }
                     };
                 })
                 .ToList();
         }
-
-
     }
 }
