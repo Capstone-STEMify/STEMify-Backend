@@ -24,5 +24,6 @@ namespace Resource.Domain.Entities
         // Navigation properties
         public virtual Lesson Lesson { get; set; } = null!;
         public virtual ICollection<Content> Contents { get; set; } = new List<Content>();
+        public virtual ICollection<Assignment> Assignments { get; set; } = new List<Assignment>();
     }
 }

@@ -55,6 +55,8 @@ namespace Resource.Infrastructure.Extensions
             services.AddScoped<ILessonAssetRepository, LessonAssetRepository>();
             services.AddScoped<ILessonAssetTagRepository, LessonAssetTagRepository>();
             services.AddScoped<ITagRepository, TagRepository>();
+            services.AddScoped<IAssignmentQuestionRepository, AssignmentQuestionRepository>();
+            services.AddScoped<IAssignmentRepository, AssignmentRepository>();
 
             // Register AI services with HttpClient
             services.AddHttpClient<IAgentService, AgentService>(client =>
