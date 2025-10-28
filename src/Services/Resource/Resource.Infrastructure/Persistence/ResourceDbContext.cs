@@ -55,6 +55,10 @@ public partial class ResourceDbContext : DbContext
 
     public virtual DbSet<Tag> Tags { get; set; }
 
+    public virtual DbSet<Assignment> Assignments { get; set; }
+
+    public virtual DbSet<AssignmentQuestion> AssignmentQuestions { get; set; }
+
     //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     //{
     //    var builder = new ConfigurationBuilder()

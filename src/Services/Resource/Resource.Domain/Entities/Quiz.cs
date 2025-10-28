@@ -8,11 +8,11 @@ namespace Resource.Domain.Entities
     {
         [Required]
         public string Title { get; set; } = string.Empty;
-        public string? Description { get; set; } 
+        public string? Description { get; set; }
         public double TotalMarks { get; set; } = 100;
         public double PassingMarks { get; set; } = 80;
         public int DurationDays { get; set; }
-        public int? TimeLimitInMinutes { get; set; } 
+        public int? TimeLimitInMinutes { get; set; }
 
         [ForeignKey("Content")]
         public int ContentId { get; set; }

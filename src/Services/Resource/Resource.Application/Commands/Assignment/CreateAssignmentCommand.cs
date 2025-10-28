@@ -1,0 +1,76 @@
+﻿using FluentValidation;
+using MediatR;
+using Resource.Domain.Enums;
+using Shared.Protos.Resource;
+
+namespace Resource.Application.Commands.Assignment
+{
+    public class CreateAssignmentCommand : IRequest<GrpcAssignmentModel>
+    {
+        public int SectionId { get; set; }
+        public decimal PassingScore { get; set; } = 80;
+        public int? DurationDays { get; set; }
+        public List<CreateAssignmentQuestionModel> AssignmentQuestions { get; set; } = new();
+    }
+
+    public class CreateAssignmentQuestionModel
+    {
+        public AssignmentQuestionType AssignmentQuestionType { get; set; }
+        public string Content { get; set; } = string.Empty;
+        public int OrderIndex { get; set; }
+        public decimal Points { get; set; }
+    }
+
+    public class CreateAssignmentCommandValidator : AbstractValidator<CreateAssignmentCommand>
+    {
+        private const decimal TotalPoints = 100m;
+        private const decimal Epsilon = 0.0001m;
+
+        public CreateAssignmentCommandValidator()
+        {
+            RuleFor(x => x.SectionId)
+                .GreaterThan(0)
+                .WithMessage("SectionId must be greater than 0.");
+
+            RuleFor(x => x.PassingScore)
+                .GreaterThan(0m)
+                .WithMessage("PassingScore must be greater than 0.")
+                .LessThanOrEqualTo(100m)
+                .WithMessage("PassingScore must be less than or equal to 100.");
+
+            RuleFor(x => x.AssignmentQuestions)
+                .NotEmpty()
+                .WithMessage("At least one question must be provided.");
+
+            RuleForEach(x => x.AssignmentQuestions)
+                .SetValidator(new CreateAssignmentQuestModelValidator());
+
+            //RuleFor(x => x)
+            //    .Must(cmd => cmd.AssignmentQuestions != null
+            //                 && Math.Abs(cmd.AssignmentQuestions.Sum(q => q.Points) - TotalPoints) <= Epsilon)
+            //    .WithMessage($"Sum of all question points must equal {TotalPoints}.");
+        }
+    }
+
+    public class CreateAssignmentQuestModelValidator : AbstractValidator<CreateAssignmentQuestionModel>
+    {
+        public CreateAssignmentQuestModelValidator()
+        {
+            RuleFor(x => x.AssignmentQuestionType)
+                .IsInEnum()
+                .WithMessage("AssignmentType must be a valid enum value.");
+
+            RuleFor(x => x.Content)
+                .NotEmpty()
+                .WithMessage("Content is required.");
+
+            RuleFor(x => x.OrderIndex)
+                .GreaterThanOrEqualTo(0)
+                .WithMessage("OrderIndex must be 0 or greater.");
+
+            RuleFor(x => x.Points)
+                .GreaterThan(0)
+                .WithMessage("Points must be greater than 0.");
+        }
+    }
+}

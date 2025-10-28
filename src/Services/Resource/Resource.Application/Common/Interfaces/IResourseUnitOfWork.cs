@@ -23,5 +23,7 @@ namespace Resource.Application.Common.Interfaces
         ILessonAssetRepository LessonAssets { get; }
         ILessonAssetTagRepository LessonAssetTags { get; }
         ITagRepository Tags { get; }
+        IAssignmentQuestionRepository AssignmentQuestions { get; }
+        IAssignmentRepository Assignments { get; }
     }
 }

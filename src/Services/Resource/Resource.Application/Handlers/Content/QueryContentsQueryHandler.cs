@@ -91,7 +91,7 @@ namespace Resource.Application.Handlers.Content
                     contentResponse.QuizId = content.Quiz.Id;
                     contentResponse.TimeLimitInMinutes = content.Quiz.TimeLimitInMinutes;
                     contentResponse.PassingMarks = (long?)content.Quiz.PassingMarks;
-                    contentResponse.TotalMarks = (long?)content.Quiz.TotalMarks;    
+                    contentResponse.TotalMarks = (long?)content.Quiz.TotalMarks;
                     contentResponse.QuizDescription = content.Quiz.Description;
                     contentResponse.DurationDays = content.Quiz.DurationDays;
                 }

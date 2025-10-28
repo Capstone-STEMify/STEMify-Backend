@@ -2,7 +2,6 @@
 using MediatR;
 using Resource.Application.Commands.Content;
 using Resource.Application.Common.Interfaces;
-using Shared.DTOs.Cloudinary;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Content

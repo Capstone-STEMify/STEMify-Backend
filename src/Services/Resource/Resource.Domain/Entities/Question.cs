@@ -18,7 +18,7 @@ namespace Resource.Domain.Entities
         public string Content { get; set; } = string.Empty;
         public string? FileUrl { get; set; }
         public string? AnswerExplanation { get; set; }
-        public int Points { get; set; } 
+        public int Points { get; set; }
 
         // Navigation properties
         public virtual ICollection<Answer> Answers { get; set; } = new List<Answer>();

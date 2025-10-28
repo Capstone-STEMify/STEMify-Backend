@@ -49,7 +49,7 @@ namespace Resource.Application.Handlers.Quiz
                 TotalMarks = quiz.TotalMarks,
                 PassingMarks = quiz.PassingMarks,
                 DurationDays = quiz.DurationDays,
-                Status =quiz.Content.Status.ToString(),
+                Status = quiz.Content.Status.ToString(),
                 Title = quiz.Title,
                 Description = quiz.Description,
                 TimeLimitMinutes = quiz.TimeLimitInMinutes,
