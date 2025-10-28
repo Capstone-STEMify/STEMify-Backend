@@ -11,7 +11,7 @@ public class DuplicateUserException : ValidationException
             {
                 new FluentValidation.Results.ValidationFailure(
                     field,
-                    $"{field} '{value}' is already taken."
+                    $"{field} '{value}' đã tồn tại. Vui lòng đăng nhập."
                 ),
             }
         ) { }
