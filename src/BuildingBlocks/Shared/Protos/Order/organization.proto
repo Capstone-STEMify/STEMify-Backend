@@ -109,6 +109,7 @@ message GrpcOrganizationDetail {
     string status = 6;
     google.protobuf.Timestamp createdDate = 7;
     google.protobuf.Timestamp lastModifiedDate = 8;
+    repeated GrpcSubscriptionModel subscriptions = 9;
 }
 
 enum OrganizationStatus {
@@ -123,4 +124,19 @@ message GrpcOrganizationInformation {
     string organizationType = 2;
     string name = 3;
     google.protobuf.StringValue imageUrl = 4;
+}
+
+message GrpcSubscriptionModel {
+    int32 id = 1;
+    string planName = 2;
+    string planBillingCycle = 3;
+    double grossAmount = 4;
+    double netAmount = 5;
+    string status = 6;
+    google.protobuf.Timestamp startDate = 7;
+    google.protobuf.Timestamp endDate = 8;
+    int32 maxStudentSeats = 9;
+    int32 maxTeacherSeats = 10;
+    int32 currentStudentSeats = 11;
+    int32 currentTeacherSeats = 12;
 }

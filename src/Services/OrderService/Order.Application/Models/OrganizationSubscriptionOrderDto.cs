@@ -24,4 +24,21 @@ namespace Order.Application.Models
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? LastModifiedDate { get; set; }
     }
+
+    public class SubscriptionDto
+    {
+        public int Id { get; set; }
+        public int PlanBillingCycleId { get; set; }
+        public string PlanName { get; set; } = String.Empty;
+        public string PlanBillingCycle { get; set; } = String.Empty;
+        public decimal GrossAmount { get; set; }
+        public decimal NetAmount { get; set; }
+        public OrganizationSubscriptionOrderStatus Status { get; set; } = OrganizationSubscriptionOrderStatus.Pending;
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+        public int MaxStudentSeats { get; set; }
+        public int MaxTeacherSeats { get; set; }
+        public int CurrentStudentSeats { get; set; }
+        public int CurrentTeacherSeats { get; set; }
+    }
 }

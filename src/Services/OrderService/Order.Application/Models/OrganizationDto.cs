@@ -12,5 +12,6 @@ namespace Order.Application.Models
         public OrganizationStatus Status { get; set; } = OrganizationStatus.Active;
         public DateTimeOffset CreatedDate { get; set; }
         public DateTimeOffset? LastModifiedDate { get; set; }
+        public List<SubscriptionDto> Subscriptions { get; set; } = new();
     }
 }

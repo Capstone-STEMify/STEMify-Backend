@@ -8,6 +8,8 @@ namespace Order.Application.Specifications
         public OrganizationByIdSpecification(int id)
         {
             Query.Where(c => c.Id == id)
+                .Include(c => c.SubscriptionOrders)
+                    .ThenInclude(s => s.LicenseAssignments)
                 .Include(c => c.OrganizationType);
         }
     }
