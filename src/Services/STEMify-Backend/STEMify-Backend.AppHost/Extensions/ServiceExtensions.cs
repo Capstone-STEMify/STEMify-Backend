@@ -1,9 +1,4 @@
 ﻿using Microsoft.Extensions.Hosting;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace STEMifyBackend.AppHost.Extensions
 {
@@ -67,7 +62,12 @@ namespace STEMifyBackend.AppHost.Extensions
                                  .WithEnvironment("PROMETHEUS_ENDPOINT", prometheus.GetEndpoint("http"))
                                  .WithHttpEndpoint(targetPort: 3000, name: "http");
 
-            builder.AddOpenTelemetryCollector("otelcollector", "../../../../config/otelcollector/config.yaml")
+            // OpenTelemetry Collector configuration based on environment
+            var configFile = builder.Environment.IsDevelopment() 
+                ? "../../../../config/otelcollector/config.dev.yaml"
+                : "../../../../config/otelcollector/config.yaml";
+
+            builder.AddOpenTelemetryCollector("otelcollector", configFile)
                    .WithEnvironment("PROMETHEUS_ENDPOINT", $"{prometheus.GetEndpoint("http")}/api/v1/otlp")
                    .WithEnvironment("ALERTMANAGER_ENDPOINT", alertmanager.GetEndpoint("http"));
 
@@ -103,7 +103,8 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithReference(identityDb)
                 .WaitFor(postgres) // Wait for PostgreSQL container first
                 .WaitFor(identityDb)
-                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http")); 
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true"); 
 
             var identityApiService = builder
                 .AddProject<Projects.Identity_API>("identity-api")
@@ -113,7 +114,8 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(postgres)
                 .WaitFor(identityDb)
                 .WaitFor(identityService)
-                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"));
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true");
 
             builder
                 .AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
@@ -121,7 +123,8 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithReference(rabbitmq)
                 .WaitFor(identityService)
                 .WaitFor(rabbitmq)
-                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"));
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true");
 
             var classroomService = builder
                 .AddProject<Projects.Classroom_API>("classroom-api")
@@ -131,7 +134,8 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(postgres)
                 .WaitFor(classroomDb)
                 .WaitFor(rabbitmq)
-                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"));
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true");
 
             var resourceApiService = builder
                 .AddProject<Projects.Resource_API>("resource-api")
@@ -141,7 +145,8 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(postgres)
                 .WaitFor(resourceDb)
                 .WaitFor(rabbitmq)
-                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"));
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true");
 
             var notificationApiService = builder
                 .AddProject<Projects.Notification_API>("notification-api")
@@ -151,7 +156,8 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(postgres)
                 .WaitFor(notificationDb)
                 .WaitFor(rabbitmq)
-                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"));
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true");
 
             var productApiService = builder
                 .AddProject<Projects.Product_API>("product-api")
@@ -161,7 +167,8 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(postgres)
                 .WaitFor(productDb)
                 .WaitFor(rabbitmq)
-                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"));
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true");
 
             var orderApiService = builder
                 .AddProject<Projects.Order_API>("order-api")
@@ -171,7 +178,8 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(postgres)
                 .WaitFor(orderDb)
                 .WaitFor(rabbitmq)
-                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"));
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true");
 
             var paymentApiService = builder
                 .AddProject<Projects.Payment_API>("payment-api")
@@ -181,7 +189,8 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(postgres)
                 .WaitFor(paymentDb)
                 .WaitFor(rabbitmq)
-                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"));
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true");
 
             var cartApiService = builder
                 .AddProject<Projects.Cart_API>("cart-api")
@@ -191,12 +200,14 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(postgres)
                 .WaitFor(cartDb)
                 .WaitFor(rabbitmq)
-                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"));
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true");
 
             var emulatorApiService = builder
                 .AddProject<Projects.Emulator_API>("emulator-api")
                 .WithExternalHttpEndpoints()
-                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"));
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true");
 
             var apiGateway = builder
                 .AddProject<Projects.ApiGateway>("apigateway")
@@ -216,7 +227,9 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(orderApiService)
                 .WaitFor(cartApiService)
                 .WaitFor(emulatorApiService)
-                .WaitFor(paymentApiService);
+                .WaitFor(paymentApiService)
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true");
 
             return builder;
         }
