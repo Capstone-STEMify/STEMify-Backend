@@ -6,6 +6,7 @@ using Order.Application.Commands.Contracts.DeleteContract;
 using Order.Application.Commands.Contracts.UpdateContract;
 using Order.Application.Queries.Contracts.GetContractById;
 using Order.Application.Queries.Contracts.GetContractList;
+using ServiceStack;
 using Shared.Enums;
 using Shared.Protos.Order;
 
@@ -62,9 +63,7 @@ namespace Order.API.Services
                 Name = request.Name,
                 Description = request.Description,
                 FileBytes = request.File?.ToByteArray(),
-                Status = request.Status != Shared.Protos.Order.ContractStatus.Unspecified
-                    ? (Domain.Enums.ContractStatus)request.Status
-                    : null
+                Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.ContractStatus.Active)
                 //OrganizationId = request.OrganizationId
             };
 
@@ -96,9 +95,7 @@ namespace Order.API.Services
                 OrderBy = request.OrderBy,
                 IsDescending = request.SortDirection != null && request.SortDirection == SortDirection.Desc.ToString(),
                 OrganizationId = request.OrganizationId,
-                Status = request.Status != Shared.Protos.Order.ContractStatus.Unspecified
-                    ? (Domain.Enums.ContractStatus?)request.Status
-                    : null
+                Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.ContractStatus.Active)
             };
             var result = await _mediator.Send(query);
 

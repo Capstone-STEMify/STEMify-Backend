@@ -40,15 +40,17 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
                 throw new KeyNotFoundException($"Plan Billing Cycle with ID {request.PlanBillingCycleId} not found.");
             }
 
+            var grossAmount = (decimal)planBillingCycle.Price;
+            var netAmount = grossAmount - (grossAmount * request.DiscountPercent / 100);
             var oso = new Domain.Entities.OrganizationSubscriptionOrder
             {
                 OrganizationId = request.OrganizationId,
                 PlanBillingCycleId = request.PlanBillingCycleId,
                 ContractId = request.ContractId,
                 ParentSubscriptionId = request.ParentSubscriptionId,
-                PlanName = request.PlanName,
-                GrossAmount = request.GrossAmount,
-                NetAmount = request.NetAmount,
+                PlanName = planBillingCycle.Name,
+                GrossAmount = grossAmount,
+                NetAmount = netAmount,
                 DiscountPercent = request.DiscountPercent,
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,

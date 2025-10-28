@@ -73,7 +73,7 @@ message UpdateOrganizationSubscriptionOrderRequest {
     google.protobuf.DoubleValue grossAmount = 7;
     google.protobuf.DoubleValue netAmount = 8;
     google.protobuf.DoubleValue discountPercent = 9;
-    OrganizationSubscriptionOrderStatus status = 10;
+    google.protobuf.StringValue status = 10;
     string startDate = 11;
     string endDate = 12;
     google.protobuf.Int32Value maxStudentSeats = 13;
@@ -99,7 +99,7 @@ message GetOrganizationSubscriptionOrderParams {
     google.protobuf.Int32Value planBillingCycleId = 7;
     google.protobuf.Int32Value contractId = 8;
     google.protobuf.Int32Value parentSubscriptionId = 9;
-    OrganizationSubscriptionOrderStatus status = 10;
+    google.protobuf.StringValue status = 10;
 }
 
 message GrpcPagedOrganizationSubscriptionOrderResponse {
@@ -175,7 +175,7 @@ message GrpcOrganizationSubscriptionOrderDetail {
     organization.GrpcOrganizationInformation organization = 20;
     repeated resource.GrpcCurriculumInformation curriculums = 21;
     contract.GrpcContractInformation contract = 22;
-    product.GrpcPlanBillingCycleModel planBillingCycle = 23;
+    string planBillingCycle = 23;
 }
 
 enum OrganizationSubscriptionOrderStatus {

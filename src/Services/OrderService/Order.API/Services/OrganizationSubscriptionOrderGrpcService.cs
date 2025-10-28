@@ -6,6 +6,7 @@ using Order.Application.Commands.OrganizationSubscriptionOrders.DeleteOrganizati
 using Order.Application.Commands.OrganizationSubscriptionOrders.UpdateOrganizationSubscriptionOrder;
 using Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizationSubscriptionOrderById;
 using Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizationSubscriptionOrderList;
+using ServiceStack;
 using Shared.Enums;
 using Shared.Protos.Order;
 using System.Globalization;
@@ -39,11 +40,11 @@ namespace Order.API.Services
                 CurriculumIds = request.CurriculumIds.ToList(),
                 DiscountPercent = (decimal)request.DiscountPercent,
                 EndDate = end,
-                GrossAmount = (decimal)request.GrossAmount,
+                //GrossAmount = (decimal)request.GrossAmount,
                 MaxStudentSeats = request.MaxStudentSeats,
                 MaxTeacherSeats = request.MaxTeacherSeats,
-                NetAmount = (decimal)request.NetAmount,
-                PlanName = request.PlanName,
+                //NetAmount = (decimal)request.NetAmount,
+                //PlanName = request.PlanName,
                 StartDate = start
             };
 
@@ -90,18 +91,16 @@ namespace Order.API.Services
             var command = new UpdateOrganizationSubscriptionOrderCommand
             {
                 Id = request.Id,
-                NetAmount = request.NetAmount.HasValue ? (decimal?)request.NetAmount.Value : null,
-                GrossAmount = request.GrossAmount.HasValue ? (decimal?)request.GrossAmount.Value : null,
+                //NetAmount = request.NetAmount.HasValue ? (decimal?)request.NetAmount.Value : null,
+                //GrossAmount = request.GrossAmount.HasValue ? (decimal?)request.GrossAmount.Value : null,
                 DiscountPercent = request.DiscountPercent.HasValue ? (decimal?)request.DiscountPercent.Value : null,
                 MaxStudentSeats = request.MaxStudentSeats,
                 MaxTeacherSeats = request.MaxTeacherSeats,
                 CurriculumIds = request.CurriculumIds?.ToList() ?? new List<int>(),
                 StartDate = start,
                 EndDate = end,
-                PlanName = string.IsNullOrEmpty(request.PlanName) ? null : request.PlanName,
-                Status = request.Status != Shared.Protos.Order.OrganizationSubscriptionOrderStatus.Unspecified
-                    ? (Domain.Enums.OrganizationSubscriptionOrderStatus)request.Status
-                    : null
+                //PlanName = string.IsNullOrEmpty(request.PlanName) ? null : request.PlanName,
+                Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.OrganizationSubscriptionOrderStatus.Active)
             };
 
             var result = await _mediator.Send(command);
@@ -135,9 +134,7 @@ namespace Order.API.Services
                 OrganizationId = request.OrganizationId,
                 ParentSubscriptionId = request.ParentSubscriptionId,
                 PlanBillingCycleId = request.PlanBillingCycleId,
-                Status = request.Status != Shared.Protos.Order.OrganizationSubscriptionOrderStatus.Unspecified
-                    ? (Domain.Enums.OrganizationSubscriptionOrderStatus?)request.Status
-                    : null
+                Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.OrganizationSubscriptionOrderStatus.Active)
             };
             var result = await _mediator.Send(query);
 

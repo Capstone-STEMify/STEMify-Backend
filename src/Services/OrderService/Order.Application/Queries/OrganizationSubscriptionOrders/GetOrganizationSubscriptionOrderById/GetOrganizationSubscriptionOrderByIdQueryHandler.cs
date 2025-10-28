@@ -4,7 +4,6 @@ using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
 using Order.Application.Specifications;
 using Shared.Protos.Order;
-using Shared.Protos.Product;
 using Shared.Protos.Resource;
 
 namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizationSubscriptionOrderById
@@ -103,6 +102,8 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
                         {
                             Id = sc.CurriculumId,
                             Title = cur?.Title ?? string.Empty,
+                            Code = cur?.Code ?? string.Empty,
+                            CourseCount = cur?.CourseCount ?? 0,
                             ImageUrl = cur?.ImageUrl ?? string.Empty
                         };
                     })
@@ -131,19 +132,8 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
                 var pbc = await _planBillingCycleCacheService.GetPlanBillingCycleByIdAsync(organization.PlanBillingCycleId, cancellationToken);
                 if (pbc != null)
                 {
-                    grpcOrganizationSubscriptionOrder.PlanBillingCycle = new GrpcPlanBillingCycleModel
-                    {
-                        Id = pbc.Id,
-                        BillingCycle = pbc.BillingCycle,
-                        Price = (double)pbc.Price,
-                        MaxStudentSeats = pbc.MaxStudentSeats,
-                        MaxTeacherSeats = pbc.MaxTeacherSeats,
-                        IsAddOn = pbc.IsAddOn,
-                        AccessSupportDetail = pbc.AccessSupportDetail,
-                        CurriculumCount = pbc.CurriculumCount,
-                        Description = pbc.Description,
-                        Name = pbc.Name
-                    };
+                    grpcOrganizationSubscriptionOrder.PlanBillingCycle = pbc.BillingCycle.ToString();
+                    grpcOrganizationSubscriptionOrder.PlanName = pbc.Name;
                 }
             }
 

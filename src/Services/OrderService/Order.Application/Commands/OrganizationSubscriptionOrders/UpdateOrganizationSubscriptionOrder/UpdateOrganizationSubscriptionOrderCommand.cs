@@ -11,9 +11,9 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.UpdateOrgani
         //public int? PlanBillingCycleId { get; set; }
         //public int? ContractId { get; set; }
         //public int? ParentSubscriptionId { get; set; }
-        public string? PlanName { get; set; }
-        public decimal? GrossAmount { get; set; }
-        public decimal? NetAmount { get; set; }
+        //public string? PlanName { get; set; }
+        //public decimal? GrossAmount { get; set; }
+        //public decimal? NetAmount { get; set; }
         public decimal? DiscountPercent { get; set; }
         public Domain.Enums.OrganizationSubscriptionOrderStatus? Status { get; set; }
         public DateTime? StartDate { get; set; }
@@ -40,9 +40,9 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.UpdateOrgani
                     //cmd.PlanBillingCycleId.HasValue ||
                     //cmd.ContractId.HasValue ||
                     //cmd.ParentSubscriptionId.HasValue ||
-                    cmd.PlanName != null ||
-                    cmd.GrossAmount.HasValue ||
-                    cmd.NetAmount.HasValue ||
+                    //cmd.PlanName != null ||
+                    //cmd.GrossAmount.HasValue ||
+                    //cmd.NetAmount.HasValue ||
                     cmd.DiscountPercent.HasValue ||
                     cmd.Status.HasValue ||
                     cmd.StartDate.HasValue ||
@@ -80,30 +80,30 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.UpdateOrgani
             //        .WithMessage("ParentSubscriptionId must be greater than 0 when provided.");
             //});
 
-            When(x => x.PlanName != null, () =>
-            {
-                RuleFor(x => x.PlanName)
-                    .NotEmpty()
-                    .WithMessage("PlanName must not be empty.")
-                    .MaximumLength(MaxPlanNameLength)
-                    .WithMessage($"PlanName must not exceed {MaxPlanNameLength} characters.");
-            });
+            //When(x => x.PlanName != null, () =>
+            //{
+            //    RuleFor(x => x.PlanName)
+            //        .NotEmpty()
+            //        .WithMessage("PlanName must not be empty.")
+            //        .MaximumLength(MaxPlanNameLength)
+            //        .WithMessage($"PlanName must not exceed {MaxPlanNameLength} characters.");
+            //});
 
-            When(x => x.GrossAmount.HasValue, () =>
-            {
-                RuleFor(x => x.GrossAmount!.Value)
-                    .GreaterThan(0)
-                    .WithMessage("GrossAmount must be greater than 0.");
-            });
+            //When(x => x.GrossAmount.HasValue, () =>
+            //{
+            //    RuleFor(x => x.GrossAmount!.Value)
+            //        .GreaterThan(0)
+            //        .WithMessage("GrossAmount must be greater than 0.");
+            //});
 
-            When(x => x.NetAmount.HasValue, () =>
-            {
-                RuleFor(x => x.NetAmount!.Value)
-                    .GreaterThanOrEqualTo(0)
-                    .WithMessage("NetAmount must be greater than or equal to 0.")
-                    .Must((cmd, net) => !cmd.GrossAmount.HasValue || net <= cmd.GrossAmount.Value)
-                    .WithMessage("NetAmount must be less than or equal to GrossAmount when GrossAmount is provided.");
-            });
+            //When(x => x.NetAmount.HasValue, () =>
+            //{
+            //    RuleFor(x => x.NetAmount!.Value)
+            //        .GreaterThanOrEqualTo(0)
+            //        .WithMessage("NetAmount must be greater than or equal to 0.")
+            //        .Must((cmd, net) => !cmd.GrossAmount.HasValue || net <= cmd.GrossAmount.Value)
+            //        .WithMessage("NetAmount must be less than or equal to GrossAmount when GrossAmount is provided.");
+            //});
 
             When(x => x.DiscountPercent.HasValue, () =>
             {
