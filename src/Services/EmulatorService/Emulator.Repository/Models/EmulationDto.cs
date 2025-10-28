@@ -13,6 +13,8 @@ public class CreateEmulationRequest
     public string? Description { get; set; }
     public string Visibility { get; set; } = "private";
     public EmulationDefinition Definition { get; set; } = new();
+    public string? ThumbnailImageBase64 { get; set; }
+    public string? ThumbnailFileName { get; set; }
 }
 
 /// <summary>
@@ -24,6 +26,8 @@ public class UpdateEmulationRequest
     public string? Description { get; set; }
     public EmulationDefinition? Definition { get; set; }
     public string? Status { get; set; }
+    public string? ThumbnailImageBase64 { get; set; }
+    public string? ThumbnailFileName { get; set; }
 }
 
 /// <summary>
@@ -53,6 +57,7 @@ public class EmulationDto
     public string Slug { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
+    public string? ThumbnailUrl { get; set; }
     public EmulationStatistics Statistics { get; set; } = new();
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

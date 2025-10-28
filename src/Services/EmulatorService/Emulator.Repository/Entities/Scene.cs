@@ -73,20 +73,20 @@ public class Camera
 public class LodSettings
 {
     [BsonElement("enabled")]
-    public bool Enabled { get; set; }
+    public bool Enabled { get; set; } = false;
 
     [BsonElement("distances")]
     public List<int> Distances { get; set; } = new();
 
     [BsonElement("autoAdjust")]
-    public bool AutoAdjust { get; set; }
+    public bool AutoAdjust { get; set; } = false;
 }
 
 // ==================== Streaming Settings ====================
 public class StreamingSettings
 {
-    [BsonElement("enabled")]
-    public bool Enabled { get; set; }
+     [BsonElement("enabled")]
+     public bool Enabled { get; set; } = false;
 
     [BsonElement("chunkSize")]
     public string ChunkSize { get; set; } = string.Empty;
@@ -105,5 +105,5 @@ public class PerformanceSettings
     public int MaxDrawCalls { get; set; }
 
     [BsonElement("enableOcclusion")]
-    public bool EnableOcclusion { get; set; }
+    public bool EnableOcclusion { get; set; } = false;
 }

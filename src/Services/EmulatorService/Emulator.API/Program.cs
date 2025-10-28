@@ -1,8 +1,8 @@
 ﻿
+using Caching.Cache;
 using Emulator.API.Services;
 using Emulator.Service.Extensions;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
-using Caching.Cache;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -82,8 +82,6 @@ if (app.Environment.IsDevelopment())
 app.Use(async (context, next) =>
 {
     var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
-
-
 
     // Handle empty body for POST requests that expect JSON
     if (context.Request.Method == "POST" &&

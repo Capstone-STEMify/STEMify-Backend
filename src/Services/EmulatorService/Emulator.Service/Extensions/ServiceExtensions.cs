@@ -8,6 +8,8 @@ using Emulator.Repository.Configuration;
 using MongoDB.Driver;
 using Microsoft.Extensions.Options;
 using Caching.Cache;
+using Contracts.Abstractions.Services;
+using Infrastructure.Abstractions.Services.Cloudinary;
 
 namespace Emulator.Service.Extensions;
 
@@ -86,6 +88,9 @@ public static class ServiceExtensions
 
         // Operation Service 
         services.AddScoped<IOperationService, OperationService>();
+
+        // Cloudinary service 
+        services.AddScoped<ICloudinaryService, CloudinaryService>();
 
         return services;
     }
