@@ -32,6 +32,7 @@ namespace Emulator.API.Services
             try
             {
 
+
                 var userId = ExtractUserIdOrThrow(context);
 
                 // Handle empty or null definition_json
@@ -147,7 +148,7 @@ namespace Emulator.API.Services
         {
             try
             {
-                var filters = BuildPublishedListFilters(request);
+                var filters = BuildPublishedListFilters(request, context);
 
                 var result = await _emulationService.ListEmulationsAsync(filters);
 
@@ -196,7 +197,7 @@ namespace Emulator.API.Services
             }
         }
 
-        private EmulationFilterParams BuildPublishedListFilters(ListEmulationsRequest request)
+        private EmulationFilterParams BuildPublishedListFilters(ListEmulationsRequest request, ServerCallContext context)
         {
             // Default pagination
             var page = request.Page > 0 ? request.Page : 1;
@@ -208,20 +209,27 @@ namespace Emulator.API.Services
                 ? Shared.Enums.SortDirection.Asc
                 : Shared.Enums.SortDirection.Desc;
 
-            return new EmulationFilterParams
+            var filters = new EmulationFilterParams
             {
                 PageNumber = page,
                 PageSize = limit,
                 Search = request.Search,
                 Difficulty = request.Difficulty,
-                // Force only published items per requirement
                 Status = "published",
-                // Optionally, you can also enforce public visibility if needed
                 Visibility = request.Visibility,
                 OrderBy = sortBy,
                 SortDirection = sortDir,
                 Tags = request.Tags.ToList()
             };
+
+
+            var userId = ExtractUserIdOrThrow(context);
+if (!string.IsNullOrWhiteSpace(userId))
+            {
+                filters.CreatedByUserId = userId;
+            }
+
+            return filters;
         }
 
         public override async Task<EmulationResponse> UpdateEmulation(

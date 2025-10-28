@@ -40,6 +40,7 @@ public class EmulationFilterParams : PagingRequestParam
     public string? Status { get; set; }
     public string? Visibility { get; set; }
     public List<string>? Tags { get; set; }
+    public string? CreatedByUserId { get; set; }
 
     // Compatibility properties
     public int Page => PageNumber;
