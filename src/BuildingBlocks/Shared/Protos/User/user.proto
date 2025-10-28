@@ -35,6 +35,11 @@ service GrpcUser{
             get: "/api/users"
         };
     }
+    rpc CheckUserExists (CheckUserExistsRequest) returns (CheckUserExistsResponse) {
+        option (google.api.http) = {
+            get: "/api/users/exists"
+        };
+    }
 }
 
 message GrpcUserResponse {
@@ -46,6 +51,19 @@ message GrpcUserResponse {
     string userRole = 6;
 	google.protobuf.StringValue imageUrl = 7;
     UserStatus status = 8;
+}
+
+message CheckUserExistsRequest {
+	repeated string emails = 1;
+}
+
+message CheckUserExistsResult {
+    string userId = 1;
+    string email = 2;
+}
+
+message CheckUserExistsResponse {
+    repeated CheckUserExistsResult results = 1;
 }
 
 message GetUserRequest {

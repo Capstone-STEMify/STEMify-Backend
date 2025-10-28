@@ -1,4 +1,5 @@
 ﻿using Grpc.Core;
+using Identity.Application.Users.Commands.CheckUserExists;
 using Identity.Application.Users.Commands.CreateUser;
 using Identity.Application.Users.Commands.DeleteUser;
 using Identity.Application.Users.Commands.UpdateUser;
@@ -135,6 +136,20 @@ namespace Identity.API.Services
             var response = new DeleteUserResponse { IsSuccess = result };
 
             return response;
+        }
+
+        public override async Task<CheckUserExistsResponse> CheckUserExists(
+            CheckUserExistsRequest request,
+            ServerCallContext context
+        )
+        {
+            var command = new CheckUserExistsCommand()
+            {
+                Email = request.Emails.ToList()
+            };
+            var result = await _mediator.Send(command);
+
+            return result;
         }
     }
 }

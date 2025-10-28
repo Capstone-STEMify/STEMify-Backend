@@ -11,10 +11,10 @@ import "Protos/User/user.proto";
 package license_assignment;
 
 service GrpcLicenseAssignmentService {
-    rpc CreateLicenseAssignment (CreateLicenseAssignmentRequest) returns (GrpcLicenseAssignmentResponse) {
+    rpc CreateLicenseAssignment (CreateLicenseAssignmentsRequest) returns (GrpcLicenseAssignmentListModel) {
         option (google.api.http) = {
-            post: "/api/license-assignments"
-            body: "*"
+            post: "/api/license-assignments/bulk"
+            body: "licenseAssignments"
         };
     }
 
@@ -46,8 +46,12 @@ service GrpcLicenseAssignmentService {
 
 message CreateLicenseAssignmentRequest {
     int32 organizationSubscriptionOrderId = 1;
-    string userId = 2;
+    string userEmail = 2;
     google.protobuf.StringValue type = 3;
+}
+
+message CreateLicenseAssignmentsRequest {
+    repeated CreateLicenseAssignmentRequest licenseAssignments = 1;
 }
 
 message UpdateLicenseAssignmentRequest {
@@ -95,6 +99,10 @@ message GrpcLicenseAssignmentModel {
     google.protobuf.Timestamp revokedAt = 5;
     string status = 6;
     string type = 7;
+}
+
+message GrpcLicenseAssignmentListModel {
+    repeated GrpcLicenseAssignmentModel licenseAssignments = 1;
 }
 
 message GrpcLicenseAssignmentDetail {
