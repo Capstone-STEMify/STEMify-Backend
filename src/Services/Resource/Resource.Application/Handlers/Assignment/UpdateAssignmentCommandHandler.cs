@@ -21,11 +21,6 @@ namespace Resource.Application.Handlers.Assignment
             if (assignment == null)
                 throw new KeyNotFoundException($"Assignment with ID {request.Id} not found.");
 
-            var existingQuestions = (await _unitOfWork.AssignmentQuestions.FindAsync(q => q.AssignmentId == request.Id, cancellationToken))
-                                        .ToList();
-
-            assignment.AssignmentQuestions = existingQuestions;
-
             if (request.SectionId.HasValue)
             {
                 var section = await _unitOfWork.Sections.FindByIdAsync(request.SectionId.Value, cancellationToken);
@@ -41,21 +36,17 @@ namespace Resource.Application.Handlers.Assignment
             if (request.DurationDays.HasValue)
                 assignment.DurationDays = request.DurationDays;
 
+            var existingQuestions = (await _unitOfWork.AssignmentQuestions
+                .FindAsync(q => q.AssignmentId == request.Id, cancellationToken))
+                .ToList();
+
             var incomingIds = new HashSet<int>();
-            var response = new GrpcAssignmentModel
-            {
-                Id = assignment.Id,
-                SectionId = assignment.SectionId,
-                PassingScore = (double)assignment.PassingScore,
-                DurationDays = assignment.DurationDays,
-                TotalScore = (double)assignment.TotalScore
-            };
 
             foreach (var qDto in request.AssignmentQuestions)
             {
                 Domain.Entities.AssignmentQuestion questionEntity;
 
-                if (!qDto.Id.HasValue)
+                if (!qDto.Id.HasValue || qDto.Id.Value == 0)
                 {
                     questionEntity = new Domain.Entities.AssignmentQuestion
                     {
@@ -70,41 +61,52 @@ namespace Resource.Application.Handlers.Assignment
                 }
                 else
                 {
-                    questionEntity = assignment.AssignmentQuestions.FirstOrDefault(x => x.Id == qDto.Id.Value)
-                                     ?? throw new KeyNotFoundException($"Assignment question with ID {qDto.Id.Value} not found.");
+                    questionEntity = existingQuestions.FirstOrDefault(x => x.Id == qDto.Id.Value)
+                        ?? throw new KeyNotFoundException($"Assignment question with ID {qDto.Id.Value} not found.");
 
                     questionEntity.Content = qDto.Content;
                     questionEntity.OrderIndex = qDto.OrderIndex;
                     questionEntity.Points = qDto.Points;
                     questionEntity.Type = qDto.AssignmentQuestionType;
 
-                    await _unitOfWork.AssignmentQuestions.UpdateAsync(questionEntity, cancellationToken);
+                    await _unitOfWork.AssignmentQuestions.UpdateAsync(questionEntity);
                     incomingIds.Add(qDto.Id.Value);
                 }
-
-                var questionResponse = new GrpcAssignmentQuestionModel
-                {
-                    Id = questionEntity.Id,
-                    OrderIndex = questionEntity.OrderIndex,
-                    Content = questionEntity.Content,
-                    Type = questionEntity.Type.ToString(),
-                    Points = (double)questionEntity.Points
-                };
-                response.Questions.Add(questionResponse);
             }
 
-            var toDelete = assignment.AssignmentQuestions
+            var toDelete = existingQuestions
                 .Where(q => !incomingIds.Contains(q.Id))
                 .ToList();
 
-            if (toDelete.Any())
-            {
-                foreach (var del in toDelete)
-                    await _unitOfWork.AssignmentQuestions.DeleteAsync(del, cancellationToken);
-            }
+            foreach (var del in toDelete)
+                await _unitOfWork.AssignmentQuestions.DeleteAsync(del);
 
-            await _unitOfWork.Assignments.UpdateAsync(assignment, cancellationToken);
+            await _unitOfWork.Assignments.UpdateAsync(assignment);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var response = new GrpcAssignmentModel
+            {
+                Id = assignment.Id,
+                SectionId = assignment.SectionId,
+                PassingScore = (double)assignment.PassingScore,
+                DurationDays = assignment.DurationDays ?? 0,
+                TotalScore = (double)assignment.TotalScore
+            };
+
+            var updatedQuestions = await _unitOfWork.AssignmentQuestions
+                .FindAsync(q => q.AssignmentId == assignment.Id, cancellationToken);
+
+            foreach (var question in updatedQuestions.OrderBy(q => q.OrderIndex))
+            {
+                response.Questions.Add(new GrpcAssignmentQuestionModel
+                {
+                    Id = question.Id,
+                    OrderIndex = question.OrderIndex,
+                    Content = question.Content,
+                    Type = question.Type.ToString(),
+                    Points = (double)question.Points
+                });
+            }
 
             return response;
         }

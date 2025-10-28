@@ -42,8 +42,7 @@ namespace Resource.Infrastructure.Configurations
                 .HasDatabaseName("IX_AssignmentQuestion_AssignmentId");
 
             builder.HasIndex(x => new { x.AssignmentId, x.OrderIndex })
-                .HasDatabaseName("IX_AssignmentQuestion_AssignmentId_OrderIndex")
-                .IsUnique();
+                .HasDatabaseName("IX_AssignmentQuestion_AssignmentId_OrderIndex");
         }
     }
 }

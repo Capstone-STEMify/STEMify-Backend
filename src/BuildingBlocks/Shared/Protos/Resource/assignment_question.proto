@@ -2,6 +2,8 @@
 
 option csharp_namespace = "Shared.Protos.Resource";
 
+import "google/protobuf/wrappers.proto";
+
 package assignment_question;
 
 message CreateAssignmentQuestionRequest {
@@ -12,7 +14,7 @@ message CreateAssignmentQuestionRequest {
 }
 
 message UpdateAssignmentQuestionRequest {
-    int32 id = 1;
+    google.protobuf.Int32Value id = 1;
     string type = 2;
     int32 orderIndex = 3;
     double points = 4;

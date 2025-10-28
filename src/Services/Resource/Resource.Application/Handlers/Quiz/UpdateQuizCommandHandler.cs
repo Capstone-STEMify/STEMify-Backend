@@ -25,18 +25,18 @@ namespace Resource.Application.Handlers.Quiz
                 throw new KeyNotFoundException($"Quiz with ID {request.Id} not found.");
 
             // Retrieve the associated Content
-            var content = await _unitOfWork.Contents.FindByIdAsync( quiz.ContentId, cancellationToken);
+            var content = await _unitOfWork.Contents.FindByIdAsync(quiz.ContentId, cancellationToken);
             if (content == null)
                 throw new KeyNotFoundException($"Content with ID {quiz.ContentId} not found.");
 
             // Update fields if they are provided in the request
             if (request.TimeLimitMinutes.HasValue)
                 quiz.TimeLimitInMinutes = request.TimeLimitMinutes.Value;
-            if(request.DurationDays.HasValue)
+            if (request.DurationDays.HasValue)
                 quiz.DurationDays = request.DurationDays.Value;
-            if(!string.IsNullOrEmpty(request.Description))
+            if (!string.IsNullOrEmpty(request.Description))
                 quiz.Description = request.Description;
-            if(request.TotalMarks.HasValue)
+            if (request.TotalMarks.HasValue)
                 quiz.TotalMarks = request.TotalMarks.Value;
             if (request.PassingMarks.HasValue)
                 quiz.PassingMarks = request.PassingMarks.Value;
@@ -60,7 +60,7 @@ namespace Resource.Application.Handlers.Quiz
                 Status = content.Status.ToString(),
                 Title = quiz.Title,
                 ContentId = quiz.ContentId,
-                    
+
             };
 
             return response;

@@ -10,7 +10,7 @@ namespace Resource.Application.Commands.Assignment
         public int SectionId { get; set; }
         public decimal PassingScore { get; set; } = 80;
         public int? DurationDays { get; set; }
-        public List<CreateAssignmentQuestionModel> AssignmentQuestions { get; set; } = [];
+        public List<CreateAssignmentQuestionModel> AssignmentQuestions { get; set; } = new();
     }
 
     public class CreateAssignmentQuestionModel
@@ -23,18 +23,32 @@ namespace Resource.Application.Commands.Assignment
 
     public class CreateAssignmentCommandValidator : AbstractValidator<CreateAssignmentCommand>
     {
+        private const decimal TotalPoints = 100m;
+        private const decimal Epsilon = 0.0001m;
+
         public CreateAssignmentCommandValidator()
         {
             RuleFor(x => x.SectionId)
                 .GreaterThan(0)
                 .WithMessage("SectionId must be greater than 0.");
 
-            RuleForEach(x => x.AssignmentQuestions)
-                .SetValidator(new CreateAssignmentQuestModelValidator());
+            RuleFor(x => x.PassingScore)
+                .GreaterThan(0m)
+                .WithMessage("PassingScore must be greater than 0.")
+                .LessThanOrEqualTo(100m)
+                .WithMessage("PassingScore must be less than or equal to 100.");
 
             RuleFor(x => x.AssignmentQuestions)
                 .NotEmpty()
                 .WithMessage("At least one question must be provided.");
+
+            RuleForEach(x => x.AssignmentQuestions)
+                .SetValidator(new CreateAssignmentQuestModelValidator());
+
+            //RuleFor(x => x)
+            //    .Must(cmd => cmd.AssignmentQuestions != null
+            //                 && Math.Abs(cmd.AssignmentQuestions.Sum(q => q.Points) - TotalPoints) <= Epsilon)
+            //    .WithMessage($"Sum of all question points must equal {TotalPoints}.");
         }
     }
 

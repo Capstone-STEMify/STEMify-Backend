@@ -2,7 +2,6 @@
 using Resource.Application.Commands.Question;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Extensions.Mapping;
-using Resource.Domain.Entities;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Question
@@ -47,7 +46,7 @@ namespace Resource.Application.Handlers.Question
                 };
 
                 createdQuestions.Add(question);
-                
+
             }
             await _unitOfWork.Questions.AddRangeAsync(createdQuestions, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
