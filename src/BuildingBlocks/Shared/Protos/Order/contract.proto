@@ -11,14 +11,14 @@ import "Protos/Order/organization.proto";
 package contract;
 
 service GrpcContractService {
-    rpc CreateContract (CreateContractRequest) returns (GrpcContractResponse) {
+    rpc CreateContract (CreateContractRequest) returns (GrpcContractDetail) {
         option (google.api.http) = {
             post: "/api/contracts"
             body: "*"
         };
     }
 
-    rpc UpdateContract (UpdateContractRequest) returns (GrpcContractResponse) {
+    rpc UpdateContract (UpdateContractRequest) returns (GrpcContractDetail) {
         option (google.api.http) = {
             patch: "/api/contracts/{id}"
             body: "*"

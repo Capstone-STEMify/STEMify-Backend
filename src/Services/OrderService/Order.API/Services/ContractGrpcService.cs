@@ -21,7 +21,7 @@ namespace Order.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<GrpcContractResponse> CreateContract(
+        public override async Task<GrpcContractDetail> CreateContract(
             CreateContractRequest request,
             ServerCallContext context
         )
@@ -35,7 +35,7 @@ namespace Order.API.Services
             };
 
             var result = await _mediator.Send(command);
-            return new GrpcContractResponse { Contract = result };
+            return result;
         }
 
         public override async Task<GrpcContractDetail> GetContractById(
@@ -52,7 +52,7 @@ namespace Order.API.Services
             return result;
         }
 
-        public override async Task<GrpcContractResponse> UpdateContract(
+        public override async Task<GrpcContractDetail> UpdateContract(
             UpdateContractRequest request,
             ServerCallContext context
         )
@@ -68,7 +68,7 @@ namespace Order.API.Services
             };
 
             var result = await _mediator.Send(command);
-            return new GrpcContractResponse { Contract = result };
+            return result;
         }
 
         public override async Task<Empty> DeleteContract(

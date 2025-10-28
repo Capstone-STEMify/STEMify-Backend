@@ -22,14 +22,13 @@ namespace Order.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<GrpcOrganizationSubscriptionOrderModel> CreateOrganizationSubscriptionOrder(
+        public override async Task<GrpcOrganizationSubscriptionOrderDetail> CreateOrganizationSubscriptionOrder(
             CreateOrganizationSubscriptionOrderRequest request,
             ServerCallContext context
         )
         {
             // Validate and parse date-only strings (expected yyyy-MM-dd)
             var start = ParseDateOnlyOrThrow(request.StartDate, nameof(request.StartDate));
-            var end = ParseDateOnlyOrThrow(request.EndDate, nameof(request.EndDate));
 
             var command = new CreateOrganizationSubscriptionOrderCommand
             {
@@ -39,7 +38,6 @@ namespace Order.API.Services
                 ParentSubscriptionId = request.ParentSubscriptionId,
                 CurriculumIds = request.CurriculumIds.ToList(),
                 DiscountPercent = (decimal)request.DiscountPercent,
-                EndDate = end,
                 //GrossAmount = (decimal)request.GrossAmount,
                 MaxStudentSeats = request.MaxStudentSeats,
                 MaxTeacherSeats = request.MaxTeacherSeats,
@@ -66,26 +64,18 @@ namespace Order.API.Services
             return result;
         }
 
-        public override async Task<GrpcOrganizationSubscriptionOrderModel> UpdateOrganizationSubscriptionOrder(
+        public override async Task<GrpcOrganizationSubscriptionOrderDetail> UpdateOrganizationSubscriptionOrder(
             UpdateOrganizationSubscriptionOrderRequest request,
             ServerCallContext context
         )
         {
             DateTime? start = null;
-            DateTime? end = null;
 
             if (!string.IsNullOrWhiteSpace(request.StartDate))
             {
                 start = TryParseDateOnly(request.StartDate);
                 if (!start.HasValue)
                     throw new RpcException(new Status(StatusCode.InvalidArgument, $"Invalid StartDate value: {request.StartDate}. Expected format: yyyy-MM-dd"));
-            }
-
-            if (!string.IsNullOrWhiteSpace(request.EndDate))
-            {
-                end = TryParseDateOnly(request.EndDate);
-                if (!end.HasValue)
-                    throw new RpcException(new Status(StatusCode.InvalidArgument, $"Invalid EndDate value: {request.EndDate}. Expected format: yyyy-MM-dd"));
             }
 
             var command = new UpdateOrganizationSubscriptionOrderCommand
@@ -98,7 +88,6 @@ namespace Order.API.Services
                 MaxTeacherSeats = request.MaxTeacherSeats,
                 CurriculumIds = request.CurriculumIds?.ToList() ?? new List<int>(),
                 StartDate = start,
-                EndDate = end,
                 //PlanName = string.IsNullOrEmpty(request.PlanName) ? null : request.PlanName,
                 Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.OrganizationSubscriptionOrderStatus.Active)
             };

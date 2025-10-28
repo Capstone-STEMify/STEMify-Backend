@@ -10,14 +10,14 @@ import "google/protobuf/empty.proto";
 package organization;
 
 service GrpcOrganizationService {
-    rpc CreateOrganization (CreateOrganizationRequest) returns (GrpcOrganizationResponse) {
+    rpc CreateOrganization (CreateOrganizationRequest) returns (GrpcOrganizationDetail) {
         option (google.api.http) = {
             post: "/api/organizations"
             body: "*"
         };
     }
 
-    rpc UpdateOrganization (UpdateOrganizationRequest) returns (GrpcOrganizationResponse) {
+    rpc UpdateOrganization (UpdateOrganizationRequest) returns (GrpcOrganizationDetail) {
         option (google.api.http) = {
             patch: "/api/organizations/{id}"
             body: "*"

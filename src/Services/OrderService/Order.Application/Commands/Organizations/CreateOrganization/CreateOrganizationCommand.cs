@@ -4,7 +4,7 @@ using Shared.Helper;
 
 namespace Order.Application.Commands.Organizations.CreateOrganization
 {
-    public class CreateOrganizationCommand : IRequest<Shared.Protos.Order.GrpcOrganizationModel>
+    public class CreateOrganizationCommand : IRequest<Shared.Protos.Order.GrpcOrganizationDetail>
     {
         public string Name { get; set; }
         public int OrganizationTypeId { get; set; }

@@ -21,7 +21,7 @@ namespace Order.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<GrpcOrganizationResponse> CreateOrganization(
+        public override async Task<GrpcOrganizationDetail> CreateOrganization(
             CreateOrganizationRequest request,
             ServerCallContext context
         )
@@ -35,7 +35,7 @@ namespace Order.API.Services
             };
 
             var result = await _mediator.Send(command);
-            return new GrpcOrganizationResponse { Organization = result };
+            return result;
         }
 
         public override async Task<GrpcOrganizationDetail> GetOrganizationById(
@@ -52,7 +52,7 @@ namespace Order.API.Services
             return result;
         }
 
-        public override async Task<GrpcOrganizationResponse> UpdateOrganization(
+        public override async Task<GrpcOrganizationDetail> UpdateOrganization(
             UpdateOrganizationRequest request,
             ServerCallContext context
         )
@@ -68,7 +68,7 @@ namespace Order.API.Services
             };
 
             var result = await _mediator.Send(command);
-            return new GrpcOrganizationResponse { Organization = result };
+            return result;
         }
 
         public override async Task<Empty> DeleteOrganization(
