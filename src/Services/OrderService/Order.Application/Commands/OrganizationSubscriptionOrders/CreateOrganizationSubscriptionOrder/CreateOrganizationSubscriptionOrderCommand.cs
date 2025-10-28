@@ -3,7 +3,7 @@ using MediatR;
 
 namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrganizationSubscriptionOrder
 {
-    public class CreateOrganizationSubscriptionOrderCommand : IRequest<Shared.Protos.Order.GrpcOrganizationSubscriptionOrderModel>
+    public class CreateOrganizationSubscriptionOrderCommand : IRequest<Shared.Protos.Order.GrpcOrganizationSubscriptionOrderDetail>
     {
         public int OrganizationId { get; set; }
         public int PlanBillingCycleId { get; set; }

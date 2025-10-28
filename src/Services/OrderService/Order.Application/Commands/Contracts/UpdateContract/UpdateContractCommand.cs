@@ -5,7 +5,7 @@ using Shared.Helper;
 
 namespace Order.Application.Commands.Contracts.UpdateContract
 {
-    public class UpdateContractCommand : IRequest<Shared.Protos.Order.GrpcContractModel>
+    public class UpdateContractCommand : IRequest<Shared.Protos.Order.GrpcContractDetail>
     {
         public int Id { get; set; }
         public string? Name { get; set; }

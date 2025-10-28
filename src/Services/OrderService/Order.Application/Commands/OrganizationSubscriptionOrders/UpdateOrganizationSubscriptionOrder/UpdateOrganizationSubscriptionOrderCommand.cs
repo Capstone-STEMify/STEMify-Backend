@@ -4,7 +4,7 @@ using Shared.Protos.Order;
 
 namespace Order.Application.Commands.OrganizationSubscriptionOrders.UpdateOrganizationSubscriptionOrder
 {
-    public class UpdateOrganizationSubscriptionOrderCommand : IRequest<GrpcOrganizationSubscriptionOrderModel>
+    public class UpdateOrganizationSubscriptionOrderCommand : IRequest<GrpcOrganizationSubscriptionOrderDetail>
     {
         public int Id { get; set; }
         //public int? OrganizationId { get; set; }

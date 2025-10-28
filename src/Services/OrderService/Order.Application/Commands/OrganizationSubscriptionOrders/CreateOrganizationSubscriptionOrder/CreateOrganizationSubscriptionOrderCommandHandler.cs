@@ -1,27 +1,28 @@
-﻿using Google.Protobuf.WellKnownTypes;
-using MediatR;
+﻿using MediatR;
 using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
+using Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizationSubscriptionOrderById;
 using Order.Domain.Entities;
 using Shared.Protos.Order;
-using System.Linq;
 
 namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrganizationSubscriptionOrder
 {
-    public class CreateOrganizationSubscriptionOrderCommandHandler : IRequestHandler<CreateOrganizationSubscriptionOrderCommand, GrpcOrganizationSubscriptionOrderModel>
+    public class CreateOrganizationSubscriptionOrderCommandHandler : IRequestHandler<CreateOrganizationSubscriptionOrderCommand, GrpcOrganizationSubscriptionOrderDetail>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
         private readonly ICurriculumCacheService _curriculumCacheService;
         private readonly IPlanBillingCycleCacheService _planBillingCycleCacheService;
+        private readonly IMediator _mediator;
 
-        public CreateOrganizationSubscriptionOrderCommandHandler(IOrderUnitOfWork unitOfWork, ICurriculumCacheService curriculumCacheService, IPlanBillingCycleCacheService planBillingCycleCacheService)
+        public CreateOrganizationSubscriptionOrderCommandHandler(IOrderUnitOfWork unitOfWork, ICurriculumCacheService curriculumCacheService, IPlanBillingCycleCacheService planBillingCycleCacheService, IMediator mediator)
         {
             _unitOfWork = unitOfWork;
             _curriculumCacheService = curriculumCacheService;
             _planBillingCycleCacheService = planBillingCycleCacheService;
+            _mediator = mediator;
         }
 
-        public async Task<GrpcOrganizationSubscriptionOrderModel> Handle(CreateOrganizationSubscriptionOrderCommand request, CancellationToken cancellationToken)
+        public async Task<GrpcOrganizationSubscriptionOrderDetail> Handle(CreateOrganizationSubscriptionOrderCommand request, CancellationToken cancellationToken)
         {
             if (request.CurriculumIds != null && request.CurriculumIds.Count > 0)
             {
@@ -72,30 +73,13 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
             await _unitOfWork.OrganizationSubscriptionOrders.AddAsync(oso, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            var response = new GrpcOrganizationSubscriptionOrderModel
+            var query = new GetOrganizationSubscriptionOrderByIdQuery
             {
-                Id = oso.Id,
-                OrganizationId = oso.OrganizationId,
-                PlanBillingCycleId = oso.PlanBillingCycleId,
-                ContractId = oso.ContractId,
-                ParentSubscriptionId = oso.ParentSubscriptionId,
-                PlanName = oso.PlanName,
-                GrossAmount = (double)oso.GrossAmount,
-                NetAmount = (double)oso.NetAmount,
-                DiscountPercent = (double)oso.DiscountPercent,
-                Status = oso.Status.ToString(),
-                StartDate = Timestamp.FromDateTimeOffset(oso.StartDate),
-                EndDate = Timestamp.FromDateTimeOffset(oso.EndDate),
-                CurriculumCount = oso.CurriculumCount,
-                MaxTeacherSeats = request.MaxTeacherSeats,
-                MaxStudentSeats = request.MaxStudentSeats,
-                CreatedDate = Timestamp.FromDateTimeOffset(oso.CreatedDate),
-                LastModifiedDate = oso.LastModifiedDate.HasValue
-                    ? Timestamp.FromDateTimeOffset(oso.LastModifiedDate.Value)
-                    : null,
+                Id = oso.Id
             };
+            var result = await _mediator.Send(query);
 
-            return response;
+            return result;
         }
     }
 }

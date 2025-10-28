@@ -22,7 +22,7 @@ namespace Order.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<GrpcOrganizationSubscriptionOrderModel> CreateOrganizationSubscriptionOrder(
+        public override async Task<GrpcOrganizationSubscriptionOrderDetail> CreateOrganizationSubscriptionOrder(
             CreateOrganizationSubscriptionOrderRequest request,
             ServerCallContext context
         )
@@ -64,7 +64,7 @@ namespace Order.API.Services
             return result;
         }
 
-        public override async Task<GrpcOrganizationSubscriptionOrderModel> UpdateOrganizationSubscriptionOrder(
+        public override async Task<GrpcOrganizationSubscriptionOrderDetail> UpdateOrganizationSubscriptionOrder(
             UpdateOrganizationSubscriptionOrderRequest request,
             ServerCallContext context
         )

@@ -1,28 +1,30 @@
-﻿using Google.Protobuf.WellKnownTypes;
-using MediatR;
+﻿using MediatR;
 using Order.Application.Commands.OrganizationSubscriptionOrders.UpdateOrganizationSubscriptionOrder;
 using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
+using Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizationSubscriptionOrderById;
 using Order.Application.Specifications;
 using Order.Domain.Entities;
 using Shared.Protos.Order;
 
 namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.UpdateOrganizationSubscriptionOrder
 {
-    public class UpdateOrganizationSubscriptionOrderCommandHandler : IRequestHandler<UpdateOrganizationSubscriptionOrderCommand, GrpcOrganizationSubscriptionOrderModel>
+    public class UpdateOrganizationSubscriptionOrderCommandHandler : IRequestHandler<UpdateOrganizationSubscriptionOrderCommand, GrpcOrganizationSubscriptionOrderDetail>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
         private readonly ICurriculumCacheService _curriculumCacheService;
         private readonly IPlanBillingCycleCacheService _planBillingCycleCacheService;
+        private readonly IMediator _mediator;
 
-        public UpdateOrganizationSubscriptionOrderCommandHandler(IOrderUnitOfWork unitOfWork, ICurriculumCacheService curriculumCacheService, IPlanBillingCycleCacheService planBillingCycleCacheService)
+        public UpdateOrganizationSubscriptionOrderCommandHandler(IOrderUnitOfWork unitOfWork, ICurriculumCacheService curriculumCacheService, IPlanBillingCycleCacheService planBillingCycleCacheService, IMediator mediator)
         {
             _unitOfWork = unitOfWork;
             _curriculumCacheService = curriculumCacheService;
             _planBillingCycleCacheService = planBillingCycleCacheService;
+            _mediator = mediator;
         }
 
-        public async Task<GrpcOrganizationSubscriptionOrderModel> Handle(UpdateOrganizationSubscriptionOrderCommand request, CancellationToken cancellationToken)
+        public async Task<GrpcOrganizationSubscriptionOrderDetail> Handle(UpdateOrganizationSubscriptionOrderCommand request, CancellationToken cancellationToken)
         {
             var spec = new OrganizationSubscriptionOrderByIdSpecification(request.Id);
             var order = await _unitOfWork.OrganizationSubscriptionOrders.FirstOrDefaultAsync(spec, cancellationToken);
@@ -140,34 +142,13 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
             // persist changes
             await _unitOfWork.OrganizationSubscriptionOrders.UpdateAsync(order, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-            // build response
-            var curriculumIds = order.SubscriptionOrderCurriculums?.Select(c => c.CurriculumId).ToList() ?? new List<int>();
-
-            var response = new GrpcOrganizationSubscriptionOrderModel
+            var query = new GetOrganizationSubscriptionOrderByIdQuery
             {
-                Id = order.Id,
-                OrganizationId = order.OrganizationId,
-                PlanBillingCycleId = order.PlanBillingCycleId,
-                ContractId = order.ContractId,
-                ParentSubscriptionId = order.ParentSubscriptionId ?? 0,
-                PlanName = order.PlanName,
-                GrossAmount = (double)order.GrossAmount,
-                NetAmount = (double)order.NetAmount,
-                DiscountPercent = (double)order.DiscountPercent,
-                Status = order.Status.ToString(),
-                StartDate = Timestamp.FromDateTimeOffset(order.StartDate),
-                EndDate = Timestamp.FromDateTimeOffset(order.EndDate),
-                MaxTeacherSeats = order.MaxTeacherSeats,
-                MaxStudentSeats = order.MaxStudentSeats,
-                CurriculumCount = order.CurriculumCount,
-                CreatedDate = Timestamp.FromDateTimeOffset(order.CreatedDate),
-                LastModifiedDate = order.LastModifiedDate.HasValue
-                    ? Timestamp.FromDateTimeOffset(order.LastModifiedDate.Value)
-                    : null,
+                Id = request.Id
             };
+            var result = await _mediator.Send(query);
 
-            return response;
+            return result;
         }
     }
 }

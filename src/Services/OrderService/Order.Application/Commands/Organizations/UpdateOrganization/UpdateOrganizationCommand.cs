@@ -5,7 +5,7 @@ using Shared.Helper;
 
 namespace Order.Application.Commands.Organizations.UpdateOrganization
 {
-    public class UpdateOrganizationCommand : IRequest<Shared.Protos.Order.GrpcOrganizationModel>
+    public class UpdateOrganizationCommand : IRequest<Shared.Protos.Order.GrpcOrganizationDetail>
     {
         public int Id { get; set; }
         public string? Name { get; set; }

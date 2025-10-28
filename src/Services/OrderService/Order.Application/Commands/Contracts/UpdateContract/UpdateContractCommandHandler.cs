@@ -1,24 +1,26 @@
 ﻿using Contracts.Abstractions.Services;
-using Google.Protobuf.WellKnownTypes;
 using MediatR;
 using Order.Application.Common.Interfaces;
+using Order.Application.Queries.Contracts.GetContractById;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Order;
 
 namespace Order.Application.Commands.Contracts.UpdateContract
 {
-    public class UpdateContractCommandHandler : IRequestHandler<UpdateContractCommand, GrpcContractModel>
+    public class UpdateContractCommandHandler : IRequestHandler<UpdateContractCommand, GrpcContractDetail>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
         private readonly ICloudinaryService _cloudinaryService;
+        private readonly IMediator _mediator;
 
-        public UpdateContractCommandHandler(IOrderUnitOfWork unitOfWork, ICloudinaryService cloudinaryService)
+        public UpdateContractCommandHandler(IOrderUnitOfWork unitOfWork, ICloudinaryService cloudinaryService, IMediator mediator)
         {
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
+            _mediator = mediator;
         }
 
-        public async Task<GrpcContractModel> Handle(UpdateContractCommand request, CancellationToken cancellationToken)
+        public async Task<GrpcContractDetail> Handle(UpdateContractCommand request, CancellationToken cancellationToken)
         {
             var contract = await _unitOfWork.Contracts.FindByIdAsync(request.Id, cancellationToken);
             if (contract == null)
@@ -62,21 +64,11 @@ namespace Order.Application.Commands.Contracts.UpdateContract
             await _unitOfWork.Contracts.UpdateAsync(contract, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            var response = new GrpcContractModel()
+            var query = new GetContractByIdQuery
             {
-                Id = contract.Id,
-                Name = contract.Name,
-                Description = contract.Description,
-                Status = contract.Status.ToString(),
-                FileUrl = contract.FileUrl,
-                OrganizationId = contract.OrganizationId,
-                CreatedDate = Timestamp.FromDateTimeOffset(contract.CreatedDate),
-                LastModifiedDate = contract.LastModifiedDate != null
-                    ? Timestamp.FromDateTimeOffset(contract.LastModifiedDate.Value)
-                    : null,
+                Id = contract.Id
             };
-
-            return response;
+            return await _mediator.Send(query);
         }
     }
 }

@@ -1,24 +1,26 @@
 ﻿using Contracts.Abstractions.Services;
-using Google.Protobuf.WellKnownTypes;
 using MediatR;
 using Order.Application.Common.Interfaces;
+using Order.Application.Queries.Organizations.GetOrganizationById;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Order;
 
 namespace Order.Application.Commands.Organizations.CreateOrganization
 {
-    public class CreateOrganizationCommandHandler : IRequestHandler<CreateOrganizationCommand, GrpcOrganizationModel>
+    public class CreateOrganizationCommandHandler : IRequestHandler<CreateOrganizationCommand, GrpcOrganizationDetail>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
         private readonly ICloudinaryService _cloudinaryService;
+        private readonly IMediator _mediator;
 
-        public CreateOrganizationCommandHandler(IOrderUnitOfWork unitOfWork, ICloudinaryService cloudinaryService)
+        public CreateOrganizationCommandHandler(IOrderUnitOfWork unitOfWork, ICloudinaryService cloudinaryService, IMediator mediator)
         {
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
+            _mediator = mediator;
         }
 
-        public async Task<GrpcOrganizationModel> Handle(CreateOrganizationCommand request, CancellationToken cancellationToken)
+        public async Task<GrpcOrganizationDetail> Handle(CreateOrganizationCommand request, CancellationToken cancellationToken)
         {
             var orgType = await _unitOfWork.OrganizationTypes.FindByIdAsync(request.OrganizationTypeId, cancellationToken);
             if (orgType == null)
@@ -49,21 +51,11 @@ namespace Order.Application.Commands.Organizations.CreateOrganization
             await _unitOfWork.Organizations.AddAsync(organization, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            var response = new GrpcOrganizationModel()
+            var query = new GetOrganizationByIdQuery
             {
-                Id = organization.Id,
-                Name = organization.Name,
-                Description = organization.Description,
-                ImageUrl = organization.ImageUrl,
-                OrganizationTypeId = organization.OrganizationTypeId,
-                Status = organization.Status.ToString(),
-                CreatedDate = Timestamp.FromDateTimeOffset(organization.CreatedDate),
-                LastModifiedDate = organization.LastModifiedDate != null
-                    ? Timestamp.FromDateTimeOffset(organization.LastModifiedDate.Value)
-                    : null,
+                Id = organization.Id
             };
-
-            return response;
+            return await _mediator.Send(query);
         }
     }
 }
