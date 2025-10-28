@@ -3,6 +3,7 @@ using Infrastructure.Common.Paging;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Order.Application.Common.Interfaces;
+using Order.Application.Common.Interfaces.Cache;
 using Order.Application.Models;
 using Order.Domain.Entities;
 using Shared.Protos.Order;
@@ -14,10 +15,12 @@ namespace Order.Application.Queries.Organizations.GetOrganizationList
         : IRequestHandler<GetOrganizationListQuery, GrpcPagedOrganizationResponse>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
+        private readonly IPlanBillingCycleCacheService _planBillingCycleCacheService;
 
-        public GetOrganizationListQueryHandler(IOrderUnitOfWork unitOfWork)
+        public GetOrganizationListQueryHandler(IOrderUnitOfWork unitOfWork, IPlanBillingCycleCacheService planBillingCycleCacheService)
         {
             _unitOfWork = unitOfWork;
+            _planBillingCycleCacheService = planBillingCycleCacheService;
         }
 
         public async Task<GrpcPagedOrganizationResponse> Handle(
@@ -44,6 +47,8 @@ namespace Order.Application.Queries.Organizations.GetOrganizationList
             Func<IQueryable<Organization>, IQueryable<OrganizationDto>> projectionFunc = query =>
                query
                    .Include(organization => organization.OrganizationType)
+                   .Include(organization => organization.SubscriptionOrders)
+                        .ThenInclude(subscriptionOrders => subscriptionOrders.LicenseAssignments)
                    .Select(organization => new OrganizationDto
                    {
                        Id = organization.Id,
@@ -54,6 +59,28 @@ namespace Order.Application.Queries.Organizations.GetOrganizationList
                        Status = organization.Status,
                        CreatedDate = organization.CreatedDate,
                        LastModifiedDate = organization.LastModifiedDate,
+                       Subscriptions = organization.SubscriptionOrders.Select(order => new SubscriptionDto
+                       {
+                           Id = order.Id,
+                           PlanBillingCycleId = order.PlanBillingCycleId,
+                           CurrentStudentSeats = order.LicenseAssignments.Count(la =>
+                                la.OrganizationSubscriptionOrderId == organization.Id &&
+                                la.LicenseType == Domain.Enums.LicenseType.Student &&
+                                (la.Status == Domain.Enums.LicenseAssignmentStatus.Active || la.Status == Domain.Enums.LicenseAssignmentStatus.Pending)),
+                           CurrentTeacherSeats = order.LicenseAssignments.Count(la =>
+                                la.OrganizationSubscriptionOrderId == organization.Id &&
+                                la.LicenseType == Domain.Enums.LicenseType.Teacher &&
+                                (la.Status == Domain.Enums.LicenseAssignmentStatus.Active || la.Status == Domain.Enums.LicenseAssignmentStatus.Pending)),
+                           StartDate = order.StartDate,
+                           EndDate = order.EndDate,
+                           GrossAmount = order.GrossAmount,
+                           MaxStudentSeats = order.MaxStudentSeats,
+                           MaxTeacherSeats = order.MaxTeacherSeats,
+                           NetAmount = order.NetAmount,
+                           PlanBillingCycle = string.Empty,
+                           PlanName = string.Empty,
+                           Status = order.Status,
+                       }).ToList()
                    });
 
             var paged = await _unitOfWork.Organizations.GetByPageFilter(
@@ -70,6 +97,33 @@ namespace Order.Application.Queries.Organizations.GetOrganizationList
             );
 
             var dtoItems = paged.Items.ToList();
+
+            var enrichmentTasks = new List<Task>();
+            foreach (var dto in dtoItems)
+            {
+                foreach (var sub in dto.Subscriptions)
+                {
+                    var subscription = sub;
+                    enrichmentTasks.Add(Task.Run(async () =>
+                    {
+                        try
+                        {
+                            var plan = await _planBillingCycleCacheService.GetPlanBillingCycleByIdAsync(subscription.PlanBillingCycleId, cancellationToken);
+                            subscription.PlanBillingCycle = plan.BillingCycle.ToString();
+                            subscription.PlanName = plan.Name;
+                        }
+                        catch
+                        {
+                            subscription.PlanBillingCycle = string.Empty;
+                            subscription.PlanName = string.Empty;
+                        }
+                    }, cancellationToken));
+                }
+            }
+
+            if (enrichmentTasks.Count > 0)
+                await Task.WhenAll(enrichmentTasks);
+
             var organizationDetails = dtoItems.Select(dto =>
             {
                 var detail = new GrpcOrganizationDetail
@@ -85,6 +139,26 @@ namespace Order.Application.Queries.Organizations.GetOrganizationList
                         ? Timestamp.FromDateTimeOffset(dto.LastModifiedDate.Value)
                         : null
                 };
+
+                // Map SubscriptionDto -> GrpcSubscriptionModel and add to repeated field
+                var subs = dto.Subscriptions.Select(s => new GrpcSubscriptionModel
+                {
+                    Id = s.Id,
+                    PlanName = s.PlanName ?? string.Empty,
+                    PlanBillingCycle = s.PlanBillingCycle ?? string.Empty,
+                    GrossAmount = (double)s.GrossAmount,
+                    NetAmount = (double)s.NetAmount,
+                    Status = s.Status.ToString(),
+                    StartDate = Timestamp.FromDateTime(s.StartDate.ToUniversalTime()),
+                    EndDate = Timestamp.FromDateTime(s.EndDate.ToUniversalTime()),
+                    MaxStudentSeats = s.MaxStudentSeats,
+                    MaxTeacherSeats = s.MaxTeacherSeats,
+                    CurrentStudentSeats = s.CurrentStudentSeats,
+                    CurrentTeacherSeats = s.CurrentTeacherSeats
+                });
+
+                detail.Subscriptions.AddRange(subs);
+
                 return detail;
             }).ToList();
 
