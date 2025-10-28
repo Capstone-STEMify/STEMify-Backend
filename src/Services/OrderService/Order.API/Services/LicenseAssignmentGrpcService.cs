@@ -21,20 +21,25 @@ namespace Order.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<GrpcLicenseAssignmentResponse> CreateLicenseAssignment(
-            CreateLicenseAssignmentRequest request,
+        public override async Task<GrpcLicenseAssignmentListModel> CreateLicenseAssignment(
+            CreateLicenseAssignmentsRequest request,
             ServerCallContext context
         )
         {
             var command = new CreateLicenseAssignmentCommand
             {
-                LicenseType = request.Type.ToEnumOrDefault(Domain.Enums.LicenseType.Student),
-                SubscriptionOrderId = request.OrganizationSubscriptionOrderId,
-                UserId = request.UserId
+                LicenseAssignments = request.LicenseAssignments
+                    .Select(la => new CreateLicenseAssignmentModel
+                    {
+                        Type = la.Type.ToEnumOrDefault(Domain.Enums.LicenseType.Student),
+                        OrganizationSubscriptionOrderId = la.OrganizationSubscriptionOrderId,
+                        UserEmail = la.UserEmail
+                    })
+                    .ToList()
             };
 
             var result = await _mediator.Send(command);
-            return new GrpcLicenseAssignmentResponse { LicenseAssignment = result };
+            return result;
         }
 
         public override async Task<GrpcLicenseAssignmentDetail> GetLicenseAssignmentById(

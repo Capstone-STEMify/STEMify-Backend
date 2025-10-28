@@ -32,5 +32,48 @@ namespace Order.Infrastructure.Services.Grpc
 
             return response;
         }
+
+        public async Task<CheckUserExistsResponse> CheckUserExists(List<string> emails)
+        {
+            if (emails == null || emails.Count == 0)
+                throw new ArgumentException("Email list cannot be null or empty", nameof(emails));
+
+            // Deduplicate emails
+            var uniqueEmails = emails
+                .Where(e => !string.IsNullOrWhiteSpace(e))
+                .Select(e => e.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            _logger.LogInformation(
+                "Calling identity-api to check user existence for {Count} email(s): {Emails}",
+                uniqueEmails.Count,
+                string.Join(", ", uniqueEmails));
+
+            try
+            {
+                var request = new CheckUserExistsRequest();
+                request.Emails.AddRange(uniqueEmails);
+
+                var response = await _client.CheckUserExistsAsync(request);
+
+                if (response == null)
+                {
+                    _logger.LogError("Null response received from identity-api");
+                    throw new InvalidOperationException("No response received from identity service");
+                }
+
+                _logger.LogInformation(
+                    "Identity-api returned results for {Count} user(s)",
+                    response.Results?.Count ?? 0);
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error calling identity-api to check user existence");
+                throw;
+            }
+        }
     }
 }
