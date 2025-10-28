@@ -148,10 +148,16 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
                     .OrderByDescending(qa => qa.CompletedAt)
                     .FirstOrDefault();
 
+                var questionAttempts = latestAttempt?.QuestionAttempts ?? new List<QuizQuestionAttempt>();
+
                 // Thống kê số câu đúng / sai / bỏ qua
                 var totalCorrect = latestAttempt?.QuestionAttempts?.Count(q => q.IsCorrect) ?? 0;
-                var totalIncorrect = latestAttempt?.QuestionAttempts?.Count(q => !q.IsCorrect) ?? 0;
-                var totalSkip = (latestAttempt?.QuestionAttempts?.Count() ?? 0) - (totalCorrect + totalIncorrect);
+                var totalSkip = questionAttempts.Count(qa =>
+                    qa.AnswerAttempts == null || !qa.AnswerAttempts.Any(aa => aa.IsSelected));
+                var totalIncorrect = questionAttempts.Count(qa =>
+                    qa.IsCorrect == false &&
+                    qa.AnswerAttempts != null &&
+                    qa.AnswerAttempts.Any(aa => aa.IsSelected));
                 var totalAnswers = latestAttempt?.QuestionAttempts?.Count() ?? 0;
 
                 var questionResults = latestAttempt?.QuestionAttempts?
@@ -200,7 +206,12 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
                 {
                     var question = questions.FirstOrDefault(q => q.Id == g.Key);
                     var totalCorrect = g.Count(x => x.IsCorrect);
-                    var totalIncorrect = g.Count(x => !x.IsCorrect);
+                    var totalSkip = g.Count(x => x.AnswerAttempts == null || !x.AnswerAttempts.Any(aa => aa.IsSelected));
+                    var totalIncorrect = g.Count(x =>
+                        x.IsCorrect == false &&
+                        x.AnswerAttempts != null &&
+                        x.AnswerAttempts.Any(aa => aa.IsSelected)
+                    );
                     var correctRate = g.Any() ? (double)totalCorrect / g.Count() * 100 : 0;
 
                     // Thống kê answer (tần suất chọn)
@@ -221,6 +232,7 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
                         QuestionType = question?.QuestionType ?? "Unknown",
                         TotalCorrectAnswers = totalCorrect,
                         TotalIncorrectAnswers = totalIncorrect,
+                        TotalSkipAnswers = totalSkip,
                         CorrectRate = correctRate,
                         Point = (double)(question?.Points ?? 0),
                         AnswerStatistics = { answerStats }
