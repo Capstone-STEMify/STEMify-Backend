@@ -4,6 +4,7 @@ using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
 using Order.Domain.Entities;
 using Shared.Protos.Order;
+using System.Linq;
 
 namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrganizationSubscriptionOrder
 {
@@ -42,6 +43,11 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
 
             var grossAmount = (decimal)planBillingCycle.Price;
             var netAmount = grossAmount - (grossAmount * request.DiscountPercent / 100);
+
+            var months = (int)planBillingCycle.BillingCycle;
+            if (months <= 0)
+                months = 12;
+
             var oso = new Domain.Entities.OrganizationSubscriptionOrder
             {
                 OrganizationId = request.OrganizationId,
@@ -53,7 +59,7 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
                 NetAmount = netAmount,
                 DiscountPercent = request.DiscountPercent,
                 StartDate = request.StartDate,
-                EndDate = request.EndDate,
+                EndDate = request.StartDate.AddMonths(months),
                 MaxStudentSeats = request.MaxStudentSeats,
                 MaxTeacherSeats = request.MaxTeacherSeats,
                 CurriculumCount = request.CurriculumIds?.Count ?? 0,

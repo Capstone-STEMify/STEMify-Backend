@@ -30,7 +30,7 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
             var search = request.Search?.ToLower();
 
             Expression<Func<LicenseAssignment, bool>> predicate = c =>
-                (string.IsNullOrEmpty(search) || c.UserId.ToLowerInvariant().Contains(search)) &&
+                (string.IsNullOrEmpty(search) || c.UserId.Contains(search)) &&
                 (!request.Status.HasValue || c.Status == request.Status.Value) &&
                 (!request.Type.HasValue || c.LicenseType == request.Type.Value) &&
                 (string.IsNullOrEmpty(request.UserId) || c.UserId == request.UserId) &&

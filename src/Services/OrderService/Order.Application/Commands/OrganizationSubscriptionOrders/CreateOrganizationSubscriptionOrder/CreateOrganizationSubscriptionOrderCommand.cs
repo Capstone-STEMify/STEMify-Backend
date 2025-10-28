@@ -14,7 +14,7 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
         //public decimal NetAmount { get; set; }
         public decimal DiscountPercent { get; set; }
         public DateTime StartDate { get; set; }
-        public DateTime EndDate { get; set; }
+        //public DateTime EndDate { get; set; }
         public int MaxStudentSeats { get; set; }
         public int MaxTeacherSeats { get; set; }
         public List<int> CurriculumIds { get; set; } = new();
@@ -65,15 +65,15 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
                 .InclusiveBetween(0m, 100m)
                 .WithMessage("DiscountPercent must be between 0 and 100.");
 
-            RuleFor(x => x.StartDate)
-                .LessThan(x => x.EndDate)
-                .WithMessage("StartDate must be earlier than EndDate.")
-                .Must(sd => sd.Date >= DateTime.UtcNow.Date.AddDays(-1))
-                .WithMessage("StartDate must be today or in the future.");
+            //RuleFor(x => x.StartDate)
+            //    .LessThan(x => x.EndDate)
+            //    .WithMessage("StartDate must be earlier than EndDate.")
+            //    .Must(sd => sd.Date >= DateTime.UtcNow.Date.AddDays(-1))
+            //    .WithMessage("StartDate must be today or in the future.");
 
-            RuleFor(x => x.EndDate)
-                .GreaterThan(x => x.StartDate)
-                .WithMessage("EndDate must be later than StartDate.");
+            //RuleFor(x => x.EndDate)
+            //    .GreaterThan(x => x.StartDate)
+            //    .WithMessage("EndDate must be later than StartDate.");
 
             RuleFor(x => x.MaxStudentSeats)
                 .GreaterThanOrEqualTo(0)

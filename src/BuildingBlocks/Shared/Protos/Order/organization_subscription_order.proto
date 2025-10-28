@@ -52,12 +52,8 @@ message CreateOrganizationSubscriptionOrderRequest {
     int32 planBillingCycleId = 2;
     int32 contractId = 3;
     google.protobuf.Int32Value parentSubscriptionId = 4;
-    string planName = 5;
-    double grossAmount = 6;
-    double netAmount = 7;
     double discountPercent = 8;    
     string startDate = 9;
-    string endDate = 10;
     int32 maxStudentSeats = 11;
     int32 maxTeacherSeats = 12;
     repeated int32 curriculumIds = 13;
@@ -69,13 +65,9 @@ message UpdateOrganizationSubscriptionOrderRequest {
     //int32 planBillingCycleId = 3;
     //int32 contractId = 4;
     //google.protobuf.Int32Value parentSubscriptionId = 5;
-    google.protobuf.StringValue planName = 6;
-    google.protobuf.DoubleValue grossAmount = 7;
-    google.protobuf.DoubleValue netAmount = 8;
     google.protobuf.DoubleValue discountPercent = 9;
     google.protobuf.StringValue status = 10;
     string startDate = 11;
-    string endDate = 12;
     google.protobuf.Int32Value maxStudentSeats = 13;
     google.protobuf.Int32Value maxTeacherSeats = 14;
     repeated int32 curriculumIds = 15;

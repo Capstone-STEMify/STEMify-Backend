@@ -62,27 +62,33 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
             //if (request.NetAmount.HasValue)
             //    order.NetAmount = request.NetAmount.Value;
 
+            var planBillingCycle = await _planBillingCycleCacheService.GetPlanBillingCycleByIdAsync(order.PlanBillingCycleId, cancellationToken);
+            if (planBillingCycle == null)
+            {
+                throw new KeyNotFoundException($"PlanBillingCycle with ID {order.PlanBillingCycleId} not found.");
+            }
+
             if (request.DiscountPercent.HasValue)
             {
                 order.DiscountPercent = request.DiscountPercent.Value;
-                var planBillingCycle = await _planBillingCycleCacheService.GetPlanBillingCycleByIdAsync(order.PlanBillingCycleId, cancellationToken);
-                if (planBillingCycle != null)
-                {
-                    var grossAmount = (decimal)planBillingCycle.Price;
-                    order.GrossAmount = grossAmount;
-                    var discountAmount = grossAmount * (order.DiscountPercent / 100);
-                    order.NetAmount = (grossAmount - discountAmount);
-                }
+                var grossAmount = (decimal)planBillingCycle.Price;
+                order.GrossAmount = grossAmount;
+                var discountAmount = grossAmount * (order.DiscountPercent / 100);
+                order.NetAmount = (grossAmount - discountAmount);
             }
 
             if (request.Status.HasValue)
                 order.Status = request.Status.Value;
 
             if (request.StartDate.HasValue)
+            {
                 order.StartDate = request.StartDate.Value;
+                var months = (int)planBillingCycle.BillingCycle;
+                if (months <= 0)
+                    months = 12;
 
-            if (request.EndDate.HasValue)
-                order.EndDate = request.EndDate.Value;
+                order.EndDate = order.StartDate.AddMonths(months);
+            }
 
             if (request.MaxStudentSeats.HasValue)
                 order.MaxStudentSeats = request.MaxStudentSeats.Value;

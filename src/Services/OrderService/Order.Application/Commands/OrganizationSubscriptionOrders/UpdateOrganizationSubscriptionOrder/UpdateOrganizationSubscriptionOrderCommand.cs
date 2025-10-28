@@ -17,7 +17,7 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.UpdateOrgani
         public decimal? DiscountPercent { get; set; }
         public Domain.Enums.OrganizationSubscriptionOrderStatus? Status { get; set; }
         public DateTime? StartDate { get; set; }
-        public DateTime? EndDate { get; set; }
+        //public DateTime? EndDate { get; set; }
         public int? MaxStudentSeats { get; set; }
         public int? MaxTeacherSeats { get; set; }
         public List<int>? CurriculumIds { get; set; } = new();
@@ -46,7 +46,7 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.UpdateOrgani
                     cmd.DiscountPercent.HasValue ||
                     cmd.Status.HasValue ||
                     cmd.StartDate.HasValue ||
-                    cmd.EndDate.HasValue ||
+                    //cmd.EndDate.HasValue ||
                     cmd.MaxStudentSeats.HasValue ||
                     cmd.MaxTeacherSeats.HasValue ||
                     (cmd.CurriculumIds != null && cmd.CurriculumIds.Any()))
@@ -112,17 +112,17 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.UpdateOrgani
                     .WithMessage("DiscountPercent must be between 0 and 100.");
             });
 
-            When(x => x.StartDate.HasValue || x.EndDate.HasValue, () =>
-            {
-                RuleFor(x => x)
-                    .Must(cmd =>
-                    {
-                        if (cmd.StartDate.HasValue && cmd.EndDate.HasValue)
-                            return cmd.StartDate.Value < cmd.EndDate.Value;
-                        return true;
-                    })
-                    .WithMessage("StartDate must be earlier than EndDate when both are provided.");
-            });
+            //When(x => x.StartDate.HasValue || x.EndDate.HasValue, () =>
+            //{
+            //    RuleFor(x => x)
+            //        .Must(cmd =>
+            //        {
+            //            if (cmd.StartDate.HasValue && cmd.EndDate.HasValue)
+            //                return cmd.StartDate.Value < cmd.EndDate.Value;
+            //            return true;
+            //        })
+            //        .WithMessage("StartDate must be earlier than EndDate when both are provided.");
+            //});
 
             When(x => x.MaxStudentSeats.HasValue, () =>
             {
