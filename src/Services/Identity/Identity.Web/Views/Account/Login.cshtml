@@ -235,9 +235,12 @@
             <div class="divider">
                 <span>HOẶC</span>
             </div>
+        </form>
 
-            <button type="button" class="social-btn google-btn">
-                <img src="~/images/google-icon.png" width="18" />
+        <!-- External Login Providers -->
+        <form asp-action="ExternalLogin" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+            <button type="submit" name="provider" value="Google" class="social-btn google-btn">
+                <img src="~/images/google-icon.png" width="18" alt="Google" />
                 <span>Đăng nhập bằng Google</span>
             </button>
         </form>

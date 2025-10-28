@@ -18,6 +18,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Sieve.Services;
 using static OpenIddict.Abstractions.OpenIddictConstants;
+using Microsoft.AspNetCore.Authentication;
 
 namespace Identity.Infrastructure;
 
@@ -153,6 +154,24 @@ public static class DependencyInjection
                 options.Cookie.SameSite = SameSiteMode.None;
 
                 options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+            })
+            // Google Authentication Configuration
+
+
+            .AddGoogle(googleOptions =>
+            {
+                var googleAuthSection = configuration.GetSection("Authentication:Google");
+                googleOptions.ClientId = googleAuthSection["ClientId"] ?? string.Empty;
+                googleOptions.ClientSecret = googleAuthSection["ClientSecret"] ?? string.Empty;
+                googleOptions.SaveTokens = true;
+
+                // Request additional scopes for user information
+                googleOptions.Scope.Add("profile");
+                googleOptions.Scope.Add("email");
+
+                // Map claims from Google to ASP.NET Identity claims
+                googleOptions.ClaimActions.MapJsonKey("urn:google:picture", "picture", "url");
+                googleOptions.ClaimActions.MapJsonKey("urn:google:locale", "locale", "string");
             });
         services.AddAuthorization();
 
@@ -161,6 +180,9 @@ public static class DependencyInjection
         services.AddScoped<IOpenIddictService, OpenIddictService>();
         services.AddScoped<IAuthorizationProcessingService, AuthorizationProcessingService>();
         services.AddScoped<ITokenExchangeService, TokenExchangeService>();
+
+        // External Authentication Services
+        services.AddScoped<IExternalAuthenticationService, GoogleAuthenticationService>();
         // Configure shared email service with mapped configuration
         // Configure email settings using strongly-typed configuration
         services.Configure<global::Infrastructure.Configurations.SMTPEmailSetting>(configuration.GetSection("EmailSettings"));

@@ -1,0 +1,265 @@
+using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Application.Common.Interfaces.Services;
+using Identity.Application.Common.Models.Auth;
+using Identity.Domain.Entities;
+using Identity.Domain.Enums;
+using Identity.Domain.Exceptions;
+using MediatR;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
+
+namespace Identity.Application.Authentication.Commands.ProcessExternalLogin;
+
+/// <summary>
+/// Handler for ProcessExternalLoginCommand
+/// </summary>
+public class ProcessExternalLoginCommandHandler
+    : IRequestHandler<ProcessExternalLoginCommand, ExternalAuthenticationResultDto>
+{
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IUserRepository _userRepository;
+    private readonly ILogger<ProcessExternalLoginCommandHandler> _logger;
+
+    public ProcessExternalLoginCommandHandler(
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
+        IIdentityUnitOfWork unitOfWork,
+        IUserRepository userRepository,
+        ILogger<ProcessExternalLoginCommandHandler> logger
+    )
+    {
+        _userManager = userManager;
+        _signInManager = signInManager;
+        _unitOfWork = unitOfWork;
+        _userRepository = userRepository;
+        _logger = logger;
+    }
+
+    public async Task<ExternalAuthenticationResultDto> Handle(
+        ProcessExternalLoginCommand request,
+        CancellationToken cancellationToken
+    )
+    {
+        var externalLoginInfo = request.ExternalLoginInfo;
+
+        try
+        {
+            // Step 1: Check if user already has this external login
+            var existingUser = await _userManager.FindByLoginAsync(
+                externalLoginInfo.Provider,
+                externalLoginInfo.ProviderKey
+            );
+
+            if (existingUser != null)
+            {
+                // User already exists with this external login - just sign in
+                _logger.LogInformation(
+                    "User {Email} found with existing external login from {Provider}",
+                    existingUser.Email,
+                    externalLoginInfo.Provider
+                );
+
+                return ExternalAuthenticationResultDto.Success(
+                    existingUser.Id,
+                    existingUser.Email ?? string.Empty,
+                    existingUser.FullName,
+                    isNewUser: false,
+                    requiresProfileCompletion: false
+                );
+            }
+
+            // Step 2: Check if user exists by email
+            var userByEmail = await _userManager.FindByEmailAsync(externalLoginInfo.Email);
+
+            if (userByEmail != null)
+            {
+                // User exists with this email - link the external login
+                _logger.LogInformation(
+                    "Linking external login {Provider} to existing user {Email}",
+                    externalLoginInfo.Provider,
+                    userByEmail.Email
+                );
+
+                var addLoginResult = await _userManager.AddLoginAsync(
+                    userByEmail,
+                    new UserLoginInfo(
+                        externalLoginInfo.Provider,
+                        externalLoginInfo.ProviderKey,
+                        externalLoginInfo.Provider
+                    )
+                );
+
+                if (!addLoginResult.Succeeded)
+                {
+                    var errors = string.Join(", ", addLoginResult.Errors.Select(e => e.Description));
+                    _logger.LogError(
+                        "Failed to link external login for user {Email}: {Errors}",
+                        userByEmail.Email,
+                        errors
+                    );
+
+                    return ExternalAuthenticationResultDto.Failure(
+                        $"Failed to link external login: {errors}",
+                        "EXTERNAL_LOGIN_LINK_FAILED"
+                    );
+                }
+
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                return ExternalAuthenticationResultDto.Success(
+                    userByEmail.Id,
+                    userByEmail.Email ?? string.Empty,
+                    userByEmail.FullName,
+                    isNewUser: false,
+                    requiresProfileCompletion: false
+                );
+            }
+
+            // Step 3: Create new user with external login
+            _logger.LogInformation(
+                "Creating new user from external login {Provider} for email {Email}",
+                externalLoginInfo.Provider,
+                externalLoginInfo.Email
+            );
+
+            var newUser = await CreateUserFromExternalLogin(
+                externalLoginInfo,
+                request.DefaultUserRole,
+                cancellationToken
+            );
+
+            if (newUser == null)
+            {
+                return ExternalAuthenticationResultDto.Failure(
+                    "Failed to create user from external login",
+                    "USER_CREATION_FAILED"
+                );
+            }
+
+            return ExternalAuthenticationResultDto.Success(
+                newUser.Id,
+                newUser.Email ?? string.Empty,
+                newUser.FullName,
+                isNewUser: true,
+                requiresProfileCompletion: true
+            );
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Error processing external login from {Provider} for email {Email}",
+                externalLoginInfo.Provider,
+                externalLoginInfo.Email
+            );
+
+            return ExternalAuthenticationResultDto.Failure(
+                ex.Message,
+                "EXTERNAL_LOGIN_ERROR"
+            );
+        }
+    }
+
+    /// <summary>
+    /// Creates a new user from external login information
+    /// </summary>
+    private async Task<ApplicationUser?> CreateUserFromExternalLogin(
+        ExternalLoginInfoDto externalLoginInfo,
+        UserRole defaultRole,
+        CancellationToken cancellationToken
+    )
+    {
+        // Generate username from email
+        var userName = externalLoginInfo.Email.Split('@')[0];
+
+        // Ensure username is unique
+        var baseUserName = userName;
+        var counter = 1;
+        while (await _userManager.FindByNameAsync(userName) != null)
+        {
+            userName = $"{baseUserName}{counter}";
+            counter++;
+        }
+
+        // Create user based on role (using TPT pattern)
+        ApplicationUser newUser = defaultRole switch
+        {
+            UserRole.Teacher
+                => Teacher.Create(
+                    Guid.NewGuid(),
+                    externalLoginInfo.Email,
+                    userName,
+                    externalLoginInfo.FirstName,
+                    externalLoginInfo.LastName,
+                    bio: null,
+                    specialization: null
+                ),
+            UserRole.Student
+                => Student.Create(
+                    Guid.NewGuid(),
+                    externalLoginInfo.Email,
+                    userName,
+                    externalLoginInfo.FirstName,
+                    externalLoginInfo.LastName,
+                    DateTime.UtcNow.Date.AddYears(-18), // Default age 18
+                    bio: null,
+                    major: null
+                ),
+            _ => throw new InvalidUserRoleException(defaultRole, "create user from external login")
+        };
+
+        // Create user without password (external login)
+        var createResult = await _userManager.CreateAsync(newUser);
+
+        if (!createResult.Succeeded)
+        {
+            var errors = string.Join(", ", createResult.Errors.Select(e => e.Description));
+            _logger.LogError("Failed to create user: {Errors}", errors);
+            return null;
+        }
+
+        // Add external login
+        var addLoginResult = await _userManager.AddLoginAsync(
+            newUser,
+            new UserLoginInfo(
+                externalLoginInfo.Provider,
+                externalLoginInfo.ProviderKey,
+                externalLoginInfo.Provider
+            )
+        );
+
+        if (!addLoginResult.Succeeded)
+        {
+            var errors = string.Join(", ", addLoginResult.Errors.Select(e => e.Description));
+            _logger.LogError("Failed to add external login: {Errors}", errors);
+
+            // Rollback - delete user
+            await _userManager.DeleteAsync(newUser);
+            return null;
+        }
+
+        // Add user to role
+        var roleResult = await _userManager.AddToRoleAsync(newUser, defaultRole.ToString());
+        if (!roleResult.Succeeded)
+        {
+            var errors = string.Join(", ", roleResult.Errors.Select(e => e.Description));
+            _logger.LogError("Failed to assign role: {Errors}", errors);
+        }
+
+        // Mark email as confirmed (trusted external provider)
+        newUser.ConfirmEmail();
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation(
+            "Successfully created new user {Email} from external login {Provider}",
+            newUser.Email,
+            externalLoginInfo.Provider
+        );
+
+        return newUser;
+    }
+}

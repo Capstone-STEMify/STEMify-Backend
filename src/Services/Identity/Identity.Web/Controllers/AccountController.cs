@@ -1,8 +1,13 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using System.Text.Encodings.Web;
+using Identity.Application.Authentication.Commands.ProcessExternalLogin;
 using Identity.Application.Common.Interfaces.Services;
+using Identity.Application.Common.Models.Auth;
 using Identity.Domain.Entities;
+using Identity.Domain.Enums;
 using Identity.Infrastructure.Identity;
+using MediatR;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -17,13 +22,15 @@ public class AccountController : Controller
     private readonly RoleManager<ApplicationRole> _roleManager;
     private readonly IEmailService _emailService;
     private readonly ILogger<AccountController> _logger;
+    private readonly IMediator _mediator;
 
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
         UserManager<ApplicationUser> userManager,
         RoleManager<ApplicationRole> roleManager,
         IEmailService emailService,
-        ILogger<AccountController> logger
+        ILogger<AccountController> logger,
+        IMediator mediator
     )
     {
         _signInManager = signInManager;
@@ -31,6 +38,7 @@ public class AccountController : Controller
         _roleManager = roleManager;
         _emailService = emailService;
         _logger = logger;
+        _mediator = mediator;
     }
 
     [HttpGet]
@@ -511,6 +519,151 @@ public class AccountController : Controller
 
         TempData["UserEmail"] = email;
         return RedirectToAction("EmailConfirmationSent");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult ExternalLogin(string provider, string? returnUrl = null)
+    {
+        var redirectUrl = Url.Action(
+            nameof(ExternalLoginCallback),
+            "Account",
+            new { ReturnUrl = returnUrl }
+        );
+
+        var properties = _signInManager.ConfigureExternalAuthenticationProperties(
+            provider,
+            redirectUrl
+        );
+
+        _logger.LogInformation("Initiating external login with provider: {Provider}", provider);
+
+        return Challenge(properties, provider);
+    }
+
+    /// <summary>
+    /// Handle callback from external authentication provider
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ExternalLoginCallback(string? returnUrl = null, string? remoteError = null)
+    {
+        returnUrl ??= Url.Content("~/");
+
+        if (remoteError != null)
+        {
+            _logger.LogWarning("External login error: {Error}", remoteError);
+            TempData["ErrorMessage"] = $"Error from external provider: {remoteError}";
+            return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
+        }
+
+        // Get information from the external login provider
+        var externalLoginInfo = await _signInManager.GetExternalLoginInfoAsync();
+        if (externalLoginInfo == null)
+        {
+            _logger.LogWarning("External login info is null");
+            TempData["ErrorMessage"] = "Error loading external login information.";
+            return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
+        }
+
+        try
+        {
+            // Extract user information from external provider
+            var email = externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Email)
+                ?? throw new InvalidOperationException("Email not provided by external provider");
+
+            var givenName = externalLoginInfo.Principal.FindFirstValue(ClaimTypes.GivenName) ?? string.Empty;
+            var surname = externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Surname) ?? string.Empty;
+
+            // If no separate first/last names, try to split the full name
+            if (string.IsNullOrEmpty(givenName) && string.IsNullOrEmpty(surname))
+            {
+                var name = externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Name) ?? string.Empty;
+                if (!string.IsNullOrEmpty(name))
+                {
+                    var nameParts = name.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+                    givenName = nameParts.Length > 0 ? nameParts[0] : string.Empty;
+                    surname = nameParts.Length > 1 ? nameParts[1] : string.Empty;
+                }
+            }
+
+            var picture = externalLoginInfo.Principal.FindFirstValue("picture")
+                ?? externalLoginInfo.Principal.FindFirstValue("urn:google:picture");
+
+            // Create DTO
+            var externalLoginInfoDto = new ExternalLoginInfoDto
+            {
+                Provider = externalLoginInfo.LoginProvider,
+                ProviderType = MapProviderNameToEnum(externalLoginInfo.LoginProvider),
+                ProviderKey = externalLoginInfo.ProviderKey,
+                Email = email,
+                FirstName = givenName,
+                LastName = surname,
+                ProfilePictureUrl = picture
+            };
+
+            // Process external login using CQRS command
+            var command = new ProcessExternalLoginCommand
+            {
+                ExternalLoginInfo = externalLoginInfoDto,
+                DefaultUserRole = UserRole.Student, // Default to Student, can be customized
+                ReturnUrl = returnUrl
+            };
+
+            var result = await _mediator.Send(command);
+
+            if (result.Succeeded && result.UserId.HasValue)
+            {
+                // Sign in the user with this external login provider
+                var user = await _userManager.FindByIdAsync(result.UserId.Value.ToString());
+                if (user != null)
+                {
+                    await _signInManager.SignInAsync(user, isPersistent: false);
+
+                    _logger.LogInformation(
+                        "User {Email} logged in with {Provider} provider",
+                        result.Email,
+                        externalLoginInfo.LoginProvider
+                    );
+
+                    // Redirect based on whether this is a new user
+                    if (result.IsNewUser && result.RequiresProfileCompletion)
+                    {
+                        TempData["InfoMessage"] = "Welcome! Please complete your profile.";
+                        // Redirect to profile completion page or directly to app
+                    }
+
+                    if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                    {
+                        return Redirect(returnUrl);
+                    }
+
+                    return RedirectToAction("Index", "Home");
+                }
+            }
+
+            // If we got here, something went wrong
+            _logger.LogError("External login failed: {Error}", result.ErrorMessage);
+            TempData["ErrorMessage"] = result.ErrorMessage ?? "External login failed";
+            return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Exception during external login callback");
+            TempData["ErrorMessage"] = "An error occurred during external login";
+            return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
+        }
+    }
+
+    /// <summary>
+    /// Maps provider name string to ExternalAuthProvider enum
+    /// </summary>
+    private static ExternalAuthProvider MapProviderNameToEnum(string providerName)
+    {
+        return providerName.ToLowerInvariant() switch
+        {
+            "google" => ExternalAuthProvider.Google,
+            _ => ExternalAuthProvider.None
+        };
     }
 }
 
