@@ -40,6 +40,7 @@ namespace Classroom.Infrastructure.Persistence
         public ICertificateRepository Certificates { get; }
         public IStudentQuizRepository StudentQuizzes { get; }
         public IQuizAttemptRepository QuizAttempts { get; }
+        public IClassroomStudentRepository ClassroomStudents { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -57,7 +58,8 @@ namespace Classroom.Infrastructure.Persistence
             ICertificateRepository certificateRepository,
             ISectionProgressRepository sectionProgressRepository,
             IStudentQuizRepository studentQuizRepository,
-            IQuizAttemptRepository quizAttemptRepository
+            IQuizAttemptRepository quizAttemptRepository,
+            IClassroomStudentRepository classroomStudentRepository
         )
         {
             _context = context;
@@ -86,6 +88,7 @@ namespace Classroom.Infrastructure.Persistence
                 ?? throw new ArgumentNullException(nameof(certificateRepository));
             StudentQuizzes = studentQuizRepository;
             QuizAttempts = quizAttemptRepository;
+            ClassroomStudents = classroomStudentRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()

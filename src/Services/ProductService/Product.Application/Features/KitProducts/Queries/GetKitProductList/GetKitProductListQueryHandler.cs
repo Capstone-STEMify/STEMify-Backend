@@ -30,7 +30,6 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductList
                 (!request.MaxPrice.HasValue || c.Price <= request.MaxPrice.Value) &&
                 (!request.AgeRangeId.HasValue || c.AgeRangeId == request.AgeRangeId.Value) &&
                 (!request.IsPreOrder.HasValue || c.IsPreOrder == request.IsPreOrder.Value) &&
-                (!request.Status.HasValue || c.Status == request.Status.Value) &&
                 (request.Status.HasValue ? c.Status == request.Status.Value : c.Status != KitProductStatus.Archived);
 
             Expression<Func<KitProduct, object>>? sortExpression =

@@ -80,11 +80,25 @@ message GetClassroomsRequest {
 }
 
 message GrpcClassroomResponse {
-	GrpcClassroomModel classroom = 1;
+	int32 id = 1;
+	string name = 2;
+	string grade = 3;
+	google.protobuf.StringValue description = 4;
+	string createdAt = 5;
+	google.protobuf.StringValue updatedAt = 6;
+	string startDate = 7;
+	string endDate = 8;
+	GrpcUserModel teacher = 9;
+	string classCode = 10;
+	google.protobuf.StringValue coverImageUrl = 11;
+	string status = 12;
+	int32 numberOfStudents = 13;
+	repeated GrpcUserModel students = 14;
+	GrpcCurriculumModel curriculum = 15;
 }
 
 message GrpcPagedClassroomsResponse {
-	repeated GrpcClassroomModel classrooms = 1;
+	repeated GrpcClassroomResponse items = 1;
 	int32 totalCount = 2;
 	int32 pageNumber = 3;
 	int32 pageSize = 4;
@@ -93,24 +107,6 @@ message GrpcPagedClassroomsResponse {
 
 message DeleteClassroomResponse {
   bool success = 1;
-}
-
-message GrpcClassroomModel {
-	int32 id = 1;
-	string name = 2;
-	string grade = 3;
-	google.protobuf.StringValue description = 4;
-	google.protobuf.Timestamp createdAt = 5;
-	google.protobuf.Timestamp updatedAt = 6;
-	google.protobuf.Timestamp startDate = 7;
-	google.protobuf.Timestamp endDate = 8;
-	GrpcUserModel teacher = 9;
-	string classCode = 10;
-	google.protobuf.StringValue coverImageUrl = 11;
-	string status = 12;
-	int32 numberOfStudents = 13;
-	repeated GrpcUserModel students = 14;
-	GrpcCurriculumModel curriculum = 15;
 }
 
 message GrpcUserModel {

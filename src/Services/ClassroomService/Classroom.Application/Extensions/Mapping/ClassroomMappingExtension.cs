@@ -93,7 +93,7 @@ namespace Classroom.Application.Extensions.Mapping
         }
 
         // Map result domain → gRPC
-        public static GrpcClassroomModel ToGrpcClassroomModel(this ClassroomModel classroomModel)
+        public static GrpcClassroomResponse ToGrpcClassroomModel(this ClassroomModel classroomModel)
         {
             if (classroomModel == null)
             {
@@ -102,16 +102,16 @@ namespace Classroom.Application.Extensions.Mapping
                     "ClassroomModel cannot be null"
                 );
             }
-            return new GrpcClassroomModel
+            return new GrpcClassroomResponse
             {
                 Id = classroomModel.Id,
                 Name = classroomModel.Name,
                 Grade = classroomModel.Grade,
                 Description = classroomModel.Description,
-                CreatedAt = classroomModel.CreatedAt.ToUtcTimestamp(),
-                UpdatedAt = classroomModel.UpdatedAt.ToUtcTimestamp(),
-                StartDate = classroomModel.StartDate.ToTimestamp(),
-                EndDate = classroomModel.EndDate.ToTimestamp(),
+                CreatedAt = classroomModel.CreatedAt.ToString(),
+                UpdatedAt = classroomModel.UpdatedAt.ToString(),
+                StartDate = classroomModel.StartDate.ToString(),
+                EndDate = classroomModel.EndDate.ToString(),
                 ClassCode = classroomModel.ClassCode,
                 CoverImageUrl = classroomModel.CoverImageUrl,
                 Status = classroomModel.Status,

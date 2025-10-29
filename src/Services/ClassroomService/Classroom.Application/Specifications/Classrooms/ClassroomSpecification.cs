@@ -21,28 +21,28 @@ namespace Classroom.Application.Specifications.Classrooms
             if (classroomParams.CurriculumId.HasValue)
                 Query.Where(c => c.CurriculumId == classroomParams.CurriculumId);
 
+            if(!string.IsNullOrEmpty(classroomParams.StudentId))
+                Query.Where(c => c.ClassroomStudents.Any(cs => cs.StudentId == classroomParams.StudentId));
+
             // Apply sorting
             if (!string.IsNullOrEmpty(classroomParams.SortOrder))
             {
                 switch (classroomParams.SortOrder.ToLower())
                 {
-                    case "nameasc":
-                        Query.OrderBy(c => c.Name);
+                    case "upcoming":
+                        Query.OrderBy(c => c.StartDate);
                         break;
-                    case "namedesc":
-                        Query.OrderByDescending(c => c.Name);
-                        break;
-                    case "createddateasc":
-                        Query.OrderBy(c => c.CreatedAt);
-                        break;
-                    case "createddatedesc":
-                        Query.OrderByDescending(c => c.CreatedAt);
+                    case "endsoon":
+                        Query.OrderBy(c => c.EndDate);
                         break;
                     default:
-                        Query.OrderByDescending(c => c.CreatedAt);
+                        Query.OrderBy(c => c.StartDate);
                         break;
                 }
             }
+
+            // apply include
+            Query.Include(c => c.ClassroomStudents);
 
             // Apply pagination
             Query

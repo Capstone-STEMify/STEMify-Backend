@@ -14,5 +14,6 @@ namespace Classroom.Application.Common.Interfaces
         ICertificateRepository Certificates { get; }
         IStudentQuizRepository StudentQuizzes { get; }
         IQuizAttemptRepository QuizAttempts { get; }
+        IClassroomStudentRepository ClassroomStudents { get; }
     }
 }
