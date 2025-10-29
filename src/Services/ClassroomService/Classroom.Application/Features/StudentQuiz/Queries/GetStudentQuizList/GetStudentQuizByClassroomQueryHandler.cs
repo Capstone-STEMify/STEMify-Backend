@@ -129,7 +129,7 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
                 Submissions = submissions,
                 AverageScore = (long?)averageScore,
                 PassRate = (long?)passRate,
-                TotalQuestions = quiz.Questions?.Count ?? 0
+                TotalQuestions = quiz.Questions?.Count ?? 0,
             };
 
             quizStat.StudentStatistics.AddRange(studentStats);
@@ -220,6 +220,7 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
                         {
                             AnswerId = a.Id,
                             Content = a.Content,
+                            IsCorrect = a.IsCorrect,
                             SelectionCount = g.SelectMany(x => x.AnswerAttempts ?? [])
                                 .Count(aa => aa.AnswerId == a.Id && aa.IsSelected)
                         })
