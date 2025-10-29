@@ -63,7 +63,6 @@
     <Protobuf Include="Protos\Classroom\classrooms.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\course_enrollments.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Notification\notification.proto" GrpcServices="Both" />
-    <Protobuf Include="Protos\Classroom\classroom_resources.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\User\user.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\student_progress.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Product\educational_product.proto" GrpcServices="Both" />
@@ -77,5 +76,6 @@
 	  <Protobuf Include="Protos\User\contact.proto" GrpcServices="Both" />
 	  <Protobuf Include="Protos\Classroom\student_quiz.proto" GrpcServices="Both" />
 	  <Protobuf Include="Protos\Classroom\quiz_attempt.proto" GrpcServices="Both" />
+	  <Protobuf Include="Protos\Classroom\classroom_student.proto" GrpcServices="Both" />
   </ItemGroup>
 </Project>

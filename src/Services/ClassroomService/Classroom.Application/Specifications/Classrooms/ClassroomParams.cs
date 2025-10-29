@@ -13,6 +13,8 @@ namespace Classroom.Application.Specifications.Classrooms
             set => _search = value?.ToLower().Trim();
         }
         public Guid? TeacherId { get; set; }
+        public int? CurriculumId { get; set; }
+        public string? StudentId { get; set; }
         public ClassroomStatus? Status { get; set; }
     }
 }

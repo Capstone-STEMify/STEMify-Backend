@@ -7,6 +7,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
     {
         public string Name { get; set; } = string.Empty;
         public string Grade { get; set; } = string.Empty;
+        public int CurriculumId { get; set; }
         public string? Description { get; set; }
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }

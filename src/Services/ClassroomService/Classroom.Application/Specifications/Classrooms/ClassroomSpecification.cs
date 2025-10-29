@@ -9,38 +9,40 @@ namespace Classroom.Application.Specifications.Classrooms
         {
             // Apply filter
             if (!string.IsNullOrEmpty(classroomParams.Search))
-                Query.Where(c => c.Name.Contains(classroomParams.Search));
+                Query.Where(c => c.Name.ToLower().Contains(classroomParams.Search));
 
             if (classroomParams.Status.HasValue)
                 Query.Where(c => c.Status == classroomParams.Status);
             else
-                Query.Where(c => c.Status == ClassroomStatus.Active);
+                Query.Where(c => c.Status != ClassroomStatus.Deleted);
 
             if (classroomParams.TeacherId.HasValue)
                 Query.Where(c => c.TeacherId == classroomParams.TeacherId);
+            if (classroomParams.CurriculumId.HasValue)
+                Query.Where(c => c.CurriculumId == classroomParams.CurriculumId);
+
+            if(!string.IsNullOrEmpty(classroomParams.StudentId))
+                Query.Where(c => c.ClassroomStudents.Any(cs => cs.StudentId == classroomParams.StudentId));
 
             // Apply sorting
             if (!string.IsNullOrEmpty(classroomParams.SortOrder))
             {
                 switch (classroomParams.SortOrder.ToLower())
                 {
-                    case "nameasc":
-                        Query.OrderBy(c => c.Name);
+                    case "upcoming":
+                        Query.OrderBy(c => c.StartDate);
                         break;
-                    case "namedesc":
-                        Query.OrderByDescending(c => c.Name);
-                        break;
-                    case "createddateasc":
-                        Query.OrderBy(c => c.CreatedAt);
-                        break;
-                    case "createddatedesc":
-                        Query.OrderByDescending(c => c.CreatedAt);
+                    case "endsoon":
+                        Query.OrderBy(c => c.EndDate);
                         break;
                     default:
-                        Query.OrderByDescending(c => c.CreatedAt);
+                        Query.OrderBy(c => c.StartDate);
                         break;
                 }
             }
+
+            // apply include
+            Query.Include(c => c.ClassroomStudents);
 
             // Apply pagination
             Query

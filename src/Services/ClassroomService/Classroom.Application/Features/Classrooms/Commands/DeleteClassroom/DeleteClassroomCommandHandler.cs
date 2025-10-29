@@ -29,7 +29,6 @@ namespace Classroom.Application.Features.Classrooms.Commands.DeleteClassroom
             }
 
             classroom.Status = ClassroomStatus.Deleted;
-            await _unitOfWork.Classrooms.UpdateAsync(classroom, cancellationToken);
             var result = await _unitOfWork.SaveChangesAsync(cancellationToken);
             return result > 0;
         }
