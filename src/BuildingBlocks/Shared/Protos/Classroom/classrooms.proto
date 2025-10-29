@@ -47,6 +47,7 @@ message CreateClassroomRequest {
 	google.protobuf.StringValue coverImageUrl = 6;
 	string teacherId = 7;
 	int32 curriculumId = 8;
+	int32 organizationSubscriptionOrderId = 9;
 }
 
 message UpdateClassroomRequest {
@@ -95,6 +96,7 @@ message GrpcClassroomResponse {
 	int32 numberOfStudents = 13;
 	repeated GrpcUserModel students = 14;
 	GrpcCurriculumModel curriculum = 15;
+	int32 organizationSubscriptionOrderId = 16;
 }
 
 message GrpcPagedClassroomsResponse {

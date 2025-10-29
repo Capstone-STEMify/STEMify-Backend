@@ -60,8 +60,10 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
                 CreatedDate = Timestamp.FromDateTimeOffset(organization.CreatedDate),
                 LastModifiedDate = organization.LastModifiedDate.HasValue
                         ? Timestamp.FromDateTimeOffset(organization.LastModifiedDate.Value)
-                        : null
+                        : null,
             };
+            grpcOrganizationSubscriptionOrder.LicenseAssignmentUserIds.AddRange(
+                organization.LicenseAssignments?.Select(la => la.UserId) ?? Enumerable.Empty<string>());
 
             int currentStudentSeats = 0;
             int currentTeacherSeats = 0;
