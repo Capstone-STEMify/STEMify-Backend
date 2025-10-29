@@ -9,15 +9,17 @@ namespace Classroom.Application.Specifications.Classrooms
         {
             // Apply filter
             if (!string.IsNullOrEmpty(classroomParams.Search))
-                Query.Where(c => c.Name.Contains(classroomParams.Search));
+                Query.Where(c => c.Name.ToLower().Contains(classroomParams.Search));
 
             if (classroomParams.Status.HasValue)
                 Query.Where(c => c.Status == classroomParams.Status);
             else
-                Query.Where(c => c.Status == ClassroomStatus.Active);
+                Query.Where(c => c.Status != ClassroomStatus.Deleted);
 
             if (classroomParams.TeacherId.HasValue)
                 Query.Where(c => c.TeacherId == classroomParams.TeacherId);
+            if (classroomParams.CurriculumId.HasValue)
+                Query.Where(c => c.CurriculumId == classroomParams.CurriculumId);
 
             // Apply sorting
             if (!string.IsNullOrEmpty(classroomParams.SortOrder))

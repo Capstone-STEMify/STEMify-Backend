@@ -3,6 +3,7 @@ using Classroom.Application.Features.Classrooms.Commands.UpdateClassroom;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Specifications.Classrooms;
 using Google.Protobuf.WellKnownTypes;
+using Shared.Extensions;
 using Shared.Helper;
 using Shared.Protos.Classroom;
 
@@ -50,10 +51,11 @@ namespace Classroom.Application.Extensions.Mapping
                 Name = command.Name,
                 Description = command.Description,
                 TeacherId = command.TeacherId,
+                CurriculumId = command.CurriculumId,
                 EndDate = command.EndDate,
                 Grade = command.Grade,
                 StartDate = command.StartDate,
-                Status = Domain.Enums.ClassroomStatus.Active, // Default status
+                Status = Domain.Enums.ClassroomStatus.Pending
             };
         }
 
@@ -81,6 +83,11 @@ namespace Classroom.Application.Extensions.Mapping
 
             if (command.EndDate.HasValue)
                 entity.EndDate = command.EndDate.Value;
+
+            if (command.TeacherId != null && command.TeacherId != Guid.Empty)
+                entity.TeacherId = command.TeacherId.Value;
+            if (command.CurriculumId.HasValue)
+                entity.CurriculumId = command.CurriculumId.Value;
 
             entity.UpdatedAt = DateTime.UtcNow; // Update the timestamp on modification
         }
@@ -115,6 +122,15 @@ namespace Classroom.Application.Extensions.Mapping
                     ImageUrl = classroomModel.Teacher.ImageUrl,
                     Email = classroomModel.Teacher.Email,
                 },
+                Curriculum = new GrpcCurriculumModel
+                {
+                    Id = classroomModel.Curriculum.Id,
+                    Title = classroomModel.Curriculum.Title,
+                    Description = classroomModel.Curriculum.Description,
+                    Code = classroomModel.Curriculum.Code,
+                    ImageUrl = classroomModel.Curriculum.ImageUrl,
+                    CourseCount = classroomModel.Curriculum.Courses.Count,
+                },
                 NumberOfStudents = classroomModel.NumberOfStudents,
                 Students =
                 {
@@ -138,17 +154,12 @@ namespace Classroom.Application.Extensions.Mapping
                 PageSize = request.PageSize,
                 Search = request.Search,
                 OrderBy = request.OrderBy,
+                CurriculumId = request.CurriculumId,
                 TeacherId =
                     string.IsNullOrWhiteSpace(request.TeacherId) ? null
                     : Guid.TryParse(request.TeacherId, out var guid) ? guid
                     : throw new FormatException("TeacherId is not a valid GUID"),
-
-                Status = System.Enum.IsDefined(
-                    typeof(Domain.Enums.ClassroomStatus),
-                    (int)request.Status
-                )
-                    ? (Domain.Enums.ClassroomStatus?)request.Status
-                    : null,
+                Status = request.Status.ToEnumOrNull<Domain.Enums.ClassroomStatus>(),
             };
         }
 
@@ -174,6 +185,7 @@ namespace Classroom.Application.Extensions.Mapping
                     ? teacherId
                     : throw new FormatException("TeacherId is not a valid GUID"),
                 CoverImageUrl = request.CoverImageUrl,
+                CurriculumId = request.CurriculumId
             };
         }
 
@@ -197,6 +209,12 @@ namespace Classroom.Application.Extensions.Mapping
                 StartDate = request.StartDate != null ? request.StartDate.ToDateOnly() : null,
                 EndDate = request.EndDate != null ? request.EndDate.ToDateOnly() : null,
                 CoverImageUrl = request.CoverImageUrl,
+                CurriculumId = request.CurriculumId,
+                TeacherId = request.TeacherId != null
+                    ? Guid.TryParse(request.TeacherId, out var teacherId)
+                        ? teacherId
+                        : throw new FormatException("TeacherId is not a valid GUID")
+                    : null
             };
         }
     }

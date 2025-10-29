@@ -14,6 +14,8 @@
     <PackageReference Include="MediatR" Version="12.5.0" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="Features\Classrooms\Commands\CreateClassroomStudent\" />
+    <Folder Include="Features\Classrooms\Commands\DeleteClassroomStudent\" />
     <Folder Include="Helpers\" />
   </ItemGroup>
   <ItemGroup>
