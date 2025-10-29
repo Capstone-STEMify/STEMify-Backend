@@ -15,9 +15,17 @@
     </PackageReference>
     <PackageReference Include="OpenIddict.EntityFrameworkCore" Version="6.3.0" />
     <PackageReference Include="OpenIddict.AspNetCore" Version="6.3.0" />
+
+    <!-- gRPC and Polly for Order Service integration -->
+    <PackageReference Include="Grpc.AspNetCore" Version="2.63.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.63.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Identity.Application\Identity.Application.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Infrastructure\Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Shared\Shared.csproj" />
   </ItemGroup>
 </Project>
