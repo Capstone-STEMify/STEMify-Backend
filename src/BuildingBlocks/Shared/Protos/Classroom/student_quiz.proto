@@ -98,6 +98,7 @@ message GrpcAnswerStatisticResponse {
 	int32 answerId = 1;
 	string content = 2;
 	int32 selectionCount = 3;
+	bool isCorrect = 4;
 }
 
 message GrpcQuestionResultResponse {
