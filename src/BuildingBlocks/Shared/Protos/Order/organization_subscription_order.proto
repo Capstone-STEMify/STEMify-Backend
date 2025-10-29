@@ -101,26 +101,6 @@ message GrpcPagedOrganizationSubscriptionOrderResponse {
     int32 totalPages = 5;
 }
 
-message GrpcOrganizationSubscriptionOrderModel {
-    int32 id = 1;
-    int32 organizationId = 2;
-    int32 planBillingCycleId = 3;
-    int32 contractId = 4;
-    google.protobuf.Int32Value parentSubscriptionId = 5;
-    string planName = 6;
-    double grossAmount = 7;
-    double netAmount = 8;
-    double discountPercent = 9;
-    string status = 10;
-    google.protobuf.Timestamp startDate = 11;
-    google.protobuf.Timestamp endDate = 12;
-    int32 maxStudentSeats = 13;
-    int32 maxTeacherSeats = 14;
-    int32 curriculumCount = 15;
-    google.protobuf.Timestamp createdDate = 16;
-    google.protobuf.Timestamp lastModifiedDate = 17;
-}
-
 message GrpcOrganizationSubscriptionOrderResponse {
     int32 id = 1;
     int32 organizationId = 2;
@@ -167,6 +147,7 @@ message GrpcOrganizationSubscriptionOrderDetail {
     repeated resource.GrpcCurriculumInformation curriculums = 21;
     contract.GrpcContractInformation contract = 22;
     string planBillingCycle = 23;
+    repeated string licenseAssignmentUserIds = 24;
 }
 
 enum OrganizationSubscriptionOrderStatus {

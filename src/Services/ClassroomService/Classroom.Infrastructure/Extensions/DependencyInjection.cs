@@ -12,6 +12,7 @@ using Infrastructure.Abstractions.Services.File;
 using Infrastructure.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Protos.Order;
 using Shared.Protos.Resource;
 using Shared.Protos.User;
 using Sieve.Services;
@@ -27,6 +28,7 @@ namespace Classroom.Infrastructure.Extensions
         {
             var grpcResourceUrl = GetGrpcUrl(config, "GrpcResourceUrl", "resource-api");
             var grpcIdentityUrl = GetGrpcUrl(config, "GrpcIdentityUrl", "identity-api");
+            var grpcOrderUrl = GetGrpcUrl(config, "GrpcOrderUrl", "order-api");
 
             // Registers app services
             services.AddScoped<ClassroomDbContextSeed>();
@@ -92,6 +94,7 @@ namespace Classroom.Infrastructure.Extensions
             services.AddConfiguredGrpcClient<CurriculumService.CurriculumServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<ContentService.ContentServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<QuizService.QuizServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<GrpcOrganizationSubscriptionOrderService.GrpcOrganizationSubscriptionOrderServiceClient>(grpcOrderUrl);
 
             services.AddScoped<IGrpcCourseClient, GrpcCourseClient>();
             services.AddScoped<IGrpcUserClient, GrpcUserClient>();
@@ -99,6 +102,7 @@ namespace Classroom.Infrastructure.Extensions
             services.AddScoped<IGrpcCurriculumClient, GrpcCurriculumClient>();
             services.AddScoped<IGrpcContentClient, GrpcContentClient>();
             services.AddScoped<IGrpcQuizClient, GrpcQuizClient>();
+            services.AddScoped<IGrpcOrganizationSubscriptionOrderClient, GrpcOrganizationSubscriptionOrderClient>();
 
             return services;
         }

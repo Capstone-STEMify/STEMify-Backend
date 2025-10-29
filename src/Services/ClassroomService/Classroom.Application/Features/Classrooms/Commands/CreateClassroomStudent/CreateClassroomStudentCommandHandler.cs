@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
+using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Domain.Entities;
 using MediatR;
 using Shared.Exceptions;
@@ -10,13 +11,13 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroomStud
     public class CreateClassroomStudentCommandHandler : IRequestHandler<CreateClassroomStudentCommand, Unit>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly IUserCacheService _userCacheService;
+        IGrpcOrganizationSubscriptionOrderClient _grpcOrderClient;
         public CreateClassroomStudentCommandHandler(
             IClassroomUnitOfWork unitOfWork,
-            IUserCacheService userCacheService)
+            IGrpcOrganizationSubscriptionOrderClient grpcOrderClient)
         {
             _unitOfWork = unitOfWork;
-            _userCacheService = userCacheService;
+            _grpcOrderClient = grpcOrderClient;
         }
         public async Task<Unit> Handle(CreateClassroomStudentCommand request, CancellationToken cancellationToken)
         {
@@ -25,10 +26,21 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroomStud
             {
                 throw new NotFoundException("Classroom not found");
             }
+
+            // get organization subscription
+            var subscription = await _grpcOrderClient.GetOrganizationSubscriptionByIdAsync(classroom.OrganizationSubscriptionOrderId);
+
             List<ClassroomStudent> classroomStudents = [];
             foreach (var studentId in request.StudentIds)
             {
-                var user = await _userCacheService.GetByIdAsync(Guid.Parse(studentId), cancellationToken);
+                // validate student has license in the subscription
+                if (!subscription.LicenseAssignmentUserIds.Contains(studentId))
+                {
+                    throw new ArgumentException($"The student with ID {studentId} does not have a license assigned in the organization subscription.");
+                }
+                var existedclassroomStudent = await _unitOfWork.ClassroomStudents.FindAsync(c => c.StudentId == studentId && c.ClassroomId == request.ClassroomId, cancellationToken);
+                if (existedclassroomStudent != null && existedclassroomStudent.Count > 0)
+                    throw new ArgumentException($"The student with ID {studentId} already exist in this classroom.");
                 var classroomStudent = new ClassroomStudent
                 {
                     ClassroomId = request.ClassroomId,

@@ -1,4 +1,6 @@
 ﻿
+using Infrastructure.Middlewares;
+
 namespace Order.API.Extensions
 {
     public static class DependencyInjection
@@ -30,6 +32,10 @@ namespace Order.API.Extensions
                 //        }
                 //    );
                 //});
+                services.AddGrpc(options =>
+                {
+                    options.Interceptors.Add<GrpcExceptionInterceptor>();
+                });
 
                 return services;
             }

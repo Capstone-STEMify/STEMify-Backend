@@ -31,6 +31,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Grade = classroom.Grade,
                 StartDate = classroom.StartDate,
                 Status = classroom.Status.ToString(),
+                OrganizationSubscriptionOrderId = classroom.OrganizationSubscriptionOrderId,
             };
         }
 
@@ -55,7 +56,8 @@ namespace Classroom.Application.Extensions.Mapping
                 EndDate = command.EndDate,
                 Grade = command.Grade,
                 StartDate = command.StartDate,
-                Status = Domain.Enums.ClassroomStatus.Pending
+                Status = Domain.Enums.ClassroomStatus.Pending,
+                OrganizationSubscriptionOrderId = command.OrganizationSubscriptionOrderId,
             };
         }
 
@@ -115,6 +117,7 @@ namespace Classroom.Application.Extensions.Mapping
                 ClassCode = classroomModel.ClassCode,
                 CoverImageUrl = classroomModel.CoverImageUrl,
                 Status = classroomModel.Status,
+                OrganizationSubscriptionOrderId = classroomModel.OrganizationSubscriptionOrderId,
                 Teacher = new GrpcUserModel
                 {
                     Id = classroomModel.Teacher.UserId,
@@ -185,7 +188,8 @@ namespace Classroom.Application.Extensions.Mapping
                     ? teacherId
                     : throw new FormatException("TeacherId is not a valid GUID"),
                 CoverImageUrl = request.CoverImageUrl,
-                CurriculumId = request.CurriculumId
+                CurriculumId = request.CurriculumId,
+                OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId
             };
         }
 

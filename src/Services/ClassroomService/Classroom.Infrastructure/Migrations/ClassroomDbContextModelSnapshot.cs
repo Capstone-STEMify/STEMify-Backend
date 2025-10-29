@@ -212,6 +212,9 @@ namespace Classroom.Infrastructure.Migrations
                         .HasColumnType("varchar(255)")
                         .HasComment("Classroom display name");
 
+                    b.Property<int>("OrganizationSubscriptionOrderId")
+                        .HasColumnType("integer");
+
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date")
                         .HasComment("Classroom start date");
