@@ -47,6 +47,13 @@ service GrpcOrganizationService {
             get: "/api/organizations"
         };
     }
+
+    // Method for Identity Service to get organization with email domain and license info
+    rpc GetOrganizationForBulkProvisioning (GetOrganizationRequest) returns (GrpcOrganizationBulkProvisioningInfo) {
+        option (google.api.http) = {
+            get: "/api/organizations/{id}/bulk-provisioning-info"
+        };
+    }
 }
 
 message GetOrganizationDashboardRequest {
@@ -191,4 +198,29 @@ message GrpcSubscriptionModel {
     int32 maxTeacherSeats = 10;
     int32 currentStudentSeats = 11;
     int32 currentTeacherSeats = 12;
+}
+
+// Message for bulk provisioning (Identity Service integration)
+message GrpcOrganizationBulkProvisioningInfo {
+    int32 id = 1;
+    string name = 2;
+    string emailDomain = 3; // e.g., "school.edu", "company.com"
+    string status = 4;
+    bool isActive = 5;
+    repeated GrpcSubscriptionLicenseInfo subscriptions = 6;
+}
+
+message GrpcSubscriptionLicenseInfo {
+    int32 subscriptionOrderId = 1;
+    string planName = 2;
+    string status = 3;
+    int32 maxStudentSeats = 4;
+    int32 maxTeacherSeats = 5;
+    int32 maxOrganizationAdminSeats = 6;
+    int32 currentStudentSeats = 7;
+    int32 currentTeacherSeats = 8;
+    int32 currentOrganizationAdminSeats = 9;
+    int32 availableStudentSeats = 10;
+    int32 availableTeacherSeats = 11;
+    int32 availableOrganizationAdminSeats = 12;
 }

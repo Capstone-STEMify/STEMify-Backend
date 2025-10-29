@@ -42,6 +42,28 @@ service GrpcLicenseAssignmentService {
             get: "/api/license-assignments"
         };
     }
+
+    // Bulk provisioning methods for Identity Service integration
+    rpc CheckLicenseAvailability (CheckLicenseAvailabilityRequest) returns (CheckLicenseAvailabilityResponse) {
+        option (google.api.http) = {
+            post: "/api/license-assignments/check-availability"
+            body: "*"
+        };
+    }
+
+    rpc BulkCheckLicenses (BulkCheckLicensesRequest) returns (BulkCheckLicensesResponse) {
+        option (google.api.http) = {
+            post: "/api/license-assignments/bulk-check"
+            body: "*"
+        };
+    }
+
+    rpc AssignLicenseByEmail (AssignLicenseByEmailRequest) returns (AssignLicenseByEmailResponse) {
+        option (google.api.http) = {
+            post: "/api/license-assignments/assign-by-email"
+            body: "*"
+        };
+    }
 }
 
 message CreateLicenseAssignmentRequest {
@@ -129,4 +151,55 @@ enum LicenseType {
     STUDENT = 1;
     TEACHER = 2;
     ORGANIZATIONADMIN = 3;
+}
+
+// Bulk provisioning messages
+message CheckLicenseAvailabilityRequest {
+    int32 organization_id = 1;
+    string license_type = 2; // "Student", "Teacher", "OrganizationAdmin"
+    int32 requested_count = 3;
+}
+
+message CheckLicenseAvailabilityResponse {
+    bool available = 1;
+    int32 available_count = 2;
+    int32 total_licenses = 3;
+    int32 used_licenses = 4;
+    string message = 5;
+}
+
+message LicenseCheckRequest {
+    string license_type = 1;
+    int32 count = 2;
+}
+
+message BulkCheckLicensesRequest {
+    int32 organization_id = 1;
+    repeated LicenseCheckRequest license_requests = 2;
+}
+
+message LicenseCheckResult {
+    string license_type = 1;
+    bool available = 2;
+    int32 available_count = 3;
+    int32 requested_count = 4;
+}
+
+message BulkCheckLicensesResponse {
+    bool all_available = 1;
+    repeated LicenseCheckResult results = 2;
+    string message = 3;
+}
+
+message AssignLicenseByEmailRequest {
+    int32 organization_id = 1;
+    string user_email = 2;
+    string license_type = 3;
+    int32 subscription_order_id = 4;
+}
+
+message AssignLicenseByEmailResponse {
+    bool success = 1;
+    int32 license_assignment_id = 2;
+    string error_message = 3;
 }
