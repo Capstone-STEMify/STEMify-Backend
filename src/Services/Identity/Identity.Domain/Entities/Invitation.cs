@@ -1,5 +1,6 @@
 using Identity.Domain.Common;
 using Identity.Domain.Enums;
+using Identity.Domain.Events;
 using Identity.Domain.ValueObjects;
 
 namespace Identity.Domain.Entities;
@@ -85,8 +86,14 @@ public class Invitation : BaseEntity<Guid>
             UpdatedAt = DateTime.UtcNow
         };
 
-        // Domain event will be added in Phase 1.5
-        // invitation.AddDomainEvent(new InvitationCreatedEvent(invitation.Id, email, organizationId));
+        invitation.AddDomainEvent(new InvitationCreatedEvent(
+            invitationId: invitation.Id,
+            organizationId: organizationId,
+            inviteeEmail: email,
+            targetRole: targetRole,
+            licenseType: licenseType,
+            processedByJobId: processedByJobId
+        ));
 
         return invitation;
     }
@@ -127,8 +134,15 @@ public class Invitation : BaseEntity<Guid>
         AcceptedUserId = userId;
         UpdatedAt = DateTime.UtcNow;
 
-        // Domain event will be added in Phase 1.5
-        // AddDomainEvent(new InvitationAcceptedEvent(Id, userId, OrganizationId));
+        AddDomainEvent(new InvitationAcceptedEvent(
+            invitationId: Id,
+            organizationId: OrganizationId,
+            userId: userId,
+            userEmail: InviteeEmail.Value,
+            targetRole: TargetRole,
+            licenseType: LicenseType,
+            classId: ClassId
+        ));
     }
 
     /// <summary>
@@ -155,6 +169,13 @@ public class Invitation : BaseEntity<Guid>
         {
             Status = InvitationStatus.Expired;
             UpdatedAt = DateTime.UtcNow;
+
+            AddDomainEvent(new InvitationExpiredEvent(
+                invitationId: Id,
+                organizationId: OrganizationId,
+                inviteeEmail: InviteeEmail.Value,
+                expiresAt: ExpiresAt
+            ));
         }
     }
 
