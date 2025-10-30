@@ -4,7 +4,7 @@ namespace Identity.Domain.Events;
 
 /// <summary>
 /// Domain event raised when a bulk invitation CSV is uploaded
-/// This event is subscribed by Identity.BackgroundWorker to process invitations asynchronously
+/// This event is subscribed by background job to process invitations asynchronously
 /// </summary>
 public record BulkInviteRequestedEvent : DomainEvent
 {
