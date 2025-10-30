@@ -1,5 +1,7 @@
 using Contracts.Abstractions.Persistence;
 using Identity.Domain.Entities;
+using Identity.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace Identity.Application.Common.Interfaces.Repositories;
 
@@ -53,5 +55,42 @@ public interface IOrganizationUserRepository : IRepositoryBaseAsync<Organization
     Task<int> CountByOrganizationAsync(
         int organizationId,
         bool activeOnly = true,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get users by organization and role
+    /// </summary>
+    Task<List<OrganizationUser>> GetByOrganizationAndRoleAsync(
+        int organizationId,
+        OrganizationRole role,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get admins of an organization
+    /// </summary>
+    Task<List<OrganizationUser>> GetOrganizationAdminsAsync(
+       int organizationId,
+       CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Count active users in organization
+    /// </summary>
+    Task<int> CountActiveUsersAsync(
+       int organizationId,
+       CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get users by license type
+    /// </summary>
+    Task<List<OrganizationUser>> GetByLicenseTypeAsync(
+        int organizationId,
+        string licenseType,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get organization user by license assignment ID
+    /// </summary>
+    Task<OrganizationUser?> GetByLicenseAssignmentIdAsync(
+        string licenseAssignmentId,
         CancellationToken cancellationToken = default);
 }
