@@ -1,15 +1,20 @@
 ﻿using Identity.Application.Common.Interfaces;
+using Identity.Application.Common.Interfaces.Grpc;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Interfaces.Services;
-using IdentityIEmailService = Identity.Application.Common.Interfaces.Services.IEmailService;
 using Identity.Application.Extensions;
 using Identity.Application.Services;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Data.Seeders;
+using Identity.Infrastructure.Grpc;
 using Identity.Infrastructure.Identity;
 using Identity.Infrastructure.Repositories;
 using Identity.Infrastructure.Services;
+using Identity.Infrastructure.BackgroundServices;
+using Identity.Infrastructure.BackgroundServices.Consumers;
+using MassTransit;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +23,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Sieve.Services;
 using static OpenIddict.Abstractions.OpenIddictConstants;
-using Microsoft.AspNetCore.Authentication;
+using IdentityIEmailService = Identity.Application.Common.Interfaces.Services.IEmailService;
 
 namespace Identity.Infrastructure;
 
@@ -195,35 +200,150 @@ public static class DependencyInjection
             var settings = provider.GetRequiredService<IOptions<global::Infrastructure.Configurations.SMTPEmailSetting>>().Value;
             return settings; // SMTPEmailSetting implements IEmailSettings
         });
-        
+
         // Fix: Register IOptions<IEmailSettings> for shared EmailService constructor
         services.AddSingleton<IOptions<Contracts.Configurations.IEmailSettings>>(provider =>
         {
             var concreteSettings = provider.GetRequiredService<IOptions<global::Infrastructure.Configurations.SMTPEmailSetting>>();
             return Options.Create<Contracts.Configurations.IEmailSettings>(concreteSettings.Value);
         });
-        
+
         services.AddSingleton<Contracts.Abstractions.Services.IEmailTemplateService, global::Infrastructure.Services.EmailTemplateService>();
         services.AddScoped<Contracts.Abstractions.Services.IEmailService, global::Infrastructure.Services.EmailService>();
-        
-        // Register Identity-specific email service adapter
+
         services.AddScoped<IdentityIEmailService, IdentityEmailServiceAdapter>();
-        // Repository Pattern - Clean Architecture with TPT support
-        // Application repository interfaces (Clean Architecture principle)
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITeacherRepository, TeacherRepository>();
         services.AddScoped<IStudentRepository, StudentRepository>();
         services.AddScoped<IJobRoleRepository, JobRoleRepository>();
         services.AddScoped<IContactRepository, ContactRepository>();
 
-        // Base repository implementation is now handled through inheritance
+        // Bulk provisioning repositories
+        services.AddScoped<IBulkImportJobRepository, BulkImportJobRepository>();
+        services.AddScoped<IInvitationRepository, InvitationRepository>();
+        services.AddScoped<IOrganizationUserRepository, OrganizationUserRepository>();
+
+        // CSV Parser Service
+        services.AddScoped<ICsvParserService, CsvParserService>();
+
+        // MassTransit Configuration for Event-Driven Architecture
+        AddMassTransitConfiguration(services, configuration);
+
+        // Background Services
+        services.AddHostedService<ExpiredInvitationCleanupService>();
+        services.AddHostedService<DomainEventPublisher>();
 
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
         services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
-
+        // gRPC Clients
+        AddGrpcClients(services, configuration);
         return services;
     }
 
+    /// <summary>
+    /// Configure MassTransit with RabbitMQ for event-driven architecture
+    /// </summary>
+    private static void AddMassTransitConfiguration(
+        IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddMassTransit(x =>
+        {
+            // Register all consumers
+            x.AddConsumer<BulkInviteRequestedEventConsumer>();
+            x.AddConsumer<InvitationAcceptedEventConsumer>();
+            x.AddConsumer<BulkImportJobCompletedEventConsumer>();
+
+            // Configure RabbitMQ
+            x.UsingRabbitMq((context, cfg) =>
+            {
+                var rabbitMqSection = configuration.GetSection("RabbitMQ");
+                var host = rabbitMqSection["Host"] ?? "localhost";
+                var port = rabbitMqSection.GetValue<ushort>("Port", 5672);
+                var username = rabbitMqSection["Username"] ?? "guest";
+                var password = rabbitMqSection["Password"] ?? "guest";
+                var virtualHost = rabbitMqSection["VirtualHost"] ?? "/";
+
+                cfg.Host(host, port, virtualHost, h =>
+                {
+                    h.Username(username);
+                    h.Password(password);
+                });
+
+                // Configure receive endpoints for each consumer
+                cfg.ReceiveEndpoint("bulk-invite-requested", e =>
+                {
+                    e.ConfigureConsumer<BulkInviteRequestedEventConsumer>(context);
+
+                    // Retry policy: exponential backoff with 3 retries
+                    e.UseMessageRetry(r => r.Exponential(
+                        retryLimit: 3,
+                        minInterval: TimeSpan.FromSeconds(2),
+                        maxInterval: TimeSpan.FromSeconds(30),
+                        intervalDelta: TimeSpan.FromSeconds(2)));
+
+                    // Concurrency control - process 5 messages concurrently
+                    e.PrefetchCount = 10;
+                    e.ConcurrentMessageLimit = 5;
+                });
+
+                cfg.ReceiveEndpoint("invitation-accepted", e =>
+                {
+                    e.ConfigureConsumer<InvitationAcceptedEventConsumer>(context);
+
+                    e.UseMessageRetry(r => r.Exponential(
+                        retryLimit: 3,
+                        minInterval: TimeSpan.FromSeconds(1),
+                        maxInterval: TimeSpan.FromSeconds(10),
+                        intervalDelta: TimeSpan.FromSeconds(1)));
+
+                    e.PrefetchCount = 20;
+                    e.ConcurrentMessageLimit = 10;
+                });
+
+                cfg.ReceiveEndpoint("bulk-import-job-completed", e =>
+                {
+                    e.ConfigureConsumer<BulkImportJobCompletedEventConsumer>(context);
+
+                    e.UseMessageRetry(r => r.Exponential(
+                        retryLimit: 3,
+                        minInterval: TimeSpan.FromSeconds(1),
+                        maxInterval: TimeSpan.FromSeconds(10),
+                        intervalDelta: TimeSpan.FromSeconds(1)));
+
+                    e.PrefetchCount = 10;
+                    e.ConcurrentMessageLimit = 5;
+                });
+
+                // Global retry policy for all endpoints
+                cfg.UseMessageRetry(r => r.Intervals(
+                    TimeSpan.FromSeconds(1),
+                    TimeSpan.FromSeconds(5),
+                    TimeSpan.FromSeconds(10)));
+            });
+        });
+    }
+
+    private static void AddGrpcClients(IServiceCollection services, IConfiguration configuration)
+    {
+        var orderServiceAddress = configuration["GrpcServices:OrderService:Address"]
+            ?? "https://localhost:7200";
+
+        // Register gRPC clients with Polly resilience from Infrastructure BuildingBlock
+        services.AddGrpcClient<Shared.Protos.Order.GrpcLicenseAssignmentService.GrpcLicenseAssignmentServiceClient>(options =>
+        {
+            options.Address = new Uri(orderServiceAddress);
+        });
+
+        services.AddGrpcClient<Shared.Protos.Order.GrpcOrganizationService.GrpcOrganizationServiceClient>(options =>
+        {
+            options.Address = new Uri(orderServiceAddress);
+        });
+
+        // Register facade service
+        services.AddScoped<IOrderLicenseService,
+           OrderLicenseService>();
+    }
     /// <summary>
     /// Ensure ApplicationDbContext is registered in DI container
     /// This method handles both standalone and Aspire scenarios

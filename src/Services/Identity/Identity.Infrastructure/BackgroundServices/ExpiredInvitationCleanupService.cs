@@ -1,0 +1,100 @@
+using Identity.Application.Common.Interfaces.Repositories;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace Identity.Infrastructure.BackgroundServices;
+
+/// <summary>
+/// Background service that periodically cleans up expired invitations
+/// Runs every 6 hours to mark expired invitations as Expired
+/// </summary>
+public class ExpiredInvitationCleanupService : BackgroundService
+{
+    private readonly IServiceProvider _serviceProvider;
+    private readonly ILogger<ExpiredInvitationCleanupService> _logger;
+    private readonly TimeSpan _cleanupInterval = TimeSpan.FromHours(6);
+
+    public ExpiredInvitationCleanupService(
+        IServiceProvider serviceProvider,
+        ILogger<ExpiredInvitationCleanupService> logger)
+    {
+        _serviceProvider = serviceProvider;
+        _logger = logger;
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        _logger.LogInformation("ExpiredInvitationCleanupService started");
+
+        // Run immediately on startup
+        await CleanupExpiredInvitationsAsync(stoppingToken);
+
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await Task.Delay(_cleanupInterval, stoppingToken);
+                await CleanupExpiredInvitationsAsync(stoppingToken);
+            }
+            catch (OperationCanceledException)
+            {
+                // Expected when service is stopping
+                break;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in ExpiredInvitationCleanupService");
+            }
+        }
+
+        _logger.LogInformation("ExpiredInvitationCleanupService stopped");
+    }
+
+    private async Task CleanupExpiredInvitationsAsync(CancellationToken cancellationToken)
+    {
+        using var scope = _serviceProvider.CreateScope();
+        var invitationRepository = scope.ServiceProvider.GetRequiredService<IInvitationRepository>();
+
+        try
+        {
+            _logger.LogInformation("Starting cleanup of expired invitations");
+
+            var expiredInvitations = await invitationRepository.GetExpiredInvitationsAsync(cancellationToken);
+
+            if (!expiredInvitations.Any())
+            {
+                _logger.LogInformation("No expired invitations found");
+                return;
+            }
+
+            _logger.LogInformation("Found {Count} expired invitations to mark", expiredInvitations.Count);
+
+            var markedCount = 0;
+            foreach (var invitation in expiredInvitations)
+            {
+                try
+                {
+                    invitation.MarkAsExpired();
+                    await invitationRepository.UpdateAsync(invitation, cancellationToken);
+                    markedCount++;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex,
+                        "Failed to mark invitation {InvitationId} as expired",
+                        invitation.Id);
+                }
+            }
+
+            _logger.LogInformation(
+                "Cleanup completed: {MarkedCount} invitations marked as expired",
+                markedCount);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during expired invitation cleanup");
+            throw;
+        }
+    }
+}
