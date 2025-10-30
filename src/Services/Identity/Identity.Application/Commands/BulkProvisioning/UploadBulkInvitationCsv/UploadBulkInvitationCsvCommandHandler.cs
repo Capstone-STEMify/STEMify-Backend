@@ -77,9 +77,19 @@ public class UploadBulkInvitationCsvCommandHandler
                 parseResult.Errors.Take(5).Select(e =>
                     $"Row {e.RowNumber}: {e.ErrorMessage}"));
 
+            var errorDataList = parseResult.Errors.Select(e => new CsvParseErrorData
+            {
+                RowNumber = e.RowNumber,
+                FieldName = e.FieldName,
+                ErrorMessage = e.ErrorMessage,
+                RawValue = e.RawValue
+            }).ToList();
+
             throw new InvalidCsvDataException(
-                $"CSV validation failed. {parseResult.ErrorCount} errors found. " +
-                $"First errors: {errorDetails}");
+                totalRowCount: parseResult.TotalRows,
+                validRowCount: parseResult.ValidRowCount,
+                errors: errorDataList,
+                summaryMessage: $"CSV validation failed. {parseResult.ErrorCount} errors found. First errors: {errorDetails}");
         }
 
         if (parseResult.ValidRowCount == 0)

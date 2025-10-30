@@ -1,6 +1,7 @@
 using Grpc.Core;
 using Identity.Application.Commands.BulkProvisioning.UploadBulkInvitationCsv;
 using Identity.Application.Queries.BulkProvisioning.GetBulkImportJobStatus;
+using Identity.Domain.Exceptions;
 using MediatR;
 using Shared.Protos.User;
 
@@ -59,7 +60,35 @@ public class BulkProvisioningGrpcService : GrpcBulkProvisioning.GrpcBulkProvisio
                 InvalidCount = 0,
                 Message = "Bulk invitation job created successfully. Processing will begin shortly."
             };
-           
+
+            return response;
+        }
+        catch (InvalidCsvDataException csvEx)
+        {
+            // Return validation errors in response instead of throwing exception
+            _logger.LogWarning(csvEx, "CSV validation failed for organization {OrganizationId}: {ErrorCount} errors",
+                request.OrganizationId, csvEx.ErrorCount);
+
+            var response = new UploadBulkInvitationResponse
+            {
+                TotalCount = csvEx.TotalRowCount,
+                ValidCount = csvEx.ValidRowCount,
+                InvalidCount = csvEx.ErrorCount,
+                Message = csvEx.Message
+            };
+
+            // Map errors to proto format
+            foreach (var error in csvEx.Errors.Take(100)) // Limit to first 100 errors
+            {
+                response.Errors.Add(new CsvParseError
+                {
+                    RowNumber = error.RowNumber,
+                    FieldName = error.FieldName,
+                    RawValue = error.RawValue,
+                    ErrorMessage = error.ErrorMessage
+                });
+            }
+
             return response;
         }
         catch (Exception ex)

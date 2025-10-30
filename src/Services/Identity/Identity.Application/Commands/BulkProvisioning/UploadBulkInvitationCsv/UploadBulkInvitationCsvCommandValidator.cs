@@ -1,13 +1,14 @@
 using FluentValidation;
+using Identity.Application.Common.Validation;
 using Microsoft.AspNetCore.Http;
 
 namespace Identity.Application.Commands.BulkProvisioning.UploadBulkInvitationCsv;
 
 public class UploadBulkInvitationCsvCommandValidator : AbstractValidator<UploadBulkInvitationCsvCommand>
 {
-    private const long MaxFileSizeBytes = 10 * 1024 * 1024; // 10 MB
-    private const int MaxRowCount = 10000;
-    private static readonly string[] AllowedExtensions = { ".csv" };
+    private const long MaxFileSizeBytes = BulkProvisioningValidationConstants.MaxCsvFileSizeBytes;
+    private const int MaxRowCount = BulkProvisioningValidationConstants.MaxRowsPerUpload;
+    private static readonly string[] AllowedExtensions = BulkProvisioningValidationConstants.AllowedFileExtensions;
 
     public UploadBulkInvitationCsvCommandValidator()
     {
