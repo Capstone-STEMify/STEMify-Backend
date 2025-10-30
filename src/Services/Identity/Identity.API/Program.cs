@@ -183,6 +183,8 @@ app.UseSwaggerUI(c =>
 app.MapGrpcService<UserGrpcService>();
 app.MapGrpcService<JobRoleGrpcService>();
 app.MapGrpcService<ContactGrpcService>();
+app.MapGrpcService<BulkProvisioningGrpcService>();
+app.MapGrpcService<InvitationGrpcService>();
 
 app.UseHttpsRedirection();
 
