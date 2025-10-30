@@ -18,12 +18,14 @@ namespace Identity.Infrastructure.Data
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options) { }
 
-        // TPT inheritance DbSets for domain entities
         public new DbSet<User> Users { get; set; } = null!;
         public DbSet<Teacher> Teachers { get; set; } = null!;
         public DbSet<Student> Students { get; set; } = null!;
         public DbSet<Contact> Contacts { get; set; } = null!;
         public DbSet<JobRole> JobRoles { get; set; } = null!;
+        public DbSet<BulkImportJob> BulkImportJobs { get; set; } = null!;
+        public DbSet<Invitation> Invitations { get; set; } = null!;
+        public DbSet<OrganizationUser> OrganizationUsers { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
