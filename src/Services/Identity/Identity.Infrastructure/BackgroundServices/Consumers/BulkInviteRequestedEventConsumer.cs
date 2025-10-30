@@ -1,6 +1,5 @@
 using Contracts.Abstractions.Services;
 using Identity.Application.Common.Interfaces.Repositories;
-using Identity.Application.Common.Interfaces.Grpc;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
 using Identity.Domain.Events;
@@ -19,7 +18,6 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
     private readonly IBulkImportJobRepository _jobRepository;
     private readonly IInvitationRepository _invitationRepository;
     private readonly IEmailService _emailService;
-    private readonly IOrderLicenseService _orderLicenseService;
     private readonly ILogger<BulkInviteRequestedEventConsumer> _logger;
     private const int BatchSize = 50;
     private const int MaxRetries = 3;
@@ -28,13 +26,11 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         IBulkImportJobRepository jobRepository,
         IInvitationRepository invitationRepository,
         IEmailService emailService,
-        IOrderLicenseService orderLicenseService,
         ILogger<BulkInviteRequestedEventConsumer> logger)
     {
         _jobRepository = jobRepository;
         _invitationRepository = invitationRepository;
         _emailService = emailService;
-        _orderLicenseService = orderLicenseService;
         _logger = logger;
     }
 
@@ -203,10 +199,8 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
 
     private async Task SendInvitationEmailAsync(Invitation invitation, int organizationId)
     {
-        var organization = await _orderLicenseService.GetOrganizationAsync(organizationId);
-        var organizationName = string.IsNullOrWhiteSpace(organization.Name)
-            ? $"Organization {organizationId}"
-            : organization.Name;
+        // TODO: Get organization name from Order Service via gRPC
+        var organizationName = $"Organization {organizationId}";
 
         var inviteUrl = $"https://app.stemify.com/invite/accept?token={invitation.Token.Value}";
 
