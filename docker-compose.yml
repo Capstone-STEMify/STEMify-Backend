@@ -71,11 +71,17 @@ services:
       - GrpcIdentityUrl=http://identity-api-service:5002
       - GrpcOrderUrl=http://order-service:5006
       - ConnectionStrings__stemifyclassroom=Server=postgres:5432;User Id=postgres;Password=${DB_PASSWORD};Database=stemify_classroom
+      # OpenTelemetry Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_SERVICE_NAME=classroom-service
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=classroom-service,service.version=1.0.0
     ports:
       - 7001:80
       - 5001:5001
     depends_on:
       - postgres
+      - otelcollector
       #- rabbitmq
     restart: unless-stopped
   resource-service:
@@ -103,11 +109,17 @@ services:
       - Gemini__BaseUrl=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
       - Gemini__ApiKey=${GEMINI_API_KEY}
       - Gemini__Model=gemini-2.5-flash
+      # OpenTelemetry Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_SERVICE_NAME=resource-service
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=resource-service,service.version=1.0.0
     ports:
       - 7003:80
       - 5003:5003
     depends_on:
       - postgres
+      - otelcollector
       #- rabbitmq
     restart: unless-stopped
   product-service:
@@ -132,11 +144,17 @@ services:
       - RedisConfig__Ssl=false
       - GrpcIdentityUrl=http://identity-api-service:5002
       - GrpcResourceUrl=http://resource-service:5003
+      # OpenTelemetry Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_SERVICE_NAME=product-service
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=product-service,service.version=1.0.0
     ports:
       - 7005:80
       - 5005:5005
     depends_on:
       - postgres
+      - otelcollector
       #- rabbitmq
     restart: unless-stopped
   order-service:
@@ -162,11 +180,18 @@ services:
       - Cloudinary__CloudName=${CLOUDINARY_CLOUD_NAME}
       - Cloudinary__ApiKey=${CLOUDINARY_API_KEY}
       - Cloudinary__ApiSecret=${CLOUDINARY_API_SECRET}
+      # OpenTelemetry Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_SERVICE_NAME=order-service
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=order-service,service.version=1.0.0
+
     ports:
       - 7006:80
       - 5006:5006
     depends_on:
       - postgres
+      - otelcollector
       #- rabbitmq
     restart: unless-stopped
   notification-service:
@@ -191,11 +216,17 @@ services:
       - ClientApp=https://localhost:3000
       - Issuer=http://localhost:5000/
       - IdentityServiceUrl=http://identity-service
+      # OpenTelemetry Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_SERVICE_NAME=notification-service
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=notification-service,service.version=1.0.0
     ports:
       - 7004:80
       - 5004:5004
     depends_on:
       - postgres
+      - otelcollector
       #- rabbitmq
     restart: unless-stopped
   gateway-service:
@@ -209,8 +240,15 @@ services:
       - IdentityServiceUrl=http://identity-service
       - Issuer=http://localhost:5000/
       - ClientApp=https://localhost:3000
+      # OpenTelemetry Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_SERVICE_NAME=gateway-service
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=gateway-service,service.version=1.0.0
     ports:
       - 6001:80
+    depends_on:
+      - otelcollector
     restart: unless-stopped
   identity-api-service:
     image: rosie91/stemify:identity-api-service
@@ -224,11 +262,17 @@ services:
       - Kestrel__Endpoints__Grpc__Protocols=Http2
       - Kestrel__Endpoints__Grpc__Url=http://+:5002
       - ConnectionStrings__stemifyidentity=Server=postgres:5432;User Id=postgres;Password=${DB_PASSWORD};Database=stemify_identity
+      # OpenTelemetry Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_SERVICE_NAME=identity-api-service
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=identity-api-service,service.version=1.0.0
     ports:
       - 7002:80
       - 5002:5002
     depends_on:
       - postgres
+      - otelcollector
     restart: unless-stopped
   identity-service:
     image: rosie91/stemify:identity-service
@@ -249,10 +293,16 @@ services:
       # CORS for Docker environment (adjust if needed)
       - Cors__Origins=https://localhost:3000
       - ClientApp=https://localhost:3000
+      # OpenTelemetry Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_SERVICE_NAME=identity-service
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=identity-service,service.version=1.0.0
     ports:
       - 5000:80
     depends_on:
       - postgres
+      - otelcollector
     restart: unless-stopped
   cart-service:
     image: rosie91/stemify:cart-service
@@ -273,12 +323,18 @@ services:
       - RedisConfig__Ssl=false
       - GrpcIdentityUrl=http://identity-api-service:5002
       - GrpcProductUrl=http://product-service:5005
+      # OpenTelemetry Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_SERVICE_NAME=cart-service
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=cart-service,service.version=1.0.0
     ports:
       - 7007:80
       - 5007:5007
     depends_on:
       - postgres
       - redis
+      - otelcollector
       #- rabbitmq
     restart: unless-stopped
   payment-service:
@@ -309,12 +365,18 @@ services:
       - PaymentGateways__Stripe__SecretKey=${STRIPE_SECRET_KEY}
       - PaymentGateways__Stripe__PublishableKey=${STRIPE_PUBLISH_KEY}
       - PaymentGateways__Stripe__WebhookSecret=${STRIPE_WEBHOOK_KEY}
+      # OpenTelemetry Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_SERVICE_NAME=payment-service
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=payment-service,service.version=1.0.0
     ports:
       - 7008:80
       - 5008:5008
     depends_on:
       - postgres
       - redis
+      - otelcollector
       #- rabbitmq
     restart: unless-stopped
   emulator-service:
@@ -340,14 +402,98 @@ services:
       # gRPC endpoints
       - GrpcIdentityUrl=http://identity-api-service:5002
       - GrpcResourceUrl=http://resource-service:5003
+      # OpenTelemetry Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
+      - OTEL_SERVICE_NAME=emulator-service
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=emulator-service,service.version=1.0.0
     ports:
       - 7009:80
       - 5009:5009
     depends_on:
       - redis
+      - otelcollector
       #- rabbitmq
     restart: unless-stopped
+
+  # ========================================
+  # MONITORING STACK
+  # ========================================
+  
+  # Prometheus - Metrics Collection
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: stemify-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./config/prometheus:/etc/prometheus:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=15d'
+      - '--storage.tsdb.retention.size=10GB'
+      - '--web.enable-lifecycle'
+      - '--web.enable-otlp-receiver'
+    restart: unless-stopped
+
+  # AlertManager - Alert Management
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: stemify-alertmanager
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./config/alertmanager:/etc/alertmanager:ro
+      - alertmanager_data:/alertmanager
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+      - '--web.external-url=http://localhost:9093'
+    restart: unless-stopped
+
+  # Grafana - Visualization
+  grafana:
+    image: grafana/grafana:latest
+    container_name: stemify-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./config/grafana/config:/etc/grafana:ro
+      - ./config/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USERNAME}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin123}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-simple-json-datasource
+      - PROMETHEUS_ENDPOINT=http://prometheus:9090
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+
+  # OpenTelemetry Collector
+  otelcollector:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: stemify-otelcollector
+    ports:
+      - "8888:8888"   # Prometheus metrics
+      - "8889:8889"   # Prometheus exporter
+      - "4317:4317"   # OTLP gRPC receiver
+      - "4318:4318"   # OTLP HTTP receiver
+    volumes:
+      - ./config/otelcollector:/etc/otelcol-contrib:ro
+    environment:
+      - PROMETHEUS_ENDPOINT=http://prometheus:9090/api/v1/write
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    restart: unless-stopped
+    depends_on:
+      - prometheus
 volumes:
   redis-data:
   postgres_data:
   mongodata:
+  prometheus_data:
+  alertmanager_data:
+  grafana_data:

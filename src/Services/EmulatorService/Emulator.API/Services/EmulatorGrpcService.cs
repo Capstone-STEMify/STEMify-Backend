@@ -1,12 +1,14 @@
-﻿using Grpc.Core;
-using Emulator.API.Protos;
-using Emulator.Service.Interfaces;
-using Emulator.Repository.Models;
-using Shared.SeedWork;
-using System.Text.Json;
-using MongoDB.Bson;
-using MongoDB.Bson.IO;
+﻿using Emulator.API.Protos;
 using Emulator.API.Utilities;
+using Emulator.Repository.Models;
+using Emulator.Service.Interfaces;
+using Grpc.Core;
+using Microsoft.AspNetCore.Authentication;
+using MongoDB.Bson;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text.Json;
+using static Google.Rpc.Context.AttributeContext.Types;
 
 namespace Emulator.API.Services
 {
@@ -29,8 +31,9 @@ namespace Emulator.API.Services
         {
             try
             {
-                // TODO: Extract userId from JWT token in context
-                var userId = "64fa3b9c8e4a2f6c1d0b9e37"; // context.GetHttpContext().User.FindFirst("sub")?.Value
+
+
+                var userId = ExtractUserIdOrThrow(context);
 
                 // Handle empty or null definition_json
                 if (string.IsNullOrEmpty(request.DefinitionJson))
@@ -53,7 +56,9 @@ namespace Emulator.API.Services
                     Name = request.Name,
                     Description = request.Description,
                     Visibility = request.Visibility,
-                    Definition = definition
+                    Definition = definition,
+                    ThumbnailImageBase64 = request.ThumbnailImageBase64,
+                    ThumbnailFileName = request.ThumbnailFileName
                 };
 
                 var result = await _emulationService.CreateEmulationAsync(createRequest, userId);
@@ -71,7 +76,8 @@ namespace Emulator.API.Services
                     Slug = result.Data.Slug,
                     Version = result.Data.Version,
                     Status = result.Data.Status,
-                    Message = result.Message ?? "Emulation created successfully"
+                    Message = result.Message ?? "Emulation created successfully",
+                    ThumbnailUrl = result.Data.ThumbnailUrl ?? string.Empty
                 };
             }
             catch (Exception ex)
@@ -99,17 +105,12 @@ namespace Emulator.API.Services
                 {
                     throw new RpcException(new Status(StatusCode.NotFound, result.Message ?? "Emulation not found"));
                 }
-
-                // Phase 4: Serialize definition to JSON with BsonDocument support
-                // Use MongoDB's ToJson() for proper BsonDocument serialization
+                // Phase 4: Serialize definition to JSON with frontend-compatible Id mapping
+                // Convert MongoDB _id to id for frontend compatibility
                 string definitionObject;
                 if (result.Data.Definition != null)
                 {
-                    var bsonDoc = result.Data.Definition.ToBsonDocument();
-                    definitionObject = bsonDoc.ToJson(new JsonWriterSettings
-                    {
-                        OutputMode = JsonOutputMode.RelaxedExtendedJson
-                    });
+                    definitionObject = result.Data.Definition.ToFrontendJson();
                 }
                 else
                 {
@@ -125,6 +126,7 @@ namespace Emulator.API.Services
                     Version = result.Data.Version,
                     Status = result.Data.Status,
                     DefinitionJson = definitionObject,
+                    ThumbnailUrl = result.Data.ThumbnailUrl ?? string.Empty,
                     CreatedAt = result.Data.CreatedAt.ToString("O"),
                     UpdatedAt = result.Data.UpdatedAt.ToString("O")
                 };
@@ -146,18 +148,7 @@ namespace Emulator.API.Services
         {
             try
             {
-                var filters = new EmulationFilterParams
-                {
-                    PageNumber = request.Page > 0 ? request.Page : 1,
-                    PageSize = request.Limit > 0 ? request.Limit : 20,
-                    Search = request.Search,
-                    Difficulty = request.Difficulty,
-                    Status = request.Status,
-                    Visibility = request.Visibility,
-                    OrderBy = request.SortBy ?? "createdAt",
-                    SortDirection = request.SortOrder?.ToLower() == "asc" ? Shared.Enums.SortDirection.Asc : Shared.Enums.SortDirection.Desc,
-                    Tags = request.Tags.ToList()
-                };
+                var filters = BuildPublishedListFilters(request, context);
 
                 var result = await _emulationService.ListEmulationsAsync(filters);
 
@@ -171,14 +162,14 @@ namespace Emulator.API.Services
                     Success = true,
                     Pagination = new Protos.PaginationInfo
                     {
-                        Page = result.Data.PageNumber,
-                        Limit = result.Data.PageSize,
-                        Total = result.Data.TotalCount,
-                        Pages = result.Data.TotalPages
+                        Page = result.Data?.PageNumber ?? 1,
+                        Limit = result.Data?.PageSize ?? 20,
+                        Total = result.Data?.TotalCount ?? 0,
+                        Pages = result.Data?.TotalPages ?? 0
                     }
                 };
 
-                foreach (var item in result.Data.Items)
+                foreach (var item in result.Data?.Items ?? new List<Emulator.Repository.Models.EmulationListDto>())
                 {
                     response.Items.Add(new EmulationListItem
                     {
@@ -188,7 +179,8 @@ namespace Emulator.API.Services
                         Description = item.Description ?? "",
                         Difficulty = item.Difficulty,
                         Status = item.Status,
-                        CreatedAt = item.CreatedAt.ToString("O")
+                        CreatedAt = item.CreatedAt.ToString("O"),
+                        ThumbnailUrl = item.ThumbnailUrl ?? string.Empty
                     });
                 }
 
@@ -205,6 +197,42 @@ namespace Emulator.API.Services
             }
         }
 
+        private EmulationFilterParams BuildPublishedListFilters(ListEmulationsRequest request, ServerCallContext context)
+        {
+            // Default pagination
+            var page = request.Page > 0 ? request.Page : 1;
+            var limit = request.Limit > 0 ? request.Limit : 20;
+
+            // Default sort if empty/whitespace
+            var sortBy = string.IsNullOrWhiteSpace(request.SortBy) ? "createdAt" : request.SortBy;
+            var sortDir = request.SortOrder?.Equals("asc", StringComparison.OrdinalIgnoreCase) == true
+                ? Shared.Enums.SortDirection.Asc
+                : Shared.Enums.SortDirection.Desc;
+
+            var filters = new EmulationFilterParams
+            {
+                PageNumber = page,
+                PageSize = limit,
+                Search = request.Search,
+                Difficulty = request.Difficulty,
+                Status = "published",
+                Visibility = request.Visibility,
+                OrderBy = sortBy,
+                SortDirection = sortDir,
+                Tags = request.Tags.ToList()
+            };
+
+
+            // var userId = ExtractUserIdOrThrow(context);
+       
+            // if (!string.IsNullOrWhiteSpace(userId))
+            // {
+            //     filters.CreatedByUserId = userId;
+            // }
+
+            return filters;
+        }
+
         public override async Task<EmulationResponse> UpdateEmulation(
             Protos.UpdateEmulationRequest request,
             ServerCallContext context)
@@ -214,7 +242,9 @@ namespace Emulator.API.Services
                 Emulator.Repository.Entities.EmulationDefinition? definition = null;
                 if (!string.IsNullOrEmpty(request.DefinitionJson))
                 {
-                    definition = JsonSerializer.Deserialize<Emulator.Repository.Entities.EmulationDefinition>(request.DefinitionJson);
+                     definition = JsonSerializer.Deserialize<Emulator.Repository.Entities.EmulationDefinition>(
+                    request.DefinitionJson,
+                    JsonElementConverter.DefaultOptions);
                 }
 
                 var updateRequest = new Emulator.Repository.Models.UpdateEmulationRequest
@@ -376,8 +406,7 @@ namespace Emulator.API.Services
         {
             try
             {
-                // TODO: Extract userId from JWT token
-                var userId = "temp_user_id";
+                var userId = ExtractUserIdOrThrow(context);
 
                 var result = await _emulationService.DuplicateEmulationAsync(request.EmulationId, userId);
 
@@ -406,6 +435,90 @@ namespace Emulator.API.Services
                 _logger.LogError(ex, "Error duplicating emulation {EmulationId}", request.EmulationId);
                 throw new RpcException(new Status(StatusCode.Internal, ex.Message));
             }
+        }
+
+        public override async Task<EmulationResponse> CreateEmulationDraft(
+            Protos.CreateEmulationDraftRequest request,
+            ServerCallContext context)
+        {
+            try
+            {
+                var userId = ExtractUserIdOrThrow(context);
+                // Build minimal definition placeholder
+                var definition = new Emulator.Repository.Entities.EmulationDefinition
+                {
+                    Metadata = new Emulator.Repository.Entities.Metadata
+                    {
+                        Version = "1.0",
+                        Author = userId
+                    }
+                };
+
+                var createRequest = new Emulator.Repository.Models.CreateEmulationRequest
+                {
+                    Name = request.Name,
+                    Description = request.Description,
+                    Visibility = request.Visibility,
+                    Definition = definition,
+                    ThumbnailImageBase64 = request.ThumbnailImageBase64,
+                    ThumbnailFileName = request.ThumbnailFileName
+                };
+
+                var result = await _emulationService.CreateEmulationAsync(createRequest, userId);
+
+                if (!result.IsSucceeded)
+                {
+                    throw new RpcException(new Status(StatusCode.Internal, result.Message ?? "Failed to create emulation draft"));
+                }
+
+                return new EmulationResponse
+                {
+                    Success = true,
+                    EmulationId = result.Data!.EmulationId,
+                    Name = result.Data.Name,
+                    Slug = result.Data.Slug,
+                    Version = result.Data.Version,
+                    Status = result.Data.Status,
+                    Message = result.Message ?? "Emulation draft created successfully",
+                    ThumbnailUrl = result.Data.ThumbnailUrl ?? string.Empty
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating emulation draft");
+                throw new RpcException(new Status(StatusCode.Internal, ex.Message));
+            }
+        }
+
+        private string ExtractUserIdOrThrow(ServerCallContext context)
+        {
+            var httpContext = context.GetHttpContext();
+
+            // Try principal claims
+            var principal = httpContext.User;
+            var userId = principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                         ?? principal?.FindFirst("sub")?.Value
+                         ?? httpContext.Request.Headers["X-User-Id"].FirstOrDefault();
+
+            // Fallback: parse Authorization header (no validation)
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                var authHeader = httpContext.Request.Headers["Authorization"].FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(authHeader))
+                {
+                    var token = authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                        ? authHeader.Substring("Bearer ".Length)
+                        : authHeader;
+                    var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
+                    userId = jwt.Claims.FirstOrDefault(c => c.Type == "sub")?.Value
+                          ?? jwt.Claims.FirstOrDefault(c => c.Type == "nameid")?.Value;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(userId))
+                throw new RpcException(new Status(StatusCode.Unauthenticated, "Missing user identity"));
+
+            return userId;
         }
     }
 }

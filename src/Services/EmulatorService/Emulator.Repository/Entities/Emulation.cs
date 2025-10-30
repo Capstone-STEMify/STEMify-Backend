@@ -24,13 +24,15 @@ public class Emulation
     [BsonElement("description")]
     public string? Description { get; set; }
 
+    [BsonElement("thumbnailUrl")]
+    [BsonIgnoreIfNull]
+    public string? ThumbnailUrl { get; set; }
+
     // Ownership
     [BsonElement("createdBy")]
-    [BsonRepresentation(BsonType.ObjectId)]
     public string CreatedBy { get; set; } = string.Empty;
 
     [BsonElement("organization")]
-    [BsonRepresentation(BsonType.ObjectId)]
     public string? Organization { get; set; }
 
     [BsonElement("visibility")]

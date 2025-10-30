@@ -79,6 +79,12 @@ public class EmulationRepository : IEmulationRepository
             filter = filterBuilder.And(filter, filterBuilder.AnyIn(e => e.Definition.Metadata.Tags, filters.Tags));
         }
 
+        // CreatedBy filter
+        if (!string.IsNullOrEmpty(filters.CreatedByUserId))
+        {
+            filter = filterBuilder.And(filter, filterBuilder.Eq(e => e.CreatedBy, filters.CreatedByUserId));
+        }
+
         // Get total count
         var total = await _emulations.CountDocumentsAsync(filter);
 

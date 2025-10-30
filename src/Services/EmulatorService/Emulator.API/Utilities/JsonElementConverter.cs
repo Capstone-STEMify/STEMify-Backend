@@ -12,7 +12,9 @@ namespace Emulator.API.Utilities
         {
             PropertyNameCaseInsensitive = true,
             ReadCommentHandling = JsonCommentHandling.Skip,
-            AllowTrailingCommas = true
+            AllowTrailingCommas = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            DictionaryKeyPolicy = JsonNamingPolicy.CamelCase
         };
         /// <summary>
         /// Converts a Dictionary containing JsonElement values to a Dictionary with primitive values

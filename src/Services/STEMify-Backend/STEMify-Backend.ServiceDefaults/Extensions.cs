@@ -203,7 +203,7 @@ public static class Extensions
 
         if (useOtlpExporter)
         {
-            builder.Services.AddOpenTelemetry().UseOtlpExporter();
+             builder.Services.AddOpenTelemetry().UseOtlpExporter();
         }
         // External observability stack integration
         var externalStackEnabled = builder.Configuration.GetValue<bool>(
@@ -226,14 +226,8 @@ public static class Extensions
                 })
                 .WithMetrics(metrics =>
                 {
-                    // Prometheus
-                    var prometheusEnabled = builder.Configuration.GetValue<bool>(
-                        "Observability:Exporters:Prometheus:Enabled"
-                    );
-                    if (prometheusEnabled)
-                    {
-                        metrics.AddPrometheusExporter();
-                    }
+                    // Prometheus - automatically enabled when external stack is enabled
+                    metrics.AddPrometheusExporter();
                 });
         }
 

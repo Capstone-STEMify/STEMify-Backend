@@ -15,6 +15,7 @@ public class EmulationService : IEmulationService
 {
     private readonly IEmulationRepository _repository;
     private readonly IValidationService _validationService;
+    private readonly Contracts.Abstractions.Services.ICloudinaryService _cloudinaryService;
     private readonly ITemplateService _templateService;
     private readonly ICacheRedis _cache;
     private readonly ILogger<EmulationService> _logger;
@@ -29,13 +30,15 @@ public class EmulationService : IEmulationService
         IValidationService validationService,
         ITemplateService templateService,
         ICacheRedis cache,
-        ILogger<EmulationService> logger)
+        ILogger<EmulationService> logger,
+        Contracts.Abstractions.Services.ICloudinaryService cloudinaryService)
     {
         _repository = repository;
         _validationService = validationService;
         _templateService = templateService;
         _cache = cache;
         _logger = logger;
+        _cloudinaryService = cloudinaryService;
     }
 
     public async Task<ApiResult<EmulationDto>> CreateEmulationAsync(CreateEmulationRequest request, string userId)
@@ -65,6 +68,26 @@ public class EmulationService : IEmulationService
                 CreatedAt = DateTime.UtcNow,
                 UpdatedAt = DateTime.UtcNow
             };
+
+            // Upload thumbnail to Cloudinary if provided
+            if (!string.IsNullOrWhiteSpace(request.ThumbnailImageBase64) && !string.IsNullOrWhiteSpace(request.ThumbnailFileName))
+            {
+                try
+                {
+                    var bytes = Convert.FromBase64String(request.ThumbnailImageBase64);
+                    var uploadReq = new Shared.DTOs.Cloudinary.UploadImageBytesRequest
+                    {
+                        FileBytes = bytes,
+                        FileName = request.ThumbnailFileName
+                    };
+                    var uploadRes = await _cloudinaryService.UploadImageAsync(uploadReq);
+                    emulation.ThumbnailUrl = uploadRes.AssetUrl;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Thumbnail upload failed; continuing without thumbnail for emulation {EmulationId}", emulationId);
+                }
+            }
 
             await _repository.CreateAsync(emulation);
 
@@ -121,13 +144,14 @@ public class EmulationService : IEmulationService
             }
 
             // Map to DTO
-            var result = new EmulationDetailDto
+        var result = new EmulationDetailDto
             {
                 EmulationId = emulation.EmulationId,
                 Name = emulation.Name,
                 Slug = emulation.Slug,
                 Version = emulation.Version,
                 Status = emulation.Status,
+            ThumbnailUrl = emulation.ThumbnailUrl,
                 Statistics = emulation.Statistics,
                 CreatedAt = emulation.CreatedAt,
                 UpdatedAt = emulation.UpdatedAt,
@@ -293,7 +317,8 @@ public class EmulationService : IEmulationService
                     Name = e.Name,
                     Slug = e.Slug,
                     Description = e.Description,
-                    Difficulty = e.Definition.Metadata.Difficulty,
+                    Difficulty = e.Definition?.Metadata?.Difficulty ?? string.Empty,
+                    ThumbnailUrl = e.ThumbnailUrl,
                     Statistics = e.Statistics,
                     CreatedAt = e.CreatedAt,
                     Status = e.Status,
@@ -337,6 +362,26 @@ public class EmulationService : IEmulationService
             {
                 emulation.Definition = request.Definition;
                 emulation.Statistics = CalculateStatistics(request.Definition);
+            }
+
+            // Optional thumbnail update via Cloudinary
+            if (!string.IsNullOrWhiteSpace(request.ThumbnailImageBase64) && !string.IsNullOrWhiteSpace(request.ThumbnailFileName))
+            {
+                try
+                {
+                    var bytes = Convert.FromBase64String(request.ThumbnailImageBase64);
+                    var uploadReq = new Shared.DTOs.Cloudinary.UploadImageBytesRequest
+                    {
+                        FileBytes = bytes,
+                        FileName = request.ThumbnailFileName
+                    };
+                    var uploadRes = await _cloudinaryService.UploadImageAsync(uploadReq);
+                    emulation.ThumbnailUrl = uploadRes.AssetUrl;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Thumbnail upload failed during update; keeping existing thumbnail for {EmulationId}", emulationId);
+                }
             }
 
             if (!string.IsNullOrEmpty(request.Status))
