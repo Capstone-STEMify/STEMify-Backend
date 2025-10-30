@@ -6,6 +6,7 @@ using Identity.Domain.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
+using Identity.Application.Common.Interfaces.Grpc;
 
 namespace Identity.Infrastructure.BackgroundServices.Consumers;
 
@@ -21,16 +22,19 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
     private readonly ILogger<BulkInviteRequestedEventConsumer> _logger;
     private const int BatchSize = 50;
     private const int MaxRetries = 3;
+    private readonly IOrderLicenseService _orderLicenseService;
 
     public BulkInviteRequestedEventConsumer(
         IBulkImportJobRepository jobRepository,
         IInvitationRepository invitationRepository,
         IEmailService emailService,
+        IOrderLicenseService orderLicenseService,
         ILogger<BulkInviteRequestedEventConsumer> logger)
     {
         _jobRepository = jobRepository;
         _invitationRepository = invitationRepository;
         _emailService = emailService;
+        _orderLicenseService = orderLicenseService;
         _logger = logger;
     }
 
@@ -199,9 +203,10 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
 
     private async Task SendInvitationEmailAsync(Invitation invitation, int organizationId)
     {
-        // TODO: Get organization name from Order Service via gRPC
-        var organizationName = $"Organization {organizationId}";
-
+         var organization = await _orderLicenseService.GetOrganizationAsync(organizationId);
+        var organizationName = string.IsNullOrWhiteSpace(organization.Name)
+            ? $"Organization {organizationId}"
+            : organization.Name;
         var inviteUrl = $"https://app.stemify.com/invite/accept?token={invitation.Token.Value}";
 
         var emailBody = $@"

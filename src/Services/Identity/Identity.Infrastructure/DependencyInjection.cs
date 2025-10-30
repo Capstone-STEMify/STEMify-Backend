@@ -24,6 +24,7 @@ using Microsoft.Extensions.Options;
 using Sieve.Services;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 using IdentityIEmailService = Identity.Application.Common.Interfaces.Services.IEmailService;
+using Infrastructure.Extensions;
 
 namespace Identity.Infrastructure;
 
@@ -235,6 +236,8 @@ public static class DependencyInjection
 
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
         services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
+       services.AddPollyResilience(configuration);
+
         // gRPC Clients
         AddGrpcClients(services, configuration);
         return services;
