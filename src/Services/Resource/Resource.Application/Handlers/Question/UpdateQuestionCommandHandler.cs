@@ -25,7 +25,7 @@ namespace Resource.Application.Handlers.Question
                 throw new KeyNotFoundException($"Quiz with ID {request.QuizId} not found.");
             }
 
-            var spec = new QuestionWithIncludesSpecification();
+            var spec = new QuestionByQuizIdSpecification(request.QuizId);
             var existingQuestions = await _unitOfWork.Questions
                 .GetAllAsync(spec, cancellationToken);
 

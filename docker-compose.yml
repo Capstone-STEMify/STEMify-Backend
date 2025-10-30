@@ -38,7 +38,7 @@ services:
     image: redis:latest
     ports:
       - 6379:6379
-    command: ['redis-server', '--appendonly', 'yes']
+    command: [ 'redis-server', '--appendonly', 'yes' ]
     volumes:
       - redis-data:/data
   redis-commander:
@@ -69,6 +69,7 @@ services:
       - RedisConfig__Ssl=false
       - GrpcResourceUrl=http://resource-service:5003
       - GrpcIdentityUrl=http://identity-api-service:5002
+      - GrpcOrderUrl=http://order-service:5006
       - ConnectionStrings__stemifyclassroom=Server=postgres:5432;User Id=postgres;Password=${DB_PASSWORD};Database=stemify_classroom
     ports:
       - 7001:80

@@ -41,6 +41,8 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
             _logger.LogInformation("Created section progress for SectionId: {SectionId}, StudentLessonProgressId: {StudentLessonProgressId}", request.SectionId, request.StudentLessonProgressId);
 
             var content = await _grpcContentClient.GetContentBySectionIdAsync(request.SectionId);
+
+            // if the content is a quiz, create a student quiz
             if (content != null && content.ContentType == ContentType.Quiz.ToString() && content.QuizId.HasValue)
             {
                 var spec = new GetStudentSectionProgressByIdSpec(sectionProgress.Id);
@@ -58,6 +60,8 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                     await _mediator.Send(createStudentQuizCommand, cancellationToken);
                 }
             }
+
+            // TODO: if the content is an assignment, create a student assignment
             return Unit.Value;
         }
     }
