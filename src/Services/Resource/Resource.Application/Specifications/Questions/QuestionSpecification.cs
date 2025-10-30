@@ -11,11 +11,12 @@ namespace Resource.Application.Specifications.Questions
         }
     }
 
-    public class QuestionWithIncludesSpecification : Specification<Question>
+    public class QuestionByQuizIdSpecification : Specification<Question>
     {
-        public QuestionWithIncludesSpecification()
+        public QuestionByQuizIdSpecification(int quizId)
         {
-            Query.Include(x => x.Answers);
+            Query.Where(x => x.QuizId == quizId)
+                .Include(x => x.Answers);
         }
     }
 }
