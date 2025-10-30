@@ -2,9 +2,6 @@ using Identity.Domain.Enums;
 
 namespace Identity.Application.Dtos.BulkProvisioning;
 
-/// <summary>
-/// DTO representing a bulk import job
-/// </summary>
 public class BulkImportJobDto
 {
     public Guid Id { get; set; }
