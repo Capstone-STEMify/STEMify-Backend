@@ -223,11 +223,12 @@ namespace Emulator.API.Services
             };
 
 
-            var userId = ExtractUserIdOrThrow(context);
-if (!string.IsNullOrWhiteSpace(userId))
-            {
-                filters.CreatedByUserId = userId;
-            }
+            // var userId = ExtractUserIdOrThrow(context);
+       
+            // if (!string.IsNullOrWhiteSpace(userId))
+            // {
+            //     filters.CreatedByUserId = userId;
+            // }
 
             return filters;
         }
