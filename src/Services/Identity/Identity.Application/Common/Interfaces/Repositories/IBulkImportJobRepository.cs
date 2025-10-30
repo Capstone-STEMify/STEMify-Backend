@@ -1,5 +1,7 @@
 using Contracts.Abstractions.Persistence;
 using Identity.Domain.Entities;
+using Identity.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace Identity.Application.Common.Interfaces.Repositories;
 
@@ -26,4 +28,28 @@ public interface IBulkImportJobRepository : IRepositoryBaseAsync<BulkImportJob, 
     Task<int> CountByOrganizationAsync(
         int organizationId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get jobs by status for monitoring
+    /// </summary>
+    Task<List<BulkImportJob>> GetByStatusAsync(
+      BulkImportStatus status,
+      CancellationToken cancellationToken = default);
+
+
+    /// <summary>
+    /// Get recently completed jobs with failures for error analysis
+    /// </summary>
+    Task<List<BulkImportJob>> GetRecentJobsWithFailuresAsync(
+         int organizationId,
+         int count = 10,
+         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Check if there's any job currently processing for organization
+    /// </summary>
+    Task<bool> HasActiveJobAsync(
+        int organizationId,
+        CancellationToken cancellationToken = default);
+    
 }

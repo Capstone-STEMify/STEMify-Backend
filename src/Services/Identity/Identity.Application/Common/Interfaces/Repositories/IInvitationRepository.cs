@@ -1,6 +1,7 @@
 using Contracts.Abstractions.Persistence;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace Identity.Application.Common.Interfaces.Repositories;
 
@@ -51,4 +52,26 @@ public interface IInvitationRepository : IRepositoryBaseAsync<Invitation, Guid>
     Task<int> CountByJobIdAsync(
         Guid jobId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get invitation by email for organization (latest pending)
+    /// </summary>
+    Task<Invitation?> GetLatestByEmailAsync(
+        int organizationId,
+        string email,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Count pending invitations for organization
+    /// </summary>
+    Task<int> CountPendingAsync(
+        int organizationId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get pending invitations for organization
+    /// </summary>
+    Task<List<Invitation>> GetPendingInvitationsAsync(
+       int organizationId,
+       CancellationToken cancellationToken = default);
 }
