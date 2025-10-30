@@ -6,7 +6,7 @@ namespace Identity.Domain.Common;
 /// Base class for all domain entities
 /// Provides common properties and domain events functionality
 /// </summary>
-public abstract class BaseEntity<TKey> : IAggregateRoot<TKey>
+public abstract class BaseEntity<TKey> : EntityBase<TKey>, IAggregateRoot<TKey>
 {
     private readonly List<DomainEvent> _domainEvents = [];
 
@@ -19,7 +19,6 @@ public abstract class BaseEntity<TKey> : IAggregateRoot<TKey>
         UpdatedAt = DateTime.UtcNow;
     }
 
-    public TKey Id { get; protected set; } = default!;
     public DateTime CreatedAt { get; protected set; }
     public DateTime UpdatedAt { get; protected set; }
 
