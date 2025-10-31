@@ -6,6 +6,7 @@ using Order.Application.Commands.Organizations.DeleteOrganization;
 using Order.Application.Commands.Organizations.UpdateOrganization;
 using Order.Application.Queries.Organizations.GetOrganizationById;
 using Order.Application.Queries.Organizations.GetOrganizationDashboard;
+using Order.Application.Queries.Organizations.GetOrganizationForBulkProvisioning;
 using Order.Application.Queries.Organizations.GetOrganizationList;
 using ServiceStack;
 using Shared.Enums;
@@ -114,7 +115,19 @@ namespace Order.API.Services
                 Period = request.Period
             };
             var result = await _mediator.Send(query);
+            return result;
+        }
+        public override async Task<GrpcOrganizationBulkProvisioningInfo> GetOrganizationForBulkProvisioning(
+            GetOrganizationRequest request,
+            ServerCallContext context
+        )
+        {
+            var query = new GetOrganizationForBulkProvisioningQuery
+            {
+                Id = request.Id
+            };
 
+            var result = await _mediator.Send(query);
             return result;
         }
     }
