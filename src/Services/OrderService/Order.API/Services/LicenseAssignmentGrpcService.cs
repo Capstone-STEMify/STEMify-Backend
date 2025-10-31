@@ -1,9 +1,12 @@
 ﻿using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using MediatR;
+using Order.Application.Commands.LicenseAssignments.AssignLicenseByEmail;
 using Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment;
 using Order.Application.Commands.LicenseAssignments.DeleteLicenseAssignment;
 using Order.Application.Commands.LicenseAssignments.UpdateLicenseAssignment;
+using Order.Application.Queries.LicenseAssignments.BulkCheckLicenses;
+using Order.Application.Queries.LicenseAssignments.CheckLicenseAvailability;
 using Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentById;
 using Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList;
 using ServiceStack;
@@ -101,6 +104,51 @@ namespace Order.API.Services
             };
             var result = await _mediator.Send(query);
 
+            return result;
+        }
+
+        public override async Task<CheckLicenseAvailabilityResponse> CheckLicenseAvailability(
+            CheckLicenseAvailabilityRequest request,
+            ServerCallContext context)
+        {
+            var query = new CheckLicenseAvailabilityQuery
+            {
+                OrganizationId = request.OrganizationId,
+                LicenseType = request.LicenseType,
+                RequestedCount = request.RequestedCount
+            };
+
+            var result = await _mediator.Send(query);
+            return result;
+        }
+
+        public override async Task<BulkCheckLicensesResponse> BulkCheckLicenses(
+            BulkCheckLicensesRequest request,
+            ServerCallContext context)
+        {
+            var query = new BulkCheckLicensesQuery
+            {
+                OrganizationId = request.OrganizationId,
+                LicenseRequests = request.LicenseRequests.ToList()
+            };
+
+            var result = await _mediator.Send(query);
+            return result;
+        }
+
+        public override async Task<AssignLicenseByEmailResponse> AssignLicenseByEmail(
+            AssignLicenseByEmailRequest request,
+            ServerCallContext context)
+        {
+            var command = new AssignLicenseByEmailCommand
+            {
+                OrganizationId = request.OrganizationId,
+                UserEmail = request.UserEmail,
+                LicenseType = request.LicenseType,
+                SubscriptionOrderId = request.SubscriptionOrderId
+            };
+
+            var result = await _mediator.Send(command);
             return result;
         }
     }
