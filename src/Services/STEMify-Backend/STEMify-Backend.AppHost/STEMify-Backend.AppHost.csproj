@@ -14,7 +14,6 @@
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="9.5.2" />
     <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="9.5.2" />
     <PackageReference Include="OpenTelemetry.Exporter.OneCollector" Version="1.13.0" />
-    <!-- Hosting Integrations for Publishing/Deployment -->
     <PackageReference Include="Aspire.Hosting.Docker" Version="9.5.2-preview.1.25522.3" />
   </ItemGroup>
   <ItemGroup>
