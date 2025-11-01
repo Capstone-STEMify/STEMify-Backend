@@ -234,11 +234,7 @@ public static class DependencyInjection
         services.AddScoped<ICsvParserService, CsvParserService>();
 
         // MassTransit Configuration for Event-Driven Architecture
-        // Only enable consumers in Identity.API to avoid duplicate message processing
-        if (enableConsumers)
-        {
-            AddMassTransitConfiguration(services, configuration);
-        }
+        AddMassTransitConfiguration(services, configuration, enableConsumers);
 
         // Background Services
         services.AddHostedService<ExpiredInvitationCleanupService>();
@@ -254,17 +250,21 @@ public static class DependencyInjection
 
     /// <summary>
     /// Configure MassTransit with RabbitMQ for event-driven architecture
-    /// </summary>
+   /// </summary>
     private static void AddMassTransitConfiguration(
         IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        bool enableConsumers)
     {
         services.AddMassTransit(x =>
         {
-            // Register all consumers
-            x.AddConsumer<BulkInviteRequestedEventConsumer>();
-            x.AddConsumer<InvitationAcceptedEventConsumer>();
-            x.AddConsumer<BulkImportJobCompletedEventConsumer>();
+         
+            if (enableConsumers)
+            {
+                x.AddConsumer<BulkInviteRequestedEventConsumer>();
+                x.AddConsumer<InvitationAcceptedEventConsumer>();
+                x.AddConsumer<BulkImportJobCompletedEventConsumer>();
+            }
 
             x.AddEntityFrameworkOutbox<ApplicationDbContext>(o =>
             {
@@ -302,48 +302,51 @@ public static class DependencyInjection
                     });
                 }
 
-                // Configure receive endpoints for each consumer
-                cfg.ReceiveEndpoint("bulk-invite-requested", e =>
+                // Configure receive endpoints for each consumer only if consumers are enabled
+                if (enableConsumers)
                 {
-                    e.ConfigureConsumer<BulkInviteRequestedEventConsumer>(context);
+                    cfg.ReceiveEndpoint("bulk-invite-requested", e =>
+                    {
+                        e.ConfigureConsumer<BulkInviteRequestedEventConsumer>(context);
 
-                    e.UseMessageRetry(r => r.Exponential(
-                        retryLimit: 3,
-                        minInterval: TimeSpan.FromSeconds(2),
-                        maxInterval: TimeSpan.FromSeconds(30),
-                        intervalDelta: TimeSpan.FromSeconds(2)));
+                        e.UseMessageRetry(r => r.Exponential(
+                            retryLimit: 3,
+                            minInterval: TimeSpan.FromSeconds(2),
+                            maxInterval: TimeSpan.FromSeconds(30),
+                            intervalDelta: TimeSpan.FromSeconds(2)));
 
-                    e.PrefetchCount = 10;
-                    e.ConcurrentMessageLimit = 5;
-                });
+                        e.PrefetchCount = 10;
+                        e.ConcurrentMessageLimit = 5;
+                    });
 
-                cfg.ReceiveEndpoint("invitation-accepted", e =>
-                {
-                    e.ConfigureConsumer<InvitationAcceptedEventConsumer>(context);
+                    cfg.ReceiveEndpoint("invitation-accepted", e =>
+                    {
+                        e.ConfigureConsumer<InvitationAcceptedEventConsumer>(context);
 
-                    e.UseMessageRetry(r => r.Exponential(
-                        retryLimit: 3,
-                        minInterval: TimeSpan.FromSeconds(1),
-                        maxInterval: TimeSpan.FromSeconds(10),
-                        intervalDelta: TimeSpan.FromSeconds(1)));
+                        e.UseMessageRetry(r => r.Exponential(
+                            retryLimit: 3,
+                            minInterval: TimeSpan.FromSeconds(1),
+                            maxInterval: TimeSpan.FromSeconds(10),
+                            intervalDelta: TimeSpan.FromSeconds(1)));
 
-                    e.PrefetchCount = 20;
-                    e.ConcurrentMessageLimit = 10;
-                });
+                        e.PrefetchCount = 20;
+                        e.ConcurrentMessageLimit = 10;
+                    });
 
-                cfg.ReceiveEndpoint("bulk-import-job-completed", e =>
-                {
-                    e.ConfigureConsumer<BulkImportJobCompletedEventConsumer>(context);
+                    cfg.ReceiveEndpoint("bulk-import-job-completed", e =>
+                    {
+                        e.ConfigureConsumer<BulkImportJobCompletedEventConsumer>(context);
 
-                    e.UseMessageRetry(r => r.Exponential(
-                        retryLimit: 3,
-                        minInterval: TimeSpan.FromSeconds(1),
-                        maxInterval: TimeSpan.FromSeconds(10),
-                        intervalDelta: TimeSpan.FromSeconds(1)));
+                        e.UseMessageRetry(r => r.Exponential(
+                            retryLimit: 3,
+                            minInterval: TimeSpan.FromSeconds(1),
+                            maxInterval: TimeSpan.FromSeconds(10),
+                            intervalDelta: TimeSpan.FromSeconds(1)));
 
-                    e.PrefetchCount = 10;
-                    e.ConcurrentMessageLimit = 5;
-                });
+                        e.PrefetchCount = 10;
+                        e.ConcurrentMessageLimit = 5;
+                    });
+                }
 
                 // Global retry
                 cfg.UseMessageRetry(r => r.Intervals(
