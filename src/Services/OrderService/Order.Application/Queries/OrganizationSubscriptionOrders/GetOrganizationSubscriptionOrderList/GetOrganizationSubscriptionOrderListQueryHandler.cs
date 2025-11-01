@@ -25,10 +25,10 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
             CancellationToken cancellationToken
         )
         {
-            var search = request.Search?.ToLowerInvariant();
+            var search = request.Search?.ToLower();
 
             Expression<Func<OrganizationSubscriptionOrder, bool>> predicate = c =>
-                (string.IsNullOrEmpty(search) || c.PlanName.ToLowerInvariant().Contains(search)) &&
+                (string.IsNullOrEmpty(search) || c.PlanName.ToLower().Contains(search)) &&
                 (!request.Status.HasValue || c.Status == request.Status.Value) &&
                 (!request.ContractId.HasValue || c.ContractId == request.ContractId.Value) &&
                 (!request.OrganizationId.HasValue || c.OrganizationId == request.OrganizationId.Value) &&

@@ -31,7 +31,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationList
             var search = request.Search?.ToLower();
 
             Expression<Func<Organization, bool>> predicate = c =>
-                (string.IsNullOrEmpty(search) || c.Name.ToLowerInvariant().Contains(search)) &&
+                (string.IsNullOrEmpty(search) || c.Name.ToLower().Contains(search)) &&
                 (!request.Status.HasValue || c.Status == request.Status.Value) &&
                 (!request.OrganizationTypeId.HasValue || c.OrganizationTypeId == request.OrganizationTypeId.Value)
                 ;
