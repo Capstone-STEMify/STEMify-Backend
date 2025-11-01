@@ -4,7 +4,6 @@ using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.Classrooms;
-using Classroom.Domain.Entities;
 using MediatR;
 using Shared.Exceptions;
 

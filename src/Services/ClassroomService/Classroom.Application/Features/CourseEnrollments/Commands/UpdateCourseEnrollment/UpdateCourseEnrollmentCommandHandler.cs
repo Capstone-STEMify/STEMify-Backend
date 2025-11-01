@@ -11,7 +11,6 @@ using EventBus.Messages;
 using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using Shared.Exceptions;
 
 namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourseEnrollment
 {

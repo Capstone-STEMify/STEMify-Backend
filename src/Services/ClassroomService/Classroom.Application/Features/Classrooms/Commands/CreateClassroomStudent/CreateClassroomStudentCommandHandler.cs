@@ -1,10 +1,8 @@
 ﻿using Classroom.Application.Common.Interfaces;
-using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Domain.Entities;
 using MediatR;
 using Shared.Exceptions;
-using Shared.Protos.Classroom;
 
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroomStudent
 {
@@ -22,7 +20,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroomStud
         public async Task<Unit> Handle(CreateClassroomStudentCommand request, CancellationToken cancellationToken)
         {
             var classroom = await _unitOfWork.Classrooms.FindByIdAsync(request.ClassroomId, cancellationToken);
-            if(classroom == null)
+            if (classroom == null)
             {
                 throw new NotFoundException("Classroom not found");
             }

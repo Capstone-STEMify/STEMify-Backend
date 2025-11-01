@@ -4,7 +4,6 @@ using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
 using MediatR;
-using System.Linq;
 
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 {

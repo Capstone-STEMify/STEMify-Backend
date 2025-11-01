@@ -48,25 +48,25 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             CancellationToken cancellationToken)
         {
 
-                var student = await _userCache.GetByIdAsync(request.StudentId, cancellationToken)
-                    ?? throw new InvalidOperationException("Student not found.");
+            var student = await _userCache.GetByIdAsync(request.StudentId, cancellationToken)
+                ?? throw new InvalidOperationException("Student not found.");
 
-                var curriculum = await _curriculumCache.GetByIdAsync(request.CurriculumId, cancellationToken)
-                    ?? throw new InvalidOperationException("Curriculum not found.");
+            var curriculum = await _curriculumCache.GetByIdAsync(request.CurriculumId, cancellationToken)
+                ?? throw new InvalidOperationException("Curriculum not found.");
 
-                var enrollment = await CreateCurriculumEnrollment(request, cancellationToken);
+            var enrollment = await CreateCurriculumEnrollment(request, cancellationToken);
 
-                //await AutoEnrollCourseAsync(request, student, curriculum, enrollment, cancellationToken);
-                var orderedCourses = curriculum.Courses.OrderBy(c => c.OrderIndex).ToList();
-                var firstCourse = orderedCourses.FirstOrDefault();
-                if (firstCourse != null) 
-                    await EnrollFirstCourseAsInProgressAsync(request.StudentId, student, firstCourse, enrollment.Id, cancellationToken);
+            //await AutoEnrollCourseAsync(request, student, curriculum, enrollment, cancellationToken);
+            var orderedCourses = curriculum.Courses.OrderBy(c => c.OrderIndex).ToList();
+            var firstCourse = orderedCourses.FirstOrDefault();
+            if (firstCourse != null)
+                await EnrollFirstCourseAsInProgressAsync(request.StudentId, student, firstCourse, enrollment.Id, cancellationToken);
 
-                await PublishCurriculumEnrollmentCreatedEventAsync(enrollment, student, curriculum, cancellationToken);
+            await PublishCurriculumEnrollmentCreatedEventAsync(enrollment, student, curriculum, cancellationToken);
 
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return enrollment.ToEnrollmentModel(curriculum);
+            return enrollment.ToEnrollmentModel(curriculum);
 
         }
 

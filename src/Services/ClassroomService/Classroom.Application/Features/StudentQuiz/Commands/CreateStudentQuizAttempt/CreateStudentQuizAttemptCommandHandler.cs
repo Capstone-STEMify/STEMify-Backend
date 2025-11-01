@@ -10,7 +10,7 @@ namespace Classroom.Application.Features.StudentQuiz.Commands.CreateStudentQuizA
     public class CreateStudentQuizAttemptCommandHandler : IRequestHandler<CreateStudentQuizAttemptCommand, GrpcQuizAttemptResponse>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly ILogger<CreateStudentQuizAttemptCommandHandler> _logger; 
+        private readonly ILogger<CreateStudentQuizAttemptCommandHandler> _logger;
         public CreateStudentQuizAttemptCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             ILogger<CreateStudentQuizAttemptCommandHandler> logger)

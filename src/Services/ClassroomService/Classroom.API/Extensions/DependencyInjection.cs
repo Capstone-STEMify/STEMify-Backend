@@ -2,7 +2,6 @@
 using Infrastructure.Middlewares;
 using MassTransit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.Extensions.Configuration;
 
 namespace Classroom.API.Extensions
 {

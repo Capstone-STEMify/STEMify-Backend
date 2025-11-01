@@ -1,17 +1,12 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Grpc;
-using Classroom.Application.Extensions.Mapping;
-using Classroom.Application.Specifications.Classrooms;
 using Classroom.Application.Specifications.CurriculumEnrollments;
 using Classroom.Domain.Entities;
 using Classroom.Domain.Enums;
-using Google.Protobuf.WellKnownTypes;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Protos.Classroom;
 using Shared.Protos.Resource;
-using System.Linq.Expressions;
 
 namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
 {

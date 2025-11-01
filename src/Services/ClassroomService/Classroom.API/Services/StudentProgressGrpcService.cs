@@ -1,5 +1,4 @@
-﻿using Classroom.Application.Features.StudentProgress.Commands.UpdateLessonProgress;
-using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
+﻿using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
 using Classroom.Application.Features.StudentProgress.Queries.GetLessonProgress;
 using Classroom.Application.Features.StudentProgress.Queries.GetSectionProgress;
 using Grpc.Core;
@@ -109,7 +108,8 @@ namespace Classroom.API.Services
         )
         {
             // Map request gRPC → domain model
-            var command = new UpdateSectionProgressCommand { 
+            var command = new UpdateSectionProgressCommand
+            {
                 EnrollmentId = request.EnrollmentId,
                 LessonId = request.LessonId,
                 SectionId = request.SectionId,

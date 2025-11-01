@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using Shared.Protos.Classroom;
 
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroomStudent
 {

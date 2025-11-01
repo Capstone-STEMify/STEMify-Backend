@@ -12,7 +12,7 @@ namespace Classroom.API.Services
         private readonly IMediator _mediator;
         public ClassroomStudentGrpcService(IMediator mediator)
         {
-            _mediator = mediator;   
+            _mediator = mediator;
         }
         public override async Task<Empty> CreateClassroomStudent(CreateClassroomStudentRequest request, ServerCallContext context)
         {

@@ -1,5 +1,4 @@
 ﻿using Classroom.Application.Models.EnrollmentModels;
-using Classroom.Domain.Enums;
 using FluentValidation;
 using MediatR;
 using Shared.Protos.Classroom;

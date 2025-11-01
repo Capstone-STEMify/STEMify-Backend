@@ -90,7 +90,7 @@ namespace Classroom.Application.Extensions.Mapping
                 CourseId = request.CourseId,
                 Status = request.Status.ToEnumOrNull<EnrollmentStatus>()
                          ?? EnrollmentStatus.InProgress,
-                CurriculumEnrollmentId = request.CurriculumEnrollmentId 
+                CurriculumEnrollmentId = request.CurriculumEnrollmentId
             };
         }
 

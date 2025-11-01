@@ -18,7 +18,7 @@ namespace Classroom.Infrastructure.Configurations
                 .HasMaxLength(50);
 
             builder.Property(sq => sq.Status)
-                .HasConversion<string>()      
+                .HasConversion<string>()
                 .HasMaxLength(30)
                 .IsRequired();
 

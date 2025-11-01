@@ -86,14 +86,14 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.UpdateCu
                 await _publishEndpoint.Publish(
                     new CurricullumCompletedEvent
                     {
-                                Id = enrollment.Id,
-                                StudentId = enrollment.StudentId.ToString(),
-                                StudentName = student?.Name ?? "Unknown Student",
-                                StudentEmail = student?.Email ?? string.Empty,
-                                CurriculumId = enrollment.CurriculumId,
-                                CurriculumTitle = curriculum.Title,
-                                CompletedAt = enrollment.CompletedAt ?? DateTime.UtcNow,
-                            },
+                        Id = enrollment.Id,
+                        StudentId = enrollment.StudentId.ToString(),
+                        StudentName = student?.Name ?? "Unknown Student",
+                        StudentEmail = student?.Email ?? string.Empty,
+                        CurriculumId = enrollment.CurriculumId,
+                        CurriculumTitle = curriculum.Title,
+                        CompletedAt = enrollment.CompletedAt ?? DateTime.UtcNow,
+                    },
                             cancellationToken
                 );
 

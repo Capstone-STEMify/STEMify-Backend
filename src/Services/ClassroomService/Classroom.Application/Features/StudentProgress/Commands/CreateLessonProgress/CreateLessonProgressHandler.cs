@@ -15,7 +15,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateLessonPr
         private readonly IMediator _mediator;
         private readonly IGrpcLessonClient _grpcLessonClient;
         public CreateLessonProgressHandler(
-            IClassroomUnitOfWork unitOfWork, 
+            IClassroomUnitOfWork unitOfWork,
             ILogger<CreateLessonProgressHandler> logger,
             IMediator mediator,
             IGrpcLessonClient grpcLessonClient)
@@ -57,7 +57,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateLessonPr
             //    await _mediator.Send(createSectionProgressCommand, ct);
             //});
 
-            foreach(var sectionId in sectionIds)
+            foreach (var sectionId in sectionIds)
             {
                 var createSectionProgressCommand = new CreateSectionProgressCommand
                 {

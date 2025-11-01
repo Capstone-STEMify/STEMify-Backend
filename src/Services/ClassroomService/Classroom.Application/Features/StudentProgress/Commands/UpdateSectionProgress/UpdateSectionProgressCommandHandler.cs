@@ -28,13 +28,14 @@ namespace Classroom.Application.Features.StudentProgress.Commands.UpdateSectionP
         )
         {
             StudentSectionProgress? sectionProgress = null;
-            if(request.SectionProgressId.HasValue)
+            if (request.SectionProgressId.HasValue)
             {
                 sectionProgress = await _unitOfWork.SectionProgress.FindByIdAsync(
                     request.SectionProgressId.Value,
                     cancellationToken
                 );
-            } else
+            }
+            else
             {
                 sectionProgress = await _unitOfWork.SectionProgress.FindOneAsync(
                 sp =>

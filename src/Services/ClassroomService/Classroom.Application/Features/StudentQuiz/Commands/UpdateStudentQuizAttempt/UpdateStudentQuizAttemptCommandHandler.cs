@@ -55,7 +55,7 @@ namespace Classroom.Application.Features.StudentQuiz.Commands.UpdateStudentQuizA
 
             UpdateStatuses(quizAttempt, studentQuiz, quiz, totalScore);
 
-            if(studentQuiz.Status == StudentQuizStatus.Passed)
+            if (studentQuiz.Status == StudentQuizStatus.Passed)
             {
                 var command = new UpdateSectionProgressCommand
                 {
