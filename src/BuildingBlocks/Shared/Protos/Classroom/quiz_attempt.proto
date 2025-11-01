@@ -4,6 +4,7 @@ option csharp_namespace = "Shared.Protos.Classroom";
 
 import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
 
 package quizAttempt;
 
@@ -60,6 +61,8 @@ message GetQuizAttemptParams {
 	google.protobuf.Int32Value courseId = 7;
 	google.protobuf.Int32Value classroomId = 8;
 	google.protobuf.Int32Value quizId = 9;
+	google.protobuf.Timestamp fromDate = 10;
+	google.protobuf.Timestamp toDate = 11;
 }
 
 message GrpcQuizAttemptResponse {
@@ -71,6 +74,24 @@ message GrpcQuizAttemptResponse {
 	string status = 6;
 	google.protobuf.Int32Value attemptNumber = 7;
 	repeated GrpcQuestionAttemptResponse questionAttempts = 8;
+}
+
+message GrpcQuizAttemptModel {
+	int32 id = 1;
+	int32 studentQuizId = 2;
+	google.protobuf.Timestamp startedAt = 3;
+	google.protobuf.Timestamp completedAt = 4;
+	double totalScore = 5;
+	string status = 6;
+	google.protobuf.Int32Value attemptNumber = 7;
+	GrpcQuizModel quiz = 8;
+}
+
+message GrpcQuizModel {
+	int32 id = 1;
+	string title = 2;
+	double totalMarks = 3;
+	double passingMarks = 4;
 }
 
 message GrpcQuestionAttemptResponse {
@@ -87,7 +108,7 @@ message GrpcAnswerAttemptResponse {
 }
 
 message GrpcPagedQuizAttemptsResponse {
-	repeated GrpcQuizAttemptResponse items = 1;
+	repeated GrpcQuizAttemptModel items = 1;
 	int32 totalCount = 2;
 	int32 pageNumber = 3;
 	int32 pageSize = 4;

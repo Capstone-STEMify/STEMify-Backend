@@ -24,6 +24,7 @@ namespace Classroom.Domain.Entities
 
         // Navigation
         public Certificate? Certificate { get; set; } 
+        public Classroom? Classroom { get; set; } 
         public virtual ICollection<CourseEnrollment> CourseEnrollments { get; set; } = [];
     }
 }

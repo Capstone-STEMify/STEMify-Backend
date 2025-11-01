@@ -78,6 +78,9 @@ message GetClassroomsRequest {
 	google.protobuf.StringValue teacherId = 5;
 	google.protobuf.Int32Value curriculumId = 6;
 	google.protobuf.StringValue status = 7;
+	google.protobuf.Int32Value organizationSubscriptionOrderId = 8;
+	google.protobuf.Timestamp fromDate = 9;
+	google.protobuf.Timestamp toDate = 10;
 }
 
 message GrpcClassroomResponse {

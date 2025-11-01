@@ -20,8 +20,15 @@ namespace Classroom.Application.Specifications.Classrooms
                 Query.Where(c => c.TeacherId == classroomParams.TeacherId);
             if (classroomParams.CurriculumId.HasValue)
                 Query.Where(c => c.CurriculumId == classroomParams.CurriculumId);
+            if (classroomParams.OrganizationSubscriptionOrderId.HasValue)
+                Query.Where(c => c.OrganizationSubscriptionOrderId == classroomParams.OrganizationSubscriptionOrderId);
 
-            if(!string.IsNullOrEmpty(classroomParams.StudentId))
+            if (classroomParams.FromDate.HasValue)
+                Query.Where(c => c.CreatedAt >= classroomParams.FromDate.Value);
+            if (classroomParams.ToDate.HasValue)
+                Query.Where(c => c.CreatedAt <= classroomParams.ToDate.Value);
+
+            if (!string.IsNullOrEmpty(classroomParams.StudentId))
                 Query.Where(c => c.ClassroomStudents.Any(cs => cs.StudentId == classroomParams.StudentId));
 
             // Apply sorting

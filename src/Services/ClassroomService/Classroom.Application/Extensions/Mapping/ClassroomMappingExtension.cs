@@ -163,6 +163,9 @@ namespace Classroom.Application.Extensions.Mapping
                     : Guid.TryParse(request.TeacherId, out var guid) ? guid
                     : throw new FormatException("TeacherId is not a valid GUID"),
                 Status = request.Status.ToEnumOrNull<Domain.Enums.ClassroomStatus>(),
+                FromDate = request.FromDate?.ToDateTime(),
+                ToDate = request.ToDate?.ToDateTime(),
+                OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
             };
         }
 

@@ -36,11 +36,63 @@ service GrpcOrganizationService {
         };
     }
 
+    rpc GetOrganizationDashboard (GetOrganizationDashboardRequest) returns (GetOrganizationDashboardResponse) {
+        option (google.api.http) = {
+            get: "/api/organizations/{id}/dashboard"
+        };
+    }
+
     rpc GetPagedOrganization (GetOrganizationParams) returns (GrpcPagedOrganizationResponse) {
         option (google.api.http) = {
             get: "/api/organizations"
         };
     }
+}
+
+message GetOrganizationDashboardRequest {
+    int32 id = 1;
+    google.protobuf.StringValue period = 2;
+}
+
+message GetOrganizationDashboardResponse {
+    int32 totalCurriculum = 1;
+    int32 totalClassrooms = 2;
+    int32 totalStudents = 3;
+    int32 totalTeachers = 4;
+    int32 totalUsers = 5;
+    int32 totalCurriculumEnrollments = 6;
+    int32 totalCurriculumCertificates = 7;
+    double passRate = 8;
+    OrganizationChangeModel change = 9;
+    repeated CurriculumStatisticModel curriculumStatistics = 10;
+    repeated ClassroomStatisticModel classroomStatistics = 11;
+}
+
+message OrganizationChangeModel {
+    double totalCurriculum = 1;
+    double totalClassrooms = 2;
+    double totalStudents = 3;
+    double totalTeachers = 4;
+    double totalUsers = 5;
+    double totalCurriculumEnrollments = 6;
+    double totalCurriculumCertificates = 7;
+    double passRate = 8;
+}
+
+message CurriculumStatisticModel {
+    int32 id = 1;
+    string title = 2;
+    string imageUrl = 3;
+    int32 courseCount = 4;
+    double passRate = 5;
+    int32 totalEnrollment = 6;
+}
+
+message ClassroomStatisticModel {
+    int32 id = 1;
+    string name = 2;
+    double passRate = 3;
+    double averageScore = 4;
 }
 
 message CreateOrganizationRequest {

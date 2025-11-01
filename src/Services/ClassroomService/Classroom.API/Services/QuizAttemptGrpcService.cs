@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Features.StudentQuiz.Commands.CreateStudentQuizAttempt;
 using Classroom.Application.Features.StudentQuiz.Commands.UpdateStudentQuizAttempt;
+using Classroom.Application.Features.StudentQuiz.Queries.GetQuizAttemptList;
 using Grpc.Core;
 using MediatR;
 using Shared.Protos.Classroom;
@@ -43,7 +44,18 @@ namespace Classroom.API.Services
 
         public override Task<GrpcPagedQuizAttemptsResponse> GetPagedQuizAttempts(GetQuizAttemptParams request, ServerCallContext context)
         {
-            return base.GetPagedQuizAttempts(request, context);
+            var query = new GetPagedQuizAttemptsQuery
+            {
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize,
+                Search = request.Search,
+                OrderBy = request.OrderBy,
+                StudentId = request.StudentId,
+                FromDate = request.FromDate?.ToDateTime(),
+                ToDate = request.ToDate?.ToDateTime(),
+            };
+
+            return _mediator.Send(query);
         }
     }
 }
