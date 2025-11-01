@@ -706,6 +706,35 @@ namespace Resource.Infrastructure.Migrations
                     b.ToTable("Quizzes");
                 });
 
+            modelBuilder.Entity("Resource.Domain.Entities.RubricCriterion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AssignmentQuestionId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CriterionName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("MaxPoints")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentQuestionId");
+
+                    b.ToTable("RubricCriterions");
+                });
+
             modelBuilder.Entity("Resource.Domain.Entities.Section", b =>
                 {
                     b.Property<int>("Id")
@@ -1062,6 +1091,17 @@ namespace Resource.Infrastructure.Migrations
                     b.Navigation("Content");
                 });
 
+            modelBuilder.Entity("Resource.Domain.Entities.RubricCriterion", b =>
+                {
+                    b.HasOne("Resource.Domain.Entities.AssignmentQuestion", "AssignmentQuestion")
+                        .WithMany("RubricCriterions")
+                        .HasForeignKey("AssignmentQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AssignmentQuestion");
+                });
+
             modelBuilder.Entity("Resource.Domain.Entities.Section", b =>
                 {
                     b.HasOne("Resource.Domain.Entities.Lesson", "Lesson")
@@ -1081,6 +1121,11 @@ namespace Resource.Infrastructure.Migrations
             modelBuilder.Entity("Resource.Domain.Entities.Assignment", b =>
                 {
                     b.Navigation("AssignmentQuestions");
+                });
+
+            modelBuilder.Entity("Resource.Domain.Entities.AssignmentQuestion", b =>
+                {
+                    b.Navigation("RubricCriterions");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.Content", b =>
