@@ -25,7 +25,7 @@ namespace Order.Application.Commands.OrganizationTypes.UpdateOrganizationType
                 if (string.IsNullOrEmpty(name))
                     throw new ArgumentException("Name cannot be empty or whitespace.", nameof(request.Name));
 
-                var nameLower = name.ToLowerInvariant();
+                var nameLower = name.ToLower();
 
                 var exists = await _unitOfWork.OrganizationTypes
                     .AnyAsync(ot => ot.Id != organizationType.Id && ot.Name.ToLower() == nameLower, cancellationToken);

@@ -28,7 +28,7 @@ namespace Order.Application.Queries.Contracts.GetContractList
             var search = request.Search?.ToLower();
 
             Expression<Func<Contract, bool>> predicate = c =>
-                (string.IsNullOrEmpty(search) || c.Name.ToLowerInvariant().Contains(search)) &&
+                (string.IsNullOrEmpty(search) || c.Name.ToLower().Contains(search)) &&
                 (!request.Status.HasValue || c.Status == request.Status.Value) &&
                 (!request.OrganizationId.HasValue || c.OrganizationId == request.OrganizationId.Value);
 
