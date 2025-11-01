@@ -19,7 +19,7 @@ namespace Identity.Infrastructure.Data
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
     {
         private readonly IServiceProvider _serviceProvider;
-        private readonly ILogger<ApplicationDbContext> _logger;
+        private readonly ILogger<ApplicationDbContext>? _logger;
 
         public ApplicationDbContext(
             DbContextOptions<ApplicationDbContext> options,
@@ -27,7 +27,8 @@ namespace Identity.Infrastructure.Data
             : base(options)
         {
             _serviceProvider = serviceProvider;
-            _logger = serviceProvider.GetRequiredService<ILogger<ApplicationDbContext>>();
+          
+            _logger = serviceProvider.GetService<ILogger<ApplicationDbContext>>();
         }
 
         public new DbSet<User> Users { get; set; } = null!;
@@ -46,18 +47,18 @@ namespace Identity.Infrastructure.Data
             // Configure OpenIddict entities
             builder.UseOpenIddict<Guid>();
 
-            // Apply all configurations from the Configurations folder
             // This includes TPT inheritance configurations
             builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+            builder.AddInboxStateEntity();
+            builder.AddOutboxMessageEntity();
+            builder.AddOutboxStateEntity();
 
             // Configure domain events handling
             ConfigureDomainEvents(builder);
         }
 
-        /// <summary>
-        /// Override SaveChangesAsync to publish domain events immediately after save
-        /// This ensures events are published in the same transaction
-        /// </summary>
+        
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
             // Get entities with domain events before saving
@@ -72,32 +73,14 @@ namespace Identity.Infrastructure.Data
                 .Where(e => e != null && e.HasUncommittedDomainEvents())
                 .ToList();
 
-
-            foreach (var entity in entitiesWithEvents)
-            {
-                if (entity != null)
-                {
-                    var events = entity.GetUncommittedDomainEvents();
-
-                }
-            }
-
-            // Save changes first
-
-            var result = await base.SaveChangesAsync(cancellationToken);
-
-
-            // Publish domain events after successful save
+           
             if (entitiesWithEvents.Count > 0)
             {
-
                 // Resolve IPublishEndpoint from service provider (lazy resolution)
                 var publishEndpoint = _serviceProvider.GetService<IPublishEndpoint>();
 
                 if (publishEndpoint != null)
                 {
-
-
                     foreach (var entity in entitiesWithEvents)
                     {
                         if (entity == null) continue;
@@ -106,16 +89,18 @@ namespace Identity.Infrastructure.Data
 
                         foreach (var domainEvent in domainEvents)
                         {
-
                             await publishEndpoint.Publish(domainEvent, cancellationToken);
-
                         }
 
-                        // Clear events after successful publish
+                        // Clear events after queuing for publish
                         entity.ClearDomainEvents();
                     }
                 }
+                
             }
+
+            var result = await base.SaveChangesAsync(cancellationToken);
+
             return result;
         }
 
