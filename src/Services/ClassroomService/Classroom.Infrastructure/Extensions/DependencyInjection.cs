@@ -142,6 +142,7 @@ namespace Classroom.Infrastructure.Extensions
             {
                 "GrpcResourceUrl" => "https://localhost:7003",
                 "GrpcIdentityUrl" => "https://localhost:7002",
+                "GrpcOrderUrl" => "https://localhost:7006",
                 _ => "http://localhost:8080",
             };
 

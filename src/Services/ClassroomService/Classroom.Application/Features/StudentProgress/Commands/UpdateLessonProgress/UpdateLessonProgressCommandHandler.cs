@@ -2,7 +2,6 @@
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourseEnrollment;
 using Classroom.Application.Models.ProgressModels;
-using Classroom.Domain.Entities;
 using Classroom.Domain.Enums;
 using MediatR;
 
@@ -47,7 +46,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.UpdateLessonPr
                 );
             }
             lessonProgress.Status = request.Status;
-            if(request.Status == ProgressStatus.Completed)
+            if (request.Status == ProgressStatus.Completed)
             {
                 lessonProgress.CompletedAt = DateTime.UtcNow;
             }
@@ -55,11 +54,11 @@ namespace Classroom.Application.Features.StudentProgress.Commands.UpdateLessonPr
             await _unitOfWork.LessonProgress.UpdateAsync(lessonProgress, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            if(lessonProgress.Status == ProgressStatus.Completed) 
+            if (lessonProgress.Status == ProgressStatus.Completed)
             {
                 await UpdateCourseEnrollment(lessonProgress.EnrollmentId, cancellationToken);
             }
-            
+
             return new StudentLessonProgressModel
             {
                 Id = lessonProgress.Id,

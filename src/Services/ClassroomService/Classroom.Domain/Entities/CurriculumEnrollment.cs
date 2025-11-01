@@ -23,7 +23,8 @@ namespace Classroom.Domain.Entities
         public int ProgressPercentage { get; set; } = 0;
 
         // Navigation
-        public Certificate? Certificate { get; set; } 
+        public Certificate? Certificate { get; set; }
+        public Classroom? Classroom { get; set; }
         public virtual ICollection<CourseEnrollment> CourseEnrollments { get; set; } = [];
     }
 }

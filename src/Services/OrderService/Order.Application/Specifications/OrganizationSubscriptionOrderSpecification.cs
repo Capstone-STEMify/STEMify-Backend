@@ -16,6 +16,19 @@ namespace Order.Application.Specifications
         }
     }
 
+    public class OrganizationSubscriptionOrderByOrganizationIdSpecification : Specification<OrganizationSubscriptionOrder>
+    {
+        public OrganizationSubscriptionOrderByOrganizationIdSpecification(int id)
+        {
+            Query.Where(c => c.OrganizationId == id)
+                .Include(c => c.Organization)
+                    .ThenInclude(o => o.OrganizationType)
+                .Include(c => c.LicenseAssignments)
+                .Include(c => c.SubscriptionOrderCurriculums)
+                .Include(c => c.Contract);
+        }
+    }
+
     public class OrganizationSubscriptionOrderWithIncludesSpecification : Specification<OrganizationSubscriptionOrder>
     {
         public OrganizationSubscriptionOrderWithIncludesSpecification()

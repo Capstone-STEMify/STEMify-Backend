@@ -12,7 +12,7 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizById
         private readonly ILogger<GetStudentQuizByIdQueryHandler> _logger;
         private readonly IClassroomUnitOfWork _unitOfWork;
         public GetStudentQuizByIdQueryHandler(
-            IClassroomUnitOfWork unitOfWork, 
+            IClassroomUnitOfWork unitOfWork,
             ILogger<GetStudentQuizByIdQueryHandler> logger)
         {
             _unitOfWork = unitOfWork;

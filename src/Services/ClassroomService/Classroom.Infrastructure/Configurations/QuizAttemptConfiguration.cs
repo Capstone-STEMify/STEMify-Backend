@@ -21,7 +21,7 @@ namespace Classroom.Infrastructure.Configurations
             builder.Property(qa => qa.CompletedAt)
                 .IsRequired(false);
             builder.Property(qa => qa.Status)
-                .HasConversion<string>() 
+                .HasConversion<string>()
                 .HasMaxLength(30)
                 .IsRequired();
 

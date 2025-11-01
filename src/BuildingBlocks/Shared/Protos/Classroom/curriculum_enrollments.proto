@@ -75,6 +75,8 @@ message GetCurriculumEnrollmentsRequest {
   google.protobuf.Int32Value curriculumId = 7;
   google.protobuf.Int32Value certificateId = 8;
   google.protobuf.StringValue verificationCode = 9;
+  google.protobuf.Int32Value classroomId = 10;
+  google.protobuf.Int32Value organizationSubscriptionOrderId = 11;
 }
 
 message GrpcCurriculumEnrollmentResponse {

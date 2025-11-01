@@ -4,15 +4,11 @@ using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Features.StudentProgress.Commands.CreateLessonProgress;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Application.Specifications.CourseEnrollments;
-using Classroom.Application.Specifications.CurriculumEnrollments;
-using Classroom.Domain.Entities;
 using Classroom.Domain.Enums;
-using Contracts.Abstractions.Persistence;
 using EventBus.Messages;
 using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using Shared.Enums;
 
 namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourseEnrollment
 {
@@ -101,7 +97,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
             //    }, ct);
             //});
 
-            foreach(var lessonId in course.LessonIds)
+            foreach (var lessonId in course.LessonIds)
             {
                 await _mediator.Send(new CreateLessonProgressCommand
                 {

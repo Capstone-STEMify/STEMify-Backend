@@ -5,6 +5,7 @@ using Order.Application.Commands.Organizations.CreateOrganization;
 using Order.Application.Commands.Organizations.DeleteOrganization;
 using Order.Application.Commands.Organizations.UpdateOrganization;
 using Order.Application.Queries.Organizations.GetOrganizationById;
+using Order.Application.Queries.Organizations.GetOrganizationDashboard;
 using Order.Application.Queries.Organizations.GetOrganizationList;
 using ServiceStack;
 using Shared.Enums;
@@ -96,6 +97,21 @@ namespace Order.API.Services
                 IsDescending = request.SortDirection != null && request.SortDirection == SortDirection.Desc.ToString(),
                 OrganizationTypeId = request.OrganizationTypeId,
                 Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.OrganizationStatus.Active)
+            };
+            var result = await _mediator.Send(query);
+
+            return result;
+        }
+
+        public override async Task<GetOrganizationDashboardResponse> GetOrganizationDashboard(
+            GetOrganizationDashboardRequest request,
+            ServerCallContext context
+        )
+        {
+            var query = new GetOrganizationDashboardQuery
+            {
+                Id = request.Id,
+                Period = request.Period
             };
             var result = await _mediator.Send(query);
 

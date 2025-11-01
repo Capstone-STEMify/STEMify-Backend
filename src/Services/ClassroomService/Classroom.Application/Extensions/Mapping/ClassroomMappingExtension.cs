@@ -2,7 +2,6 @@
 using Classroom.Application.Features.Classrooms.Commands.UpdateClassroom;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Specifications.Classrooms;
-using Google.Protobuf.WellKnownTypes;
 using Shared.Extensions;
 using Shared.Helper;
 using Shared.Protos.Classroom;
@@ -163,6 +162,9 @@ namespace Classroom.Application.Extensions.Mapping
                     : Guid.TryParse(request.TeacherId, out var guid) ? guid
                     : throw new FormatException("TeacherId is not a valid GUID"),
                 Status = request.Status.ToEnumOrNull<Domain.Enums.ClassroomStatus>(),
+                FromDate = request.FromDate?.ToDateTime(),
+                ToDate = request.ToDate?.ToDateTime(),
+                OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
             };
         }
 

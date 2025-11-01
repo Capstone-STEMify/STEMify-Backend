@@ -38,7 +38,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.UpdateClassroom
             {
                 throw new NotFoundException($"Classroom with ID {request.Id} not found.");
             }
-            if(request.TeacherId != null)
+            if (request.TeacherId != null)
             {
                 // Validate teacher exists
                 await _userCache.GetByIdAsync(request.TeacherId.Value, cancellationToken);

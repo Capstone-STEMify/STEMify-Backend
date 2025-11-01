@@ -59,6 +59,8 @@ namespace Classroom.Application.Extensions.Mapping
                     : throw new FormatException("StudentId is not a valid GUID"),
                 CurriculumId = request.CurriculumId,
                 CertificateId = request.CertificateId,
+                ClassroomId = request.OrganizationSubscriptionOrderId,
+                OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
                 VerificationCode = request.VerificationCode,
                 Status = !string.IsNullOrWhiteSpace(request.Status)
                         ? System.Enum.Parse<EnrollmentStatus>(
