@@ -270,6 +270,7 @@ public class Program
         app.MapGrpcService<ExportGrpcService>();
         app.MapGrpcService<TagGrpcService>();
         app.MapGrpcService<AssignmentGrpcService>();
+        app.MapGrpcService<RubricCriterionGrpcService>();
 
         app.MapGrpcService<AgentGrpcService>();
 

@@ -90,6 +90,7 @@ namespace Resource.Infrastructure.Data
         public ITagRepository Tags { get; }
         public IAssignmentQuestionRepository AssignmentQuestions { get; }
         public IAssignmentRepository Assignments { get; }
+        public IRubricCriterionRepository RubricCriterions { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -132,6 +133,7 @@ namespace Resource.Infrastructure.Data
             ILessonAssetRepository lessonAssetRepository,
             ILessonAssetTagRepository lessonAssetTagRepository,
             IAssignmentRepository assignmentRepository,
+            IRubricCriterionRepository rubricCriterionRepository,
             IAssignmentQuestionRepository assignmentQuestionRepository,
             ITagRepository tagRepository
         )
@@ -157,6 +159,7 @@ namespace Resource.Infrastructure.Data
             Tags = tagRepository;
             Assignments = assignmentRepository;
             AssignmentQuestions = assignmentQuestionRepository;
+            RubricCriterions = rubricCriterionRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()
