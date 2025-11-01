@@ -43,7 +43,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         var @event = context.Message;
 
         _logger.LogInformation(
-            "Processing BulkInviteRequestedEvent for job {JobId} with {TotalCount} invitations",
+            "🎯 ===== BulkInviteRequestedEventConsumer STARTED ===== Job {JobId} with {TotalCount} invitations",
             @event.BulkImportJobId,
             @event.TotalCount);
 
