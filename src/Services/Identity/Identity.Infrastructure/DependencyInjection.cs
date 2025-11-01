@@ -35,7 +35,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructureServices(
         this IServiceCollection services,
-        IConfiguration configuration
+        IConfiguration configuration,
+        bool enableConsumers = true
     )
     {
         // Ensure DbContext is registered before Infrastructure services
@@ -232,7 +233,11 @@ public static class DependencyInjection
         services.AddScoped<ICsvParserService, CsvParserService>();
 
         // MassTransit Configuration for Event-Driven Architecture
-        AddMassTransitConfiguration(services, configuration);
+        // Only enable consumers in Identity.API to avoid duplicate message processing
+        if (enableConsumers)
+        {
+            AddMassTransitConfiguration(services, configuration);
+        }
 
         // Background Services
         services.AddHostedService<ExpiredInvitationCleanupService>();
@@ -294,14 +299,12 @@ public static class DependencyInjection
                 {
                     e.ConfigureConsumer<BulkInviteRequestedEventConsumer>(context);
 
-                    // Retry policy: exponential backoff with 3 retries
                     e.UseMessageRetry(r => r.Exponential(
                         retryLimit: 3,
                         minInterval: TimeSpan.FromSeconds(2),
                         maxInterval: TimeSpan.FromSeconds(30),
                         intervalDelta: TimeSpan.FromSeconds(2)));
 
-                    // Concurrency control - process 5 messages concurrently
                     e.PrefetchCount = 10;
                     e.ConcurrentMessageLimit = 5;
                 });
@@ -334,7 +337,7 @@ public static class DependencyInjection
                     e.ConcurrentMessageLimit = 5;
                 });
 
-                // Global retry policy for all endpoints
+                // Global retry
                 cfg.UseMessageRetry(r => r.Intervals(
                     TimeSpan.FromSeconds(1),
                     TimeSpan.FromSeconds(5),

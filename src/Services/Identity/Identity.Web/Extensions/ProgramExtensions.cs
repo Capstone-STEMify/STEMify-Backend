@@ -38,8 +38,8 @@ public static class ProgramExtensions
             options.KnownNetworks.Clear();
             options.KnownProxies.Clear();
         });
-        // Configure application services
-        builder.Services.AddApplicationServices().AddInfrastructureServices(builder.Configuration);
+            // Configure application services
+        builder.Services.AddApplicationServices().AddInfrastructureServices(builder.Configuration, enableConsumers: false);
 
         // Configure web services
         builder.ConfigureWebServices();

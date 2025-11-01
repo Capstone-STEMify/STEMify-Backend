@@ -1,14 +1,14 @@
-﻿using System.Reflection;
-using Contracts.Common.Domain;
+﻿using Contracts.Common.Domain;
 using Contracts.Domains;
 using Identity.Domain.Common;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Identity;
 using MassTransit;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using System.Reflection;
 
 namespace Identity.Infrastructure.Data
 {
@@ -18,10 +18,8 @@ namespace Identity.Infrastructure.Data
     /// </summary>
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
     {
-        private readonly IServiceProvider? _serviceProvider;
-
-        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-            : base(options) { }
+        private readonly IServiceProvider _serviceProvider;
+        private readonly ILogger<ApplicationDbContext> _logger;
 
         public ApplicationDbContext(
             DbContextOptions<ApplicationDbContext> options,
@@ -29,6 +27,7 @@ namespace Identity.Infrastructure.Data
             : base(options)
         {
             _serviceProvider = serviceProvider;
+            _logger = serviceProvider.GetRequiredService<ILogger<ApplicationDbContext>>();
         }
 
         public new DbSet<User> Users { get; set; } = null!;
@@ -62,24 +61,43 @@ namespace Identity.Infrastructure.Data
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
             // Get entities with domain events before saving
-            var entitiesWithEvents = ChangeTracker
-                .Entries()
+            var allEntries = ChangeTracker.Entries().ToList();
+
+            var aggregateBaseEntries = allEntries
                 .Where(e => e.Entity is IAggregateBase)
+                .ToList();
+
+            var entitiesWithEvents = aggregateBaseEntries
                 .Select(e => e.Entity as IAggregateBase)
                 .Where(e => e != null && e.HasUncommittedDomainEvents())
                 .ToList();
 
+
+            foreach (var entity in entitiesWithEvents)
+            {
+                if (entity != null)
+                {
+                    var events = entity.GetUncommittedDomainEvents();
+
+                }
+            }
+
             // Save changes first
+
             var result = await base.SaveChangesAsync(cancellationToken);
 
-            // Publish domain events after successful save (still in transaction)
-            if (_serviceProvider != null && entitiesWithEvents.Count > 0)
+
+            // Publish domain events after successful save
+            if (entitiesWithEvents.Count > 0)
             {
+
                 // Resolve IPublishEndpoint from service provider (lazy resolution)
                 var publishEndpoint = _serviceProvider.GetService<IPublishEndpoint>();
 
                 if (publishEndpoint != null)
                 {
+
+
                     foreach (var entity in entitiesWithEvents)
                     {
                         if (entity == null) continue;
@@ -88,7 +106,9 @@ namespace Identity.Infrastructure.Data
 
                         foreach (var domainEvent in domainEvents)
                         {
+
                             await publishEndpoint.Publish(domainEvent, cancellationToken);
+
                         }
 
                         // Clear events after successful publish
@@ -96,7 +116,6 @@ namespace Identity.Infrastructure.Data
                     }
                 }
             }
-
             return result;
         }
 
