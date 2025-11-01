@@ -1,11 +1,14 @@
 ﻿using System.Reflection;
+using Contracts.Common.Domain;
 using Contracts.Domains;
 using Identity.Domain.Common;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Identity;
+using MassTransit;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Identity.Infrastructure.Data
 {
@@ -15,8 +18,18 @@ namespace Identity.Infrastructure.Data
     /// </summary>
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
     {
+        private readonly IServiceProvider? _serviceProvider;
+
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options) { }
+
+        public ApplicationDbContext(
+            DbContextOptions<ApplicationDbContext> options,
+            IServiceProvider serviceProvider)
+            : base(options)
+        {
+            _serviceProvider = serviceProvider;
+        }
 
         public new DbSet<User> Users { get; set; } = null!;
         public DbSet<Teacher> Teachers { get; set; } = null!;
@@ -40,6 +53,51 @@ namespace Identity.Infrastructure.Data
 
             // Configure domain events handling
             ConfigureDomainEvents(builder);
+        }
+
+        /// <summary>
+        /// Override SaveChangesAsync to publish domain events immediately after save
+        /// This ensures events are published in the same transaction
+        /// </summary>
+        public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            // Get entities with domain events before saving
+            var entitiesWithEvents = ChangeTracker
+                .Entries()
+                .Where(e => e.Entity is IAggregateBase)
+                .Select(e => e.Entity as IAggregateBase)
+                .Where(e => e != null && e.HasUncommittedDomainEvents())
+                .ToList();
+
+            // Save changes first
+            var result = await base.SaveChangesAsync(cancellationToken);
+
+            // Publish domain events after successful save (still in transaction)
+            if (_serviceProvider != null && entitiesWithEvents.Count > 0)
+            {
+                // Resolve IPublishEndpoint from service provider (lazy resolution)
+                var publishEndpoint = _serviceProvider.GetService<IPublishEndpoint>();
+
+                if (publishEndpoint != null)
+                {
+                    foreach (var entity in entitiesWithEvents)
+                    {
+                        if (entity == null) continue;
+
+                        var domainEvents = entity.GetUncommittedDomainEvents();
+
+                        foreach (var domainEvent in domainEvents)
+                        {
+                            await publishEndpoint.Publish(domainEvent, cancellationToken);
+                        }
+
+                        // Clear events after successful publish
+                        entity.ClearDomainEvents();
+                    }
+                }
+            }
+
+            return result;
         }
 
         /// <summary>

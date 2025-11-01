@@ -1,6 +1,7 @@
 using Grpc.Core;
 using Identity.Application.Commands.BulkProvisioning.UploadBulkInvitationCsv;
 using Identity.Application.Queries.BulkProvisioning.GetBulkImportJobStatus;
+using Identity.Application.Queries.BulkProvisioning.ListBulkImportJobs;
 using Identity.Domain.Exceptions;
 using MediatR;
 using Shared.Protos.User;
@@ -189,7 +190,7 @@ public class BulkProvisioningGrpcService : GrpcBulkProvisioning.GrpcBulkProvisio
     {
         try
         {
-            var query = new Identity.Application.Queries.BulkProvisioning.ListBulkImportJobs.ListBulkImportJobsQuery
+            var query = new ListBulkImportJobsQuery
             {
                 OrganizationId = int.TryParse(request.OrganizationId, out var orgId)
                     ? orgId

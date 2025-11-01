@@ -236,8 +236,7 @@ public static class DependencyInjection
 
         // Background Services
         services.AddHostedService<ExpiredInvitationCleanupService>();
-        services.AddHostedService<DomainEventPublisher>();
-
+        
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
         services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
        services.AddPollyResilience(configuration);
