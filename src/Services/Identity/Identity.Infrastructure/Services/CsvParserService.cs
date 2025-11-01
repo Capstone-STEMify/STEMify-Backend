@@ -118,14 +118,15 @@ public class CsvParserService : ICsvParserService
                 ErrorMessage = $"Failed to parse CSV file: {ex.Message}"
             });
         }
+       result.Success = !result.Errors.Any();
 
         return result;
     }
 
     private CsvInvitationRow? ParseRow(CsvReader csv, int rowNumber, string allowedEmailDomain)
     {
-        var email = csv.GetField<string>("Email")?.Trim();
-        var roleStr = csv.GetField<string>("Role")?.Trim();
+        var email = csv.GetField<string>("email")?.Trim();
+        var roleStr = csv.GetField<string>("role")?.Trim();
 
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(roleStr))
         {
@@ -137,11 +138,11 @@ public class CsvParserService : ICsvParserService
             return null;
         }
 
-        var firstName = csv.GetField<string>("FirstName")?.Trim();
-        var lastName = csv.GetField<string>("LastName")?.Trim();
-        var fullName = csv.GetField<string>("FullName")?.Trim();
-        var classId = csv.GetField<string>("ClassId")?.Trim();
-        var externalId = csv.GetField<string>("ExternalId")?.Trim();
+        var firstName = csv.GetField<string>("firstName")?.Trim();
+        var lastName = csv.GetField<string>("lastName")?.Trim();
+        var fullName = csv.GetField<string>("fullName")?.Trim();
+        var classId = csv.GetField<string>("classId")?.Trim();
+        var externalId = csv.GetField<string>("externalId")?.Trim();
 
         // If FullName is provided but not FirstName/LastName, try to split
         if (!string.IsNullOrEmpty(fullName) && string.IsNullOrEmpty(firstName))
@@ -185,10 +186,10 @@ public class CsvParserService : ICsvParserService
         }
 
         // Validate email domain
-        if (!row.Email.EndsWith($"@{allowedEmailDomain}", StringComparison.OrdinalIgnoreCase))
-        {
-            errors.Add($"Email domain must be @{allowedEmailDomain}");
-        }
+        // if (!row.Email.EndsWith($"@{allowedEmailDomain}", StringComparison.OrdinalIgnoreCase))
+        // {
+        //     errors.Add($"Email domain must be @{allowedEmailDomain}");
+        // }
 
         // Check duplicate within file
         if (existingEmails.Contains(row.Email))

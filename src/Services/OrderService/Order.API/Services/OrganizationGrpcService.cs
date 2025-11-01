@@ -117,6 +117,7 @@ namespace Order.API.Services
             var result = await _mediator.Send(query);
             return result;
         }
+        
         public override async Task<GrpcOrganizationBulkProvisioningInfo> GetOrganizationForBulkProvisioning(
             GetOrganizationRequest request,
             ServerCallContext context

@@ -9,6 +9,7 @@ public class DatabaseInitializationService
 {
     private volatile bool _isInitialized = false;
     private Exception? _initializationException = null;
+    private readonly TaskCompletionSource<bool> _readyTcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public bool IsInitialized => _isInitialized;
     public Exception? InitializationException => _initializationException;
@@ -17,12 +18,35 @@ public class DatabaseInitializationService
     {
         _isInitialized = true;
         _initializationException = null;
+        _readyTcs.TrySetResult(true);
     }
 
     public void MarkAsFailed(Exception exception)
     {
         _isInitialized = false;
         _initializationException = exception;
+        _readyTcs.TrySetException(exception);
+    }
+
+    public Task WaitUntilInitializedAsync(CancellationToken cancellationToken = default)
+    {
+        if (_isInitialized)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (cancellationToken.CanBeCanceled)
+        {
+            var tcs = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var registration = cancellationToken.Register(() => tcs.TrySetCanceled(cancellationToken));
+            return Task.WhenAny(_readyTcs.Task, tcs.Task).Unwrap().ContinueWith(t =>
+            {
+                registration.Dispose();
+                return t;
+            }).Unwrap();
+        }
+
+        return _readyTcs.Task;
     }
 }
 

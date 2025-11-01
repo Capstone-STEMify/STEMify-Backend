@@ -108,8 +108,9 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithExternalHttpEndpoints()
                 .WithReference(identityDb)
                 .WithReference(rabbitmq)
-                .WaitFor(postgres) // Wait for PostgreSQL container first
+                .WaitFor(postgres) 
                 .WaitFor(identityDb)
+                .WaitFor(rabbitmq) 
                 .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
                 .WithEnvironment("Observability__ExternalStackEnabled", "true"); 
 
@@ -118,6 +119,7 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithExternalHttpEndpoints()
                 .WithReference(identityDb)
                 .WithReference(identityService)
+                .WithReference(rabbitmq) 
                 .WaitFor(postgres)
                 .WaitFor(identityDb)
                 .WaitFor(identityService)

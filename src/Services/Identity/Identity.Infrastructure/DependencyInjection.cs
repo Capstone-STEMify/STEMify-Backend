@@ -146,7 +146,7 @@ public static class DependencyInjection
             });
 
         // Authentication & Authorization
-        services
+        var authenticationBuilder = services
             .AddAuthentication()
             .AddCookie(options =>
             {
@@ -160,15 +160,18 @@ public static class DependencyInjection
                 options.Cookie.SameSite = SameSiteMode.None;
 
                 options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-            })
-            // Google Authentication Configuration
+            });
 
-
-            .AddGoogle(googleOptions =>
+        // Google Authentication Configuration (conditionally register only when configured)
+        var googleAuthSection = configuration.GetSection("Authentication:Google");
+        var googleClientId = googleAuthSection["ClientId"];
+        var googleClientSecret = googleAuthSection["ClientSecret"];
+        if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+        {
+            authenticationBuilder.AddGoogle(googleOptions =>
             {
-                var googleAuthSection = configuration.GetSection("Authentication:Google");
-                googleOptions.ClientId = googleAuthSection["ClientId"] ?? string.Empty;
-                googleOptions.ClientSecret = googleAuthSection["ClientSecret"] ?? string.Empty;
+                googleOptions.ClientId = googleClientId;
+                googleOptions.ClientSecret = googleClientSecret;
                 googleOptions.SaveTokens = true;
 
                 // Request additional scopes for user information
@@ -179,6 +182,7 @@ public static class DependencyInjection
                 googleOptions.ClaimActions.MapJsonKey("urn:google:picture", "picture", "url");
                 googleOptions.ClaimActions.MapJsonKey("urn:google:locale", "locale", "string");
             });
+        }
         services.AddAuthorization();
 
         // Infrastructure Services
@@ -260,18 +264,31 @@ public static class DependencyInjection
             // Configure RabbitMQ
             x.UsingRabbitMq((context, cfg) =>
             {
-                var rabbitMqSection = configuration.GetSection("RabbitMQ");
-                var host = rabbitMqSection["Host"] ?? "localhost";
-                var port = rabbitMqSection.GetValue<ushort>("Port", 5672);
-                var username = rabbitMqSection["Username"] ?? "guest";
-                var password = rabbitMqSection["Password"] ?? "guest";
-                var virtualHost = rabbitMqSection["VirtualHost"] ?? "/";
+                var connectionString = configuration.GetConnectionString("messaging")
+                    ?? configuration["RabbitMq:Url"]
+                    ?? configuration["RabbitMQ:ConnectionString"];
 
-                cfg.Host(host, port, virtualHost, h =>
+                if (!string.IsNullOrEmpty(connectionString))
                 {
-                    h.Username(username);
-                    h.Password(password);
-                });
+                    // Use connection string (Aspire or full URI format)
+                    cfg.Host(new Uri(connectionString));
+                }
+                else
+                {
+                    // Fallback to individual configuration values (backward compatibility)
+                    var rabbitMqSection = configuration.GetSection("RabbitMQ");
+                    var host = rabbitMqSection["Host"] ?? "localhost";
+                    var port = rabbitMqSection.GetValue<ushort>("Port", 5672);
+                    var username = rabbitMqSection["Username"] ?? "guest";
+                    var password = rabbitMqSection["Password"] ?? "guest";
+                    var virtualHost = rabbitMqSection["VirtualHost"] ?? "/";
+
+                    cfg.Host(host, port, virtualHost, h =>
+                    {
+                        h.Username(username);
+                        h.Password(password);
+                    });
+                }
 
                 // Configure receive endpoints for each consumer
                 cfg.ReceiveEndpoint("bulk-invite-requested", e =>
@@ -330,7 +347,7 @@ public static class DependencyInjection
     private static void AddGrpcClients(IServiceCollection services, IConfiguration configuration)
     {
         var orderServiceAddress = configuration["GrpcServices:OrderService:Address"]
-            ?? "https://localhost:7200";
+            ?? "https://localhost:7006";
 
         // Register gRPC clients with Polly resilience from Infrastructure BuildingBlock
         services.AddGrpcClient<Shared.Protos.Order.GrpcLicenseAssignmentService.GrpcLicenseAssignmentServiceClient>(options =>
