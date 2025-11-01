@@ -61,7 +61,6 @@ namespace Identity.Infrastructure.Data
         
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            // Get entities with domain events before saving
             var allEntries = ChangeTracker.Entries().ToList();
 
             var aggregateBaseEntries = allEntries
@@ -73,33 +72,28 @@ namespace Identity.Infrastructure.Data
                 .Where(e => e != null && e.HasUncommittedDomainEvents())
                 .ToList();
 
-           
-            if (entitiesWithEvents.Count > 0)
+            var allDomainEvents = new List<Contracts.Abstractions.Event.IDomainEvent>();
+            foreach (var entity in entitiesWithEvents)
             {
-                // Resolve IPublishEndpoint from service provider (lazy resolution)
-                var publishEndpoint = _serviceProvider.GetService<IPublishEndpoint>();
-
-                if (publishEndpoint != null)
+                if (entity == null) continue;
+                var events = entity.GetUncommittedDomainEvents();
+                if (events != null && events.Count > 0)
                 {
-                    foreach (var entity in entitiesWithEvents)
-                    {
-                        if (entity == null) continue;
-
-                        var domainEvents = entity.GetUncommittedDomainEvents();
-
-                        foreach (var domainEvent in domainEvents)
-                        {
-                            await publishEndpoint.Publish(domainEvent, cancellationToken);
-                        }
-
-                        // Clear events after queuing for publish
-                        entity.ClearDomainEvents();
-                    }
+                    allDomainEvents.AddRange(events);
                 }
-                
             }
 
+            // Save entity changes first
             var result = await base.SaveChangesAsync(cancellationToken);
+        
+            // Clear events after successful save
+            foreach (var entity in entitiesWithEvents)
+            {
+                if (entity != null)
+                {
+                    entity.ClearDomainEvents();
+                }
+            }
 
             return result;
         }
