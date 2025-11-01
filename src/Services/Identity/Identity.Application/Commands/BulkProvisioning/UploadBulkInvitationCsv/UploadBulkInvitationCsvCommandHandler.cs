@@ -53,11 +53,11 @@ public class UploadBulkInvitationCsvCommandHandler
                 $"Organization {request.OrganizationId} is not active");
         }
 
-        if (string.IsNullOrEmpty(organization.EmailDomain))
-        {
-            throw new InvalidEmailDomainException(
-                "Organization does not have an email domain configured");
-        }
+        //if (string.IsNullOrEmpty(organization.EmailDomain))
+        //{
+        //    throw new InvalidEmailDomainException(
+        //        "Organization does not have an email domain configured");
+        //}
 
         _logger.LogInformation(
             "Organization {OrganizationName} email domain: {EmailDomain}",
