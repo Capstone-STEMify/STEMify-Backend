@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Identity.Infrastructure.Data;
 
@@ -20,7 +21,10 @@ public class ApplicationDbContextFactory : IDesignTimeDbContextFactory<Applicati
         );
 
         // Create a minimal service provider for design-time (migrations)
-        var serviceProvider = new ServiceCollection().BuildServiceProvider();
+        var serviceCollection = new ServiceCollection();
+        serviceCollection.AddLogging(builder => builder.AddConsole());
+        
+        var serviceProvider = serviceCollection.BuildServiceProvider();
 
         return new ApplicationDbContext(optionsBuilder.Options, serviceProvider);
     }

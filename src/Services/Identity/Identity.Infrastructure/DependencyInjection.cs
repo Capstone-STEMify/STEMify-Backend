@@ -25,6 +25,7 @@ using Sieve.Services;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 using IdentityIEmailService = Identity.Application.Common.Interfaces.Services.IEmailService;
 using Infrastructure.Extensions;
+using Shared.Protos.Order;
 
 namespace Identity.Infrastructure;
 
@@ -265,6 +266,13 @@ public static class DependencyInjection
             x.AddConsumer<InvitationAcceptedEventConsumer>();
             x.AddConsumer<BulkImportJobCompletedEventConsumer>();
 
+            x.AddEntityFrameworkOutbox<ApplicationDbContext>(o =>
+            {
+                o.QueryDelay = TimeSpan.FromSeconds(10);
+                o.UsePostgres();
+                o.UseBusOutbox();
+            });
+
             // Configure RabbitMQ
             x.UsingRabbitMq((context, cfg) =>
             {
@@ -351,31 +359,25 @@ public static class DependencyInjection
         var orderServiceAddress = configuration["GrpcServices:OrderService:Address"]
             ?? "https://localhost:7006";
 
-        // Register gRPC clients with Polly resilience from Infrastructure BuildingBlock
-        services.AddGrpcClient<Shared.Protos.Order.GrpcLicenseAssignmentService.GrpcLicenseAssignmentServiceClient>(options =>
+        services.AddGrpcClient<GrpcLicenseAssignmentService.GrpcLicenseAssignmentServiceClient>(options =>
         {
             options.Address = new Uri(orderServiceAddress);
         });
 
-        services.AddGrpcClient<Shared.Protos.Order.GrpcOrganizationService.GrpcOrganizationServiceClient>(options =>
+        services.AddGrpcClient<GrpcOrganizationService.GrpcOrganizationServiceClient>(options =>
         {
             options.Address = new Uri(orderServiceAddress);
         });
 
-        // Register facade service
         services.AddScoped<IOrderLicenseService,
            OrderLicenseService>();
     }
-    /// <summary>
-    /// Ensure ApplicationDbContext is registered in DI container
-    /// This method handles both standalone and Aspire scenarios
-    /// </summary>
+
     private static void EnsureDbContextRegistered(
         IServiceCollection services,
         IConfiguration configuration
     )
     {
-        // Check if DbContext is already registered (from Aspire or manual configuration)
         var dbContextDescriptor = services.FirstOrDefault(x =>
             x.ServiceType == typeof(ApplicationDbContext)
         );
@@ -383,7 +385,6 @@ public static class DependencyInjection
             x.ServiceType == typeof(DbContextOptions<ApplicationDbContext>)
         );
 
-        // If DbContext is not registered, register it manually (for standalone mode)
         if (dbContextDescriptor == null && dbContextOptionsDescriptor == null)
         {
             var connectionString =
