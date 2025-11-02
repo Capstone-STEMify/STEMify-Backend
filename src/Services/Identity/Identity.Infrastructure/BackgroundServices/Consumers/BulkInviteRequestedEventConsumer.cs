@@ -1,5 +1,7 @@
 using Contracts.Abstractions.Services;
+using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Application.Common.Interfaces.Services;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
 using Identity.Domain.Events;
@@ -18,23 +20,26 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
 {
     private readonly IBulkImportJobRepository _jobRepository;
     private readonly IInvitationRepository _invitationRepository;
-    private readonly IEmailService _emailService;
+    private readonly IInvitationEmailService _invitationEmailService;
     private readonly ILogger<BulkInviteRequestedEventConsumer> _logger;
     private const int BatchSize = 50;
     private const int MaxRetries = 3;
     private readonly IOrderLicenseService _orderLicenseService;
+    private readonly IIdentityUnitOfWork _unitOfWork;
 
     public BulkInviteRequestedEventConsumer(
         IBulkImportJobRepository jobRepository,
         IInvitationRepository invitationRepository,
-        IEmailService emailService,
+        IInvitationEmailService invitationEmailService,
         IOrderLicenseService orderLicenseService,
+        IIdentityUnitOfWork unitOfWork,
         ILogger<BulkInviteRequestedEventConsumer> logger)
     {
         _jobRepository = jobRepository;
         _invitationRepository = invitationRepository;
-        _emailService = emailService;
+        _invitationEmailService = invitationEmailService;
         _orderLicenseService = orderLicenseService;
+        _unitOfWork = unitOfWork;
         _logger = logger;
     }
 
@@ -42,10 +47,6 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
     {
         var @event = context.Message;
 
-        _logger.LogInformation(
-            "🎯 ===== BulkInviteRequestedEventConsumer STARTED ===== Job {JobId} with {TotalCount} invitations",
-            @event.BulkImportJobId,
-            @event.TotalCount);
 
         try
         {
@@ -82,11 +83,10 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
 
             foreach (var batch in batches)
             {
-                await ProcessBatchAsync(job, batch.ToList(), @event.OrganizationId, @event.RequestedBy);
+                await ProcessBatchAsync(job, batch.ToList(), @event.OrganizationId, @event.RequestedBy, context.CancellationToken);
             }
 
             // 5. Job will be marked as completed automatically via CheckCompletion() in RecordSuccess/RecordFailure
-            // No need to call Complete() - it happens when ProcessedCount >= TotalCount
 
             _logger.LogInformation(
                 "Job {JobId} completed: {SuccessCount} succeeded, {FailedCount} failed",
@@ -112,8 +112,13 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         BulkImportJob job,
         List<CsvInvitationRowData> batch,
         int organizationId,
-        Guid requestedBy)
+        Guid requestedBy,
+        CancellationToken cancellationToken = default)
     {
+        var invitations = new List<Invitation>();
+        var successCount = 0;
+        var failureCount = 0;
+
         foreach (var row in batch)
         {
             var retryCount = 0;
@@ -123,12 +128,27 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             {
                 try
                 {
-                    // Create invitation
+                    var existingInvitation = await _invitationRepository.ExistsForEmailAsync(
+                        organizationId,
+                        row.Email);
+
+                    if (existingInvitation)
+                    {
+                        _logger.LogWarning(
+                            "Invitation already exists for {Email} (Job: {JobId}). Skipping to prevent duplicate.",
+                            row.Email,
+                            job.Id);
+                        successCount++;
+                        success = true;
+                        continue;
+                    }
+
+                    
                     var invitation = Invitation.Create(
                         organizationId: organizationId,
                         email: row.Email,
                         targetRole: row.Role,
-                        licenseType: row.LicenseType,
+                        licenseType: row.LicenseType ?? row.Role.ToString(),
                         invitedBy: requestedBy,
                         processedByJobId: job.Id,
                         fullName: row.FullName,
@@ -140,22 +160,21 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         expirationDays: 30
                     );
 
-                    // Save invitation
-                    await _invitationRepository.AddAsync(invitation);
+                    // Validate invitation is not null before adding to list
+                    if (invitation == null)
+                    {
+                        throw new InvalidOperationException(
+                            $"Failed to create invitation for {row.Email}. Invitation.Create returned null.");
+                    }
 
-                    // Send email
-                    await SendInvitationEmailAsync(invitation, organizationId);
-
-                    // Mark invitation as sent
-                    invitation.MarkAsSent();
-                    await _invitationRepository.UpdateAsync(invitation);
-
-                    // Record success
-                    job.RecordSuccess();
+                    // Add invitation to batch for saving
+                    // DO NOT send email here - it will be sent after successful save
+                    invitations.Add(invitation);
+                    successCount++;
                     success = true;
 
                     _logger.LogDebug(
-                        "Successfully created invitation for {Email} (Job: {JobId})",
+                        "Successfully created invitation for {Email} (Job: {JobId}). Will send email after save.",
                         row.Email,
                         job.Id);
                 }
@@ -165,7 +184,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
 
                     if (retryCount >= MaxRetries)
                     {
-                        // Record failure after max retries
+                        failureCount++;
                         job.RecordFailure(row.Email, ex.Message);
 
                         _logger.LogWarning(ex,
@@ -190,41 +209,107 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             }
         }
 
-        // Save progress after each batch
+        // Batch save invitations for better performance
+        // This reduces database round-trips significantly
+        try
+        {
+            // Add all invitations to ChangeTracker
+            // All invitations are new entities, so we use AddAsync
+            foreach (var invitation in invitations)
+            {
+                if (invitation == null)
+                {
+                    _logger.LogWarning(
+                        "Skipping null invitation in batch save for job {JobId}",
+                        job.Id);
+                    continue;
+                }
+
+                await _invitationRepository.AddAsync(invitation);
+            }
+
+            // Save all changes in a single transaction
+            // This ensures data consistency and better performance
+            await _unitOfWork.SaveChangesAsync();
+
+            // NOW send emails AFTER successful save
+            // This prevents duplicate emails with different tokens if save fails
+            var emailSentCount = 0;
+            foreach (var invitation in invitations)
+            {
+                if (invitation == null) continue;
+
+                try
+                {
+                    await _invitationEmailService.SendInvitationEmailAsync(
+                        invitation,
+                        organizationId,
+                        cancellationToken);
+                    
+                    invitation.MarkAsSent(); // MarkAsSent() updates the entity state
+                    // Entity is already tracked in ChangeTracker, so SaveChangesAsync will save the update
+                    emailSentCount++;
+                }
+                catch (Exception emailEx)
+                {
+                    _logger.LogWarning(emailEx,
+                        "Failed to send email for invitation {Email} (Job: {JobId}). Invitation saved but email not sent.",
+                        invitation.InviteeEmail.Value,
+                        job.Id);
+                    // Continue with other invitations even if one email fails
+                }
+            }
+
+            // Save email sent status updates (for invitations that were successfully sent)
+            // Invitations are already tracked, so MarkAsSent() changes will be persisted
+            if (emailSentCount > 0)
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+
+            // Record successes AFTER successful save
+            // This ensures we only record success when data is actually persisted
+            for (int i = 0; i < successCount; i++)
+            {
+                job.RecordSuccess();
+            }
+
+            _logger.LogInformation(
+                "Job {JobId}: Batch saved successfully. Saved {Count} invitations ({EmailSentCount} emails sent)",
+                job.Id,
+                invitations.Count,
+                emailSentCount);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "Failed to save batch for job {JobId}. {Count} invitations were prepared but not saved. No emails were sent.",
+                job.Id,
+                invitations.Count);
+
+            // Record failures for all invitations that couldn't be saved
+            // Note: Individual row failures are already recorded above with specific email
+            // This is for system-level failures during batch save
+            for (int i = 0; i < successCount; i++)
+            {
+                job.RecordFailure("BATCH_SAVE_ERROR", $"Failed to save batch: {ex.Message}");
+            }
+
+            throw;
+        }
         await _jobRepository.UpdateAsync(job);
+        await _unitOfWork.SaveChangesAsync();
 
         _logger.LogInformation(
-            "Job {JobId}: Batch completed. Progress: {Processed}/{Total} ({Percentage}%)",
+            "Job {JobId}: Batch completed. Progress: {Processed}/{Total} ({Percentage}%), Success: {SuccessCount}, Failed: {FailedCount}",
             job.Id,
             job.ProcessedCount,
             job.TotalCount,
-            job.ProgressPercentage);
+            job.ProgressPercentage,
+            successCount,
+            failureCount);
     }
 
-    private async Task SendInvitationEmailAsync(Invitation invitation, int organizationId)
-    {
-         var organization = await _orderLicenseService.GetOrganizationAsync(organizationId);
-        var organizationName = string.IsNullOrWhiteSpace(organization.Name)
-            ? $"Organization {organizationId}"
-            : organization.Name;
-        var inviteUrl = $"https://app.stemify.com/invite/accept?token={invitation.Token.Value}";
-
-        var emailBody = $@"
-            <h2>You've been invited to join {organizationName}!</h2>
-            <p>Hello {invitation.FirstName ?? "there"},</p>
-            <p>You have been invited to join {organizationName} as a {invitation.TargetRole}.</p>
-            <p>Click the link below to accept your invitation:</p>
-            <p><a href=""{inviteUrl}"">Accept Invitation</a></p>
-            <p>This invitation will expire on {invitation.ExpiresAt:MMM dd, yyyy}.</p>
-            <p>If you have any questions, please contact your organization administrator.</p>
-        ";
-
-        await _emailService.SendEmailAsync(
-            to: invitation.InviteeEmail.Value,
-            subject: $"Invitation to join {organizationName}",
-            body: emailBody,
-            isHtml: true);
-    }
 }
 
 /// <summary>
