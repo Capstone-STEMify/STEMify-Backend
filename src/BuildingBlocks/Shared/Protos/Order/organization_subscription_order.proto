@@ -121,6 +121,7 @@ message GrpcOrganizationSubscriptionOrderResponse {
     int32 currentTeacherSeats = 17;
     google.protobuf.Timestamp createdDate = 18;
     google.protobuf.Timestamp lastModifiedDate = 19;
+    string planBillingCycle = 20;
 }
 
 message GrpcOrganizationSubscriptionOrderDetail {

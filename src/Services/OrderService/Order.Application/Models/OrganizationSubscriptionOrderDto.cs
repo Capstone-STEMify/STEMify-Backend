@@ -7,6 +7,7 @@ namespace Order.Application.Models
         public int Id { get; set; }
         public int OrganizationId { get; set; }
         public int PlanBillingCycleId { get; set; }
+        public string PlanBillingCycle { get; set; } = String.Empty;
         public int ContractId { get; set; }
         public int? ParentSubscriptionId { get; set; }
         public string PlanName { get; set; } = String.Empty;
