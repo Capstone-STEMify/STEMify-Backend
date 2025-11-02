@@ -8,6 +8,7 @@ using Identity.Domain.Entities;
 using Identity.Domain.Exceptions;
 using MassTransit;
 using MediatR;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Identity.Application.Commands.BulkProvisioning.UploadBulkInvitationCsv;
@@ -19,7 +20,6 @@ public class UploadBulkInvitationCsvCommandHandler
     private readonly IOrderLicenseService _orderLicenseService;
     private readonly ICsvParserService _csvParser;
     private readonly IIdentityUnitOfWork _unitOfWork;
-    private readonly IPublishEndpoint _publishEndpoint;
     private readonly ILogger<UploadBulkInvitationCsvCommandHandler> _logger;
 
     public UploadBulkInvitationCsvCommandHandler(
@@ -27,14 +27,12 @@ public class UploadBulkInvitationCsvCommandHandler
         IOrderLicenseService orderLicenseService,
         ICsvParserService csvParser,
         IIdentityUnitOfWork unitOfWork,
-        IPublishEndpoint publishEndpoint,
         ILogger<UploadBulkInvitationCsvCommandHandler> logger)
     {
         _jobRepository = jobRepository;
         _orderLicenseService = orderLicenseService;
         _csvParser = csvParser;
         _unitOfWork = unitOfWork;
-        _publishEndpoint = publishEndpoint;
         _logger = logger;
     }
 
@@ -146,34 +144,13 @@ public class UploadBulkInvitationCsvCommandHandler
             createdBy: request.CreatedBy);
 
         // 6. Save to database with Outbox pattern
-        // Publish events BEFORE SaveChangesAsync so MassTransit Outbox can capture them
-        // With UseBusOutbox(), MassTransit will intercept publish calls and save to OutboxMessage table
         await _jobRepository.AddAsync(job, cancellationToken);
-        
-        // Collect domain events before saving
-        var domainEvents = job.DomainEvents.ToList();
-        
-        if (domainEvents.Count > 0)
-        {
-            _logger.LogInformation("Publishing {Count} domain events via Outbox", domainEvents.Count);
-            
-            // Publish events BEFORE SaveChangesAsync - MassTransit Outbox will capture these
-            foreach (var domainEvent in domainEvents)
-            {
-                _logger.LogDebug("Publishing domain event via Outbox: {EventType}", domainEvent.GetType().Name);
-                await _publishEndpoint.Publish(domainEvent, cancellationToken);
-            }
-        }
-        
-        // SaveChangesAsync will save both entity changes AND Outbox messages (captured by MassTransit)
-        // This single SaveChangesAsync call saves everything in one transaction
+
+        _logger.LogInformation(
+            "Saving BulkImportJob with {Count} domain events - will be published via Outbox in DbContext",
+            job.DomainEvents.Count);
+
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        
-        // Clear events after successful save
-        if (domainEvents.Count > 0)
-        {
-            job.ClearDomainEvents();
-        }
 
         _logger.LogInformation(
             "Bulk import job {JobId} created successfully for organization {OrganizationId}. " +

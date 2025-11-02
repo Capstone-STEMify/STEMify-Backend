@@ -1,9 +1,11 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Grpc;
 using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Application.Dtos.Grpc;
 using Identity.Application.Dtos.Users;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
+using Identity.Domain.Events;
 using Identity.Domain.Exceptions;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -100,9 +102,39 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         {
             throw new DuplicateOrganizationUserException(user.Id, invitation.OrganizationId);
         }
+        // 10. Get organization name for DTO
+        var organization = await _orderLicenseService.GetOrganizationForBulkProvisioningAsync(
+            invitation.OrganizationId,
+            cancellationToken);
 
         // 6. Assign license via Order Service
-        var subscriptionOrderId = invitation.SubscriptionOrderId ?? 0; // TODO: Get from organization's active subscription
+        int subscriptionOrderId;
+        if (invitation.SubscriptionOrderId.HasValue)
+        {
+            subscriptionOrderId = invitation.SubscriptionOrderId.Value;
+            _logger.LogDebug(
+                "Using subscriptionOrderId {SubscriptionOrderId} from invitation {InvitationId}",
+                subscriptionOrderId,
+                invitation.Id);
+        }
+        else
+        {
+            // Find first active subscription
+            var activeSubscription = organization.Subscriptions
+                .FirstOrDefault(s => s.IsActive);
+
+            if (activeSubscription != null)
+            {
+                subscriptionOrderId = activeSubscription.SubscriptionOrderId;
+            }
+            else
+            {
+                subscriptionOrderId = 0;
+                _logger.LogWarning(
+                    "No active subscription found for organization {OrganizationId}. Using default subscriptionOrderId 0",
+                    invitation.OrganizationId);
+            }
+        }
         var licenseAssignment = await _orderLicenseService.AssignLicenseAsync(
             invitation.OrganizationId,
             user.Email!,
@@ -155,10 +187,7 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
             invitation.Id,
             invitation.OrganizationId);
 
-        // 10. Get organization name for DTO
-        var organization = await _orderLicenseService.GetOrganizationAsync(
-            invitation.OrganizationId,
-            cancellationToken);
+       
 
         // 11. Return UserDto
         return new UserDto
@@ -185,67 +214,72 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         Invitation invitation,
         CancellationToken cancellationToken)
     {
-        // Try to find existing user by email
-        var existingUser = await _userManager.FindByEmailAsync(request.GoogleEmail);
-        if (existingUser != null)
-        {
+        try
+        { // Try to find existing user by email
+            var existingUser = await _userManager.FindByEmailAsync(request.GoogleEmail);
+            if (existingUser != null)
+            {
+                _logger.LogInformation(
+                    "Found existing user {UserId} with email {Email}",
+                    existingUser.Id,
+                    request.GoogleEmail);
+
+                // Existing user found - they can accept invitation for a new organization
+                return existingUser;
+            }
+
+            // Extract name info
+            var firstName = request.FirstName ?? invitation.FirstName ?? "User";
+            var lastName = request.LastName ?? invitation.LastName ?? string.Empty;
+
+            // Create new user based on role using factory methods
+            ApplicationUser newUser = invitation.TargetRole switch
+            {
+                UserRole.Student => Student.Create(
+                    id: Guid.NewGuid(),
+                    email: request.GoogleEmail,
+                    userName: request.GoogleEmail,
+                    firstName: firstName,
+                    lastName: lastName,
+                   dateOfBirth: DateTime.SpecifyKind(DateTime.UtcNow.Date.AddYears(-18), DateTimeKind.Utc),
+                    bio: null,
+                    major: null
+                ),
+                UserRole.Teacher or UserRole.OrganizationAdmin => Teacher.Create(
+                    id: Guid.NewGuid(),
+                    email: request.GoogleEmail,
+                    userName: request.GoogleEmail,
+                    firstName: firstName,
+                    lastName: lastName,
+                    bio: null,
+                    specialization: null
+                ),
+                _ => throw new InvalidUserRoleException(invitation.TargetRole, "accept invitation")
+            };
+
+            // Set email as confirmed (Google SSO verified)
+            newUser.EmailConfirmed = true;
+
+            var createResult = await _userManager.CreateAsync(newUser);
+            if (!createResult.Succeeded)
+            {
+                var errors = string.Join(", ", createResult.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"Failed to create user: {errors}");
+            }
+
+            // Assign role
+            await _userManager.AddToRoleAsync(newUser, invitation.TargetRole.ToString());
+
             _logger.LogInformation(
-                "Found existing user {UserId} with email {Email}",
-                existingUser.Id,
+                "Created new user {UserId} with role {Role} for email {Email}",
+                newUser.Id,
+                invitation.TargetRole,
                 request.GoogleEmail);
 
-            // Existing user found - they can accept invitation for a new organization
-            return existingUser;
+            return newUser;
+        } catch (Exception e) { Console.WriteLine(e);
+            throw;
         }
-
-        // Extract name info
-        var firstName = request.FirstName ?? invitation.FirstName ?? "User";
-        var lastName = request.LastName ?? invitation.LastName ?? string.Empty;
-
-        // Create new user based on role using factory methods
-        ApplicationUser newUser = invitation.TargetRole switch
-        {
-            UserRole.Student => Student.Create(
-                id: Guid.NewGuid(),
-                email: request.GoogleEmail,
-                userName: request.GoogleEmail,
-                firstName: firstName,
-                lastName: lastName,
-                dateOfBirth: DateTime.Today.AddYears(-18), // Default to 18 years old
-                bio: null,
-                major: null
-            ),
-            UserRole.Teacher or UserRole.OrganizationAdmin => Teacher.Create(
-                id: Guid.NewGuid(),
-                email: request.GoogleEmail,
-                userName: request.GoogleEmail,
-                firstName: firstName,
-                lastName: lastName,
-                bio: null,
-                specialization: null
-            ),
-            _ => throw new InvalidUserRoleException(invitation.TargetRole, "accept invitation")
-        };
-
-        // Set email as confirmed (Google SSO verified)
-        newUser.EmailConfirmed = true;
-
-        var createResult = await _userManager.CreateAsync(newUser);
-        if (!createResult.Succeeded)
-        {
-            var errors = string.Join(", ", createResult.Errors.Select(e => e.Description));
-            throw new InvalidOperationException($"Failed to create user: {errors}");
-        }
-
-        // Assign role
-        await _userManager.AddToRoleAsync(newUser, invitation.TargetRole.ToString());
-
-        _logger.LogInformation(
-            "Created new user {UserId} with role {Role} for email {Email}",
-            newUser.Id,
-            invitation.TargetRole,
-            request.GoogleEmail);
-
-        return newUser;
+       
     }
 }

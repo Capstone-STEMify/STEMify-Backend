@@ -192,6 +192,7 @@ public static class DependencyInjection
         services.AddScoped<IOpenIddictService, OpenIddictService>();
         services.AddScoped<IAuthorizationProcessingService, AuthorizationProcessingService>();
         services.AddScoped<ITokenExchangeService, TokenExchangeService>();
+        services.AddScoped<IInvitationEmailService,InvitationEmailService>();
 
         // External Authentication Services
         services.AddScoped<IExternalAuthenticationService, GoogleAuthenticationService>();

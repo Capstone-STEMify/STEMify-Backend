@@ -1,5 +1,6 @@
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Application.Common.Interfaces.Services;
 using Identity.Domain.Enums;
 using Identity.Domain.Events;
 using Identity.Domain.Exceptions;
@@ -16,15 +17,17 @@ public class ResendInvitationCommandHandler : IRequestHandler<ResendInvitationCo
     private readonly IInvitationRepository _invitationRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
     private readonly ILogger<ResendInvitationCommandHandler> _logger;
+    private readonly IInvitationEmailService _invitationEmailService;
 
     public ResendInvitationCommandHandler(
         IInvitationRepository invitationRepository,
         IIdentityUnitOfWork unitOfWork,
-        ILogger<ResendInvitationCommandHandler> logger)
+        ILogger<ResendInvitationCommandHandler> logger, IInvitationEmailService invitationEmailService)
     {
         _invitationRepository = invitationRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
+        _invitationEmailService = invitationEmailService;
     }
 
     public async Task Handle(ResendInvitationCommand request, CancellationToken cancellationToken)
@@ -57,16 +60,31 @@ public class ResendInvitationCommandHandler : IRequestHandler<ResendInvitationCo
             throw new InvitationExpiredException(invitation.Id, invitation.ExpiresAt);
         }
 
-        // 3. Mark as sent (updates SentAt timestamp)
-        invitation.MarkAsSent();
+        try
+        {
+            await _invitationEmailService.SendInvitationEmailAsync(
+                invitation,
+                invitation.OrganizationId,
+                cancellationToken);
 
-        // 4. Save changes with Outbox pattern
-        await _invitationRepository.UpdateAsync(invitation, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+            invitation.MarkAsSent();
 
-        _logger.LogInformation(
-            "Invitation {InvitationId} resent successfully to {Email}",
-            invitation.Id,
-            invitation.InviteeEmail.Value);
-    }
+            await _invitationRepository.UpdateAsync(invitation, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            _logger.LogInformation(
+                "Invitation {InvitationId} resent successfully to {Email}",
+                invitation.Id,
+                invitation.InviteeEmail.Value);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "Failed to send invitation email for invitation {InvitationId} to {Email}",
+                invitation.Id,
+                invitation.InviteeEmail.Value);
+            throw; 
+        }
+    } 
+    
 }
