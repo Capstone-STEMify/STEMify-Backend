@@ -6,6 +6,8 @@ using OpenTelemetry.Trace;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Yarp.ReverseProxy.Transforms;
+using System.Text.Json;
+using System.Text;
 
 namespace ApiGateway
 {
@@ -220,6 +222,83 @@ namespace ApiGateway
             {
                 proxyPipeline.UseAuthentication();
                 proxyPipeline.UseAuthorization();
+
+                // Convert JSON { redirect_url: "..." } from downstream into 302 redirect for selected routes
+                proxyPipeline.Use(async (context, next) =>
+                {
+                    // Only apply to the specific OAuth routes
+                    var path = context.Request.Path.Value ?? string.Empty;
+                    var applies = path.Equals("/api/invitations/accept-oauth", StringComparison.OrdinalIgnoreCase)
+                                  || path.Equals("/api/auth/google/callback", StringComparison.OrdinalIgnoreCase);
+
+                    if (!applies)
+                    {
+                        await next().ConfigureAwait(false);
+                        return;
+                    }
+
+                    var originalBody = context.Response.Body;
+                    await using var buffer = new MemoryStream();
+                    context.Response.Body = buffer;
+
+                    try
+                    {
+                        await next().ConfigureAwait(false);
+
+                        buffer.Position = 0;
+                        if (buffer.Length == 0)
+                        {
+                            buffer.Position = 0;
+                            await buffer.CopyToAsync(originalBody, context.RequestAborted).ConfigureAwait(false);
+                            return;
+                        }
+
+                        // Only inspect JSON responses
+                        var contentType = context.Response.ContentType ?? string.Empty;
+                        if (!contentType.Contains("application/json", StringComparison.OrdinalIgnoreCase))
+                        {
+                            buffer.Position = 0;
+                            await buffer.CopyToAsync(originalBody, context.RequestAborted).ConfigureAwait(false);
+                            return;
+                        }
+
+                        try
+                        {
+                            buffer.Position = 0;
+                            using var doc = await JsonDocument.ParseAsync(buffer, cancellationToken: context.RequestAborted).ConfigureAwait(false);
+
+                            if (doc.RootElement.TryGetProperty("redirect_url", out var redirectProp)
+                                && redirectProp.ValueKind == JsonValueKind.String)
+                            {
+                                var redirectUrl = redirectProp.GetString();
+
+                                context.Response.Clear();
+                                context.Response.StatusCode = StatusCodes.Status302Found;
+                                if (!string.IsNullOrWhiteSpace(redirectUrl))
+                                {
+                                    context.Response.Headers["Location"] = redirectUrl;
+                                }
+                                else
+                                {
+                                    context.Response.Headers["Location"] = "/";
+                                }
+                                return;
+                            }
+                        }
+                        catch
+                        {
+                            // Ignore invalid JSON and fall through to normal response
+                        }
+
+                        // Fall back to original downstream response
+                        buffer.Position = 0;
+                        await buffer.CopyToAsync(originalBody, context.RequestAborted).ConfigureAwait(false);
+                    }
+                    finally
+                    {
+                        context.Response.Body = originalBody;
+                    }
+                });
             });
 
             app.MapHealthChecks("/health");

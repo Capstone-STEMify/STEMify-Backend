@@ -47,10 +47,10 @@ public class InvitationEmailService : IInvitationEmailService
                 ? $"Organization {organizationId}"
                 : organization.Name;
 
-            // Read ClientApp URL from configuration
-            var clientAppUrl = _configuration["ClientApp"] 
-                ?? throw new InvalidOperationException("ClientApp URL is not configured in appsettings.json");
-            var inviteUrl = $"{clientAppUrl.TrimEnd('/')}/invite/accept?token={invitation.Token.Value}";
+            // Read Backend URL from configuration (for OAuth flow)
+            var backendUrl = _configuration["BackendUrl"]
+                ?? throw new InvalidOperationException("BackendUrl is not configured in appsettings.json");
+            var inviteUrl = $"{backendUrl.TrimEnd('/')}/api/invitations/accept-oauth?token={invitation.Token.Value}";
 
             // Build email body
             var emailBody = $@"
