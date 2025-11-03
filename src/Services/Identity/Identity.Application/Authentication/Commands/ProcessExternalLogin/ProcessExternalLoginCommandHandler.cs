@@ -1,3 +1,4 @@
+using Common.Logging.Metrics;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Interfaces.Services;
@@ -44,13 +45,16 @@ public class ProcessExternalLoginCommandHandler
     )
     {
         var externalLoginInfo = request.ExternalLoginInfo;
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var method = externalLoginInfo.Provider?.ToLower() ?? "unknown";
 
         try
         {
             // Step 1: Check if user already has this external login
+            var provider = externalLoginInfo.Provider ?? throw new ArgumentNullException(nameof(externalLoginInfo.Provider));
             var existingUser = await _userManager.FindByLoginAsync(
-                externalLoginInfo.Provider,
-                externalLoginInfo.ProviderKey
+                provider,
+                externalLoginInfo.ProviderKey ?? throw new ArgumentNullException(nameof(externalLoginInfo.ProviderKey))
             );
 
             if (existingUser != null)
@@ -61,6 +65,9 @@ public class ProcessExternalLoginCommandHandler
                     existingUser.Email,
                     externalLoginInfo.Provider
                 );
+
+                stopwatch.Stop();
+                IdentityMetrics.RecordLogin(method, success: true, stopwatch.Elapsed);
 
                 return ExternalAuthenticationResultDto.Success(
                     existingUser.Id,
@@ -101,6 +108,9 @@ public class ProcessExternalLoginCommandHandler
                         errors
                     );
 
+                    stopwatch.Stop();
+                    IdentityMetrics.RecordLogin(method, success: false, stopwatch.Elapsed);
+
                     return ExternalAuthenticationResultDto.Failure(
                         $"Failed to link external login: {errors}",
                         "EXTERNAL_LOGIN_LINK_FAILED"
@@ -108,6 +118,9 @@ public class ProcessExternalLoginCommandHandler
                 }
 
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                stopwatch.Stop();
+                IdentityMetrics.RecordLogin(method, success: true, stopwatch.Elapsed);
 
                 return ExternalAuthenticationResultDto.Success(
                     userByEmail.Id,
@@ -133,11 +146,18 @@ public class ProcessExternalLoginCommandHandler
 
             if (newUser == null)
             {
+                stopwatch.Stop();
+                IdentityMetrics.RecordLogin(method, success: false, stopwatch.Elapsed);
                 return ExternalAuthenticationResultDto.Failure(
                     "Failed to create user from external login",
                     "USER_CREATION_FAILED"
                 );
             }
+
+            stopwatch.Stop();
+            IdentityMetrics.RecordLogin(method, success: true, stopwatch.Elapsed);
+            // Also record registration since this is a new user
+            IdentityMetrics.RecordUserRegistration(newUser.Role.ToString());
 
             return ExternalAuthenticationResultDto.Success(
                 newUser.Id,
@@ -149,6 +169,9 @@ public class ProcessExternalLoginCommandHandler
         }
         catch (Exception ex)
         {
+            stopwatch.Stop();
+            IdentityMetrics.RecordLogin(method, success: false, stopwatch.Elapsed);
+
             _logger.LogError(
                 ex,
                 "Error processing external login from {Provider} for email {Email}",
