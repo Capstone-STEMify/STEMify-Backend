@@ -5,6 +5,8 @@ using Identity.Application.Queries.BulkProvisioning.ListBulkImportJobs;
 using Identity.Domain.Exceptions;
 using MediatR;
 using Shared.Protos.User;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace Identity.API.Services;
 
@@ -30,6 +32,7 @@ public class BulkProvisioningGrpcService : GrpcBulkProvisioning.GrpcBulkProvisio
     {
         try
         {
+            var requesterId = Guid.Parse(ExtractUserIdOrThrow(context));
             // Convert bytes to stream
             using var stream = new MemoryStream(request.CsvData.ToByteArray());
 
@@ -40,9 +43,7 @@ public class BulkProvisioningGrpcService : GrpcBulkProvisioning.GrpcBulkProvisio
                     ? orgId
                     : throw new RpcException(new Status(StatusCode.InvalidArgument, "organization_id must be an integer")),
                 CsvFile = new FormFile(stream, 0, request.CsvData.Length, request.FileName, request.FileName),
-                CreatedBy = Guid.TryParse(request.CreatedBy, out var createdBy)
-                    ? createdBy
-                    : throw new RpcException(new Status(StatusCode.InvalidArgument, "created_by must be a GUID")),
+                CreatedBy = requesterId,
                 SubscriptionOrderId = string.IsNullOrWhiteSpace(request.SubscriptionOrderId)
                     ? (int?)null
                     : (int.TryParse(request.SubscriptionOrderId, out var subId)
@@ -293,5 +294,40 @@ public class BulkProvisioningGrpcService : GrpcBulkProvisioning.GrpcBulkProvisio
             Identity.Domain.Enums.BulkImportStatus.Failed => BulkImportStatus.Failed,
             _ => BulkImportStatus.Unspecified
         };
+    }
+
+    private static string ExtractUserIdOrThrow(ServerCallContext context)
+    {
+        var httpContext = context.GetHttpContext();
+
+        // Try principal claims first
+        var principal = httpContext.User;
+        var userId = principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                     ?? principal?.FindFirst("sub")?.Value
+                     ?? httpContext.Request.Headers["X-User-Id"].FirstOrDefault();
+
+        // Fallback: parse Authorization header (no signature validation)
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            var authHeader = httpContext.Request.Headers["Authorization"].FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(authHeader))
+            {
+                var token = authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                    ? authHeader.Substring("Bearer ".Length)
+                    : authHeader;
+                var handler = new JwtSecurityTokenHandler();
+                if (handler.CanReadToken(token))
+                {
+                    var jwt = handler.ReadJwtToken(token);
+                    userId = jwt.Claims.FirstOrDefault(c => c.Type == "sub")?.Value
+                          ?? jwt.Claims.FirstOrDefault(c => c.Type == "nameid")?.Value;
+                }
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(userId))
+            throw new RpcException(new Status(StatusCode.Unauthenticated, "Missing user identity"));
+
+        return userId;
     }
 }
