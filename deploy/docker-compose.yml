@@ -259,6 +259,22 @@ services:
       - ConnectionStrings__stemifyidentity=Server=postgres:5432;User Id=postgres;Password=${DB_PASSWORD};Database=stemify_identity
       - ClientApp=https://www.stemifi.com,https://robotsteam.com.vn
       - Cors__Origins=https://www.stemifi.com,https://robotsteam.com.vn
+      # RabbitMQ Configuration (for MassTransit)
+      - RabbitMq__Url=${RABBITMQ_URL}
+      # OpenIddict Configuration
+      - OpenIddict__Authority=http://identity-service:80
+      # Client App Configuration
+      - ClientApp=https://localhost:3000
+      # Email Settings
+      - EmailSettings__From=${IDENTITY_EMAIL_FROM}
+      - EmailSettings__DisplayName=${IDENTITY_EMAIL_DISPLAY_NAME}
+      - EmailSettings__SMTPServer=${IDENTITY_EMAIL_SMTP_SERVER}
+      - EmailSettings__Port=${IDENTITY_EMAIL_PORT}
+      - EmailSettings__Username=${IDENTITY_EMAIL_USERNAME}
+      - EmailSettings__Password=${IDENTITY_EMAIL_PASSWORD}
+      - EmailSettings__UseSSL=${IDENTITY_EMAIL_USE_SSL}
+      - EmailSettings__ApplicationName=${IDENTITY_EMAIL_APP_NAME}
+      - EmailSettings__SupportEmail=${IDENTITY_EMAIL_SUPPORT}
       # OpenTelemetry Configuration
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
       - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
@@ -280,15 +296,35 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
       - ConnectionStrings__stemifyidentity=Server=postgres:5432;User Id=postgres;Password=${DB_PASSWORD};Database=stemify_identity
-      - OpenIddict__SigningKey=your-development-signing-key-32-chars
-      - OpenIddict__EncryptionKey=your-development-encryption-key-32
-      - OpenIddict__ApiClientSecret=stemify-api-secret-key-2024-dev
+      - OpenIddict__SigningKey=${OPENIDDICT_SIGNING_KEY}
+      - OpenIddict__EncryptionKey=${OPENIDDICT_ENCRYPTION_KEY}
+      - OpenIddict__ApiClientSecret=${OPENIDDICT_API_CLIENT_SECRET}
       - OpenIddict__ForceRecreateClients=true
       - OpenIddict__DisableHttpsRequirement=true
       - ClientApp=https://www.stemifi.com,https://robotsteam.com.vn
       - OpenIddict__Issuer=https://www.stemifi.com
       - Cors__Origins=https://www.stemifi.com,https://robotsteam.com.vn
       # OpenTelemetry Configuration
+      # Google Authentication
+      - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID}
+      - Authentication__Google__ClientSecret=${GOOGLE_CLIENT_SECRET}
+      # Email Settings
+      - EmailSettings__SMTPServer=${IDENTITY_EMAIL_SMTP_SERVER}
+      - EmailSettings__Port=${IDENTITY_EMAIL_PORT}
+      - EmailSettings__UseSSL=${IDENTITY_EMAIL_USE_SSL}
+      - EmailSettings__Username=${IDENTITY_EMAIL_USERNAME}
+      - EmailSettings__Password=${IDENTITY_EMAIL_PASSWORD}
+      - EmailSettings__From=${IDENTITY_EMAIL_FROM}
+      - EmailSettings__DisplayName=${IDENTITY_EMAIL_DISPLAY_NAME}
+      - EmailSettings__ApplicationName=${IDENTITY_EMAIL_APP_NAME}
+      - EmailSettings__SupportEmail=${IDENTITY_EMAIL_SUPPORT}
+      - EmailSettings__Enabled=${IDENTITY_EMAIL_ENABLED}
+      - EmailSettings__EnableVerification=${IDENTITY_EMAIL_ENABLE_VERIFICATION}
+      - EmailSettings__TimeoutMs=${IDENTITY_EMAIL_TIMEOUT_MS}
+      - EmailSettings__MaxRetryAttempts=${IDENTITY_EMAIL_MAX_RETRY}
+      - EmailSettings__LogEmailContent=${IDENTITY_EMAIL_LOG_CONTENT}
+      # gRPC Services
+      - GrpcServices__OrderService__Address=http://order-service:5006
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
       - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
       - OTEL_SERVICE_NAME=identity-service
