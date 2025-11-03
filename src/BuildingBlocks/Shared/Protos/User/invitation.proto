@@ -25,6 +25,7 @@ service GrpcInvitation {
     rpc RevokeInvitation (RevokeInvitationRequest) returns (RevokeInvitationResponse) {
         option (google.api.http) = {
             post: "/api/invitations/{invitation_id}/revoke"
+            body: "*"
         };
     }
     // Validate invitation token (before user logs in)
@@ -39,6 +40,18 @@ service GrpcInvitation {
             get: "/api/organizations/{organization_id}/invitations"
         };
     }
+    // Initiate invitation acceptance via backend-driven Google OAuth
+    rpc InitiateInvitationAcceptance (InitiateInvitationAcceptanceRequest) returns (InitiateInvitationAcceptanceResponse) {
+        option (google.api.http) = {
+            get: "/api/invitations/accept-oauth"
+        };
+    }
+    // Handle OAuth callback from Google
+    rpc HandleOAuthCallback (HandleOAuthCallbackRequest) returns (HandleOAuthCallbackResponse) {
+        option (google.api.http) = {
+            get: "/api/auth/google/callback"
+        };
+    }
 }
 
 // ----------- REQUESTS -----------
@@ -46,6 +59,9 @@ message AcceptInvitationRequest {
     string invitation_token = 1;
     string google_email = 2;
     string google_id = 3;
+    string first_name = 4;
+    string last_name = 5;
+    string profile_picture_url = 6;
 }
 
 message ResendInvitationRequest {
@@ -66,6 +82,16 @@ message ListInvitationsRequest {
     int32 page_number = 2;
     int32 page_size = 3;
     // Add filters if needed
+}
+
+message InitiateInvitationAcceptanceRequest {
+    string token = 1;
+}
+
+message HandleOAuthCallbackRequest {
+    string code = 1;
+    string state = 2;
+    string error = 3;
 }
 
 // ----------- RESPONSES -----------
@@ -111,4 +137,14 @@ message InvitationSummary {
     string invitee_email = 2;
     bool accepted = 3;
     google.protobuf.Timestamp invited_at = 4;
+}
+
+message InitiateInvitationAcceptanceResponse {
+    string redirect_url = 1;
+}
+
+message HandleOAuthCallbackResponse {
+    string redirect_url = 1;
+    bool is_success = 2;
+    string message = 3;
 }
