@@ -310,9 +310,11 @@ services:
       # CORS for Docker environment
       - Cors__Origins=${IDENTITY_CORS_ORIGINS:-https://localhost:3000}
       - ClientApp=${IDENTITY_CLIENT_APP:-https://localhost:3000}
+      - BackendUrl=${IDENTITY_BACKEND_URL:-http://localhost:5000}
       # Google Authentication
       - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID}
       - Authentication__Google__ClientSecret=${GOOGLE_CLIENT_SECRET}
+      - Authentication__Google__RedirectUri=${GOOGLE_REDIRECT_URI}
       # Email Settings
       - EmailSettings__SMTPServer=${IDENTITY_EMAIL_SMTP_SERVER}
       - EmailSettings__Port=${IDENTITY_EMAIL_PORT}
