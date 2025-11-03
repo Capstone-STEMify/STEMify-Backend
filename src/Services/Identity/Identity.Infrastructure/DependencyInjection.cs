@@ -196,6 +196,11 @@ public static class DependencyInjection
 
         // External Authentication Services
         services.AddScoped<IExternalAuthenticationService, GoogleAuthenticationService>();
+
+        // OAuth Services 
+        services.AddSingleton<IOAuthStateService, OAuthStateService>();
+        services.AddScoped<IGoogleOAuthService, GoogleOAuthService>();
+        services.AddHttpClient("GoogleOAuth");
         // Configure shared email service with mapped configuration
         // Configure email settings using strongly-typed configuration
         services.Configure<global::Infrastructure.Configurations.SMTPEmailSetting>(configuration.GetSection("EmailSettings"));
