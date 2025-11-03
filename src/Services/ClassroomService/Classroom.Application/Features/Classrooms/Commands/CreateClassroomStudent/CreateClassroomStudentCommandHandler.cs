@@ -10,12 +10,15 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroomStud
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
         IGrpcOrganizationSubscriptionOrderClient _grpcOrderClient;
+        IGrpcUserClient _grpcUserClient;
         public CreateClassroomStudentCommandHandler(
             IClassroomUnitOfWork unitOfWork,
-            IGrpcOrganizationSubscriptionOrderClient grpcOrderClient)
+            IGrpcOrganizationSubscriptionOrderClient grpcOrderClient,
+            IGrpcUserClient grpcUserClient)
         {
             _unitOfWork = unitOfWork;
             _grpcOrderClient = grpcOrderClient;
+            _grpcUserClient = grpcUserClient;
         }
         public async Task<Unit> Handle(CreateClassroomStudentCommand request, CancellationToken cancellationToken)
         {
@@ -29,15 +32,19 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroomStud
             var subscription = await _grpcOrderClient.GetOrganizationSubscriptionByIdAsync(classroom.OrganizationSubscriptionOrderId);
 
             List<ClassroomStudent> classroomStudents = [];
-            foreach (var studentId in request.StudentIds)
+            List<string> userIds = (request.StudentEmails != null && request.StudentEmails.Count > 0)
+                ? await GetUserIdsByEmails(request.StudentEmails)
+                : request.StudentIds ?? new();
+
+            foreach (var studentId in userIds)
             {
                 // validate student has license in the subscription
                 if (!subscription.LicenseAssignmentUserIds.Contains(studentId))
                 {
                     throw new ArgumentException($"The student with ID {studentId} does not have a license assigned in the organization subscription.");
                 }
-                var existedclassroomStudent = await _unitOfWork.ClassroomStudents.FindAsync(c => c.StudentId == studentId && c.ClassroomId == request.ClassroomId, cancellationToken);
-                if (existedclassroomStudent != null && existedclassroomStudent.Count > 0)
+                var existed = await _unitOfWork.ClassroomStudents.AnyAsync(c => c.StudentId == studentId && c.ClassroomId == request.ClassroomId, cancellationToken);
+                if (existed)
                     throw new ArgumentException($"The student with ID {studentId} already exist in this classroom.");
                 var classroomStudent = new ClassroomStudent
                 {
@@ -47,9 +54,18 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroomStud
                 };
                 classroomStudents.Add(classroomStudent);
             }
+
             await _unitOfWork.ClassroomStudents.AddRangeAsync(classroomStudents);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return Unit.Value;
+        }
+
+        private async Task<List<string>> GetUserIdsByEmails(List<string> studentEmails)
+        {
+            var users = await _grpcUserClient.GetUsersByEmailsAsync(studentEmails);
+            var userIds = users.Select(u => u.UserId).ToList();
+
+            return userIds;
         }
     }
 }
