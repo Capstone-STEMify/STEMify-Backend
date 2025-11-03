@@ -9,7 +9,7 @@ namespace Classroom.Application.Specifications.Classrooms
         {
             // Apply filter
             if (!string.IsNullOrEmpty(classroomParams.Search))
-                Query.Where(c => c.Name.ToLower().Contains(classroomParams.Search));
+                Query.Where(c => c.Name.ToLower().Contains(classroomParams.Search) || c.ClassCode.ToLower().Contains(classroomParams.Search));
 
             if (classroomParams.Status.HasValue)
                 Query.Where(c => c.Status == classroomParams.Status);
@@ -35,7 +35,7 @@ namespace Classroom.Application.Specifications.Classrooms
 
             // Apply filter and sorting
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
-            switch (classroomParams.SortOrder?.ToLower())
+            switch (classroomParams.OrderBy?.ToLower())
             {
                 case "upcoming":
                     Query

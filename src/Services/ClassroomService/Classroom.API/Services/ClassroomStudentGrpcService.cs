@@ -19,7 +19,8 @@ namespace Classroom.API.Services
             var command = new CreateClassroomStudentCommand
             {
                 ClassroomId = request.ClassroomId,
-                StudentIds = request.StudentIds.ToList()
+                StudentIds = request.StudentIds.ToList(),
+                StudentEmails = request.StudentEmails.ToList()
             };
             await _mediator.Send(command);
             return new Empty();
