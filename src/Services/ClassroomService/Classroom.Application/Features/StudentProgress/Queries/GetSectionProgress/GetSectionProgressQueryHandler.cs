@@ -2,6 +2,7 @@
 using Classroom.Application.Models.ProgressModels;
 using Infrastructure.Abstractions.Paging;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace Classroom.Application.Features.StudentProgress.Queries.GetSectionProgress
 {
@@ -20,25 +21,34 @@ namespace Classroom.Application.Features.StudentProgress.Queries.GetSectionProgr
             CancellationToken cancellationToken
         )
         {
-            var sectionProgress = await _unitOfWork.SectionProgress.FindAsync(
-                predicate: lp =>
-                    lp.LessonProgress.EnrollmentId == request.EnrollmentId
-                    && lp.LessonProgress.LessonId == request.LessonId,
+            var pagedSectionProgress = await _unitOfWork.SectionProgress.GetByPageFilter(
+                pageRequest: new Infrastructure.Common.Paging.PageRequest
+                {
+                    PageNumber = 1,
+                    PageSize = int.MaxValue // Fetch all for simplicity
+                },
+                sortExpression: sp => sp.Id,
+                projectionFunc: sp => sp
+                    .Include(sp => sp.StudentQuiz)
+                    .Select(sp => new StudentSectionProgressModel
+                    {
+                        Id = sp.Id,
+                        SectionId = sp.SectionId,
+                        Status = sp.Status.ToString(),
+                        CompletedAt = sp.CompletedAt,
+                        StudentQuizId = sp.StudentQuiz != null ? sp.StudentQuiz.Id : null
+                    }),
+                predicate: sp =>
+                    sp.LessonProgress.EnrollmentId == request.EnrollmentId &&
+                    sp.LessonProgress.LessonId == request.LessonId,
                 cancellationToken: cancellationToken
             );
+
             return new PageList<StudentSectionProgressModel>(
-                Items: sectionProgress
-                    .Select(lp => new StudentSectionProgressModel
-                    {
-                        Id = lp.Id,
-                        SectionId = lp.SectionId,
-                        Status = lp.Status.ToString(),
-                        CompletedAt = lp.CompletedAt,
-                    })
-                    .ToList(),
-                TotalCount: sectionProgress.Count,
-                PageNumber: 1, // Assuming single page for simplicity
-                PageSize: sectionProgress.Count
+                pagedSectionProgress.Items,
+                pagedSectionProgress.PageNumber,
+                pagedSectionProgress.PageSize,
+                pagedSectionProgress.TotalCount
             );
         }
     }

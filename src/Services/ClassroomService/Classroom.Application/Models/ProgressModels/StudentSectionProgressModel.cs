@@ -6,5 +6,7 @@
         public int SectionId { get; set; }
         public string Status { get; set; }
         public DateTime? CompletedAt { get; set; }
+        public int? StudentQuizId { get; set; }
+        public int? StudentAssignmentId { get; set; }
     }
 }
