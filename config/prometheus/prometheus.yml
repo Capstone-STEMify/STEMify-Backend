@@ -34,87 +34,82 @@ scrape_configs:
     metrics_path: '/metrics'
     scrape_interval: 15s
 
-  # Gateway Service
-  - job_name: 'gateway-service'
+  # API Gateway
+  - job_name: 'apigateway'
     static_configs:
-      - targets: ['gateway-service:80']
+      - targets: ['host.docker.internal:6002']
     metrics_path: '/metrics'
+    scheme: https
+    tls_config:
+      insecure_skip_verify: true
     scrape_interval: 15s
 
   # Identity Service
-  - job_name: 'identity-service'
+  - job_name: 'identity'
     static_configs:
-      - targets: ['identity-service:80']
+      - targets: ['host.docker.internal:7002']
     metrics_path: '/metrics'
-    scrape_interval: 15s
-
-  # Identity API Service
-  - job_name: 'identity-api-service'
-    static_configs:
-      - targets: ['identity-api-service:80']
-    metrics_path: '/metrics'
+    scheme: https
+    tls_config:
+      insecure_skip_verify: true
     scrape_interval: 15s
 
   # Classroom Service
-  - job_name: 'classroom-service'
+  - job_name: 'classroom'
     static_configs:
-      - targets: ['classroom-service:80']
+      - targets: ['host.docker.internal:5001']
     metrics_path: '/metrics'
     scrape_interval: 15s
 
   # Resource Service
-  - job_name: 'resource-service'
+  - job_name: 'resource'
     static_configs:
-      - targets: ['resource-service:80']
+      - targets: ['host.docker.internal:5003']
     metrics_path: '/metrics'
     scrape_interval: 15s
 
   # Product Service
-  - job_name: 'product-service'
+  - job_name: 'product'
     static_configs:
-      - targets: ['product-service:80']
+      - targets: ['host.docker.internal:5005']
     metrics_path: '/metrics'
     scrape_interval: 15s
 
   # Order Service
-  - job_name: 'order-service'
+  - job_name: 'order'
     static_configs:
-      - targets: ['order-service:80']
+      - targets: ['host.docker.internal:5006']
     metrics_path: '/metrics'
     scrape_interval: 15s
 
   # Payment Service
-  - job_name: 'payment-service'
+  - job_name: 'payment'
     static_configs:
-      - targets: ['payment-service:80']
+      - targets: ['host.docker.internal:7230']
     metrics_path: '/metrics'
+    scheme: https
+    tls_config:
+      insecure_skip_verify: true
     scrape_interval: 15s
 
   # Cart Service
-  - job_name: 'cart-service'
+  - job_name: 'cart'
     static_configs:
-      - targets: ['cart-service:80']
+      - targets: ['host.docker.internal:5184']
     metrics_path: '/metrics'
     scrape_interval: 15s
 
   # Notification Service
-  - job_name: 'notification-service'
+  - job_name: 'notification'
     static_configs:
-      - targets: ['notification-service:80']
+      - targets: ['host.docker.internal:5086']
     metrics_path: '/metrics'
     scrape_interval: 15s
 
   # Emulator Service
-  - job_name: 'emulator-service'
+  - job_name: 'emulator'
     static_configs:
-      - targets: ['emulator-service:80']
-    metrics_path: '/metrics'
-    scrape_interval: 15s
-
-  # AI Chatbot Service
-  - job_name: 'ai-chatbot'
-    static_configs:
-      - targets: ['ai-chatbot:80']
+      - targets: ['host.docker.internal:5062']
     metrics_path: '/metrics'
     scrape_interval: 15s
 
