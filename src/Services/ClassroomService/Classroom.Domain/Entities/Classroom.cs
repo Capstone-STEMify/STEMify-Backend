@@ -18,6 +18,7 @@ namespace Classroom.Domain.Entities
         public ClassroomStatus Status { get; set; } = ClassroomStatus.Pending;
         public int CurriculumId { get; set; }
         public int OrganizationSubscriptionOrderId { get; set; }
+        public int OrganizationId { get; set; }
         public virtual ICollection<Annoucement> Annoucements { get; set; } = [];
         public virtual ICollection<ClassroomStudent> ClassroomStudents { get; set; } = [];
     }

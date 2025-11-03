@@ -20,6 +20,8 @@ namespace Classroom.Application.Specifications.Classrooms
                 Query.Where(c => c.TeacherId == classroomParams.TeacherId);
             if (classroomParams.CurriculumId.HasValue)
                 Query.Where(c => c.CurriculumId == classroomParams.CurriculumId);
+            if (classroomParams.OrganizationId.HasValue)
+                Query.Where(c => c.OrganizationId == classroomParams.OrganizationId);
             if (classroomParams.OrganizationSubscriptionOrderId.HasValue)
                 Query.Where(c => c.OrganizationSubscriptionOrderId == classroomParams.OrganizationSubscriptionOrderId);
 
@@ -31,21 +33,30 @@ namespace Classroom.Application.Specifications.Classrooms
             if (!string.IsNullOrEmpty(classroomParams.StudentId))
                 Query.Where(c => c.ClassroomStudents.Any(cs => cs.StudentId == classroomParams.StudentId));
 
-            // Apply sorting
-            if (!string.IsNullOrEmpty(classroomParams.SortOrder))
+            // Apply filter and sorting
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            switch (classroomParams.SortOrder?.ToLower())
             {
-                switch (classroomParams.SortOrder.ToLower())
-                {
-                    case "upcoming":
-                        Query.OrderBy(c => c.StartDate);
-                        break;
-                    case "endsoon":
-                        Query.OrderBy(c => c.EndDate);
-                        break;
-                    default:
-                        Query.OrderBy(c => c.StartDate);
-                        break;
-                }
+                case "upcoming":
+                    Query
+                        .Where(c => c.StartDate > today)
+                        .OrderBy(c => c.StartDate);
+                    break;
+                case "endsoon":
+                    Query
+                        .Where(c => c.EndDate >= today)
+                        .OrderBy(c => c.EndDate);
+                    break;
+                case "inprogress":
+                    Query
+                        .Where(c => c.StartDate <= today && c.EndDate >= today)
+                        .OrderBy(c => c.StartDate);
+                    break;
+                default:
+                    Query
+                        .Where(c => c.StartDate <= today && c.EndDate >= today)
+                        .OrderBy(c => c.StartDate);
+                    break;
             }
 
             // apply include

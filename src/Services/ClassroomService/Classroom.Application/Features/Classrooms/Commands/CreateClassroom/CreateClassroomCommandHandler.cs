@@ -62,6 +62,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 
             // Convert the CreateClassroomModel to a Classroom entity
             var classroomEntity = request.ToClassroomEntity();
+            classroomEntity.OrganizationId = subscription.OrganizationId;
 
             // generate class code
             classroomEntity.ClassCode = GenerateClassCode(classroomEntity.Name);

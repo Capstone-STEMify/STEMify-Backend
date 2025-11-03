@@ -31,6 +31,7 @@ namespace Classroom.Application.Extensions.Mapping
                 StartDate = classroom.StartDate,
                 Status = classroom.Status.ToString(),
                 OrganizationSubscriptionOrderId = classroom.OrganizationSubscriptionOrderId,
+                OrganizationId = classroom.OrganizationId,
             };
         }
 
@@ -116,6 +117,7 @@ namespace Classroom.Application.Extensions.Mapping
                 ClassCode = classroomModel.ClassCode,
                 CoverImageUrl = classroomModel.CoverImageUrl,
                 Status = classroomModel.Status,
+                OrganizationId = classroomModel.OrganizationId,
                 OrganizationSubscriptionOrderId = classroomModel.OrganizationSubscriptionOrderId,
                 Teacher = new GrpcUserModel
                 {
@@ -164,7 +166,8 @@ namespace Classroom.Application.Extensions.Mapping
                 Status = request.Status.ToEnumOrNull<Domain.Enums.ClassroomStatus>(),
                 FromDate = request.FromDate?.ToDateTime(),
                 ToDate = request.ToDate?.ToDateTime(),
-                OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
+                OrganizationId = request.OrganizationId,
+                StudentId = request.StudentId,
             };
         }
 
