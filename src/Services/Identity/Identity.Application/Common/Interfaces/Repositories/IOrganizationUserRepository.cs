@@ -93,4 +93,22 @@ public interface IOrganizationUserRepository : IRepositoryBaseAsync<Organization
     Task<OrganizationUser?> GetByLicenseAssignmentIdAsync(
         string licenseAssignmentId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Search users by subscription order ID with pagination
+    /// </summary>
+    Task<(List<OrganizationUser> Items, int TotalCount)> SearchBySubscriptionOrderIdAsync(
+        int subscriptionOrderId,
+        int pageNumber = 1,
+        int pageSize = 20,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Search users by license type (across all organizations) with pagination
+    /// </summary>
+    Task<(List<OrganizationUser> Items, int TotalCount)> SearchByLicenseTypeAsync(
+        string licenseType,
+        int pageNumber = 1,
+        int pageSize = 20,
+        CancellationToken cancellationToken = default);
 }
