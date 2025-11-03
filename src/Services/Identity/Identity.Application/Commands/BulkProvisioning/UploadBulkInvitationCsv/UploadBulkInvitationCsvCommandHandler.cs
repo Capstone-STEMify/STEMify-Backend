@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Common.Logging.Metrics;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Grpc;
 using Identity.Application.Common.Interfaces.Repositories;
@@ -158,6 +159,8 @@ public class UploadBulkInvitationCsvCommandHandler
             job.Id,
             request.OrganizationId,
             job.TotalCount);
+
+        IdentityMetrics.RecordBulkInvitationJob("created");
 
         // 7. Return DTO
         return new BulkImportJobDto

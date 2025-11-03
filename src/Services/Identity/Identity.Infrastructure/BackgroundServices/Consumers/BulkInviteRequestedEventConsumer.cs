@@ -1,3 +1,4 @@
+using Common.Logging.Metrics;
 using Contracts.Abstractions.Services;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
@@ -46,7 +47,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
     public async Task Consume(ConsumeContext<BulkInviteRequestedEvent> context)
     {
         var @event = context.Message;
-
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
         try
         {
@@ -61,6 +62,8 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             // 2. Mark job as started
             job.Start();
             await _jobRepository.UpdateAsync(job);
+            
+            IdentityMetrics.RecordBulkInvitationJob("processing");
 
             // 3. Deserialize CSV data
             var csvRows = JsonSerializer.Deserialize<List<CsvInvitationRowData>>(job.CsvDataJson);
@@ -88,6 +91,12 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
 
             // 5. Job will be marked as completed automatically via CheckCompletion() in RecordSuccess/RecordFailure
 
+            stopwatch.Stop();
+            IdentityMetrics.RecordBulkProvisioningDuration("process", stopwatch.Elapsed);
+            
+            var jobStatus = job.Status.ToString().ToLower();
+            IdentityMetrics.RecordBulkInvitationJob(jobStatus);
+
             _logger.LogInformation(
                 "Job {JobId} completed: {SuccessCount} succeeded, {FailedCount} failed",
                 job.Id,
@@ -96,6 +105,10 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         }
         catch (Exception ex)
         {
+            stopwatch.Stop();
+            IdentityMetrics.RecordBulkProvisioningDuration("process", stopwatch.Elapsed);
+            IdentityMetrics.RecordBulkInvitationJob("failed");
+            
             _logger.LogError(ex, "Error processing BulkInviteRequestedEvent for job {JobId}", @event.BulkImportJobId);
 
             // Mark job as failed
@@ -148,8 +161,8 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         organizationId: organizationId,
                         email: row.Email,
                         targetRole: row.Role,
-                        licenseType: row.LicenseType ?? row.Role.ToString(),
-                        invitedBy: requestedBy,
+                        licenseType: string.IsNullOrEmpty(row.LicenseType) ? row.Role.ToString() : row.LicenseType,
+                invitedBy: requestedBy,
                         processedByJobId: job.Id,
                         fullName: row.FullName,
                         firstName: row.FirstName,
@@ -228,13 +241,9 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                 await _invitationRepository.AddAsync(invitation);
             }
 
-            // Save all changes in a single transaction
-            // This ensures data consistency and better performance
             await _unitOfWork.SaveChangesAsync();
 
-            // NOW send emails AFTER successful save
-            // This prevents duplicate emails with different tokens if save fails
-            var emailSentCount = 0;
+             var emailSentCount = 0;
             foreach (var invitation in invitations)
             {
                 if (invitation == null) continue;
@@ -246,12 +255,15 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         organizationId,
                         cancellationToken);
                     
-                    invitation.MarkAsSent(); // MarkAsSent() updates the entity state
-                    // Entity is already tracked in ChangeTracker, so SaveChangesAsync will save the update
-                    emailSentCount++;
+                    invitation.MarkAsSent(); 
+                     emailSentCount++;
+                    
+                    IdentityMetrics.RecordBulkInvitationProcessed("sent");
                 }
                 catch (Exception emailEx)
                 {
+                    IdentityMetrics.RecordBulkInvitationProcessed("failed");
+                    
                     _logger.LogWarning(emailEx,
                         "Failed to send email for invitation {Email} (Job: {JobId}). Invitation saved but email not sent.",
                         invitation.InviteeEmail.Value,

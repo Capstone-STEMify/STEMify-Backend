@@ -1,7 +1,9 @@
+using Common.Logging.Metrics;
 using Contracts.Abstractions.Services;
 using Identity.Application.Common.Interfaces.Grpc;
 using Identity.Application.Common.Interfaces.Services;
 using Identity.Domain.Entities;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Identity.Application.Services;
@@ -10,17 +12,21 @@ public class InvitationEmailService : IInvitationEmailService
 {
     private readonly Contracts.Abstractions.Services.IEmailService _emailService;
     private readonly IOrderLicenseService _orderLicenseService;
+    private readonly IConfiguration _configuration;
     private readonly ILogger<InvitationEmailService> _logger;
 
     public InvitationEmailService(
         Contracts.Abstractions.Services.IEmailService emailService,
         IOrderLicenseService orderLicenseService,
+        IConfiguration configuration,
         ILogger<InvitationEmailService> logger)
     {
         _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
         _orderLicenseService = orderLicenseService ?? throw new ArgumentNullException(nameof(orderLicenseService));
+        _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
+
     public async Task SendInvitationEmailAsync(
         Invitation invitation,
         int organizationId,
@@ -29,6 +35,7 @@ public class InvitationEmailService : IInvitationEmailService
         if (invitation == null)
             throw new ArgumentNullException(nameof(invitation));
 
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         try
         {
             // Get organization info
@@ -40,8 +47,10 @@ public class InvitationEmailService : IInvitationEmailService
                 ? $"Organization {organizationId}"
                 : organization.Name;
 
-            // Build invitation URL
-            var inviteUrl = $"https://app.stemify.com/invite/accept?token={invitation.Token.Value}";
+            // Read ClientApp URL from configuration
+            var clientAppUrl = _configuration["ClientApp"] 
+                ?? throw new InvalidOperationException("ClientApp URL is not configured in appsettings.json");
+            var inviteUrl = $"{clientAppUrl.TrimEnd('/')}/invite/accept?token={invitation.Token.Value}";
 
             // Build email body
             var emailBody = $@"
@@ -54,12 +63,15 @@ public class InvitationEmailService : IInvitationEmailService
                 <p>If you have any questions, please contact your organization administrator.</p>
             ";
 
-            // Send email
+            
             await _emailService.SendEmailAsync(
                 to: invitation.InviteeEmail.Value,
                 subject: $"Invitation to join {organizationName}",
                 body: emailBody,
                 isHtml: true);
+
+            stopwatch.Stop();
+            IdentityMetrics.RecordEmailVerification("sent");
 
             _logger.LogDebug(
                 "Invitation email sent successfully to {Email} for invitation {InvitationId}",
@@ -68,11 +80,14 @@ public class InvitationEmailService : IInvitationEmailService
         }
         catch (Exception ex)
         {
+            stopwatch.Stop();
+            IdentityMetrics.RecordEmailVerification("failed");
+
             _logger.LogError(ex,
                 "Failed to send invitation email to {Email} for invitation {InvitationId}",
                 invitation.InviteeEmail.Value,
                 invitation.Id);
-            throw; // Re-throw to let caller handle the error
+            throw; 
         }
     }
 }

@@ -1,3 +1,4 @@
+using Common.Logging.Metrics;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Grpc;
 using Identity.Application.Common.Interfaces.Repositories;
@@ -187,7 +188,12 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
             invitation.Id,
             invitation.OrganizationId);
 
-       
+
+        IdentityMetrics.RecordBulkInvitationProcessed("accepted");
+        if (user.CreatedAt >= DateTime.UtcNow.AddMinutes(-5)) // Newly created user
+        {
+            IdentityMetrics.RecordUserRegistration(user.Role.ToString());
+        }
 
         // 11. Return UserDto
         return new UserDto
