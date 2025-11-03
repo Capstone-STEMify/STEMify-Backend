@@ -267,21 +267,42 @@ namespace ApiGateway
                             buffer.Position = 0;
                             using var doc = await JsonDocument.ParseAsync(buffer, cancellationToken: context.RequestAborted).ConfigureAwait(false);
 
-                            if (doc.RootElement.TryGetProperty("redirect_url", out var redirectProp)
-                                && redirectProp.ValueKind == JsonValueKind.String)
-                            {
-                                var redirectUrl = redirectProp.GetString();
+                            string? redirectUrl = null;
 
+                            // root.redirect_url
+                            if (doc.RootElement.TryGetProperty("redirect_url", out var redirectPropSnake)
+                                && redirectPropSnake.ValueKind == JsonValueKind.String)
+                            {
+                                redirectUrl = redirectPropSnake.GetString();
+                            }
+                            // root.redirectUrl
+                            else if (doc.RootElement.TryGetProperty("redirectUrl", out var redirectPropCamel)
+                                && redirectPropCamel.ValueKind == JsonValueKind.String)
+                            {
+                                redirectUrl = redirectPropCamel.GetString();
+                            }
+                            // data.redirect_url
+                            else if (doc.RootElement.TryGetProperty("data", out var dataNode)
+                                     && dataNode.ValueKind == JsonValueKind.Object
+                                     && dataNode.TryGetProperty("redirect_url", out var dataRedirectSnake)
+                                     && dataRedirectSnake.ValueKind == JsonValueKind.String)
+                            {
+                                redirectUrl = dataRedirectSnake.GetString();
+                            }
+                            // data.redirectUrl
+                            else if (doc.RootElement.TryGetProperty("data", out dataNode)
+                                     && dataNode.ValueKind == JsonValueKind.Object
+                                     && dataNode.TryGetProperty("redirectUrl", out var dataRedirectCamel)
+                                     && dataRedirectCamel.ValueKind == JsonValueKind.String)
+                            {
+                                redirectUrl = dataRedirectCamel.GetString();
+                            }
+
+                            if (!string.IsNullOrWhiteSpace(redirectUrl))
+                            {
                                 context.Response.Clear();
                                 context.Response.StatusCode = StatusCodes.Status302Found;
-                                if (!string.IsNullOrWhiteSpace(redirectUrl))
-                                {
-                                    context.Response.Headers["Location"] = redirectUrl;
-                                }
-                                else
-                                {
-                                    context.Response.Headers["Location"] = "/";
-                                }
+                                context.Response.Headers["Location"] = redirectUrl!;
                                 return;
                             }
                         }

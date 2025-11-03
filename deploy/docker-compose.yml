@@ -259,12 +259,17 @@ services:
       - ConnectionStrings__stemifyidentity=Server=postgres:5432;User Id=postgres;Password=${DB_PASSWORD};Database=stemify_identity
       - ClientApp=https://www.stemifi.com,https://robotsteam.com.vn
       - Cors__Origins=https://www.stemifi.com,https://robotsteam.com.vn
+      - BackendUrl=${IDENTITY_BACKEND_URL}
       # RabbitMQ Configuration (for MassTransit)
       - RabbitMq__Url=${RABBITMQ_URL}
       # OpenIddict Configuration
       - OpenIddict__Authority=http://identity-service:80
       # Client App Configuration
       - ClientApp=https://localhost:3000
+      # Google Authentication
+      - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID}
+      - Authentication__Google__ClientSecret=${GOOGLE_CLIENT_SECRET}
+      - Authentication__Google__RedirectUri=${GOOGLE_REDIRECT_URI}
       # Email Settings
       - EmailSettings__From=${IDENTITY_EMAIL_FROM}
       - EmailSettings__DisplayName=${IDENTITY_EMAIL_DISPLAY_NAME}
