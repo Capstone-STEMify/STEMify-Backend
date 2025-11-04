@@ -15,20 +15,17 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
         private readonly IUserCacheService _userCache;
         private readonly ICurriculumCacheService _curriculumCache;
         private readonly IGrpcOrganizationSubscriptionOrderClient _grpcOrderClient;
-        private readonly IGrpcUserClient _grpcUserClient;
         public CreateClassroomCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             IUserCacheService userCache,
             ICurriculumCacheService curriculumCache,
-            IGrpcOrganizationSubscriptionOrderClient grpcOrderClient,
-            IGrpcUserClient grpcUserClient
+            IGrpcOrganizationSubscriptionOrderClient grpcOrderClient
         )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
             _curriculumCache = curriculumCache ?? throw new ArgumentNullException(nameof(curriculumCache));
             _grpcOrderClient = grpcOrderClient ?? throw new ArgumentNullException(nameof(grpcOrderClient));
-            _grpcUserClient = grpcUserClient;
         }
 
         public async Task<ClassroomModel> Handle(
@@ -68,20 +65,19 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             var classroomEntity = request.ToClassroomEntity();
             classroomEntity.OrganizationId = subscription.OrganizationId;
 
-            if(request.StudentEmails != null && request.StudentEmails.Count > 0)
+            if(request.StudentIds != null && request.StudentIds.Count > 0)
             {
-                var studentIds = await _grpcUserClient.GetUsersByEmailsAsync(request.StudentEmails);
-                foreach (var student in studentIds)
+                foreach (var id in request.StudentIds)
                 {
                     // validate student has license in the subscription
-                    if (!subscription.LicenseAssignmentUserIds.Contains(student.UserId.ToString()))
+                    if (!subscription.LicenseAssignmentUserIds.Contains(id))
                     {
-                        throw new ArgumentException($"The student with email {student.Email} does not have a license assigned in the organization subscription.");
+                        throw new ArgumentException($"The student with id {id} does not have a license assigned in the organization subscription.");
                     }
                 }
-                classroomEntity.ClassroomStudents = studentIds.Select(s => new ClassroomStudent
+                classroomEntity.ClassroomStudents = request.StudentIds.Select(sid => new ClassroomStudent
                 {
-                    StudentId = s.UserId,
+                    StudentId = sid,
                     JoinedAt = DateTime.UtcNow
                 }).ToList(); 
             }

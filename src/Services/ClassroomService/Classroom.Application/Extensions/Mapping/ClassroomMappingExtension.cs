@@ -195,7 +195,7 @@ namespace Classroom.Application.Extensions.Mapping
                 CoverImageUrl = request.CoverImageUrl,
                 CurriculumId = request.CurriculumId,
                 OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
-                StudentEmails = request.StudentEmails.ToList(),
+                StudentIds = request.StudentIds.ToList(),
             };
         }
 
