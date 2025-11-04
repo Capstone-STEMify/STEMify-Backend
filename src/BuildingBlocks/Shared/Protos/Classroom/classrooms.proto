@@ -48,6 +48,7 @@ message CreateClassroomRequest {
 	string teacherId = 7;
 	int32 curriculumId = 8;
 	int32 organizationSubscriptionOrderId = 9;
+	repeated string studentIds = 10;
 }
 
 message UpdateClassroomRequest {
