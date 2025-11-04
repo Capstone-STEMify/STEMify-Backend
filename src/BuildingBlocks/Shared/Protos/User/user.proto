@@ -57,6 +57,7 @@ message GrpcUserResponse {
     string userRole = 6;
 	google.protobuf.StringValue imageUrl = 7;
     UserStatus status = 8;
+    int32 organization_id = 9;
 }
 
 message CheckUserExistsRequest {

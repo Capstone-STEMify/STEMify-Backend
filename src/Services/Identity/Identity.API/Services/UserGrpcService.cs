@@ -42,6 +42,11 @@ namespace Identity.API.Services
                 UserName = result.UserName
             };
 
+            if (result.OrganizationId.HasValue)
+            {
+                response.OrganizationId = result.OrganizationId.Value;
+            }
+
             return response;
         }
 
@@ -83,33 +88,6 @@ namespace Identity.API.Services
             return response;
         }
 
-        public override async Task<PagedUserList> SearchUsersBySubscriptionOrderId(
-            SearchBySubscriptionOrderIdRequest request,
-            ServerCallContext context)
-        {
-            // Deprecated path: delegate to unified SearchUsersQuery
-            var response = await SearchUsers(new SearchUsersRequest
-            {
-                SubscriptionOrderId = request.SubscriptionOrderId,
-                PageNumber = request.PageNumber,
-                PageSize = request.PageSize
-            }, context);
-            return response;
-        }
-
-        public override async Task<PagedUserList> SearchUsersByLicenseType(
-            SearchByLicenseTypeRequest request,
-            ServerCallContext context)
-        {
-            // Deprecated path: delegate to unified SearchUsersQuery
-            var response = await SearchUsers(new SearchUsersRequest
-            {
-                LicenseType = request.LicenseType,
-                PageNumber = request.PageNumber,
-                PageSize = request.PageSize
-            }, context);
-            return response;
-        }
 
         public override async Task<PagedUserList> SearchUsers(
             SearchUsersRequest request,

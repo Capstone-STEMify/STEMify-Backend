@@ -12,10 +12,12 @@ namespace Identity.Application.Users.Queries.GetUserInfo;
 public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInfoDto>
 {
     private readonly IUserRepository _userRepository;
+    private readonly IOrganizationUserRepository _organizationUserRepository;
 
-    public GetUserInfoQueryHandler(IUserRepository userRepository)
+    public GetUserInfoQueryHandler(IUserRepository userRepository, IOrganizationUserRepository organizationUserRepository)
     {
         _userRepository = userRepository;
+        _organizationUserRepository = organizationUserRepository;
     }
 
     public async Task<UserInfoDto> Handle(
@@ -53,6 +55,13 @@ public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInf
                 userInfo.Bio = student.Bio;
                 userInfo.Age = student.GetAge();
                 break;
+        }
+
+        var memberships = await _organizationUserRepository.GetByUserIdAsync(user.Id, true, cancellationToken);
+        var orgId = memberships.FirstOrDefault()?.OrganizationId;
+        if (orgId.HasValue)
+        {
+            userInfo.OrganizationId = orgId.Value;
         }
 
         return userInfo;
