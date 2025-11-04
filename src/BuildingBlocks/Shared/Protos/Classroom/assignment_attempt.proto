@@ -37,7 +37,7 @@ service GrpcAssignmentAttempt {
 }
 
 message CreateAssignmentAttemptRequest {
-	 int32 StudentAssignmentId = 1;
+	 int32 studentAssignmentId = 1;
 	 repeated assignmentQuestionAttempt.CreateAssignmentQuestionAttemptRequest questionAttempts = 2;
  }
 

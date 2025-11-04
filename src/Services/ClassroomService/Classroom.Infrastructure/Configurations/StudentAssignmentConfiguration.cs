@@ -67,10 +67,6 @@ public class StudentAssignmentConfiguration : BaseIntEntityConfiguration<Student
     /// </summary>
     private static void ConfigureDateProperties(EntityTypeBuilder<StudentAssignment> builder)
     {
-        builder.Property(sa => sa.AssignedAt)
-            .IsRequired()
-            .HasDefaultValueSql("GETUTCDATE()");
-
         builder.Property(sa => sa.DueDate)
             .IsRequired(false);
     }

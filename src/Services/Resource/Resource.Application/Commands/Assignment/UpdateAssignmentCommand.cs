@@ -8,7 +8,7 @@ namespace Resource.Application.Commands.Assignment
     public class UpdateAssignmentsCommand : IRequest<GrpcAssignmentModel>
     {
         public int Id { get; set; }
-        public int? SectionId { get; set; }
+        public int? ContentId { get; set; }
         public decimal? PassingScore { get; set; }
         public int? DurationDays { get; set; }
         public List<UpdateAssignmentQuestionModel> AssignmentQuestions { get; set; } = new();

@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Resource.Domain.Entities;
+using Resource.Domain.Enums;
 using System.Reflection;
 
 namespace Resource.Infrastructure.Persistence;
@@ -306,6 +307,13 @@ public partial class ResourceDbContext : DbContext
                 .Property(e => e.Status)
                 .HasDefaultValue(Resource.Domain.Enums.ContentStatus.Draft)
                 .HasConversion<string>();
+
+            entity
+                .Property(x => x.ContentType)
+                .HasConversion<string>()
+                .HasMaxLength(50)
+                .IsRequired()
+                .HasDefaultValue(ContentType.Text);
         });
 
         modelBuilder.Entity<Quiz>(entity =>

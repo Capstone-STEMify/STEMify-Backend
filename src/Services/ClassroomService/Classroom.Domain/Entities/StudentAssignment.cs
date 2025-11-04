@@ -8,7 +8,7 @@ namespace Classroom.Domain.Entities
         public string StudentId { get; set; }
         public int StudentSectionProgressId { get; set; }
         public int AssignmentId { get; set; }
-        public DateTime AssignedAt { get; set; }
+        public DateTime AssignedAt { get; set; } = DateTime.UtcNow;
         public decimal? FinalScore { get; set; }
         public DateTime? DueDate { get; set; }
         public int AttemptCount { get; set; }

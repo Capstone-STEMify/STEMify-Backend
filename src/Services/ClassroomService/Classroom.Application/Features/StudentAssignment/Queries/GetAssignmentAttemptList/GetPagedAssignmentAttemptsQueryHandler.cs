@@ -117,7 +117,7 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetAssignment
                         {
                             Id = quizRes.Id,
                             PassingScore = quizRes.PassingScore,
-                            SectionId = quizRes.SectionId,
+                            ContentId = quizRes.ContentId,
                             TotalScore = quizRes.TotalScore,
                             DurationDays = quizRes.DurationDays
                         }

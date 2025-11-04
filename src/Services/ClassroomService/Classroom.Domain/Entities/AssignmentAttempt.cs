@@ -7,7 +7,7 @@ namespace Classroom.Domain.Entities
     {
         public int StudentAssignmentId { get; set; }
         public string TeacherId { get; set; }
-        public DateTime SubmittedAt { get; set; } = DateTime.Now;
+        public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
         public decimal TotalScore { get; set; }
         public string? Feedback { get; set; }
         public int AttemptNumber { get; set; }

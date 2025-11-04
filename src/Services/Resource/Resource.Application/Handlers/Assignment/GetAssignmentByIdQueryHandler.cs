@@ -33,7 +33,7 @@ namespace Resource.Application.Handlers.Assignment
             var response = new GrpcAssignmentModel
             {
                 Id = assignment.Id,
-                SectionId = assignment.ContentId,
+                ContentId = assignment.ContentId,
                 TotalScore = (double)assignment.TotalScore,
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays,

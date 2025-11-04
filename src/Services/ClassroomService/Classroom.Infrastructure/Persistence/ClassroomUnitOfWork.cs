@@ -94,7 +94,7 @@ namespace Classroom.Infrastructure.Persistence
             Certificates =
                 certificateRepository
                 ?? throw new ArgumentNullException(nameof(certificateRepository));
-            RubricScores = 
+            RubricScores =
                 rubricScoreRepository
                 ?? throw new ArgumentNullException(nameof(rubricScoreRepository));
             AssignmentAttempts =
@@ -103,7 +103,7 @@ namespace Classroom.Infrastructure.Persistence
             AssignmentQuestionAttempts =
                 assignmentQuestionAttemptRepository
                 ?? throw new ArgumentNullException(nameof(assignmentQuestionAttemptRepository));
-            StudentAssignments = 
+            StudentAssignments =
                 studentAssignmentRepository
                 ?? throw new ArgumentNullException(nameof(studentAssignmentRepository));
             StudentQuizzes = studentQuizRepository;

@@ -21,6 +21,12 @@ namespace Classroom.API.Services
             var command = new CreateStudentAssignmentAttemptCommand
             {
                 StudentAssignmentId = request.StudentAssignmentId,
+                AssignmentQuestionAttempts = request.QuestionAttempts.Select(qa => new AssignmentQuestionAttemptCommand
+                {
+                    AssignmentQuestionId = qa.AssignmentQuestionId,
+                    AnswerText = qa.AnswerText,
+                    AnswerFile = qa.AnswerFile?.ToByteArray()
+                }).ToList()
             };
             return await _mediator.Send(command);
         }

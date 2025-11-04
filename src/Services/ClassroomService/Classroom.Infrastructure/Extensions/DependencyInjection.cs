@@ -8,6 +8,7 @@ using Classroom.Infrastructure.Persistence.Repositories;
 using Classroom.Infrastructure.Services.Cache;
 using Classroom.Infrastructure.Services.Grpc;
 using Contracts.Abstractions.Services;
+using Infrastructure.Abstractions.Services.Cloudinary;
 using Infrastructure.Abstractions.Services.File;
 using Infrastructure.Extensions;
 using Microsoft.Extensions.Configuration;
@@ -37,6 +38,8 @@ namespace Classroom.Infrastructure.Extensions
 
             services.AddScoped<IClassroomUnitOfWork, ClassroomUnitOfWork>();
 
+            services.AddScoped<ICloudinaryService, CloudinaryService>();
+
             services.AddScoped<IFileReader, FileReader>();
 
             services.AddScoped<IAnnoucementRepository, AnnoucementRepository>();
@@ -49,6 +52,10 @@ namespace Classroom.Infrastructure.Extensions
             services.AddScoped<IStudentQuizRepository, StudentQuizRepository>();
             services.AddScoped<IQuizAttemptRepository, QuizAttemptRepository>();
             services.AddScoped<IClassroomStudentRepository, ClassroomStudentRepository>();
+            services.AddScoped<IRubricScoreRepository, RubricScoreRepository>();
+            services.AddScoped<IAssignmentAttemptRepository, AssignmentAttemptRepository>();
+            services.AddScoped<IAssignmentQuestionAttemptRepository, AssignmentQuestionAttemptRepository>();
+            services.AddScoped<IStudentAssignmentRepository, StudentAssignmentRepository>();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];

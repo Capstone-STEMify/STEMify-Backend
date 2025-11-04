@@ -55,7 +55,7 @@ namespace Resource.Application.Handlers.Content
             var paged = await _unitOfWork.Contents.GetByPageFilter(
                 pageRequest,
                 sortExpression: sortExpression,
-                projectionFunc: c => c.Include(c => c.Quiz),
+                projectionFunc: c => c.Include(c => c.Quiz).Include(c => c.Assignment),
                 predicate: predicate,
                 cancellationToken: cancellationToken
             );
@@ -94,6 +94,14 @@ namespace Resource.Application.Handlers.Content
                     contentResponse.TotalMarks = (long?)content.Quiz.TotalMarks;
                     contentResponse.QuizDescription = content.Quiz.Description;
                     contentResponse.DurationDays = content.Quiz.DurationDays;
+                }
+                else if (content.Assignment != null)
+                {
+                    contentResponse.AssignmentId = content.Assignment.Id;
+                    contentResponse.TotalMarks = (long)content.Assignment.TotalScore;
+                    contentResponse.PassingMarks = (long)content.Assignment.PassingScore;
+                    if (content.Assignment.DurationDays.HasValue)
+                        contentResponse.DurationDays = content.Assignment.DurationDays.Value;
                 }
 
                 response.Items.Add(contentResponse);

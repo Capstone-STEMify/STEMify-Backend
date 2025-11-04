@@ -2,6 +2,7 @@
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
+using Classroom.Application.Specifications.AssignmentAttempt;
 using Classroom.Domain.Entities;
 using Classroom.Domain.Enums;
 using MediatR;
@@ -34,7 +35,8 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.UpdateStuden
 
         public async Task<GrpcAssignmentAttemptResponse> Handle(UpdateStudentAssignmentAttemptCommand request, CancellationToken cancellationToken)
         {
-            var assignmentAttempt = await _unitOfWork.AssignmentAttempts.FindByIdAsync(request.Id, cancellationToken);
+            var spec = new GetAssignmentAttemptByIdSpecification(request.Id);
+            var assignmentAttempt = await _unitOfWork.AssignmentAttempts.FirstOrDefaultAsync(spec, cancellationToken);
 
             if (assignmentAttempt == null)
             {

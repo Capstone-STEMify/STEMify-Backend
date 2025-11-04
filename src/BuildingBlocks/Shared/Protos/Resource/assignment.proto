@@ -38,7 +38,7 @@ service GrpcAssignmentService {
 }
 
 message CreateAssignmentRequest {
-    int32 sectionId = 1;
+    int32 contentId = 1;
     double passingScore = 2;
     google.protobuf.Int32Value durationDays = 3;
     repeated assignment_question.CreateAssignmentQuestionRequest questions = 4;
@@ -46,7 +46,7 @@ message CreateAssignmentRequest {
 
 message UpdateAssignmentRequest {
     int32 id = 1;
-    google.protobuf.Int32Value sectionId = 2;
+    google.protobuf.Int32Value contentId = 2;
     google.protobuf.DoubleValue passingScore = 3;
     google.protobuf.Int32Value durationDays = 4;
     repeated assignment_question.UpdateAssignmentQuestionRequest questions = 5;
@@ -62,7 +62,7 @@ message DeleteAssignmentRequest {
 
 message GrpcAssignmentModel {
     int32 id = 1;
-    int32 sectionId = 2;
+    int32 contentId = 2;
     double totalScore = 3;
     double passingScore = 4;
     google.protobuf.Int32Value durationDays = 5;
@@ -71,7 +71,7 @@ message GrpcAssignmentModel {
 
 message GrpcAssignment {
     int32 id = 1;
-    int32 sectionId = 2;
+    int32 contentId = 2;
     double totalScore = 3;
     double passingScore = 4;
     google.protobuf.Int32Value durationDays = 5;

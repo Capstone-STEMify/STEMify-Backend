@@ -68,9 +68,6 @@ public class AssignmentAttemptConfiguration : BaseIntEntityConfiguration<Assignm
     /// </summary>
     private static void ConfigureDateProperties(EntityTypeBuilder<AssignmentAttempt> builder)
     {
-        builder.Property(aa => aa.SubmittedAt)
-            .IsRequired()
-            .HasDefaultValueSql("GETUTCDATE()");
     }
 
     /// <summary>
