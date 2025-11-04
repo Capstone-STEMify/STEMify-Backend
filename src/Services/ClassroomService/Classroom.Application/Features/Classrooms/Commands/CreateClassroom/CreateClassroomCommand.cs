@@ -14,5 +14,6 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
         public DateOnly EndDate { get; set; }
         public Guid TeacherId { get; set; }
         public string? CoverImageUrl { get; set; }
+        public List<string> StudentEmails { get; set; } = [];
     }
 }

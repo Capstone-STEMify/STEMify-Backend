@@ -3,6 +3,7 @@ using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
+using Classroom.Domain.Entities;
 using MediatR;
 
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
@@ -14,17 +15,20 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
         private readonly IUserCacheService _userCache;
         private readonly ICurriculumCacheService _curriculumCache;
         private readonly IGrpcOrganizationSubscriptionOrderClient _grpcOrderClient;
+        private readonly IGrpcUserClient _grpcUserClient;
         public CreateClassroomCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             IUserCacheService userCache,
             ICurriculumCacheService curriculumCache,
-            IGrpcOrganizationSubscriptionOrderClient grpcOrderClient
+            IGrpcOrganizationSubscriptionOrderClient grpcOrderClient,
+            IGrpcUserClient grpcUserClient
         )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
             _curriculumCache = curriculumCache ?? throw new ArgumentNullException(nameof(curriculumCache));
             _grpcOrderClient = grpcOrderClient ?? throw new ArgumentNullException(nameof(grpcOrderClient));
+            _grpcUserClient = grpcUserClient;
         }
 
         public async Task<ClassroomModel> Handle(
@@ -63,6 +67,24 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             // Convert the CreateClassroomModel to a Classroom entity
             var classroomEntity = request.ToClassroomEntity();
             classroomEntity.OrganizationId = subscription.OrganizationId;
+
+            if(request.StudentEmails != null && request.StudentEmails.Count > 0)
+            {
+                var studentIds = await _grpcUserClient.GetUsersByEmailsAsync(request.StudentEmails);
+                foreach (var student in studentIds)
+                {
+                    // validate student has license in the subscription
+                    if (!subscription.LicenseAssignmentUserIds.Contains(student.UserId.ToString()))
+                    {
+                        throw new ArgumentException($"The student with email {student.Email} does not have a license assigned in the organization subscription.");
+                    }
+                }
+                classroomEntity.ClassroomStudents = studentIds.Select(s => new ClassroomStudent
+                {
+                    StudentId = s.UserId,
+                    JoinedAt = DateTime.UtcNow
+                }).ToList(); 
+            }
 
             // generate class code
             classroomEntity.ClassCode = GenerateClassCode(classroomEntity.Name);

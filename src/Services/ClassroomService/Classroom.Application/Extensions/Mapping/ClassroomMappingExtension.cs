@@ -194,7 +194,8 @@ namespace Classroom.Application.Extensions.Mapping
                     : throw new FormatException("TeacherId is not a valid GUID"),
                 CoverImageUrl = request.CoverImageUrl,
                 CurriculumId = request.CurriculumId,
-                OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId
+                OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
+                StudentEmails = request.StudentEmails.ToList(),
             };
         }
 
