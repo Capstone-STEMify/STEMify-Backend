@@ -18,7 +18,7 @@ namespace Classroom.Application.Specifications.StudentProgress
         {
             Query.Where(sp => sp.Id == id)
                 .Include(sp => sp.LessonProgress)
-                    .ThenInclude(lp => lp.Enrollment);
+                    .ThenInclude(lp => lp.CourseEnrollment);
         }
     }
 }

@@ -68,3 +68,11 @@ message GrpcAssignmentModel {
     google.protobuf.Int32Value durationDays = 5;
     repeated assignment_question.GrpcAssignmentQuestionModel questions = 6;
 }
+
+message GrpcAssignment {
+    int32 id = 1;
+    int32 sectionId = 2;
+    double totalScore = 3;
+    double passingScore = 4;
+    google.protobuf.Int32Value durationDays = 5;
+}

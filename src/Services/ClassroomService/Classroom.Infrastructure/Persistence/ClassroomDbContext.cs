@@ -23,6 +23,10 @@ namespace Classroom.Infrastructure.Persistence
         public DbSet<QuizQuestionAttempt> QuizQuestionAttempts { get; set; }
         public DbSet<AnswerAttempt> AnswerAttempts { get; set; }
         public DbSet<ClassroomStudent> ClassroomStudents { get; set; }
+        public DbSet<StudentAssignment> StudentAssignments { get; set; }
+        public DbSet<RubricScore> RubricScores { get; set; }
+        public DbSet<AssignmentQuestionAttempt> AssignmentQuestionAttempts { get; set; }
+        public DbSet<AssignmentAttempt> AssignmentAttempts { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

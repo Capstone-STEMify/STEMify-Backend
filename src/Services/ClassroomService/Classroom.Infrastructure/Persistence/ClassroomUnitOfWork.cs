@@ -41,6 +41,10 @@ namespace Classroom.Infrastructure.Persistence
         public IStudentQuizRepository StudentQuizzes { get; }
         public IQuizAttemptRepository QuizAttempts { get; }
         public IClassroomStudentRepository ClassroomStudents { get; }
+        public IRubricScoreRepository RubricScores { get; }
+        public IAssignmentQuestionAttemptRepository AssignmentQuestionAttempts { get; }
+        public IAssignmentAttemptRepository AssignmentAttempts { get; }
+        public IStudentAssignmentRepository StudentAssignments { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -59,6 +63,10 @@ namespace Classroom.Infrastructure.Persistence
             ISectionProgressRepository sectionProgressRepository,
             IStudentQuizRepository studentQuizRepository,
             IQuizAttemptRepository quizAttemptRepository,
+            IRubricScoreRepository rubricScoreRepository,
+            IAssignmentAttemptRepository assignmentAttemptRepository,
+            IAssignmentQuestionAttemptRepository assignmentQuestionAttemptRepository,
+            IStudentAssignmentRepository studentAssignmentRepository,
             IClassroomStudentRepository classroomStudentRepository
         )
         {
@@ -86,6 +94,18 @@ namespace Classroom.Infrastructure.Persistence
             Certificates =
                 certificateRepository
                 ?? throw new ArgumentNullException(nameof(certificateRepository));
+            RubricScores = 
+                rubricScoreRepository
+                ?? throw new ArgumentNullException(nameof(rubricScoreRepository));
+            AssignmentAttempts =
+                assignmentAttemptRepository
+                ?? throw new ArgumentNullException(nameof(assignmentAttemptRepository));
+            AssignmentQuestionAttempts =
+                assignmentQuestionAttemptRepository
+                ?? throw new ArgumentNullException(nameof(assignmentQuestionAttemptRepository));
+            StudentAssignments = 
+                studentAssignmentRepository
+                ?? throw new ArgumentNullException(nameof(studentAssignmentRepository));
             StudentQuizzes = studentQuizRepository;
             QuizAttempts = quizAttemptRepository;
             ClassroomStudents = classroomStudentRepository;

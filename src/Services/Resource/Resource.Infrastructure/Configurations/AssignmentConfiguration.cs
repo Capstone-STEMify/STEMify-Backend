@@ -10,7 +10,7 @@ namespace Resource.Infrastructure.Configurations
         {
             base.Configure(builder);
 
-            builder.Property(x => x.SectionId)
+            builder.Property(x => x.ContentId)
                 .IsRequired();
 
             builder.Property(x => x.TotalScore)
@@ -25,18 +25,13 @@ namespace Resource.Infrastructure.Configurations
                 .IsRequired(false);
 
             // Relationships
-            builder.HasOne(x => x.Section)
-                .WithMany(s => s.Assignments)
-                .HasForeignKey(x => x.SectionId)
-                .OnDelete(DeleteBehavior.Cascade);
-
             builder.HasMany(x => x.AssignmentQuestions)
                 .WithOne(q => q.Assignment)
                 .HasForeignKey(q => q.AssignmentId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             // Indexes
-            builder.HasIndex(x => x.SectionId)
+            builder.HasIndex(x => x.ContentId)
                 .HasDatabaseName("IX_Assignment_SectionId");
         }
     }

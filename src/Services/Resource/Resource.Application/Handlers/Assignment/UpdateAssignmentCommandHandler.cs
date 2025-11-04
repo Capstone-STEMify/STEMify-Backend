@@ -27,7 +27,7 @@ namespace Resource.Application.Handlers.Assignment
                 if (section == null)
                     throw new KeyNotFoundException($"Section with ID {request.SectionId} not found.");
 
-                assignment.SectionId = request.SectionId.Value;
+                assignment.ContentId = request.SectionId.Value;
             }
 
             if (request.PassingScore.HasValue)
@@ -87,7 +87,7 @@ namespace Resource.Application.Handlers.Assignment
             var response = new GrpcAssignmentModel
             {
                 Id = assignment.Id,
-                SectionId = assignment.SectionId,
+                SectionId = assignment.ContentId,
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays ?? 0,
                 TotalScore = (double)assignment.TotalScore

@@ -242,6 +242,8 @@ app.MapGrpcService<CertificateGrpcService>();
 app.MapGrpcService<StudentQuizGrpcService>();
 app.MapGrpcService<QuizAttemptGrpcService>();
 app.MapGrpcService<ClassroomStudentGrpcService>();
+app.MapGrpcService<StudentAssignmentGrpcService>();
+app.MapGrpcService<AssignmentAttemptGrpcService>();
 
 //app.MapControllers();
 

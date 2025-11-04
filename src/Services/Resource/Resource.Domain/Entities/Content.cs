@@ -22,5 +22,6 @@ namespace Resource.Domain.Entities
         // Navigation properties
         public virtual Section Section { get; set; } = null!;
         public virtual Quiz? Quiz { get; set; }
+        public virtual Assignment? Assignment { get; set; }
     }
 }

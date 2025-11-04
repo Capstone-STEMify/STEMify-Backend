@@ -25,7 +25,7 @@ namespace Resource.Application.Handlers.Assignment
 
             var assignment = new Domain.Entities.Assignment
             {
-                SectionId = request.SectionId,
+                ContentId = request.SectionId,
                 PassingScore = request.PassingScore,
                 DurationDays = request.DurationDays,
                 AssignmentQuestions = request.AssignmentQuestions.Select(q => new Domain.Entities.AssignmentQuestion
@@ -43,7 +43,7 @@ namespace Resource.Application.Handlers.Assignment
             var responses = new GrpcAssignmentModel
             {
                 Id = assignment.Id,
-                SectionId = assignment.SectionId,
+                SectionId = assignment.ContentId,
                 TotalScore = (double)assignment.TotalScore,
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays ?? 0,

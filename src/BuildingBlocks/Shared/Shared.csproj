@@ -21,6 +21,12 @@
     <None Remove="Protos\Resource\curriculum_course.proto" />
     <Protobuf Include="Protos\Cart\cart.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\certificates.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Classroom\assignment_question_attempt.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Classroom\assignment_attempt.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Classroom\student_assignment.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\Classroom\rubric_score.proto">
+      <GrpcServices>Both</GrpcServices>
+    </Protobuf>
     <Protobuf Include="Protos\Classroom\curriculum_enrollments.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Order\license_assignment.proto">
       <GrpcServices>Both</GrpcServices>
