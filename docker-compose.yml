@@ -38,7 +38,7 @@ services:
     image: redis:latest
     ports:
       - 6379:6379
-    command: [ 'redis-server', '--appendonly', 'yes' ]
+    command: ['redis-server', '--appendonly', 'yes']
     volumes:
       - redis-data:/data
   redis-commander:
@@ -283,6 +283,7 @@ services:
       - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
       - OTEL_SERVICE_NAME=identity-api-service
       - OTEL_RESOURCE_ATTRIBUTES=service.name=identity-api-service,service.version=1.0.0
+      - GrpcServices__OrderService__Address=http://order-service:5006
     ports:
       - 7002:80
       - 5002:5002
@@ -344,6 +345,7 @@ services:
       - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
       - OTEL_SERVICE_NAME=identity-service
       - OTEL_RESOURCE_ATTRIBUTES=service.name=identity-service,service.version=1.0.0
+      - RabbitMq__Url=${RABBITMQ_URL}
     ports:
       - 5000:80
     depends_on:
@@ -438,7 +440,7 @@ services:
       - Kestrel__Endpoints__Grpc__Protocols=Http2
       - Kestrel__Endpoints__Grpc__Url=http://+:5009
       # MongoDB configuration
-      - MongoDb__ConnectionString=${MONGODB_CONNECTION_STRING}
+      - MongoDb__ConnectionString=mongodb://root:mongopw@mongo
       - MongoDb__DatabaseName=stemify_emulator
       # Redis configuration
       - RedisConfig__Host=redis
@@ -465,13 +467,13 @@ services:
   # ========================================
   # MONITORING STACK
   # ========================================
-  
+
   # Prometheus - Metrics Collection
   prometheus:
     image: prom/prometheus:v3.5.0
     container_name: stemify-prometheus
     ports:
-      - "9090:9090"
+      - '9090:9090'
     volumes:
       - ./config/prometheus:/etc/prometheus:ro
       - prometheus_data:/prometheus
@@ -489,7 +491,7 @@ services:
     image: prom/alertmanager:v0.27.0
     container_name: stemify-alertmanager
     ports:
-      - "9093:9093"
+      - '9093:9093'
     volumes:
       - ./config/alertmanager:/etc/alertmanager:ro
       - alertmanager_data:/alertmanager
@@ -504,7 +506,7 @@ services:
     image: grafana/grafana:latest
     container_name: stemify-grafana
     ports:
-      - "3000:3000"
+      - '3001:3001'
     volumes:
       - grafana_data:/var/lib/grafana
       - ./config/grafana/config:/etc/grafana:ro
@@ -524,15 +526,15 @@ services:
     image: otel/opentelemetry-collector-contrib:latest
     container_name: stemify-otelcollector
     ports:
-      - "8888:8888"   # Prometheus metrics
-      - "8889:8889"   # Prometheus exporter
-      - "4317:4317"   # OTLP gRPC receiver
-      - "4318:4318"   # OTLP HTTP receiver
+      - '8888:8888' # Prometheus metrics
+      - '8889:8889' # Prometheus exporter
+      - '4317:4317' # OTLP gRPC receiver
+      - '4318:4318' # OTLP HTTP receiver
     volumes:
       - ./config/otelcollector:/etc/otelcol-contrib:ro
     environment:
       - PROMETHEUS_ENDPOINT=http://prometheus:9090/api/v1/write
-    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    command: ['--config=/etc/otelcol-contrib/config.yaml']
     restart: unless-stopped
     depends_on:
       - prometheus
