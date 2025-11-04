@@ -18,4 +18,7 @@ public enum UserRole
 
     [Description("Admin")]
     Admin = 4,
+
+    [Description("Organization Admin")]
+    OrganizationAdmin = 5,
 }

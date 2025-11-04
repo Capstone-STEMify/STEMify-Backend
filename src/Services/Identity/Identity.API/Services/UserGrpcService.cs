@@ -5,6 +5,7 @@ using Identity.Application.Users.Commands.DeleteUser;
 using Identity.Application.Users.Commands.UpdateUser;
 using Identity.Application.Users.Queries.GetAllUsers;
 using Identity.Application.Users.Queries.GetUserInfo;
+using Identity.Application.Users.Queries.SearchUsers;
 using MediatR;
 using Shared.Protos.User;
 
@@ -40,6 +41,11 @@ namespace Identity.API.Services
                 Status = (UserStatus) result.Status,
                 UserName = result.UserName
             };
+
+            if (result.OrganizationId.HasValue)
+            {
+                response.OrganizationId = result.OrganizationId.Value;
+            }
 
             return response;
         }
@@ -80,6 +86,59 @@ namespace Identity.API.Services
             };
 
             return response;
+        }
+
+
+        public override async Task<PagedUserList> SearchUsers(
+            SearchUsersRequest request,
+            ServerCallContext context)
+        {
+            var unifiedQuery = new SearchUsersQuery
+            {
+                SubscriptionOrderId = request.SubscriptionOrderId > 0 ? request.SubscriptionOrderId : null,
+                LicenseType = string.IsNullOrWhiteSpace(request.LicenseType) ? null : request.LicenseType,
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize
+            };
+
+            var result = await _mediator.Send(unifiedQuery, context.CancellationToken);
+
+            var response = new PagedUserList
+            {
+                PageNumber = result.Page,
+                PageSize = result.PageSize,
+                TotalCount = result.TotalCount,
+                TotalPages = result.TotalPages,
+                Items =
+                {
+                    result.Items.Select(user => new GrpcUserResponse
+                    {
+                        UserId = user.Id.ToString(),
+                        FirstName = user.FirstName ?? string.Empty,
+                        LastName = user.LastName ?? string.Empty,
+                        UserName = user.UserName ?? string.Empty,
+                        Email = user.Email,
+                        UserRole = user.UserType,
+                        Status = MapStatus(user.Status)
+                    })
+                }
+            };
+
+            return response;
+        }
+
+        private static UserStatus MapStatus(string status)
+        {
+            if (string.IsNullOrWhiteSpace(status)) return UserStatus.Pending;
+            switch (status.Trim().ToUpperInvariant())
+            {
+                case "PENDING": return UserStatus.Pending;
+                case "ACTIVE": return UserStatus.Active;
+                case "DISABLED": return UserStatus.Disabled;
+                case "DELETED": return UserStatus.Deleted;
+                case "LOCKED": return UserStatus.Locked;
+                default: return UserStatus.Pending;
+            }
         }
 
         public override async Task<Shared.Protos.User.CreateUserResponse> CreateUser(

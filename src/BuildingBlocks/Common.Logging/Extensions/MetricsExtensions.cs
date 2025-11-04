@@ -113,49 +113,44 @@ public static class MetricsExtensions
     );
 
     // Helper methods for common operations
-    public static void RecordUserRegistration(string userId, string userType)
+    // FIXED: Removed high-cardinality labels (user_id, order_id, payment_id) to prevent cardinality explosion
+    // Best Practice: Only use low-cardinality labels (user_type, order_type, payment_method, etc.)
+    public static void RecordUserRegistration(string userType)
     {
-        UserRegistrations.Add(1, new KeyValuePair<string, object?>("user_id", userId),
-                                    new KeyValuePair<string, object?>("user_type", userType));
+        UserRegistrations.Add(1, new KeyValuePair<string, object?>("user_type", userType));
     }
 
-    public static void RecordUserLogin(string userId, string loginMethod)
+    public static void RecordUserLogin(string loginMethod, string status = "success")
     {
-        UserLogins.Add(1, new KeyValuePair<string, object?>("user_id", userId),
-                             new KeyValuePair<string, object?>("login_method", loginMethod));
+        UserLogins.Add(1, new KeyValuePair<string, object?>("login_method", loginMethod),
+                             new KeyValuePair<string, object?>("status", status));
     }
 
-    public static void RecordOrderCreated(string orderId, string orderType, decimal amount)
+    public static void RecordOrderCreated(string orderType)
     {
-        OrdersCreated.Add(1, new KeyValuePair<string, object?>("order_id", orderId),
-                                new KeyValuePair<string, object?>("order_type", orderType),
-                                new KeyValuePair<string, object?>("amount", amount));
+        OrdersCreated.Add(1, new KeyValuePair<string, object?>("order_type", orderType));
     }
 
-    public static void RecordOrderCompleted(string orderId, string orderType)
+    public static void RecordOrderCompleted(string orderType)
     {
-        OrdersCompleted.Add(1, new KeyValuePair<string, object?>("order_id", orderId),
-                                 new KeyValuePair<string, object?>("order_type", orderType));
+        OrdersCompleted.Add(1, new KeyValuePair<string, object?>("order_type", orderType));
     }
 
-    public static void RecordOrderFailed(string orderId, string orderType, string reason)
+    public static void RecordOrderFailed(string orderType, string reason)
     {
-        OrdersFailed.Add(1, new KeyValuePair<string, object?>("order_id", orderId),
-                               new KeyValuePair<string, object?>("order_type", orderType),
+        OrdersFailed.Add(1, new KeyValuePair<string, object?>("order_type", orderType),
                                new KeyValuePair<string, object?>("failure_reason", reason));
     }
 
-    public static void RecordPaymentProcessed(string paymentId, string paymentMethod, decimal amount)
+    public static void RecordPaymentProcessed(string paymentMethod, string currency = "VND")
     {
-        PaymentsProcessed.Add(1, new KeyValuePair<string, object?>("payment_id", paymentId),
-                                    new KeyValuePair<string, object?>("payment_method", paymentMethod),
-                                    new KeyValuePair<string, object?>("amount", amount));
+        PaymentsProcessed.Add(1, new KeyValuePair<string, object?>("payment_method", paymentMethod),
+                                    new KeyValuePair<string, object?>("currency", currency));
     }
 
-    public static void RecordPaymentFailed(string paymentId, string paymentMethod, string reason)
+    public static void RecordPaymentFailed(string paymentMethod, string reason)
     {
-        PaymentsFailed.Add(1, new KeyValuePair<string, object?>("payment_id", paymentId),
-                                 new KeyValuePair<string, object?>("payment_method", paymentMethod),
+        PaymentsFailed.Add(1, new KeyValuePair<string, object?>("payment_method", paymentMethod),
                                  new KeyValuePair<string, object?>("failure_reason", reason));
     }
 

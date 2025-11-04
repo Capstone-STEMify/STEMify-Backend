@@ -40,6 +40,12 @@ service GrpcUser{
             get: "/api/users/exists"
         };
     }
+    
+    rpc SearchUsers (SearchUsersRequest) returns (PagedUserList) {
+        option (google.api.http) = {
+            get: "/api/users/search"
+        };
+    }
 }
 
 message GrpcUserResponse {
@@ -51,6 +57,7 @@ message GrpcUserResponse {
     string userRole = 6;
 	google.protobuf.StringValue imageUrl = 7;
     UserStatus status = 8;
+    int32 organization_id = 9;
 }
 
 message CheckUserExistsRequest {
@@ -133,4 +140,13 @@ enum UserStatus {
     DISABLED = 3;
     DELETED = 4;
     LOCKED = 5;
+}
+
+
+
+message SearchUsersRequest {
+    int32 subscription_order_id = 1;
+    string license_type = 2;
+    int32 page_number = 3;
+    int32 page_size = 4;
 }
