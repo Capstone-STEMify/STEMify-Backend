@@ -82,6 +82,9 @@ namespace Resource.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("ContentId")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("DurationDays")
                         .HasColumnType("integer");
 
@@ -90,9 +93,6 @@ namespace Resource.Infrastructure.Migrations
                         .HasColumnType("numeric")
                         .HasDefaultValue(80m);
 
-                    b.Property<int>("SectionId")
-                        .HasColumnType("integer");
-
                     b.Property<decimal>("TotalScore")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("numeric")
@@ -100,7 +100,8 @@ namespace Resource.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SectionId")
+                    b.HasIndex("ContentId")
+                        .IsUnique()
                         .HasDatabaseName("IX_Assignment_SectionId");
 
                     b.ToTable("Assignments");
@@ -158,8 +159,12 @@ namespace Resource.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("ContentType")
-                        .HasColumnType("integer");
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasDefaultValue("Text");
 
                     b.Property<string>("FileName")
                         .HasColumnType("text");
@@ -866,13 +871,13 @@ namespace Resource.Infrastructure.Migrations
 
             modelBuilder.Entity("Resource.Domain.Entities.Assignment", b =>
                 {
-                    b.HasOne("Resource.Domain.Entities.Section", "Section")
-                        .WithMany("Assignments")
-                        .HasForeignKey("SectionId")
+                    b.HasOne("Resource.Domain.Entities.Content", "Content")
+                        .WithOne("Assignment")
+                        .HasForeignKey("Resource.Domain.Entities.Assignment", "ContentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Section");
+                    b.Navigation("Content");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.AssignmentQuestion", b =>
@@ -1130,6 +1135,8 @@ namespace Resource.Infrastructure.Migrations
 
             modelBuilder.Entity("Resource.Domain.Entities.Content", b =>
                 {
+                    b.Navigation("Assignment");
+
                     b.Navigation("Quiz");
                 });
 
@@ -1189,8 +1196,6 @@ namespace Resource.Infrastructure.Migrations
 
             modelBuilder.Entity("Resource.Domain.Entities.Section", b =>
                 {
-                    b.Navigation("Assignments");
-
                     b.Navigation("Contents");
                 });
 

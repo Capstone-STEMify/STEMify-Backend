@@ -86,8 +86,7 @@ public class StudentAssignmentConfiguration : BaseIntEntityConfiguration<Student
             .HasDefaultValue(0);
 
         builder.Property(sa => sa.MaxAttemptAllowed)
-            .IsRequired()
-            .HasDefaultValue(1);
+            .IsRequired(false);
 
         builder.Property(sa => sa.Status)
             .IsRequired()
