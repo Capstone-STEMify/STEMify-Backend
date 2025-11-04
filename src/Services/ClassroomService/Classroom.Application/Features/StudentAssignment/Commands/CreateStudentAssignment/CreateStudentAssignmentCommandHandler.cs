@@ -26,7 +26,6 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
                 AssignedAt = DateTime.UtcNow,
                 MaxAttemptAllowed = request.MaxAttemptAllowed,
                 DueDate = request.DueDate,
-                AttemptCount = 0,
                 Status = Domain.Enums.StudentAssignmentStatus.Assigned,
                 StudentSectionProgressId = request.StudentSectionProgressId,
             };
