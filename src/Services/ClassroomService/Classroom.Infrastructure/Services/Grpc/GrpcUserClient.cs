@@ -40,5 +40,22 @@ namespace Classroom.Infrastructure.Services.Grpc
 
             return userModel;
         }
+
+        public async Task<List<UserModel>> GetUsersByEmailsAsync(List<string> emails)
+        {
+            _logger.LogInformation("Calling GRPC Service to get users by emails: {email}", emails);
+
+            var request = new CheckUserExistsRequest();
+            request.Emails.AddRange(emails);
+
+            var response = await _client.CheckUserExistsAsync(request);
+
+            var userModels = response.Results.Select(user => new UserModel
+            {
+                UserId = user.UserId,
+                Email = user.Email,
+            }).ToList();
+            return userModels;
+        }
     }
 }

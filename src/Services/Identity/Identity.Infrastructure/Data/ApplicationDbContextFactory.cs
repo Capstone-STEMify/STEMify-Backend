@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Identity.Infrastructure.Data;
 
@@ -18,6 +20,12 @@ public class ApplicationDbContextFactory : IDesignTimeDbContextFactory<Applicati
             "Host=localhost;Database=STEMifyIdentity;Username=postgres;Password=12345;Include Error Detail=true;"
         );
 
-        return new ApplicationDbContext(optionsBuilder.Options);
+        // Create a minimal service provider for design-time (migrations)
+        var serviceCollection = new ServiceCollection();
+        serviceCollection.AddLogging(builder => builder.AddConsole());
+        
+        var serviceProvider = serviceCollection.BuildServiceProvider();
+
+        return new ApplicationDbContext(optionsBuilder.Options, serviceProvider);
     }
 }

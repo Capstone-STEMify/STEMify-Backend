@@ -3,6 +3,7 @@ using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
+using Classroom.Domain.Entities;
 using MediatR;
 
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
@@ -62,6 +63,24 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 
             // Convert the CreateClassroomModel to a Classroom entity
             var classroomEntity = request.ToClassroomEntity();
+            classroomEntity.OrganizationId = subscription.OrganizationId;
+
+            if(request.StudentIds != null && request.StudentIds.Count > 0)
+            {
+                foreach (var id in request.StudentIds)
+                {
+                    // validate student has license in the subscription
+                    if (!subscription.LicenseAssignmentUserIds.Contains(id))
+                    {
+                        throw new ArgumentException($"The student with id {id} does not have a license assigned in the organization subscription.");
+                    }
+                }
+                classroomEntity.ClassroomStudents = request.StudentIds.Select(sid => new ClassroomStudent
+                {
+                    StudentId = sid,
+                    JoinedAt = DateTime.UtcNow
+                }).ToList(); 
+            }
 
             // generate class code
             classroomEntity.ClassCode = GenerateClassCode(classroomEntity.Name);

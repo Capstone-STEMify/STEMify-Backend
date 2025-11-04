@@ -212,6 +212,9 @@ namespace Classroom.Infrastructure.Migrations
                         .HasColumnType("varchar(255)")
                         .HasComment("Classroom display name");
 
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("OrganizationSubscriptionOrderId")
                         .HasColumnType("integer");
 
@@ -368,6 +371,8 @@ namespace Classroom.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClassroomId");
 
                     b.HasIndex("StudentId", "CurriculumId");
 
@@ -808,6 +813,15 @@ namespace Classroom.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("CurriculumEnrollment");
+                });
+
+            modelBuilder.Entity("Classroom.Domain.Entities.CurriculumEnrollment", b =>
+                {
+                    b.HasOne("Classroom.Domain.Entities.Classroom", "Classroom")
+                        .WithMany()
+                        .HasForeignKey("ClassroomId");
+
+                    b.Navigation("Classroom");
                 });
 
             modelBuilder.Entity("Classroom.Domain.Entities.QuizAttempt", b =>

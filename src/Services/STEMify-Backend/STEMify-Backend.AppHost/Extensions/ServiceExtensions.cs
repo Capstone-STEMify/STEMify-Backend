@@ -1,4 +1,10 @@
 ﻿using Microsoft.Extensions.Hosting;
+using Projects;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace STEMifyBackend.AppHost.Extensions
 {
@@ -37,7 +43,7 @@ namespace STEMifyBackend.AppHost.Extensions
 
             // Add RabbitMQ for messaging (required for Payment Service Saga pattern)
             var rabbitmq = builder.AddRabbitMQ("messaging")
-                .WithManagementPlugin(); // Adds management UI at http://localhost:15672 (guest/guest)
+                .WithManagementPlugin(); 
 
             // External observability stack (production)
             var prometheus = builder.AddContainer("prometheus", "prom/prometheus", "v3.5.0")
@@ -101,8 +107,10 @@ namespace STEMifyBackend.AppHost.Extensions
                 .AddProject<Projects.Identity_Web>("identity")
                 .WithExternalHttpEndpoints()
                 .WithReference(identityDb)
-                .WaitFor(postgres) // Wait for PostgreSQL container first
+                .WithReference(rabbitmq)
+                .WaitFor(postgres) 
                 .WaitFor(identityDb)
+                .WaitFor(rabbitmq) 
                 .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
                 .WithEnvironment("Observability__ExternalStackEnabled", "true"); 
 
@@ -111,9 +119,11 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithExternalHttpEndpoints()
                 .WithReference(identityDb)
                 .WithReference(identityService)
+                .WithReference(rabbitmq) 
                 .WaitFor(postgres)
                 .WaitFor(identityDb)
                 .WaitFor(identityService)
+                .WaitFor(rabbitmq)
                 .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
                 .WithEnvironment("Observability__ExternalStackEnabled", "true");
 
@@ -219,7 +229,6 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithReference(notificationApiService)
                 .WithReference(emulatorApiService)
                 .WaitFor(identityService)
-                .WaitFor(identityApiService)
                 .WaitFor(resourceApiService)
                 .WaitFor(classroomService)
                 .WaitFor(notificationApiService)

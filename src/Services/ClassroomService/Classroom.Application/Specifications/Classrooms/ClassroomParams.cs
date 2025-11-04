@@ -14,6 +14,7 @@ namespace Classroom.Application.Specifications.Classrooms
         }
         public Guid? TeacherId { get; set; }
         public int? CurriculumId { get; set; }
+        public int? OrganizationId { get; set; }
         public int? OrganizationSubscriptionOrderId { get; set; }
         public string? StudentId { get; set; }
         public ClassroomStatus? Status { get; set; }

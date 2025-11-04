@@ -21,9 +21,6 @@ public class DatabaseInitializationHostedService(
         {
             logger.LogInformation("Starting background database initialization...");
 
-            // Wait for app to be partially initialized
-            await Task.Delay(1000, stoppingToken);
-
             await InitializeDatabaseAsync(stoppingToken);
 
             // Mark database as initialized for health checks
@@ -97,8 +94,6 @@ public class DatabaseInitializationHostedService(
     )
     {
         logger.LogInformation("Waiting for PostgreSQL to be fully ready...");
-        await Task.Delay(10000, cancellationToken);
-
         const int maxRetries = 15;
         const int retryDelayMs = 8000;
 
@@ -212,17 +207,17 @@ public class DatabaseInitializationHostedService(
     {
         logger.LogInformation("Creating database and applying migrations...");
 
-        await context.Database.MigrateAsync(cancellationToken);
+        await context.Database.MigrateAsync();
         logger.LogInformation("Database structure created");
 
-        var pendingMigrations = await context.Database.GetPendingMigrationsAsync(cancellationToken);
+        var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
         if (pendingMigrations.Any())
         {
             logger.LogInformation(
                 "Applying {Count} pending migrations...",
                 pendingMigrations.Count()
             );
-            await context.Database.MigrateAsync(cancellationToken);
+            await context.Database.MigrateAsync();
             logger.LogInformation("Migrations applied successfully");
         }
         else
@@ -235,8 +230,6 @@ public class DatabaseInitializationHostedService(
     {
         logger.LogInformation("=== STARTING DATABASE SEEDING ===");
 
-        // Additional delay before seeding
-        await Task.Delay(5000, cancellationToken);
 
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 

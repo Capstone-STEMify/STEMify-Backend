@@ -1,3 +1,4 @@
+using Common.Logging.Metrics;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Domain.Entities;
@@ -86,6 +87,9 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Creat
 
         // Save changes to persist domain events
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // Record user registration metrics
+        IdentityMetrics.RecordUserRegistration(user.Role.ToString());
 
         return new CreateUserResponse
         {

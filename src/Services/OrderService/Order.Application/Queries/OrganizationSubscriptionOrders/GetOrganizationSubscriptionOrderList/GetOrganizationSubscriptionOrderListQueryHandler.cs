@@ -3,6 +3,7 @@ using Infrastructure.Common.Paging;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Order.Application.Common.Interfaces;
+using Order.Application.Common.Interfaces.Cache;
 using Order.Application.Models;
 using Order.Domain.Entities;
 using Shared.Protos.Order;
@@ -14,10 +15,12 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
         : IRequestHandler<GetOrganizationSubscriptionOrderListQuery, GrpcPagedOrganizationSubscriptionOrderResponse>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
+        private readonly IPlanBillingCycleCacheService _planBillingCycleCacheService;
 
-        public GetOrganizationSubscriptionOrderListQueryHandler(IOrderUnitOfWork unitOfWork)
+        public GetOrganizationSubscriptionOrderListQueryHandler(IOrderUnitOfWork unitOfWork, IPlanBillingCycleCacheService planBillingCycleCacheService)
         {
             _unitOfWork = unitOfWork;
+            _planBillingCycleCacheService = planBillingCycleCacheService;
         }
 
         public async Task<GrpcPagedOrganizationSubscriptionOrderResponse> Handle(
@@ -88,8 +91,16 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
             );
 
             var dtoItems = paged.Items.ToList();
-            var organizationDetails = dtoItems.Select(dto =>
+
+            // Create tasks for building each response item, then await them all and get real results
+            var organizationDetailsTasks = dtoItems.Select(async dto =>
             {
+                var plan = await _planBillingCycleCacheService.GetPlanBillingCycleByIdAsync(dto.PlanBillingCycleId, cancellationToken);
+                if (plan is not null)
+                {
+                    dto.PlanBillingCycle = plan.BillingCycle.ToString();
+                }
+
                 var detail = new GrpcOrganizationSubscriptionOrderResponse
                 {
                     Id = dto.Id,
@@ -109,13 +120,16 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
                     CurrentTeacherSeats = dto.CurrentTeacherSeats,
                     CurriculumCount = dto.CurriculumCount,
                     Status = dto.Status.ToString(),
+                    PlanBillingCycle = dto.PlanBillingCycle,
                     CreatedDate = Timestamp.FromDateTimeOffset(dto.CreatedDate),
                     LastModifiedDate = dto.LastModifiedDate.HasValue
                         ? Timestamp.FromDateTimeOffset(dto.LastModifiedDate.Value)
                         : null
                 };
                 return detail;
-            }).ToList();
+            });
+
+            var organizationDetails = await Task.WhenAll(organizationDetailsTasks);
 
             var response = new GrpcPagedOrganizationSubscriptionOrderResponse
             {

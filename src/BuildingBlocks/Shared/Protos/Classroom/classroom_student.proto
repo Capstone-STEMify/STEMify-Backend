@@ -25,6 +25,7 @@ service GrpcClassroomStudent {
 message CreateClassroomStudentRequest {
 	int32 classroomId = 1;
 	repeated string studentIds = 2;
+	repeated string studentEmails = 3;
 }
 
 message DeleteClassroomStudentRequest {

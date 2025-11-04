@@ -70,6 +70,7 @@ namespace Classroom.API.Services
                     SectionId = e.SectionId,
                     CompletedAt = e.CompletedAt?.ToUtcTimestamp(),
                     Status = e.Status,
+                    StudentQuizId = e.StudentQuizId,
                 })
             );
 

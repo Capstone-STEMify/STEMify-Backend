@@ -48,6 +48,7 @@ message CreateClassroomRequest {
 	string teacherId = 7;
 	int32 curriculumId = 8;
 	int32 organizationSubscriptionOrderId = 9;
+	repeated string studentIds = 10;
 }
 
 message UpdateClassroomRequest {
@@ -78,9 +79,11 @@ message GetClassroomsRequest {
 	google.protobuf.StringValue teacherId = 5;
 	google.protobuf.Int32Value curriculumId = 6;
 	google.protobuf.StringValue status = 7;
-	google.protobuf.Int32Value organizationSubscriptionOrderId = 8;
+	google.protobuf.Int32Value organizationId = 8;
 	google.protobuf.Timestamp fromDate = 9;
 	google.protobuf.Timestamp toDate = 10;
+	google.protobuf.StringValue studentId = 11;
+	google.protobuf.Int32Value organizationSubscriptionOrderId = 12;
 }
 
 message GrpcClassroomResponse {
@@ -100,6 +103,7 @@ message GrpcClassroomResponse {
 	repeated GrpcUserModel students = 14;
 	GrpcCurriculumModel curriculum = 15;
 	int32 organizationSubscriptionOrderId = 16;
+	int32 organizationId = 17;
 }
 
 message GrpcPagedClassroomsResponse {
