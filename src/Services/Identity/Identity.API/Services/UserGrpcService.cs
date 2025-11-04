@@ -5,8 +5,7 @@ using Identity.Application.Users.Commands.DeleteUser;
 using Identity.Application.Users.Commands.UpdateUser;
 using Identity.Application.Users.Queries.GetAllUsers;
 using Identity.Application.Users.Queries.GetUserInfo;
-using Identity.Application.Users.Queries.SearchUsersByLicenseType;
-using Identity.Application.Users.Queries.SearchUsersBySubscriptionOrderId;
+using Identity.Application.Users.Queries.SearchUsers;
 using MediatR;
 using Shared.Protos.User;
 
@@ -88,36 +87,13 @@ namespace Identity.API.Services
             SearchBySubscriptionOrderIdRequest request,
             ServerCallContext context)
         {
-            var query = new SearchUsersBySubscriptionOrderIdQuery
+            // Deprecated path: delegate to unified SearchUsersQuery
+            var response = await SearchUsers(new SearchUsersRequest
             {
                 SubscriptionOrderId = request.SubscriptionOrderId,
                 PageNumber = request.PageNumber,
                 PageSize = request.PageSize
-            };
-
-            var result = await _mediator.Send(query);
-
-            var response = new PagedUserList
-            {
-                PageNumber = result.Page,
-                PageSize = result.PageSize,
-                TotalCount = result.TotalCount,
-                TotalPages = result.TotalPages,
-                Items =
-                {
-                    result.Items.Select(user => new GrpcUserResponse
-                    {
-                        UserId = user.Id.ToString(),
-                        FirstName = user.FirstName ?? string.Empty,
-                        LastName = user.LastName ?? string.Empty,
-                        UserName = user.UserName ?? string.Empty,
-                        Email = user.Email,
-                        UserRole = user.UserType,
-                        Status = MapStatus(user.Status)
-                    })
-                }
-            };
-
+            }, context);
             return response;
         }
 
@@ -125,14 +101,29 @@ namespace Identity.API.Services
             SearchByLicenseTypeRequest request,
             ServerCallContext context)
         {
-            var query = new SearchUsersByLicenseTypeQuery
+            // Deprecated path: delegate to unified SearchUsersQuery
+            var response = await SearchUsers(new SearchUsersRequest
             {
                 LicenseType = request.LicenseType,
                 PageNumber = request.PageNumber,
                 PageSize = request.PageSize
+            }, context);
+            return response;
+        }
+
+        public override async Task<PagedUserList> SearchUsers(
+            SearchUsersRequest request,
+            ServerCallContext context)
+        {
+            var unifiedQuery = new SearchUsersQuery
+            {
+                SubscriptionOrderId = request.SubscriptionOrderId > 0 ? request.SubscriptionOrderId : null,
+                LicenseType = string.IsNullOrWhiteSpace(request.LicenseType) ? null : request.LicenseType,
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize
             };
 
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(unifiedQuery, context.CancellationToken);
 
             var response = new PagedUserList
             {

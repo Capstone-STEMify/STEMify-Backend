@@ -111,4 +111,14 @@ public interface IOrganizationUserRepository : IRepositoryBaseAsync<Organization
         int pageNumber = 1,
         int pageSize = 20,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Search users by optional subscription order id AND license type with paging
+    /// </summary>
+    Task<(List<OrganizationUser> Items, int TotalCount)> SearchAsync(
+        int? subscriptionOrderId,
+        string? licenseType,
+        int pageNumber = 1,
+        int pageSize = 20,
+        CancellationToken cancellationToken = default);
 }

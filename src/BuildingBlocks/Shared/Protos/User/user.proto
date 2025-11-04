@@ -40,14 +40,10 @@ service GrpcUser{
             get: "/api/users/exists"
         };
     }
-    rpc SearchUsersBySubscriptionOrderId (SearchBySubscriptionOrderIdRequest) returns (PagedUserList) {
+    
+    rpc SearchUsers (SearchUsersRequest) returns (PagedUserList) {
         option (google.api.http) = {
-            get: "/api/users/search/subscription-order/{subscription_order_id}"
-        };
-    }
-    rpc SearchUsersByLicenseType (SearchByLicenseTypeRequest) returns (PagedUserList) {
-        option (google.api.http) = {
-            get: "/api/users/search/license-type/{license_type}"
+            get: "/api/users/search"
         };
     }
 }
@@ -145,14 +141,11 @@ enum UserStatus {
     LOCKED = 5;
 }
 
-message SearchBySubscriptionOrderIdRequest {
-    int32 subscription_order_id = 1;
-    int32 page_number = 2;
-    int32 page_size = 3;
-}
 
-message SearchByLicenseTypeRequest {
-    string license_type = 1;
-    int32 page_number = 2;
-    int32 page_size = 3;
+
+message SearchUsersRequest {
+    int32 subscription_order_id = 1;
+    string license_type = 2;
+    int32 page_number = 3;
+    int32 page_size = 4;
 }

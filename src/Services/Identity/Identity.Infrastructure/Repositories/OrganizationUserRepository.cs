@@ -210,4 +210,37 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
 
         return (items, totalCount);
     }
+
+    public async Task<(List<OrganizationUser> Items, int TotalCount)> SearchAsync(
+        int? subscriptionOrderId,
+        string? licenseType,
+        int pageNumber = 1,
+        int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var query = DbSet
+            .Include(ou => ou.User)
+            .Where(ou => ou.IsActive);
+
+        if (subscriptionOrderId.HasValue)
+        {
+            var id = subscriptionOrderId.Value;
+            query = query.Where(ou => ou.SubscriptionOrderId == id);
+        }
+
+        if (!string.IsNullOrWhiteSpace(licenseType))
+        {
+            query = query.Where(ou => ou.LicenseType == licenseType);
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderBy(ou => ou.User.Email)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
+    }
 }
