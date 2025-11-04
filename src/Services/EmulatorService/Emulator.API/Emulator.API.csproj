@@ -19,4 +19,8 @@
     <ProjectReference Include="..\Emulator.Service\Emulator.Service.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Emulator.API\" />
+  </ItemGroup>
+
 </Project>

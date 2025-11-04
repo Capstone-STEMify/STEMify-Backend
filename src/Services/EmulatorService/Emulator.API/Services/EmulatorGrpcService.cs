@@ -215,7 +215,7 @@ namespace Emulator.API.Services
                 PageSize = limit,
                 Search = request.Search,
                 Difficulty = request.Difficulty,
-                Status = "published",
+                Status = request.Status,
                 Visibility = request.Visibility,
                 OrderBy = sortBy,
                 SortDirection = sortDir,
