@@ -21,13 +21,13 @@ namespace Resource.Application.Handlers.Assignment
             if (assignment == null)
                 throw new KeyNotFoundException($"Assignment with ID {request.Id} not found.");
 
-            if (request.SectionId.HasValue)
+            if (request.ContentId.HasValue)
             {
-                var section = await _unitOfWork.Sections.FindByIdAsync(request.SectionId.Value, cancellationToken);
+                var section = await _unitOfWork.Sections.FindByIdAsync(request.ContentId.Value, cancellationToken);
                 if (section == null)
-                    throw new KeyNotFoundException($"Section with ID {request.SectionId} not found.");
+                    throw new KeyNotFoundException($"Section with ID {request.ContentId} not found.");
 
-                assignment.SectionId = request.SectionId.Value;
+                assignment.ContentId = request.ContentId.Value;
             }
 
             if (request.PassingScore.HasValue)
@@ -87,7 +87,7 @@ namespace Resource.Application.Handlers.Assignment
             var response = new GrpcAssignmentModel
             {
                 Id = assignment.Id,
-                SectionId = assignment.SectionId,
+                ContentId = assignment.ContentId,
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays ?? 0,
                 TotalScore = (double)assignment.TotalScore

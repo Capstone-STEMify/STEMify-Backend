@@ -12,6 +12,6 @@ namespace Classroom.Domain.Entities
 
         /// Navigation properties
         public virtual ICollection<StudentSectionProgress> SectionProgress { get; set; } = [];
-        public virtual CourseEnrollment Enrollment { get; set; } = null!;
+        public virtual CourseEnrollment CourseEnrollment { get; set; } = null!;
     }
 }

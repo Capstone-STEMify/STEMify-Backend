@@ -7,7 +7,7 @@ namespace Resource.Application.Commands.Assignment
 {
     public class CreateAssignmentCommand : IRequest<GrpcAssignmentModel>
     {
-        public int SectionId { get; set; }
+        public int ContentId { get; set; }
         public decimal PassingScore { get; set; } = 80;
         public int? DurationDays { get; set; }
         public List<CreateAssignmentQuestionModel> AssignmentQuestions { get; set; } = new();
@@ -28,9 +28,9 @@ namespace Resource.Application.Commands.Assignment
 
         public CreateAssignmentCommandValidator()
         {
-            RuleFor(x => x.SectionId)
+            RuleFor(x => x.ContentId)
                 .GreaterThan(0)
-                .WithMessage("SectionId must be greater than 0.");
+                .WithMessage("ContentId must be greater than 0.");
 
             RuleFor(x => x.PassingScore)
                 .GreaterThan(0m)

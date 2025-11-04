@@ -13,5 +13,6 @@ namespace Resource.Domain.Entities
 
         // Navigation properties
         public virtual Assignment Assignment { get; set; }
+        public virtual ICollection<RubricCriterion> RubricCriterions { get; set; } = new List<RubricCriterion>();
     }
 }

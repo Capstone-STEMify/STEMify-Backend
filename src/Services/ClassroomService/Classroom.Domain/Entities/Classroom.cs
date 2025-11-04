@@ -21,5 +21,6 @@ namespace Classroom.Domain.Entities
         public int OrganizationId { get; set; }
         public virtual ICollection<Annoucement> Annoucements { get; set; } = [];
         public virtual ICollection<ClassroomStudent> ClassroomStudents { get; set; } = [];
+        public virtual ICollection<CurriculumEnrollment> CurriculumEnrollments { get; set; } = [];
     }
 }

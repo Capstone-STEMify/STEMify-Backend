@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Grpc;
+using Classroom.Application.Features.StudentAssignment.Commands.CreateStudentAssignment;
 using Classroom.Application.Features.StudentQuiz.Commands.CreateStudentQuiz;
 using Classroom.Application.Specifications.StudentProgress;
 using Classroom.Domain.Entities;
@@ -51,7 +52,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                 {
                     var createStudentQuizCommand = new CreateStudentQuizCommand
                     {
-                        StudentId = sectionProgress.LessonProgress.Enrollment.StudentId.ToString(),
+                        StudentId = sectionProgress.LessonProgress.CourseEnrollment.StudentId.ToString(),
                         QuizId = content.QuizId.Value,
                         TimeLimitMinutes = content.TimeLimitInMinutes,
                         DueDate = content.DurationDays.HasValue ? DateTime.UtcNow.AddDays(content.DurationDays.Value) : null,
@@ -60,8 +61,23 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                     await _mediator.Send(createStudentQuizCommand, cancellationToken);
                 }
             }
+            else if (content != null && content.ContentType == ContentType.Assignment.ToString() && content.AssignmentId.HasValue)
+            {
+                var spec = new GetStudentSectionProgressByIdSpec(sectionProgress.Id);
+                sectionProgress = await _unitOfWork.SectionProgress.FirstOrDefaultAsync(spec, cancellationToken);
+                if (sectionProgress != null)
+                {
+                    var createStudentAssignmentCommand = new CreateStudentAssignmentCommand
+                    {
+                        StudentId = sectionProgress.LessonProgress.CourseEnrollment.StudentId.ToString(),
+                        AssignmentId = content.AssignmentId.Value,
+                        DueDate = content.DurationDays.HasValue ? DateTime.UtcNow.AddDays(content.DurationDays.Value) : null,
+                        StudentSectionProgressId = sectionProgress.Id,
+                    };
+                    await _mediator.Send(createStudentAssignmentCommand, cancellationToken);
+                }
+            }
 
-            // TODO: if the content is an assignment, create a student assignment
             return Unit.Value;
         }
     }

@@ -15,5 +15,9 @@ namespace Classroom.Application.Common.Interfaces
         IStudentQuizRepository StudentQuizzes { get; }
         IQuizAttemptRepository QuizAttempts { get; }
         IClassroomStudentRepository ClassroomStudents { get; }
+        IRubricScoreRepository RubricScores { get; }
+        IAssignmentQuestionAttemptRepository AssignmentQuestionAttempts { get; }
+        IAssignmentAttemptRepository AssignmentAttempts { get; }
+        IStudentAssignmentRepository StudentAssignments { get; }
     }
 }

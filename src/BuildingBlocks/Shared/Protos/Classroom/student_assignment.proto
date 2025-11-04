@@ -1,0 +1,34 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos.Classroom";
+
+import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
+import "Protos/Classroom/assignment_attempt.proto";
+
+package studentAssignment;
+
+service GrpcStudentAssignment {
+	rpc GetStudentAssignmentById (GetStudentAssignmentByIdRequest) returns (GrpcStudentAssignmentResponse) {
+		option (google.api.http) = {
+			get: "/api/student-assignments/{id}"
+		};
+	}
+}
+
+message GetStudentAssignmentByIdRequest {
+	int32 id = 1;
+}
+
+message GrpcStudentAssignmentResponse {
+	int32 id = 1;
+	int32 assignmentId = 2;
+	string studentId = 3;
+	string status = 4;
+	google.protobuf.DoubleValue finalScore= 5;
+	google.protobuf.StringValue assignedAt = 6;
+	google.protobuf.StringValue dueDate = 7;
+	google.protobuf.Int32Value maxAttemptAllowed = 8;
+	google.protobuf.Int32Value attemptCount = 9;
+	repeated assignmentAttempt.GrpcAssignmentAttemptResponse attempts = 10;
+}

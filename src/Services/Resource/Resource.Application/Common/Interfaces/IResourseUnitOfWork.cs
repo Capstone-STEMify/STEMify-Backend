@@ -25,5 +25,6 @@ namespace Resource.Application.Common.Interfaces
         ITagRepository Tags { get; }
         IAssignmentQuestionRepository AssignmentQuestions { get; }
         IAssignmentRepository Assignments { get; }
+        IRubricCriterionRepository RubricCriterions { get; }
     }
 }

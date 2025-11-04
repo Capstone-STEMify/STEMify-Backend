@@ -17,15 +17,15 @@ namespace Resource.Application.Handlers.Assignment
 
         public async Task<GrpcAssignmentModel> Handle(CreateAssignmentCommand request, CancellationToken cancellationToken)
         {
-            var section = await _unitOfWork.Sections.FindByIdAsync(request.SectionId, cancellationToken);
+            var section = await _unitOfWork.Sections.FindByIdAsync(request.ContentId, cancellationToken);
             if (section == null)
             {
-                throw new KeyNotFoundException($"Section with ID {request.SectionId} not found.");
+                throw new KeyNotFoundException($"Section with ID {request.ContentId} not found.");
             }
 
             var assignment = new Domain.Entities.Assignment
             {
-                SectionId = request.SectionId,
+                ContentId = request.ContentId,
                 PassingScore = request.PassingScore,
                 DurationDays = request.DurationDays,
                 AssignmentQuestions = request.AssignmentQuestions.Select(q => new Domain.Entities.AssignmentQuestion
@@ -43,7 +43,7 @@ namespace Resource.Application.Handlers.Assignment
             var responses = new GrpcAssignmentModel
             {
                 Id = assignment.Id,
-                SectionId = assignment.SectionId,
+                ContentId = assignment.ContentId,
                 TotalScore = (double)assignment.TotalScore,
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays ?? 0,
