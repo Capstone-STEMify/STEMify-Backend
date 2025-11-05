@@ -9,27 +9,43 @@ public class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
 {
     public UpdateUserCommandValidator()
     {
-        RuleFor(x => x.UserId).NotEmpty().WithMessage("User ID is required");
+        RuleFor(x => x.UserId)
+            .NotEmpty()
+            .WithMessage("User ID is required");
 
-        RuleFor(x => x.Email)
-            .EmailAddress()
-            .WithMessage("Invalid email format")
-            .When(x => !string.IsNullOrWhiteSpace(x.Email));
-
-        RuleFor(x => x.UserName)
-            .MinimumLength(3)
-            .WithMessage("Username must be at least 3 characters")
+        RuleFor(x => x.FirstName)
+            .NotEmpty()
+            .WithMessage("First name is required")
             .MaximumLength(50)
-            .WithMessage("Username cannot be more than 50 characters")
-            .Matches(@"^[a-zA-Z0-9._-]+$")
-            .WithMessage(
-                "Username can only contain letters, numbers, dots, underscores and hyphens"
-            )
-            .When(x => !string.IsNullOrWhiteSpace(x.UserName));
+            .WithMessage("First name must not exceed 50 characters")
+            .When(x => !string.IsNullOrWhiteSpace(x.FirstName));
 
-        RuleFor(x => x.FullName)
-            .MaximumLength(100)
-            .WithMessage("Full name cannot be more than 100 characters")
-            .When(x => !string.IsNullOrWhiteSpace(x.FullName));
+        RuleFor(x => x.LastName)
+            .NotEmpty()
+            .WithMessage("Last name is required")
+            .MaximumLength(50)
+            .WithMessage("Last name must not exceed 50 characters")
+            .When(x => !string.IsNullOrWhiteSpace(x.LastName));
+
+        RuleFor(x => x.UserRole)
+            .IsInEnum()
+            .WithMessage("Role must be a valid user role")
+            .When(x => x.UserRole.HasValue);
+
+        RuleFor(x => x.Status)
+            .IsInEnum()
+            .WithMessage("Status must be a valid user status")
+            .When(x => x.Status.HasValue);
+
+        RuleFor(x => x.Password)
+            .MinimumLength(6)
+            .WithMessage("Password must be at least 6 characters")
+            .Matches(@"[A-Z]")
+            .WithMessage("Password must contain at least one uppercase letter")
+            .Matches(@"[a-z]")
+            .WithMessage("Password must contain at least one lowercase letter")
+            .Matches(@"\d")
+            .WithMessage("Password must contain at least one digit")
+            .When(x => !string.IsNullOrWhiteSpace(x.Password));
     }
 }

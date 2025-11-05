@@ -56,7 +56,7 @@ message GrpcUserResponse {
 	string lastName = 5;
     string userRole = 6;
 	google.protobuf.StringValue imageUrl = 7;
-    UserStatus status = 8;
+    string status = 8;
     int32 organization_id = 9;
 }
 
@@ -79,9 +79,11 @@ message GetUserRequest {
 
 message UpdateUserRequest {
     string id = 1;
-    string email = 2;
-    string userName = 3;
-    string fullName = 4;
+    google.protobuf.StringValue userRole = 2;
+    google.protobuf.StringValue firstName = 3; 
+    google.protobuf.StringValue lastName = 4;  
+    google.protobuf.StringValue status = 5;
+    google.protobuf.StringValue password = 6;
 }
 
 message UpdateUserResponse {
@@ -100,7 +102,7 @@ message CreateUserRequest {
     string email = 1;
     string userName = 2;
     string password = 3;
-    UserRole role = 4;
+    string userRole = 4;
     string firstName = 5;
     string lastName = 6;
 }

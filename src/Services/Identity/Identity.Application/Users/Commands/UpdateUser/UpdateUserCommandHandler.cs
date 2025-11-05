@@ -29,41 +29,71 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, bool>
 
     public async Task<bool> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
-        // Find user by ID
-        var user = await _userRepository.GetByIdAsync(request.UserId);
+        var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
         if (user == null)
             throw new UserNotFoundException(request.UserId);
 
         var updateRequired = false;
 
-        // Update email if provided
-        if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email)
+        // Update FirstName & LastName using domain method
+        if (!string.IsNullOrWhiteSpace(request.FirstName) || !string.IsNullOrWhiteSpace(request.LastName))
         {
-            // Check if email is already taken by another user
-            if (!await _userRepository.IsEmailUniqueAsync(request.Email, request.UserId))
-                throw new DuplicateUserException("email", request.Email);
+            var firstName = !string.IsNullOrWhiteSpace(request.FirstName)
+                ? request.FirstName
+                : user.FirstName;
+            var lastName = !string.IsNullOrWhiteSpace(request.LastName)
+                ? request.LastName
+                : user.LastName;
 
-            var result = await _userManager.SetEmailAsync(user, request.Email);
-            if (!result.Succeeded)
+            if (firstName != user.FirstName || lastName != user.LastName)
             {
-                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                throw new InvalidOperationException($"Failed to update email: {errors}");
+                user.UpdateName(firstName, lastName);
+                updateRequired = true;
+            }
+        }
+
+        // Update Role
+        if (request.UserRole.HasValue && request.UserRole.Value != user.Role)
+        {
+            // Remove old role
+            var oldRole = user.Role.ToString();
+            var removeRoleResult = await _userManager.RemoveFromRoleAsync(user, oldRole);
+            if (!removeRoleResult.Succeeded)
+            {
+                var errors = string.Join(", ", removeRoleResult.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"Failed to remove old user role: {errors}");
+            }
+
+            // Update role in entity using domain method
+            user.UpdateRole(request.UserRole.Value);
+
+            // Add new role
+            var newRole = request.UserRole.Value.ToString();
+            var roleResult = await _userManager.AddToRoleAsync(user, newRole);
+            if (!roleResult.Succeeded)
+            {
+                var errors = string.Join(", ", roleResult.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"Failed to update user role: {errors}");
             }
             updateRequired = true;
         }
 
-        // Update username if provided
-        if (!string.IsNullOrWhiteSpace(request.UserName) && request.UserName != user.UserName)
+        // Update Status using domain method
+        if (request.Status.HasValue && request.Status.Value != user.Status)
         {
-            // Check if username is already taken by another user
-            if (!await _userRepository.IsUserNameUniqueAsync(request.UserName, request.UserId))
-                throw new DuplicateUserException("userName", request.UserName);
+            user.UpdateStatus(request.Status.Value);
+            updateRequired = true;
+        }
 
-            var result = await _userManager.SetUserNameAsync(user, request.UserName);
+        // Update Password
+        if (!string.IsNullOrWhiteSpace(request.Password))
+        {
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var result = await _userManager.ResetPasswordAsync(user, token, request.Password);
             if (!result.Succeeded)
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                throw new InvalidOperationException($"Failed to update username: {errors}");
+                throw new InvalidOperationException($"Failed to update password: {errors}");
             }
             updateRequired = true;
         }
@@ -74,7 +104,7 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, bool>
             user.UpdateTimestamp();
 
             // Update user in repository
-            await _userRepository.UpdateAsync(user);
+            await _userRepository.UpdateAsync(user, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 

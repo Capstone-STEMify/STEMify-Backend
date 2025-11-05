@@ -8,6 +8,7 @@ using Identity.Application.Users.Queries.GetUserInfo;
 using Identity.Application.Users.Queries.SearchUsers;
 using MediatR;
 using Shared.Protos.User;
+using ServiceStack;
 
 namespace Identity.API.Services
 {
@@ -38,7 +39,7 @@ namespace Identity.API.Services
                 FirstName = result.GivenName,
                 LastName = result.FamilyName,
                 UserRole = result.UserType,
-                Status = (UserStatus) result.Status,
+                Status = result.Status.ToString(),
                 UserName = result.UserName
             };
 
@@ -80,7 +81,7 @@ namespace Identity.API.Services
                         Email = user.Email,
                         ImageUrl = user.Picture,
                         UserRole = user.UserType,
-                        Status = (UserStatus) user.Status
+                        Status = user.Status.ToString()
                             }),
                 },
             };
@@ -119,7 +120,7 @@ namespace Identity.API.Services
                         UserName = user.UserName ?? string.Empty,
                         Email = user.Email,
                         UserRole = user.UserType,
-                        Status = MapStatus(user.Status)
+                        Status = user.Status.ToString()
                     })
                 }
             };
@@ -146,16 +147,16 @@ namespace Identity.API.Services
             ServerCallContext context
         )
         {
-            var query = new CreateUserCommand()
+            var command = new CreateUserCommand()
             {
                 Email = request.Email,
                 UserName = request.UserName,
                 Password = request.Password,
                 FirstName = request.FirstName,
                 LastName = request.LastName,
-                Role = (Domain.Enums.UserRole)request.Role,
+                Role = request.UserRole.ToEnumOrDefault(Domain.Enums.UserRole.Student),
             };
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(command);
 
             // Map result domain → gRPC
             var response = new Shared.Protos.User.CreateUserResponse { UserId = result.Id.ToString() };
@@ -168,14 +169,16 @@ namespace Identity.API.Services
             ServerCallContext context
         )
         {
-            var query = new UpdateUserCommand()
+            var command = new UpdateUserCommand()
             {
                 UserId = Guid.Parse(request.Id),
-                Email = request.Email,
-                UserName = request.UserName,
-                FullName = request.FullName,
+                FirstName = request.FirstName,
+                LastName = request.LastName,
+                Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.UserStatus.Active),
+                Password = request.Password,
+                UserRole = string.IsNullOrEmpty(request.UserRole) ? null : request.UserRole.ToEnumOrDefault(Domain.Enums.UserRole.Student)
             };
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(command);
 
             // Map result domain → gRPC
             var response = new UpdateUserResponse { IsSuccess = result };
@@ -188,8 +191,8 @@ namespace Identity.API.Services
             ServerCallContext context
         )
         {
-            var query = new DeleteUserCommand(Guid.Parse(request.Id));
-            var result = await _mediator.Send(query);
+            var command = new DeleteUserCommand(Guid.Parse(request.Id));
+            var result = await _mediator.Send(command);
 
             // Map result domain → gRPC
             var response = new DeleteUserResponse { IsSuccess = result };
