@@ -11,6 +11,7 @@ public class BulkImportJob : BaseEntity<Guid>
 {
     public int OrganizationId { get; private set; }     
     public BulkImportStatus Status { get; private set; }
+    public int? SubscriptionOrderId { get; private set; }
 
     // Progress tracking
     public int TotalCount { get; private set; }
@@ -48,7 +49,8 @@ public class BulkImportJob : BaseEntity<Guid>
         int organizationId,
         string csvDataJson,
         int totalCount,
-        Guid createdBy)
+        Guid createdBy,
+        int? subscriptionOrderId = null)
     {
         if (totalCount <= 0)
             throw new ArgumentException("Total count must be greater than zero", nameof(totalCount));
@@ -60,6 +62,7 @@ public class BulkImportJob : BaseEntity<Guid>
         {
             Id = Guid.NewGuid(),
             OrganizationId = organizationId,
+            SubscriptionOrderId = subscriptionOrderId,
             TotalCount = totalCount,
             ProcessedCount = 0,
             SuccessCount = 0,

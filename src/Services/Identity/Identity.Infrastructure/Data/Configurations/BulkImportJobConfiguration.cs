@@ -18,6 +18,9 @@ public class BulkImportJobConfiguration : IEntityTypeConfiguration<BulkImportJob
             .IsRequired()
             .HasComment("Organization ID from Order Service");
 
+        builder.Property(j => j.SubscriptionOrderId)
+            .HasComment("Optional SubscriptionOrderId preferred for this bulk job");
+
         builder.Property(j => j.Status)
             .IsRequired()
             .HasConversion<string>()

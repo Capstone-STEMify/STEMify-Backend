@@ -137,15 +137,39 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         Guid requestedBy,
         CancellationToken cancellationToken = default)
     {
-        // Get organization info to find active subscription
+        // Get organization info and resolve subscription to use
         var organization = await _orderLicenseService.GetOrganizationForBulkProvisioningAsync(
             organizationId, cancellationToken);
-        
-        var activeSubscription = organization.Subscriptions.FirstOrDefault(s => s.IsActive);
-        if (activeSubscription == null)
+
+        int subscriptionOrderIdToUse;
+        if (job.SubscriptionOrderId.HasValue)
         {
-            _logger.LogError("No active subscription found for organization {OrganizationId}", organizationId);
-            throw new InvalidOperationException($"No active subscription found for organization {organizationId}");
+            var specified = organization.Subscriptions.FirstOrDefault(s => s.SubscriptionOrderId == job.SubscriptionOrderId.Value);
+            if (specified != null && specified.IsActive)
+            {
+                subscriptionOrderIdToUse = specified.SubscriptionOrderId;
+            }
+            else
+            {
+                var fallback = organization.Subscriptions.FirstOrDefault(s => s.IsActive);
+                if (fallback == null)
+                {
+                    _logger.LogError("Specified subscription {SubId} not valid/active and no active subscription found for organization {OrganizationId}", job.SubscriptionOrderId, organizationId);
+                    throw new InvalidOperationException($"No valid subscription found for organization {organizationId}");
+                }
+                _logger.LogWarning("Job {JobId} provided SubscriptionOrderId {SubId} but it is not valid/active for organization {OrganizationId}. Falling back to {FallbackSubId}", job.Id, job.SubscriptionOrderId, organizationId, fallback.SubscriptionOrderId);
+                subscriptionOrderIdToUse = fallback.SubscriptionOrderId;
+            }
+        }
+        else
+        {
+            var active = organization.Subscriptions.FirstOrDefault(s => s.IsActive);
+            if (active == null)
+            {
+                _logger.LogError("No active subscription found for organization {OrganizationId}", organizationId);
+                throw new InvalidOperationException($"No active subscription found for organization {organizationId}");
+            }
+            subscriptionOrderIdToUse = active.SubscriptionOrderId;
         }
 
         var invitations = new List<Invitation>();
@@ -263,7 +287,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         organizationId,
                         user.Id.ToString(),
                         licenseType,
-                        activeSubscription.SubscriptionOrderId,
+                        subscriptionOrderIdToUse,
                         cancellationToken);
 
                     if (!licenseResult.Success)
@@ -283,7 +307,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         organizationRole: organizationRole,
                         licenseType: licenseType,
                         licenseAssignmentId: licenseResult.LicenseAssignmentId?.ToString(),
-                        subscriptionOrderId: activeSubscription.SubscriptionOrderId,
+                        subscriptionOrderId: subscriptionOrderIdToUse,
                         classId: row.ClassId);
 
                     // Add orgUser to change tracker (will be saved in batch)
@@ -302,7 +326,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         lastName: row.LastName,
                         classId: row.ClassId,
                         externalId: row.ExternalId,
-                        subscriptionOrderId: activeSubscription.SubscriptionOrderId,
+                        subscriptionOrderId: subscriptionOrderIdToUse,
                         expirationDays: 30
                     );
 
