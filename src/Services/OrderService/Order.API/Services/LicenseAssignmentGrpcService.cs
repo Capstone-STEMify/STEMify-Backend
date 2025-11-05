@@ -1,9 +1,11 @@
 ﻿using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using MediatR;
+using Order.Application.Commands.LicenseAssignments.ActivateReservedLicense;
 using Order.Application.Commands.LicenseAssignments.AssignLicenseByEmail;
 using Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment;
 using Order.Application.Commands.LicenseAssignments.DeleteLicenseAssignment;
+using Order.Application.Commands.LicenseAssignments.ReserveLicenseByEmail;
 using Order.Application.Commands.LicenseAssignments.UpdateLicenseAssignment;
 using Order.Application.Queries.LicenseAssignments.BulkCheckLicenses;
 using Order.Application.Queries.LicenseAssignments.CheckLicenseAvailability;
@@ -141,6 +143,38 @@ namespace Order.API.Services
             ServerCallContext context)
         {
             var command = new AssignLicenseByEmailCommand
+            {
+                OrganizationId = request.OrganizationId,
+                UserEmail = request.UserEmail,
+                LicenseType = request.LicenseType,
+                SubscriptionOrderId = request.SubscriptionOrderId
+            };
+
+            var result = await _mediator.Send(command);
+            return result;
+        }
+
+        public override async Task<ReserveLicenseByEmailResponse> ReserveLicenseByEmail(
+            ReserveLicenseByEmailRequest request,
+            ServerCallContext context)
+        {
+            var command = new ReserveLicenseByEmailCommand
+            {
+                OrganizationId = request.OrganizationId,
+                UserId = request.UserId,
+                LicenseType = request.LicenseType,
+                SubscriptionOrderId = request.SubscriptionOrderId
+            };
+
+            var result = await _mediator.Send(command);
+            return result;
+        }
+
+        public override async Task<ActivateReservedLicenseResponse> ActivateReservedLicense(
+            ActivateReservedLicenseRequest request,
+            ServerCallContext context)
+        {
+            var command = new ActivateReservedLicenseCommand
             {
                 OrganizationId = request.OrganizationId,
                 UserEmail = request.UserEmail,

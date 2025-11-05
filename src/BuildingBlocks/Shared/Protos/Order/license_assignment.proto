@@ -64,6 +64,20 @@ service GrpcLicenseAssignmentService {
             body: "*"
         };
     }
+
+    rpc ReserveLicenseByEmail (ReserveLicenseByEmailRequest) returns (ReserveLicenseByEmailResponse) {
+        option (google.api.http) = {
+            post: "/api/license-assignments/reserve-by-email"
+            body: "*"
+        };
+    }
+    
+    rpc ActivateReservedLicense (ActivateReservedLicenseRequest) returns (ActivateReservedLicenseResponse) {
+        option (google.api.http) = {
+            post: "/api/license-assignments/activate-reserved"
+            body: "*"
+        };
+    }
 }
 
 message CreateLicenseAssignmentRequest {
@@ -199,6 +213,32 @@ message AssignLicenseByEmailRequest {
 }
 
 message AssignLicenseByEmailResponse {
+    bool success = 1;
+    int32 license_assignment_id = 2;
+    string error_message = 3;
+}
+
+message ReserveLicenseByEmailRequest {
+    int32 organization_id = 1;
+    string user_id = 2; 
+    string license_type = 3;
+    int32 subscription_order_id = 4;
+}
+
+message ReserveLicenseByEmailResponse {
+    bool success = 1;
+    int32 license_assignment_id = 2;
+    string error_message = 3;
+}
+
+message ActivateReservedLicenseRequest {
+    int32 organization_id = 1;
+    string user_email = 2;
+    string license_type = 3;
+    int32 subscription_order_id = 4;
+}
+
+message ActivateReservedLicenseResponse {
     bool success = 1;
     int32 license_assignment_id = 2;
     string error_message = 3;

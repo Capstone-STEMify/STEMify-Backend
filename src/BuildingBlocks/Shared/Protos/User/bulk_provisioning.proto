@@ -44,7 +44,7 @@ message UploadBulkInvitationRequest {
     bytes csv_data = 2;
     string file_name = 3;
     string created_by = 4 [deprecated = true];
-    string subscription_order_id = 5; // Guid or external id as string
+    string subscription_order_id = 5; // Guid as string
 }
 
 message GetBulkImportJobStatusRequest {

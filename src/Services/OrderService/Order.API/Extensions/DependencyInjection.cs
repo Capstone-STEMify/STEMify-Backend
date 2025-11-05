@@ -1,5 +1,6 @@
 ﻿
 using Infrastructure.Middlewares;
+using MassTransit;
 
 namespace Order.API.Extensions
 {
@@ -15,23 +16,19 @@ namespace Order.API.Extensions
 
                 services.AddRouting(opt => opt.LowercaseUrls = true);
 
-                // Configure MassTransit
-                //services.AddMassTransit(x =>
-                //{
-                //    // Set endpoint for the exchange
-                //    x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("classroom", false));
+                // Configure MassTransit for publishing integration events
+                services.AddMassTransit(x =>
+                {
+                   x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("order", false));
 
-                //    x.UsingRabbitMq(
-                //        (context, cfg) =>
-                //        {
-                //            cfg.Host(
-                //                new Uri(config["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672")
-                //            );
+                    x.UsingRabbitMq((context, cfg) =>
+                    {
+                        var rabbitUrl = config["RabbitMq:Url"] ?? config.GetConnectionString("messaging") ?? "amqp://guest:guest@localhost:5672";
+                        cfg.Host(new Uri(rabbitUrl));
 
-                //            cfg.ConfigureEndpoints(context);
-                //        }
-                //    );
-                //});
+                       cfg.ConfigureEndpoints(context);
+                    });
+                });
                 services.AddGrpc(options =>
                 {
                     options.Interceptors.Add<GrpcExceptionInterceptor>();

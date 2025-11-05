@@ -2,6 +2,7 @@
 {
     public enum ClassroomStatus
     {
+        Active,
         Pending,
         InProgress,
         Completed,

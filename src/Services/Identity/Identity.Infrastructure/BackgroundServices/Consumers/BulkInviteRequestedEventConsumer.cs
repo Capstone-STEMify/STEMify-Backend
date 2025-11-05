@@ -27,6 +27,9 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
     private const int MaxRetries = 3;
     private readonly IOrderLicenseService _orderLicenseService;
     private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IUserRepository _userRepository;
+    private readonly IOrganizationUserRepository _organizationUserRepository;
+    private readonly Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> _userManager;
 
     public BulkInviteRequestedEventConsumer(
         IBulkImportJobRepository jobRepository,
@@ -34,6 +37,9 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         IInvitationEmailService invitationEmailService,
         IOrderLicenseService orderLicenseService,
         IIdentityUnitOfWork unitOfWork,
+        IUserRepository userRepository,
+        IOrganizationUserRepository organizationUserRepository,
+        Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> userManager,
         ILogger<BulkInviteRequestedEventConsumer> logger)
     {
         _jobRepository = jobRepository;
@@ -41,6 +47,9 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         _invitationEmailService = invitationEmailService;
         _orderLicenseService = orderLicenseService;
         _unitOfWork = unitOfWork;
+        _userRepository = userRepository;
+        _organizationUserRepository = organizationUserRepository;
+        _userManager = userManager;
         _logger = logger;
     }
 
@@ -128,6 +137,17 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         Guid requestedBy,
         CancellationToken cancellationToken = default)
     {
+        // Get organization info to find active subscription
+        var organization = await _orderLicenseService.GetOrganizationForBulkProvisioningAsync(
+            organizationId, cancellationToken);
+        
+        var activeSubscription = organization.Subscriptions.FirstOrDefault(s => s.IsActive);
+        if (activeSubscription == null)
+        {
+            _logger.LogError("No active subscription found for organization {OrganizationId}", organizationId);
+            throw new InvalidOperationException($"No active subscription found for organization {organizationId}");
+        }
+
         var invitations = new List<Invitation>();
         var successCount = 0;
         var failureCount = 0;
@@ -141,6 +161,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             {
                 try
                 {
+                    // Check if invitation already exists
                     var existingInvitation = await _invitationRepository.ExistsForEmailAsync(
                         organizationId,
                         row.Email);
@@ -156,40 +177,152 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         continue;
                     }
 
+                    //  Get or create user (Status = Pending)
+                    var user = await _userRepository.GetByEmailAsync(row.Email);
+                    if (user == null)
+                    {
+                        // Create user with Pending status
+                        var firstName = row.FirstName ?? "User";
+                        var lastName = row.LastName ?? string.Empty;
+                        var password = $"{Guid.NewGuid():N}aA!1"; // Temporary password
+
+                        ApplicationUser newUser = row.Role switch
+                        {
+                            UserRole.Student => Student.Create(
+                                id: Guid.NewGuid(),
+                                email: row.Email,
+                                userName: row.Email,
+                                firstName: firstName,
+                                lastName: lastName,
+                                dateOfBirth: DateTime.SpecifyKind(DateTime.UtcNow.Date.AddYears(-18), DateTimeKind.Utc),
+                                bio: null,
+                                major: null
+                            ),
+                            UserRole.Teacher or UserRole.OrganizationAdmin => Teacher.Create(
+                                id: Guid.NewGuid(),
+                                email: row.Email,
+                                userName: row.Email,
+                                firstName: firstName,
+                                lastName: lastName,
+                                bio: null,
+                                specialization: null
+                            ),
+                            _ => throw new ArgumentException($"Unsupported role for bulk invitation: {row.Role}")
+                        };
+
+                        // User is created with Status = Pending (default from ApplicationUser constructor)
+                        // EmailConfirmed = false (default)
+                        var createResult = await _userManager.CreateAsync(newUser, password);
+                        if (!createResult.Succeeded)
+                        {
+                            var errors = string.Join(", ", createResult.Errors.Select(e => e.Description));
+                            throw new InvalidOperationException($"Failed to create user: {errors}");
+                        }
+
+                        await _userManager.AddToRoleAsync(newUser, row.Role.ToString());
+                        user = newUser;
+
+                        _logger.LogInformation(
+                            "Created user {UserId} with Pending status for {Email} (Job: {JobId})",
+                            user.Id, row.Email, job.Id);
+                    }
+                    else
+                    {
+                        // User exists - ensure it's in Pending status if not active
+                        if (user.Status != UserStatus.Active && user.Status != UserStatus.Pending)
+                        {
+                            _logger.LogWarning(
+                                "User {UserId} exists but with status {Status}. Skipping invitation.",
+                                user.Id, user.Status);
+                            successCount++;
+                            success = true;
+                            continue;
+                        }
+                        _logger.LogDebug(
+                            "User {UserId} already exists for {Email} (Job: {JobId})",
+                            user.Id, row.Email, job.Id);
+                    }
+
+                    // Check if OrganizationUser already exists
+                    var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
+                        user.Id, organizationId, cancellationToken);
                     
+                    if (existingOrgUser != null)
+                    {
+                        _logger.LogWarning(
+                            "OrganizationUser already exists for UserId {UserId} in Organization {OrganizationId}. Skipping.",
+                            user.Id, organizationId);
+                        successCount++;
+                        success = true;
+                        continue;
+                    }
+
+                    // Reserve license (Status = Pending)
+                    var licenseType = string.IsNullOrEmpty(row.LicenseType) ? row.Role.ToString() : row.LicenseType;
+                    var licenseResult = await _orderLicenseService.ReserveLicenseAsync(
+                        organizationId,
+                        user.Id.ToString(),
+                        licenseType,
+                        activeSubscription.SubscriptionOrderId,
+                        cancellationToken);
+
+                    if (!licenseResult.Success)
+                    {
+                        throw new InvalidOperationException(
+                            $"Failed to reserve license: {licenseResult.ErrorMessage}");
+                    }
+
+                    // Create OrganizationUser with Pending status (IsActive = false)
+                    var organizationRole = row.Role == UserRole.OrganizationAdmin
+                        ? OrganizationRole.Admin
+                        : OrganizationRole.Member;
+
+                    var orgUser = OrganizationUser.CreatePending(
+                        organizationId: organizationId,
+                        userId: user.Id,
+                        organizationRole: organizationRole,
+                        licenseType: licenseType,
+                        licenseAssignmentId: licenseResult.LicenseAssignmentId?.ToString(),
+                        subscriptionOrderId: activeSubscription.SubscriptionOrderId,
+                        classId: row.ClassId);
+
+                    // Add orgUser to change tracker (will be saved in batch)
+                    await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
+
+                    // Create invitation
                     var invitation = Invitation.Create(
                         organizationId: organizationId,
                         email: row.Email,
                         targetRole: row.Role,
-                        licenseType: string.IsNullOrEmpty(row.LicenseType) ? row.Role.ToString() : row.LicenseType,
-                invitedBy: requestedBy,
+                        licenseType: licenseType,
+                        invitedBy: requestedBy,
                         processedByJobId: job.Id,
                         fullName: row.FullName,
                         firstName: row.FirstName,
                         lastName: row.LastName,
                         classId: row.ClassId,
                         externalId: row.ExternalId,
-                        subscriptionOrderId: null,
+                        subscriptionOrderId: activeSubscription.SubscriptionOrderId,
                         expirationDays: 30
                     );
 
-                    // Validate invitation is not null before adding to list
                     if (invitation == null)
                     {
                         throw new InvalidOperationException(
                             $"Failed to create invitation for {row.Email}. Invitation.Create returned null.");
                     }
 
-                    // Add invitation to batch for saving
-                    // DO NOT send email here - it will be sent after successful save
                     invitations.Add(invitation);
                     successCount++;
                     success = true;
 
                     _logger.LogDebug(
-                        "Successfully created invitation for {Email} (Job: {JobId}). Will send email after save.",
+                        "Successfully prepared invitation for {Email} (Job: {JobId}). UserId: {UserId}, OrgUserId: {OrgUserId}, LicenseAssignmentId: {LicenseId}",
                         row.Email,
-                        job.Id);
+                        job.Id,
+                        user.Id,
+                        orgUser.Id,
+                        licenseResult.LicenseAssignmentId);
                 }
                 catch (Exception ex)
                 {
@@ -201,7 +334,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         job.RecordFailure(row.Email, ex.Message);
 
                         _logger.LogWarning(ex,
-                            "Failed to create invitation for {Email} after {Retries} attempts (Job: {JobId})",
+                            "Failed to process invitation for {Email} after {Retries} attempts (Job: {JobId})",
                             row.Email,
                             MaxRetries,
                             job.Id);
@@ -222,12 +355,10 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             }
         }
 
-        // Batch save invitations for better performance
-        // This reduces database round-trips significantly
         try
         {
             // Add all invitations to ChangeTracker
-            // All invitations are new entities, so we use AddAsync
+           
             foreach (var invitation in invitations)
             {
                 if (invitation == null)
@@ -241,7 +372,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                 await _invitationRepository.AddAsync(invitation);
             }
 
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
              var emailSentCount = 0;
             foreach (var invitation in invitations)

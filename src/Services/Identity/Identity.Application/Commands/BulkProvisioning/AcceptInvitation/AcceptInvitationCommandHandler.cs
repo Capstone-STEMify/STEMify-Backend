@@ -93,7 +93,7 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         // 4. Get or create user
         var user = await GetOrCreateUserAsync(request, invitation, cancellationToken);
 
-        // 5. Check if user is already in organization
+        // 5. Check if user is already active in organization
         var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
             user.Id,
             invitation.OrganizationId,
@@ -103,12 +103,13 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         {
             throw new DuplicateOrganizationUserException(user.Id, invitation.OrganizationId);
         }
-        // 10. Get organization name for DTO
+
+        // 6. Get organization name for DTO
         var organization = await _orderLicenseService.GetOrganizationForBulkProvisioningAsync(
             invitation.OrganizationId,
             cancellationToken);
 
-        // 6. Assign license via Order Service
+        // 7. Determine subscription order ID
         int subscriptionOrderId;
         if (invitation.SubscriptionOrderId.HasValue)
         {
@@ -136,12 +137,29 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
                     invitation.OrganizationId);
             }
         }
-        var licenseAssignment = await _orderLicenseService.AssignLicenseAsync(
+
+        // 8. Activate reserved license (Pending -> Active) or create new if not reserved
+        var licenseAssignment = await _orderLicenseService.ActivateReservedLicenseAsync(
             invitation.OrganizationId,
             user.Email!,
             invitation.LicenseType,
             subscriptionOrderId,
             cancellationToken);
+
+        // If activation failed, try to assign new license (backward compatibility)
+        if (!licenseAssignment.Success)
+        {
+            _logger.LogWarning(
+                "Failed to activate reserved license for {Email}, trying to assign new license: {Error}",
+                user.Email, licenseAssignment.ErrorMessage);
+
+            licenseAssignment = await _orderLicenseService.AssignLicenseAsync(
+                invitation.OrganizationId,
+                user.Email!,
+                invitation.LicenseType,
+                subscriptionOrderId,
+                cancellationToken);
+        }
 
         if (!licenseAssignment.Success)
         {
@@ -152,34 +170,65 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         }
 
         _logger.LogInformation(
-            "License {LicenseType} assigned to user {UserId} for organization {OrganizationId}. " +
+            "License {LicenseType} activated/assigned for user {UserId} in organization {OrganizationId}. " +
             "LicenseAssignmentId: {LicenseAssignmentId}",
             invitation.LicenseType,
             user.Id,
             invitation.OrganizationId,
             licenseAssignment.LicenseAssignmentId);
 
-        // 7. Create OrganizationUser (will publish UserJoinedOrganizationEvent)
-        var organizationRole = invitation.TargetRole == UserRole.OrganizationAdmin
-            ? OrganizationRole.Admin
-            : OrganizationRole.Member;
+        // 9. Activate existing OrganizationUser (Pending -> Active) or create new if not exists
+        OrganizationUser orgUser;
+        if (existingOrgUser != null && !existingOrgUser.IsActive)
+        {
+            // Activate existing pending OrganizationUser
+            existingOrgUser.Activate();
+            existingOrgUser.UpdateLicenseAssignment(
+                licenseAssignment.LicenseAssignmentId?.ToString() ?? string.Empty,
+                subscriptionOrderId);
+            if (!string.IsNullOrEmpty(invitation.ClassId))
+            {
+                existingOrgUser.UpdateClassAssignment(invitation.ClassId);
+            }
+            orgUser = existingOrgUser;
+            _logger.LogInformation(
+                "Activated existing OrganizationUser {OrgUserId} for user {UserId}",
+                orgUser.Id, user.Id);
+        }
+        else
+        {
+            // Create new OrganizationUser (backward compatibility - for non-bulk invitations)
+            var organizationRole = invitation.TargetRole == UserRole.OrganizationAdmin
+                ? OrganizationRole.Admin
+                : OrganizationRole.Member;
 
-        var orgUser = OrganizationUser.Create(
-            userId: user.Id,
-            organizationId: invitation.OrganizationId,
-            organizationRole: organizationRole,
-            licenseType: invitation.LicenseType,
-            licenseAssignmentId: licenseAssignment.LicenseAssignmentId?.ToString(),
-            classId: invitation.ClassId,
-            subscriptionOrderId: subscriptionOrderId);
+            orgUser = OrganizationUser.Create(
+                userId: user.Id,
+                organizationId: invitation.OrganizationId,
+                organizationRole: organizationRole,
+                licenseType: invitation.LicenseType,
+                licenseAssignmentId: licenseAssignment.LicenseAssignmentId?.ToString(),
+                classId: invitation.ClassId,
+                subscriptionOrderId: subscriptionOrderId);
 
-        await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
+            await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
+            _logger.LogInformation(
+                "Created new OrganizationUser {OrgUserId} for user {UserId}",
+                orgUser.Id, user.Id);
+        }
 
-        // 8. Mark invitation as accepted (will publish InvitationAcceptedEvent)
+        // 10. Activate user (Pending -> Active) and confirm email
+        if (user.Status == UserStatus.Pending)
+        {
+            user.Activate();
+        }
+        user.ConfirmEmail();
+
+        // 11. Mark invitation as accepted (will publish InvitationAcceptedEvent)
         invitation.MarkAsAccepted(user.Id);
         await _invitationRepository.UpdateAsync(invitation, cancellationToken);
 
-        // 9. Save all changes with domain events via Outbox
+        // 12. Save all changes with domain events via Outbox
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation(
