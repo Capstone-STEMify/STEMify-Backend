@@ -124,9 +124,9 @@ public class UserController : ControllerBase
         var command = new UpdateUserCommand
         {
             UserId = userId,
-            Email = request.Email,
-            UserName = request.UserName,
-            FullName = request.FullName,
+            //Email = request.Email,
+            //UserName = request.UserName,
+            //FullName = request.FullName,
         };
 
         var result = await _mediator.Send(command);
