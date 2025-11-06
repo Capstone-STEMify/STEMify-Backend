@@ -38,15 +38,25 @@ namespace Resource.Application.Handlers.Assignment
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays,
                 Questions = {
-                        assignment.AssignmentQuestions.Select(q => new GrpcAssignmentQuestionModel
+                    assignment.AssignmentQuestions.Select(q => new GrpcAssignmentQuestionModel
+                    {
+                        Id = q.Id,
+                        Type = q.Type.ToString(),
+                        OrderIndex = q.OrderIndex,
+                        Points = (double)q.Points,
+                        Content = q.Content,
+                        RubricCriterion =
                         {
-                            Id = q.Id,
-                            Type = q.Type.ToString(),
-                            OrderIndex = q.OrderIndex,
-                            Points = (double)q.Points,
-                            Content = q.Content
-                        })
-                    }
+                            q.RubricCriterions.Select(r => new RubricCriterionResponse
+                            {
+                                Id = r.Id,
+                                CriterionName = r.CriterionName,
+                                Description = r.Description,
+                                MaxPoints = (double)r.MaxPoints
+                            })
+                        }
+                    })
+                }
             };
 
             return response;

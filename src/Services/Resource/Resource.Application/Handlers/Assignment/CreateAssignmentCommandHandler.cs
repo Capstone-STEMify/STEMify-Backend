@@ -17,15 +17,24 @@ namespace Resource.Application.Handlers.Assignment
 
         public async Task<GrpcAssignmentModel> Handle(CreateAssignmentCommand request, CancellationToken cancellationToken)
         {
-            var section = await _unitOfWork.Sections.FindByIdAsync(request.ContentId, cancellationToken);
+            var section = await _unitOfWork.Sections.FindByIdAsync(request.SectionId, cancellationToken);
             if (section == null)
             {
-                throw new KeyNotFoundException($"Section with ID {request.ContentId} not found.");
+                throw new KeyNotFoundException($"Section with ID {request.SectionId} not found.");
             }
+            // Create Content first
+            var content = new Domain.Entities.Content
+            {
+                SectionId = request.SectionId,
+                ContentType = Domain.Enums.ContentType.Assignment,
+            };
+            await _unitOfWork.Contents.AddAsync(content, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+            // Then create Assignment linked to the Content
             var assignment = new Domain.Entities.Assignment
             {
-                ContentId = request.ContentId,
+                ContentId = content.Id,
                 PassingScore = request.PassingScore,
                 DurationDays = request.DurationDays,
                 AssignmentQuestions = request.AssignmentQuestions.Select(q => new Domain.Entities.AssignmentQuestion
@@ -33,7 +42,13 @@ namespace Resource.Application.Handlers.Assignment
                     Type = q.AssignmentQuestionType,
                     Content = q.Content,
                     OrderIndex = q.OrderIndex,
-                    Points = q.Points
+                    RubricCriterions = q.RubricCriterion.Select(r => new Domain.Entities.RubricCriterion
+                    {
+                        CriterionName = r.CriterionName,
+                        Description = r.Description,
+                        MaxPoints = r.MaxPoints
+                    }).ToList(),
+                    Points = q.RubricCriterion.Sum(r => r.MaxPoints)
                 }).ToList()
             };
 
@@ -55,7 +70,17 @@ namespace Resource.Application.Handlers.Assignment
                         Type = q.Type.ToString(),
                         OrderIndex = q.OrderIndex,
                         Points = (double)q.Points,
-                        Content = q.Content
+                        Content = q.Content,
+                        RubricCriterion =
+                        {
+                            q.RubricCriterions.Select(q => new RubricCriterionResponse
+                            {
+                                Id = q.Id,
+                                CriterionName = q.CriterionName,
+                                Description = q.Description,
+                                MaxPoints = (double)q.MaxPoints
+                            })
+                        }
                     })
                 }
             };
