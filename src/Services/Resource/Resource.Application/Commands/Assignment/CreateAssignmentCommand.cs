@@ -7,7 +7,7 @@ namespace Resource.Application.Commands.Assignment
 {
     public class CreateAssignmentCommand : IRequest<GrpcAssignmentModel>
     {
-        public int ContentId { get; set; }
+        public int SectionId { get; set; }
         public decimal PassingScore { get; set; } = 80;
         public int? DurationDays { get; set; }
         public List<CreateAssignmentQuestionModel> AssignmentQuestions { get; set; } = new();
@@ -18,7 +18,14 @@ namespace Resource.Application.Commands.Assignment
         public AssignmentQuestionType AssignmentQuestionType { get; set; }
         public string Content { get; set; } = string.Empty;
         public int OrderIndex { get; set; }
-        public decimal Points { get; set; }
+        public List<CreateRubricCriterionModel> RubricCriterion { get; set; } = new();
+    }
+
+    public class CreateRubricCriterionModel
+    {
+        public string CriterionName { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public decimal MaxPoints { get; set; }
     }
 
     public class CreateAssignmentCommandValidator : AbstractValidator<CreateAssignmentCommand>
@@ -28,9 +35,9 @@ namespace Resource.Application.Commands.Assignment
 
         public CreateAssignmentCommandValidator()
         {
-            RuleFor(x => x.ContentId)
+            RuleFor(x => x.SectionId)
                 .GreaterThan(0)
-                .WithMessage("ContentId must be greater than 0.");
+                .WithMessage("SectionId must be greater than 0.");
 
             RuleFor(x => x.PassingScore)
                 .GreaterThan(0m)
@@ -67,10 +74,6 @@ namespace Resource.Application.Commands.Assignment
             RuleFor(x => x.OrderIndex)
                 .GreaterThanOrEqualTo(0)
                 .WithMessage("OrderIndex must be 0 or greater.");
-
-            RuleFor(x => x.Points)
-                .GreaterThan(0)
-                .WithMessage("Points must be greater than 0.");
         }
     }
 }

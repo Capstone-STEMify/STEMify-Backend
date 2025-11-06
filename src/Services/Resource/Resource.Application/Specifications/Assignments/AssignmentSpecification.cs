@@ -7,7 +7,8 @@ namespace Resource.Application.Specifications.Assignments
     {
         public AssignmentByIdSpecification(int id)
         {
-            Query.Where(c => c.Id == id).Include(c => c.AssignmentQuestions);
+            Query.Where(c => c.Id == id).Include(c => c.AssignmentQuestions)
+                                            .ThenInclude(q => q.RubricCriterions);
         }
     }
 

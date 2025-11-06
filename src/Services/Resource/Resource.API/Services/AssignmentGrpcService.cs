@@ -24,7 +24,7 @@ namespace Resource.API.Services
         {
             var command = new CreateAssignmentCommand
             {
-                ContentId = request.ContentId,
+                SectionId = request.SectionId,
                 PassingScore = (decimal)request.PassingScore,
                 DurationDays = request.DurationDays,
                 AssignmentQuestions = request.Questions
@@ -33,7 +33,14 @@ namespace Resource.API.Services
                         AssignmentQuestionType = q.Type.ToEnumOrDefault(Domain.Enums.AssignmentQuestionType.Text),
                         Content = q.Content,
                         OrderIndex = q.OrderIndex,
-                        Points = (decimal)q.Points
+                        RubricCriterion = q.RubricCriterion
+                            .Select(r => new CreateRubricCriterionModel
+                            {
+                                CriterionName = r.CriterionName,
+                                Description = r.Description,
+                                MaxPoints = (decimal)r.MaxPoints
+                            })
+                            .ToList()
                     })
                     .ToList()
             };
@@ -68,7 +75,6 @@ namespace Resource.API.Services
                 var command = new UpdateAssignmentsCommand
                 {
                     Id = request.Id,
-                    ContentId = request.ContentId,
                     PassingScore = (decimal?)request.PassingScore,
                     DurationDays = request.DurationDays,
                     AssignmentQuestions = request.Questions

@@ -21,15 +21,6 @@ namespace Resource.Application.Handlers.Assignment
             if (assignment == null)
                 throw new KeyNotFoundException($"Assignment with ID {request.Id} not found.");
 
-            if (request.ContentId.HasValue)
-            {
-                var section = await _unitOfWork.Sections.FindByIdAsync(request.ContentId.Value, cancellationToken);
-                if (section == null)
-                    throw new KeyNotFoundException($"Section with ID {request.ContentId} not found.");
-
-                assignment.ContentId = request.ContentId.Value;
-            }
-
             if (request.PassingScore.HasValue)
                 assignment.PassingScore = request.PassingScore.Value;
 
