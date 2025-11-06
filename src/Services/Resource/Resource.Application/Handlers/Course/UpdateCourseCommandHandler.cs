@@ -33,8 +33,7 @@ namespace Resource.Application.Handlers.Course
             CancellationToken cancellationToken
         )
         {
-            try
-            {
+
                 var spec = new CourseByIdSpecification(request.Id);
                 var course = await _unitOfWork.Courses.FirstOrDefaultAsync(spec, cancellationToken);
                 if (course == null)
@@ -85,14 +84,7 @@ namespace Resource.Application.Handlers.Course
                     cancellationToken
                 );
                 return updatedCourse != null ? MapToResponse(updatedCourse) : null;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while updating the course: {ex.Message}",
-                    ex
-                );
-            }
+
         }
 
         private async Task UpdateCourseFieldsAsync(

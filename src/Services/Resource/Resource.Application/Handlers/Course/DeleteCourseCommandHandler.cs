@@ -15,8 +15,7 @@ namespace Resource.Application.Handlers.Course
 
         public async Task Handle(DeleteCourseCommand request, CancellationToken cancellationToken)
         {
-            try
-            {
+
                 var course = await _unitOfWork.Courses.FindByIdAsync(request.Id, cancellationToken);
                 if (course == null)
                     throw new KeyNotFoundException($"Course with ID {request.Id} not found.");
@@ -25,14 +24,6 @@ namespace Resource.Application.Handlers.Course
 
                 await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while deleting the course: {ex.Message}",
-                    ex
-                );
-            }
         }
     }
 }
