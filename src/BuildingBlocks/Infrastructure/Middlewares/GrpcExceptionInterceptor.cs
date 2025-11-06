@@ -41,6 +41,11 @@ namespace Infrastructure.Middlewares
                 _logger.LogWarning(ex, "NotFoundException: {Message}", ex.Message);
                 throw CreateRpcException(StatusCode.NotFound, ex.Message);
             }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "NotFoundException: {Message}", ex.Message);
+                throw CreateRpcException(StatusCode.NotFound, ex.Message);
+            }
             catch (ArgumentException ex)
             {
                 _logger.LogWarning(ex, "ArgumentException: {Message}", ex.Message);
