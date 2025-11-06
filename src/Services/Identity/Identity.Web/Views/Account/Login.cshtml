@@ -1,10 +1,126 @@
 ﻿@using Identity.Web.Controllers
 @model LoginViewModel
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @{
     ViewData["Title"] = "Sign In";
+    var tokenSet = Antiforgery.GetAndStoreTokens(Context);
 }
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        function initializeGoogleOneTap() {
+            const googleClientId = '@ViewData["GoogleClientId"]';
+            
+            if (!googleClientId) {
+                console.warn('Google Client ID not configured');
+                return;
+            }
+
+            if (typeof window.google === 'undefined' || !window.google.accounts) {
+                setTimeout(initializeGoogleOneTap, 1000);
+                return;
+            }
+
+            
+            window.google.accounts.id.initialize({
+                client_id: googleClientId,
+                callback: handleCredentialResponse,
+                auto_select: false,
+                cancel_on_tap_outside: true,
+                itp_support: true,
+                use_fedcm_for_prompt: true 
+            });
+
+            try {
+                window.google.accounts.id.prompt((notification) => {
+                    if (!notification) {
+                        return; 
+                    }
+                    try {
+                        const notDisplayedReason = notification.getNotDisplayedReason?.();
+                        if (notDisplayedReason) {
+                            console.log('Google One Tap not displayed. Reason:', notDisplayedReason);
+                            return;
+                        }
+                    } catch (e) {
+                    }
+
+                    try {
+                        const skippedReason = notification.getSkippedReason?.();
+                        if (skippedReason) {
+                            if (skippedReason !== 'tap_outside') {
+                                console.log('Google One Tap skipped. Reason:', skippedReason);
+                            }
+                            return;
+                        }
+                    } catch (e) {
+                    }
+
+                    try {
+                        const dismissedReason = notification.getDismissedReason?.();
+                        if (dismissedReason) {
+                            console.log('Google One Tap dismissed. Reason:', dismissedReason);
+                            return;
+                        }
+                    } catch (e) {
+                    }
+                });
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    console.log('Google One Tap initialization was aborted (normal behavior)');
+                } else {
+                    console.error('Error initializing Google One Tap:', error);
+                }
+            }
+        }
+
+        function handleCredentialResponse(response) {
+            const credential = response.credential;
+            
+            const token = '@tokenSet.RequestToken';
+            const headerName = '@tokenSet.HeaderName';
+            
+            if (!token) {
+                console.error('Anti-forgery token not found');
+                alert('Có lỗi xảy ra. Vui lòng thử lại.');
+                return;
+            }
+
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+            headers[headerName] = token;
+
+            fetch('@Url.Action("GoogleOneTap", "Account")', {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify({
+                    credential: credential
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = data.redirectUrl || '@Url.Action("Index", "Home")';
+                } else {
+                    console.error('Google One Tap login failed:', data.error);
+                    alert('Đăng nhập thất bại: ' + (data.error || 'Có lỗi xảy ra'));
+                }
+            })
+            .catch(error => {
+                console.error('Error during Google One Tap login:', error);
+                alert('Có lỗi xảy ra khi đăng nhập. Vui lòng thử lại.');
+            });
+        }
+
+        window.addEventListener('load', function() {
+            setTimeout(initializeGoogleOneTap, 500);
+        });
+
+        if (document.readyState === 'complete') {
+            setTimeout(initializeGoogleOneTap, 500);
+        }
+    </script>
 }
 @section Styles {
     <style>
@@ -249,4 +365,6 @@
     <div class="illustration-section">
         <img src="~/images/login.jpg" alt="Login Illustration" />
     </div>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
 </div>
