@@ -57,8 +57,8 @@ public class StudentAssignmentConfiguration : BaseIntEntityConfiguration<Student
 
         // Foreign key relationship with StudentSectionProgress
         builder.HasOne(sa => sa.StudentSectionProgress)
-            .WithMany()
-            .HasForeignKey(sa => sa.StudentSectionProgressId)
+            .WithOne(s => s.StudentAssignment)
+            .HasForeignKey<StudentAssignment>(sa => sa.StudentSectionProgressId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 

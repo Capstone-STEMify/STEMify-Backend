@@ -13,6 +13,10 @@ namespace Resource.Infrastructure.Configurations
             builder.Property(x => x.ContentId)
                 .IsRequired();
 
+            builder.Property(x => x.Title)
+                .IsRequired()
+                .HasMaxLength(200);
+
             builder.Property(x => x.TotalScore)
                 .IsRequired()
                 .HasDefaultValue(100);

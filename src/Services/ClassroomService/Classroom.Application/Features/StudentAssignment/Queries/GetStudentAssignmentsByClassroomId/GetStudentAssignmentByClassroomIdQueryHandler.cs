@@ -120,7 +120,7 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
             var assignmentStat = new GrpcAssignmentStatisticResponse
             {
                 AssignmentId = group.Key,
-                AssignmentTitle = "",
+                AssignmentTitle = assignment.Title,
                 Submissions = submissions,
                 AverageScore = (long?)averageScore,
                 PassRate = (long?)passRate,
@@ -150,7 +150,7 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
                     ImageUrl = student?.ImageUrl ?? "",
                     TotalScore = (long?)sq.FinalScore,
                     Status = sq.Status.ToString(),
-                    LastSubmittedAt = latestAttempt?.SubmittedAt.ToString("o") ?? "",
+                    LastSubmittedAt = latestAttempt?.SubmittedAt.ToString("o"),
                     Attempts =
                     {
                         attempts.Select(a => a.ToGrpcAssignmentAttemptResponse())

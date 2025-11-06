@@ -121,6 +121,7 @@ message ContentResponse {
     google.protobuf.Int32Value quizId = 14;
     google.protobuf.Int32Value durationDays = 15;
     google.protobuf.Int32Value assignmentId = 16;
+    google.protobuf.StringValue assignmentTitle = 17;
 }
 
 message PagedContentList {

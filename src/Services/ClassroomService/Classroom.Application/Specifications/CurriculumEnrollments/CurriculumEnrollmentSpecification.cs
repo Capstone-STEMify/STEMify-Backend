@@ -37,7 +37,12 @@ namespace Classroom.Application.Specifications.CurriculumEnrollments
                             .ThenInclude(sp => sp.StudentQuiz!)
                                 .ThenInclude(sq => sq.QuizAttempts)
                                     .ThenInclude(qa => qa.QuestionAttempts)
-                                        .ThenInclude(qa => qa.AnswerAttempts);
+                                        .ThenInclude(qa => qa.AnswerAttempts)
+                .Include(e => e.CourseEnrollments)
+                    .ThenInclude(ce => ce.LessonProgress)
+                        .ThenInclude(lp => lp.SectionProgress)
+                            .ThenInclude(sp => sp.StudentAssignment!)
+                                .ThenInclude(sa => sa.AssignmentAttempts);
         }
     }
 }
