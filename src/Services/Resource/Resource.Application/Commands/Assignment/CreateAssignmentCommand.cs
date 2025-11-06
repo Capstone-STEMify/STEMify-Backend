@@ -8,6 +8,7 @@ namespace Resource.Application.Commands.Assignment
     public class CreateAssignmentCommand : IRequest<GrpcAssignmentModel>
     {
         public int SectionId { get; set; }
+        public string Title { get; set; } = string.Empty;
         public decimal PassingScore { get; set; } = 80;
         public int? DurationDays { get; set; }
         public List<CreateAssignmentQuestionModel> AssignmentQuestions { get; set; } = new();
@@ -38,6 +39,12 @@ namespace Resource.Application.Commands.Assignment
             RuleFor(x => x.SectionId)
                 .GreaterThan(0)
                 .WithMessage("SectionId must be greater than 0.");
+
+            RuleFor(x => x.Title)
+                .NotEmpty()
+                .WithMessage("Title is required.")
+                .MaximumLength(200)
+                .WithMessage("Title must not exceed 200 characters.");
 
             RuleFor(x => x.PassingScore)
                 .GreaterThan(0m)

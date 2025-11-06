@@ -34,6 +34,7 @@ namespace Resource.Application.Handlers.Assignment
             {
                 Id = assignment.Id,
                 ContentId = assignment.ContentId,
+                Title = assignment.Title,
                 TotalScore = (double)assignment.TotalScore,
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays,

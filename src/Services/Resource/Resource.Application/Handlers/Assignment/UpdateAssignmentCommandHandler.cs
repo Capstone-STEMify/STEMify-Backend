@@ -24,6 +24,9 @@ namespace Resource.Application.Handlers.Assignment
             if (request.PassingScore.HasValue)
                 assignment.PassingScore = request.PassingScore.Value;
 
+            if (request.Title != null)
+                assignment.Title = request.Title;
+
             if (request.DurationDays.HasValue)
                 assignment.DurationDays = request.DurationDays;
 
@@ -81,7 +84,8 @@ namespace Resource.Application.Handlers.Assignment
                 ContentId = assignment.ContentId,
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays ?? 0,
-                TotalScore = (double)assignment.TotalScore
+                TotalScore = (double)assignment.TotalScore,
+                Title = assignment.Title
             };
 
             var updatedQuestions = await _unitOfWork.AssignmentQuestions

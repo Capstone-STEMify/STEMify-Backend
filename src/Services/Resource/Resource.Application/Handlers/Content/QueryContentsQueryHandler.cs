@@ -102,6 +102,7 @@ namespace Resource.Application.Handlers.Content
                     contentResponse.PassingMarks = (long)content.Assignment.PassingScore;
                     if (content.Assignment.DurationDays.HasValue)
                         contentResponse.DurationDays = content.Assignment.DurationDays.Value;
+                    contentResponse.AssignmentTitle = content.Assignment.Title;
                 }
 
                 response.Items.Add(contentResponse);

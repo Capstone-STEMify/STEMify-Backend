@@ -93,6 +93,11 @@ namespace Resource.Infrastructure.Migrations
                         .HasColumnType("numeric")
                         .HasDefaultValue(80m);
 
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<decimal>("TotalScore")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("numeric")

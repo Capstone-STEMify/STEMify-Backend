@@ -1,6 +1,10 @@
 ﻿using Classroom.Application.Features.StudentAssignment.Queries.GetStudentAssignmentById;
+using Classroom.Application.Features.StudentAssignment.Queries.GetStudentAssignmentsByClassroomId;
+using Classroom.Domain.Enums;
 using Grpc.Core;
+using Infrastructure.Common.Paging;
 using MediatR;
+using Shared.Extensions;
 using Shared.Protos.Classroom;
 
 namespace Classroom.API.Services
@@ -18,6 +22,21 @@ namespace Classroom.API.Services
             var query = new GetStudentAssignmentByIdQuery
             {
                 Id = request.Id
+            };
+            return await _mediator.Send(query);
+        }
+
+        public async override Task<GrpcPagedStudentAssignmentsResponse> GetPagedStudentAssignmentByClassroom(GetStudentAssignmentParams request, ServerCallContext context)
+        {
+            var query = new GetStudentAssignmentByClassroomIdQuery
+            {
+                ClassroomId = request.ClassroomId,
+                Status = request.Status.ToEnumOrNull<StudentAssignmentStatus>(),
+                PageRequest = new PageRequest
+                {
+                    PageNumber = request.PageNumber ?? 1,
+                    PageSize = request.PageSize ?? 10
+                }
             };
             return await _mediator.Send(query);
         }

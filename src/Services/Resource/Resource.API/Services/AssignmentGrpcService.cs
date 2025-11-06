@@ -25,6 +25,7 @@ namespace Resource.API.Services
             var command = new CreateAssignmentCommand
             {
                 SectionId = request.SectionId,
+                Title = request.Title,
                 PassingScore = (decimal)request.PassingScore,
                 DurationDays = request.DurationDays,
                 AssignmentQuestions = request.Questions
@@ -75,6 +76,7 @@ namespace Resource.API.Services
                 var command = new UpdateAssignmentsCommand
                 {
                     Id = request.Id,
+                    Title = request.Title,
                     PassingScore = (decimal?)request.PassingScore,
                     DurationDays = request.DurationDays,
                     AssignmentQuestions = request.Questions

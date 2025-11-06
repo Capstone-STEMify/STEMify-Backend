@@ -35,6 +35,7 @@ namespace Resource.Application.Handlers.Assignment
             var assignment = new Domain.Entities.Assignment
             {
                 ContentId = content.Id,
+                Title = request.Title,
                 PassingScore = request.PassingScore,
                 DurationDays = request.DurationDays,
                 AssignmentQuestions = request.AssignmentQuestions.Select(q => new Domain.Entities.AssignmentQuestion
@@ -59,6 +60,7 @@ namespace Resource.Application.Handlers.Assignment
             {
                 Id = assignment.Id,
                 ContentId = assignment.ContentId,
+                Title = assignment.Title,
                 TotalScore = (double)assignment.TotalScore,
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays ?? 0,
