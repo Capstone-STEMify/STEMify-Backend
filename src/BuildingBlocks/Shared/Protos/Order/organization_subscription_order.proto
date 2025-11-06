@@ -49,14 +49,18 @@ service GrpcOrganizationSubscriptionOrderService {
 message CreateOrganizationSubscriptionOrderRequest {
     int32 organizationId = 1;
     int32 planBillingCycleId = 2;
-    int32 contractId = 3;
+    google.protobuf.Int32Value contractId = 3;
     google.protobuf.Int32Value parentSubscriptionId = 4;
     double discountPercent = 8;    
     string startDate = 9;
     int32 maxStudentSeats = 11;
     int32 maxTeacherSeats = 12;
     repeated int32 curriculumIds = 13;
+
+    contract.CreateContractRequest contract = 14;
 }
+
+
 
 message UpdateOrganizationSubscriptionOrderRequest {
     int32 id = 1;

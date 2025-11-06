@@ -7,17 +7,22 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
     {
         public int OrganizationId { get; set; }
         public int PlanBillingCycleId { get; set; }
-        public int ContractId { get; set; }
+        public int? ContractId { get; set; }
         public int? ParentSubscriptionId { get; set; }
-        //public string PlanName { get; set; }
-        //public decimal GrossAmount { get; set; }
-        //public decimal NetAmount { get; set; }
+        public CreateContractDto? Contract { get; set; }
         public decimal DiscountPercent { get; set; }
         public DateTime StartDate { get; set; }
-        //public DateTime EndDate { get; set; }
         public int MaxStudentSeats { get; set; }
         public int MaxTeacherSeats { get; set; }
         public List<int> CurriculumIds { get; set; } = new();
+    }
+
+    public class CreateContractDto
+    {
+        public string Name { get; set; } = string.Empty;
+        public int OrganizationId { get; set; }
+        public string? Description { get; set; }
+        public byte[]? FileBytes { get; set; }
     }
 
     public class CreateOrganizationSubscriptionOrderCommandValidator : AbstractValidator<CreateOrganizationSubscriptionOrderCommand>

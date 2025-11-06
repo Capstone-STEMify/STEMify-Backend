@@ -38,12 +38,16 @@ namespace Order.API.Services
                 ParentSubscriptionId = request.ParentSubscriptionId,
                 CurriculumIds = request.CurriculumIds.ToList(),
                 DiscountPercent = (decimal)request.DiscountPercent,
-                //GrossAmount = (decimal)request.GrossAmount,
                 MaxStudentSeats = request.MaxStudentSeats,
                 MaxTeacherSeats = request.MaxTeacherSeats,
-                //NetAmount = (decimal)request.NetAmount,
-                //PlanName = request.PlanName,
-                StartDate = start
+                StartDate = start,
+                Contract = request.Contract != null ? new CreateContractDto
+                {
+                    Name = request.Contract.Name,
+                    Description = request.Contract.Description,
+                    FileBytes = request.Contract.File?.ToByteArray(),
+                    OrganizationId = request.OrganizationId
+                } : null
             };
 
             var result = await _mediator.Send(command);
