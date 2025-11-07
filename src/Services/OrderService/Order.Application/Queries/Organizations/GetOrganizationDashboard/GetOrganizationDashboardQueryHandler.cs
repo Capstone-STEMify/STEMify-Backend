@@ -2,7 +2,6 @@
 using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
 using Order.Application.Common.Interfaces.Grpc;
-using Order.Application.Models;
 using Order.Application.Specifications;
 using Shared.Protos.Classroom;
 using Shared.Protos.Order;
@@ -82,15 +81,29 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
 
             var response = new GetOrganizationDashboardResponse
             {
-                TotalCurriculum = currentData.TotalCurriculum,
-                TotalClassrooms = currentData.TotalClassrooms,
-                TotalStudents = currentData.TotalStudents,
-                TotalTeachers = currentData.TotalTeachers,
-                TotalUsers = currentData.TotalUsers,
-                TotalCurriculumEnrollments = currentData.TotalCurriculumEnrollments,
-                TotalCurriculumCertificates = currentData.TotalCurriculumCertificates,
-                PassRate = currentData.PassRate,
-                Change = changes,
+                CurrentPeriod = new PeriodStatisticModel
+                {
+                    TotalCurriculum = currentData.TotalCurriculum,
+                    TotalClassrooms = currentData.TotalClassrooms,
+                    TotalStudents = currentData.TotalStudents,
+                    TotalTeachers = currentData.TotalTeachers,
+                    TotalUsers = currentData.TotalUsers,
+                    TotalCurriculumEnrollments = currentData.TotalCurriculumEnrollments,
+                    TotalCurriculumCertificates = currentData.TotalCurriculumCertificates,
+                    PassRate = currentData.PassRate
+                },
+                PreviousPeriod = new PeriodStatisticModel
+                {
+                    TotalCurriculum = previousData.TotalCurriculum,
+                    TotalClassrooms = previousData.TotalClassrooms,
+                    TotalStudents = previousData.TotalStudents,
+                    TotalTeachers = previousData.TotalTeachers,
+                    TotalUsers = previousData.TotalUsers,
+                    TotalCurriculumEnrollments = previousData.TotalCurriculumEnrollments,
+                    TotalCurriculumCertificates = previousData.TotalCurriculumCertificates,
+                    PassRate = previousData.PassRate
+                },
+                Change = changes
             };
 
             if (curriculumStats != null && curriculumStats.Any())
@@ -124,7 +137,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
             return response;
         }
 
-        private async Task<PeriodStatistics> GetPeriodStatistics(
+        private async Task<PeriodStatisticModel> GetPeriodStatistics(
             int organizationId,
             DateTime periodStart,
             DateTime periodEnd,
@@ -238,7 +251,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
                 ? (double)completedEnrollments / allCurriculumEnrollments.Count() * 100
                 : 0;
 
-            return new PeriodStatistics
+            return new PeriodStatisticModel
             {
                 TotalCurriculum = totalCurriculum,
                 TotalClassrooms = totalClassrooms,
@@ -478,7 +491,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
             };
         }
 
-        private OrganizationChangeModel CalculateChanges(PeriodStatistics current, PeriodStatistics previous)
+        private OrganizationChangeModel CalculateChanges(PeriodStatisticModel current, PeriodStatisticModel previous)
         {
             return new OrganizationChangeModel
             {

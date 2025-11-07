@@ -54,7 +54,7 @@ namespace Classroom.Application.Specifications.Classrooms
                     break;
                 default:
                     Query
-                        .Where(c => c.StartDate <= today && c.EndDate >= today)
+                        //.Where(c => c.StartDate <= today && c.EndDate >= today)
                         .OrderBy(c => c.StartDate);
                     break;
             }
