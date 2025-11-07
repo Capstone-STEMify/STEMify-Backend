@@ -44,4 +44,26 @@ public interface IOrderLicenseService
     Task<OrganizationBulkProvisioningDto> GetOrganizationForBulkProvisioningAsync(
         int organizationId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Reserve license with Pending status (for bulk invitation)
+    /// This reserves seats before users accept invitations
+    /// </summary>
+    Task<LicenseAssignmentResultDto> ReserveLicenseAsync(
+        int organizationId,
+        string userId,
+        string licenseType,
+        int subscriptionOrderId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Activate reserved license (Pending -> Active)
+    /// Called when user accepts invitation
+    /// </summary>
+    Task<LicenseAssignmentResultDto> ActivateReservedLicenseAsync(
+        int organizationId,
+        string userEmail,
+        string licenseType,
+        int subscriptionOrderId,
+        CancellationToken cancellationToken = default);
 }

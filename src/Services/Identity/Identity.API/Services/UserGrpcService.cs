@@ -6,6 +6,7 @@ using Identity.Application.Users.Commands.UpdateUser;
 using Identity.Application.Users.Queries.GetAllUsers;
 using Identity.Application.Users.Queries.GetUserInfo;
 using Identity.Application.Users.Queries.SearchUsers;
+using Identity.Application.Users.Commands.EnsureUsersExist;
 using MediatR;
 using Shared.Protos.User;
 using ServiceStack;
@@ -211,6 +212,19 @@ namespace Identity.API.Services
             };
             var result = await _mediator.Send(command);
 
+            return result;
+        }
+
+        public override async Task<CheckUserExistsResponse> EnsureUsersExist(
+            EnsureUsersRequest request,
+            ServerCallContext context
+        )
+        {
+            var command = new EnsureUsersExistCommand
+            {
+                Emails = request.Emails.ToList()
+            };
+            var result = await _mediator.Send(command, context.CancellationToken);
             return result;
         }
     }

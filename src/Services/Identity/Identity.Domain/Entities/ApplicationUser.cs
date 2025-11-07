@@ -98,6 +98,7 @@ public abstract class ApplicationUser : IdentityUser<Guid>, IAggregateRoot<Guid>
         if (EmailConfirmedAt.HasValue)
             return;
 
+        EmailConfirmed = true;
         EmailConfirmedAt = DateTime.UtcNow;
         SetUpdatedAt();
     }

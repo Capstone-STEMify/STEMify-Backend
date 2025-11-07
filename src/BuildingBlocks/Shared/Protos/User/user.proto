@@ -40,6 +40,12 @@ service GrpcUser{
             get: "/api/users/exists"
         };
     }
+    rpc EnsureUsersExist (EnsureUsersRequest) returns (CheckUserExistsResponse) {
+        option (google.api.http) = {
+            post: "/api/users/ensure"
+            body: "*"
+        };
+    }
     
     rpc SearchUsers (SearchUsersRequest) returns (PagedUserList) {
         option (google.api.http) = {
@@ -71,6 +77,9 @@ message CheckUserExistsResult {
 
 message CheckUserExistsResponse {
     repeated CheckUserExistsResult results = 1;
+}
+message EnsureUsersRequest {
+    repeated string emails = 1;
 }
 
 message GetUserRequest {

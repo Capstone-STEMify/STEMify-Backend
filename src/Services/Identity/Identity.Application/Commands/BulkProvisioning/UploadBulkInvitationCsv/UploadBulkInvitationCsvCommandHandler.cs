@@ -142,7 +142,8 @@ public class UploadBulkInvitationCsvCommandHandler
             organizationId: request.OrganizationId,
             csvDataJson: csvDataJson,
             totalCount: parseResult.ValidRowCount,
-            createdBy: request.CreatedBy);
+            createdBy: request.CreatedBy,
+            subscriptionOrderId: request.SubscriptionOrderId);
 
         // 6. Save to database with Outbox pattern
         await _jobRepository.AddAsync(job, cancellationToken);

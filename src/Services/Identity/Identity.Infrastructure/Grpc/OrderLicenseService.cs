@@ -288,4 +288,108 @@ public class OrderLicenseService : IOrderLicenseService
             throw new InvalidOperationException($"Failed to get organization for bulk provisioning: {ex.Status.Detail}", ex);
         }
     }
+
+    public async Task<LicenseAssignmentResultDto> ReserveLicenseAsync(
+        int organizationId,
+        string userId,
+        string licenseType,
+        int subscriptionOrderId,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            _logger.LogInformation(
+                "Reserving {LicenseType} license for UserId {UserId} in organization {OrganizationId}, subscription {SubscriptionOrderId}",
+                licenseType, userId, organizationId, subscriptionOrderId);
+
+            var request = new ReserveLicenseByEmailRequest
+            {
+                OrganizationId = organizationId,
+                UserId = userId,
+                LicenseType = licenseType,
+                SubscriptionOrderId = subscriptionOrderId
+            };
+
+            var response = await _licenseClient.ReserveLicenseByEmailAsync(
+                request,
+                cancellationToken: cancellationToken);
+
+            if (response.Success)
+            {
+                _logger.LogInformation(
+                    "Successfully reserved license {LicenseAssignmentId} (Pending) for UserId {UserId}",
+                    response.LicenseAssignmentId, userId);
+
+                return LicenseAssignmentResultDto.CreateSuccess(response.LicenseAssignmentId);
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "Failed to reserve license for UserId {UserId}: {ErrorMessage}",
+                    userId, response.ErrorMessage);
+
+                return LicenseAssignmentResultDto.CreateFailure(response.ErrorMessage);
+            }
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.ResourceExhausted)
+        {
+            _logger.LogWarning(ex, "No licenses available for {LicenseType} in organization {OrganizationId}",
+                licenseType, organizationId);
+            return LicenseAssignmentResultDto.CreateFailure($"No {licenseType} licenses available");
+        }
+        catch (RpcException ex)
+        {
+            _logger.LogError(ex, "gRPC error reserving license for UserId {UserId}", userId);
+            return LicenseAssignmentResultDto.CreateFailure($"Failed to reserve license: {ex.Status.Detail}");
+        }
+    }
+
+    public async Task<LicenseAssignmentResultDto> ActivateReservedLicenseAsync(
+        int organizationId,
+        string userEmail,
+        string licenseType,
+        int subscriptionOrderId,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            _logger.LogInformation(
+                "Activating reserved {LicenseType} license for {UserEmail} in organization {OrganizationId}, subscription {SubscriptionOrderId}",
+                licenseType, userEmail, organizationId, subscriptionOrderId);
+
+            var request = new ActivateReservedLicenseRequest
+            {
+                OrganizationId = organizationId,
+                UserEmail = userEmail,
+                LicenseType = licenseType,
+                SubscriptionOrderId = subscriptionOrderId
+            };
+
+            var response = await _licenseClient.ActivateReservedLicenseAsync(
+                request,
+                cancellationToken: cancellationToken);
+
+            if (response.Success)
+            {
+                _logger.LogInformation(
+                    "Successfully activated reserved license {LicenseAssignmentId} for {UserEmail}",
+                    response.LicenseAssignmentId, userEmail);
+
+                return LicenseAssignmentResultDto.CreateSuccess(response.LicenseAssignmentId);
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "Failed to activate reserved license for {UserEmail}: {ErrorMessage}",
+                    userEmail, response.ErrorMessage);
+
+                return LicenseAssignmentResultDto.CreateFailure(response.ErrorMessage);
+            }
+        }
+        catch (RpcException ex)
+        {
+            _logger.LogError(ex, "gRPC error activating reserved license for {UserEmail}", userEmail);
+            return LicenseAssignmentResultDto.CreateFailure($"Failed to activate reserved license: {ex.Status.Detail}");
+        }
+    }
 }

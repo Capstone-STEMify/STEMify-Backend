@@ -12,6 +12,8 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.Antiforgery;
 
 namespace Identity.Web.Controllers;
 
@@ -23,6 +25,9 @@ public class AccountController : Controller
     private readonly IEmailService _emailService;
     private readonly ILogger<AccountController> _logger;
     private readonly IMediator _mediator;
+    private readonly IConfiguration _configuration;
+    private readonly IGoogleOAuthService _googleOAuthService;
+    private readonly IAntiforgery _antiforgery;
 
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
@@ -30,7 +35,10 @@ public class AccountController : Controller
         RoleManager<ApplicationRole> roleManager,
         IEmailService emailService,
         ILogger<AccountController> logger,
-        IMediator mediator
+        IMediator mediator,
+        IConfiguration configuration,
+        IGoogleOAuthService googleOAuthService,
+        IAntiforgery antiforgery
     )
     {
         _signInManager = signInManager;
@@ -39,6 +47,9 @@ public class AccountController : Controller
         _emailService = emailService;
         _logger = logger;
         _mediator = mediator;
+        _configuration = configuration;
+        _googleOAuthService = googleOAuthService;
+        _antiforgery = antiforgery;
     }
 
     [HttpGet]
@@ -48,6 +59,7 @@ public class AccountController : Controller
         await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
         ViewData["ReturnUrl"] = returnUrl;
+        ViewData["GoogleClientId"] = _configuration["Authentication:Google:ClientId"];
         return View();
     }
 
@@ -601,49 +613,21 @@ public class AccountController : Controller
                 ProfilePictureUrl = picture
             };
 
-            // Process external login using CQRS command
-            var command = new ProcessExternalLoginCommand
+            // Process external login 
+            var processResult = await ProcessExternalLoginAsync(
+                externalLoginInfoDto,
+                returnUrl,
+                externalLoginInfo.LoginProvider
+            );
+
+            if (processResult.IsSuccess)
             {
-                ExternalLoginInfo = externalLoginInfoDto,
-                DefaultUserRole = UserRole.Student, // Default to Student, can be customized
-                ReturnUrl = returnUrl
-            };
-
-            var result = await _mediator.Send(command);
-
-            if (result.Succeeded && result.UserId.HasValue)
-            {
-                // Sign in the user with this external login provider
-                var user = await _userManager.FindByIdAsync(result.UserId.Value.ToString());
-                if (user != null)
-                {
-                    await _signInManager.SignInAsync(user, isPersistent: false);
-
-                    _logger.LogInformation(
-                        "User {Email} logged in with {Provider} provider",
-                        result.Email,
-                        externalLoginInfo.LoginProvider
-                    );
-
-                    // Redirect based on whether this is a new user
-                    if (result.IsNewUser && result.RequiresProfileCompletion)
-                    {
-                        TempData["InfoMessage"] = "Welcome! Please complete your profile.";
-                        // Redirect to profile completion page or directly to app
-                    }
-
-                    if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-                    {
-                        return Redirect(returnUrl);
-                    }
-
-                    return RedirectToAction("Index", "Home");
-                }
+                // Redirect to the determined URL
+                return Redirect(processResult.RedirectUrl!);
             }
 
-            // If we got here, something went wrong
-            _logger.LogError("External login failed: {Error}", result.ErrorMessage);
-            TempData["ErrorMessage"] = result.ErrorMessage ?? "External login failed";
+            // Login failed 
+            TempData["ErrorMessage"] = processResult.ErrorMessage ?? "External login failed";
             return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
         }
         catch (Exception ex)
@@ -652,6 +636,151 @@ public class AccountController : Controller
             TempData["ErrorMessage"] = "An error occurred during external login";
             return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
         }
+    }
+
+    /// <summary>
+    /// Handle Google One Tap credential verification and sign in
+    /// </summary>
+    [HttpPost]
+    [IgnoreAntiforgeryToken]
+    public async Task<IActionResult> GoogleOneTap([FromBody] GoogleOneTapRequest request, string? returnUrl = null)
+    {
+        returnUrl ??= Url.Content("~/");
+
+        try
+        {
+            await _antiforgery.ValidateRequestAsync(HttpContext);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Google One Tap: Anti-forgery token validation failed");
+            return Json(new { success = false, error = "Invalid request token" });
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Credential))
+        {
+            _logger.LogWarning("Google One Tap: Missing credential");
+            return Json(new { success = false, error = "Missing credential" });
+        }
+
+        try
+        {
+            // Verify the credential token
+            var claims = await _googleOAuthService.VerifyIdTokenAsync(request.Credential);
+            
+            // Extract user information
+            var (googleId, email, firstName, lastName, profilePictureUrl) = _googleOAuthService.ExtractUserInfo(claims);
+
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                _logger.LogWarning("Google One Tap: Email not found in credential");
+                return Json(new { success = false, error = "Email not provided by Google" });
+            }
+
+            // Create ExternalLoginInfoDto
+            var externalLoginInfoDto = new ExternalLoginInfoDto
+            {
+                Provider = "Google",
+                ProviderType = ExternalAuthProvider.Google,
+                ProviderKey = googleId,
+                Email = email,
+                FirstName = firstName,
+                LastName = lastName,
+                ProfilePictureUrl = profilePictureUrl
+            };
+
+            // Process external login using common method (SOLID - DRY principle)
+            var processResult = await ProcessExternalLoginAsync(
+                externalLoginInfoDto,
+                returnUrl,
+                "Google"
+            );
+
+            if (processResult.IsSuccess)
+            {
+                return Json(new
+                {
+                    success = true,
+                    redirectUrl = processResult.RedirectUrl
+                });
+            }
+
+            // Login failed - return error
+            return Json(new { success = false, error = processResult.ErrorMessage ?? "Login failed" });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Exception during Google One Tap login");
+            return Json(new { success = false, error = "An error occurred during login" });
+        }
+    }
+
+    /// <summary>
+    /// Common method to process external login (Google One Tap and External Login)
+    /// </summary>
+    private async Task<ExternalLoginProcessResult> ProcessExternalLoginAsync(
+        ExternalLoginInfoDto externalLoginInfoDto,
+        string? returnUrl = null,
+        string providerName = "Google")
+    {
+        returnUrl ??= Url.Content("~/");
+
+        // Process external login using CQRS command
+        var command = new ProcessExternalLoginCommand
+        {
+            ExternalLoginInfo = externalLoginInfoDto,
+            DefaultUserRole = UserRole.Student,
+            ReturnUrl = returnUrl
+        };
+
+        var result = await _mediator.Send(command);
+
+        // Check if login failed
+        if (!result.Succeeded || !result.UserId.HasValue)
+        {
+            _logger.LogError("External login failed: {Error}", result.ErrorMessage);
+            return ExternalLoginProcessResult.Failure(result.ErrorMessage ?? "Login failed");
+        }
+
+        // Reject new users - only allow existing users to login
+        if (result.IsNewUser)
+        {
+            _logger.LogWarning(
+                "Login attempt by new user {Email} from {Provider} - rejected",
+                result.Email,
+                providerName
+            );
+            return ExternalLoginProcessResult.Failure("Tài khoản không tồn tại trong hệ thống. Vui lòng liên hệ quản trị viên để được tạo tài khoản.");
+        }
+
+        // Sign in the existing user
+        var user = await _userManager.FindByIdAsync(result.UserId.Value.ToString());
+        if (user == null)
+        {
+            _logger.LogError("User {UserId} not found after successful login", result.UserId.Value);
+            return ExternalLoginProcessResult.Failure("User not found");
+        }
+
+        await _signInManager.SignInAsync(user, isPersistent: false);
+
+        _logger.LogInformation(
+            "User {Email} logged in with {Provider} provider",
+            result.Email,
+            providerName
+        );
+
+        // Determine redirect URL
+        string redirectUrl;
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            redirectUrl = returnUrl;
+        }
+        else
+        {
+            redirectUrl = Url.Action("Index", "Home") ?? "/";
+        }
+
+        return ExternalLoginProcessResult.Success(redirectUrl, result.Email ?? string.Empty);
     }
 
     /// <summary>
@@ -664,6 +793,35 @@ public class AccountController : Controller
             "google" => ExternalAuthProvider.Google,
             _ => ExternalAuthProvider.None
         };
+    }
+}
+
+/// <summary>
+/// Result class for external login processing
+/// </summary>
+internal class ExternalLoginProcessResult
+{
+    public bool IsSuccess { get; private set; }
+    public string? RedirectUrl { get; private set; }
+    public string? ErrorMessage { get; private set; }
+    public string? Email { get; private set; }
+
+    private ExternalLoginProcessResult(bool isSuccess, string? redirectUrl = null, string? errorMessage = null, string? email = null)
+    {
+        IsSuccess = isSuccess;
+        RedirectUrl = redirectUrl;
+        ErrorMessage = errorMessage;
+        Email = email;
+    }
+
+    public static ExternalLoginProcessResult Success(string redirectUrl, string email)
+    {
+        return new ExternalLoginProcessResult(true, redirectUrl, null, email);
+    }
+
+    public static ExternalLoginProcessResult Failure(string errorMessage)
+    {
+        return new ExternalLoginProcessResult(false, null, errorMessage, null);
     }
 }
 
@@ -724,4 +882,10 @@ public class ConsentViewModel
     public string? ReturnUrl { get; set; }
     public string[] RequestedScopes { get; set; } = Array.Empty<string>();
     public bool Accept { get; set; }
+}
+
+public class GoogleOneTapRequest
+{
+    [Required]
+    public required string Credential { get; set; }
 }
