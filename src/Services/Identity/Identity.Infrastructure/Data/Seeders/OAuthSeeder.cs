@@ -126,33 +126,7 @@ public class OAuthSeeder : IOAuthSeeder
                 }
 
                 // Set permissions for public clients
-                if (appData.Type == "public")
-                {
-                    descriptor.Permissions.Add(
-                        OpenIddictConstants.Permissions.Endpoints.Authorization
-                    );
-                    descriptor.Permissions.Add(OpenIddictConstants.Permissions.Endpoints.Token);
-                    descriptor.Permissions.Add(
-                        OpenIddictConstants.Permissions.Endpoints.Revocation
-                    );
-
-                    descriptor.Permissions.Add(
-                        OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode
-                    );
-                    descriptor.Permissions.Add(
-                        OpenIddictConstants.Permissions.GrantTypes.RefreshToken
-                    );
-
-                    descriptor.Permissions.Add(OpenIddictConstants.Permissions.ResponseTypes.Code);
-
-                    // Add scope permissions
-                    foreach (var scope in SeedDataConstants.OAuth.DefaultScopes)
-                    {
-                        descriptor.Permissions.Add(
-                            OpenIddictConstants.Permissions.Prefixes.Scope + scope
-                        );
-                    }
-                }
+                SetPublicClientPermissions(descriptor, appData);
 
                 await applicationManager.CreateAsync(descriptor, cancellationToken);
                 _logger.LogInformation(
@@ -163,11 +137,51 @@ public class OAuthSeeder : IOAuthSeeder
             }
             else
             {
-                _logger.LogInformation(
-                    "OAuth application {ClientId} already exists, skipping",
-                    appData.ClientId
-                );
+                // Update existing application to ensure password grant type is enabled
+                var descriptor = new OpenIddictApplicationDescriptor();
+                await applicationManager.PopulateAsync(descriptor, existingApp, cancellationToken);
+
+                // Update permissions for public clients
+                if (appData.Type == "public")
+                {
+                    SetPublicClientPermissions(descriptor, appData);
+                }
+
+                await applicationManager.UpdateAsync(existingApp, descriptor, cancellationToken);
+               
             }
+        }
+    }
+
+    private static void SetPublicClientPermissions(
+        OpenIddictApplicationDescriptor descriptor,
+        ApplicationSeedData appData
+    )
+    {
+        descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.Endpoints.Authorization
+        );
+        descriptor.Permissions.Add(OpenIddictConstants.Permissions.Endpoints.Token);
+        descriptor.Permissions.Add(OpenIddictConstants.Permissions.Endpoints.Revocation);
+
+        descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.GrantTypes.AuthorizationCode
+        );
+        descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.GrantTypes.RefreshToken
+        );
+        descriptor.Permissions.Add(
+            OpenIddictConstants.Permissions.GrantTypes.Password
+        );
+
+        descriptor.Permissions.Add(OpenIddictConstants.Permissions.ResponseTypes.Code);
+
+        // Add scope permissions
+        foreach (var scope in SeedDataConstants.OAuth.DefaultScopes)
+        {
+            descriptor.Permissions.Add(
+                OpenIddictConstants.Permissions.Prefixes.Scope + scope
+            );
         }
     }
 
