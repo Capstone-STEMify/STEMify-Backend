@@ -196,6 +196,10 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("character varying(20)")
                         .HasComment("Job processing status");
 
+                    b.Property<int?>("SubscriptionOrderId")
+                        .HasColumnType("integer")
+                        .HasComment("Optional SubscriptionOrderId preferred for this bulk job");
+
                     b.Property<int>("SuccessCount")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
