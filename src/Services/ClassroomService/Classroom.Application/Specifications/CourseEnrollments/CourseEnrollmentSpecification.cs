@@ -12,7 +12,7 @@ namespace Classroom.Application.Specifications.CourseEnrollments
                 .Where(e => e.StudentId == studentId
                          && e.CourseId == courseId
                          && (curriculumEnrollmentId.HasValue ? e.CurriculumEnrollmentId == curriculumEnrollmentId : e.CurriculumEnrollmentId == null)
-                         && e.Status != EnrollmentStatus.Dropped && e.Status != EnrollmentStatus.Failed)
+                         && e.Status != EnrollmentStatus.Unenrolled)
                 .OrderByDescending(e => e.EnrolledAt);
         }
     }

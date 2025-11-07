@@ -60,7 +60,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             var orderedCourses = curriculum.Courses.OrderBy(c => c.OrderIndex).ToList();
             var firstCourse = orderedCourses.FirstOrDefault();
             if (firstCourse != null)
-                await EnrollFirstCourseAsInProgressAsync(request.StudentId, student, firstCourse, enrollment.Id, cancellationToken);
+                await EnrollFirstCourseAsInProgressAsync(request.StudentId, firstCourse, enrollment.Id, cancellationToken);
 
             await PublishCurriculumEnrollmentCreatedEventAsync(enrollment, student, curriculum, cancellationToken);
 
@@ -75,8 +75,8 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             CancellationToken cancellationToken)
         {
             var enrollment = request.ToEnrollmentEntity();
-            var spec = new GetLatestActiveCurriculumEnrollmentSpecification
-                (enrollment.StudentId, enrollment.CurriculumId);
+            var spec = new GetCurriculumEnrollmentSpecification
+                (enrollment.StudentId, enrollment.CurriculumId, enrollment.ClassroomId);
             var existing = await _unitOfWork.CurriculumEnrollments
                 .FirstOrDefaultAsync(spec, cancellationToken);
 
@@ -142,7 +142,6 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
 
         private async Task EnrollFirstCourseAsInProgressAsync(
             Guid studentId,
-            UserModel student,
             CourseDetail firstCourse,
             int curriculumEnrollmentId,
             CancellationToken cancellationToken)

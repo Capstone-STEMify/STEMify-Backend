@@ -56,7 +56,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                     (!param.ClassroomId.HasValue || e.ClassroomId == param.ClassroomId) &&
                     (param.Status.HasValue
                         ? e.Status == param.Status.Value
-                        : e.Status != Domain.Enums.EnrollmentStatus.Dropped),
+                        : e.Status != EnrollmentStatus.Unenrolled),
                 cancellationToken: cancellationToken
             );
 
@@ -132,7 +132,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                             Description = course.Description,
                             StudentId = enrollment.StudentId.ToString(),
                             StudentName = enrollment.Certificate?.UserName ?? "",
-                            Status = EnrollmentStatus.NotEnrolled.ToString(),
+                            Status = null,
                             EnrolledAt = null,
                             CompletedAt = null,
                             FinalScore = null,
