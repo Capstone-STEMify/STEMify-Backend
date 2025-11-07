@@ -1,11 +1,15 @@
 using Grpc.Core;
 using Identity.Application.Commands.BulkProvisioning.AcceptInvitation;
+using Identity.Application.Commands.BulkProvisioning.InviteSingleUser;
 using Identity.Application.Commands.BulkProvisioning.ResendInvitation;
 using Identity.Application.Commands.BulkProvisioning.RevokeInvitation;
 using Identity.Application.Common.Interfaces.Services;
 using Identity.Application.Queries.BulkProvisioning.ValidateInvitationToken;
+using Identity.Domain.Enums;
 using MediatR;
 using Shared.Protos.User;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace Identity.API.Services;
 
@@ -403,6 +407,125 @@ public class InvitationGrpcService : GrpcInvitation.GrpcInvitationBase
             _logger.LogError(ex, "Unexpected error processing OAuth callback");
             return CreateErrorResponse("An unexpected error occurred. Please try again or contact support.", frontendUrl);
         }
+    }
+
+    public override async Task<InviteSingleUserResponse> InviteSingleUser(
+        InviteSingleUserRequest request,
+        ServerCallContext context)
+    {
+        try
+        {
+            var requesterId = Guid.Parse(ExtractUserIdOrThrow(context));
+            
+            // Parse organization ID
+            if (!int.TryParse(request.OrganizationId, out var organizationId))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "organization_id must be an integer"));
+            }
+
+            // Parse role
+            if (!Enum.TryParse<UserRole>(request.Role, true, out var role))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, 
+                    $"Invalid role: {request.Role}. Must be Student, Teacher, or OrganizationAdmin"));
+            }
+
+            // Parse subscription order ID if provided
+            int? subscriptionOrderId = null;
+            if (!string.IsNullOrWhiteSpace(request.SubscriptionOrderId))
+            {
+                if (!int.TryParse(request.SubscriptionOrderId, out var subId))
+                {
+                    throw new RpcException(new Status(StatusCode.InvalidArgument, 
+                        "subscription_order_id must be an integer when provided"));
+                }
+                subscriptionOrderId = subId;
+            }
+
+            var command = new InviteSingleUserCommand
+            {
+                OrganizationId = organizationId,
+                Email = request.Email,
+                Role = role,
+                LicenseType = string.IsNullOrWhiteSpace(request.LicenseType) ? null : request.LicenseType,
+                FirstName = string.IsNullOrWhiteSpace(request.FirstName) ? null : request.FirstName,
+                LastName = string.IsNullOrWhiteSpace(request.LastName) ? null : request.LastName,
+                FullName = string.IsNullOrWhiteSpace(request.FullName) ? null : request.FullName,
+                ClassId = string.IsNullOrWhiteSpace(request.ClassId) ? null : request.ClassId,
+                ExternalId = string.IsNullOrWhiteSpace(request.ExternalId) ? null : request.ExternalId,
+                InvitedBy = requesterId,
+                SubscriptionOrderId = subscriptionOrderId,
+                ExpirationDays = request.ExpirationDays > 0 ? request.ExpirationDays : 30
+            };
+
+            var result = await _mediator.Send(command, context.CancellationToken);
+
+            return new InviteSingleUserResponse
+            {
+                InvitationId = result.InvitationId.ToString(),
+                Email = result.Email,
+                Role = result.Role,
+                LicenseType = result.LicenseType,
+                InvitedAt = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(
+                    DateTime.SpecifyKind(result.InvitedAt, DateTimeKind.Utc)),
+                ExpiresAt = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(
+                    DateTime.SpecifyKind(result.ExpiresAt, DateTimeKind.Utc)),
+                EmailSent = result.EmailSent,
+                InvitationToken = result.InvitationToken ?? string.Empty
+            };
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Invalid operation while inviting user {Email}", request.Email);
+            throw new RpcException(new Status(StatusCode.FailedPrecondition, ex.Message));
+        }
+        catch (ArgumentException ex)
+        {
+            _logger.LogWarning(ex, "Invalid argument while inviting user {Email}", request.Email);
+            throw new RpcException(new Status(StatusCode.InvalidArgument, ex.Message));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error inviting single user {Email} for organization {OrganizationId}", 
+                request.Email, request.OrganizationId);
+            throw new RpcException(new Status(StatusCode.Internal,
+                "An error occurred while processing your invitation request"));
+        }
+    }
+
+    private static string ExtractUserIdOrThrow(ServerCallContext context)
+    {
+        var httpContext = context.GetHttpContext();
+
+        // Try principal claims first
+        var principal = httpContext.User;
+        var userId = principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                     ?? principal?.FindFirst("sub")?.Value
+                     ?? httpContext.Request.Headers["X-User-Id"].FirstOrDefault();
+
+        // Fallback: parse Authorization header (no signature validation)
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            var authHeader = httpContext.Request.Headers["Authorization"].FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(authHeader))
+            {
+                var token = authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                    ? authHeader.Substring("Bearer ".Length)
+                    : authHeader;
+                var handler = new JwtSecurityTokenHandler();
+                if (handler.CanReadToken(token))
+                {
+                    var jwt = handler.ReadJwtToken(token);
+                    userId = jwt.Claims.FirstOrDefault(c => c.Type == "sub")?.Value
+                          ?? jwt.Claims.FirstOrDefault(c => c.Type == "nameid")?.Value;
+                }
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(userId))
+            throw new RpcException(new Status(StatusCode.Unauthenticated, "Missing user identity"));
+
+        return userId;
     }
 
     private static HandleOAuthCallbackResponse CreateErrorResponse(string errorMessage, string frontendUrl)
