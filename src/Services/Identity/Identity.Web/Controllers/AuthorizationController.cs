@@ -62,9 +62,32 @@ public class AuthorizationController : ControllerBase
         // Step 3-4: Check user authentication
         var authResult = await HttpContext.AuthenticateAsync(IdentityConstants.ApplicationScheme);
 
-        // Step 5: If not authenticated, redirect to login
+        // Step 5: If not authenticated, check for external login provider
         if (!authResult.Succeeded)
         {
+            // Check if provider parameter is present (e.g., provider=google)
+            var provider = request.GetParameter("provider")?.ToString();
+            
+            if (!string.IsNullOrEmpty(provider))
+            {
+                // Redirect to external login with returnUrl pointing back to authorize endpoint
+                var returnUrl = Request.PathBase + Request.Path + Request.QueryString.Value;
+                var externalLoginUrl = Url.Action(
+                    "ExternalLogin",
+                    "Account",
+                    new { provider = provider, returnUrl = returnUrl }
+                );
+                
+                _logger.LogInformation(
+                    "User not authenticated, redirecting to external login provider: {Provider}, ReturnUrl: {ReturnUrl}",
+                    provider,
+                    returnUrl
+                );
+                
+                return Redirect(externalLoginUrl!);
+            }
+            
+            // No provider specified, redirect to regular login
             return Challenge(
                 new AuthenticationProperties
                 {

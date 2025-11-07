@@ -14,6 +14,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Antiforgery;
+using OpenIddict.Abstractions;
+using OpenIddict.Server.AspNetCore;
+using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace Identity.Web.Controllers;
 
@@ -28,6 +31,9 @@ public class AccountController : Controller
     private readonly IConfiguration _configuration;
     private readonly IGoogleOAuthService _googleOAuthService;
     private readonly IAntiforgery _antiforgery;
+    private readonly IOpenIddictApplicationManager _applicationManager;
+    private readonly IOpenIddictAuthorizationManager _authorizationManager;
+    private readonly IOpenIddictScopeManager _scopeManager;
 
     public AccountController(
         SignInManager<ApplicationUser> signInManager,
@@ -38,7 +44,10 @@ public class AccountController : Controller
         IMediator mediator,
         IConfiguration configuration,
         IGoogleOAuthService googleOAuthService,
-        IAntiforgery antiforgery
+        IAntiforgery antiforgery,
+        IOpenIddictApplicationManager applicationManager,
+        IOpenIddictAuthorizationManager authorizationManager,
+        IOpenIddictScopeManager scopeManager
     )
     {
         _signInManager = signInManager;
@@ -50,6 +59,9 @@ public class AccountController : Controller
         _configuration = configuration;
         _googleOAuthService = googleOAuthService;
         _antiforgery = antiforgery;
+        _applicationManager = applicationManager;
+        _authorizationManager = authorizationManager;
+        _scopeManager = scopeManager;
     }
 
     [HttpGet]
@@ -533,6 +545,7 @@ public class AccountController : Controller
         return RedirectToAction("EmailConfirmationSent");
     }
 
+    [HttpGet]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult ExternalLogin(string provider, string? returnUrl = null)
@@ -601,7 +614,6 @@ public class AccountController : Controller
             var picture = externalLoginInfo.Principal.FindFirstValue("picture")
                 ?? externalLoginInfo.Principal.FindFirstValue("urn:google:picture");
 
-            // Create DTO
             var externalLoginInfoDto = new ExternalLoginInfoDto
             {
                 Provider = externalLoginInfo.LoginProvider,
@@ -613,16 +625,23 @@ public class AccountController : Controller
                 ProfilePictureUrl = picture
             };
 
-            // Process external login 
+            // Process external login - do NOT generate OAuth token here
+            // Just sign in user and redirect back to returnUrl (which should be /connect/authorize)
             var processResult = await ProcessExternalLoginAsync(
                 externalLoginInfoDto,
                 returnUrl,
-                externalLoginInfo.LoginProvider
+                externalLoginInfo.LoginProvider,
+                generateOAuthToken: false // Use returnUrl gốc, không tạo URL mới
             );
 
             if (processResult.IsSuccess)
             {
-                // Redirect to the determined URL
+                // Redirect back to returnUrl (should be /connect/authorize?...)
+                // User is now authenticated, so AuthorizationController will continue the flow
+                _logger.LogInformation(
+                    "External login successful, redirecting back to: {Url}",
+                    processResult.RedirectUrl
+                );
                 return Redirect(processResult.RedirectUrl!);
             }
 
@@ -690,18 +709,25 @@ public class AccountController : Controller
             };
 
             // Process external login using common method (SOLID - DRY principle)
+            // Generate OAuth token by redirecting to authorization endpoint
             var processResult = await ProcessExternalLoginAsync(
                 externalLoginInfoDto,
                 returnUrl,
-                "Google"
+                "Google",
+                generateOAuthToken: true
             );
 
             if (processResult.IsSuccess)
             {
+                _logger.LogInformation(
+                    "Google One Tap login successful, returning OAuth authorization URL: {Url}",
+                    processResult.RedirectUrl
+                );
                 return Json(new
                 {
                     success = true,
-                    redirectUrl = processResult.RedirectUrl
+                    redirectUrl = processResult.RedirectUrl,
+                    message = "Login successful. Redirect to OAuth authorization to get token."
                 });
             }
 
@@ -721,7 +747,8 @@ public class AccountController : Controller
     private async Task<ExternalLoginProcessResult> ProcessExternalLoginAsync(
         ExternalLoginInfoDto externalLoginInfoDto,
         string? returnUrl = null,
-        string providerName = "Google")
+        string providerName = "Google",
+        bool generateOAuthToken = true)
     {
         returnUrl ??= Url.Content("~/");
 
@@ -742,18 +769,7 @@ public class AccountController : Controller
             return ExternalLoginProcessResult.Failure(result.ErrorMessage ?? "Login failed");
         }
 
-        // Reject new users - only allow existing users to login
-        if (result.IsNewUser)
-        {
-            _logger.LogWarning(
-                "Login attempt by new user {Email} from {Provider} - rejected",
-                result.Email,
-                providerName
-            );
-            return ExternalLoginProcessResult.Failure("Tài khoản không tồn tại trong hệ thống. Vui lòng liên hệ quản trị viên để được tạo tài khoản.");
-        }
-
-        // Sign in the existing user
+        // Get user to check status
         var user = await _userManager.FindByIdAsync(result.UserId.Value.ToString());
         if (user == null)
         {
@@ -761,6 +777,35 @@ public class AccountController : Controller
             return ExternalLoginProcessResult.Failure("User not found");
         }
 
+        // Check if user can login (must be Active and email confirmed)
+        if (!user.CanLogin())
+        {
+            if (result.IsNewUser)
+            {
+                _logger.LogWarning(
+                    "Login attempt by new user {Email} from {Provider} - user created but status is {Status}, requires activation",
+                    result.Email,
+                    providerName,
+                    user.Status
+                );
+                return ExternalLoginProcessResult.Failure(
+                    "Tài khoản của bạn đã được tạo nhưng chưa được kích hoạt. Vui lòng liên hệ quản trị viên để được kích hoạt tài khoản."
+                );
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "Login attempt by user {Email} with status {Status} - rejected",
+                    result.Email,
+                    user.Status
+                );
+                return ExternalLoginProcessResult.Failure(
+                    $"Tài khoản của bạn đang ở trạng thái {user.Status}. Vui lòng liên hệ quản trị viên."
+                );
+            }
+        }
+
+        // User can login - sign in
         await _signInManager.SignInAsync(user, isPersistent: false);
 
         _logger.LogInformation(
@@ -769,7 +814,14 @@ public class AccountController : Controller
             providerName
         );
 
-        // Determine redirect URL
+        // If generateOAuthToken is true, redirect to OAuth authorization endpoint to get token
+        if (generateOAuthToken)
+        {
+            var oauthRedirectUrl = BuildOAuthAuthorizationUrl(returnUrl);
+            return ExternalLoginProcessResult.Success(oauthRedirectUrl, result.Email ?? string.Empty);
+        }
+
+        // Otherwise, use the original returnUrl
         string redirectUrl;
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
         {
@@ -781,6 +833,47 @@ public class AccountController : Controller
         }
 
         return ExternalLoginProcessResult.Success(redirectUrl, result.Email ?? string.Empty);
+    }
+
+    /// <summary>
+    /// Build OAuth authorization URL to get authorization code/token after external login
+    /// </summary>
+    private string BuildOAuthAuthorizationUrl(string? returnUrl = null)
+    {
+        // Default client ID and scopes
+        var clientId = _configuration["OAuth:ClientId"] ?? "stemify-web";
+        var defaultScopes = "stemify_api openid profile email roles";
+        var defaultRedirectUri = _configuration["OAuth:RedirectUri"] ?? "https://localhost:3000/api/auth/callback/oidc";
+
+        // Build authorization URL
+        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var authorizeUrl = $"{baseUrl}/connect/authorize";
+
+        // Build query parameters
+        var queryParams = new Dictionary<string, string>
+        {
+            { "client_id", clientId },
+            { "response_type", "code" },
+            { "scope", defaultScopes },
+            { "redirect_uri", defaultRedirectUri },
+            { "prompt", "none" } // Skip consent since user just logged in
+        };
+
+        // Add state if returnUrl is provided
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            queryParams["state"] = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(returnUrl));
+        }
+
+        var queryString = string.Join("&", queryParams.Select(kvp => $"{kvp.Key}={Uri.EscapeDataString(kvp.Value)}"));
+        var fullUrl = $"{authorizeUrl}?{queryString}";
+
+        _logger.LogInformation(
+            "Built OAuth authorization URL for external login: {Url}",
+            fullUrl
+        );
+
+        return fullUrl;
     }
 
     /// <summary>
