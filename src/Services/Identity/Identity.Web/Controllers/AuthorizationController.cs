@@ -398,6 +398,194 @@ public class AuthorizationController : ControllerBase
             return SignIn(newPrincipal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
+        if (request.IsPasswordGrantType())
+        {
+            // Handle password grant type (Resource Owner Password Credentials)
+            var username = request.Username;
+            var password = request.Password;
+
+            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] =
+                                Errors.InvalidGrant,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "The username and password are required.",
+                        }
+                    )
+                );
+            }
+
+            // Find user by email (username)
+            var user = await _userManager.FindByEmailAsync(username);
+            if (user == null)
+            {
+                // Try finding by username as fallback
+                user = await _userManager.FindByNameAsync(username);
+            }
+
+            if (user == null)
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] =
+                                Errors.InvalidGrant,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "The username or password is incorrect.",
+                        }
+                    )
+                );
+            }
+
+            // Validate password
+            if (!await _userManager.CheckPasswordAsync(user, password))
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] =
+                                Errors.InvalidGrant,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "The username or password is incorrect.",
+                        }
+                    )
+                );
+            }
+
+            // Ensure the user is still allowed to sign in
+            if (!await _signInManager.CanSignInAsync(user))
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] =
+                                Errors.InvalidGrant,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "The user is no longer allowed to sign in.",
+                        }
+                    )
+                );
+            }
+
+            // Get application info for authorization
+            var application =
+                await _applicationManager.FindByClientIdAsync(request.ClientId!)
+                ?? throw new InvalidOperationException(
+                    $"Details concerning the calling client application cannot be found."
+                );
+
+            // Get scopes from request
+            var scopes = request.GetScopes();
+            var subject = await _userManager.GetUserIdAsync(user);
+            var client = await _applicationManager.GetIdAsync(application);
+
+            // Check for existing authorization or create new one
+            var authorizations = new List<object>();
+            await foreach (
+                var authorization in _authorizationManager.FindAsync(
+                    subject: subject,
+                    client: client!,
+                    status: Statuses.Valid,
+                    type: AuthorizationTypes.Permanent,
+                    scopes: scopes
+                )
+            )
+            {
+                authorizations.Add(authorization);
+            }
+
+            // Create authorization if it doesn't exist
+            if (!authorizations.Any())
+            {
+                var authorizationDescriptor = new OpenIddictAuthorizationDescriptor
+                {
+                    ApplicationId = client,
+                    Subject = subject,
+                    Type = AuthorizationTypes.Permanent,
+                };
+
+                authorizationDescriptor.Scopes.UnionWith(scopes);
+
+                var newAuthorization = await _authorizationManager.CreateAsync(
+                    authorizationDescriptor
+                );
+                authorizations.Add(newAuthorization);
+
+                _logger.LogInformation(
+                    "Created new authorization for password grant - User: {UserId}, Client: {ClientId}",
+                    user.Id,
+                    request.ClientId
+                );
+            }
+
+            // Create principal for the access token
+            var identity = new ClaimsIdentity(
+                TokenValidationParameters.DefaultAuthenticationType,
+                Claims.Name,
+                Claims.Role
+            );
+
+            // Set user claims
+            identity
+                .SetClaim(Claims.Subject, await _userManager.GetUserIdAsync(user))
+                .SetClaim(Claims.Email, await _userManager.GetEmailAsync(user))
+                .SetClaim(Claims.Name, user.FullName)
+                .SetClaim(Claims.PreferredUsername, await _userManager.GetUserNameAsync(user))
+                .SetClaim(Claims.GivenName, user.FirstName)
+                .SetClaim(Claims.FamilyName, user.LastName)
+                .SetClaim("user_type", user.Role.ToString().ToLowerInvariant());
+
+            // Add roles
+            var roles = await _userManager.GetRolesAsync(user);
+            foreach (var role in roles)
+            {
+                identity.AddClaim(new Claim(Claims.Role, role));
+            }
+
+            // Set scopes and resources
+            var newPrincipal = new ClaimsPrincipal(identity);
+            newPrincipal.SetScopes(scopes);
+
+            var resources = new List<string>();
+            await foreach (var resource in _scopeManager.ListResourcesAsync(scopes))
+            {
+                resources.Add(resource);
+            }
+            newPrincipal.SetResources(resources);
+
+            // Set authorization ID
+            var existingAuthorization = authorizations.Last();
+            newPrincipal.SetAuthorizationId(
+                await _authorizationManager.GetIdAsync(existingAuthorization)
+            );
+
+            // Set destinations for the claims
+            foreach (var claim in newPrincipal.Claims)
+            {
+                claim.SetDestinations(GetDestinations(claim, newPrincipal));
+            }
+
+            _logger.LogInformation(
+                "Password grant successful - User: {UserId}, Client: {ClientId}",
+                user.Id,
+                request.ClientId
+            );
+
+            // Return tokens (OpenIddict generates automatically)
+            return SignIn(newPrincipal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        }
+
         if (request.IsRefreshTokenGrantType())
         {
             // Handle refresh token
