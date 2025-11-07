@@ -51,6 +51,7 @@ namespace Product.Application.Features.Plans.Commands.CreatePlan
             {
                 Name = request.Name,
                 Description = request.Description,
+                Status = Domain.Enums.PlanStatus.Draft,
                 AccessSupportDetail = request.AccessSupportDetail,
                 CurriculumCount = request.CurriculumIds?.Count ?? 0,
                 MaxStudentSeats = !request.IsAddOn ? request.MaxStudentSeats : null,

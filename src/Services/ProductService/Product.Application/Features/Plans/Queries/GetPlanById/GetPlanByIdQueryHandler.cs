@@ -73,6 +73,7 @@ namespace Product.Application.Features.Plans.Queries.GetPlanById
             {
                 Id = plan.Id,
                 Name = plan.Name ?? string.Empty,
+                Status = plan.Status.ToString(),
                 Description = plan.Description,
                 AccessSupportDetail = plan.AccessSupportDetail,
                 CurriculumCount = plan.CurriculumCount,

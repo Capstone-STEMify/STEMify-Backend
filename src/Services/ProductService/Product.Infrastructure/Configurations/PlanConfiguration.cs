@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Product.Domain.Enums;
 
 namespace Product.Infrastructure.Configurations
 {
@@ -14,6 +15,15 @@ namespace Product.Infrastructure.Configurations
             builder.Property(p => p.Name)
                 .IsRequired()
                 .HasMaxLength(255);
+
+            builder
+            .Property(c => c.Status)
+            .IsRequired()
+            .HasDefaultValue(PlanStatus.Draft)
+            .HasConversion(
+                status => status.ToString(),
+                status => (PlanStatus)Enum.Parse(typeof(PlanStatus), status)
+            );
 
             builder.HasMany(p => p.PlanCurriculums)
                 .WithOne(pc => pc.Plan)

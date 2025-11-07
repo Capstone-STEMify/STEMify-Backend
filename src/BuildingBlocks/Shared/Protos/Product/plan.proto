@@ -72,6 +72,7 @@ message UpdatePlanRequest {
     google.protobuf.BoolValue isAddOn = 8;
     google.protobuf.Int32Value parentPlanBillingCycleId = 9;
     repeated int32 curriculumIds = 10;
+    google.protobuf.StringValue status = 11;
 }
 
 message DeletePlanRequest {
@@ -90,6 +91,7 @@ message GetPlanParams {
     google.protobuf.StringValue sortDirection = 5;
     google.protobuf.StringValue billingCycle = 6;
     google.protobuf.BoolValue isAddOn = 7;
+    google.protobuf.StringValue status = 8;
 }
 
 message GrpcPlanResponse {
@@ -129,6 +131,7 @@ message GrpcPlanDetail {
     google.protobuf.Timestamp updatedAt = 9;
     repeated GrpcPlanCurriculumModel curriculums = 10;
     repeated product.GrpcPlanBillingCycleDetail planBillingCycles = 11;
+    string status = 12;
 }
 
 message GrpcPlanInformation {

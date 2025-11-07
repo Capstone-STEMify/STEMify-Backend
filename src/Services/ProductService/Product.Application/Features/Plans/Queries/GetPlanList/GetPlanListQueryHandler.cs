@@ -36,6 +36,7 @@ namespace Product.Application.Features.Plans.Queries.GetPlanList
                  c.Name.ToLower().Contains(search) ||
                  (c.Description != null && c.Description.ToLower().Contains(search)) ||
                  (c.AccessSupportDetail != null && c.AccessSupportDetail.ToLower().Contains(search))) &&
+                 (request.Status.HasValue ? request.Status.Value == c.Status : c.Status == Domain.Enums.PlanStatus.Published) &&
                 (!billingCycle.HasValue || c.PlanBillingCycles.Any(pbc => pbc.BillingCycle == billingCycle)) &&
                 (!request.IsAddOn.HasValue || c.PlanBillingCycles.Any(pbc => pbc.IsAddOn == request.IsAddOn));
 
@@ -56,6 +57,7 @@ namespace Product.Application.Features.Plans.Queries.GetPlanList
                     {
                         Id = plan.Id,
                         Name = plan.Name,
+                        Status = plan.Status.ToString(),
                         Description = plan.Description ?? string.Empty,
                         AccessSupportDetail = plan.AccessSupportDetail ?? string.Empty,
                         CurriculumCount = plan.CurriculumCount,
@@ -101,6 +103,7 @@ namespace Product.Application.Features.Plans.Queries.GetPlanList
                 {
                     Id = dto.Id,
                     Name = dto.Name,
+                    Status = dto.Status,
                     Description = dto.Description,
                     AccessSupportDetail = dto.AccessSupportDetail,
                     CurriculumCount = dto.CurriculumCount,
