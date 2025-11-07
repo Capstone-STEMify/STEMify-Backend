@@ -70,11 +70,9 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
                 .InclusiveBetween(0m, 100m)
                 .WithMessage("DiscountPercent must be between 0 and 100.");
 
-            //RuleFor(x => x.StartDate)
-            //    .LessThan(x => x.EndDate)
-            //    .WithMessage("StartDate must be earlier than EndDate.")
-            //    .Must(sd => sd.Date >= DateTime.UtcNow.Date.AddDays(-1))
-            //    .WithMessage("StartDate must be today or in the future.");
+            RuleFor(x => x.StartDate)
+                .Must(sd => sd.Date >= DateTime.UtcNow.Date)
+                .WithMessage("StartDate must be today or in the future.");
 
             //RuleFor(x => x.EndDate)
             //    .GreaterThan(x => x.StartDate)
