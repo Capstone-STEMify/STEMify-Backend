@@ -72,6 +72,13 @@ public class AccountController : Controller
 
         ViewData["ReturnUrl"] = returnUrl;
         ViewData["GoogleClientId"] = _configuration["Authentication:Google:ClientId"];
+        
+        if (TempData.ContainsKey("ErrorMessage"))
+        {
+            ViewData["ErrorMessage"] = TempData["ErrorMessage"];
+            TempData.Keep("ErrorMessage");
+        }
+        
         return View();
     }
 
@@ -636,12 +643,6 @@ public class AccountController : Controller
 
             if (processResult.IsSuccess)
             {
-                // Redirect back to returnUrl (should be /connect/authorize?...)
-                // User is now authenticated, so AuthorizationController will continue the flow
-                _logger.LogInformation(
-                    "External login successful, redirecting back to: {Url}",
-                    processResult.RedirectUrl
-                );
                 return Redirect(processResult.RedirectUrl!);
             }
 
