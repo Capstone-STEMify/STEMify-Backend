@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using MediatR;
 using Product.Application.Models;
+using Product.Domain.Enums;
 using Shared.Protos.Product;
 
 namespace Product.Application.Features.Plans.Commands.UpdatePlan
@@ -9,6 +10,7 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
     {
         public int Id { get; set; }
         public string? Name { get; set; }
+        public PlanStatus? Status { get; set; }
         public string? Description { get; set; }
         public string? AccessSupportDetail { get; set; }
         public int? MaxTeacherSeats { get; set; }

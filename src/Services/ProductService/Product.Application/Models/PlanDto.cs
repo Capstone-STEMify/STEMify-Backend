@@ -4,6 +4,7 @@
     {
         public int Id { get; init; }
         public string Name { get; init; } = string.Empty;
+        public string Status { get; init; } = string.Empty;
         public string? Description { get; init; } = string.Empty;
         public string? AccessSupportDetail { get; init; } = string.Empty;
         public int CurriculumCount { get; init; }

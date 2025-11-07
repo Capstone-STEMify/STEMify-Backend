@@ -1,6 +1,6 @@
 ﻿namespace Product.Domain.Enums
 {
-    public enum PlanProductStatus
+    public enum PlanStatus
     {
         Draft = 1,
         Published = 2,

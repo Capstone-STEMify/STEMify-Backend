@@ -4,15 +4,14 @@ using Classroom.Domain.Enums;
 
 namespace Classroom.Application.Specifications.CurriculumEnrollments
 {
-    public class GetLatestActiveCurriculumEnrollmentSpecification : Specification<CurriculumEnrollment>
+    public class GetCurriculumEnrollmentSpecification : Specification<CurriculumEnrollment>
     {
-        public GetLatestActiveCurriculumEnrollmentSpecification(Guid studentId, int curriculumId)
+        public GetCurriculumEnrollmentSpecification(Guid studentId, int curriculumId, int? classroomId = null)
         {
             Query
                 .Where(e => e.StudentId == studentId
                          && e.CurriculumId == curriculumId
-                         && e.Status != EnrollmentStatus.Dropped && e.Status != EnrollmentStatus.Failed)
-                .OrderByDescending(e => e.EnrolledAt);
+                         && (classroomId.HasValue ? e.ClassroomId == classroomId : e.ClassroomId == null));
         }
     }
 

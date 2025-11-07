@@ -1,10 +1,9 @@
 ﻿using Classroom.Application.Common.Interfaces;
-using Classroom.Application.Features.CurriculumEnrollments.Commands.DeleteCurriculumEnrollment;
 using Classroom.Domain.Enums;
 using MediatR;
 using Shared.Exceptions;
 
-namespace Classroom.Application.Features.Enrollments.Commands.DeleteEnrollment
+namespace Classroom.Application.Features.CurriculumEnrollments.Commands.DeleteCurriculumEnrollment
 {
     public class DeleteEnrollmentCommandHandler : IRequestHandler<DeleteCurriculumEnrollmentCommand, bool>
     {
@@ -31,8 +30,7 @@ namespace Classroom.Application.Features.Enrollments.Commands.DeleteEnrollment
                 );
             }
 
-            enrollment.Status = EnrollmentStatus.Dropped;
-            await _unitOfWork.CurriculumEnrollments.UpdateAsync(enrollment, cancellationToken);
+            enrollment.Status = EnrollmentStatus.Unenrolled;
             var result = await _unitOfWork.SaveChangesAsync(cancellationToken);
             return result > 0;
         }

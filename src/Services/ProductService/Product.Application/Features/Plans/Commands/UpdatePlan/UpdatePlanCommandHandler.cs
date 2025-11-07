@@ -59,6 +59,9 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
             if (request.AccessSupportDetail != null)
                 plan.AccessSupportDetail = request.AccessSupportDetail;
 
+            if (request.Status.HasValue)
+                plan.Status = request.Status.Value;
+
             bool isChangingAddonStatus = request.IsAddOn.HasValue;
             bool newIsAddOn = request.IsAddOn ?? (await _unitOfWork.PlanBillingCycles.AnyAsync(
                 pb => pb.PlanId == plan.Id && pb.IsAddOn,

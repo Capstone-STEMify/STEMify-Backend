@@ -8,6 +8,7 @@ using Product.Application.Features.Plans.Queries.GetPlanById;
 using Product.Application.Features.Plans.Queries.GetPlanList;
 using Product.Application.Models;
 using Shared.Enums;
+using Shared.Extensions;
 using Shared.Protos.Product;
 
 namespace Product.API.Services
@@ -96,6 +97,7 @@ namespace Product.API.Services
             {
                 Id = request.Id,
                 Name = request.Name,
+                Status = request.Status.ToEnumOrNull<Domain.Enums.PlanStatus>(),
                 Description = request.Description,
                 AccessSupportDetail = request.AccessSupportDetail,
                 MaxTeacherSeats = request.MaxTeacherSeats,
@@ -146,6 +148,7 @@ namespace Product.API.Services
                 PageNumber = request.PageNumber,
                 PageSize = request.PageSize,
                 OrderBy = request.OrderBy,
+                Status = request.Status.ToEnumOrNull<Domain.Enums.PlanStatus>(),
                 IsDescending = request.SortDirection != null && request.SortDirection == SortDirection.Desc.ToString(),
                 BillingCycle = billingCycle,
                 IsAddOn = request.IsAddOn,

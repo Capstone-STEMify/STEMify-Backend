@@ -13,7 +13,7 @@
         public string? AgeRangeLabel { get; set; }
         public DateTime? EnrolledAt { get; set; }
         public DateTime? CompletedAt { get; set; }
-        public string Status { get; set; } = string.Empty;
+        public string? Status { get; set; } 
         public int? FinalScore { get; set; }
         public string? VerificationCode { get; set; }
         public string? CertificateUrl { get; set; }

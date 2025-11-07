@@ -96,7 +96,7 @@ message GrpcCourseEnrollmentModel {
 	string ageRangeLabel = 8;
 	google.protobuf.Timestamp enrolledAt = 9;
 	google.protobuf.Timestamp completedAt = 10;
-	string status = 11;
+	google.protobuf.StringValue status = 11;
 	google.protobuf.Int32Value finalScore = 12;
 	google.protobuf.StringValue verificationCode = 13;
 	google.protobuf.StringValue certificateUrl = 14;

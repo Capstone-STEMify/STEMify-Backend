@@ -192,6 +192,12 @@ namespace Product.Domain.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("Draft");
+
                     b.HasKey("Id");
 
                     b.ToTable("Plans", (string)null);

@@ -30,8 +30,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.DeleteCourse
                 );
             }
 
-            enrollment.Status = EnrollmentStatus.Dropped;
-            await _unitOfWork.CourseEnrollments.UpdateAsync(enrollment, cancellationToken);
+            enrollment.Status = EnrollmentStatus.Unenrolled;
             var result = await _unitOfWork.SaveChangesAsync(cancellationToken);
             return result > 0;
         }

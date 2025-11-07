@@ -71,7 +71,7 @@ message GetCurriculumEnrollmentsRequest {
   google.protobuf.StringValue search = 3;
   google.protobuf.StringValue orderBy = 4;
   google.protobuf.StringValue studentId = 5;
-  string status = 6;
+  google.protobuf.StringValue status = 6;
   google.protobuf.Int32Value curriculumId = 7;
   google.protobuf.Int32Value certificateId = 8;
   google.protobuf.StringValue verificationCode = 9;

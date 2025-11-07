@@ -21,28 +21,10 @@ namespace Product.Application.Features.Plans.Commands.DeletePlan
             if (plan == null)
                 throw new KeyNotFoundException($"Plan with ID {request.Id} not found.");
 
-            // Delete related PlanCurriculums
-            var planCurriculums = await _unitOfWork.PlanCurriculums.FindAsync(
-                pc => pc.PlanId == plan.Id,
-                cancellationToken
-            );
-            if (planCurriculums != null && planCurriculums.Any())
-            {
-                await _unitOfWork.PlanCurriculums.DeleteRangeAsync(planCurriculums.ToList(), cancellationToken);
-            }
-
-            // Delete related PlanBillingCycles
-            var billingCycles = await _unitOfWork.PlanBillingCycles.FindAsync(
-                bc => bc.PlanId == plan.Id,
-                cancellationToken
-            );
-            if (billingCycles != null && billingCycles.Any())
-            {
-                await _unitOfWork.PlanBillingCycles.DeleteRangeAsync(billingCycles.ToList(), cancellationToken);
-            }
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-            // Finally delete the plan itself
-            await _unitOfWork.Plans.DeleteAsync(plan, cancellationToken);
+            if(plan.Status == Domain.Enums.PlanStatus.Draft)
+               await _unitOfWork.Plans.DeleteAsync(plan,cancellationToken);
+            else
+                plan.Status = Domain.Enums.PlanStatus.Archived;
 
             return (await _unitOfWork.SaveChangesAsync(cancellationToken)) > 0;
         }
