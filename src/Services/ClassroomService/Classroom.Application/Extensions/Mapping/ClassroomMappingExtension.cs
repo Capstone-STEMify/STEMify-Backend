@@ -168,6 +168,7 @@ namespace Classroom.Application.Extensions.Mapping
                 ToDate = request.ToDate?.ToDateTime(),
                 OrganizationId = request.OrganizationId,
                 StudentId = request.StudentId,
+                OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId
             };
         }
 
