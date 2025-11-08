@@ -142,7 +142,7 @@ namespace Classroom.Application.Features.StudentQuiz.Commands.UpdateStudentQuizA
         }
 
 
-        private static async void UpdateStatuses(
+        private static void UpdateStatuses(
             QuizAttempt quizAttempt,
             Domain.Entities.StudentQuiz studentQuiz,
             QuizResponse quiz,
