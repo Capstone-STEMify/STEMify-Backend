@@ -38,7 +38,7 @@ services:
     image: redis:latest
     ports:
       - 6379:6379
-    command: [ 'redis-server', '--appendonly', 'yes' ]
+    command: ['redis-server', '--appendonly', 'yes']
     volumes:
       - redis-data:/data
   redis-commander:
@@ -548,7 +548,7 @@ services:
       - ./config/otelcollector:/etc/otelcol-contrib:ro
     environment:
       - PROMETHEUS_ENDPOINT=http://prometheus:9090/api/v1/write
-    command: [ '--config=/etc/otelcol-contrib/config.yaml' ]
+    command: ['--config=/etc/otelcol-contrib/config.yaml']
     restart: unless-stopped
     depends_on:
       - prometheus

@@ -92,6 +92,15 @@ public class LicenseAssignmentCreatedEventConsumer : IConsumer<LicenseAssignment
                     orgUser.Id, @event.LicenseAssignmentId, @event.UserId, @event.Status);
             }
         }
+        catch (OperationCanceledException)
+        {
+            _logger.LogInformation(
+                "Operation cancelled while processing LicenseAssignmentCreatedEvent - " +
+                "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}. " +
+                "This may occur during application shutdown.",
+                @event.LicenseAssignmentId, @event.UserId);
+            throw;
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex,

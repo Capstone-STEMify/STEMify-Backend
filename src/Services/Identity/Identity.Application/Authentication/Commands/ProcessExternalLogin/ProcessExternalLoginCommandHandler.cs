@@ -132,6 +132,23 @@ public class ProcessExternalLoginCommandHandler
             }
 
             // Step 3: Create new user with external login
+            // TEMPORARILY DISABLED: Do not create new users automatically
+            // Only allow existing users to login via external provider
+            _logger.LogWarning(
+                "External login attempt for non-existing user {Email} from {Provider} - rejected (user creation disabled)",
+                externalLoginInfo.Email,
+                externalLoginInfo.Provider
+            );
+
+            stopwatch.Stop();
+            IdentityMetrics.RecordLogin(method, success: false, stopwatch.Elapsed);
+
+            return ExternalAuthenticationResultDto.Failure(
+                "Tài khoản không tồn tại trong hệ thống. Vui lòng liên hệ quản trị viên để được tạo tài khoản.",
+                "USER_NOT_FOUND"
+            );
+
+            /*
             _logger.LogInformation(
                 "Creating new user from external login {Provider} for email {Email}",
                 externalLoginInfo.Provider,
@@ -166,6 +183,7 @@ public class ProcessExternalLoginCommandHandler
                 isNewUser: true,
                 requiresProfileCompletion: true
             );
+            */
         }
         catch (Exception ex)
         {

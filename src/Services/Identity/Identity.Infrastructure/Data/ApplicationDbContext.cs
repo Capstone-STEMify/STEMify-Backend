@@ -113,7 +113,8 @@ namespace Identity.Infrastructure.Data
             List<Contracts.Abstractions.Event.IDomainEvent> allDomainEvents,
             List<IAggregateBase?> entitiesWithEvents,
             CancellationToken cancellationToken)
-        {
+        { cancellationToken.ThrowIfCancellationRequested();
+
             var publishEndpoint = _serviceProvider.GetService<IPublishEndpoint>();
             if (publishEndpoint != null)
             {
@@ -125,6 +126,8 @@ namespace Identity.Infrastructure.Data
 
                 foreach (var domainEvent in allDomainEvents)
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    
                     _logger?.LogDebug("Publishing event: {EventType}", domainEvent.GetType().Name);
                     await publishEndpoint.Publish(domainEvent,domainEvent.GetType(), cancellationToken);
                 }

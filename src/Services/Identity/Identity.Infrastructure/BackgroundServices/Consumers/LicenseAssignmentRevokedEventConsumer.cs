@@ -76,6 +76,15 @@ public class LicenseAssignmentRevokedEventConsumer : IConsumer<LicenseAssignment
                 "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}, IsActive: {IsActive}, Reason: {Reason}",
                 orgUser.Id, @event.LicenseAssignmentId, @event.UserId, orgUser.IsActive, @event.Reason);
         }
+        catch (OperationCanceledException)
+        {
+            _logger.LogInformation(
+                "Operation cancelled while processing LicenseAssignmentRevokedEvent - " +
+                "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}. " +
+                "This may occur during application shutdown.",
+                @event.LicenseAssignmentId, @event.UserId);
+            throw;
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex,
