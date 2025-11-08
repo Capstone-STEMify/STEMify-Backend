@@ -424,7 +424,7 @@ public class InvitationGrpcService : GrpcInvitation.GrpcInvitationBase
             }
 
             // Parse role
-            if (!Enum.TryParse<UserRole>(request.Role, true, out var role))
+            if (!Enum.TryParse<Identity.Domain.Enums.UserRole>(request.Role, true, out var role))
             {
                 throw new RpcException(new Status(StatusCode.InvalidArgument, 
                     $"Invalid role: {request.Role}. Must be Student, Teacher, or OrganizationAdmin"));

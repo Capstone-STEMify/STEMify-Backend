@@ -279,6 +279,10 @@ services:
       - EmailSettings__UseSSL=${IDENTITY_EMAIL_USE_SSL}
       - EmailSettings__ApplicationName=${IDENTITY_EMAIL_APP_NAME}
       - EmailSettings__SupportEmail=${IDENTITY_EMAIL_SUPPORT}
+      # Google Authentication
+      - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID}
+      - Authentication__Google__ClientSecret=${GOOGLE_CLIENT_SECRET}
+      - Authentication__Google__RedirectUri=${GOOGLE_REDIRECT_URI}
       # OpenTelemetry Configuration
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
       - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
@@ -561,6 +565,28 @@ services:
       - QDRANT__SERVICE__GRPC_PORT=6334
     restart: unless-stopped
 
+  neo4j:
+    image: neo4j:5.20
+    container_name: stemify-neo4j
+    ports:
+      - "7474:7474"  # HTTP
+      - "7687:7687"   # Bolt
+    environment:
+      - NEO4J_AUTH=neo4j/password
+      - NEO4J_PLUGINS=["apoc"]
+      - NEO4J_dbms_memory_heap_max__size=2G
+      - NEO4J_dbms_memory_pagecache_size=1G
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "password", "RETURN 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
   # AI Service - Python FastAPI with gRPC
   ai-service:
     build:
@@ -572,8 +598,14 @@ services:
       - ENVIRONMENT=Development
       - QDRANT_URL=http://qdrant:6333
       - QDRANT_GRPC_URL=http://qdrant:6334
+      - QDRANT_COLLECTION=classroom_insights
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=neo4j
+      - NEO4J_PASSWORD=password
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      - EMBEDDING_MODEL=paraphrase-multilingual-MiniLM-L12-v2
+      - LLM_MODEL=gpt-4o-mini
       - LOG_LEVEL=INFO
       # gRPC Configuration
       - GRPC_PORT=5010
@@ -583,6 +615,7 @@ services:
       - '5010:5010' # gRPC
     depends_on:
       - qdrant
+      - neo4j
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80/health"]
@@ -599,3 +632,5 @@ volumes:
   alertmanager_data:
   grafana_data:
   qdrant_data:
+  neo4j_data:
+  neo4j_logs:
