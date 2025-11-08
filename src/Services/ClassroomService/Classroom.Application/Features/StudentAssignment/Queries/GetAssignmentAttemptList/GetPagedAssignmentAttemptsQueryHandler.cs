@@ -34,12 +34,12 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetAssignment
             var from = request.FromDate;
             var to = request.ToDate;
 
-            Expression<Func<AssignmentAttempt, bool>> predicate = qa =>
+            Expression<Func<Domain.Entities.AssignmentAttempt, bool>> predicate = qa =>
                 (string.IsNullOrEmpty(request.StudentId) || qa.StudentAssignment.StudentId == request.StudentId) &&
                 (!from.HasValue || qa.SubmittedAt >= from.Value) &&
                 (!to.HasValue || qa.SubmittedAt <= to.Value);
 
-            Expression<Func<AssignmentAttempt, object>>? sortExpression =
+            Expression<Func<Domain.Entities.AssignmentAttempt, object>>? sortExpression =
                 request.OrderBy?.ToLower() switch
                 {
                     "submittedat" => qa => qa.SubmittedAt,
@@ -49,7 +49,7 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetAssignment
                 };
 
             // Include StudentAssignment so we can project StudentId and AssignmentId
-            Func<IQueryable<AssignmentAttempt>, IQueryable<AssignmentAttemptDto>> projectionFunc = query =>
+            Func<IQueryable<Domain.Entities.AssignmentAttempt>, IQueryable<AssignmentAttemptDto>> projectionFunc = query =>
                query
                    .Include(q => q.StudentAssignment)
                    .Select(q => new AssignmentAttemptDto

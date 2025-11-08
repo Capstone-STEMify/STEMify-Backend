@@ -105,7 +105,7 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
                     .OrderByDescending(qa => qa.SubmittedAt)
                     .FirstOrDefault())
                 .Where(qa => qa != null)
-                .Cast<AssignmentAttempt>()
+                .Cast<Domain.Entities.AssignmentAttempt>()
                 .ToList();
 
             var submissions = latestAttempts.Count;

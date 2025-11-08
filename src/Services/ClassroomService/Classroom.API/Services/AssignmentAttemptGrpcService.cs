@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Features.StudentAssignment.Commands.CreateStudentAssignmentAttempt;
 using Classroom.Application.Features.StudentAssignment.Commands.UpdateStudentAssignmentAttempt;
+using Classroom.Application.Features.StudentAssignment.Queries.GetAssignmentAttemptById;
 using Classroom.Application.Features.StudentAssignment.Queries.GetAssignmentAttemptList;
 using Grpc.Core;
 using MediatR;
@@ -65,6 +66,15 @@ namespace Classroom.API.Services
             };
 
             return await _mediator.Send(command);
+        }
+
+        public override async Task<GrpcAssignmentAttemptResponse> GetAssignmentAttemptById(GetAssignmentAttemptByIdRequest request, ServerCallContext context)
+        {
+            var query = new GetAssignmentAttemptByIdQuery
+            {
+                Id = request.Id
+            };
+            return await _mediator.Send(query);
         }
 
         public override Task<GrpcPagedAssignmentAttemptsResponse> GetPagedAssignmentAttempts(GetAssignmentAttemptParams request, ServerCallContext context)
