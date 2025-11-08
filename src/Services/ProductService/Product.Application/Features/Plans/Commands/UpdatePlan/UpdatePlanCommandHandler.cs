@@ -81,7 +81,7 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
                 plan.MaxTeacherSeats = null;
             }
 
-            if (request.CurriculumIds != null)
+            if (request.CurriculumIds != null && request.CurriculumIds.Count > 0)
             {
                 var newCurriculumIds = request.CurriculumIds.Distinct().Where(id => id > 0).ToList();
                 var existingCurriculumIds = plan.PlanCurriculums?.Select(pc => pc.CurriculumId).ToList() ?? new List<int>();
@@ -122,7 +122,7 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
                 plan.CurriculumCount = plan.PlanCurriculums?.Count ?? 0;
             }
 
-            if (isChangingAddonStatus || request.BillingCycles != null)
+            if (isChangingAddonStatus || (request.BillingCycles != null && request.BillingCycles.Count > 0))
             {
                 // Get existing billing cycles
                 var existingBillingCycles = await _unitOfWork.PlanBillingCycles

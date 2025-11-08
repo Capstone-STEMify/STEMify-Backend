@@ -38,7 +38,7 @@ services:
     image: redis:latest
     ports:
       - 6379:6379
-    command: [ 'redis-server', '--appendonly', 'yes' ]
+    command: ['redis-server', '--appendonly', 'yes']
     volumes:
       - redis-data:/data
   redis-commander:
@@ -289,6 +289,7 @@ services:
       - OTEL_SERVICE_NAME=identity-api-service
       - OTEL_RESOURCE_ATTRIBUTES=service.name=identity-api-service,service.version=1.0.0
       - GrpcServices__OrderService__Address=http://order-service:5006
+      - BackendUrl=${IDENTITY_BACKEND_URL:-http://localhost:5000}
     ports:
       - 7002:80
       - 5002:5002
@@ -543,7 +544,7 @@ services:
       - ./config/otelcollector:/etc/otelcol-contrib:ro
     environment:
       - PROMETHEUS_ENDPOINT=http://prometheus:9090/api/v1/write
-    command: [ '--config=/etc/otelcol-contrib/config.yaml' ]
+    command: ['--config=/etc/otelcol-contrib/config.yaml']
     restart: unless-stopped
     depends_on:
       - prometheus
