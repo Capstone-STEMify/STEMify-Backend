@@ -222,7 +222,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                                 bio: null,
                                 major: null
                             ),
-                            UserRole.Teacher or UserRole.OrganizationAdmin => Teacher.Create(
+                            UserRole.Teacher => Teacher.Create(
                                 id: Guid.NewGuid(),
                                 email: row.Email,
                                 userName: row.Email,
@@ -230,6 +230,14 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                                 lastName: lastName,
                                 bio: null,
                                 specialization: null
+                            ),
+                            UserRole.OrganizationAdmin or UserRole.Admin => User.Create(
+                                id: Guid.NewGuid(),
+                                email: row.Email,
+                                userName: row.Email,
+                                firstName: firstName,
+                                lastName: lastName,
+                                role: row.Role
                             ),
                             _ => throw new ArgumentException($"Unsupported role for bulk invitation: {row.Role}")
                         };
