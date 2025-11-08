@@ -6,7 +6,7 @@ python-multipart==0.0.9
 # gRPC
 grpcio==1.66.0
 grpcio-tools==1.66.0
-protobuf==5.27.0
+protobuf==5.29.5
 
 # RAG & LLM
 langchain>=0.3.4  
