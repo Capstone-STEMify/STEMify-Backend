@@ -1,0 +1,1341 @@
+"""
+Graph Builder
+Build knowledge graph from classroom data with monitoring
+"""
+
+from typing import List, Dict, Any, Set
+import logging
+
+from app.core.graph.client import GraphClient
+from app.core.graph.monitor import GraphMonitor, ConflictType
+from app.core.graph.schema import NodeType, RelationshipType
+
+logger = logging.getLogger(__name__)
+
+
+class GraphBuilder:
+    """Build graph from classroom data"""
+    
+    def __init__(self, graph_client: GraphClient, monitor: GraphMonitor):
+        self.client = graph_client
+        self.monitor = monitor
+        self.created_nodes: Set[str] = set()
+    
+    async def build_graph(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Build complete graph from classroom data
+        
+        Returns:
+            Summary with node counts, relationship counts, and conflicts
+        """
+        logger.info("Starting graph construction...")
+        
+        # Clear previous state
+        self.monitor.clear()
+        self.created_nodes.clear()
+        
+        # Build in order: nodes first, then relationships
+        # Curriculum structure first
+        await self._create_curriculum_nodes(data)
+        await self._create_course_nodes(data)
+        await self._create_lesson_nodes(data)
+        await self._create_section_nodes(data)
+        await self._create_content_nodes(data)
+        
+        # Core entities
+        await self._create_classroom_nodes(data)
+        await self._create_student_nodes(data)
+        await self._create_quiz_nodes(data)
+        await self._create_assignment_nodes(data)
+        await self._create_topic_nodes(data)
+        
+        # Enrollment and progress
+        await self._create_curriculum_enrollment_nodes(data)
+        await self._create_course_enrollment_nodes(data)
+        await self._create_lesson_progress_nodes(data)
+        await self._create_section_progress_nodes(data)
+        
+        # Student quiz/assignment
+        await self._create_student_quiz_nodes(data)
+        await self._create_student_assignment_nodes(data)
+        await self._create_attempt_nodes(data)
+        
+        # Create relationships
+        await self._create_curriculum_structure_relationships(data)
+        await self._create_enrollment_relationships(data)
+        await self._create_progress_relationships(data)
+        await self._create_student_quiz_relationships(data)
+        await self._create_student_assignment_relationships(data)
+        await self._create_quiz_relationships(data)
+        await self._create_assignment_relationships(data)
+        await self._create_topic_relationships(data)
+        
+        await self._connect_orphan_nodes(data)
+        
+        # Check for orphan nodes
+        orphan_conflicts = self.monitor.check_orphan_nodes(self.created_nodes)
+        
+        # Get summary
+        summary = {
+            "nodes_created": len(self.created_nodes),
+            "conflicts": self.monitor.get_conflicts_summary(),
+            "orphan_nodes": len(orphan_conflicts)
+        }
+        
+        logger.info(f"Graph construction complete: {summary['nodes_created']} nodes, "
+                   f"{summary['conflicts']['total_conflicts']} conflicts, "
+                   f"{len(orphan_conflicts)} orphan nodes")
+        
+        return summary
+    
+    async def _create_classroom_nodes(self, data: Dict[str, Any]):
+        """Create Classroom nodes"""
+        classroom = data["classroom"]
+        node_id = str(classroom["id"])
+        
+        properties = {
+            "id": node_id,
+            "name": classroom["name"],
+            "grade": classroom["grade"],
+            "status": classroom.get("status", "Active"),
+            "teacher_id": classroom.get("teacher_id", ""),
+            "curriculum_id": classroom.get("curriculum_id", ""),
+        }
+        
+        conflicts = self.monitor.check_node(NodeType.CLASSROOM, node_id, properties)
+        if not conflicts or all(c.severity != "critical" for c in conflicts):
+            await self.client.create_node("Classroom", node_id, properties)
+            self.created_nodes.add(f"Classroom:{node_id}")
+    
+    async def _create_student_nodes(self, data: Dict[str, Any]):
+        """Create Student nodes"""
+        for student in data.get("students", []):
+            node_id = student["student_id"]
+            
+            properties = {
+                "id": node_id,
+                "name": student["student_name"],
+                "email": student.get("email", ""),
+                "joined_at": student.get("joined_at", ""),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.STUDENT, node_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("Student", node_id, properties)
+                self.created_nodes.add(f"Student:{node_id}")
+    
+    async def _create_quiz_nodes(self, data: Dict[str, Any]):
+        """Create Quiz nodes"""
+        student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
+        seen_quizzes = set()
+        
+        for sq in student_quizzes:
+            quiz_id = str(sq["quiz_id"])
+            if quiz_id in seen_quizzes:
+                continue
+            seen_quizzes.add(quiz_id)
+            
+            properties = {
+                "id": quiz_id,
+                "title": sq.get("quiz_title", ""),
+                "time_limit_minutes": sq.get("time_limit_minutes"),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.QUIZ, quiz_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("Quiz", quiz_id, properties)
+                self.created_nodes.add(f"Quiz:{quiz_id}")
+    
+    async def _create_assignment_nodes(self, data: Dict[str, Any]):
+        """Create Assignment nodes"""
+        student_assignments = data.get("assignments", {}).get("student_assignments", [])
+        seen_assignments = set()
+        
+        for sa in student_assignments:
+            assignment_id = str(sa["assignment_id"])
+            if assignment_id in seen_assignments:
+                continue
+            seen_assignments.add(assignment_id)
+            
+            properties = {
+                "id": assignment_id,
+                "title": sa.get("assignment_title", ""),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.ASSIGNMENT, assignment_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("Assignment", assignment_id, properties)
+                self.created_nodes.add(f"Assignment:{assignment_id}")
+    
+    async def _create_topic_nodes(self, data: Dict[str, Any]):
+        """Create Topic nodes"""
+        topics = data.get("topics", [])
+        
+        for topic in topics:
+            node_id = str(topic["topic_id"])
+            
+            properties = {
+                "id": node_id,
+                "name": topic["topic_name"],
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.TOPIC, node_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("Topic", node_id, properties)
+                self.created_nodes.add(f"Topic:{node_id}")
+    
+    async def _create_attempt_nodes(self, data: Dict[str, Any]):
+        """Create QuizAttempt and AssignmentAttempt nodes"""
+        # Quiz attempts
+        quiz_attempts = data.get("quizzes", {}).get("quiz_attempts", [])
+        for attempt in quiz_attempts:
+            node_id = str(attempt["id"])
+            
+            properties = {
+                "id": node_id,
+                "score": float(attempt["total_score"]),
+                "status": attempt["status"],
+                "attempt_number": attempt.get("attempt_number", 1),
+                "started_at": attempt.get("started_at", ""),
+                "completed_at": attempt.get("completed_at"),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.QUIZ_ATTEMPT, node_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("QuizAttempt", node_id, properties)
+                self.created_nodes.add(f"QuizAttempt:{node_id}")
+        
+        # Assignment attempts
+        assignment_attempts = data.get("assignments", {}).get("assignment_attempts", [])
+        for attempt in assignment_attempts:
+            node_id = str(attempt["id"])
+            
+            properties = {
+                "id": node_id,
+                "score": float(attempt["total_score"]),
+                "status": attempt["status"],
+                "attempt_number": attempt.get("attempt_number", 1),
+                "submitted_at": attempt.get("submitted_at", ""),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.ASSIGNMENT_ATTEMPT, node_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("AssignmentAttempt", node_id, properties)
+                self.created_nodes.add(f"AssignmentAttempt:{node_id}")
+    
+    async def _create_curriculum_nodes(self, data: Dict[str, Any]):
+        """Create Curriculum nodes"""
+        enrollments = data.get("enrollments", {}).get("curriculum_enrollments", [])
+        seen_curricula = set()
+        
+        for enrollment in enrollments:
+            curriculum_id = str(enrollment.get("curriculum_id", ""))
+            if not curriculum_id or curriculum_id in seen_curricula:
+                continue
+            seen_curricula.add(curriculum_id)
+            
+            properties = {
+                "id": curriculum_id,
+                "title": enrollment.get("curriculum_name", f"Curriculum {curriculum_id}"),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.CURRICULUM, curriculum_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("Curriculum", curriculum_id, properties)
+                self.created_nodes.add(f"Curriculum:{curriculum_id}")
+
+    async def _create_course_nodes(self, data: Dict[str, Any]):
+        """Create Course nodes"""
+        enrollments = data.get("enrollments", {}).get("course_enrollments", [])
+        seen_courses = set()
+        
+        for enrollment in enrollments:
+            course_id = str(enrollment.get("course_id", ""))
+            if not course_id or course_id in seen_courses:
+                continue
+            seen_courses.add(course_id)
+            
+            properties = {
+                "id": course_id,
+                "title": enrollment.get("course_name", f"Course {course_id}"),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.COURSE, course_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("Course", course_id, properties)
+                self.created_nodes.add(f"Course:{course_id}")
+
+    async def _create_lesson_nodes(self, data: Dict[str, Any]):
+        """Create Lesson nodes from progress data"""
+        progress = data.get("progress", {}).get("lesson_progress", [])
+        seen_lessons = set()
+        
+        for lp in progress:
+            lesson_id = str(lp.get("lesson_id", ""))
+            if not lesson_id or lesson_id in seen_lessons:
+                continue
+            seen_lessons.add(lesson_id)
+            
+            properties = {
+                "id": lesson_id,
+                "title": lp.get("lesson_title", f"Lesson {lesson_id}"),
+                "description": lp.get("lesson_description", ""),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.LESSON, lesson_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("Lesson", lesson_id, properties)
+                self.created_nodes.add(f"Lesson:{lesson_id}")
+
+    async def _create_section_nodes(self, data: Dict[str, Any]):
+        """Create Section nodes from progress data"""
+        progress = data.get("progress", {}).get("section_progress", [])
+        seen_sections = set()
+        
+        for sp in progress:
+            section_id = str(sp.get("section_id", ""))
+            if not section_id or section_id in seen_sections:
+                continue
+            seen_sections.add(section_id)
+            
+            properties = {
+                "id": section_id,
+                "title": sp.get("section_title", f"Section {section_id}"),
+                "description": sp.get("section_description", ""),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.SECTION, section_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("Section", section_id, properties)
+                self.created_nodes.add(f"Section:{section_id}")
+
+    async def _create_content_nodes(self, data: Dict[str, Any]):
+        """Create Content nodes from topics structure"""
+        topics = data.get("topics", [])
+        seen_contents = set()
+        
+        for topic in topics:
+            for lesson in topic.get("lessons", []):
+                for section in lesson.get("sections", []):
+                    for content in section.get("contents", []):
+                        content_id = str(content.get("content_id", ""))
+                        if not content_id or content_id in seen_contents:
+                            continue
+                        seen_contents.add(content_id)
+                        
+                        properties = {
+                            "id": content_id,
+                            "content_type": content.get("content_type", "Unknown"),
+                            "title": content.get("content_title", f"Content {content_id}"),
+                            "section_id": str(section.get("section_id", "")),
+                        }
+                        
+                        conflicts = self.monitor.check_node(NodeType.CONTENT, content_id, properties)
+                        if not conflicts or all(c.severity != "critical" for c in conflicts):
+                            await self.client.create_node("Content", content_id, properties)
+                            self.created_nodes.add(f"Content:{content_id}")
+
+    async def _create_curriculum_enrollment_nodes(self, data: Dict[str, Any]):
+        """Create CurriculumEnrollment nodes"""
+        enrollments = data.get("enrollments", {}).get("curriculum_enrollments", [])
+        
+        for enrollment in enrollments:
+            node_id = str(enrollment["id"])
+            
+            properties = {
+                "id": node_id,
+                "student_id": enrollment["student_id"],
+                "curriculum_id": str(enrollment.get("curriculum_id", "")),
+                "status": enrollment.get("status", "InProgress"),
+                "classroom_id": str(enrollment.get("classroom_id", "")),
+                "enrolled_at": enrollment.get("enrolled_at", ""),
+                "progress_percentage": enrollment.get("progress_percentage", 0),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.CURRICULUM_ENROLLMENT, node_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("CurriculumEnrollment", node_id, properties)
+                self.created_nodes.add(f"CurriculumEnrollment:{node_id}")
+
+    async def _create_course_enrollment_nodes(self, data: Dict[str, Any]):
+        """Create CourseEnrollment nodes"""
+        enrollments = data.get("enrollments", {}).get("course_enrollments", [])
+        
+        for enrollment in enrollments:
+            node_id = str(enrollment["id"])
+            
+            properties = {
+                "id": node_id,
+                "student_id": enrollment["student_id"],
+                "course_id": str(enrollment.get("course_id", "")),
+                "status": enrollment.get("status", "InProgress"),
+                "curriculum_enrollment_id": str(enrollment.get("curriculum_enrollment_id", "")),
+                "enrolled_at": enrollment.get("enrolled_at", ""),
+                "progress_percentage": enrollment.get("progress_percentage", 0),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.COURSE_ENROLLMENT, node_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("CourseEnrollment", node_id, properties)
+                self.created_nodes.add(f"CourseEnrollment:{node_id}")
+
+    async def _create_lesson_progress_nodes(self, data: Dict[str, Any]):
+        """Create StudentLessonProgress nodes"""
+        progress = data.get("progress", {}).get("lesson_progress", [])
+        
+        for lp in progress:
+            node_id = str(lp["id"])
+            
+            properties = {
+                "id": node_id,
+                "lesson_id": str(lp.get("lesson_id", "")),
+                "status": lp.get("status", "InProgress"),
+                "completed_at": lp.get("completed_at"),
+                "enrollment_id": str(lp.get("enrollment_id", "")),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.STUDENT_LESSON_PROGRESS, node_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("StudentLessonProgress", node_id, properties)
+                self.created_nodes.add(f"StudentLessonProgress:{node_id}")
+
+    async def _create_section_progress_nodes(self, data: Dict[str, Any]):
+        """Create StudentSectionProgress nodes"""
+        progress = data.get("progress", {}).get("section_progress", [])
+        
+        for sp in progress:
+            node_id = str(sp["id"])
+            
+            properties = {
+                "id": node_id,
+                "section_id": str(sp.get("section_id", "")),
+                "status": sp.get("status", "InProgress"),
+                "completed_at": sp.get("completed_at"),
+                "student_lesson_progress_id": str(sp.get("student_lesson_progress_id", "")),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.STUDENT_SECTION_PROGRESS, node_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("StudentSectionProgress", node_id, properties)
+                self.created_nodes.add(f"StudentSectionProgress:{node_id}")
+
+    async def _create_student_quiz_nodes(self, data: Dict[str, Any]):
+        """Create StudentQuiz nodes"""
+        student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
+        
+        for sq in student_quizzes:
+            node_id = str(sq["id"])
+            
+            properties = {
+                "id": node_id,
+                "quiz_id": str(sq.get("quiz_id", "")),
+                "student_id": sq.get("student_id", ""),
+                "status": sq.get("status", "Assigned"),
+                "final_score": sq.get("final_score"),
+                "attempt_count": sq.get("attempt_count", 0),
+                "assigned_at": sq.get("assigned_at", ""),
+                "due_date": sq.get("due_date"),
+                "student_section_progress_id": str(sq.get("student_section_progress_id", "")),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.STUDENT_QUIZ, node_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("StudentQuiz", node_id, properties)
+                self.created_nodes.add(f"StudentQuiz:{node_id}")
+
+    async def _create_student_assignment_nodes(self, data: Dict[str, Any]):
+        """Create StudentAssignment nodes"""
+        student_assignments = data.get("assignments", {}).get("student_assignments", [])
+        
+        for sa in student_assignments:
+            node_id = str(sa["id"])
+            
+            properties = {
+                "id": node_id,
+                "assignment_id": str(sa.get("assignment_id", "")),
+                "student_id": sa.get("student_id", ""),
+                "status": sa.get("status", "Assigned"),
+                "final_score": sa.get("final_score"),
+                "attempt_count": sa.get("attempt_count", 0),
+                "assigned_at": sa.get("assigned_at", ""),
+                "due_date": sa.get("due_date"),
+                "student_section_progress_id": str(sa.get("student_section_progress_id", "")),
+            }
+            
+            conflicts = self.monitor.check_node(NodeType.STUDENT_ASSIGNMENT, node_id, properties)
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_node("StudentAssignment", node_id, properties)
+                self.created_nodes.add(f"StudentAssignment:{node_id}")
+    
+    async def _create_curriculum_structure_relationships(self, data: Dict[str, Any]):
+        """Create curriculum structure relationships (Curriculum -> Course -> Lesson -> Section -> Content)"""
+        # Curriculum -> Course
+        curriculum_enrollments = data.get("enrollments", {}).get("curriculum_enrollments", [])
+        course_enrollments = data.get("enrollments", {}).get("course_enrollments", [])
+        
+        # Map curriculum_id to course_ids
+        curriculum_courses = {}
+        for ce in course_enrollments:
+            curriculum_enrollment_id = str(ce.get("curriculum_enrollment_id", ""))
+            if curriculum_enrollment_id:
+                for cur_enr in curriculum_enrollments:
+                    if str(cur_enr["id"]) == curriculum_enrollment_id:
+                        curriculum_id = str(cur_enr.get("curriculum_id", ""))
+                        if curriculum_id not in curriculum_courses:
+                            curriculum_courses[curriculum_id] = set()
+                        curriculum_courses[curriculum_id].add(str(ce.get("course_id", "")))
+        
+        for curriculum_id, course_ids in curriculum_courses.items():
+            for course_id in course_ids:
+                conflicts = self.monitor.check_relationship(
+                    RelationshipType.HAS_COURSE,
+                    NodeType.CURRICULUM,
+                    curriculum_id,
+                    NodeType.COURSE,
+                    course_id
+                )
+                if not conflicts or all(c.severity != "critical" for c in conflicts):
+                    await self.client.create_relationship(
+                        "Curriculum", curriculum_id,
+                        "HAS_COURSE",
+                        "Course", course_id
+                    )
+        
+        # Course -> Lesson (from progress data)
+        lesson_progress = data.get("progress", {}).get("lesson_progress", [])
+        course_enrollments_map = {str(ce["id"]): str(ce.get("course_id", "")) for ce in course_enrollments}
+        
+        for lp in lesson_progress:
+            lesson_id = str(lp.get("lesson_id", ""))
+            enrollment_id = str(lp.get("enrollment_id", ""))
+            course_id = course_enrollments_map.get(enrollment_id)
+            
+            if course_id:
+                conflicts = self.monitor.check_relationship(
+                    RelationshipType.HAS_LESSON,
+                    NodeType.COURSE,
+                    course_id,
+                    NodeType.LESSON,
+                    lesson_id,
+                    {"order_index": lp.get("order_index", 0)}
+                )
+                if not conflicts or all(c.severity != "critical" for c in conflicts):
+                    await self.client.create_relationship(
+                        "Course", course_id,
+                        "HAS_LESSON",
+                        "Lesson", lesson_id,
+                        {"order_index": lp.get("order_index", 0)}
+                    )
+        
+        # Lesson -> Section
+        section_progress = data.get("progress", {}).get("section_progress", [])
+        lesson_progress_map = {str(lp["id"]): str(lp.get("lesson_id", "")) for lp in lesson_progress}
+        
+        for sp in section_progress:
+            section_id = str(sp.get("section_id", ""))
+            lesson_progress_id = str(sp.get("student_lesson_progress_id", ""))
+            lesson_id = lesson_progress_map.get(lesson_progress_id)
+            
+            if lesson_id:
+                conflicts = self.monitor.check_relationship(
+                    RelationshipType.CONTAINS,
+                    NodeType.LESSON,
+                    lesson_id,
+                    NodeType.SECTION,
+                    section_id,
+                    {"order_index": sp.get("order_index", 0)}
+                )
+                if not conflicts or all(c.severity != "critical" for c in conflicts):
+                    await self.client.create_relationship(
+                        "Lesson", lesson_id,
+                        "CONTAINS",
+                        "Section", section_id,
+                        {"order_index": sp.get("order_index", 0)}
+                    )
+        
+        # Section -> Content -> Quiz/Assignment
+        topics = data.get("topics", [])
+        for topic in topics:
+            for lesson in topic.get("lessons", []):
+                for section in lesson.get("sections", []):
+                    section_id = str(section.get("section_id", ""))
+                    for content in section.get("contents", []):
+                        content_id = str(content.get("content_id", ""))
+                        content_type = content.get("content_type", "")
+                        
+                        # Section -> Content
+                        conflicts = self.monitor.check_relationship(
+                            RelationshipType.HAS_CONTENT,
+                            NodeType.SECTION,
+                            section_id,
+                            NodeType.CONTENT,
+                            content_id
+                        )
+                        if not conflicts or all(c.severity != "critical" for c in conflicts):
+                            await self.client.create_relationship(
+                                "Section", section_id,
+                                "HAS_CONTENT",
+                                "Content", content_id
+                            )
+                        
+                        # Content -> Quiz/Assignment
+                        if content_type == "Quiz":
+                            # Find quiz_id from student_quizzes
+                            student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
+                            quiz_id = None
+                            for sq in student_quizzes:
+                                if str(sq.get("quiz_id", "")) and content_id in str(sq.get("quiz_id", "")):
+                                    quiz_id = str(sq.get("quiz_id", ""))
+                                    break
+                            # Or try to extract from content_title
+                            if not quiz_id:
+                                # Try to match by title
+                                for sq in student_quizzes:
+                                    if content.get("content_title", "") in sq.get("quiz_title", ""):
+                                        quiz_id = str(sq.get("quiz_id", ""))
+                                        break
+                            
+                            if quiz_id:
+                                conflicts = self.monitor.check_relationship(
+                                    RelationshipType.IS_QUIZ,
+                                    NodeType.CONTENT,
+                                    content_id,
+                                    NodeType.QUIZ,
+                                    quiz_id
+                                )
+                                if not conflicts or all(c.severity != "critical" for c in conflicts):
+                                    await self.client.create_relationship(
+                                        "Content", content_id,
+                                        "IS_QUIZ",
+                                        "Quiz", quiz_id
+                                    )
+                        elif content_type == "Assignment":
+                            # Find assignment_id from student_assignments
+                            student_assignments = data.get("assignments", {}).get("student_assignments", [])
+                            assignment_id = None
+                            for sa in student_assignments:
+                                if str(sa.get("assignment_id", "")) and content_id in str(sa.get("assignment_id", "")):
+                                    assignment_id = str(sa.get("assignment_id", ""))
+                                    break
+                            # Or try to extract from content_title
+                            if not assignment_id:
+                                for sa in student_assignments:
+                                    if content.get("content_title", "") in sa.get("assignment_title", ""):
+                                        assignment_id = str(sa.get("assignment_id", ""))
+                                        break
+                            
+                            if assignment_id:
+                                conflicts = self.monitor.check_relationship(
+                                    RelationshipType.IS_ASSIGNMENT,
+                                    NodeType.CONTENT,
+                                    content_id,
+                                    NodeType.ASSIGNMENT,
+                                    assignment_id
+                                )
+                                if not conflicts or all(c.severity != "critical" for c in conflicts):
+                                    await self.client.create_relationship(
+                                        "Content", content_id,
+                                        "IS_ASSIGNMENT",
+                                        "Assignment", assignment_id
+                                    )
+
+    async def _create_enrollment_relationships(self, data: Dict[str, Any]):
+        """Create enrollment relationships (Student -> CurriculumEnrollment -> CourseEnrollment)"""
+        classroom_id = str(data["classroom"]["id"])
+        curriculum_enrollments = data.get("enrollments", {}).get("curriculum_enrollments", [])
+        course_enrollments = data.get("enrollments", {}).get("course_enrollments", [])
+        
+        for enrollment in curriculum_enrollments:
+            student_id = enrollment["student_id"]
+            enrollment_id = str(enrollment["id"])
+            curriculum_id = str(enrollment.get("curriculum_id", ""))
+            
+            # Student -> CurriculumEnrollment
+            conflicts = self.monitor.check_relationship(
+                RelationshipType.ENROLLED_IN_CURRICULUM,
+                NodeType.STUDENT,
+                student_id,
+                NodeType.CURRICULUM_ENROLLMENT,
+                enrollment_id,
+                {"enrolled_at": enrollment.get("enrolled_at", "")}
+            )
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_relationship(
+                    "Student", student_id,
+                    "ENROLLED_IN_CURRICULUM",
+                    "CurriculumEnrollment", enrollment_id,
+                    {"enrolled_at": enrollment.get("enrolled_at", "")}
+                )
+            
+            # CurriculumEnrollment -> Curriculum
+            if curriculum_id:
+                conflicts = self.monitor.check_relationship(
+                    RelationshipType.IN_CURRICULUM,
+                    NodeType.CURRICULUM_ENROLLMENT,
+                    enrollment_id,
+                    NodeType.CURRICULUM,
+                    curriculum_id
+                )
+                if not conflicts or all(c.severity != "critical" for c in conflicts):
+                    await self.client.create_relationship(
+                        "CurriculumEnrollment", enrollment_id,
+                        "IN_CURRICULUM",
+                        "Curriculum", curriculum_id
+                    )
+            
+            # CurriculumEnrollment -> CourseEnrollment
+            for ce in course_enrollments:
+                if str(ce.get("curriculum_enrollment_id", "")) == enrollment_id:
+                    ce_id = str(ce["id"])
+                    conflicts = self.monitor.check_relationship(
+                        RelationshipType.HAS_COURSE_ENROLLMENT,
+                        NodeType.CURRICULUM_ENROLLMENT,
+                        enrollment_id,
+                        NodeType.COURSE_ENROLLMENT,
+                        ce_id
+                    )
+                    if not conflicts or all(c.severity != "critical" for c in conflicts):
+                        await self.client.create_relationship(
+                            "CurriculumEnrollment", enrollment_id,
+                            "HAS_COURSE_ENROLLMENT",
+                            "CourseEnrollment", ce_id
+                        )
+                    
+                    # CourseEnrollment -> Course
+                    course_id = str(ce.get("course_id", ""))
+                    if course_id:
+                        conflicts = self.monitor.check_relationship(
+                            RelationshipType.FOR_COURSE,
+                            NodeType.COURSE_ENROLLMENT,
+                            ce_id,
+                            NodeType.COURSE,
+                            course_id
+                        )
+                        if not conflicts or all(c.severity != "critical" for c in conflicts):
+                            await self.client.create_relationship(
+                                "CourseEnrollment", ce_id,
+                                "FOR_COURSE",
+                                "Course", course_id
+                            )
+            
+            # Also create Student -> Classroom relationship for backward compatibility
+            conflicts = self.monitor.check_relationship(
+                RelationshipType.ENROLLED_IN,
+                NodeType.STUDENT,
+                student_id,
+                NodeType.CLASSROOM,
+                classroom_id,
+                {"enrolled_at": enrollment.get("enrolled_at", "")}
+            )
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_relationship(
+                    "Student", student_id,
+                    "ENROLLED_IN",
+                    "Classroom", classroom_id,
+                    {"enrolled_at": enrollment.get("enrolled_at", "")}
+                )
+
+    async def _create_progress_relationships(self, data: Dict[str, Any]):
+        """Create progress relationships"""
+        # StudentSectionProgress -> Section
+        section_progress = data.get("progress", {}).get("section_progress", [])
+        for sp in section_progress:
+            node_id = str(sp["id"])
+            section_id = str(sp.get("section_id", ""))
+            
+            conflicts = self.monitor.check_relationship(
+                RelationshipType.FOR_SECTION,
+                NodeType.STUDENT_SECTION_PROGRESS,
+                node_id,
+                NodeType.SECTION,
+                section_id
+            )
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_relationship(
+                    "StudentSectionProgress", node_id,
+                    "FOR_SECTION",
+                    "Section", section_id
+                )
+            
+            # StudentSectionProgress -> StudentLessonProgress
+            lesson_progress_id = str(sp.get("student_lesson_progress_id", ""))
+            if lesson_progress_id:
+                conflicts = self.monitor.check_relationship(
+                    RelationshipType.IN_LESSON,
+                    NodeType.STUDENT_SECTION_PROGRESS,
+                    node_id,
+                    NodeType.STUDENT_LESSON_PROGRESS,
+                    lesson_progress_id
+                )
+                if not conflicts or all(c.severity != "critical" for c in conflicts):
+                    await self.client.create_relationship(
+                        "StudentSectionProgress", node_id,
+                        "IN_LESSON",
+                        "StudentLessonProgress", lesson_progress_id
+                    )
+        
+        # StudentLessonProgress -> Lesson
+        lesson_progress = data.get("progress", {}).get("lesson_progress", [])
+        for lp in lesson_progress:
+            node_id = str(lp["id"])
+            lesson_id = str(lp.get("lesson_id", ""))
+            
+            conflicts = self.monitor.check_relationship(
+                RelationshipType.FOR_LESSON,
+                NodeType.STUDENT_LESSON_PROGRESS,
+                node_id,
+                NodeType.LESSON,
+                lesson_id
+            )
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_relationship(
+                    "StudentLessonProgress", node_id,
+                    "FOR_LESSON",
+                    "Lesson", lesson_id
+                )
+            
+            # StudentLessonProgress -> CourseEnrollment
+            enrollment_id = str(lp.get("enrollment_id", ""))
+            if enrollment_id:
+                conflicts = self.monitor.check_relationship(
+                    RelationshipType.IN_COURSE,
+                    NodeType.STUDENT_LESSON_PROGRESS,
+                    node_id,
+                    NodeType.COURSE_ENROLLMENT,
+                    enrollment_id
+                )
+                if not conflicts or all(c.severity != "critical" for c in conflicts):
+                    await self.client.create_relationship(
+                        "StudentLessonProgress", node_id,
+                        "IN_COURSE",
+                        "CourseEnrollment", enrollment_id
+                    )
+
+    async def _create_student_quiz_relationships(self, data: Dict[str, Any]):
+        """Create StudentQuiz relationships"""
+        student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
+        quiz_attempts = data.get("quizzes", {}).get("quiz_attempts", [])
+        
+        for sq in student_quizzes:
+            node_id = str(sq["id"])
+            student_id = sq.get("student_id", "")
+            quiz_id = str(sq.get("quiz_id", ""))
+            section_progress_id = str(sq.get("student_section_progress_id", ""))
+            
+            # Student -> StudentQuiz
+            conflicts = self.monitor.check_relationship(
+                RelationshipType.HAS_QUIZ,
+                NodeType.STUDENT,
+                student_id,
+                NodeType.STUDENT_QUIZ,
+                node_id,
+                {"assigned_at": sq.get("assigned_at", "")}
+            )
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_relationship(
+                    "Student", student_id,
+                    "HAS_QUIZ",
+                    "StudentQuiz", node_id,
+                    {"assigned_at": sq.get("assigned_at", "")}
+                )
+            
+            # StudentQuiz -> Quiz
+            conflicts = self.monitor.check_relationship(
+                RelationshipType.FOR_QUIZ,
+                NodeType.STUDENT_QUIZ,
+                node_id,
+                NodeType.QUIZ,
+                quiz_id
+            )
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_relationship(
+                    "StudentQuiz", node_id,
+                    "FOR_QUIZ",
+                    "Quiz", quiz_id
+                )
+            
+            # StudentQuiz -> StudentSectionProgress
+            if section_progress_id:
+                conflicts = self.monitor.check_relationship(
+                    RelationshipType.IN_SECTION,
+                    NodeType.STUDENT_QUIZ,
+                    node_id,
+                    NodeType.STUDENT_SECTION_PROGRESS,
+                    section_progress_id
+                )
+                if not conflicts or all(c.severity != "critical" for c in conflicts):
+                    await self.client.create_relationship(
+                        "StudentQuiz", node_id,
+                        "IN_SECTION",
+                        "StudentSectionProgress", section_progress_id
+                    )
+            
+            # StudentQuiz -> QuizAttempt
+            for attempt in quiz_attempts:
+                if attempt.get("student_quiz_id") == sq["id"]:
+                    attempt_id = str(attempt["id"])
+                    conflicts = self.monitor.check_relationship(
+                        RelationshipType.HAS_ATTEMPT,
+                        NodeType.STUDENT_QUIZ,
+                        node_id,
+                        NodeType.QUIZ_ATTEMPT,
+                        attempt_id,
+                        {"attempt_number": attempt.get("attempt_number", 1)}
+                    )
+                    if not conflicts or all(c.severity != "critical" for c in conflicts):
+                        await self.client.create_relationship(
+                            "StudentQuiz", node_id,
+                            "HAS_ATTEMPT",
+                            "QuizAttempt", attempt_id,
+                            {"attempt_number": attempt.get("attempt_number", 1)}
+                        )
+
+    async def _create_student_assignment_relationships(self, data: Dict[str, Any]):
+        """Create StudentAssignment relationships"""
+        student_assignments = data.get("assignments", {}).get("student_assignments", [])
+        assignment_attempts = data.get("assignments", {}).get("assignment_attempts", [])
+        
+        for sa in student_assignments:
+            node_id = str(sa["id"])
+            student_id = sa.get("student_id", "")
+            assignment_id = str(sa.get("assignment_id", ""))
+            section_progress_id = str(sa.get("student_section_progress_id", ""))
+            
+            # Student -> StudentAssignment
+            conflicts = self.monitor.check_relationship(
+                RelationshipType.HAS_ASSIGNMENT,
+                NodeType.STUDENT,
+                student_id,
+                NodeType.STUDENT_ASSIGNMENT,
+                node_id,
+                {"assigned_at": sa.get("assigned_at", "")}
+            )
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_relationship(
+                    "Student", student_id,
+                    "HAS_ASSIGNMENT",
+                    "StudentAssignment", node_id,
+                    {"assigned_at": sa.get("assigned_at", "")}
+                )
+            
+            # StudentAssignment -> Assignment
+            conflicts = self.monitor.check_relationship(
+                RelationshipType.FOR_ASSIGNMENT,
+                NodeType.STUDENT_ASSIGNMENT,
+                node_id,
+                NodeType.ASSIGNMENT,
+                assignment_id
+            )
+            if not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_relationship(
+                    "StudentAssignment", node_id,
+                    "FOR_ASSIGNMENT",
+                    "Assignment", assignment_id
+                )
+            
+            # StudentAssignment -> StudentSectionProgress
+            if section_progress_id:
+                conflicts = self.monitor.check_relationship(
+                    RelationshipType.IN_SECTION,
+                    NodeType.STUDENT_ASSIGNMENT,
+                    node_id,
+                    NodeType.STUDENT_SECTION_PROGRESS,
+                    section_progress_id
+                )
+                if not conflicts or all(c.severity != "critical" for c in conflicts):
+                    await self.client.create_relationship(
+                        "StudentAssignment", node_id,
+                        "IN_SECTION",
+                        "StudentSectionProgress", section_progress_id
+                    )
+            
+            # StudentAssignment -> AssignmentAttempt
+            for attempt in assignment_attempts:
+                if attempt.get("student_assignment_id") == sa["id"]:
+                    attempt_id = str(attempt["id"])
+                    conflicts = self.monitor.check_relationship(
+                        RelationshipType.HAS_ATTEMPT,
+                        NodeType.STUDENT_ASSIGNMENT,
+                        node_id,
+                        NodeType.ASSIGNMENT_ATTEMPT,
+                        attempt_id,
+                        {"attempt_number": attempt.get("attempt_number", 1)}
+                    )
+                    if not conflicts or all(c.severity != "critical" for c in conflicts):
+                        await self.client.create_relationship(
+                            "StudentAssignment", node_id,
+                            "HAS_ATTEMPT",
+                            "AssignmentAttempt", attempt_id,
+                            {"attempt_number": attempt.get("attempt_number", 1)}
+                        )
+    
+    async def _create_quiz_relationships(self, data: Dict[str, Any]):
+        """Create quiz-related relationships"""
+        quiz_attempts = data.get("quizzes", {}).get("quiz_attempts", [])
+        student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
+        
+        for attempt in quiz_attempts:
+            attempt_id = str(attempt["id"])
+            student_quiz = next(
+                (sq for sq in student_quizzes if sq["id"] == attempt["student_quiz_id"]),
+                None
+            )
+            if not student_quiz:
+                logger.warning(f"QuizAttempt {attempt_id} has no student_quiz - will be orphaned")
+                continue
+            
+            student_id = student_quiz["student_id"]
+            quiz_id = str(student_quiz["quiz_id"])
+            
+            # Note: attempt_id == quiz_id is OK (different entity types)
+            # Monitor will block only if same node type references itself
+            
+            # Student -[ATTEMPTED]-> QuizAttempt
+            conflicts = self.monitor.check_relationship(
+                RelationshipType.ATTEMPTED,
+                NodeType.STUDENT,
+                student_id,
+                NodeType.QUIZ_ATTEMPT,
+                attempt_id,
+                {"attempt_number": attempt.get("attempt_number", 1)}
+            )
+            if conflicts and any(c.conflict_type == ConflictType.CIRCULAR_REFERENCE for c in conflicts):
+                logger.warning(f"Blocked circular reference: Student {student_id} -> QuizAttempt {attempt_id}")
+            elif not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_relationship(
+                    "Student", student_id,
+                    "ATTEMPTED",
+                    "QuizAttempt", attempt_id,
+                    {"attempt_number": attempt.get("attempt_number", 1)}
+                )
+            
+            # QuizAttempt -[ATTEMPTED_FOR]-> Quiz
+            conflicts = self.monitor.check_relationship(
+                RelationshipType.ATTEMPTED_FOR,
+                NodeType.QUIZ_ATTEMPT,
+                attempt_id,
+                NodeType.QUIZ,
+                quiz_id
+            )
+            if conflicts and any(c.conflict_type == ConflictType.CIRCULAR_REFERENCE for c in conflicts):
+                logger.warning(f"Blocked circular reference: QuizAttempt {attempt_id} -> Quiz {quiz_id}")
+            elif not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_relationship(
+                    "QuizAttempt", attempt_id,
+                    "ATTEMPTED_FOR",
+                    "Quiz", quiz_id
+                )
+    
+    async def _create_assignment_relationships(self, data: Dict[str, Any]):
+        """Create assignment-related relationships"""
+        assignment_attempts = data.get("assignments", {}).get("assignment_attempts", [])
+        student_assignments = data.get("assignments", {}).get("student_assignments", [])
+        
+        for attempt in assignment_attempts:
+            attempt_id = str(attempt["id"])
+            student_assignment = next(
+                (sa for sa in student_assignments if sa["id"] == attempt["student_assignment_id"]),
+                None
+            )
+            if not student_assignment:
+                logger.warning(f"AssignmentAttempt {attempt_id} has no student_assignment - will be orphaned")
+                continue
+            
+            student_id = student_assignment["student_id"]
+            assignment_id = str(student_assignment["assignment_id"])
+            
+            # Note: attempt_id == assignment_id is OK (different entity types)
+            # Monitor will block only if same node type references itself
+            
+            # Student -[SUBMITTED]-> AssignmentAttempt (NOT ATTEMPTED)
+            conflicts = self.monitor.check_relationship(
+                RelationshipType.SUBMITTED,
+                NodeType.STUDENT,
+                student_id,
+                NodeType.ASSIGNMENT_ATTEMPT,
+                attempt_id,
+                {
+                    "attempt_number": attempt.get("attempt_number", 1),
+                    "submitted_at": attempt.get("submitted_at", "")
+                }
+            )
+            if conflicts and any(c.conflict_type == ConflictType.CIRCULAR_REFERENCE for c in conflicts):
+                logger.warning(f"Blocked circular reference: Student {student_id} -> AssignmentAttempt {attempt_id}")
+            elif not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_relationship(
+                    "Student", student_id,
+                    "SUBMITTED",
+                    "AssignmentAttempt", attempt_id,
+                    {
+                        "attempt_number": attempt.get("attempt_number", 1),
+                        "submitted_at": attempt.get("submitted_at", "")
+                    }
+                )
+            
+            # AssignmentAttempt -[SUBMITTED_FOR]-> Assignment (NOT ATTEMPTED_FOR)
+            conflicts = self.monitor.check_relationship(
+                RelationshipType.SUBMITTED_FOR,
+                NodeType.ASSIGNMENT_ATTEMPT,
+                attempt_id,
+                NodeType.ASSIGNMENT,
+                assignment_id
+            )
+            if conflicts and any(c.conflict_type == ConflictType.CIRCULAR_REFERENCE for c in conflicts):
+                logger.warning(f"Blocked circular reference: AssignmentAttempt {attempt_id} -> Assignment {assignment_id}")
+            elif not conflicts or all(c.severity != "critical" for c in conflicts):
+                await self.client.create_relationship(
+                    "AssignmentAttempt", attempt_id,
+                    "SUBMITTED_FOR",
+                    "Assignment", assignment_id
+                )
+    
+    async def _create_topic_relationships(self, data: Dict[str, Any]):
+        """Create topic relationships"""
+        # Extract topics from quiz attempts
+        quiz_attempts = data.get("quizzes", {}).get("quiz_attempts", [])
+        student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
+        
+        quiz_topic_map = {}  # quiz_id -> set of topic names
+        
+        for attempt in quiz_attempts:
+            student_quiz = next(
+                (sq for sq in student_quizzes if sq["id"] == attempt["student_quiz_id"]),
+                None
+            )
+            if not student_quiz:
+                continue
+            
+            quiz_id = str(student_quiz["quiz_id"])
+            if quiz_id not in quiz_topic_map:
+                quiz_topic_map[quiz_id] = set()
+            
+            # Extract topics from question attempts
+            for qa in attempt.get("question_attempts", []):
+                quiz_topic_map[quiz_id].update(qa.get("topics", []))
+        
+        assignment_attempts = data.get("assignments", {}).get("assignment_attempts", [])
+        student_assignments = data.get("assignments", {}).get("student_assignments", [])
+        assignment_topic_map = {}  # assignment_id -> set of topic names
+        
+        # Source 1: Extract from question attempts
+        for attempt in assignment_attempts:
+            student_assignment = next(
+                (sa for sa in student_assignments if sa["id"] == attempt["student_assignment_id"]),
+                None
+            )
+            if not student_assignment:
+                continue
+            
+            assignment_id = str(student_assignment["assignment_id"])
+            if assignment_id not in assignment_topic_map:
+                assignment_topic_map[assignment_id] = set()
+            
+            for qa in attempt.get("question_attempts", []):
+                assignment_topic_map[assignment_id].update(qa.get("topics", []))
+        
+        # Create Quiz -[HAS_TOPIC]-> Topic relationships
+        topics = {t["topic_name"]: str(t["topic_id"]) for t in data.get("topics", [])}
+        
+        for quiz_id, topic_names in quiz_topic_map.items():
+            for topic_name in topic_names:
+                topic_id = topics.get(topic_name)
+                if topic_id:
+                    # Note: quiz_id == topic_id is OK (different entity types)
+                    # Monitor will block only if same node type references itself
+                    conflicts = self.monitor.check_relationship(
+                        RelationshipType.HAS_TOPIC,
+                        NodeType.QUIZ,
+                        quiz_id,
+                        NodeType.TOPIC,
+                        topic_id
+                    )
+                    if conflicts and any(c.conflict_type == ConflictType.CIRCULAR_REFERENCE for c in conflicts):
+                        logger.warning(f"Blocked circular reference: Quiz {quiz_id} -> Topic {topic_id}")
+                        continue
+                    
+                    if not conflicts or all(c.severity != "critical" for c in conflicts):
+                        await self.client.create_relationship(
+                            "Quiz", quiz_id,
+                            "HAS_TOPIC",
+                            "Topic", topic_id
+                        )
+        
+        # Create Assignment -[HAS_TOPIC]-> Topic relationships
+        for assignment_id, topic_names in assignment_topic_map.items():
+            for topic_name in topic_names:
+                topic_id = topics.get(topic_name)
+                if topic_id:
+                    # Note: assignment_id == topic_id is OK (different entity types)
+                    # Monitor will block only if same node type references itself
+                    conflicts = self.monitor.check_relationship(
+                        RelationshipType.HAS_TOPIC,
+                        NodeType.ASSIGNMENT,
+                        assignment_id,
+                        NodeType.TOPIC,
+                        topic_id
+                    )
+                    # Block if circular reference detected
+                    if conflicts and any(c.conflict_type == ConflictType.CIRCULAR_REFERENCE for c in conflicts):
+                        logger.warning(f"Blocked circular reference: Assignment {assignment_id} -> Topic {topic_id}")
+                        continue
+                    
+                    if not conflicts or all(c.severity != "critical" for c in conflicts):
+                        await self.client.create_relationship(
+                            "Assignment", assignment_id,
+                            "HAS_TOPIC",
+                            "Topic", topic_id
+                        )
+    
+    async def _connect_orphan_nodes(self, data: Dict[str, Any]):
+        """Try to connect orphan nodes to graph"""
+        classroom_id = str(data["classroom"]["id"])
+        
+        # Get all nodes that should be connected
+        connected_nodes = set()
+        for rel in self.monitor._relationship_registry:
+            connected_nodes.add(rel["from"])
+            connected_nodes.add(rel["to"])
+        
+        # Find orphan nodes
+        all_node_ids = {node_id.split(":")[1] if ":" in node_id else node_id 
+                       for node_id in self.created_nodes}
+        orphan_nodes = all_node_ids - connected_nodes
+        
+        connected_count = 0
+        
+        # Connect orphan Students to Classroom
+        for node_key in self.created_nodes:
+            if node_key.startswith("Student:"):
+                student_id = node_key.split(":")[1]
+                if student_id in orphan_nodes:
+                    # Check if student is enrolled
+                    enrollments = data.get("enrollments", {}).get("curriculum_enrollments", [])
+                    if any(e["student_id"] == student_id for e in enrollments):
+                        # Try to create ENROLLED_IN relationship
+                        conflicts = self.monitor.check_relationship(
+                            RelationshipType.ENROLLED_IN,
+                            NodeType.STUDENT,
+                            student_id,
+                            NodeType.CLASSROOM,
+                            classroom_id
+                        )
+                        if not conflicts or all(c.severity != "critical" for c in conflicts):
+                            await self.client.create_relationship(
+                                "Student", student_id,
+                                "ENROLLED_IN",
+                                "Classroom", classroom_id
+                            )
+                            connected_count += 1
+                            logger.info(f"Connected orphan Student {student_id} to Classroom")
+        
+        # Try to reconnect orphan QuizAttempts/AssignmentAttempts that were blocked by circular reference
+        # by finding their parent data and creating relationships
+        quiz_attempts = data.get("quizzes", {}).get("quiz_attempts", [])
+        student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
+        
+        for attempt in quiz_attempts:
+            attempt_id = str(attempt["id"])
+            if attempt_id in orphan_nodes:
+                student_quiz = next(
+                    (sq for sq in student_quizzes if sq["id"] == attempt["student_quiz_id"]),
+                    None
+                )
+                if student_quiz:
+                    student_id = student_quiz["student_id"]
+                    quiz_id = str(student_quiz["quiz_id"])
+                    
+                    # Try to create relationships (monitor will handle circular reference if needed)
+                    # Student -> QuizAttempt
+                    conflicts = self.monitor.check_relationship(
+                        RelationshipType.ATTEMPTED,
+                        NodeType.STUDENT,
+                        student_id,
+                        NodeType.QUIZ_ATTEMPT,
+                        attempt_id,
+                        {"attempt_number": attempt.get("attempt_number", 1)}
+                    )
+                    if not conflicts or all(c.severity != "critical" for c in conflicts):
+                        await self.client.create_relationship(
+                            "Student", student_id,
+                            "ATTEMPTED",
+                            "QuizAttempt", attempt_id,
+                            {"attempt_number": attempt.get("attempt_number", 1)}
+                        )
+                        connected_count += 1
+                    
+                    # QuizAttempt -> Quiz
+                    conflicts = self.monitor.check_relationship(
+                        RelationshipType.ATTEMPTED_FOR,
+                        NodeType.QUIZ_ATTEMPT,
+                        attempt_id,
+                        NodeType.QUIZ,
+                        quiz_id
+                    )
+                    if not conflicts or all(c.severity != "critical" for c in conflicts):
+                        await self.client.create_relationship(
+                            "QuizAttempt", attempt_id,
+                            "ATTEMPTED_FOR",
+                            "Quiz", quiz_id
+                        )
+                        connected_count += 1
+        
+        # Similar for AssignmentAttempts
+        assignment_attempts = data.get("assignments", {}).get("assignment_attempts", [])
+        student_assignments = data.get("assignments", {}).get("student_assignments", [])
+        
+        for attempt in assignment_attempts:
+            attempt_id = str(attempt["id"])
+            if attempt_id in orphan_nodes:
+                student_assignment = next(
+                    (sa for sa in student_assignments if sa["id"] == attempt["student_assignment_id"]),
+                    None
+                )
+                if student_assignment:
+                    student_id = student_assignment["student_id"]
+                    assignment_id = str(student_assignment["assignment_id"])
+                    
+                    # Student -> AssignmentAttempt
+                    conflicts = self.monitor.check_relationship(
+                        RelationshipType.SUBMITTED,
+                        NodeType.STUDENT,
+                        student_id,
+                        NodeType.ASSIGNMENT_ATTEMPT,
+                        attempt_id,
+                        {
+                            "attempt_number": attempt.get("attempt_number", 1),
+                            "submitted_at": attempt.get("submitted_at", "")
+                        }
+                    )
+                    if not conflicts or all(c.severity != "critical" for c in conflicts):
+                        await self.client.create_relationship(
+                            "Student", student_id,
+                            "SUBMITTED",
+                            "AssignmentAttempt", attempt_id,
+                            {
+                                "attempt_number": attempt.get("attempt_number", 1),
+                                "submitted_at": attempt.get("submitted_at", "")
+                            }
+                        )
+                        connected_count += 1
+                    
+                    # AssignmentAttempt -> Assignment
+                    conflicts = self.monitor.check_relationship(
+                        RelationshipType.SUBMITTED_FOR,
+                        NodeType.ASSIGNMENT_ATTEMPT,
+                        attempt_id,
+                        NodeType.ASSIGNMENT,
+                        assignment_id
+                    )
+                    if not conflicts or all(c.severity != "critical" for c in conflicts):
+                        await self.client.create_relationship(
+                            "AssignmentAttempt", attempt_id,
+                            "SUBMITTED_FOR",
+                            "Assignment", assignment_id
+                        )
+                        connected_count += 1
+        
+        if connected_count > 0:
+            logger.info(f"Connected {connected_count} orphan nodes to graph")
+        
+        # Note: Topics without relationships are OK - they might not be used yet
+
