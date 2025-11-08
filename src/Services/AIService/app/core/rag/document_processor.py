@@ -1,6 +1,425 @@
 """
 Document Processor
-Processes documents for RAG (chunking, cleaning, etc.)
+Process raw classroom data into documents for RAG
 """
-# TODO: Implement document processing
 
+from typing import List, Dict, Any, Optional
+from datetime import datetime
+import hashlib
+import json
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+class DocumentProcessor:
+    """Process raw data into hierarchical documents"""
+    
+    def __init__(self, chunk_size: int = 1000, chunk_overlap: int = 200):
+        self.chunk_size = chunk_size
+        self.chunk_overlap = chunk_overlap
+    
+    def process_classroom_data(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """
+        Process classroom data into hierarchical documents
+        
+        Returns list of documents with:
+        - content: Text content
+        - metadata: Rich metadata for filtering
+        - provenance: Source tracking
+        - confidence_score: Initial confidence (will be updated by embedding)
+        """
+        documents = []
+        
+        # Level 1: Classroom Summary
+        documents.extend(self._create_classroom_chunks(data))
+        
+        # Level 2: Student Performance
+        documents.extend(self._create_student_chunks(data))
+        
+        # Level 3: Activity Level (Quiz/Assignment)
+        documents.extend(self._create_quiz_attempt_chunks(data))
+        documents.extend(self._create_assignment_attempt_chunks(data))
+        
+        # Level 4: Question Level
+        documents.extend(self._create_question_chunks(data))
+        
+        logger.info(f"Processed {len(documents)} documents from classroom data")
+        return documents
+    
+    def _create_classroom_chunks(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Level 1: Classroom summary"""
+        classroom = data["classroom"]
+        students = data["students"]
+        enrollments = data.get("enrollments", {})
+        
+        # Calculate summary metrics
+        total_students = len(students)
+        curriculum_enrollments = enrollments.get("curriculum_enrollments", [])
+        avg_progress = (
+            sum(e.get("progress_percentage", 0) for e in curriculum_enrollments) / 
+            len(curriculum_enrollments) if curriculum_enrollments else 0
+        )
+        
+        content = f"""
+        Classroom: {classroom['name']}
+        Grade: {classroom['grade']}
+        Status: {classroom['status']}
+        Total Students: {total_students}
+        Average Progress: {avg_progress:.1f}%
+        Start Date: {classroom.get('start_date', 'N/A')}
+        End Date: {classroom.get('end_date', 'N/A')}
+        """
+        
+        doc = {
+            "content": content.strip(),
+            "metadata": {
+                "document_type": "classroom_summary",
+                "classroom_id": classroom["id"],
+                "classroom_name": classroom["name"],
+                "grade": classroom["grade"],
+                "teacher_id": classroom.get("teacher_id"),
+                "curriculum_id": classroom.get("curriculum_id"),
+                "status": classroom["status"],
+                "total_students": total_students,
+                "average_progress": avg_progress,
+                "date": datetime.utcnow().isoformat(),
+            },
+            "provenance": {
+                "source": "classroom_entity",
+                "source_id": str(classroom["id"]),
+                "extracted_at": datetime.utcnow().isoformat(),
+                "data_version": "1.0",
+                "extraction_method": "rule_based"
+            },
+            "confidence_score": 1.0,  # High confidence for structured data
+            "document_id": f"classroom_{classroom['id']}_summary"
+        }
+        
+        return [doc]
+    
+    def _create_student_chunks(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Level 2: Student performance summaries"""
+        documents = []
+        students = data["students"]
+        quizzes = data.get("quizzes", {})
+        assignments = data.get("assignments", {})
+        time_metrics = data.get("time_metrics", {}).get("engagement_metrics", [])
+        
+        for student in students:
+            student_id = student["student_id"]
+            
+            # Get student's quiz attempts
+            student_quizzes = [
+                sq for sq in quizzes.get("student_quizzes", [])
+                if sq["student_id"] == student_id
+            ]
+            
+            # Get student's assignment attempts
+            student_assignments = [
+                sa for sa in assignments.get("student_assignments", [])
+                if sa["student_id"] == student_id
+            ]
+            
+            # Calculate metrics
+            avg_quiz_score = (
+                sum(sq.get("final_score", 0) or 0 for sq in student_quizzes) /
+                len(student_quizzes) if student_quizzes else 0
+            )
+            avg_assignment_score = (
+                sum(sa.get("final_score", 0) or 0 for sa in student_assignments) /
+                len(student_assignments) if student_assignments else 0
+            )
+            
+            # Get engagement metrics
+            engagement = next(
+                (em for em in time_metrics if em["student_id"] == student_id),
+                None
+            )
+            
+            content = f"""
+            Student: {student['student_name']}
+            Student ID: {student_id}
+            Email: {student.get('email', 'N/A')}
+            Joined: {student.get('joined_at', 'N/A')}
+            
+            Performance:
+            - Average Quiz Score: {avg_quiz_score:.1f}%
+            - Average Assignment Score: {avg_assignment_score:.1f}%
+            - Total Quizzes: {len(student_quizzes)}
+            - Total Assignments: {len(student_assignments)}
+            """
+            
+            if engagement:
+                content += f"""
+            Engagement:
+            - Last Activity: {engagement.get('last_activity_date', 'N/A')}
+            - Days Since Last Activity: {engagement.get('days_since_last_activity', 'N/A')}
+            - Activities Last 7 Days: {engagement.get('total_activities_last_7_days', 0)}
+            - Completion Rate: {engagement.get('completion_rate', 0):.1%}
+            """
+            
+            # Determine performance category
+            overall_score = (avg_quiz_score + avg_assignment_score) / 2 if (avg_quiz_score + avg_assignment_score) > 0 else 0
+            performance_category = (
+                "good" if overall_score >= 80 else
+                "average" if overall_score >= 60 else "poor"
+            )
+            
+            # Determine engagement level
+            engagement_level = "high"
+            if engagement:
+                days = engagement.get("days_since_last_activity", 0)
+                engagement_level = (
+                    "high" if days <= 1 else
+                    "medium" if days <= 3 else "low"
+                )
+            
+            doc = {
+                "content": content.strip(),
+                "metadata": {
+                    "document_type": "student_summary",
+                    "student_id": student_id,
+                    "student_name": student["student_name"],
+                    "classroom_id": data["classroom"]["id"],
+                    "average_quiz_score": avg_quiz_score,
+                    "average_assignment_score": avg_assignment_score,
+                    "total_quizzes": len(student_quizzes),
+                    "total_assignments": len(student_assignments),
+                    "performance_category": performance_category,
+                    "engagement_level": engagement_level,
+                    "date": datetime.utcnow().isoformat(),
+                },
+                "provenance": {
+                    "source": "student_entity",
+                    "source_id": student_id,
+                    "extracted_at": datetime.utcnow().isoformat(),
+                    "data_version": "1.0",
+                    "extraction_method": "rule_based",
+                    "aggregated_from": [
+                        "student_quizzes",
+                        "student_assignments",
+                        "time_metrics"
+                    ]
+                },
+                "confidence_score": 0.95,  # High confidence for aggregated data
+                "document_id": f"student_{student_id}_summary"
+            }
+            
+            documents.append(doc)
+        
+        return documents
+    
+    def _create_quiz_attempt_chunks(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Level 3: Quiz attempt documents"""
+        documents = []
+        quiz_attempts = data.get("quizzes", {}).get("quiz_attempts", [])
+        student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
+        students = {s["student_id"]: s for s in data["students"]}
+        
+        for attempt in quiz_attempts:
+            student_quiz = next(
+                (sq for sq in student_quizzes if sq["id"] == attempt["student_quiz_id"]),
+                None
+            )
+            if not student_quiz:
+                continue
+            
+            student = students.get(student_quiz["student_id"])
+            if not student:
+                continue
+            
+            # Extract topics from question attempts
+            topics = set()
+            question_attempts = attempt.get("question_attempts", [])
+            for qa in question_attempts:
+                topics.update(qa.get("topics", []))
+            
+            content = f"""
+            Quiz Attempt: {student_quiz.get('quiz_title', 'Unknown Quiz')}
+            Student: {student['student_name']}
+            Attempt Number: {attempt['attempt_number']}
+            Score: {attempt['total_score']:.1f}%
+            Status: {attempt['status']}
+            Started: {attempt.get('started_at', 'N/A')}
+            Completed: {attempt.get('completed_at', 'N/A')}
+            Time Spent: {attempt.get('time_spent_minutes', 'N/A')} minutes
+            Topics: {', '.join(topics) if topics else 'N/A'}
+            """
+            
+            doc = {
+                "content": content.strip(),
+                "metadata": {
+                    "document_type": "quiz_attempt",
+                    "attempt_id": attempt["id"],
+                    "student_id": student_quiz["student_id"],
+                    "student_name": student["student_name"],
+                    "quiz_id": student_quiz["quiz_id"],
+                    "quiz_title": student_quiz.get("quiz_title"),
+                    "attempt_number": attempt["attempt_number"],
+                    "score": attempt["total_score"],
+                    "status": attempt["status"],
+                    "topics": list(topics),
+                    "date": attempt.get("started_at", datetime.utcnow().isoformat()),
+                    "time_spent_minutes": attempt.get("time_spent_minutes"),
+                },
+                "provenance": {
+                    "source": "quiz_attempt_entity",
+                    "source_id": str(attempt["id"]),
+                    "extracted_at": datetime.utcnow().isoformat(),
+                    "data_version": "1.0",
+                    "extraction_method": "rule_based",
+                    "related_entities": {
+                        "student_quiz_id": student_quiz["id"],
+                        "quiz_id": student_quiz["quiz_id"]
+                    }
+                },
+                "confidence_score": 0.9,  # High confidence
+                "document_id": f"quiz_attempt_{attempt['id']}"
+            }
+            
+            documents.append(doc)
+        
+        return documents
+    
+    def _create_assignment_attempt_chunks(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Level 3: Assignment attempt documents"""
+        documents = []
+        assignment_attempts = data.get("assignments", {}).get("assignment_attempts", [])
+        student_assignments = data.get("assignments", {}).get("student_assignments", [])
+        students = {s["student_id"]: s for s in data["students"]}
+        
+        for attempt in assignment_attempts:
+            student_assignment = next(
+                (sa for sa in student_assignments if sa["id"] == attempt["student_assignment_id"]),
+                None
+            )
+            if not student_assignment:
+                continue
+            
+            student = students.get(student_assignment["student_id"])
+            if not student:
+                continue
+            
+            # Extract topics from question attempts
+            topics = set()
+            question_attempts = attempt.get("question_attempts", [])
+            for qa in question_attempts:
+                topics.update(qa.get("topics", []))
+            
+            content = f"""
+            Assignment Attempt: {student_assignment.get('assignment_title', 'Unknown Assignment')}
+            Student: {student['student_name']}
+            Attempt Number: {attempt['attempt_number']}
+            Score: {attempt['total_score']:.1f}%
+            Status: {attempt['status']}
+            Submitted: {attempt.get('submitted_at', 'N/A')}
+            Teacher Feedback: {attempt.get('feedback', 'No feedback')}
+            Topics: {', '.join(topics) if topics else 'N/A'}
+            """
+            
+            doc = {
+                "content": content.strip(),
+                "metadata": {
+                    "document_type": "assignment_attempt",
+                    "attempt_id": attempt["id"],
+                    "student_id": student_assignment["student_id"],
+                    "student_name": student["student_name"],
+                    "assignment_id": student_assignment["assignment_id"],
+                    "assignment_title": student_assignment.get("assignment_title"),
+                    "attempt_number": attempt["attempt_number"],
+                    "score": attempt["total_score"],
+                    "status": attempt["status"],
+                    "topics": list(topics),
+                    "date": attempt.get("submitted_at", datetime.utcnow().isoformat()),
+                    "has_feedback": bool(attempt.get("feedback")),
+                },
+                "provenance": {
+                    "source": "assignment_attempt_entity",
+                    "source_id": str(attempt["id"]),
+                    "extracted_at": datetime.utcnow().isoformat(),
+                    "data_version": "1.0",
+                    "extraction_method": "rule_based",
+                    "related_entities": {
+                        "student_assignment_id": student_assignment["id"],
+                        "assignment_id": student_assignment["assignment_id"]
+                    }
+                },
+                "confidence_score": 0.9,
+                "document_id": f"assignment_attempt_{attempt['id']}"
+            }
+            
+            documents.append(doc)
+        
+        return documents
+    
+    def _create_question_chunks(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Level 4: Question-level documents"""
+        documents = []
+        quiz_attempts = data.get("quizzes", {}).get("quiz_attempts", [])
+        students = {s["student_id"]: s for s in data["students"]}
+        student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
+        
+        for attempt in quiz_attempts:
+            student_quiz = next(
+                (sq for sq in student_quizzes if sq["id"] == attempt["student_quiz_id"]),
+                None
+            )
+            if not student_quiz:
+                continue
+            
+            student = students.get(student_quiz["student_id"])
+            if not student:
+                continue
+            
+            question_attempts = attempt.get("question_attempts", [])
+            for qa in question_attempts:
+                topics = qa.get("topics", [])
+                
+                content = f"""
+                Question: {qa.get('question_content', 'Unknown question')}
+                Student: {student['student_name']}
+                Quiz: {student_quiz.get('quiz_title', 'Unknown')}
+                Correct: {'Yes' if qa.get('is_correct') else 'No'}
+                Score: {qa.get('score', 0):.1f} / {qa.get('question_points', 0)}
+                Topics: {', '.join(topics) if topics else 'N/A'}
+                """
+                
+                doc = {
+                    "content": content.strip(),
+                    "metadata": {
+                        "document_type": "question_attempt",
+                        "question_id": qa.get("question_id"),
+                        "question_content": qa.get("question_content"),
+                        "student_id": student_quiz["student_id"],
+                        "student_name": student["student_name"],
+                        "quiz_id": student_quiz["quiz_id"],
+                        "attempt_id": attempt["id"],
+                        "is_correct": qa.get("is_correct", False),
+                        "score": qa.get("score", 0),
+                        "question_points": qa.get("question_points", 0),
+                        "topics": topics,
+                        "date": attempt.get("started_at", datetime.utcnow().isoformat()),
+                    },
+                    "provenance": {
+                        "source": "question_attempt_entity",
+                        "source_id": str(qa.get("id", "")),
+                        "extracted_at": datetime.utcnow().isoformat(),
+                        "data_version": "1.0",
+                        "extraction_method": "rule_based",
+                        "related_entities": {
+                            "quiz_attempt_id": attempt["id"],
+                            "question_id": qa.get("question_id")
+                        }
+                    },
+                    "confidence_score": 0.85,  # Slightly lower for question-level
+                    "document_id": f"question_{qa.get('question_id', 'unknown')}_attempt_{attempt['id']}"
+                }
+                
+                documents.append(doc)
+        
+        return documents
+    
+    def _calculate_content_hash(self, content: str) -> str:
+        """Calculate hash for content deduplication"""
+        return hashlib.md5(content.encode()).hexdigest()

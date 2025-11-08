@@ -1,6 +1,75 @@
 """
 Application Settings
-Configuration management with Pydantic
+Configuration management with Pydantic Settings
 """
-# TODO: Implement settings with Pydantic Settings
 
+from pydantic_settings import BaseSettings
+from typing import Optional
+
+
+class Settings(BaseSettings):
+    """Application settings"""
+    
+    # Environment
+    ENVIRONMENT: str = "Development"
+    LOG_LEVEL: str = "INFO"
+    
+    # Vector Store (Qdrant)
+    QDRANT_URL: str = "http://localhost:6333"
+    QDRANT_GRPC_URL: str = "http://localhost:6334"
+    QDRANT_COLLECTION: str = "classroom_insights"
+    
+    # Graph Database (Neo4j)
+    NEO4J_URI: str = "bolt://localhost:7687"
+    NEO4J_USER: str = "neo4j"
+    NEO4J_PASSWORD: str = "password"
+    
+    # Embeddings
+    EMBEDDING_MODEL: str = "paraphrase-multilingual-MiniLM-L12-v2"
+    EMBEDDING_DEVICE: str = "cpu"  # "cpu" or "cuda"
+    EMBEDDING_BATCH_SIZE: int = 32
+    
+    # LLM
+    OPENAI_API_KEY: Optional[str] = None
+    OPENAI_BASE_URL: str = "https://api.openai.com/v1"
+    LLM_MODEL: str = "gpt-4o-mini"
+    LLM_TEMPERATURE: float = 0.7
+    LLM_MAX_TOKENS: int = 2000
+    
+    # RAG Settings
+    VECTOR_SEARCH_TOP_K: int = 20  # Initial retrieval
+    RERANK_TOP_K: int = 5  # After reranking
+    GRAPH_TRAVERSAL_DEPTH: int = 3  # Max graph depth
+    
+    # Document Processing
+    CHUNK_SIZE: int = 1000
+    CHUNK_OVERLAP: int = 200
+    HIERARCHICAL_LEVELS: int = 4  # Classroom, Student, Activity, Question
+    
+    # Confidence & Provenance
+    MIN_CONFIDENCE_SCORE: float = 0.5  # Minimum confidence for retrieval
+    ENABLE_PROVENANCE_TRACKING: bool = True
+    PROVENANCE_DETAIL_LEVEL: str = "detailed"  # "basic" or "detailed"
+    
+    # Graph Monitor
+    ENABLE_GRAPH_MONITOR: bool = True
+    GRAPH_MONITOR_LOG_LEVEL: str = "WARNING"  # INFO, WARNING, ERROR
+    GRAPH_CONFLICT_DETECTION: bool = True
+    
+    # Reranker 
+    RERANKER_PROVIDER: str = "none"  # "none", "cohere", "local"
+    COHERE_API_KEY: Optional[str] = None
+    RERANKER_MODEL: str = "rerank-english-v3.0"
+    
+    # gRPC
+    GRPC_PORT: int = 5010
+    GRPC_HOST: str = "0.0.0.0"
+    
+    class Config:
+        env_file = ".env"
+        env_file_encoding = "utf-8"
+        case_sensitive = False
+
+
+# Global settings instance
+settings = Settings()
