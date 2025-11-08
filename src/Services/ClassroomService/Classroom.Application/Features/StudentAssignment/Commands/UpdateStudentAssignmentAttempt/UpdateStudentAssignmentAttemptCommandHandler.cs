@@ -1,6 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Grpc;
-using Classroom.Application.Extensions.Mapping;
+using Classroom.Application.Features.StudentAssignment.Queries.GetAssignmentAttemptById;
 using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
 using Classroom.Application.Specifications.AssignmentAttempt;
 using Classroom.Domain.Entities;
@@ -154,7 +154,8 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.UpdateStuden
             _logger.LogInformation("Graded AssignmentAttempt {Id} | Score={Score}% | Status={Status}",
                 assignmentAttempt.Id, totalScorePercentage, assignmentAttempt.Status);
 
-            return assignmentAttempt.ToGrpcAssignmentAttemptResponse();
+            var query = new GetAssignmentAttemptByIdQuery { Id = assignmentAttempt.Id };
+            return await _mediator.Send(query, cancellationToken);
         }
     }
 }

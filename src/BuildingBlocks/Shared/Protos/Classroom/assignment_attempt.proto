@@ -24,11 +24,11 @@ service GrpcAssignmentAttempt {
 			body: "questionGrades"
 		};
 	}
-	//rpc GetAssignmentAttemptById (GetAssignmentAttemptByIdRequest) returns (GrpcAssignmentAttemptResponse) {
-	//	option (google.api.http) = {
-	//		get: "/api/assignment-attempts/{id}"
-	//	};
-	//}
+	rpc GetAssignmentAttemptById (GetAssignmentAttemptByIdRequest) returns (GrpcAssignmentAttemptResponse) {
+		option (google.api.http) = {
+			get: "/api/assignment-attempts/{id}"
+		};
+	}
 	rpc GetPagedAssignmentAttempts (GetAssignmentAttemptParams) returns (GrpcPagedAssignmentAttemptsResponse) {
 		option (google.api.http) = {
 			get: "/api/assignment-attempts"
