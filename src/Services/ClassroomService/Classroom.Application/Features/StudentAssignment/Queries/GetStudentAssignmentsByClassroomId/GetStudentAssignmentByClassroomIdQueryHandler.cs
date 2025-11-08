@@ -1,13 +1,12 @@
-﻿using Classroom.Application.Common.Interfaces.Grpc;
-using Classroom.Application.Common.Interfaces;
-using Microsoft.Extensions.Logging;
-using Classroom.Application.Specifications.CurriculumEnrollments;
-using Shared.Protos.Classroom;
-using MediatR;
-using Classroom.Domain.Entities;
-using Classroom.Domain.Enums;
-using Shared.Protos.Resource;
+﻿using Classroom.Application.Common.Interfaces;
+using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
+using Classroom.Application.Specifications.CurriculumEnrollments;
+using Classroom.Domain.Enums;
+using MediatR;
+using Microsoft.Extensions.Logging;
+using Shared.Protos.Classroom;
+using Shared.Protos.Resource;
 
 namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAssignmentsByClassroomId
 {

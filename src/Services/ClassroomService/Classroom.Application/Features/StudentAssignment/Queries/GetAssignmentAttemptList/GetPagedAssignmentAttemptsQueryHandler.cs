@@ -1,7 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Models.AssignmentAttemptModel;
-using Classroom.Domain.Entities;
 using Google.Protobuf.WellKnownTypes;
 using Infrastructure.Common.Paging;
 using MediatR;
