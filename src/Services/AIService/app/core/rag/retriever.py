@@ -1,6 +1,15 @@
 """
 RAG Retriever
-Retrieval logic for RAG pipeline
+Main retriever interface for RAG pipeline
 """
-# TODO: Implement retrieval logic
+
+from app.core.rag.hybrid_retriever import HybridRetriever
+from app.core.rag.vector_retriever import VectorRetriever
+from app.core.rag.result_merger import ResultMerger
+
+__all__ = [
+    "HybridRetriever",
+    "VectorRetriever",
+    "ResultMerger"
+]
 

@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     RERANK_TOP_K: int = 5  # After reranking
     GRAPH_TRAVERSAL_DEPTH: int = 3  # Max graph depth
     
+    # Intent-based Retrieval Settings
+    INTENT_RETRIEVAL_FALLBACK_STRATEGY: str = "all_classrooms"  # "all_classrooms", "first_classroom", "require_classroom"
+    INTENT_RETRIEVAL_DEFAULT_CLASSROOM_ID: Optional[str] = None  # Optional default classroom ID
+    
     # Document Processing
     CHUNK_SIZE: int = 1000
     CHUNK_OVERLAP: int = 200
