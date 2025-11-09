@@ -41,6 +41,12 @@ class Settings(BaseSettings):
     RERANK_TOP_K: int = 5  # After reranking
     GRAPH_TRAVERSAL_DEPTH: int = 3  # Max graph depth
     
+    # Relevance Filtering
+    ENABLE_RELEVANCE_FILTER: bool = True
+    MIN_RERANK_SCORE: float = 0.3  # Minimum rerank score to keep
+    MIN_COMBINED_SCORE: float = 0.4  # Minimum combined score
+    USE_ADAPTIVE_THRESHOLD: bool = True  # Adapt threshold based on distribution
+    
     # Intent-based Retrieval Settings
     INTENT_RETRIEVAL_FALLBACK_STRATEGY: str = "all_classrooms"  # "all_classrooms", "first_classroom", "require_classroom"
     INTENT_RETRIEVAL_DEFAULT_CLASSROOM_ID: Optional[str] = None  # Optional default classroom ID

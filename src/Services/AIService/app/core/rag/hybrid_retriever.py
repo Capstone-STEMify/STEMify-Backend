@@ -9,7 +9,7 @@ import logging
 from app.core.rag.vector_retriever import VectorRetriever
 from app.core.graph.retriever import GraphRetriever
 from app.core.rag.result_merger import ResultMerger
-from app.core.reranker import BaseReranker, create_reranker
+from app.core.reranker import BaseReranker, create_reranker, RelevanceFilter
 from app.infrastructure.config.settings import settings
 
 logger = logging.getLogger(__name__)
@@ -30,7 +30,8 @@ class HybridRetriever:
         vector_retriever: VectorRetriever,
         graph_retriever: GraphRetriever,
         result_merger: Optional[ResultMerger] = None,
-        reranker: Optional[BaseReranker] = None
+        reranker: Optional[BaseReranker] = None,
+        relevance_filter: Optional[RelevanceFilter] = None
     ):
         self.vector_retriever = vector_retriever
         self.graph_retriever = graph_retriever
@@ -39,6 +40,13 @@ class HybridRetriever:
             graph_weight=0.4
         )
         self.reranker = reranker or create_reranker()
+        self.relevance_filter = relevance_filter
+        if relevance_filter is None and settings.ENABLE_RELEVANCE_FILTER:
+            self.relevance_filter = RelevanceFilter(
+                min_rerank_score=settings.MIN_RERANK_SCORE,
+                min_combined_score=settings.MIN_COMBINED_SCORE,
+                use_adaptive_threshold=settings.USE_ADAPTIVE_THRESHOLD
+            )
     
     async def retrieve(
         self,
@@ -113,10 +121,28 @@ class HybridRetriever:
                 reranked_results = await self.reranker.rerank(
                     query=query,
                     documents=merged_results,
-                    top_k=top_k
+                    top_k=top_k * 2  # Get more for filtering
                 )
                 logger.info(f"Reranked to {len(reranked_results)} documents")
-                return reranked_results
+                
+                # Step 5: Filter by relevance if filter is enabled
+                if self.relevance_filter and reranked_results:
+                    try:
+                        filtered_results = self.relevance_filter.filter(
+                            documents=reranked_results,
+                            query=query
+                        )
+                        logger.info(f"Filtered to {len(filtered_results)} relevant documents")
+                        
+                        # Return top_k after filtering
+                        return filtered_results[:top_k]
+                    except Exception as e:
+                        logger.error(f"Error in relevance filtering: {e}", exc_info=True)
+                        logger.warning("Returning reranked results without filtering")
+                        return reranked_results[:top_k]
+                
+                # Return top_k if no filter
+                return reranked_results[:top_k]
             except Exception as e:
                 logger.error(f"Error in reranking: {e}", exc_info=True)
                 logger.warning("Returning merged results without reranking")
