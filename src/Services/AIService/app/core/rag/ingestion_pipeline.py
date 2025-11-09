@@ -131,7 +131,7 @@ class IngestionPipeline:
                     payload={
                         **metadata,
                         "content": doc["content"],
-                        "document_id": doc["document_id"]  # Keep original ID in payload
+                        "document_id": doc["document_id"] 
                     }
                 )
                 stored += 1

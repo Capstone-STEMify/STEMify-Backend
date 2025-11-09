@@ -65,6 +65,8 @@ class RelationshipType(str, Enum):
     HAS_COURSE = "HAS_COURSE"  # Curriculum -> Course
     MADE_ERROR = "MADE_ERROR"
     RELATED_TO = "RELATED_TO"
+    STRUGGLES_WITH = "STRUGGLES_WITH"  # Student -> Topic (low performance)
+    EXCELS_AT = "EXCELS_AT"  # Student -> Topic (high performance)
 
 
 @dataclass
@@ -416,6 +418,21 @@ GRAPH_SCHEMA = {
             to_node=NodeType.ASSIGNMENT,
             properties=[],
             cardinality="one-to-one"
+        ),
+        # Performance-based relationships
+        RelationshipSchema(
+            relationship_type=RelationshipType.STRUGGLES_WITH,
+            from_node=NodeType.STUDENT,
+            to_node=NodeType.TOPIC,
+            properties=["average_score", "low_score_count", "total_attempts"],
+            cardinality="many-to-many"
+        ),
+        RelationshipSchema(
+            relationship_type=RelationshipType.EXCELS_AT,
+            from_node=NodeType.STUDENT,
+            to_node=NodeType.TOPIC,
+            properties=["average_score", "high_score_count", "total_attempts"],
+            cardinality="many-to-many"
         ),
     ]
 }
