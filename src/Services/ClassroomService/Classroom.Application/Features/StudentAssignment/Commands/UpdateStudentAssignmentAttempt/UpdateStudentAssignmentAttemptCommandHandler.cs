@@ -138,6 +138,12 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.UpdateStuden
                 studentAssignment.FinalScore = totalScorePercentage;
             }
 
+            // Save feedback if provided
+            if (request.Feedback != null)
+            {
+                assignmentAttempt.Feedback = request.Feedback;
+            }
+
             // If passed, update section progress
             if (passed)
             {

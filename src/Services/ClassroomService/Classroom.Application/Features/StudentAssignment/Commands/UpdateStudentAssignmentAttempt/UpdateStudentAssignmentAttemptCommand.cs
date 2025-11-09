@@ -7,6 +7,7 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.UpdateStuden
     public class UpdateStudentAssignmentAttemptCommand : IRequest<GrpcAssignmentAttemptResponse>
     {
         public int Id { get; set; }
+        public string? Feedback { get; set; }
         public List<QuestionGradeCommand> Grades { get; set; } = new();
     }
 

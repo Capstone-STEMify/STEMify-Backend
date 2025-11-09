@@ -62,6 +62,7 @@ namespace Classroom.API.Services
             var command = new UpdateStudentAssignmentAttemptCommand
             {
                 Id = request.Id,
+                Feedback = request.Feedback,
                 Grades = grades
             };
 
