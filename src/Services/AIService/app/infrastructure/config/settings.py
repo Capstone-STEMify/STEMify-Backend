@@ -61,9 +61,10 @@ class Settings(BaseSettings):
     GRAPH_CONFLICT_DETECTION: bool = True
     
     # Reranker 
-    RERANKER_PROVIDER: str = "none"  # "none", "cohere", "local"
+    RERANKER_PROVIDER: str = "local"  # "none", "cohere", "local", "llm"
     COHERE_API_KEY: Optional[str] = None
-    RERANKER_MODEL: str = "rerank-english-v3.0"
+    RERANKER_MODEL: str = "rerank-english-v3.0"  # For Cohere
+    RERANKER_CROSS_ENCODER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"  # For local
     
     # gRPC
     GRPC_PORT: int = 5010

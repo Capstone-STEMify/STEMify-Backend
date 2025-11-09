@@ -9,6 +9,7 @@ import logging
 from app.core.rag.vector_retriever import VectorRetriever
 from app.core.graph.retriever import GraphRetriever
 from app.core.rag.result_merger import ResultMerger
+from app.core.reranker import BaseReranker, create_reranker
 from app.infrastructure.config.settings import settings
 
 logger = logging.getLogger(__name__)
@@ -28,7 +29,8 @@ class HybridRetriever:
         self,
         vector_retriever: VectorRetriever,
         graph_retriever: GraphRetriever,
-        result_merger: Optional[ResultMerger] = None
+        result_merger: Optional[ResultMerger] = None,
+        reranker: Optional[BaseReranker] = None
     ):
         self.vector_retriever = vector_retriever
         self.graph_retriever = graph_retriever
@@ -36,6 +38,7 @@ class HybridRetriever:
             vector_weight=0.6,
             graph_weight=0.4
         )
+        self.reranker = reranker or create_reranker()
     
     async def retrieve(
         self,
@@ -100,11 +103,29 @@ class HybridRetriever:
         merged_results = self.result_merger.merge(
             vector_results=vector_results,
             graph_results=graph_results,
-            top_k=top_k
+            top_k=top_k * 2 if self.reranker else top_k  # Get more for reranking
         )
         
+        # Step 4: Rerank if reranker is available
+        if self.reranker and merged_results:
+            try:
+                logger.info(f"Reranking {len(merged_results)} documents")
+                reranked_results = await self.reranker.rerank(
+                    query=query,
+                    documents=merged_results,
+                    top_k=top_k
+                )
+                logger.info(f"Reranked to {len(reranked_results)} documents")
+                return reranked_results
+            except Exception as e:
+                logger.error(f"Error in reranking: {e}", exc_info=True)
+                logger.warning("Returning merged results without reranking")
+                # Return top_k from merged results
+                return merged_results[:top_k]
+        
+        # Return top_k if no reranker
         logger.info(f"Hybrid retrieval complete: {len(merged_results)} merged results")
-        return merged_results
+        return merged_results[:top_k] if len(merged_results) > top_k else merged_results
     
     async def retrieve_vector_only(
         self,
