@@ -90,7 +90,7 @@ namespace ApiGateway
                 // All authenticated users
                 options.AddPolicy(
                     "AllRoles",
-                    policy => policy.RequireRole("Admin", "Teacher", "Staff", "Student")
+                    policy => policy.RequireRole("Admin", "Teacher", "Staff", "Student", "OrganizationAdmin")
                 );
 
                 // Educational staff (Admin, Teacher, Staff - excluding Students)
