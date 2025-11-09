@@ -25,7 +25,8 @@ langchain-neo4j==0.1.0
 sentence-transformers==3.0.0
 
 
-# cohere==4.47  # Uncomment when needed
+# Reranker
+cohere==4.47  # For Cohere reranker (optional)
 
 # Graph processing
 networkx==3.2.1
