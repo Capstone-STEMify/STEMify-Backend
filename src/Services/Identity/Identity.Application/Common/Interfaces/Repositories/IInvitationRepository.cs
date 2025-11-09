@@ -38,6 +38,16 @@ public interface IInvitationRepository : IRepositoryBaseAsync<Invitation, Guid>
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Check if invitation exists for email in organization with specific subscription
+    /// Allows multiple invitations for same email if they belong to different subscriptions
+    /// </summary>
+    Task<bool> ExistsForEmailAndSubscriptionAsync(
+        int organizationId,
+        string email,
+        int subscriptionOrderId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Get invitations by status
     /// </summary>
     Task<List<Invitation>> GetByStatusAsync(

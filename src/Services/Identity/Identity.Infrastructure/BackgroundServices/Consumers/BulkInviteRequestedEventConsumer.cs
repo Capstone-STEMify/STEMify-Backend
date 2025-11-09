@@ -185,17 +185,15 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             {
                 try
                 {
-                    // Check if invitation already exists
-                    var existingInvitation = await _invitationRepository.ExistsForEmailAsync(
+                    var existingInvitation = await _invitationRepository.ExistsForEmailAndSubscriptionAsync(
                         organizationId,
-                        row.Email);
+                        row.Email,
+                        subscriptionOrderIdToUse,
+                        cancellationToken);
 
                     if (existingInvitation)
                     {
-                        _logger.LogWarning(
-                            "Invitation already exists for {Email} (Job: {JobId}). Skipping to prevent duplicate.",
-                            row.Email,
-                            job.Id);
+                       
                         successCount++;
                         success = true;
                         continue;
