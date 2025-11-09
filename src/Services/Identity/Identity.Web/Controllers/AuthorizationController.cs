@@ -407,6 +407,13 @@ public class AuthorizationController : ControllerBase
                 .SetClaim(Claims.FamilyName, user.LastName)
                 .SetClaim("user_type", user.Role.ToString().ToLowerInvariant());
 
+            // Add roles
+            var roles = await _userManager.GetRolesAsync(user);
+            foreach (var role in roles)
+            {
+                identity.AddClaim(new Claim(Claims.Role, role));
+            }
+
             // Set destinations for the claims
             var newPrincipal = new ClaimsPrincipal(identity);
             newPrincipal.SetScopes(principal.GetScopes());

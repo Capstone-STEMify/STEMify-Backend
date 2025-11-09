@@ -73,6 +73,10 @@ public class UserSeeder : IUserSeeder
                 var result = await _userManager.CreateAsync(user, userData.Password);
                 if (result.Succeeded)
                 {
+                    // Set EmailConfirmed to true for seed users
+                    user.EmailConfirmed = true;
+                    await _userManager.UpdateAsync(user);
+                    
                     await _userManager.AddToRoleAsync(user, userData.Role);
                     _logger.LogInformation(
                         " Created user: {Email} with role {Role}",
@@ -95,6 +99,12 @@ public class UserSeeder : IUserSeeder
             }
             else
             {
+                
+                if (!existingUser.EmailConfirmed)
+                {
+                    existingUser.EmailConfirmed = true;
+                    await _userManager.UpdateAsync(existingUser);
+                }
                 _logger.LogInformation("⏭️ User {Email} already exists, skipping", userData.Email);
             }
         }
@@ -148,6 +158,9 @@ public class UserSeeder : IUserSeeder
                 var result = await _userManager.CreateAsync(user, userData.Password);
                 if (result.Succeeded)
                 {
+                    user.EmailConfirmed = true;
+                    await _userManager.UpdateAsync(user);
+                    
                     await _userManager.AddToRoleAsync(user, userData.Role);
                     _logger.LogInformation(
                         "Created user: {Email} with role {Role}",
@@ -170,6 +183,13 @@ public class UserSeeder : IUserSeeder
             }
             else
             {
+                // Ensure EmailConfirmed is true for existing seed users
+                if (!existingUser.EmailConfirmed)
+                {
+                    existingUser.EmailConfirmed = true;
+                    await _userManager.UpdateAsync(existingUser);
+                    
+                }
                 _logger.LogInformation("⏭️ User {Email} already exists, skipping", userData.Email);
             }
         }

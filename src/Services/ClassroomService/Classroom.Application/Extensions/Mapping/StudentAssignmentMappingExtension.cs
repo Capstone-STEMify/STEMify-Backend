@@ -68,9 +68,7 @@ namespace Classroom.Application.Extensions.Mapping
             if (answerAttempt == null) throw new ArgumentNullException(nameof(answerAttempt));
             var response = new GrpcRubricScoreModel
             {
-                Id = answerAttempt.Id,
-                AssignmentQuestionAttemptId = answerAttempt.AssignmentQuestionAttemptId,
-                Points = (double)answerAttempt.Points,
+                CurrentPoints = (double?)answerAttempt.Points,
                 RubricCriterionId = answerAttempt.RubricCriterionId
             };
             return response;

@@ -33,5 +33,14 @@ namespace Classroom.Infrastructure.Services.Grpc
 
             return response;
         }
+
+        public async Task<PagedRubricCriterionList?> GetQueryRubricCriterions(QueryRubricCriterionsRequest request)
+        {
+            _logger.LogInformation("Calling GRPC Service to get rubric criterions with request: {@request}", request);
+
+            var response = await _client.QueryRubricCriterionsAsync(request);
+
+            return response;
+        }
     }
 }

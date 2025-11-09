@@ -1,5 +1,5 @@
 ﻿using Classroom.Application.Common.Interfaces;
-using Classroom.Application.Extensions.Mapping;
+using Classroom.Application.Features.StudentAssignment.Queries.GetAssignmentAttemptById;
 using Classroom.Application.Specifications.StudentAssignment;
 using Classroom.Domain.Entities;
 using Classroom.Domain.Enums;
@@ -16,15 +16,18 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly ILogger<CreateStudentAssignmentAttemptCommandHandler> _logger;
         private readonly ICloudinaryService _cloudinaryService;
+        private readonly IMediator _mediator;
 
         public CreateStudentAssignmentAttemptCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             ICloudinaryService cloudinaryService,
+            IMediator mediator,
             ILogger<CreateStudentAssignmentAttemptCommandHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
             _logger = logger;
+            _mediator = mediator;
         }
 
         public async Task<GrpcAssignmentAttemptResponse> Handle(CreateStudentAssignmentAttemptCommand request, CancellationToken cancellationToken)
@@ -82,7 +85,7 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
                 }
             }
 
-            var assignmentAttempt = new AssignmentAttempt
+            var assignmentAttempt = new Domain.Entities.AssignmentAttempt
             {
                 StudentAssignmentId = request.StudentAssignmentId,
                 Status = Domain.Enums.AssignmentAttemptStatus.UnderReview,
@@ -100,7 +103,9 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
 
             _logger.LogInformation("Created new assignment attempt for StudentAssignmentId: {StudentAssignmentId}, AttemptNumber: {AttemptNumber}",
                 request.StudentAssignmentId, assignmentAttempt.AttemptNumber);
-            return assignmentAttempt.ToGrpcAssignmentAttemptResponse();
+
+            var query = new GetAssignmentAttemptByIdQuery { Id = assignmentAttempt.Id };
+            return await _mediator.Send(query, cancellationToken);
         }
     }
 }

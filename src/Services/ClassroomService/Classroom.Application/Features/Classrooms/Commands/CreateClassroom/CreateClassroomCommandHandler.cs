@@ -65,7 +65,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             var classroomEntity = request.ToClassroomEntity();
             classroomEntity.OrganizationId = subscription.OrganizationId;
 
-            if(request.StudentIds != null && request.StudentIds.Count > 0)
+            if (request.StudentIds != null && request.StudentIds.Count > 0)
             {
                 foreach (var id in request.StudentIds)
                 {
@@ -79,7 +79,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
                 {
                     StudentId = sid,
                     JoinedAt = DateTime.UtcNow
-                }).ToList(); 
+                }).ToList();
             }
 
             // generate class code
