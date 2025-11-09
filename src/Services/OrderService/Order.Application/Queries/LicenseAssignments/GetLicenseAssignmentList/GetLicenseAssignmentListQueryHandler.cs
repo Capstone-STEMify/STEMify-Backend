@@ -1,6 +1,7 @@
 ﻿using Google.Protobuf.WellKnownTypes;
 using Infrastructure.Common.Paging;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
 using Order.Domain.Entities;
@@ -44,7 +45,13 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
                     _ => c => c.AssignedAt,
                 };
 
+            Func<IQueryable<LicenseAssignment>, IQueryable<LicenseAssignment>> projectionFunc = query =>
+               query
+                   .Include(q => q.OrganizationSubscriptionOrder)
+                   .ThenInclude(o => o.Organization);
+
             var paged = await _unitOfWork.LicenseAssignments.GetByPageFilter(
+                projectionFunc: projectionFunc,
                 pageRequest: new PageRequest
                 {
                     PageNumber = request.PageNumber ?? 1,
@@ -75,6 +82,10 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
                 {
                     Id = item.Id,
                     OrganizationSubscriptionOrderId = item.OrganizationSubscriptionOrderId,
+                    OrganizationId = item.OrganizationSubscriptionOrder.OrganizationId,
+                    OrganizationImageUrl = item.OrganizationSubscriptionOrder.Organization.ImageUrl,
+                    OrganizationName = item.OrganizationSubscriptionOrder.Organization.Name,
+                    PlanName = item.OrganizationSubscriptionOrder.PlanName,
                     UserId = item.UserId,
                     Status = item.Status.ToString(),
                     Type = item.LicenseType.ToString(),
