@@ -49,6 +49,20 @@ public class InvitationRepository : EfRepositoryBase<ApplicationDbContext, Invit
                 cancellationToken);
     }
 
+    public async Task<bool> ExistsForEmailAndSubscriptionAsync(
+        int organizationId,
+        string email,
+        int subscriptionOrderId,
+        CancellationToken cancellationToken = default)
+    {
+        return await DbSet
+            .AnyAsync(i => i.OrganizationId == organizationId
+                && i.InviteeEmail.Value == email
+                && i.SubscriptionOrderId == subscriptionOrderId
+                && i.Status == InvitationStatus.Pending,
+                cancellationToken);
+    }
+
    
 
     public async Task<List<Invitation>> GetByStatusAsync(

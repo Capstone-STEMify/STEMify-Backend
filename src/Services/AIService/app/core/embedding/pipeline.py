@@ -40,7 +40,7 @@ class EmbeddingPipeline:
         
         # Extract content
         contents = [doc["content"] for doc in documents]
-        
+
         # Generate embeddings in batches
         embeddings = self.model.encode(
             contents,
@@ -74,7 +74,7 @@ class EmbeddingPipeline:
             
             result.append(doc)
         
-        logger.info(f"Generated {len(result)} embeddings")
+        logger.info(f"Generated {len(result)} embeddings") 
         return result
     
     def _calculate_embedding_quality(self, embedding: np.ndarray, doc: Dict[str, Any]) -> float:
@@ -86,7 +86,7 @@ class EmbeddingPipeline:
         - Content length (longer content might have better embeddings)
         - Metadata completeness
         """
-        # Check embedding norm (should be in reasonable range)
+        # Check embedding norm
         norm = np.linalg.norm(embedding)
         norm_score = 1.0 if 0.5 < norm < 2.0 else 0.7
         
