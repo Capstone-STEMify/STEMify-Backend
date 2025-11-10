@@ -64,7 +64,6 @@ namespace Identity.API.Services
             };
             var result = await _mediator.Send(query);
 
-            // Map result domain → gRPC
             var response = new PagedUserList
             {
                 PageNumber = result.PageNumber,
@@ -99,6 +98,10 @@ namespace Identity.API.Services
             {
                 SubscriptionOrderId = request.SubscriptionOrderId > 0 ? request.SubscriptionOrderId : null,
                 LicenseType = string.IsNullOrWhiteSpace(request.LicenseType) ? null : request.LicenseType,
+                Search = string.IsNullOrWhiteSpace(request.Search) ? null : request.Search,
+                OrderBy = string.IsNullOrWhiteSpace(request.OrderBy) ? null : request.OrderBy,
+                Status = string.IsNullOrWhiteSpace(request.Status) ? null : request.Status,
+                Role = string.IsNullOrWhiteSpace(request.Role) ? null : request.Role,
                 PageNumber = request.PageNumber,
                 PageSize = request.PageSize
             };

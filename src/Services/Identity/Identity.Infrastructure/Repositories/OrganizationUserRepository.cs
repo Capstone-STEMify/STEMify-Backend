@@ -214,6 +214,10 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
     public async Task<(List<OrganizationUser> Items, int TotalCount)> SearchAsync(
         int? subscriptionOrderId,
         string? licenseType,
+        string? search,
+        string? orderBy,
+        string? status,
+        string? role,
         int pageNumber = 1,
         int pageSize = 20,
         CancellationToken cancellationToken = default)
@@ -233,10 +237,60 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
             query = query.Where(ou => ou.LicenseType == licenseType);
         }
 
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(ou =>
+                (ou.User.Email != null && ou.User.Email.ToLower().Contains(term)) ||
+                (ou.User.UserName != null && ou.User.UserName.ToLower().Contains(term)) ||
+                (ou.User.FullName != null && ou.User.FullName.ToLower().Contains(term)) ||
+                (ou.User.FirstName != null && ou.User.FirstName.ToLower().Contains(term)) ||
+                (ou.User.LastName != null && ou.User.LastName.ToLower().Contains(term)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            var s = status.Trim();
+            if (Enum.TryParse<UserStatus>(s, true, out var parsedStatus))
+            {
+                query = query.Where(ou => ou.User.Status == parsedStatus);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(role))
+        {
+            var r = role.Trim();
+            if (Enum.TryParse<UserRole>(r, true, out var parsedRole))
+            {
+                query = query.Where(ou => ou.User.Role == parsedRole);
+            }
+        }
+
         var totalCount = await query.CountAsync(cancellationToken);
 
-        var items = await query
-            .OrderBy(ou => ou.User.Email)
+        // Sorting
+        IOrderedQueryable<OrganizationUser> ordered;
+        switch ((orderBy ?? string.Empty).Trim().ToLower())
+        {
+            case "fullname":
+                ordered = query.OrderBy(ou => ou.User.FullName);
+                break;
+            case "username":
+                ordered = query.OrderBy(ou => ou.User.UserName);
+                break;
+            case "createdat":
+                ordered = query.OrderBy(ou => ou.User.CreatedAt);
+                break;
+            case "lastloginat":
+                ordered = query.OrderByDescending(ou => ou.User.LastLoginAt);
+                break;
+            case "email":
+            default:
+                ordered = query.OrderBy(ou => ou.User.Email);
+                break;
+        }
+
+        var items = await ordered
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);

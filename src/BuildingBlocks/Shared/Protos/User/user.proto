@@ -160,4 +160,8 @@ message SearchUsersRequest {
     string license_type = 2;
     int32 page_number = 3;
     int32 page_size = 4;
+    string search = 5;
+    string order_by = 6;
+    string status = 7;
+    string role = 8;
 }

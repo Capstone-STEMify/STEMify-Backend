@@ -25,7 +25,6 @@ public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInf
         CancellationToken cancellationToken
     )
     {
-        // Use repository to get user with TPT inheritance
         var user = await _userRepository.GetByIdAsync(request.UserId);
         if (user == null)
             throw new NotFoundException($"User with ID {request.UserId} not found");
