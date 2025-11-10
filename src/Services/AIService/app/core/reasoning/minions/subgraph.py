@@ -7,7 +7,7 @@ from typing import Dict, Any, List, Set
 import logging
 
 from app.core.reasoning.minions.base import BaseMinion
-from app.core.reasoning.models import ReasoningPlan, Entity, Constraint, GraphNode
+from app.core.reasoning.models import ReasoningPlan, Entity, Constraint, GraphNode, EntityType
 
 logger = logging.getLogger(__name__)
 
@@ -88,7 +88,7 @@ class SubgraphMinion(BaseMinion):
         
         return resolved
     
-    async def _resolve_entity_id(self, entity_type: Entity, identifier: str) -> str:
+    async def _resolve_entity_id(self, entity_type: EntityType, identifier: str) -> str:
         """Resolve entity identifier to node ID"""
         # Check if identifier is already a valid ID
         if self._is_valid_id(identifier):
@@ -204,7 +204,7 @@ class SubgraphMinion(BaseMinion):
         
         return queries
     
-    def _get_relationship_pattern(self, entity_type: Entity) -> str:
+    def _get_relationship_pattern(self, entity_type: EntityType) -> str:
         """Get relationship pattern for entity type"""
         patterns = {
             EntityType.STUDENT: "ENROLLED_IN|HAS_QUIZ|HAS_ASSIGNMENT|ATTEMPTED|SUBMITTED|STRUGGLES_WITH|EXCELS_AT",
