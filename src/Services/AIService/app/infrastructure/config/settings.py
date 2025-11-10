@@ -29,12 +29,16 @@ class Settings(BaseSettings):
     EMBEDDING_DEVICE: str = "cpu"  # "cpu" or "cuda"
     EMBEDDING_BATCH_SIZE: int = 32
     
-    # LLM
+    # LLM - Remote (OpenAI)
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_BASE_URL: str = "https://api.openai.com/v1"
     LLM_MODEL: str = "gpt-4o-mini"
     LLM_TEMPERATURE: float = 0.7
     LLM_MAX_TOKENS: int = 2000
+    
+    # LLM - Local (Ollama)
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_MODEL: str = "llama3.1:8b"
     
     # RAG Settings
     VECTOR_SEARCH_TOP_K: int = 20  # Initial retrieval
