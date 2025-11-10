@@ -163,7 +163,7 @@ namespace Classroom.Application.Extensions.Mapping
                     string.IsNullOrWhiteSpace(request.TeacherId) ? null
                     : Guid.TryParse(request.TeacherId, out var guid) ? guid
                     : throw new FormatException("TeacherId is not a valid GUID"),
-                Status = request.Status.ToEnumOrNull<Domain.Enums.ClassroomStatus>(),
+                Status = request.Status,
                 FromDate = request.FromDate?.ToDateTime(),
                 ToDate = request.ToDate?.ToDateTime(),
                 OrganizationId = request.OrganizationId,

@@ -17,7 +17,7 @@ namespace Classroom.Application.Specifications.Classrooms
         public int? OrganizationId { get; set; }
         public int? OrganizationSubscriptionOrderId { get; set; }
         public string? StudentId { get; set; }
-        public ClassroomStatus? Status { get; set; }
+        public string? Status { get; set; }
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
     }
