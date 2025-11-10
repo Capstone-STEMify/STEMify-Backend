@@ -6,7 +6,13 @@ Test document ingestion with mock data
 import asyncio
 import sys
 import os
+import io
 from pathlib import Path
+
+# Fix encoding for Windows console
+if sys.platform == 'win32':
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
 
 # Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -31,10 +37,10 @@ async def test_ingestion():
     # Load mock data
     print("\n1. Loading mock data...")
     data = get_mock_classroom_data()
-    print(f"   ✓ Loaded data for classroom: {data['classroom']['name']}")
-    print(f"   ✓ Students: {len(data['students'])}")
-    print(f"   ✓ Quiz attempts: {len(data['quizzes']['quiz_attempts'])}")
-    print(f"   ✓ Assignment attempts: {len(data['assignments']['assignment_attempts'])}")
+    print(f"   [OK] Loaded data for classroom: {data['classroom']['name']}")
+    print(f"   [OK] Students: {len(data['students'])}")
+    print(f"   [OK] Quiz attempts: {len(data['quizzes']['quiz_attempts'])}")
+    print(f"   [OK] Assignment attempts: {len(data['assignments']['assignment_attempts'])}")
     
     # Initialize components
     print("\n2. Initializing components...")
@@ -56,7 +62,7 @@ async def test_ingestion():
         vector_store=vector_store,
         graph_client=graph_client
     )
-    print("   ✓ All components initialized")
+    print("   [OK] All components initialized")
     
     # Run ingestion
     print("\n3. Running ingestion pipeline...")
@@ -95,11 +101,11 @@ async def test_ingestion():
             print(f"\nErrors: {summary['errors']}")
         
         print("\n" + "=" * 60)
-        print("✓ Ingestion test completed successfully!")
+        print("[OK] Ingestion test completed successfully!")
         print("=" * 60)
         
     except Exception as e:
-        print(f"\n✗ Error during ingestion: {e}")
+        print(f"\n[ERROR] Error during ingestion: {e}")
         import traceback
         traceback.print_exc()
     finally:
