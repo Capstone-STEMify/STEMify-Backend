@@ -70,6 +70,8 @@ class GraphBuilder:
         await self._create_assignment_relationships(data)
         await self._create_topic_relationships(data)
         
+        await self._create_performance_relationships(data)
+        
         await self._connect_orphan_nodes(data)
         
         # Check for orphan nodes
@@ -1111,7 +1113,15 @@ class GraphBuilder:
             
             # Extract topics from question attempts
             for qa in attempt.get("question_attempts", []):
-                quiz_topic_map[quiz_id].update(qa.get("topics", []))
+                topics = qa.get("topics", [])
+                # Handle both string and dict topics
+                topic_names = []
+                for topic in topics:
+                    if isinstance(topic, str):
+                        topic_names.append(topic)
+                    elif isinstance(topic, dict):
+                        topic_names.append(topic.get("name", topic.get("id", "")))
+                quiz_topic_map[quiz_id].update(topic_names)
         
         assignment_attempts = data.get("assignments", {}).get("assignment_attempts", [])
         student_assignments = data.get("assignments", {}).get("student_assignments", [])
@@ -1131,11 +1141,21 @@ class GraphBuilder:
                 assignment_topic_map[assignment_id] = set()
             
             for qa in attempt.get("question_attempts", []):
-                assignment_topic_map[assignment_id].update(qa.get("topics", []))
+                topics = qa.get("topics", [])
+                # Handle both string and dict topics
+                topic_names = []
+                for topic in topics:
+                    if isinstance(topic, str):
+                        topic_names.append(topic)
+                    elif isinstance(topic, dict):
+                        topic_names.append(topic.get("name", topic.get("id", "")))
+                assignment_topic_map[assignment_id].update(topic_names)
         
         # Create Quiz -[HAS_TOPIC]-> Topic relationships
         topics = {t["topic_name"]: str(t["topic_id"]) for t in data.get("topics", [])}
+        logger.info(f"Creating HAS_TOPIC relationships. Quiz topic map: {quiz_topic_map}, Topics mapping: {topics}")
         
+        created_count = 0
         for quiz_id, topic_names in quiz_topic_map.items():
             for topic_name in topic_names:
                 topic_id = topics.get(topic_name)
@@ -1159,8 +1179,17 @@ class GraphBuilder:
                             "HAS_TOPIC",
                             "Topic", topic_id
                         )
+                        created_count += 1
+                        logger.debug(f"Created HAS_TOPIC: Quiz {quiz_id} -> Topic {topic_id} ({topic_name})")
+                else:
+                    logger.warning(f"Topic name '{topic_name}' not found in topics mapping for Quiz {quiz_id}")
+        
+        logger.info(f"Created {created_count} Quiz HAS_TOPIC relationships")
         
         # Create Assignment -[HAS_TOPIC]-> Topic relationships
+        logger.info(f"Creating Assignment HAS_TOPIC relationships. Assignment topic map: {assignment_topic_map}")
+        
+        created_count = 0
         for assignment_id, topic_names in assignment_topic_map.items():
             for topic_name in topic_names:
                 topic_id = topics.get(topic_name)
@@ -1185,6 +1214,12 @@ class GraphBuilder:
                             "HAS_TOPIC",
                             "Topic", topic_id
                         )
+                        created_count += 1
+                        logger.debug(f"Created HAS_TOPIC: Assignment {assignment_id} -> Topic {topic_id} ({topic_name})")
+                else:
+                    logger.warning(f"Topic name '{topic_name}' not found in topics mapping for Assignment {assignment_id}")
+        
+        logger.info(f"Created {created_count} Assignment HAS_TOPIC relationships")
     
     async def _connect_orphan_nodes(self, data: Dict[str, Any]):
         """Try to connect orphan nodes to graph"""
@@ -1200,7 +1235,7 @@ class GraphBuilder:
         all_node_ids = {node_id.split(":")[1] if ":" in node_id else node_id 
                        for node_id in self.created_nodes}
         orphan_nodes = all_node_ids - connected_nodes
-        
+        print("orphan_nodes count", len(orphan_nodes))
         connected_count = 0
         
         # Connect orphan Students to Classroom
@@ -1338,4 +1373,154 @@ class GraphBuilder:
             logger.info(f"Connected {connected_count} orphan nodes to graph")
         
         # Note: Topics without relationships are OK - they might not be used yet
+    
+    async def _create_performance_relationships(self, data: Dict[str, Any]):
+        """
+        Create performance-based relationships:
+        - STRUGGLES_WITH: Student -> Topic (low scores)
+        - EXCELS_AT: Student -> Topic (high scores)
+        """
+        logger.info("Creating performance-based relationships...")
+        
+        students = data.get("students", [])
+        topics_list = data.get("topics", [])
+        
+        # Build mapping: topic_name -> topic_id and topic_id -> topic_name
+        topics_map = {str(t["topic_id"]): t["topic_name"] for t in topics_list}
+        topic_name_to_id = {t["topic_name"]: str(t["topic_id"]) for t in topics_list}
+        
+        # Track student-topic performance
+        student_topic_scores = {}  # (student_id, topic_id) -> list of scores
+        
+        # Collect scores from quiz attempts
+        quiz_attempts = data.get("quizzes", {}).get("quiz_attempts", [])
+        student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
+        
+        for attempt in quiz_attempts:
+            student_quiz = next(
+                (sq for sq in student_quizzes if sq["id"] == attempt["student_quiz_id"]),
+                None
+            )
+            if not student_quiz:
+                continue
+            
+            student_id = student_quiz["student_id"]
+            score = attempt.get("score", 0)
+            if not isinstance(score, (int, float)):
+                try:
+                    score = float(score)
+                except (ValueError, TypeError):
+                    continue
+            
+            # Extract topics from question attempts
+            for qa in attempt.get("question_attempts", []):
+                for topic in qa.get("topics", []):
+                    if isinstance(topic, str):
+                        topic_id = topic_name_to_id.get(topic)
+                    elif isinstance(topic, dict):
+                        topic_id = str(topic.get("id", topic.get("topic_id", "")))
+                    else:
+                        continue
+                    
+                    if topic_id and topic_id in topics_map:
+                        key = (student_id, topic_id)
+                        if key not in student_topic_scores:
+                            student_topic_scores[key] = []
+                        student_topic_scores[key].append(score)
+        
+        # Collect scores from assignment attempts
+        assignment_attempts = data.get("assignments", {}).get("assignment_attempts", [])
+        student_assignments = data.get("assignments", {}).get("student_assignments", [])
+        
+        for attempt in assignment_attempts:
+            student_assignment = next(
+                (sa for sa in student_assignments if sa["id"] == attempt["student_assignment_id"]),
+                None
+            )
+            if not student_assignment:
+                continue
+            
+            student_id = student_assignment["student_id"]
+            score = attempt.get("score", 0)
+            if not isinstance(score, (int, float)):
+                try:
+                    score = float(score)
+                except (ValueError, TypeError):
+                    continue
+            
+            # Extract topics from question attempts
+            for qa in attempt.get("question_attempts", []):
+                for topic in qa.get("topics", []):
+                    if isinstance(topic, str):
+                        topic_id = topic_name_to_id.get(topic)
+                    elif isinstance(topic, dict):
+                        topic_id = str(topic.get("id", topic.get("topic_id", "")))
+                    else:
+                        continue
+                    
+                    if topic_id and topic_id in topics_map:
+                        key = (student_id, topic_id)
+                        if key not in student_topic_scores:
+                            student_topic_scores[key] = []
+                        student_topic_scores[key].append(score)
+        
+        # Create relationships based on average scores
+        struggles_count = 0
+        excels_count = 0
+        
+        for (student_id, topic_id), scores in student_topic_scores.items():
+            if not scores:
+                continue
+            
+            avg_score = sum(scores) / len(scores)
+            low_score_count = sum(1 for s in scores if s < 0.6)
+            high_score_count = sum(1 for s in scores if s >= 0.8)
+            
+            # STRUGGLES_WITH: average < 0.5 OR 2+ low scores
+            if avg_score < 0.5 or low_score_count >= 2:
+                conflicts = self.monitor.check_relationship(
+                    RelationshipType.STRUGGLES_WITH,
+                    NodeType.STUDENT,
+                    student_id,
+                    NodeType.TOPIC,
+                    topic_id,
+                    {"average_score": avg_score, "low_score_count": low_score_count}
+                )
+                if not conflicts or all(c.severity != "critical" for c in conflicts):
+                    await self.client.create_relationship(
+                        "Student", student_id,
+                        "STRUGGLES_WITH",
+                        "Topic", topic_id,
+                        {
+                            "average_score": avg_score,
+                            "low_score_count": low_score_count,
+                            "total_attempts": len(scores)
+                        }
+                    )
+                    struggles_count += 1
+            
+            # EXCELS_AT: average >= 0.8 AND 2+ high scores
+            if avg_score >= 0.8 and high_score_count >= 2:
+                conflicts = self.monitor.check_relationship(
+                    RelationshipType.EXCELS_AT,
+                    NodeType.STUDENT,
+                    student_id,
+                    NodeType.TOPIC,
+                    topic_id,
+                    {"average_score": avg_score, "high_score_count": high_score_count}
+                )
+                if not conflicts or all(c.severity != "critical" for c in conflicts):
+                    await self.client.create_relationship(
+                        "Student", student_id,
+                        "EXCELS_AT",
+                        "Topic", topic_id,
+                        {
+                            "average_score": avg_score,
+                            "high_score_count": high_score_count,
+                            "total_attempts": len(scores)
+                        }
+                    )
+                    excels_count += 1
+        
+        logger.info(f"Created {struggles_count} STRUGGLES_WITH and {excels_count} EXCELS_AT relationships")
 

@@ -118,6 +118,10 @@ public interface IOrganizationUserRepository : IRepositoryBaseAsync<Organization
     Task<(List<OrganizationUser> Items, int TotalCount)> SearchAsync(
         int? subscriptionOrderId,
         string? licenseType,
+        string? search,
+        string? orderBy,
+        string? status,
+        string? role,
         int pageNumber = 1,
         int pageSize = 20,
         CancellationToken cancellationToken = default);

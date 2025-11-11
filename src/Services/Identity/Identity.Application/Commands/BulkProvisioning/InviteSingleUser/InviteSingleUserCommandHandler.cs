@@ -96,19 +96,17 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
             subscriptionOrderIdToUse = active.SubscriptionOrderId;
         }
 
-        // 2. Check if invitation already exists
-        var existingInvitation = await _invitationRepository.ExistsForEmailAsync(
+        var existingInvitation = await _invitationRepository.ExistsForEmailAndSubscriptionAsync(
             request.OrganizationId,
-            request.Email);
+            request.Email,
+            subscriptionOrderIdToUse,
+            cancellationToken);
 
         if (existingInvitation)
         {
-            _logger.LogWarning(
-                "Invitation already exists for {Email} in organization {OrganizationId}",
-                request.Email,
-                request.OrganizationId);
+            
             throw new InvalidOperationException(
-                $"An invitation already exists for {request.Email} in this organization");
+                $"An invitation already exists for {request.Email} with subscription {subscriptionOrderIdToUse} in this organization");
         }
 
         // 3. Get or create user (Status = Pending)

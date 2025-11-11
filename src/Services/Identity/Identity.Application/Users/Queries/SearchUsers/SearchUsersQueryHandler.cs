@@ -22,6 +22,10 @@ public class SearchUsersQueryHandler : IRequestHandler<SearchUsersQuery, PagedRe
         var (items, totalCount) = await _organizationUserRepository.SearchAsync(
             request.SubscriptionOrderId,
             request.LicenseType,
+            request.Search,
+            request.OrderBy,
+            request.Status,
+            request.Role,
             page,
             size,
             cancellationToken);
