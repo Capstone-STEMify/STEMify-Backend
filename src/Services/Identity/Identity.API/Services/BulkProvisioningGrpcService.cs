@@ -120,7 +120,6 @@ public class BulkProvisioningGrpcService : GrpcBulkProvisioning.GrpcBulkProvisio
 
             var result = await _mediator.Send(query, context.CancellationToken);
 
-            // Map to gRPC response
             var response = new BulkImportJobStatusResponse
             {
                 JobId = result.Id.ToString(),

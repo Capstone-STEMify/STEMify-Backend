@@ -145,7 +145,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         if (job.SubscriptionOrderId.HasValue)
         {
             var specified = organization.Subscriptions.FirstOrDefault(s => s.SubscriptionOrderId == job.SubscriptionOrderId.Value);
-            if (specified != null && specified.IsActive)
+            if (specified != null)
             {
                 subscriptionOrderIdToUse = specified.SubscriptionOrderId;
             }

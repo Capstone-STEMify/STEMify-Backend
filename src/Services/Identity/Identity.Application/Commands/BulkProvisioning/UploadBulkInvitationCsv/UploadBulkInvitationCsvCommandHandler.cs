@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Common.Logging.Metrics;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Grpc;
@@ -54,6 +54,18 @@ public class UploadBulkInvitationCsvCommandHandler
         {
             throw new InvalidOperationException(
                 $"Organization {request.OrganizationId} is not active");
+        }
+        if (request.SubscriptionOrderId.HasValue)
+        {
+            var isSubscriptionInOrganization =
+                organization.Subscriptions != null &&
+                organization.Subscriptions.Any(s => s.SubscriptionOrderId == request.SubscriptionOrderId.Value);
+
+            if (!isSubscriptionInOrganization)
+            {
+                throw new InvalidOperationException(
+                    $"SubscriptionOrderId {request.SubscriptionOrderId.Value} is not in {request.OrganizationId}");
+            }
         }
 
         //if (string.IsNullOrEmpty(organization.EmailDomain))

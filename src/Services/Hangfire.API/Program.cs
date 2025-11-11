@@ -1,16 +1,94 @@
+using Hangfire;
+using Hangfire.Dashboard;
+using Hangfire.PostgreSql;
+using MassTransit;
+using Microsoft.EntityFrameworkCore;
+using Order.Application.Extensions;
+using Order.Infrastructure.Persistence;
+using Hangfire.API.Jobs;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add Aspire service defaults (observability, health checks)
+builder.AddServiceDefaults();
 
+// Configure additional console logging for development (works alongside OpenTelemetry)
+if (builder.Environment.IsDevelopment())
+{
+    builder.Logging.AddConsole(options =>
+    {
+        options.FormatterName = "simple";
+    });
+}
+
+// Add services to the container
 builder.Services.AddControllers();
-
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// Add Order Service dependencies (Application + Infrastructure layers)
+builder.Services.AddApplicationServices(builder.Configuration);
+
+// Add Order DbContext for SubscriptionExpiryService (reads from Order database)
+builder.AddNpgsqlDbContext<OrderDbContext>(
+    "stemifyorder",
+    configureSettings: settings =>
+    {
+        settings.CommandTimeout = 30;
+    },
+    configureDbContextOptions: options =>
+    {
+        options.UseNpgsql(npgsqlOptions =>
+        {
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(10),
+                errorCodesToAdd: null
+            );
+        });
+        if (builder.Environment.IsDevelopment())
+        {
+            options.EnableSensitiveDataLogging();
+            options.EnableDetailedErrors();
+        }
+    }
+);
+
+// Add Hangfire services with PostgreSQL storage (separate database for Hangfire jobs)
+var hangfireConnectionString = builder.Configuration.GetConnectionString("HangfireConnection");
+builder.Services.AddHangfire(configuration => configuration
+    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+    .UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings()
+    .UsePostgreSqlStorage(c =>
+        c.UseNpgsqlConnection(hangfireConnectionString)));
+
+// Add Hangfire server
+builder.Services.AddHangfireServer(options =>
+{
+    options.ServerName = $"Hangfire.API-{Environment.MachineName}";
+    options.WorkerCount = Environment.ProcessorCount * 2;
+    options.Queues = new[] { "default", "critical", "normal" };
+});
+
+// Add MassTransit for event publishing
+builder.Services.AddMassTransit(config =>
+{
+    config.UsingRabbitMq((context, cfg) =>
+    {
+        cfg.ConfigureEndpoints(context);
+    });
+});
+
+// Register background jobs
+builder.Services.AddScoped<SubscriptionExpiryJob>();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Map Aspire default endpoints (health, metrics)
+app.MapDefaultEndpoints();
+
+// Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -18,9 +96,100 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
 
+// Configure Hangfire Dashboard with basic authentication
+var dashboardUsername = builder.Configuration["HangfireDashboard:Username"] ?? "admin";
+var dashboardPassword = builder.Configuration["HangfireDashboard:Password"] ?? "stemify@2025";
+
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization =
+    [
+        new HangfireCustomBasicAuthenticationFilter
+        {
+            User = dashboardUsername,
+            Pass = dashboardPassword
+        }
+    ],
+    DashboardTitle = "STEMify Background Jobs",
+    StatsPollingInterval = 5000
+});
+
+// Register recurring jobs on startup
+using (var scope = app.Services.CreateScope())
+{
+    var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+    try
+    {
+        // Check subscriptions expiring in 30 days - Daily at 9:00 AM UTC
+        recurringJobManager.AddOrUpdate<SubscriptionExpiryJob>(
+            "check-expiring-subscriptions-30d",
+            job => job.CheckExpiringSubscriptions30DaysAsync(),
+            Cron.Daily(9),
+            new RecurringJobOptions
+            {
+                TimeZone = TimeZoneInfo.Utc
+            });
+
+        // Check subscriptions expiring in 7 days - Daily at 9:00 AM UTC
+        recurringJobManager.AddOrUpdate<SubscriptionExpiryJob>(
+            "check-expiring-subscriptions-7d",
+            job => job.CheckExpiringSubscriptions7DaysAsync(),
+            Cron.Daily(9),
+            new RecurringJobOptions
+            {
+                TimeZone = TimeZoneInfo.Utc
+            });
+
+        // Check subscriptions expiring in 1 day - Daily at 9:00 AM UTC
+        recurringJobManager.AddOrUpdate<SubscriptionExpiryJob>(
+            "check-expiring-subscriptions-1d",
+            job => job.CheckExpiringSubscriptions1DayAsync(),
+            Cron.Daily(9),
+            new RecurringJobOptions
+            {
+                TimeZone = TimeZoneInfo.Utc
+            });
+
+        logger.LogInformation("Successfully registered {Count} recurring jobs", 3);
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Failed to register recurring jobs");
+    }
+}
+
 app.Run();
+
+// Basic Authentication Filter for Hangfire Dashboard
+public class HangfireCustomBasicAuthenticationFilter : IDashboardAuthorizationFilter
+{
+    public required string User { get; set; }
+    public required string Pass { get; set; }
+
+    public bool Authorize(DashboardContext context)
+    {
+        var httpContext = context.GetHttpContext();
+        var header = httpContext.Request.Headers.Authorization.ToString();
+
+        if (!string.IsNullOrEmpty(header) && header.StartsWith("Basic "))
+        {
+            var encodedAuth = header["Basic ".Length..].Trim();
+            var decodedAuth = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(encodedAuth));
+            var credentials = decodedAuth.Split(':');
+
+            if (credentials.Length == 2 && credentials[0] == User && credentials[1] == Pass)
+            {
+                return true;
+            }
+        }
+
+        httpContext.Response.Headers.WWWAuthenticate = "Basic realm=\"Hangfire Dashboard\"";
+        httpContext.Response.StatusCode = 401;
+        return false;
+    }
+}
