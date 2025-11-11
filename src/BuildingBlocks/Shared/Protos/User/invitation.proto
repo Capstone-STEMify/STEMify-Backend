@@ -52,8 +52,8 @@ service GrpcInvitation {
             get: "/api/auth/google/callback"
         };
     }
-    // Invite a single user (similar to bulk provisioning but for one user)
-    rpc InviteSingleUser (InviteSingleUserRequest) returns (InviteSingleUserResponse) {
+    // Invite a list of users (batched)
+    rpc InviteUsers (InviteUsersRequest) returns (InviteUsersResponse) {
         option (google.api.http) = {
             post: "/api/organizations/{organization_id}/invitations/invite"
             body: "*"
@@ -101,18 +101,23 @@ message HandleOAuthCallbackRequest {
     string error = 3;
 }
 
-message InviteSingleUserRequest {
+// A single invitation item used in batch requests
+message InviteUserItem {
+    string email = 1;
+    string role = 2; // "Student", "Teacher", "OrganizationAdmin"
+    string license_type = 3; // Optional
+    string first_name = 4; // Optional
+    string last_name = 5; // Optional
+    string full_name = 6; // Optional
+    string class_id = 7; // Optional
+    string external_id = 8; // Optional
+    string subscription_order_id = 9; // Optional, int as string
+    int32 expiration_days = 10; // Optional, default 30
+}
+
+message InviteUsersRequest {
     string organization_id = 1; // int as string
-    string email = 2;
-    string role = 3; // "Student", "Teacher", "OrganizationAdmin"
-    string license_type = 4; // Optional
-    string first_name = 5; // Optional
-    string last_name = 6; // Optional
-    string full_name = 7; // Optional
-    string class_id = 8; // Optional
-    string external_id = 9; // Optional
-    string subscription_order_id = 10; // Optional, int as string
-    int32 expiration_days = 11; // Optional, default 30
+    repeated InviteUserItem users = 2;
 }
 
 // ----------- RESPONSES -----------
@@ -179,4 +184,8 @@ message InviteSingleUserResponse {
     google.protobuf.Timestamp expires_at = 6;
     bool email_sent = 7;
     string invitation_token = 8;
+}
+
+message InviteUsersResponse {
+    repeated InviteSingleUserResponse items = 1;
 }

@@ -5,6 +5,7 @@ using MediatR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Order.Application.Common.Behaviors;
+using Order.Application.Services;
 using System.Reflection;
 
 namespace Order.Application.Extensions
@@ -17,6 +18,8 @@ namespace Order.Application.Extensions
         )
         {
             services.AddScoped<ICloudinaryService, CloudinaryService>();
+
+            services.AddScoped<ISubscriptionExpiryService, SubscriptionExpiryService>();
 
             Assembly currentAssembly = Assembly.GetExecutingAssembly();
 
