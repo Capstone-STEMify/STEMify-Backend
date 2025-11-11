@@ -48,7 +48,7 @@ public class BulkCheckLicensesQueryHandler
 
         // Get all active subscriptions for this organization
         var activeSubscriptions = (organization.SubscriptionOrders ?? Enumerable.Empty<Domain.Entities.OrganizationSubscriptionOrder>())
-            .Where(s => s.Status == Domain.Enums.OrganizationSubscriptionOrderStatus.Active)
+            .Where(s => (s.Status == Domain.Enums.OrganizationSubscriptionOrderStatus.Active || s.Status == Domain.Enums.OrganizationSubscriptionOrderStatus.Pending))
             .ToList();
 
         if (activeSubscriptions.Count == 0)

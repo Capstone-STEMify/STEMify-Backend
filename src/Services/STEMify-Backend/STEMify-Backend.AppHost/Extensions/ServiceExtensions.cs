@@ -29,6 +29,8 @@ namespace STEMifyBackend.AppHost.Extensions
 
             var cartDb = postgres.AddDatabase("stemifycart");
 
+            var hangfireDb = postgres.AddDatabase("stemifyhangfire");
+
             // // Add pgAdmin for database administration (Production)
             // var pgAdmin = builder
             //     .AddContainer("pgadmin", "dpage/pgadmin4")
@@ -216,6 +218,19 @@ namespace STEMifyBackend.AppHost.Extensions
             var emulatorApiService = builder
                 .AddProject<Projects.Emulator_API>("emulator-api")
                 .WithExternalHttpEndpoints()
+                .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
+                .WithEnvironment("Observability__ExternalStackEnabled", "true");
+
+            var hangfireApiService = builder
+                .AddProject<Projects.Hangfire_API>("hangfire-api")
+                .WithExternalHttpEndpoints()
+                .WithReference(hangfireDb)
+                .WithReference(orderDb)
+                .WithReference(rabbitmq)
+                .WaitFor(postgres)
+                .WaitFor(hangfireDb)
+                .WaitFor(orderDb)
+                .WaitFor(rabbitmq)
                 .WithEnvironment("GRAFANA_URL", grafana.GetEndpoint("http"))
                 .WithEnvironment("Observability__ExternalStackEnabled", "true");
 

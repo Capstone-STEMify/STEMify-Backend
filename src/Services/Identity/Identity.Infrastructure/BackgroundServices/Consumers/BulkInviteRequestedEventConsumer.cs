@@ -432,16 +432,10 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                     // Continue with other invitations even if one email fails
                 }
             }
-
-            // Save email sent status updates (for invitations that were successfully sent)
-            // Invitations are already tracked, so MarkAsSent() changes will be persisted
             if (emailSentCount > 0)
             {
                 await _unitOfWork.SaveChangesAsync();
             }
-
-            // Record successes AFTER successful save
-            // This ensures we only record success when data is actually persisted
             for (int i = 0; i < successCount; i++)
             {
                 job.RecordSuccess();

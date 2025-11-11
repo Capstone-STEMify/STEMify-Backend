@@ -90,7 +90,6 @@ namespace Order.Application.Services
                         _logger.LogError(ex,
                             "Failed to publish expiry warning event for subscription {SubscriptionId}",
                             subscription.SubscriptionOrderId);
-                        // Continue with other subscriptions
                     }
                 }
 
