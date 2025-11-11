@@ -66,6 +66,7 @@ message SectionProgressModel {
 	string status = 3;
 	google.protobuf.Timestamp completedAt = 4;
 	google.protobuf.Int32Value studentQuizId = 5;
+	google.protobuf.Int32Value studentAssignmentId = 6;
 }
 
 message GrpcLessonProgressResponse {
