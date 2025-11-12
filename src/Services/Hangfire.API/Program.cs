@@ -1,4 +1,6 @@
 using Hangfire;
+using Hangfire.API.Extensions;
+using Hangfire.API.Jobs;
 using Hangfire.Dashboard;
 using Hangfire.PostgreSql;
 using MassTransit;
@@ -6,11 +8,10 @@ using Microsoft.EntityFrameworkCore;
 using Order.Application.Extensions;
 using Order.Infrastructure.Extensions;
 using Order.Infrastructure.Persistence;
-using Hangfire.API.Jobs;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add Aspire service defaults (observability, health checks)
+
 builder.AddServiceDefaults();
 
 // Configure additional console logging for development (works alongside OpenTelemetry)
@@ -30,6 +31,7 @@ builder.Services.AddSwaggerGen();
 // Add Order Service dependencies (Application + Infrastructure layers)
 builder.Services.AddApplicationServices(builder.Configuration);
 builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddServsices(builder.Configuration);
 
 // Add Order DbContext for subscription lifecycle workflows (reads from Order database)
 builder.AddNpgsqlDbContext<OrderDbContext>(
@@ -57,33 +59,7 @@ builder.AddNpgsqlDbContext<OrderDbContext>(
 );
 
 // Add Hangfire services with PostgreSQL storage (separate database for Hangfire jobs)
-var hangfireConnectionString = builder.Configuration.GetConnectionString("stemifyhangfire");
-builder.Services.AddHangfire(configuration => configuration
-    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
-    .UseSimpleAssemblyNameTypeSerializer()
-    .UseRecommendedSerializerSettings()
-    .UsePostgreSqlStorage(c =>
-        c.UseNpgsqlConnection(hangfireConnectionString)));
 
-// Add Hangfire server
-builder.Services.AddHangfireServer(options =>
-{
-    options.ServerName = $"Hangfire.API-{Environment.MachineName}";
-    options.WorkerCount = Environment.ProcessorCount * 2;
-    options.Queues = new[] { "default", "critical", "normal" };
-});
-
-// Add MassTransit for event publishing
-builder.Services.AddMassTransit(config =>
-{
-    config.UsingRabbitMq((context, cfg) =>
-    {
-        cfg.ConfigureEndpoints(context);
-    });
-});
-
-// Register background jobs
-builder.Services.AddScoped<SubscriptionLifecycleJob>();
 
 var app = builder.Build();
 
@@ -130,11 +106,12 @@ using (var scope = app.Services.CreateScope())
         recurringJobManager.AddOrUpdate<SubscriptionLifecycleJob>(
             "activate-pending-subscriptions",
             job => job.ActivatePendingSubscriptionsAsync(),
-            Cron.Hourly(),
+           Cron.Hourly(),
             new RecurringJobOptions
             {
                 TimeZone = TimeZoneInfo.Utc
-            });
+            }
+            );
 
         recurringJobManager.AddOrUpdate<SubscriptionLifecycleJob>(
             "expire-ended-subscriptions",

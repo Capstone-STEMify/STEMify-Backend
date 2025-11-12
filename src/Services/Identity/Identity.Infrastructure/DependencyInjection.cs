@@ -254,9 +254,6 @@ public static class DependencyInjection
         return services;
     }
 
-    /// <summary>
-    /// Configure MassTransit with RabbitMQ for event-driven architecture
-   /// </summary>
     private static void AddMassTransitConfiguration(
         IServiceCollection services,
         IConfiguration configuration,

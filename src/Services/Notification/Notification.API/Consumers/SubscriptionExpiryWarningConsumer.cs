@@ -18,14 +18,14 @@ namespace Notification.API.Consumers
     {
         private readonly IMediator _mediator;
         private readonly ILogger<SubscriptionExpiryWarningConsumer> _logger;
-        private readonly IEmailService _emailService;
+        private readonly Contracts.Abstractions.Services.IEmailService _emailService;
         private readonly ClientAppSettings _clientAppSettings;
         private readonly IHubContext<NotificationHub> _hubContext;
 
         public SubscriptionExpiryWarningConsumer(
             IMediator mediator,
             ILogger<SubscriptionExpiryWarningConsumer> logger,
-            IEmailService emailService,
+            Contracts.Abstractions.Services.IEmailService emailService,
             IOptions<ClientAppSettings> clientAppSettings,
             IHubContext<NotificationHub> hubContext)
         {
@@ -66,39 +66,39 @@ namespace Notification.API.Consumers
             }
 
             // Create in-app notifications for each admin
-            foreach (var adminUserId in adminUserIds)
-            {
-                try
-                {
-                    var notificationCommand = new CreateNotificationCommand
-                    {
-                        Title = "Subscription Expiring Soon",
-                        UserId = adminUserId,
-                        Message = $"Your subscription for **{@event.OrganizationName}** " +
-                                  $"({@event.PlanName}) will expire in **{@event.DaysUntilExpiry} days** " +
-                                  $"on {                    @event.ExpiryDate:MMMM dd, yyyy}. " +
-                                  $"Please renew to continue accessing the platform.",
-                        ClickUrl = $"/organizations/{@event.OrganizationId}/subscriptions",
-                    };
+            //foreach (var adminUserId in adminUserIds)
+            //{
+            //    try
+            //    {
+            //        var notificationCommand = new CreateNotificationCommand
+            //        {
+            //            Title = "Subscription Expiring Soon",
+            //            UserId = adminUserId,
+            //            Message = $"Your subscription for **{@event.OrganizationName}** " +
+            //                      $"({@event.PlanName}) will expire in **{@event.DaysUntilExpiry} days** " +
+            //                      $"on {                    @event.ExpiryDate:MMMM dd, yyyy}. " +
+            //                      $"Please renew to continue accessing the platform.",
+            //            ClickUrl = $"/organizations/{@event.OrganizationId}/subscriptions",
+            //        };
 
-                    await _mediator.Send(notificationCommand);
+            //        await _mediator.Send(notificationCommand);
 
-                    // Send real-time notification via SignalR
-                    await _hubContext
-                        .Clients.User(adminUserId)
-                        .SendAsync("ReceiveNotification", notificationCommand);
+            //        // Send real-time notification via SignalR
+            //        await _hubContext
+            //            .Clients.User(adminUserId)
+            //            .SendAsync("ReceiveNotification", notificationCommand);
 
-                    _logger.LogInformation(
-                        "SubscriptionExpiryWarningConsumer: Sent in-app notification to admin {AdminUserId}",
-                        adminUserId);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex,
-                        "SubscriptionExpiryWarningConsumer: Failed to send in-app notification to admin {AdminUserId}",
-                        adminUserId);
-                }
-            }
+            //        _logger.LogInformation(
+            //            "SubscriptionExpiryWarningConsumer: Sent in-app notification to admin {AdminUserId}",
+            //            adminUserId);
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        _logger.LogError(ex,
+            //            "SubscriptionExpiryWarningConsumer: Failed to send in-app notification to admin {AdminUserId}",
+            //            adminUserId);
+            //    }
+            //}
 
             // Send email notifications
             foreach (var adminEmail in adminEmails)
@@ -123,7 +123,7 @@ namespace Notification.API.Consumers
                         maxTeacherSeats: @event.MaxTeacherSeats,
                         renewalLink: renewalLink);
 
-                    await _emailService.SendEmailAsync(adminEmail, subject, htmlBody);
+                    await _emailService.SendEmailAsync(adminEmail, subject, htmlBody, true);
 
                     _logger.LogInformation(
                         "SubscriptionExpiryWarningConsumer: Sent expiry warning email to {Email}",
