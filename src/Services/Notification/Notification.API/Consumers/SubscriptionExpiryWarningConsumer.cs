@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using EventBus.Messages.Subscription;
 using MassTransit;
 using MediatR;
@@ -44,10 +47,14 @@ namespace Notification.API.Consumers
                 @event.SubscriptionOrderId,
                 @event.DaysUntilExpiry);
 
-            // TODO: Query organization admins from Identity Service via gRPC
-            // For now, we'll check if admin info is provided in the event
-            var adminUserIds = @event.AdminUserIds ?? new List<string>();
-            var adminEmails = @event.AdminEmails ?? new List<string>();
+            var adminUserIds = (@event.AdminUserIds ?? new List<string>())
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct()
+                .ToList();
+            var adminEmails = (@event.AdminEmails ?? new List<string>())
+                .Where(email => !string.IsNullOrWhiteSpace(email))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
 
             if (!adminUserIds.Any() && !adminEmails.Any())
             {

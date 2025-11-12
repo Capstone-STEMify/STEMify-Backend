@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using Order.Application.Common.Interfaces.Grpc;
+using Order.Application.Models;
 using Shared.Exceptions;
 using Shared.Protos.User;
 
@@ -72,6 +73,45 @@ namespace Order.Infrastructure.Services.Grpc
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error calling identity-api to check user existence");
+                throw;
+            }
+        }
+
+        public async Task<IReadOnlyList<OrganizationAdminInfo>> GetOrganizationAdminsAsync(
+            int organizationId,
+            CancellationToken cancellationToken = default)
+        {
+            if (organizationId <= 0)
+            {
+                throw new ArgumentException("Organization id must be greater than zero.", nameof(organizationId));
+            }
+
+            try
+            {
+                var request = new GetOrganizationAdminsRequest { OrganizationId = organizationId };
+                var response = await _client.GetOrganizationAdminsAsync(request, cancellationToken: cancellationToken);
+
+                if (response?.Admins == null || response.Admins.Count == 0)
+                {
+                    return Array.Empty<OrganizationAdminInfo>();
+                }
+
+                var admins = response.Admins
+                    .Where(admin => !string.IsNullOrWhiteSpace(admin.UserId) || !string.IsNullOrWhiteSpace(admin.Email))
+                    .Select(admin => new OrganizationAdminInfo(
+                        admin.UserId ?? string.Empty,
+                        admin.Email ?? string.Empty,
+                        admin.FullName ?? string.Empty))
+                    .ToList();
+
+                return admins;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Error calling identity-api to fetch organization admins for organization {OrganizationId}",
+                    organizationId);
                 throw;
             }
         }

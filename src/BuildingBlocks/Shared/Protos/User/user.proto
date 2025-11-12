@@ -52,6 +52,11 @@ service GrpcUser{
             get: "/api/users/search"
         };
     }
+    rpc GetOrganizationAdmins (GetOrganizationAdminsRequest) returns (GetOrganizationAdminsResponse) {
+        option (google.api.http) = {
+            get: "/api/organizations/{organization_id}/admins"
+        };
+    }
 }
 
 message GrpcUserResponse {
@@ -164,4 +169,18 @@ message SearchUsersRequest {
     string order_by = 6;
     string status = 7;
     string role = 8;
+}
+
+message GetOrganizationAdminsRequest {
+    int32 organization_id = 1;
+}
+
+message OrganizationAdminSummary {
+    string user_id = 1;
+    string email = 2;
+    string full_name = 3;
+}
+
+message GetOrganizationAdminsResponse {
+    repeated OrganizationAdminSummary admins = 1;
 }
