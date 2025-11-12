@@ -3,7 +3,7 @@ using Order.Application.Services;
 namespace Hangfire.API.Jobs
 {
     
-    public class SubscriptionExpiryJob
+    public class SubscriptionExpiryJob 
     {
         private readonly ISubscriptionExpiryService _subscriptionExpiryService;
         private readonly ILogger<SubscriptionExpiryJob> _logger;

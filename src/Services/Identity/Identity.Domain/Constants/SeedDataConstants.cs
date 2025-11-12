@@ -16,8 +16,8 @@ public static class SeedDataConstants
         public const string Teacher = "Teacher";
         public const string Staff = "Staff";
         public const string Admin = "Admin";
-
-        public static IEnumerable<string> All => new[] { Student, Teacher, Staff, Admin };
+        public const string OrganizationAdmin = "OrganizationAdmin";
+        public static IEnumerable<string> All => new[] { Student, Teacher, Staff, Admin, OrganizationAdmin };
     }
 
     /// <summary>
@@ -93,9 +93,17 @@ public static class SeedDataConstants
             Role: "Staff",
             IsSystem: true
         );
+         public static readonly UserSeedDataV2 DefaultOrganizationAdmin = new(
+            Id: Guid.NewGuid().ToString(),
+            Email: "organizationadmin@stemify.com",
+            Password: "OrganizationAdmin123!",
+            Role: "OrganizationAdmin",
+            IsSystem: true
+        );
+        
 
         public static IEnumerable<UserSeedDataV2> All =>
-            new[] { Administrator, DefaultTeacher, DefaultStudent, DefaultStaff };
+            new[] { Administrator, DefaultTeacher, DefaultStudent, DefaultStaff, DefaultOrganizationAdmin };
     }
 
     /// <summary>

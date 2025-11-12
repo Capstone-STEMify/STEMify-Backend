@@ -37,7 +37,7 @@ public class UserSeeder : IUserSeeder
 
     public async Task SeedDefaultUsersAsync(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("👥 Seeding default system users...");
+        _logger.LogInformation("Seeding default system users...");
 
         // Use domain constants instead of hardcoded values
         var defaultUsers = SeedDataConstants.DefaultUsers.All;
@@ -122,9 +122,8 @@ public class UserSeeder : IUserSeeder
 
     public async Task SeedDefaultUsersAsyncV2(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("👥 Seeding default system users...");
+        _logger.LogInformation("Seeding default system users...");
 
-        // Use domain constants instead of hardcoded values
         var defaultUsers = SeedDataConstants.DefaultUsersV2.All;
 
         foreach (var userData in defaultUsers)
@@ -190,7 +189,7 @@ public class UserSeeder : IUserSeeder
                     await _userManager.UpdateAsync(existingUser);
                     
                 }
-                _logger.LogInformation("⏭️ User {Email} already exists, skipping", userData.Email);
+                _logger.LogInformation("User {Email} already exists, skipping", userData.Email);
             }
         }
         catch (Exception ex) when (!(ex is InvalidOperationException))
@@ -273,6 +272,7 @@ public class UserSeeder : IUserSeeder
                 "Computer Science"
             ),
             UserRole.Guest => User.Create(id, email, userName, "Guest", "User", role),
+            UserRole.OrganizationAdmin => User.Create(id, email, userName, "System", "OrganizationAdmin", role),
             _ => throw new NotSupportedException(
                 $"User role {role} is not supported for seeding yet"
             ),
@@ -327,20 +327,12 @@ public class UserSeeder : IUserSeeder
             "Student" => UserRole.Student,
             "Staff" => UserRole.Staff,
             "Guest" => UserRole.Guest,
+            "OrganizationAdmin" => UserRole.OrganizationAdmin,
             _ => throw new ArgumentException($"Unknown role: {roleString}"),
         };
     }
 
-    private static string GetDefaultPhoneNumber(string role)
-    {
-        return role switch
-        {
-            "Admin" => "0123456789",
-            "Teacher" => "0987654321",
-            "Student" => "0123987654",
-            _ => "0000000000",
-        };
-    }
+    
 
     private async Task<ApplicationUser?> FindUserWithRetry(
         string email,

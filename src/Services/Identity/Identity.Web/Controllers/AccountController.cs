@@ -638,7 +638,7 @@ public class AccountController : Controller
                 externalLoginInfoDto,
                 returnUrl,
                 externalLoginInfo.LoginProvider,
-                generateOAuthToken: false // Use returnUrl gốc, không tạo URL mới
+                generateOAuthToken: false 
             );
 
             if (processResult.IsSuccess)

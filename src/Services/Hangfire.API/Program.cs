@@ -4,6 +4,7 @@ using Hangfire.PostgreSql;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Order.Application.Extensions;
+using Order.Infrastructure.Extensions;
 using Order.Infrastructure.Persistence;
 using Hangfire.API.Jobs;
 
@@ -28,6 +29,7 @@ builder.Services.AddSwaggerGen();
 
 // Add Order Service dependencies (Application + Infrastructure layers)
 builder.Services.AddApplicationServices(builder.Configuration);
+builder.Services.AddInfrastructureServices(builder.Configuration);
 
 // Add Order DbContext for SubscriptionExpiryService (reads from Order database)
 builder.AddNpgsqlDbContext<OrderDbContext>(
@@ -125,31 +127,28 @@ using (var scope = app.Services.CreateScope())
 
     try
     {
-        // Check subscriptions expiring in 30 days - Daily at 9:00 AM UTC
         recurringJobManager.AddOrUpdate<SubscriptionExpiryJob>(
             "check-expiring-subscriptions-30d",
             job => job.CheckExpiringSubscriptions30DaysAsync(),
-            Cron.Daily(9),
+            Cron.Daily(0,1),
             new RecurringJobOptions
             {
                 TimeZone = TimeZoneInfo.Utc
             });
 
-        // Check subscriptions expiring in 7 days - Daily at 9:00 AM UTC
         recurringJobManager.AddOrUpdate<SubscriptionExpiryJob>(
             "check-expiring-subscriptions-7d",
             job => job.CheckExpiringSubscriptions7DaysAsync(),
-            Cron.Daily(9),
+            Cron.Daily(0,1),
             new RecurringJobOptions
             {
                 TimeZone = TimeZoneInfo.Utc
             });
 
-        // Check subscriptions expiring in 1 day - Daily at 9:00 AM UTC
         recurringJobManager.AddOrUpdate<SubscriptionExpiryJob>(
             "check-expiring-subscriptions-1d",
             job => job.CheckExpiringSubscriptions1DayAsync(),
-            Cron.Daily(9),
+            Cron.Daily(0, 1),
             new RecurringJobOptions
             {
                 TimeZone = TimeZoneInfo.Utc

@@ -32,8 +32,6 @@ public class ExpiredInvitationCleanupService : BackgroundService
 
         try
         {
-            // Wait for database to be ready (migrations applied and Invitations table exists)
-            await WaitForDatabaseReadyAsync(stoppingToken);
 
             // Run once on startup after DB is ready
             await CleanupExpiredInvitationsAsync(stoppingToken);
@@ -68,60 +66,7 @@ public class ExpiredInvitationCleanupService : BackgroundService
         _logger.LogInformation("ExpiredInvitationCleanupService stopped");
     }
 
-    private async Task WaitForDatabaseReadyAsync(CancellationToken cancellationToken)
-    {
-        const int maxAttempts = 30;
-        var delay = TimeSpan.FromSeconds(2);
-
-        for (var attempt = 1; attempt <= maxAttempts && !cancellationToken.IsCancellationRequested; attempt++)
-        {
-            try
-            {
-                using var scope = _serviceProvider.CreateScope();
-                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
-                // Ensure we can connect
-                if (!await db.Database.CanConnectAsync(cancellationToken))
-                {
-                    _logger.LogInformation("DB not connectable yet (attempt {Attempt}/{Max}). Retrying...", attempt, maxAttempts);
-                }
-                else
-                {
-                    // Ensure no pending migrations
-                    var pending = await db.Database.GetPendingMigrationsAsync(cancellationToken);
-                    if (!pending.Any())
-                    {
-                        // Ensure Invitations table exists
-                        var exists = await db.Database.ExecuteSqlRawAsync(
-                            "SELECT 1 FROM pg_class WHERE relname = 'Invitations' AND relkind = 'r'",
-                            cancellationToken
-                        );
-
-                        if (exists >= 0) // ExecuteSqlRawAsync returns rows affected; simply means query executed
-                        {
-                            _logger.LogInformation("Database ready for ExpiredInvitationCleanupService");
-                            return;
-                        }
-                    }
-
-                    _logger.LogInformation("DB ready but migrations pending (attempt {Attempt}/{Max}). Retrying...", attempt, maxAttempts);
-                }
-            }
-            catch (PostgresException pg) when (pg.SqlState == "42P01")
-            {
-                // Table does not exist yet
-                _logger.LogInformation("Invitations table not found yet (attempt {Attempt}/{Max}). Retrying...", attempt, maxAttempts);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Waiting for DB readiness failed (attempt {Attempt}/{Max}). Retrying...", attempt, maxAttempts);
-            }
-
-            await Task.Delay(delay, cancellationToken);
-        }
-
-        _logger.LogWarning("Proceeding without confirmed DB readiness after max attempts");
-    }
+    
 
     private async Task CleanupExpiredInvitationsAsync(CancellationToken cancellationToken)
     {
