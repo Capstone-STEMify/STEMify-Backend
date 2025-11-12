@@ -31,7 +31,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddApplicationServices(builder.Configuration);
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
-// Add Order DbContext for SubscriptionExpiryService (reads from Order database)
+// Add Order DbContext for subscription lifecycle workflows (reads from Order database)
 builder.AddNpgsqlDbContext<OrderDbContext>(
     "stemifyorder",
     configureSettings: settings =>
@@ -57,7 +57,7 @@ builder.AddNpgsqlDbContext<OrderDbContext>(
 );
 
 // Add Hangfire services with PostgreSQL storage (separate database for Hangfire jobs)
-var hangfireConnectionString = builder.Configuration.GetConnectionString("HangfireConnection");
+var hangfireConnectionString = builder.Configuration.GetConnectionString("stemifyhangfire");
 builder.Services.AddHangfire(configuration => configuration
     .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
     .UseSimpleAssemblyNameTypeSerializer()
@@ -83,7 +83,7 @@ builder.Services.AddMassTransit(config =>
 });
 
 // Register background jobs
-builder.Services.AddScoped<SubscriptionExpiryJob>();
+builder.Services.AddScoped<SubscriptionLifecycleJob>();
 
 var app = builder.Build();
 
@@ -127,7 +127,25 @@ using (var scope = app.Services.CreateScope())
 
     try
     {
-        recurringJobManager.AddOrUpdate<SubscriptionExpiryJob>(
+        recurringJobManager.AddOrUpdate<SubscriptionLifecycleJob>(
+            "activate-pending-subscriptions",
+            job => job.ActivatePendingSubscriptionsAsync(),
+            Cron.Hourly(),
+            new RecurringJobOptions
+            {
+                TimeZone = TimeZoneInfo.Utc
+            });
+
+        recurringJobManager.AddOrUpdate<SubscriptionLifecycleJob>(
+            "expire-ended-subscriptions",
+            job => job.ExpireEndedSubscriptionsAsync(),
+            Cron.Hourly(),
+            new RecurringJobOptions
+            {
+                TimeZone = TimeZoneInfo.Utc
+            });
+
+        recurringJobManager.AddOrUpdate<SubscriptionLifecycleJob>(
             "check-expiring-subscriptions-30d",
             job => job.CheckExpiringSubscriptions30DaysAsync(),
             Cron.Daily(0,1),
@@ -136,7 +154,7 @@ using (var scope = app.Services.CreateScope())
                 TimeZone = TimeZoneInfo.Utc
             });
 
-        recurringJobManager.AddOrUpdate<SubscriptionExpiryJob>(
+        recurringJobManager.AddOrUpdate<SubscriptionLifecycleJob>(
             "check-expiring-subscriptions-7d",
             job => job.CheckExpiringSubscriptions7DaysAsync(),
             Cron.Daily(0,1),
@@ -145,7 +163,7 @@ using (var scope = app.Services.CreateScope())
                 TimeZone = TimeZoneInfo.Utc
             });
 
-        recurringJobManager.AddOrUpdate<SubscriptionExpiryJob>(
+        recurringJobManager.AddOrUpdate<SubscriptionLifecycleJob>(
             "check-expiring-subscriptions-1d",
             job => job.CheckExpiringSubscriptions1DayAsync(),
             Cron.Daily(0, 1),
@@ -154,7 +172,7 @@ using (var scope = app.Services.CreateScope())
                 TimeZone = TimeZoneInfo.Utc
             });
 
-        logger.LogInformation("Successfully registered {Count} recurring jobs", 3);
+        logger.LogInformation("Successfully registered {Count} recurring jobs", 5);
     }
     catch (Exception ex)
     {

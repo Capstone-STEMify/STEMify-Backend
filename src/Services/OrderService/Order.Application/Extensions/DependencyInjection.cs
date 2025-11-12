@@ -19,7 +19,7 @@ namespace Order.Application.Extensions
         {
             services.AddScoped<ICloudinaryService, CloudinaryService>();
 
-            services.AddScoped<ISubscriptionExpiryService, SubscriptionExpiryService>();
+            services.AddScoped<ISubscriptionLifecycleService, SubscriptionLifecycleService>();
 
             Assembly currentAssembly = Assembly.GetExecutingAssembly();
 
