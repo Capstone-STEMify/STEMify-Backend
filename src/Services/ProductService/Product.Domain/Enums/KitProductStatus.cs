@@ -3,8 +3,7 @@
     public enum KitProductStatus
     {
         Draft = 1,
-        Published = 2,
-        OutOfStock = 3,
-        Archived = 4
+        Active = 2,
+        Archived = 3
     }
 }
