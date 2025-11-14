@@ -79,9 +79,6 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
                 order.NetAmount = (grossAmount - discountAmount);
             }
 
-            if (request.Status.HasValue)
-                order.Status = request.Status.Value;
-
             if (request.StartDate.HasValue)
             {
                 order.StartDate = request.StartDate.Value;
@@ -90,6 +87,9 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
                     months = 12;
 
                 order.EndDate = order.StartDate.AddMonths(months);
+                order.Status = DateOnly.FromDateTime(request.StartDate.Value) == DateOnly.FromDateTime(DateTime.Today)
+                        ? Domain.Enums.OrganizationSubscriptionOrderStatus.Active
+                        : Domain.Enums.OrganizationSubscriptionOrderStatus.Pending;
             }
 
             if (request.MaxStudentSeats.HasValue)

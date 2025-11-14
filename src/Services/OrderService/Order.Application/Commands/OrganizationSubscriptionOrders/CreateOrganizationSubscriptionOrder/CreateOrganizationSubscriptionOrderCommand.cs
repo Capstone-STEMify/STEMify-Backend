@@ -71,8 +71,10 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
                 .WithMessage("DiscountPercent must be between 0 and 100.");
 
             RuleFor(x => x.StartDate)
-                .Must(sd => sd.Date >= DateTime.UtcNow.Date)
-                .WithMessage("StartDate must be today or in the future.");
+                .NotEmpty()
+                .WithMessage("Start date is required.")
+                .Must(date => date.Date >= DateTime.Now.Date)
+                .WithMessage("Start date must be today or in the future.");
 
             //RuleFor(x => x.EndDate)
             //    .GreaterThan(x => x.StartDate)

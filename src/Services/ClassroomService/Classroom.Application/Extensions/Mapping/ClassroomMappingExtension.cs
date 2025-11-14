@@ -57,7 +57,9 @@ namespace Classroom.Application.Extensions.Mapping
                 EndDate = command.EndDate,
                 Grade = command.Grade,
                 StartDate = command.StartDate,
-                Status = Domain.Enums.ClassroomStatus.Pending,
+                Status = command.StartDate == DateOnly.FromDateTime(DateTime.Today)
+                        ? Domain.Enums.ClassroomStatus.InProgress
+                        : Domain.Enums.ClassroomStatus.Pending,
                 OrganizationSubscriptionOrderId = command.OrganizationSubscriptionOrderId,
             };
         }
@@ -82,7 +84,12 @@ namespace Classroom.Application.Extensions.Mapping
                 entity.Description = command.Description;
 
             if (command.StartDate.HasValue)
+            {
                 entity.StartDate = command.StartDate.Value;
+                entity.Status = command.StartDate.Value == DateOnly.FromDateTime(DateTime.Today)
+                    ? Domain.Enums.ClassroomStatus.InProgress
+                    : Domain.Enums.ClassroomStatus.Pending;
+            }
 
             if (command.EndDate.HasValue)
                 entity.EndDate = command.EndDate.Value;
