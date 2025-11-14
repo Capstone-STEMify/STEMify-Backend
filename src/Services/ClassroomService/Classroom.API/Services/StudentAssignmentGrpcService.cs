@@ -1,4 +1,5 @@
 ﻿using Classroom.Application.Features.StudentAssignment.Queries.GetStudentAssignmentById;
+using Classroom.Application.Features.StudentAssignment.Queries.GetStudentAssignmentsByAssignmentId;
 using Classroom.Application.Features.StudentAssignment.Queries.GetStudentAssignmentsByClassroomId;
 using Classroom.Domain.Enums;
 using Grpc.Core;
@@ -37,6 +38,15 @@ namespace Classroom.API.Services
                     PageNumber = request.PageNumber ?? 1,
                     PageSize = request.PageSize ?? 10
                 }
+            };
+            return await _mediator.Send(query);
+        }
+
+        public override async Task<GrpcAssignmentStatisticResponse> GetStudentAssignmentByAssignmentId(GetStudentAssignmentByAssignmentIdRequest request, ServerCallContext context)
+        {
+            var query = new GetStudentAssignmentsByAssignmentIdQuery
+            {
+                AssignmentId = request.AssignmentId,
             };
             return await _mediator.Send(query);
         }

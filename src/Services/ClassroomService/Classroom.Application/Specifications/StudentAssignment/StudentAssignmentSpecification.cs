@@ -16,5 +16,14 @@ namespace Classroom.Application.Specifications.StudentAssignment
                      .ThenInclude(sq => sq.AssignmentQuestionAttempts)
                         .ThenInclude(qqa => qqa.RubricScores);
         }
+
+    }
+    public class GetStudentAssignmentsByAssignmentIdSpecification : Specification<Domain.Entities.StudentAssignment>
+    {
+        public GetStudentAssignmentsByAssignmentIdSpecification(int id)
+        {
+            Query.Where(a => a.AssignmentId == id)
+                 .Include(a => a.AssignmentAttempts);
+        }
     }
 }
