@@ -35,6 +35,7 @@ namespace ApiGateway.Extensions
                     options.RequireHttpsMetadata = false;
                     options.TokenValidationParameters.ValidateAudience = false;
                     options.TokenValidationParameters.NameClaimType = "username";
+                    options.TokenValidationParameters.RoleClaimType = "platform_role"; 
                     options.TokenValidationParameters.ValidIssuer = config["Issuer"];
                 });
 
