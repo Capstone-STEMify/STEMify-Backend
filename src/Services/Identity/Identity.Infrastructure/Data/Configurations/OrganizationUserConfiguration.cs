@@ -37,11 +37,28 @@ public class OrganizationUserConfiguration : IEntityTypeConfiguration<Organizati
             .HasComment("License assignment ID from Order Service");
 
         builder.Property(ou => ou.SubscriptionOrderId)
-            .HasComment("Subscription order ID from Order Service");
+            .IsRequired()
+            .HasComment("Subscription order ID from Order Service - REQUIRED for multi-subscription support");
 
         builder.Property(ou => ou.ClassId)
             .HasMaxLength(50)
             .HasComment("Class ID for students");
+
+        // Role-specific properties (subscription-scoped)
+        builder.Property(ou => ou.Bio)
+            .HasMaxLength(500)
+            .HasComment("User bio/description within this subscription");
+
+        builder.Property(ou => ou.StudentDateOfBirth)
+            .HasComment("Student date of birth (only for Student role)");
+
+        builder.Property(ou => ou.StudentMajor)
+            .HasMaxLength(100)
+            .HasComment("Student major (only for Student role)");
+
+        builder.Property(ou => ou.TeacherSpecialization)
+            .HasMaxLength(100)
+            .HasComment("Teacher specialization (only for Teacher role)");
 
         builder.Property(ou => ou.IsActive)
             .IsRequired()
@@ -68,11 +85,11 @@ public class OrganizationUserConfiguration : IEntityTypeConfiguration<Organizati
             .HasForeignKey(ou => ou.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Unique constraint: one user can only have one active membership per organization
-        builder.HasIndex(ou => new { ou.UserId, ou.OrganizationId })
+        // Multi-subscription support: Unique constraint allows multiple subscriptions per user per organization
+        // Key: (OrganizationId, UserId, SubscriptionOrderId)
+        builder.HasIndex(ou => new { ou.OrganizationId, ou.UserId, ou.SubscriptionOrderId })
             .IsUnique()
-            .HasDatabaseName("IX_OrganizationUsers_User_Organization")
-            .HasFilter("\"IsActive\" = true");
+            .HasDatabaseName("IX_OrganizationUsers_Org_User_Subscription");
 
         
         builder.HasIndex(ou => ou.OrganizationId)

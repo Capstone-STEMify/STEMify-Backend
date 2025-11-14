@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System;
 using System.Reflection;
 
 namespace Identity.Infrastructure.Data
@@ -32,7 +33,10 @@ namespace Identity.Infrastructure.Data
         }
 
         public new DbSet<User> Users { get; set; } = null!;
+        [Obsolete("Teacher entity is deprecated. Use OrganizationUser with OrganizationRole.Teacher instead.")]
         public DbSet<Teacher> Teachers { get; set; } = null!;
+        
+        [Obsolete("Student entity is deprecated. Use OrganizationUser with OrganizationRole.Student instead.")]
         public DbSet<Student> Students { get; set; } = null!;
         public DbSet<Contact> Contacts { get; set; } = null!;
         public DbSet<JobRole> JobRoles { get; set; } = null!;

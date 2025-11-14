@@ -1,28 +1,17 @@
 namespace Identity.Domain.Constants;
 
-/// <summary>
-/// Domain constants for seed data - Clean Architecture compliant
-/// These are business rules and default values that belong to the domain
-/// </summary>
+
 public static class SeedDataConstants
 {
-    /// <summary>
-    /// Default system roles that must exist
-    /// These are business requirements defined in the domain
-    /// </summary>
+    
     public static class DefaultRoles
     {
-        public const string Student = "Student";
-        public const string Teacher = "Teacher";
-        public const string Staff = "Staff";
         public const string Admin = "Admin";
-        public const string OrganizationAdmin = "OrganizationAdmin";
-        public static IEnumerable<string> All => new[] { Student, Teacher, Staff, Admin, OrganizationAdmin };
+        public const string Staff = "Staff";
+        public const string Member = "Member";
+        public static IEnumerable<string> All => new[] { Admin, Staff, Member };
     }
 
-    /// <summary>
-    /// Default users that should exist in the system
-    /// </summary>
     public static class DefaultUsers
     {
         public static readonly UserSeedData Administrator = new(
@@ -57,9 +46,7 @@ public static class SeedDataConstants
             new[] { Administrator, DefaultTeacher, DefaultStudent, DefaultStaff };
     }
 
-    /// <summary>
-    /// Default users that should exist in the system
-    /// </summary>
+    
     public static class DefaultUsersV2
     {
         public static readonly UserSeedDataV2 Administrator = new(
@@ -70,22 +57,6 @@ public static class SeedDataConstants
             IsSystem: true
         );
 
-        public static readonly UserSeedDataV2 DefaultTeacher = new(
-            Id: "0874973b-6fe5-427f-83e1-703780aa0bd5",
-            Email: "teacher@stemify.com",
-            Password: "Teacher123!",
-            Role: "Teacher",
-            IsSystem: true
-        );
-
-        public static readonly UserSeedDataV2 DefaultStudent = new(
-            Id: "ab6ffd2c-bab9-4f4a-ad46-b34179655b35",
-            Email: "student@stemify.com",
-            Password: "Student123!",
-            Role: "Student",
-            IsSystem: true
-        );
-
         public static readonly UserSeedDataV2 DefaultStaff = new(
             Id: "bf2a1b93-5417-4214-8aac-840ac13a64bd",
             Email: "staff@stemify.com",
@@ -93,17 +64,33 @@ public static class SeedDataConstants
             Role: "Staff",
             IsSystem: true
         );
-         public static readonly UserSeedDataV2 DefaultOrganizationAdmin = new(
-            Id: Guid.NewGuid().ToString(),
-            Email: "organizationadmin@stemify.com",
-            Password: "OrganizationAdmin123!",
-            Role: "OrganizationAdmin",
+
+        public static readonly UserSeedDataV2 DefaultMember1 = new(
+            Id: "ab6ffd2c-bab9-4f4a-ad46-b34179655b35",
+            Email: "member1@stemify.com",
+            Password: "Member123!",
+            Role: "Member",
             IsSystem: true
         );
-        
+
+        public static readonly UserSeedDataV2 DefaultMember2 = new(
+            Id: "0874973b-6fe5-427f-83e1-703780aa0bd5",
+            Email: "member2@stemify.com",
+            Password: "Member123!",
+            Role: "Member",
+            IsSystem: true
+        );
+
+        public static readonly UserSeedDataV2 DefaultMember3 = new(
+            Id: "c8d4e5f6-7a8b-9c0d-1e2f-3a4b5c6d7e8f",
+            Email: "member3@stemify.com",
+            Password: "Member123!",
+            Role: "Member",
+            IsSystem: true
+        );
 
         public static IEnumerable<UserSeedDataV2> All =>
-            new[] { Administrator, DefaultTeacher, DefaultStudent, DefaultStaff, DefaultOrganizationAdmin };
+            new[] { Administrator, DefaultStaff, DefaultMember1, DefaultMember2, DefaultMember3 };
     }
 
     /// <summary>

@@ -198,9 +198,14 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         else
         {
             // Create new OrganizationUser (backward compatibility - for non-bulk invitations)
-            var organizationRole = invitation.TargetRole == UserRole.OrganizationAdmin
-                ? OrganizationRole.Admin
-                : OrganizationRole.Member;
+            // Map UserRole to OrganizationRole
+            var organizationRole = invitation.TargetRole switch
+            {
+                UserRole.Student => OrganizationRole.Student,
+                UserRole.Teacher => OrganizationRole.Teacher,
+                UserRole.OrganizationAdmin => OrganizationRole.OrganizationAdmin,
+                _ => throw new InvalidOperationException($"Invalid role for organization user: {invitation.TargetRole}")
+            };
 
             orgUser = OrganizationUser.Create(
                 userId: user.Id,
@@ -300,7 +305,7 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
                     bio: null,
                     major: null
                 ),
-                UserRole.Teacher or UserRole.OrganizationAdmin => Teacher.Create(
+                UserRole.Teacher => Teacher.Create(
                     id: Guid.NewGuid(),
                     email: request.GoogleEmail,
                     userName: request.GoogleEmail,
@@ -308,6 +313,14 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
                     lastName: lastName,
                     bio: null,
                     specialization: null
+                ),
+                UserRole.OrganizationAdmin => User.Create(
+                    id: Guid.NewGuid(),
+                    email: request.GoogleEmail,
+                    userName: request.GoogleEmail,
+                    firstName: firstName,
+                    lastName: lastName,
+                    role: UserRole.Member // Platform role is always Member
                 ),
                 _ => throw new InvalidUserRoleException(invitation.TargetRole, "accept invitation")
             };

@@ -427,6 +427,11 @@ namespace Identity.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Bio")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasComment("User bio/description within this subscription");
+
                     b.Property<string>("ClassId")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
@@ -471,9 +476,23 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("character varying(20)")
                         .HasComment("User role within the organization");
 
-                    b.Property<int?>("SubscriptionOrderId")
+                    b.Property<DateTime?>("StudentDateOfBirth")
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Student date of birth (only for Student role)");
+
+                    b.Property<string>("StudentMajor")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasComment("Student major (only for Student role)");
+
+                    b.Property<int>("SubscriptionOrderId")
                         .HasColumnType("integer")
-                        .HasComment("Subscription order ID from Order Service");
+                        .HasComment("Subscription order ID from Order Service - REQUIRED for multi-subscription support");
+
+                    b.Property<string>("TeacherSpecialization")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasComment("Teacher specialization (only for Teacher role)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -500,10 +519,9 @@ namespace Identity.Infrastructure.Migrations
                     b.HasIndex("OrganizationId", "OrganizationRole")
                         .HasDatabaseName("IX_OrganizationUsers_Organization_Role");
 
-                    b.HasIndex("UserId", "OrganizationId")
+                    b.HasIndex("OrganizationId", "UserId", "SubscriptionOrderId")
                         .IsUnique()
-                        .HasDatabaseName("IX_OrganizationUsers_User_Organization")
-                        .HasFilter("\"IsActive\" = true");
+                        .HasDatabaseName("IX_OrganizationUsers_Org_User_Subscription");
 
                     b.ToTable("OrganizationUsers", (string)null);
                 });

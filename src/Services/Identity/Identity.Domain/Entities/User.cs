@@ -38,9 +38,6 @@ public class User : ApplicationUser
         FullName = $"{FirstName} {LastName}".Trim();
     }
 
-    /// <summary>
-    /// Factory method to create a new User
-    /// </summary>
     public static User Create(
         Guid id,
         string email,
@@ -50,9 +47,7 @@ public class User : ApplicationUser
         UserRole role
     )
     {
-        if (role == UserRole.Teacher || role == UserRole.Student)
-            throw new ArgumentException($"Use {role} class for {role} role", nameof(role));
-
+        
         return new User(id, email, userName, firstName, lastName, role);
     }
 

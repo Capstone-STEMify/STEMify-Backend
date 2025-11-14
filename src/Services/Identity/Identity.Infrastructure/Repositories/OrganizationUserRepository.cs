@@ -90,7 +90,7 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
         return await DbSet
             .AnyAsync(ou => ou.UserId == userId
                 && ou.OrganizationId == organizationId
-                && (ou.OrganizationRole == OrganizationRole.Admin || ou.OrganizationRole == OrganizationRole.Owner)
+                && ou.OrganizationRole == OrganizationRole.OrganizationAdmin
                 && ou.IsActive,
                 cancellationToken);
     }
@@ -129,7 +129,7 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
         return await DbSet
             .Include(ou => ou.User)
             .Where(ou => ou.OrganizationId == organizationId
-                && (ou.OrganizationRole == OrganizationRole.Admin || ou.OrganizationRole == OrganizationRole.Owner)
+                && ou.OrganizationRole == OrganizationRole.OrganizationAdmin
                 && ou.IsActive)
             .ToListAsync(cancellationToken);
     }

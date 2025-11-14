@@ -303,9 +303,14 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                     }
 
                     // Create OrganizationUser with Pending status (IsActive = false)
-                    var organizationRole = row.Role == UserRole.OrganizationAdmin
-                        ? OrganizationRole.Admin
-                        : OrganizationRole.Member;
+                    // Map UserRole to OrganizationRole
+                    var organizationRole = row.Role switch
+                    {
+                        UserRole.Student => OrganizationRole.Student,
+                        UserRole.Teacher => OrganizationRole.Teacher,
+                        UserRole.OrganizationAdmin => OrganizationRole.OrganizationAdmin,
+                        _ => throw new InvalidOperationException($"Invalid role for organization user: {row.Role}")
+                    };
 
                     var orgUser = OrganizationUser.CreatePending(
                         organizationId: organizationId,

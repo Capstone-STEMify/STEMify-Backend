@@ -130,7 +130,7 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                     bio: null,
                     major: null
                 ),
-                UserRole.Teacher or UserRole.OrganizationAdmin => Teacher.Create(
+                UserRole.Teacher => Teacher.Create(
                     id: Guid.NewGuid(),
                     email: request.Email,
                     userName: request.Email,
@@ -138,6 +138,14 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                     lastName: lastName,
                     bio: null,
                     specialization: null
+                ),
+                UserRole.OrganizationAdmin => User.Create(
+                    id: Guid.NewGuid(),
+                    email: request.Email,
+                    userName: request.Email,
+                    firstName: firstName,
+                    lastName: lastName,
+                    role: UserRole.Member // Platform role is always Member
                 ),
                 _ => throw new ArgumentException($"Unsupported role for invitation: {request.Role}")
             };
@@ -205,9 +213,14 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
         }
 
         // 6. Create OrganizationUser with Pending status (IsActive = false)
-        var organizationRole = request.Role == UserRole.OrganizationAdmin
-            ? OrganizationRole.Admin
-            : OrganizationRole.Member;
+        // Map UserRole to OrganizationRole
+        var organizationRole = request.Role switch
+        {
+            UserRole.Student => OrganizationRole.Student,
+            UserRole.Teacher => OrganizationRole.Teacher,
+            UserRole.OrganizationAdmin => OrganizationRole.OrganizationAdmin,
+            _ => throw new InvalidOperationException($"Invalid role for organization user: {request.Role}")
+        };
 
         var orgUser = OrganizationUser.CreatePending(
             organizationId: request.OrganizationId,

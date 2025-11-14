@@ -1,12 +1,11 @@
 using Identity.Domain.Enums;
 using Identity.Domain.Events;
+using System;
 
 namespace Identity.Domain.Entities;
 
-/// <summary>
-/// Teacher entity implementing TPT inheritance from ApplicationUser
-/// Contains teacher-specific properties and business logic
-/// </summary>
+
+[Obsolete("Teacher class is deprecated. Use OrganizationUser with OrganizationRole.Teacher instead. This class is kept only for backward compatibility during migration.")]
 public class Teacher : ApplicationUser
 {
     private Teacher() { } // For EF Core
@@ -20,7 +19,7 @@ public class Teacher : ApplicationUser
         string? bio,
         string? specialization
     )
-        : base(id, email, userName, UserRole.Teacher)
+        : base(id, email, userName, UserRole.Member)
     {
         FirstName = firstName;
         LastName = lastName;
@@ -63,7 +62,7 @@ public class Teacher : ApplicationUser
 
         var teacher = new Teacher(id, email, userName, firstName, lastName, bio, specialization);
         teacher.AddDomainEvent(
-            new UserCreatedEvent(id, email, userName, UserRole.Teacher.ToString(), DateTime.UtcNow)
+            new UserCreatedEvent(id, email, userName, UserRole.Member.ToString(), DateTime.UtcNow)
         );
         return teacher;
     }

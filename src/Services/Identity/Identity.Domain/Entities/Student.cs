@@ -1,8 +1,11 @@
 using Identity.Domain.Enums;
 using Identity.Domain.Events;
+using System;
 
 namespace Identity.Domain.Entities;
 
+
+[Obsolete("Student class is deprecated. Use OrganizationUser with OrganizationRole.Student instead. This class is kept only for backward compatibility during migration.")]
 public class Student : ApplicationUser
 {
     private Student() { }
@@ -17,7 +20,7 @@ public class Student : ApplicationUser
         string? bio,
         string? major
     )
-        : base(id, email, userName, UserRole.Student)
+        : base(id, email, userName, UserRole.Member)
     {
         FirstName = firstName;
         LastName = lastName;
@@ -72,7 +75,7 @@ public class Student : ApplicationUser
             major
         );
         student.AddDomainEvent(
-            new UserCreatedEvent(id, email, userName, UserRole.Student.ToString(), DateTime.UtcNow)
+            new UserCreatedEvent(id, email, userName, UserRole.Member.ToString(), DateTime.UtcNow)
         );
         return student;
     }
