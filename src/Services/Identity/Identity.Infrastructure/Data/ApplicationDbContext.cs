@@ -33,11 +33,6 @@ namespace Identity.Infrastructure.Data
         }
 
         public new DbSet<User> Users { get; set; } = null!;
-        [Obsolete("Teacher entity is deprecated. Use OrganizationUser with OrganizationRole.Teacher instead.")]
-        public DbSet<Teacher> Teachers { get; set; } = null!;
-        
-        [Obsolete("Student entity is deprecated. Use OrganizationUser with OrganizationRole.Student instead.")]
-        public DbSet<Student> Students { get; set; } = null!;
         public DbSet<Contact> Contacts { get; set; } = null!;
         public DbSet<JobRole> JobRoles { get; set; } = null!;
         public DbSet<BulkImportJob> BulkImportJobs { get; set; } = null!;

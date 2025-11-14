@@ -184,7 +184,7 @@ namespace Identity.API.Services
                 Password = request.Password,
                 FirstName = request.FirstName,
                 LastName = request.LastName,
-                Role = request.UserRole.ToEnumOrDefault(Domain.Enums.UserRole.Student),
+                Role = request.UserRole.ToEnumOrDefault(Domain.Enums.UserRole.Member),
             };
             var result = await _mediator.Send(command);
 
@@ -206,7 +206,7 @@ namespace Identity.API.Services
                 LastName = request.LastName,
                 Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.UserStatus.Active),
                 Password = request.Password,
-                UserRole = string.IsNullOrEmpty(request.UserRole) ? null : request.UserRole.ToEnumOrDefault(Domain.Enums.UserRole.Student)
+                UserRole = string.IsNullOrEmpty(request.UserRole) ? null : request.UserRole.ToEnumOrDefault(Domain.Enums.UserRole.Member)
             };
             var result = await _mediator.Send(command);
 

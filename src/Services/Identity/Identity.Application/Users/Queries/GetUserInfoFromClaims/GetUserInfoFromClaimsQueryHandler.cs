@@ -1,7 +1,6 @@
 using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models.Auth;
-using Identity.Domain.Entities;
 using MediatR;
 
 namespace Identity.Application.Users.Queries.GetUserInfoFromClaims;
@@ -51,19 +50,6 @@ public class GetUserInfoFromClaimsQueryHandler
             response.FamilyName = user.LastName;
             response.UserType = user.Role.ToString().ToLowerInvariant();
 
-            // Add type-specific information based on user type
-            switch (user)
-            {
-                case Teacher teacher:
-                    response.Specialization = teacher.Specialization;
-                    response.Bio = teacher.Bio;
-                    break;
-                case Student student:
-                    response.Major = student.Major;
-                    response.Bio = student.Bio;
-                    response.Age = student.GetAge();
-                    break;
-            }
         }
 
         if (request.Scopes.Contains("phone"))

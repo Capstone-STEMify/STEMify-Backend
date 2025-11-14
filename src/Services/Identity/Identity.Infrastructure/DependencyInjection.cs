@@ -77,8 +77,7 @@ public static class DependencyInjection
         // services.AddScoped<IEfUnitOfWork<ApplicationDbContext>, EfUnitOfWork<ApplicationDbContext>>();
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
 
-        // Identity Framework Configuration with TPT ApplicationUser hierarchy
-        // This configuration supports Teacher and Student entities through TPT inheritance
+        // Identity Framework Configuration
         services
             .AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {
@@ -226,8 +225,6 @@ public static class DependencyInjection
 
         services.AddScoped<IdentityIEmailService, IdentityEmailServiceAdapter>();
         services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<ITeacherRepository, TeacherRepository>();
-        services.AddScoped<IStudentRepository, StudentRepository>();
         services.AddScoped<IJobRoleRepository, JobRoleRepository>();
         services.AddScoped<IContactRepository, ContactRepository>();
 

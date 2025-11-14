@@ -38,7 +38,7 @@ public class EnsureUsersExistCommandHandler : IRequestHandler<EnsureUsersExistCo
                     FirstName = string.Empty,
                     LastName = string.Empty,
                     Password = pwd,
-                    Role = Identity.Domain.Enums.UserRole.Student
+                    Role = Identity.Domain.Enums.UserRole.Member
                 };
                 var created = await _mediator.Send(create, cancellationToken);
                 response.Results.Add(new CheckUserExistsResult

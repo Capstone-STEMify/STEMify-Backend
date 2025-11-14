@@ -6,6 +6,7 @@ using Identity.Application.Common.Interfaces.Services;
 using Identity.Application.Common.Models.Auth;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
+using DomainUser = Identity.Domain.Entities.User;
 using Identity.Infrastructure.Identity;
 using MediatR;
 using Microsoft.AspNetCore.Authentication;
@@ -197,70 +198,26 @@ public class AccountController : Controller
             return View(model);
         }
 
-        // Create user based on user type using TPT inheritance
-        ApplicationUser user;
+        // Create platform member user
         var userId = Guid.NewGuid();
 
         try
         {
-            switch (model.UserType.ToLowerInvariant())
-            {
-                case "teacher":
-                    user = Teacher.Create(
-                        userId,
-                        model.Email,
-                        model.Email, // Use email as username
-                        model.FirstName,
-                        model.LastName,
-                        model.Bio,
-                        model.Specialization
-                    );
-                    break;
-                case "student":
-                    if (!model.DateOfBirth.HasValue)
-                    {
-                        ModelState.AddModelError(
-                            nameof(model.DateOfBirth),
-                            "Date of birth is required for students"
-                        );
-                        return View(model);
-                    }
-                    user = Student.Create(
-                        userId,
-                        model.Email,
-                        model.Email, // Use email as username
-                        model.FirstName,
-                        model.LastName,
-                        model.DateOfBirth.Value.ToUniversalTime(),
-                        model.Bio,
-                        model.Major
-                    );
-                    break;
-                default:
-                    ModelState.AddModelError(nameof(model.UserType), "Invalid user type");
-                    return View(model);
-            }
+            var platformUser = DomainUser.Create(
+                userId,
+                model.Email,
+                model.Email, // Use email as username
+                model.FirstName,
+                model.LastName,
+                UserRole.Member
+            );
 
-            var result = await _userManager.CreateAsync(user, model.Password);
+            var result = await _userManager.CreateAsync(platformUser, model.Password);
 
             if (result.Succeeded)
             {
                 // Normalize role name from user type
-                var roleName =
-                    model.UserType.Equals("teacher", StringComparison.OrdinalIgnoreCase) ? "Teacher"
-                    : model.UserType.Equals("student", StringComparison.OrdinalIgnoreCase)
-                        ? "Student"
-                    : string.Empty;
-
-                if (string.IsNullOrEmpty(roleName))
-                {
-                    ModelState.AddModelError(
-                        string.Empty,
-                        "Invalid user type for role assignment."
-                    );
-                    await _userManager.DeleteAsync(user);
-                    return View(model);
-                }
+                var roleName = UserRole.Member.ToString();
 
                 // Verify role exists 
                 if (!await _roleManager.RoleExistsAsync(roleName))
@@ -269,7 +226,7 @@ public class AccountController : Controller
                         "Role {Role} does not exist! This indicates seeding failed during app startup. User registration cannot proceed.",
                         roleName
                     );
-                    await _userManager.DeleteAsync(user);
+                    await _userManager.DeleteAsync(platformUser);
                     ModelState.AddModelError(
                         string.Empty,
                         "System error: User role not available. Please contact administrator."
@@ -278,7 +235,7 @@ public class AccountController : Controller
                 }
 
                 // Add user to role (creates AspNetUserRoles row)
-                var roleResult = await _userManager.AddToRoleAsync(user, roleName);
+                var roleResult = await _userManager.AddToRoleAsync(platformUser, roleName);
                 if (!roleResult.Succeeded)
                 {
                     _logger.LogError(
@@ -287,7 +244,7 @@ public class AccountController : Controller
                         roleName,
                         string.Join(", ", roleResult.Errors.Select(e => e.Description))
                     );
-                    await _userManager.DeleteAsync(user);
+                    await _userManager.DeleteAsync(platformUser);
                     ModelState.AddModelError(
                         string.Empty,
                         "Failed to assign role. Please try again."
@@ -302,19 +259,19 @@ public class AccountController : Controller
                 );
 
                 // Generate email confirmation token
-                var emailToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+                var emailToken = await _userManager.GenerateEmailConfirmationTokenAsync(platformUser);
                 
                 // Create confirmation callback URL
                 var callbackUrl = Url.Action(
                     "ConfirmEmail", 
                     "Account",
-                    new { userId = user.Id, code = emailToken },
+                    new { userId = platformUser.Id, code = emailToken },
                     protocol: Request.Scheme
                 ) ?? throw new InvalidOperationException("Failed to generate confirmation URL");
 
                 // Send email confirmation
                 await _emailService.SendEmailConfirmationAsync(
-                    user.Email!, 
+                    platformUser.Email!, 
                     emailToken, 
                     callbackUrl
                 );
@@ -757,7 +714,7 @@ public class AccountController : Controller
         var command = new ProcessExternalLoginCommand
         {
             ExternalLoginInfo = externalLoginInfoDto,
-            DefaultUserRole = UserRole.Student,
+            DefaultUserRole = UserRole.Member,
             ReturnUrl = returnUrl
         };
 
@@ -951,22 +908,9 @@ public class RegisterViewModel
     [StringLength(50, ErrorMessage = "Họ không được vượt quá 50 ký tự")]
     public required string LastName { get; set; }
 
-    [Required(ErrorMessage = "Vui lòng chọn loại tài khoản")]
-    public required string UserType { get; set; } // "teacher" or "student"
-
-    // Optional fields for both types
+    // Optional profile fields
     [StringLength(500, ErrorMessage = "Bio cannot be more than 500 characters")]
     public string? Bio { get; set; } = "Tell us a bit about yourself...";
-
-    // Teacher-specific fields
-    [StringLength(100, ErrorMessage = "Specialization cannot be more than 100 characters")]
-    public string? Specialization { get; set; } = "General Education";
-
-    // Student-specific fields
-    public DateTime? DateOfBirth { get; set; } = new DateTime(2000, 1, 1);
-
-    [StringLength(100, ErrorMessage = "Major cannot be more than 100 characters")]
-    public string? Major { get; set; } = "STEM";
 }
 
 public class ConsentViewModel

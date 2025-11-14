@@ -1,7 +1,6 @@
 using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models.Auth;
-using Identity.Domain.Entities;
 using MediatR;
 
 namespace Identity.Application.Users.Queries.GetUserInfo;
@@ -41,20 +40,6 @@ public class GetUserInfoQueryHandler : IRequestHandler<GetUserInfoQuery, UserInf
             Status = user.Status,
             UserName = user.UserName
         };
-
-        // Add type-specific information based on user type
-        switch (user)
-        {
-            case Teacher teacher:
-                userInfo.Specialization = teacher.Specialization;
-                userInfo.Bio = teacher.Bio;
-                break;
-            case Student student:
-                userInfo.Major = student.Major;
-                userInfo.Bio = student.Bio;
-                userInfo.Age = student.GetAge();
-                break;
-        }
 
         var memberships = await _organizationUserRepository.GetByUserIdAsync(user.Id, true, cancellationToken);
         var orgId = memberships.FirstOrDefault()?.OrganizationId;

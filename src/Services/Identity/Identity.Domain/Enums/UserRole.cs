@@ -25,9 +25,6 @@ public enum UserRole
     [Description("Teacher (Deprecated)")]
     Teacher = 5,
 
-    [Obsolete("Use OrganizationRole.OrganizationAdmin instead. This role is deprecated and kept only for backward compatibility.")]
-    [Description("Organization Admin (Deprecated)")]
-    OrganizationAdmin = 6,
 
     [Obsolete("Guest role is deprecated. Use Member role instead.")]
     [Description("Guest (Deprecated)")]

@@ -21,20 +21,6 @@ public static class SeedDataConstants
             IsSystem: true
         );
 
-        public static readonly UserSeedData DefaultTeacher = new(
-            Email: "teacher@stemify.com",
-            Password: "Teacher123!",
-            Role: "Teacher",
-            IsSystem: true
-        );
-
-        public static readonly UserSeedData DefaultStudent = new(
-            Email: "student@stemify.com",
-            Password: "Student123!",
-            Role: "Student",
-            IsSystem: true
-        );
-
         public static readonly UserSeedData DefaultStaff = new(
             Email: "staff@stemify.com",
             Password: "Staff123!",
@@ -43,7 +29,7 @@ public static class SeedDataConstants
         );
 
         public static IEnumerable<UserSeedData> All =>
-            new[] { Administrator, DefaultTeacher, DefaultStudent, DefaultStaff };
+            new[] { Administrator, DefaultStaff };
     }
 
     

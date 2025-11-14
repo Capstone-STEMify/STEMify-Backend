@@ -25,16 +25,12 @@ public class UserDomainService : IUserDomainService
         if (requestedByRole == UserRole.Admin)
             return true;
 
-        // Staff can promote Guest to Student/Teacher
+            // Staff can promote Member to Staff
         if (requestedByRole == UserRole.Staff)
         {
-            return currentRole == UserRole.Guest
-                && (newRole == UserRole.Student || newRole == UserRole.Teacher);
+            return currentRole == UserRole.Member
+                && (newRole == UserRole.Staff);
         }
-
-        // Users cannot change their own role (except Guest can self-register as Student)
-        if (currentRole == UserRole.Guest && newRole == UserRole.Student)
-            return true;
 
         return false;
     }
@@ -46,29 +42,26 @@ public class UserDomainService : IUserDomainService
         {
             UserRole.Admin => true, // Admin can access everything
             UserRole.Staff => IsStaffResource(resourceName),
-            UserRole.Teacher => IsTeacherResource(resourceName),
-            UserRole.Student => IsStudentResource(resourceName),
-            UserRole.Guest => IsGuestResource(resourceName),
+            UserRole.Member => IsMemberResource(resourceName),
             _ => false,
         };
     }
 
     public bool IsProfileRequired(UserRole role)
     {
-        // Business rule: Only Teacher and Student require profiles
-        return role is UserRole.Teacher or UserRole.Student;
+        return role == UserRole.Member;
     }
 
     public bool CanActivateUser(UserStatus currentStatus, UserRole role)
     {
-        // Business rules for user activation
+        
         return currentStatus switch
         {
-            UserStatus.Pending => true, // Pending users can always be activated
-            UserStatus.Disabled => role != UserRole.Guest, // Disabled users can be reactivated except guests
-            UserStatus.Locked => true, // Locked users can be unlocked
-            UserStatus.Active => false, // Already active
-            UserStatus.Deleted => false, // Deleted users cannot be reactivated
+            UserStatus.Pending => true, 
+            UserStatus.Disabled => role != UserRole.Member, 
+            UserStatus.Locked => true, 
+            UserStatus.Active => false, 
+            UserStatus.Deleted => false, 
             _ => false,
         };
     }
@@ -121,36 +114,16 @@ public class UserDomainService : IUserDomainService
         return staffResources.Contains(resourceName);
     }
 
-    private static bool IsTeacherResource(string resourceName)
+    private static bool IsMemberResource(string resourceName)
     {
-        var teacherResources = new[]
+        var memberResources = new[]
         {
-            "ClassroomManagement",
-            "StudentGrades",
-            "TeacherProfile",
-            "CourseContent",
+            "MemberProfile",
+            "SelfService",
+            "Notifications",
         };
 
-        return teacherResources.Contains(resourceName);
+        return memberResources.Contains(resourceName);
     }
 
-    private static bool IsStudentResource(string resourceName)
-    {
-        var studentResources = new[]
-        {
-            "StudentProfile",
-            "EnrollCourses",
-            "ViewGrades",
-            "Assignments",
-        };
-
-        return studentResources.Contains(resourceName);
-    }
-
-    private static bool IsGuestResource(string resourceName)
-    {
-        var guestResources = new[] { "PublicCourses", "Registration" };
-
-        return guestResources.Contains(resourceName);
-    }
 }
