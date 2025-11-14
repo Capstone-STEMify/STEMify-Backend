@@ -45,8 +45,13 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
                 throw new ArgumentException("Organization subscription is not active.");
             }
             // validate classroom dates within subscription period
-            if (subscription.StartDate.ToDateTime() > request.StartDate.ToDateTime(TimeOnly.MinValue) ||
-               subscription.EndDate.ToDateTime() < request.EndDate.ToDateTime(TimeOnly.MaxValue))
+            var classroomStartDate = request.StartDate;
+            var classroomEndDate = request.EndDate;
+
+            var subscriptionStartDate = DateOnly.FromDateTime(subscription.StartDate.ToDateTime());
+            var subscriptionEndDate = DateOnly.FromDateTime(subscription.EndDate.ToDateTime());
+
+            if (subscriptionStartDate > classroomStartDate || subscriptionEndDate < classroomEndDate)
             {
                 throw new ArgumentException("Classroom start and end date must be within the subscription period.");
             }
