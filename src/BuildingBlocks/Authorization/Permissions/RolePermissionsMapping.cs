@@ -1,9 +1,5 @@
 namespace BuildingBlocks.Authorization.Permissions;
 
-/// <summary>
-/// Maps OrganizationRole to their default permissions
-/// This is the central configuration for role-based permission assignment
-/// </summary>
 public static class RolePermissionsMapping
 {
     // ========================================
@@ -190,12 +186,6 @@ public static class RolePermissionsMapping
         return new HashSet<string>();
     }
 
-    /// <summary>
-    /// Get permissions for multiple roles (union of all role permissions)
-    /// Useful when user has multiple subscriptions with different roles
-    /// </summary>
-    /// <param name="roles">Collection of OrganizationRole strings</param>
-    /// <returns>Combined set of all permissions from all roles</returns>
     public static HashSet<string> GetPermissionsForRoles(IEnumerable<string> roles)
     {
         var allPermissions = new HashSet<string>();
@@ -209,17 +199,11 @@ public static class RolePermissionsMapping
         return allPermissions;
     }
 
-    /// <summary>
-    /// Check if a specific role has a permission
-    /// </summary>
     public static bool RoleHasPermission(string role, string permission)
     {
         return GetPermissionsForRole(role).Contains(permission);
     }
 
-    /// <summary>
-    /// Get all roles that have a specific permission
-    /// </summary>
     public static List<string> GetRolesWithPermission(string permission)
     {
         return _rolePermissions
@@ -227,10 +211,6 @@ public static class RolePermissionsMapping
             .Select(kvp => kvp.Key)
             .ToList();
     }
-
-    /// <summary>
-    /// Get all defined roles
-    /// </summary>
     public static IEnumerable<string> GetAllRoles()
     {
         return _rolePermissions.Keys;

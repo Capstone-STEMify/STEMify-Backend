@@ -99,9 +99,6 @@ public static class OrganizationPermissions
     public const string SendNotifications = "notifications:send";
     public const string ManageNotificationSettings = "notifications:manage_settings";
 
-    /// <summary>
-    /// Get all permissions as an enumerable (useful for UI/admin panels)
-    /// </summary>
     public static IEnumerable<string> GetAllPermissions()
     {
         return typeof(OrganizationPermissions)
@@ -112,22 +109,17 @@ public static class OrganizationPermissions
             .Cast<string>();
     }
 
-    /// <summary>
-    /// Check if a permission string is valid
-    /// </summary>
+    
     public static bool IsValidPermission(string permission)
     {
         return GetAllPermissions().Contains(permission);
     }
 
-    /// <summary>
-    /// Get permissions grouped by category
-    /// </summary>
     public static Dictionary<string, List<string>> GetPermissionsByCategory()
     {
         var permissions = GetAllPermissions().ToList();
         return permissions
-            .GroupBy(p => p.Split(':')[0]) // Group by prefix (e.g., "organization", "courses")
+            .GroupBy(p => p.Split(':')[0]) 
             .ToDictionary(
                 g => g.Key,
                 g => g.ToList()
