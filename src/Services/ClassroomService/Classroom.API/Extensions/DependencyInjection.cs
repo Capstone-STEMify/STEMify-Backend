@@ -1,7 +1,7 @@
-﻿using IdentityModel;
-using Infrastructure.Middlewares;
+﻿using Infrastructure.Middlewares;
 using MassTransit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Classroom.API.Extensions
 {
@@ -17,20 +17,22 @@ namespace Classroom.API.Extensions
             // Change routing urls to lowercase
             services.AddRouting(opt => opt.LowercaseUrls = true);
 
-            // Add authentication scheme with identity service
-            services
-                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-                .AddJwtBearer(options =>
-                {
-                    options.Authority = config["IdentityServiceUrl"];
-                    options.RequireHttpsMetadata = false;
-                    options.TokenValidationParameters.ValidateAudience = false;
-                    options.TokenValidationParameters.NameClaimType = "userId";
-                    options.TokenValidationParameters.NameClaimType = "username";
-                    options.TokenValidationParameters.NameClaimType = JwtClaimTypes.Name;
-                    options.TokenValidationParameters.NameClaimType = JwtClaimTypes.Email;
-                    options.TokenValidationParameters.NameClaimType = JwtClaimTypes.Role;
-                });
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.Authority = config["IdentityServiceUrl"];
+        options.RequireHttpsMetadata = false; 
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateAudience = false,
+            ValidateIssuerSigningKey = true,
+            NameClaimType = "name",
+            RoleClaimType = "platform_role"
+        };
+    });
+
+            
+
 
             // Add Grpc
             services.AddGrpc(options =>
