@@ -51,6 +51,7 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 Name = command.Name,
                 Description = command.Description,
+                ClassCode = command.ClassCode,
                 TeacherId = command.TeacherId,
                 CurriculumId = command.CurriculumId,
                 EndDate = command.EndDate,
@@ -90,6 +91,8 @@ namespace Classroom.Application.Extensions.Mapping
                 entity.TeacherId = command.TeacherId.Value;
             if (command.CurriculumId.HasValue)
                 entity.CurriculumId = command.CurriculumId.Value;
+            if(!string.IsNullOrEmpty(command.ClassCode))
+                entity.ClassCode = command.ClassCode;
 
             entity.UpdatedAt = DateTime.UtcNow; // Update the timestamp on modification
         }
@@ -187,6 +190,7 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 Name = request.Name,
                 Grade = request.Grade,
+                ClassCode = request.ClassCode,
                 Description = request.Description,
                 StartDate = request.StartDate.ToDateOnly(),
                 EndDate = request.EndDate.ToDateOnly(),
@@ -216,6 +220,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Id = request.Id,
                 Name = request.Name,
                 Grade = request.Grade,
+                ClassCode = request.ClassCode,
                 Description = request.Description,
                 StartDate = request.StartDate != null ? request.StartDate.ToDateOnly() : null,
                 EndDate = request.EndDate != null ? request.EndDate.ToDateOnly() : null,

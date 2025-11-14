@@ -82,9 +82,6 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
                 }).ToList();
             }
 
-            // generate class code
-            classroomEntity.ClassCode = GenerateClassCode(classroomEntity.Name);
-
             // Add classroom entity
             await _unitOfWork.Classrooms.AddAsync(classroomEntity, cancellationToken);
 
@@ -96,18 +93,6 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             classroomModel.Curriculum = curriculum;
 
             return classroomModel;
-        }
-
-        /// <summary>
-        /// Generates a unique class code based on the initials of the class name
-        /// and the current UTC timestamp (to the second).
-        /// </summary>
-        private string GenerateClassCode(string className)
-        {
-            var random = Guid.NewGuid().ToString("N")[..4].ToUpper();
-            var code = $"C{DateTime.UtcNow:ddMMyy}-{random}";
-
-            return code;
         }
     }
 }
