@@ -37,4 +37,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Services\Identity\Identity.Domain\Identity.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Entities\" />
+  </ItemGroup>
 </Project>
