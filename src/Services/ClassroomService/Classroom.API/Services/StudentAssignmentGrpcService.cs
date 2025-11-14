@@ -47,6 +47,7 @@ namespace Classroom.API.Services
             var query = new GetStudentAssignmentsByAssignmentIdQuery
             {
                 AssignmentId = request.AssignmentId,
+                ClassroomId = request.ClassroomId
             };
             return await _mediator.Send(query);
         }

@@ -31,7 +31,7 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
         }
         public async Task<GrpcAssignmentStatisticResponse> Handle(GetStudentAssignmentsByAssignmentIdQuery request, CancellationToken cancellationToken)
         {
-            var spec = new GetStudentAssignmentsByAssignmentIdSpecification(request.AssignmentId);
+            var spec = new GetStudentAssignmentsByAssignmentIdSpecification(request.AssignmentId, request.ClassroomId);
             var studentAssignments = await _unitOfWork.StudentAssignments.GetAllAsync(spec, cancellationToken);
 
             if (studentAssignments == null || !studentAssignments.Any())

@@ -6,5 +6,6 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
     public class GetStudentAssignmentsByAssignmentIdQuery : IRequest<GrpcAssignmentStatisticResponse>
     {
         public int AssignmentId { get; set; }
+        public int ClassroomId { get; set; }
     }
 }
