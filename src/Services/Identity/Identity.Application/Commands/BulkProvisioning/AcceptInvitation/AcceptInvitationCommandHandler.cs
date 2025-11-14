@@ -197,20 +197,10 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         }
         else
         {
-            // Create new OrganizationUser (backward compatibility - for non-bulk invitations)
-            // Map UserRole to OrganizationRole
-            var organizationRole = invitation.TargetRole switch
-            {
-                UserRole.Student => OrganizationRole.Student,
-                UserRole.Teacher => OrganizationRole.Teacher,
-                UserRole.OrganizationAdmin => OrganizationRole.OrganizationAdmin,
-                _ => throw new InvalidOperationException($"Invalid role for organization user: {invitation.TargetRole}")
-            };
-
             orgUser = OrganizationUser.Create(
                 userId: user.Id,
                 organizationId: invitation.OrganizationId,
-                organizationRole: organizationRole,
+                organizationRole: invitation.TargetRole,
                 licenseType: invitation.LicenseType,
                 licenseAssignmentId: licenseAssignment.LicenseAssignmentId?.ToString(),
                 classId: invitation.ClassId,
@@ -257,7 +247,8 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
             FirstName = user.FirstName,
             LastName = user.LastName,
             FullName = $"{user.FirstName} {user.LastName}".Trim(),
-            Role = invitation.TargetRole,
+            Role = user.Role,
+            OrganizationRole = invitation.TargetRole,
             ProfilePictureUrl = request.ProfilePictureUrl,
             EmailConfirmed = user.EmailConfirmed,
             CreatedAt = user.CreatedAt,
@@ -293,37 +284,13 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
             var lastName = request.LastName ?? invitation.LastName ?? string.Empty;
 
             // Create new user based on role using factory methods
-            ApplicationUser newUser = invitation.TargetRole switch
-            {
-                UserRole.Student => Student.Create(
-                    id: Guid.NewGuid(),
-                    email: request.GoogleEmail,
-                    userName: request.GoogleEmail,
-                    firstName: firstName,
-                    lastName: lastName,
-                   dateOfBirth: DateTime.SpecifyKind(DateTime.UtcNow.Date.AddYears(-18), DateTimeKind.Utc),
-                    bio: null,
-                    major: null
-                ),
-                UserRole.Teacher => Teacher.Create(
-                    id: Guid.NewGuid(),
-                    email: request.GoogleEmail,
-                    userName: request.GoogleEmail,
-                    firstName: firstName,
-                    lastName: lastName,
-                    bio: null,
-                    specialization: null
-                ),
-                UserRole.OrganizationAdmin => User.Create(
-                    id: Guid.NewGuid(),
-                    email: request.GoogleEmail,
-                    userName: request.GoogleEmail,
-                    firstName: firstName,
-                    lastName: lastName,
-                    role: UserRole.Member // Platform role is always Member
-                ),
-                _ => throw new InvalidUserRoleException(invitation.TargetRole, "accept invitation")
-            };
+            var newUser = User.Create(
+                id: Guid.NewGuid(),
+                email: request.GoogleEmail,
+                userName: request.GoogleEmail,
+                firstName: firstName,
+                lastName: lastName,
+                role: UserRole.Member);
 
             // Set email as confirmed (Google SSO verified)
             newUser.EmailConfirmed = true;
@@ -336,7 +303,7 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
             }
 
             // Assign role
-            await _userManager.AddToRoleAsync(newUser, invitation.TargetRole.ToString());
+            await _userManager.AddToRoleAsync(newUser, UserRole.Member.ToString());
 
             _logger.LogInformation(
                 "Created new user {UserId} with role {Role} for email {Email}",

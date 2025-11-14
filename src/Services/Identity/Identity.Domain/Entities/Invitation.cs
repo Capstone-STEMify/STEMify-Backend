@@ -16,7 +16,7 @@ public class Invitation : BaseEntity<Guid>
     public InvitationStatus Status { get; private set; }
 
     // Target user configuration
-    public UserRole TargetRole { get; private set; } // Teacher, Student, OrganizationAdmin
+    public OrganizationRole TargetRole { get; private set; } // Student, Teacher, OrganizationAdmin
     public string LicenseType { get; private set; } = null!; // "Student", "Teacher", "OrganizationAdmin"
 
     // CSV import data
@@ -50,7 +50,7 @@ public class Invitation : BaseEntity<Guid>
     public static Invitation Create(
         int organizationId,
         string email,
-        UserRole targetRole,
+        OrganizationRole targetRole,
         string licenseType,
         Guid invitedBy,
         Guid? processedByJobId = null,

@@ -21,8 +21,11 @@ public class InviteSingleUserCommandValidator : AbstractValidator<InviteSingleUs
 
         RuleFor(x => x.Role)
             .IsInEnum()
-            .WithMessage("Role must be a valid user role")
-            .Must(role => role == UserRole.Student || role == UserRole.Teacher || role == UserRole.OrganizationAdmin)
+            .WithMessage("Role must be a valid organization role")
+            .Must(role =>
+                role == OrganizationRole.Student
+                || role == OrganizationRole.Teacher
+                || role == OrganizationRole.OrganizationAdmin)
             .WithMessage("Role must be Student, Teacher, or OrganizationAdmin");
 
         RuleFor(x => x.LicenseType)

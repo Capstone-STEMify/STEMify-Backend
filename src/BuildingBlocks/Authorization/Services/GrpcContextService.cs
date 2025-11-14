@@ -8,7 +8,6 @@ namespace BuildingBlocks.Authorization.Services;
 
 /// <summary>
 /// Service for extracting and forwarding organization context and permission claims in gRPC calls
-/// Per business requirement 10: gRPC between services must pass permission claims
 /// </summary>
 public class GrpcContextService : IGrpcContextService
 {

@@ -133,7 +133,7 @@ public class CsvParserService : ICsvParserService
             return null;
         }
 
-        if (!Enum.TryParse<UserRole>(roleStr, true, out var role))
+        if (!Enum.TryParse<OrganizationRole>(roleStr, true, out var role))
         {
             return null;
         }
@@ -198,9 +198,9 @@ public class CsvParserService : ICsvParserService
         }
 
         // Validate role is allowed for organization
-        if (row.Role != UserRole.Student
-            && row.Role != UserRole.Teacher
-            && row.Role != UserRole.OrganizationAdmin)
+        if (row.Role != OrganizationRole.Student
+            && row.Role != OrganizationRole.Teacher
+            && row.Role != OrganizationRole.OrganizationAdmin)
         {
             errors.Add($"Invalid role '{row.Role}' for organization user. Allowed: Student, Teacher, OrganizationAdmin");
         }

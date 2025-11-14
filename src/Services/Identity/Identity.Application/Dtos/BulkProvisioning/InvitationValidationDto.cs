@@ -13,7 +13,7 @@ public class InvitationValidationDto
     // Invitation details (if valid)
     public Guid? InvitationId { get; set; }
     public string InviteeEmail { get; set; } = string.Empty;
-    public UserRole? TargetRole { get; set; }
+    public OrganizationRole? TargetRole { get; set; }
     public int? OrganizationId { get; set; }
     public string? OrganizationName { get; set; }
     public string? FirstName { get; set; }

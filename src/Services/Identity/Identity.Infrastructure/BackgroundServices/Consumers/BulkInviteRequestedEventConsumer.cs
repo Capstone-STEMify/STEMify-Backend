@@ -9,6 +9,7 @@ using Identity.Domain.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Identity.Application.Common.Interfaces.Grpc;
 
 namespace Identity.Infrastructure.BackgroundServices.Consumers;
@@ -30,6 +31,10 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
     private readonly IUserRepository _userRepository;
     private readonly IOrganizationUserRepository _organizationUserRepository;
     private readonly Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> _userManager;
+    private static readonly JsonSerializerOptions CsvSerializationOptions = new()
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
 
     public BulkInviteRequestedEventConsumer(
         IBulkImportJobRepository jobRepository,
@@ -75,7 +80,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             IdentityMetrics.RecordBulkInvitationJob("processing");
 
             // 3. Deserialize CSV data
-            var csvRows = JsonSerializer.Deserialize<List<CsvInvitationRowData>>(job.CsvDataJson);
+            var csvRows = JsonSerializer.Deserialize<List<CsvInvitationRowData>>(job.CsvDataJson, CsvSerializationOptions);
             if (csvRows == null || !csvRows.Any())
             {
                 _logger.LogError("No CSV data found in job {JobId}", job.Id);
@@ -208,37 +213,13 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         var lastName = row.LastName ?? string.Empty;
                         var password = $"{Guid.NewGuid():N}aA!1"; // Temporary password
 
-                        ApplicationUser newUser = row.Role switch
-                        {
-                            UserRole.Student => Student.Create(
-                                id: Guid.NewGuid(),
-                                email: row.Email,
-                                userName: row.Email,
-                                firstName: firstName,
-                                lastName: lastName,
-                                dateOfBirth: DateTime.SpecifyKind(DateTime.UtcNow.Date.AddYears(-18), DateTimeKind.Utc),
-                                bio: null,
-                                major: null
-                            ),
-                            UserRole.Teacher => Teacher.Create(
-                                id: Guid.NewGuid(),
-                                email: row.Email,
-                                userName: row.Email,
-                                firstName: firstName,
-                                lastName: lastName,
-                                bio: null,
-                                specialization: null
-                            ),
-                            UserRole.OrganizationAdmin or UserRole.Admin => User.Create(
-                                id: Guid.NewGuid(),
-                                email: row.Email,
-                                userName: row.Email,
-                                firstName: firstName,
-                                lastName: lastName,
-                                role: row.Role
-                            ),
-                            _ => throw new ArgumentException($"Unsupported role for bulk invitation: {row.Role}")
-                        };
+                        var newUser = User.Create(
+                            id: Guid.NewGuid(),
+                            email: row.Email,
+                            userName: row.Email,
+                            firstName: firstName,
+                            lastName: lastName,
+                            role: UserRole.Member);
 
                         // User is created with Status = Pending (default from ApplicationUser constructor)
                         // EmailConfirmed = false (default)
@@ -249,7 +230,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                             throw new InvalidOperationException($"Failed to create user: {errors}");
                         }
 
-                        await _userManager.AddToRoleAsync(newUser, row.Role.ToString());
+                        await _userManager.AddToRoleAsync(newUser, UserRole.Member.ToString());
                         user = newUser;
 
                         _logger.LogInformation(
@@ -303,19 +284,10 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                     }
 
                     // Create OrganizationUser with Pending status (IsActive = false)
-                    // Map UserRole to OrganizationRole
-                    var organizationRole = row.Role switch
-                    {
-                        UserRole.Student => OrganizationRole.Student,
-                        UserRole.Teacher => OrganizationRole.Teacher,
-                        UserRole.OrganizationAdmin => OrganizationRole.OrganizationAdmin,
-                        _ => throw new InvalidOperationException($"Invalid role for organization user: {row.Role}")
-                    };
-
                     var orgUser = OrganizationUser.CreatePending(
                         organizationId: organizationId,
                         userId: user.Id,
-                        organizationRole: organizationRole,
+                        organizationRole: row.Role,
                         licenseType: licenseType,
                         licenseAssignmentId: licenseResult.LicenseAssignmentId?.ToString(),
                         subscriptionOrderId: subscriptionOrderIdToUse,
@@ -490,7 +462,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
 public class CsvInvitationRowData
 {
     public string Email { get; set; } = string.Empty;
-    public UserRole Role { get; set; }
+    public OrganizationRole Role { get; set; }
     public string LicenseType { get; set; } = string.Empty;
     public string? FirstName { get; set; }
     public string? LastName { get; set; }

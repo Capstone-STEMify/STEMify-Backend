@@ -144,10 +144,13 @@ public class UploadBulkInvitationCsvCommandHandler
             parseResult.ValidRowCount);
 
         // 4. Serialize CSV data to JSON for background worker
-        var csvDataJson = JsonSerializer.Serialize(parseResult.ValidRows, new JsonSerializerOptions
-        {
-            WriteIndented = false
-        });
+        var csvDataJson = JsonSerializer.Serialize(
+            parseResult.ValidRows,
+            new JsonSerializerOptions
+            {
+                WriteIndented = false,
+                Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+            });
 
         // 5. Create BulkImportJob entity (will publish domain events)
         var job = BulkImportJob.Create(

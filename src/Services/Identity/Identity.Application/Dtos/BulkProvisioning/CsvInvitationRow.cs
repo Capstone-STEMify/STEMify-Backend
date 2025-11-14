@@ -8,7 +8,7 @@ namespace Identity.Application.Dtos.BulkProvisioning;
 public class CsvInvitationRow
 {
     public string Email { get; set; } = string.Empty;
-    public UserRole Role { get; set; }
+    public OrganizationRole Role { get; set; }
     public string? FirstName { get; set; }
     public string? LastName { get; set; }
     public string? FullName { get; set; }
@@ -23,9 +23,9 @@ public class CsvInvitationRow
     {
         return Role switch
         {
-            UserRole.Student => "Student",
-            UserRole.Teacher => "Teacher",
-            UserRole.OrganizationAdmin => "OrganizationAdmin",
+            OrganizationRole.Student => "Student",
+            OrganizationRole.Teacher => "Teacher",
+            OrganizationRole.OrganizationAdmin => "OrganizationAdmin",
             _ => throw new InvalidOperationException($"Invalid role for organization user: {Role}")
         };
     }

@@ -12,7 +12,7 @@ public record InvitationCreatedEvent : DomainEvent
     public Guid InvitationId { get; init; }
     public int OrganizationId { get; init; }
     public string InviteeEmail { get; init; }
-    public UserRole TargetRole { get; init; }
+    public OrganizationRole TargetRole { get; init; }
     public string LicenseType { get; init; }
     public Guid? ProcessedByJobId { get; init; }
 
@@ -20,7 +20,7 @@ public record InvitationCreatedEvent : DomainEvent
         Guid invitationId,
         int organizationId,
         string inviteeEmail,
-        UserRole targetRole,
+        OrganizationRole targetRole,
         string licenseType,
         Guid? processedByJobId = null)
     {
