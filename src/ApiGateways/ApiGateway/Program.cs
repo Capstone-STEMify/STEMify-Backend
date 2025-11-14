@@ -1,6 +1,7 @@
 using ApiGateway.Extensions;
 using ApiGateway.Middleware;
 using BuildingBlocks.Authorization.Extensions;
+using BuildingBlocks.Authorization.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using OpenTelemetry.Metrics;
@@ -37,15 +38,10 @@ namespace ApiGateway
             builder.Services.AddOrganizationPermissions();
             
             builder.Services.AddScoped<IAuthorizationHandler, Handlers.GatewayOrganizationPermissionHandler>();
-            
-            builder.Services.AddOrganizationAuthorization(options =>
-            {
-                // Policies will be created dynamically from route metadata via AuthorizationPolicyConfigFilter
-                // This allows routes in appsettings.json to specify RequiredPermission
-            });
 
             builder.Services.AddAuthorization(options =>
             {
+                options.AddAllOrganizationPermissionPolicies();
 
                 options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
                 options.AddPolicy("StaffOnly", policy => policy.RequireRole("Staff"));
@@ -68,11 +64,6 @@ namespace ApiGateway
                 
                 options.AddPolicy("Management", policy => policy.RequireRole("Admin", "Staff"));
 
-                // ========================================
-                // OBSOLETE POLICIES - For backward compatibility
-                // These policies are deprecated but kept for migration period.
-                // They allow all platform roles since organization-level checks happen in services.
-                // ========================================
                 
                 // OBSOLETE: Use AdminOnly, StaffOnly, or MemberOnly instead
                 options.AddPolicy("TeacherOnly", policy => policy.RequireRole("Admin", "Staff", "Member"));

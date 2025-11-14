@@ -78,14 +78,14 @@ public class JwtOrganizationClaimsBuilder
     }
 
     /// <summary>
-    /// Build a single organization claim object
+    /// Build a single organization claim object    
     /// </summary>
     private object BuildOrganizationClaim(int organizationId, List<OrganizationUser> subscriptions)
     {
         return new
         {
-            OrganizationId = organizationId,
-            Subscriptions = subscriptions.Select(BuildSubscriptionClaim).ToList()
+            id = organizationId,
+            subscriptions = subscriptions.Select(BuildSubscriptionClaim).ToList()
         };
     }
 
@@ -94,23 +94,16 @@ public class JwtOrganizationClaimsBuilder
     /// </summary>
     private object BuildSubscriptionClaim(OrganizationUser orgUser)
     {
-        // Base subscription object
-        var subscription = new Dictionary<string, object>
-        {
-            { "SubscriptionId", orgUser.SubscriptionOrderId },
-            { "Role", orgUser.OrganizationRole },
-            { "ClassId", orgUser.ClassId ?? string.Empty },
-            { "IsActive", orgUser.IsActive }
-        };
-
-        // Add role-specific properties based on OrganizationRole
+        // Get role-specific properties
         var roleProperties = orgUser.GetRoleProperties();
-        foreach (var prop in roleProperties)
-        {
-            subscription[prop.Key] = prop.Value;
-        }
 
-        return subscription;
+        return new
+        {
+            id = orgUser.SubscriptionOrderId,
+            role = orgUser.OrganizationRole.ToString(),
+            properties = roleProperties,
+            isActive = orgUser.IsActive
+        };
     }
 
     /// <summary>

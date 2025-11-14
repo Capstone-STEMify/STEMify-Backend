@@ -520,26 +520,27 @@ public class OrganizationUser : BaseEntity<Guid>
 
     /// <summary>
     /// Get role-specific properties for JWT token
+    /// Returns properties with PascalCase keys 
     /// </summary>
     public Dictionary<string, object> GetRoleProperties()
     {
         var properties = new Dictionary<string, object>();
 
         if (!string.IsNullOrEmpty(Bio))
-            properties["bio"] = Bio;
+            properties["Bio"] = Bio;
 
         switch (OrganizationRole)
         {
             case Enums.OrganizationRole.Student:
                 if (StudentDateOfBirth.HasValue)
-                    properties["studentDateOfBirth"] = StudentDateOfBirth.Value;
+                    properties["StudentDateOfBirth"] = StudentDateOfBirth.Value;
                 if (!string.IsNullOrEmpty(StudentMajor))
-                    properties["studentMajor"] = StudentMajor;
+                    properties["StudentMajor"] = StudentMajor;
                 break;
 
             case Enums.OrganizationRole.Teacher:
                 if (!string.IsNullOrEmpty(TeacherSpecialization))
-                    properties["teacherSpecialization"] = TeacherSpecialization;
+                    properties["TeacherSpecialization"] = TeacherSpecialization;
                 break;
 
             case Enums.OrganizationRole.OrganizationAdmin:

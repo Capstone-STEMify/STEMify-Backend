@@ -191,16 +191,25 @@ public class PermissionService : IPermissionService
     // DTOs for deserializing organizations claim
     private class OrganizationData
     {
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
         public int OrganizationId { get; set; }
-        public string OrganizationName { get; set; } = string.Empty;
+        
+        [System.Text.Json.Serialization.JsonPropertyName("subscriptions")]
         public List<SubscriptionData>? Subscriptions { get; set; }
     }
 
     private class SubscriptionData
     {
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
         public int SubscriptionId { get; set; }
+        
+        [System.Text.Json.Serialization.JsonPropertyName("role")]
         public string Role { get; set; } = string.Empty;
-        public string ClassId { get; set; } = string.Empty;
+        
+        [System.Text.Json.Serialization.JsonPropertyName("properties")]
+        public Dictionary<string, object>? Properties { get; set; }
+        
+        [System.Text.Json.Serialization.JsonPropertyName("isActive")]
         public bool IsActive { get; set; }
     }
 

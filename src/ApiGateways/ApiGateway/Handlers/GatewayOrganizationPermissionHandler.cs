@@ -55,17 +55,6 @@ public class GatewayOrganizationPermissionHandler : AuthorizationHandler<Organiz
             return;
         }
 
-        // Check for platform-level admin bypass
-        var platformRole = user.FindFirst("platform_role")?.Value;
-        if (platformRole == "Admin")
-        {
-            _logger.LogInformation(
-                "Platform admin {UserId} granted permission {Permission} at gateway level",
-                userId, requirement.Permission);
-            context.Succeed(requirement);
-            return;
-        }
-
         // Extract organization and subscription context from headers
         var organizationContext = ExtractOrganizationContext(httpContext);
         if (organizationContext == null)
@@ -200,18 +189,28 @@ public class GatewayOrganizationPermissionHandler : AuthorizationHandler<Organiz
         return (organizationId, subscriptionId);
     }
 
+    // DTOs for deserializing organizations claim
     private class OrganizationData
     {
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
         public int OrganizationId { get; set; }
-        public string OrganizationName { get; set; } = string.Empty;
+        
+        [System.Text.Json.Serialization.JsonPropertyName("subscriptions")]
         public List<SubscriptionData>? Subscriptions { get; set; }
     }
 
     private class SubscriptionData
     {
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
         public int SubscriptionId { get; set; }
+        
+        [System.Text.Json.Serialization.JsonPropertyName("role")]
         public string Role { get; set; } = string.Empty;
-        public string ClassId { get; set; } = string.Empty;
+        
+        [System.Text.Json.Serialization.JsonPropertyName("properties")]
+        public Dictionary<string, object>? Properties { get; set; }
+        
+        [System.Text.Json.Serialization.JsonPropertyName("isActive")]
         public bool IsActive { get; set; }
     }
 }

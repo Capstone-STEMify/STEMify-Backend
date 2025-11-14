@@ -15,6 +15,7 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped<IPermissionService, PermissionService>();
         services.AddScoped<IAuthorizationHandler, OrganizationPermissionHandler>();
+        services.AddScoped<IGrpcContextService, GrpcContextService>();
 
         services.AddScoped<OrganizationContext>();
 

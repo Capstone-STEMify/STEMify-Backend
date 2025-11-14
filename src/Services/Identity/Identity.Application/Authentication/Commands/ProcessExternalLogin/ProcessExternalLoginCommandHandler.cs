@@ -225,32 +225,17 @@ public class ProcessExternalLoginCommandHandler
             counter++;
         }
 
-        // Create user based on role (using TPT pattern)
-        ApplicationUser newUser = defaultRole switch
-        {
-            UserRole.Teacher
-                => Teacher.Create(
-                    Guid.NewGuid(),
-                    externalLoginInfo.Email,
-                    userName,
-                    externalLoginInfo.FirstName,
-                    externalLoginInfo.LastName,
-                    bio: null,
-                    specialization: null
-                ),
-            UserRole.Student
-                => Student.Create(
-                    Guid.NewGuid(),
-                    externalLoginInfo.Email,
-                    userName,
-                    externalLoginInfo.FirstName,
-                    externalLoginInfo.LastName,
-                    DateTime.UtcNow.Date.AddYears(-18), // Default age 18
-                    bio: null,
-                    major: null
-                ),
-            _ => throw new InvalidUserRoleException(defaultRole, "create user from external login")
-        };
+        // Per business requirement 2.2: Google Login only sets AspNetRole = Member
+        // Organization roles are determined by OrganizationUser, not platform role
+        // Always create User entity with Member role for external logins
+        var newUser = User.Create(
+            Guid.NewGuid(),
+            externalLoginInfo.Email,
+            userName,
+            externalLoginInfo.FirstName ?? string.Empty,
+            externalLoginInfo.LastName ?? string.Empty,
+            UserRole.Member 
+        );
 
         // Create user without password (external login)
         var createResult = await _userManager.CreateAsync(newUser);
@@ -282,8 +267,8 @@ public class ProcessExternalLoginCommandHandler
             return null;
         }
 
-        // Add user to role
-        var roleResult = await _userManager.AddToRoleAsync(newUser, defaultRole.ToString());
+        // Add user to role 
+        var roleResult = await _userManager.AddToRoleAsync(newUser, UserRole.Member.ToString());
         if (!roleResult.Succeeded)
         {
             var errors = string.Join(", ", roleResult.Errors.Select(e => e.Description));
