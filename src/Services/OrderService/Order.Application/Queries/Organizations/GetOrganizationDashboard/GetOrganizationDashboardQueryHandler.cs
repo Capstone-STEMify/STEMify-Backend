@@ -431,7 +431,9 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
                         Id = classroom.Id,
                         Name = classroom.Name,
                         PassRate = passRate,
-                        AverageScore = averageScore
+                        AverageScore = averageScore,
+                        CurriculumCode = classroomDetail.Curriculum.Code,
+                        CurriculumTitle = classroomDetail.Curriculum.Title
                     });
                 }
             }
