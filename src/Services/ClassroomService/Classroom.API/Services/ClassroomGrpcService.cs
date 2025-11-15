@@ -1,6 +1,7 @@
 ﻿using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Features.Classrooms.Commands.DeleteClassroom;
 using Classroom.Application.Features.Classrooms.Queries.GetClassroomById;
+using Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule;
 using Classroom.Application.Queries.Classrooms;
 using Grpc.Core;
 using MediatR;
@@ -88,6 +89,15 @@ namespace Classroom.API.Services
 
             var response = new DeleteClassroomResponse { Success = result };
             return response;
+        }
+
+        public async override Task<GrpcClassroomScheduleResponse> GetClassroomSchedule(GetClassroomRequest request, ServerCallContext context)
+        {
+            var query = new GetClassroomScheduleQuery
+            {
+                ClassroomId = request.Id
+            };
+            return await _mediator.Send(query);
         }
     }
 }

@@ -164,6 +164,13 @@ message CourseResponse {
     google.protobuf.Int32Value kitId = 25;
 }
 
+message GrpcLessonModel {
+    int32 id = 1;
+    string title = 2;
+    int32 duration = 3;
+    repeated int32 sectionIds = 4;
+}
+
 message CourseDetail {
     int32 id = 1;
     string title = 2;
@@ -185,7 +192,7 @@ message CourseDetail {
     repeated string topicNames = 18;
     repeated string skillNames = 19;
     repeated string standardNames = 20;
-    repeated int32 lessonIds = 21;
+    repeated GrpcLessonModel lessons = 21;
     string code = 22;
     string createdByUserName = 23;
     repeated int32 curriculumIds = 24;

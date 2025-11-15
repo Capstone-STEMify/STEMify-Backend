@@ -101,7 +101,7 @@ namespace Resource.Application.Handlers.Curriculum
                 Title = curriculum.Title,
                 ImageUrl = curriculum.ImageUrl,
                 Description = curriculum.Description,
-                Status = (CurriculumStatus)curriculum.Status,
+                Status = curriculum.Status.ToString(),
                 CreatedByUserId = curriculum.CreatedByUserId.ToString(),
                 ApprovedByUserId = curriculum.ApprovedByUserId?.ToString(),
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(

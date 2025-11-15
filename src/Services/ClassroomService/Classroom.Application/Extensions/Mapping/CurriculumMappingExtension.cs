@@ -18,7 +18,8 @@ namespace Classroom.Application.Extensions.Mapping
                 Description = response.Description,
                 ImageUrl = response.ImageUrl,
                 Code = response.Code,
-                Courses = response.Courses.Select(c => new Classroom.Application.Models.ClassroomModels.CourseDetail
+                Duration = response.Duration,
+                Courses = response.Courses.Select(c => new Models.ClassroomModels.CourseDetail
                 {
                     Id = c.Id,
                     Title = c.Title,
@@ -26,7 +27,14 @@ namespace Classroom.Application.Extensions.Mapping
                     Code = c.Code,
                     OrderIndex = c.CourseOrderIndex,
                     ImageUrl = c.ImageUrl,
-                    Status = c.Status
+                    Status = c.Status,
+                    Duration = c.Duration,
+                    Lessons = c.Lessons.Select(l => new LessonModel
+                    {
+                        Id = l.Id,
+                        Title = l.Title,
+                        Duration = l.Duration,
+                    }).ToList(),
                 }).ToList(),
             };
         }

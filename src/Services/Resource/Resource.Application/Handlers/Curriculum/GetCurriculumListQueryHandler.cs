@@ -20,45 +20,36 @@ namespace Resource.Application.Handlers.Curriculum
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var spec = new CurriculumWithIncludesSpecification();
-                var curriculums = await _unitOfWork.Curriculums.GetAllAsync(spec, cancellationToken);
+            var spec = new CurriculumWithIncludesSpecification();
+            var curriculums = await _unitOfWork.Curriculums.GetAllAsync(spec, cancellationToken);
 
-                var list = new CurriculumList();
-                foreach (var curriculum in curriculums)
+            var list = new CurriculumList();
+            foreach (var curriculum in curriculums)
+            {
+                var response = new CurriculumResponse
                 {
-                    var response = new CurriculumResponse
-                    {
-                        Id = curriculum.Id,
-                        Title = curriculum.Title,
-                        ImageUrl = curriculum.ImageUrl,
-                        Description = curriculum.Description,
-                        Status = (CurriculumStatus)curriculum.Status,
-                        CourseCount = curriculum.CurriculumCourses.Count,
-                        CreatedByUserId = curriculum.CreatedByUserId.ToString(),
-                        CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                            curriculum.CreatedDate
-                        ),
-                        LastModifiedDate =
-                            curriculum.LastModifiedDate != null
-                                ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                    curriculum.LastModifiedDate.Value
-                                )
-                                : null,
-                    };
-                    list.Curriculums.Add(response);
-                }
+                    Id = curriculum.Id,
+                    Title = curriculum.Title,
+                    ImageUrl = curriculum.ImageUrl,
+                    Description = curriculum.Description,
+                    Status = curriculum.Status.ToString(),
+                    CourseCount = curriculum.CurriculumCourses.Count,
+                    Duration = curriculum.CurriculumCourses.Sum(cc => cc.Course?.Duration ?? 0),
+                    CreatedByUserId = curriculum.CreatedByUserId.ToString(),
+                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                        curriculum.CreatedDate
+                    ),
+                    LastModifiedDate =
+                        curriculum.LastModifiedDate != null
+                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                                curriculum.LastModifiedDate.Value
+                            )
+                            : null,
+                };
+                list.Curriculums.Add(response);
+            }
 
-                return list;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the curriculum list: {ex.Message}",
-                    ex
-                );
-            }
+            return list;
         }
     }
 }

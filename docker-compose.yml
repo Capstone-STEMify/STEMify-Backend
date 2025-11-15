@@ -293,7 +293,11 @@ services:
       - OTEL_SERVICE_NAME=identity-api-service
       - OTEL_RESOURCE_ATTRIBUTES=service.name=identity-api-service,service.version=1.0.0
       - GrpcServices__OrderService__Address=http://order-service:5006
-      - BackendUrl=${IDENTITY_BACKEND_URL:-http://localhost:5000}
+      # Google Authentication
+      - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID}
+      - Authentication__Google__ClientSecret=${GOOGLE_CLIENT_SECRET}
+      - Authentication__Google__RedirectUri=${GOOGLE_REDIRECT_URI}
+      - BackendUrl=${IDENTITY_BACKEND_URL:-http://localhost:6001}
     ports:
       - 7002:80
       - 5002:5002

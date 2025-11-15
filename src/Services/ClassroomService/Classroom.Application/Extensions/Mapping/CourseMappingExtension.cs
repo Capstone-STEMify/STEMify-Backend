@@ -18,9 +18,14 @@ namespace Classroom.Application.Extensions.Mapping
                 ImageUrl = response.ImageUrl,
                 Duration = response.Duration,
                 AgeRangeLabel = response.AgeRangeLabel,
-                LessonIds = response.LessonIds,
                 Code = response.Code,
-                QuizIds = response.QuizIds
+                QuizIds = response.QuizIds,
+                Lessons = response.Lessons.Select(lesson => new LessonModel
+                {
+                    Id = lesson.Id,
+                    Title = lesson.Title,
+                    SectionIds = lesson.SectionIds,
+                }).ToList()
             };
         }
     }

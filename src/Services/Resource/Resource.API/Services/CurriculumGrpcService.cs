@@ -3,6 +3,7 @@ using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Curriculum;
 using Resource.Application.Queries.Curriculum;
+using Shared.Extensions;
 using Shared.Protos.Resource;
 
 namespace Resource.API.Services
@@ -77,29 +78,18 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateCurriculumCommand
             {
-                var command = new UpdateCurriculumCommand
-                {
-                    Id = request.Id,
-                    Title = request.Title,
-                    Code = request.Code,
-                    ImageBytes = request.Image?.ToByteArray(),
-                    Description = request.Description,
-                    Status =
-                        request.Status == CurriculumStatus.StatusUnspecified ? null : request.Status,
-                };
+                Id = request.Id,
+                Title = request.Title,
+                Code = request.Code,
+                ImageBytes = request.Image?.ToByteArray(),
+                Description = request.Description,
+                Status = request.Status.ToEnumOrNull<Domain.Enums.CurriculumStatus>(),
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "UpdateCurriculum failed for ID {CurriculumId}", request.Id);
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateCurriculum failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<Empty> DeleteCurriculum(

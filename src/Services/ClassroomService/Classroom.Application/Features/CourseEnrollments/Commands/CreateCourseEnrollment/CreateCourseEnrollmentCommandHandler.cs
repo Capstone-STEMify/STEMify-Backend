@@ -97,12 +97,12 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
             //    }, ct);
             //});
 
-            foreach (var lessonId in course.LessonIds)
+            foreach (var lesson in course.Lessons)
             {
                 await _mediator.Send(new CreateLessonProgressCommand
                 {
                     CourseEnrollmentId = courseEnrollment.Id,
-                    LessonId = lessonId,
+                    LessonId = lesson.Id,
                     Status = ProgressStatus.InProgress
                 });
             }

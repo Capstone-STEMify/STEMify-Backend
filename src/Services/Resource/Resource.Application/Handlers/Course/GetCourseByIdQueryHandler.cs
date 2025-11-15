@@ -102,8 +102,13 @@ namespace Resource.Application.Handlers.Course
                     .Distinct() ?? Enumerable.Empty<string>()
             );
 
-            response.LessonIds.AddRange(
-                course.Lessons?.Select(l => l.Id) ?? Enumerable.Empty<int>()
+            response.Lessons.AddRange(
+                course.Lessons?.Select(l => new GrpcLessonModel
+                {
+                    Id = l.Id,
+                    Title = l.Title,
+                    SectionIds = { l.Sections.Select(s => s.Id) }
+                }) ?? []
             );
 
             response.CurriculumIds.AddRange(
