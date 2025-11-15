@@ -25,4 +25,17 @@ namespace Classroom.Application.Specifications.CourseEnrollments
                 .Where(e => e.Id == enrollmentId);
         }
     }
+    public class GetStudentCourseProgressByClassroomIdSpecification : Specification<CourseEnrollment>
+    {
+        public GetStudentCourseProgressByClassroomIdSpecification(int classroomId, int courseId)
+        {
+            Query
+            .Where(ce => ce.CourseId == courseId &&
+                         ce.CurriculumEnrollment != null &&
+                         ce.CurriculumEnrollment.ClassroomId == classroomId)
+            .Include(ce => ce.CurriculumEnrollment!)
+            .Include(ce => ce.LessonProgress)
+                .ThenInclude(lp => lp.SectionProgress);
+        }
+    }
 }

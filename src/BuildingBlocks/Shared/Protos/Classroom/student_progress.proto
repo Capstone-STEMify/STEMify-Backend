@@ -31,6 +31,11 @@ service GrpcStudentProgress {
 			get: "/api/student-progress/sections"
 		};
 	}
+	rpc GetStudentProgressByClassroomId (GetStudentProgressByClassroomIdRequest) returns (GrpcClassroomStudentProgressResponse) {
+		option (google.api.http) = {
+			get: "/api/classrooms/{classroomId}/student-progress"
+		};
+	}
 }
 
 message UpdateLessonProgressRequest {
@@ -59,6 +64,7 @@ message LessonProgressModel {
 	int32 lessonId = 2;
 	string status = 3;
 	google.protobuf.Timestamp completedAt = 4;
+	repeated SectionProgressModel sectionProgresses = 5;
 }
 message SectionProgressModel {
 	int32 id = 1;
@@ -67,6 +73,31 @@ message SectionProgressModel {
 	google.protobuf.Timestamp completedAt = 4;
 	google.protobuf.Int32Value studentQuizId = 5;
 	google.protobuf.Int32Value studentAssignmentId = 6;
+}
+
+message GetStudentProgressByClassroomIdRequest {
+	int32 classroomId = 1;
+	int32 courseId = 2;
+}
+
+message Lesson {
+  int32 lessonId = 1;
+  string lessonTitle = 2;
+  repeated int32 sectionIds = 3;
+}
+
+message StudentProgress {
+	string studentId = 1;
+	string studentName = 2;
+	int32 courseEnrollmentId = 3;
+	repeated LessonProgressModel lessonProgresses = 4;
+}
+
+message GrpcClassroomStudentProgressResponse {
+	int32 courseId = 1;
+	int32 classroomId = 2;
+	repeated Lesson lessons = 3;
+	repeated StudentProgress StudentProgress = 4;
 }
 
 message GrpcLessonProgressResponse {

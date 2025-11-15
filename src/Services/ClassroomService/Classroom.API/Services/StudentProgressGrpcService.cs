@@ -1,6 +1,7 @@
 ﻿using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
 using Classroom.Application.Features.StudentProgress.Queries.GetLessonProgress;
 using Classroom.Application.Features.StudentProgress.Queries.GetSectionProgress;
+using Classroom.Application.Features.StudentProgress.Queries.GetStudentProgressByClassroomId;
 using Grpc.Core;
 using MediatR;
 using ServiceStack;
@@ -132,6 +133,16 @@ namespace Classroom.API.Services
                 },
             };
             return response;
+        }
+
+        public async override Task<GrpcClassroomStudentProgressResponse> GetStudentProgressByClassroomId(GetStudentProgressByClassroomIdRequest request, ServerCallContext context)
+        {
+            var query = new GetStudentProgressByClassroomIdQuery
+            {
+                ClassroomId = request.ClassroomId,
+                CourseId = request.CourseId
+            };
+            return await _mediator.Send(query);
         }
     }
 }
