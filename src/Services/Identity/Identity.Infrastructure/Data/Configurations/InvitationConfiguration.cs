@@ -92,6 +92,9 @@ public class InvitationConfiguration : IEntityTypeConfiguration<Invitation>
         builder.Property(i => i.ProcessedByJobId)
             .HasComment("Bulk import job ID that created this invitation");
 
+        builder.Property(i => i.ScheduledSendDate)
+            .HasComment("Date when email should be sent (for scheduled invitations). If null, email should be sent immediately");
+
         builder.Property(i => i.CreatedAt)
             .IsRequired()
             .HasComment("Invitation creation timestamp");
@@ -111,5 +114,10 @@ public class InvitationConfiguration : IEntityTypeConfiguration<Invitation>
 
         builder.HasIndex(i => i.AcceptedUserId)
             .HasDatabaseName("IX_Invitations_AcceptedUserId");
+
+        // Index for scheduled email job queries
+        builder.HasIndex(i => new { i.ScheduledSendDate, i.Status })
+            .HasDatabaseName("IX_Invitations_ScheduledSendDate_Status")
+            .HasFilter("\"ScheduledSendDate\" IS NOT NULL");
     }
 }

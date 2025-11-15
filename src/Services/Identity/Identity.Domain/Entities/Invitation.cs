@@ -30,10 +30,13 @@ public class Invitation : BaseEntity<Guid>
     public int? SubscriptionOrderId { get; private set; }
 
     // Metadata
-    public Guid InvitedBy { get; private set; }     public DateTime InvitedAt { get; private set; }
+    public Guid InvitedBy { get; private set; }
+    public DateTime InvitedAt { get; private set; }
     public DateTime ExpiresAt { get; private set; }
 
-    // Audit fields for tracking lifecycle
+    
+    public DateTime? ScheduledSendDate { get; private set; }
+
     public DateTime? SentAt { get; private set; } 
     public DateTime? AcceptedAt { get; private set; } 
     public Guid? AcceptedUserId { get; private set; } 
@@ -60,7 +63,8 @@ public class Invitation : BaseEntity<Guid>
         string? classId = null,
         string? externalId = null,
         int? subscriptionOrderId = null,
-        int expirationDays = 7)
+        int expirationDays = 7,
+        DateTime? scheduledSendDate = null)
     {
         var invitation = new Invitation
         {
@@ -80,6 +84,7 @@ public class Invitation : BaseEntity<Guid>
             InvitedBy = invitedBy,
             InvitedAt = DateTime.UtcNow,
             ExpiresAt = DateTime.UtcNow.AddDays(expirationDays),
+            ScheduledSendDate = scheduledSendDate,
             ProcessedByJobId = processedByJobId,
             RetryCount = 0,
             CreatedAt = DateTime.UtcNow,
@@ -246,5 +251,18 @@ public class Invitation : BaseEntity<Guid>
     public bool IsBulkImport()
     {
         return ProcessedByJobId.HasValue;
+    }
+
+    public bool IsScheduled()
+    {
+        return ScheduledSendDate.HasValue && ScheduledSendDate.Value > DateTime.UtcNow;
+    }
+
+    public bool ShouldSendToday()
+    {
+        if (!ScheduledSendDate.HasValue)
+            return false; 
+
+        return ScheduledSendDate.Value.Date <= DateTime.UtcNow.Date;
     }
 }
