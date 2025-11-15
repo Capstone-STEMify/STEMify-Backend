@@ -77,7 +77,6 @@ public static class DependencyInjection
         // services.AddScoped<IEfUnitOfWork<ApplicationDbContext>, EfUnitOfWork<ApplicationDbContext>>();
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
 
-        // Identity Framework Configuration
         services
             .AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {

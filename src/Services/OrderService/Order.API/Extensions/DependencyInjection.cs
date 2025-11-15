@@ -11,8 +11,7 @@ namespace Order.API.Extensions
             IConfiguration config
         )
         {
-            {
-                services.AddDataProtection();
+            services.AddDataProtection();
 
                 services.AddRouting(opt => opt.LowercaseUrls = true);
 
@@ -23,7 +22,9 @@ namespace Order.API.Extensions
 
                     x.UsingRabbitMq((context, cfg) =>
                     {
-                        var rabbitUrl = config["RabbitMq:Url"] ?? config.GetConnectionString("messaging") ?? "amqp://guest:guest@localhost:5672";
+                        var rabbitUrl = config.GetConnectionString("messaging") 
+                            ?? config["RabbitMq:Url"] 
+                            ?? "amqp://guest:guest@localhost:5672";
                         cfg.Host(new Uri(rabbitUrl));
 
                        cfg.ConfigureEndpoints(context);
@@ -34,8 +35,7 @@ namespace Order.API.Extensions
                     options.Interceptors.Add<GrpcExceptionInterceptor>();
                 });
 
-                return services;
-            }
+            return services;
         }
     }
 }

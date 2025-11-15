@@ -1,3 +1,4 @@
+using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,7 @@ public class ExpiredInvitationCleanupService : BackgroundService
 
         try
         {
+            await WaitForDatabaseInitializationAsync(stoppingToken);
 
             // Run once on startup after DB is ready
             await CleanupExpiredInvitationsAsync(stoppingToken);
@@ -66,7 +68,26 @@ public class ExpiredInvitationCleanupService : BackgroundService
         _logger.LogInformation("ExpiredInvitationCleanupService stopped");
     }
 
-    
+    private async Task WaitForDatabaseInitializationAsync(CancellationToken cancellationToken)
+    {
+        using var scope = _serviceProvider.CreateScope();
+        var dbInitService = scope.ServiceProvider.GetService<IDatabaseInitializationService>();
+
+        if (dbInitService == null)
+        {
+            return;
+        }
+
+        try
+        {
+            
+            await dbInitService.WaitUntilInitializedAsync(cancellationToken);
+            }
+        
+        catch (Exception ex)
+        {
+            }
+    }
 
     private async Task CleanupExpiredInvitationsAsync(CancellationToken cancellationToken)
     {

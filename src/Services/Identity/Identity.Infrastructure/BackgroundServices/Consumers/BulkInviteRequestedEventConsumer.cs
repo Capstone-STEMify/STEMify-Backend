@@ -339,12 +339,6 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                     {
                         failureCount++;
                         job.RecordFailure(row.Email, ex.Message);
-
-                        _logger.LogWarning(ex,
-                            "Failed to process invitation for {Email} after {Retries} attempts (Job: {JobId})",
-                            row.Email,
-                            MaxRetries,
-                            job.Id);
                     }
                     else
                     {
@@ -406,7 +400,6 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         "Failed to send email for invitation {Email} (Job: {JobId}). Invitation saved but email not sent.",
                         invitation.InviteeEmail.Value,
                         job.Id);
-                    // Continue with other invitations even if one email fails
                 }
             }
             if (emailSentCount > 0)
