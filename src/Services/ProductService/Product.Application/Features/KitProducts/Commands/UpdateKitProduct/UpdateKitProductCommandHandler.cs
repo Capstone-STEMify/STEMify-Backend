@@ -34,14 +34,8 @@ namespace Product.Application.Features.KitProducts.Commands.UpdateKitProduct
                 kit.Dimensions = request.Dimensions;
             if (request.Weight.HasValue)
                 kit.Weight = request.Weight.Value;
-            if (request.StockQuantity.HasValue)
-                kit.StockQuantity = request.StockQuantity.Value;
-            if (request.IsPreOrder.HasValue)
-                kit.IsPreOrder = request.IsPreOrder.Value;
             if (request.AgeRangeId.HasValue)
                 kit.AgeRangeId = request.AgeRangeId.Value;
-            if (request.Price.HasValue)
-                kit.Price = request.Price.Value;
             if (request.Status.HasValue)
                 kit.Status = request.Status.Value;
 

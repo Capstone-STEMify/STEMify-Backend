@@ -16,5 +16,20 @@ namespace Classroom.Application.Specifications.StudentAssignment
                      .ThenInclude(sq => sq.AssignmentQuestionAttempts)
                         .ThenInclude(qqa => qqa.RubricScores);
         }
+
+    }
+    public class GetStudentAssignmentsByAssignmentIdSpecification : Specification<Domain.Entities.StudentAssignment>
+    {
+        public GetStudentAssignmentsByAssignmentIdSpecification(int assignmentId, int classroomId)
+        {
+            Query.Where(a => a.AssignmentId == assignmentId &&
+            a.StudentSectionProgress.LessonProgress.CourseEnrollment.CurriculumEnrollment != null &&
+            a.StudentSectionProgress.LessonProgress.CourseEnrollment.CurriculumEnrollment.ClassroomId == classroomId)
+                .Include(a => a.AssignmentAttempts)
+                .Include(a => a.StudentSectionProgress)
+                    .ThenInclude(sp => sp.LessonProgress)
+                        .ThenInclude(lp => lp.CourseEnrollment)
+                            .ThenInclude(ce => ce.CurriculumEnrollment);
+        }
     }
 }

@@ -219,7 +219,8 @@ namespace Emulator.API.Services
                 Visibility = request.Visibility,
                 OrderBy = sortBy,
                 SortDirection = sortDir,
-                Tags = request.Tags.ToList()
+                Tags = request.Tags.ToList(),
+                CreatedByUserId = request.UserId
             };
 
 

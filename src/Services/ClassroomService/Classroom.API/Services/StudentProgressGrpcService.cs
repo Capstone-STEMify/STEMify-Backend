@@ -71,6 +71,7 @@ namespace Classroom.API.Services
                     CompletedAt = e.CompletedAt?.ToUtcTimestamp(),
                     Status = e.Status,
                     StudentQuizId = e.StudentQuizId,
+                    StudentAssignmentId = e.StudentAssignmentId,
                 })
             );
 

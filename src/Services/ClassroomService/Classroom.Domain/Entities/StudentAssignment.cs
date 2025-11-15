@@ -16,7 +16,7 @@ namespace Classroom.Domain.Entities
         public StudentAssignmentStatus Status { get; set; } = StudentAssignmentStatus.Assigned;
 
         /// Navigation properties
-        public virtual StudentSectionProgress? StudentSectionProgress { get; set; }
+        public virtual StudentSectionProgress StudentSectionProgress { get; set; } = null!;
         public virtual ICollection<AssignmentAttempt> AssignmentAttempts { get; set; } = [];
     }
 }

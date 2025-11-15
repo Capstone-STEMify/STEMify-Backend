@@ -19,6 +19,11 @@ service GrpcStudentAssignment {
 			get: "/api/student-assignments"
 		};
 	}
+	rpc GetStudentAssignmentByAssignmentId (GetStudentAssignmentByAssignmentIdRequest) returns (GrpcAssignmentStatisticResponse) {
+		option (google.api.http) = {
+			get: "/api/classrooms/{classroomId}/assignments/{assignmentId}/student-assignments"
+		};
+	}
 }
 
 message GetStudentAssignmentByIdRequest {
@@ -30,6 +35,11 @@ message GetStudentAssignmentParams {
 	google.protobuf.Int32Value pageSize = 2;
 	google.protobuf.StringValue status = 3;
 	int32 classroomId = 4;
+}
+
+message GetStudentAssignmentByAssignmentIdRequest {
+	int32 assignmentId = 1;
+	int32 classroomId = 2;
 }
 
 message GrpcStudentAssignmentResponse {

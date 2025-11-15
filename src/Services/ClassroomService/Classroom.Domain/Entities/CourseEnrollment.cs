@@ -15,7 +15,7 @@ namespace Classroom.Domain.Entities
         public int ProgressPercentage { get; set; } = 0;
 
         public virtual Certificate? Certificate { get; set; }
-        public virtual CurriculumEnrollment CurriculumEnrollment { get; set; } = null!;
+        public virtual CurriculumEnrollment? CurriculumEnrollment { get; set; } 
         public virtual ICollection<StudentLessonProgress> LessonProgress { get; set; } = [];
     }
 }

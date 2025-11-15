@@ -49,6 +49,7 @@ message CreateClassroomRequest {
 	int32 curriculumId = 8;
 	int32 organizationSubscriptionOrderId = 9;
 	repeated string studentIds = 10;
+	string classCode = 11;
 }
 
 message UpdateClassroomRequest {
@@ -61,6 +62,7 @@ message UpdateClassroomRequest {
 	google.protobuf.StringValue coverImageUrl = 7;
 	google.protobuf.StringValue teacherId = 8;
 	google.protobuf.Int32Value curriculumId = 9;
+	google.protobuf.StringValue classCode = 10;
 }
 
 message DeleteClassroomRequest {

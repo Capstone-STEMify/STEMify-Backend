@@ -44,6 +44,9 @@ class DocumentProcessor:
         # Level 4: Question Level
         documents.extend(self._create_question_chunks(data))
         
+        # Level 5: Virtual/Analytics Documents (for intent-based queries)
+        documents.extend(self._create_virtual_analytics_documents(data))
+        
         logger.info(f"Processed {len(documents)} documents from classroom data")
         return documents
     
@@ -412,12 +415,406 @@ class DocumentProcessor:
                             "question_id": qa.get("question_id")
                         }
                     },
-                    "confidence_score": 0.85,  # Slightly lower for question-level
+                    "confidence_score": 0.85, 
                     "document_id": f"question_{qa.get('question_id', 'unknown')}_attempt_{attempt['id']}"
                 }
                 
                 documents.append(doc)
         
+        return documents
+    
+    def _create_virtual_analytics_documents(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """
+        Create virtual/analytics documents for intent-based queries
+        
+        These documents help answer questions like:
+        - "Which students need help?"
+        - "What topics are students performing poorly on?"
+        - "Which students are struggling?"
+        """
+        documents = []
+        classroom = data.get("classroom", {})
+        classroom_id = str(classroom.get("id", "unknown"))
+        students = data.get("students", [])
+        
+        # Get attempts from data structure
+        quiz_attempts = data.get("quizzes", {}).get("quiz_attempts", [])
+        assignment_attempts = data.get("assignments", {}).get("assignment_attempts", [])
+        student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
+        student_assignments = data.get("assignments", {}).get("student_assignments", [])
+        
+        # Build student_id -> student_name mapping
+        student_map = {
+            s.get("student_id", s.get("id", "")): s.get("student_name", s.get("name", "unknown"))
+            for s in students
+        }
+        
+        # Calculate student performance metrics
+        student_metrics = {}  # student_id -> {avg_score, completion_rate, attempt_count}
+        
+        for attempt in quiz_attempts:
+            student_quiz = next(
+                (sq for sq in student_quizzes if sq["id"] == attempt.get("student_quiz_id")),
+                None
+            )
+            if not student_quiz:
+                continue
+            
+            student_id = student_quiz.get("student_id")
+            if student_id not in student_metrics:
+                student_metrics[student_id] = {
+                    "scores": [],
+                    "attempt_count": 0
+                }
+            
+            score = attempt.get("score", 0)
+            if isinstance(score, (int, float)) and score > 0:
+                student_metrics[student_id]["scores"].append(float(score))
+            student_metrics[student_id]["attempt_count"] += 1
+        
+        for attempt in assignment_attempts:
+            student_assignment = next(
+                (sa for sa in student_assignments if sa["id"] == attempt.get("student_assignment_id")),
+                None
+            )
+            if not student_assignment:
+                continue
+            
+            student_id = student_assignment.get("student_id")
+            if student_id not in student_metrics:
+                student_metrics[student_id] = {
+                    "scores": [],
+                    "attempt_count": 0
+                }
+            
+            score = attempt.get("score", 0)
+            if isinstance(score, (int, float)) and score > 0:
+                student_metrics[student_id]["scores"].append(float(score))
+            student_metrics[student_id]["attempt_count"] += 1
+        
+        # Calculate averages
+        for student_id, metrics in student_metrics.items():
+            if metrics["scores"]:
+                metrics["average_score"] = sum(metrics["scores"]) / len(metrics["scores"])
+            else:
+                metrics["average_score"] = 1.0  # No scores = assume good
+            
+            # Completion rate: attempt_count / expected (assume 5 expected)
+            metrics["completion_rate"] = min(metrics["attempt_count"] / 5.0, 1.0) if metrics["attempt_count"] > 0 else 0.0
+        
+        # 1. Students needing help (low performance or low engagement)
+        students_needing_help = []
+        for student_id, metrics in student_metrics.items():
+            avg_score = metrics.get("average_score", 1.0)
+            completion_rate = metrics.get("completion_rate", 1.0)
+            
+            if avg_score < 0.6 or completion_rate < 0.5:
+                students_needing_help.append({
+                    "student_id": student_id,
+                    "student_name": student_map.get(student_id, "unknown"),
+                    "average_score": avg_score,
+                    "completion_rate": completion_rate,
+                    "reason": "low_performance" if avg_score < 0.6 else "low_engagement"
+                })
+        
+        if students_needing_help:
+            content = f"Students needing extra help in classroom {classroom_id}: "
+            content += ", ".join([
+                f"{s['student_name']} (score: {s['average_score']:.2f}, completion: {s['completion_rate']:.2f})"
+                for s in students_needing_help[:10]  # Limit to top 10
+            ])
+            if len(students_needing_help) > 10:
+                content += f" and {len(students_needing_help) - 10} more students."
+            
+            documents.append({
+                "content": content,
+                "metadata": {
+                    "document_type": "analytics_students_need_help",
+                    "classroom_id": classroom_id,
+                    "student_count": len(students_needing_help),
+                    "students": students_needing_help[:10],  # Store top 10
+                    "intent_keywords": ["need help", "cần hỗ trợ", "cần giúp", "extra help"]
+                },
+                "provenance": {
+                    "source": "analytics_virtual",
+                    "source_id": f"analytics_need_help_{classroom_id}",
+                    "extracted_at": datetime.utcnow().isoformat(),
+                    "data_version": "1.0",
+                    "extraction_method": "rule_based_analytics"
+                },
+                "confidence_score": 0.9,  # High confidence for rule-based analytics
+                "document_id": f"analytics_need_help_{classroom_id}"
+            })
+        
+        # 2. Topics with poor performance
+        topic_performance = {}
+        
+        # Process quiz attempts
+        for attempt in quiz_attempts:
+            student_quiz = next(
+                (sq for sq in student_quizzes if sq["id"] == attempt.get("student_quiz_id")),
+                None
+            )
+            if not student_quiz:
+                continue
+            
+            # Get topics from question attempts
+            question_attempts = attempt.get("question_attempts", [])
+            score = attempt.get("score", 0)
+            if not isinstance(score, (int, float)):
+                try:
+                    score = float(score)
+                except (ValueError, TypeError):
+                    score = 0
+            
+            for qa in question_attempts:
+                topics = qa.get("topics", [])
+                
+                # Handle topics: can be list of dicts or list of strings
+                topic_list = []
+                for topic in topics:
+                    if isinstance(topic, dict):
+                        topic_list.append(topic)
+                    elif isinstance(topic, str):
+                        topic_list.append({"name": topic, "id": topic})
+                
+                for topic in topic_list:
+                    topic_name = topic.get("name", topic.get("id", "unknown"))
+                    if topic_name not in topic_performance:
+                        topic_performance[topic_name] = {
+                            "total_attempts": 0,
+                            "low_score_attempts": 0,
+                            "topic_id": topic.get("id", topic.get("topic_id", topic_name))
+                        }
+                    
+                    topic_performance[topic_name]["total_attempts"] += 1
+                    if score < 0.6:
+                        topic_performance[topic_name]["low_score_attempts"] += 1
+        
+        # Process assignment attempts
+        for attempt in assignment_attempts:
+            student_assignment = next(
+                (sa for sa in student_assignments if sa["id"] == attempt.get("student_assignment_id")),
+                None
+            )
+            if not student_assignment:
+                continue
+            
+            # Get topics from question attempts
+            question_attempts = attempt.get("question_attempts", [])
+            score = attempt.get("score", 0)
+            if not isinstance(score, (int, float)):
+                try:
+                    score = float(score)
+                except (ValueError, TypeError):
+                    score = 0
+            
+            for qa in question_attempts:
+                topics = qa.get("topics", [])
+                
+                # Handle topics: can be list of dicts or list of strings
+                topic_list = []
+                for topic in topics:
+                    if isinstance(topic, dict):
+                        topic_list.append(topic)
+                    elif isinstance(topic, str):
+                        topic_list.append({"name": topic, "id": topic})
+                
+                for topic in topic_list:
+                    topic_name = topic.get("name", topic.get("id", "unknown"))
+                    if topic_name not in topic_performance:
+                        topic_performance[topic_name] = {
+                            "total_attempts": 0,
+                            "low_score_attempts": 0,
+                            "topic_id": topic.get("id", topic.get("topic_id", topic_name))
+                        }
+                    
+                    topic_performance[topic_name]["total_attempts"] += 1
+                    if score < 0.6:
+                        topic_performance[topic_name]["low_score_attempts"] += 1
+        
+        # Find topics with poor performance (>30% low scores)
+        poor_topics = []
+        for topic_name, stats in topic_performance.items():
+            if stats["total_attempts"] > 0:
+                poor_ratio = stats["low_score_attempts"] / stats["total_attempts"]
+                if poor_ratio > 0.3:  # More than 30% low scores
+                    poor_topics.append({
+                        "topic_name": topic_name,
+                        "topic_id": stats["topic_id"],
+                        "poor_ratio": poor_ratio,
+                        "low_score_count": stats["low_score_attempts"],
+                        "total_attempts": stats["total_attempts"]
+                    })
+        
+        if poor_topics:
+            poor_topics.sort(key=lambda x: x["poor_ratio"], reverse=True)
+            content = f"Topics with poor performance in classroom {classroom_id}: "
+            content += ", ".join([
+                f"{t['topic_name']} ({t['poor_ratio']:.1%} low scores, {t['low_score_count']}/{t['total_attempts']} attempts)"
+                for t in poor_topics[:10]
+            ])
+            
+            documents.append({
+                "content": content,
+                "metadata": {
+                    "document_type": "analytics_poor_topics",
+                    "classroom_id": classroom_id,
+                    "topic_count": len(poor_topics),
+                    "topics": poor_topics[:10],
+                    "intent_keywords": ["performing poorly", "poor performance", "weak topics", "chủ đề yếu"]
+                },
+                "provenance": {
+                    "source": "analytics_virtual",
+                    "source_id": f"analytics_poor_topics_{classroom_id}",
+                    "extracted_at": datetime.utcnow().isoformat(),
+                    "data_version": "1.0",
+                    "extraction_method": "rule_based_analytics"
+                },
+                "confidence_score": 0.9,
+                "document_id": f"analytics_poor_topics_{classroom_id}"
+            })
+        
+        # 3. Students struggling with specific topics
+        struggling_students = {}
+        
+        # Process quiz attempts
+        for attempt in quiz_attempts:
+            student_quiz = next(
+                (sq for sq in student_quizzes if sq["id"] == attempt.get("student_quiz_id")),
+                None
+            )
+            if not student_quiz:
+                continue
+            
+            student_id = student_quiz.get("student_id")
+            student_name = student_map.get(student_id, "unknown")
+            score = attempt.get("score", 0)
+            if not isinstance(score, (int, float)):
+                try:
+                    score = float(score)
+                except (ValueError, TypeError):
+                    score = 0
+            
+            # Get topics from question attempts
+            question_attempts = attempt.get("question_attempts", [])
+            for qa in question_attempts:
+                topics = qa.get("topics", [])
+                
+                # Handle topics: can be list of dicts or list of strings
+                topic_list = []
+                for topic in topics:
+                    if isinstance(topic, dict):
+                        topic_list.append(topic)
+                    elif isinstance(topic, str):
+                        topic_list.append({"name": topic, "id": topic})
+                
+                if score < 0.5:  # Low score
+                    for topic in topic_list:
+                        topic_name = topic.get("name", topic.get("id", "unknown"))
+                        key = f"{student_id}_{topic_name}"
+                        
+                        if key not in struggling_students:
+                            struggling_students[key] = {
+                                "student_id": student_id,
+                                "student_name": student_name,
+                                "topic_name": topic_name,
+                                "topic_id": topic.get("id", topic.get("topic_id", "unknown")),
+                                "low_score_count": 0,
+                                "average_score": 0,
+                                "scores": []
+                            }
+                        
+                        struggling_students[key]["low_score_count"] += 1
+                        struggling_students[key]["scores"].append(score)
+                        struggling_students[key]["average_score"] = sum(struggling_students[key]["scores"]) / len(struggling_students[key]["scores"])
+        
+        # Process assignment attempts
+        for attempt in assignment_attempts:
+            student_assignment = next(
+                (sa for sa in student_assignments if sa["id"] == attempt.get("student_assignment_id")),
+                None
+            )
+            if not student_assignment:
+                continue
+            
+            student_id = student_assignment.get("student_id")
+            student_name = student_map.get(student_id, "unknown")
+            score = attempt.get("score", 0)
+            if not isinstance(score, (int, float)):
+                try:
+                    score = float(score)
+                except (ValueError, TypeError):
+                    score = 0
+            
+            # Get topics from question attempts
+            question_attempts = attempt.get("question_attempts", [])
+            for qa in question_attempts:
+                topics = qa.get("topics", [])
+                
+                # Handle topics: can be list of dicts or list of strings
+                topic_list = []
+                for topic in topics:
+                    if isinstance(topic, dict):
+                        topic_list.append(topic)
+                    elif isinstance(topic, str):
+                        topic_list.append({"name": topic, "id": topic})
+                
+                if score < 0.5:  # Low score
+                    for topic in topic_list:
+                        topic_name = topic.get("name", topic.get("id", "unknown"))
+                        key = f"{student_id}_{topic_name}"
+                        
+                        if key not in struggling_students:
+                            struggling_students[key] = {
+                                "student_id": student_id,
+                                "student_name": student_name,
+                                "topic_name": topic_name,
+                                "topic_id": topic.get("id", topic.get("topic_id", "unknown")),
+                                "low_score_count": 0,
+                                "average_score": 0,
+                                "scores": []
+                            }
+                        
+                        struggling_students[key]["low_score_count"] += 1
+                        struggling_students[key]["scores"].append(score)
+                        struggling_students[key]["average_score"] = sum(struggling_students[key]["scores"]) / len(struggling_students[key]["scores"])
+        
+        # Filter: students with 2+ low scores on same topic
+        struggling_list = [
+            s for s in struggling_students.values()
+            if s["low_score_count"] >= 2
+        ]
+        
+        if struggling_list:
+            struggling_list.sort(key=lambda x: x["average_score"])
+            content = f"Students struggling with topics in classroom {classroom_id}: "
+            content += ", ".join([
+                f"{s['student_name']} with {s['topic_name']} (avg score: {s['average_score']:.2f}, {s['low_score_count']} low scores)"
+                for s in struggling_list[:10]
+            ])
+            
+            documents.append({
+                "content": content,
+                "metadata": {
+                    "document_type": "analytics_struggling_students",
+                    "classroom_id": classroom_id,
+                    "struggling_count": len(struggling_list),
+                    "struggling_students": struggling_list[:10],
+                    "intent_keywords": ["struggling", "struggle", "yếu", "kém", "khó khăn"]
+                },
+                "provenance": {
+                    "source": "analytics_virtual",
+                    "source_id": f"analytics_struggling_{classroom_id}",
+                    "extracted_at": datetime.utcnow().isoformat(),
+                    "data_version": "1.0",
+                    "extraction_method": "rule_based_analytics"
+                },
+                "confidence_score": 0.9,
+                "document_id": f"analytics_struggling_{classroom_id}"
+            })
+        
+        logger.info(f"Created {len(documents)} virtual analytics documents")
         return documents
     
     def _calculate_content_hash(self, content: str) -> str:

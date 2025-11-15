@@ -30,13 +30,16 @@ namespace Classroom.Application.Features.StudentProgress.Queries.GetSectionProgr
                 sortExpression: sp => sp.Id,
                 projectionFunc: sp => sp
                     .Include(sp => sp.StudentQuiz)
+                    .Include(sp => sp.StudentAssignment)
                     .Select(sp => new StudentSectionProgressModel
                     {
                         Id = sp.Id,
                         SectionId = sp.SectionId,
                         Status = sp.Status.ToString(),
                         CompletedAt = sp.CompletedAt,
-                        StudentQuizId = sp.StudentQuiz != null ? sp.StudentQuiz.Id : null
+                        StudentQuizId = sp.StudentQuiz != null ? sp.StudentQuiz.Id : null,
+                        StudentAssignmentId =
+                            sp.StudentAssignment != null ? sp.StudentAssignment.Id : null
                     }),
                 predicate: sp =>
                     sp.LessonProgress.EnrollmentId == request.EnrollmentId &&

@@ -45,8 +45,13 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
                 throw new ArgumentException("Organization subscription is not active.");
             }
             // validate classroom dates within subscription period
-            if (subscription.StartDate.ToDateTime() > request.StartDate.ToDateTime(TimeOnly.MinValue) ||
-               subscription.EndDate.ToDateTime() < request.EndDate.ToDateTime(TimeOnly.MaxValue))
+            var classroomStartDate = request.StartDate;
+            var classroomEndDate = request.EndDate;
+
+            var subscriptionStartDate = DateOnly.FromDateTime(subscription.StartDate.ToDateTime());
+            var subscriptionEndDate = DateOnly.FromDateTime(subscription.EndDate.ToDateTime());
+
+            if (subscriptionStartDate > classroomStartDate || subscriptionEndDate < classroomEndDate)
             {
                 throw new ArgumentException("Classroom start and end date must be within the subscription period.");
             }
@@ -82,9 +87,6 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
                 }).ToList();
             }
 
-            // generate class code
-            classroomEntity.ClassCode = GenerateClassCode(classroomEntity.Name);
-
             // Add classroom entity
             await _unitOfWork.Classrooms.AddAsync(classroomEntity, cancellationToken);
 
@@ -96,18 +98,6 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             classroomModel.Curriculum = curriculum;
 
             return classroomModel;
-        }
-
-        /// <summary>
-        /// Generates a unique class code based on the initials of the class name
-        /// and the current UTC timestamp (to the second).
-        /// </summary>
-        private string GenerateClassCode(string className)
-        {
-            var random = Guid.NewGuid().ToString("N")[..4].ToUpper();
-            var code = $"C{DateTime.UtcNow:ddMMyy}-{random}";
-
-            return code;
         }
     }
 }

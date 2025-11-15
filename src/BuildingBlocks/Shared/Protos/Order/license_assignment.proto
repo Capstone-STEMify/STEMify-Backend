@@ -144,12 +144,16 @@ message GrpcLicenseAssignmentListModel {
 message GrpcLicenseAssignmentDetail {
     int32 id = 1;
     int32 organizationSubscriptionOrderId = 2;
-    string userId = 3;
-    google.protobuf.Timestamp assignedAt = 4;
-    google.protobuf.Timestamp revokedAt = 5;
-    string status = 6;
-    string type = 7;
-    user.GrpcUserResponse user = 8;
+    string planName = 3;
+    int32 organizationId = 4;
+    string organizationName = 5;
+    google.protobuf.StringValue organizationImageUrl = 6;
+    string userId = 7;
+    google.protobuf.Timestamp assignedAt = 8;
+    google.protobuf.Timestamp revokedAt = 9;
+    string status = 10;
+    string type = 11;
+    user.GrpcUserResponse user = 12;
 }
 
 enum LicenseAssignmentStatus {

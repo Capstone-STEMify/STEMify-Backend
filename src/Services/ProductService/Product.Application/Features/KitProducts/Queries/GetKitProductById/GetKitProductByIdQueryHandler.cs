@@ -35,11 +35,8 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductById
                 Description = kit.Description,
                 Name = kit.Name,
                 Status = kit.Status.ToString(),
-                Price = (long)kit.Price,
                 Dimensions = kit.Dimensions,
                 Weight = (long)kit.Weight,
-                IsPreOrder = kit.IsPreOrder,
-                StockQuantity = kit.StockQuantity,
                 TotalComponents = kit.KitComponents.Count(),
                 Images = { kit.KitImages.Select(img => new KitImageDetail
                 {

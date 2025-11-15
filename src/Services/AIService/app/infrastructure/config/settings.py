@@ -29,17 +29,31 @@ class Settings(BaseSettings):
     EMBEDDING_DEVICE: str = "cpu"  # "cpu" or "cuda"
     EMBEDDING_BATCH_SIZE: int = 32
     
-    # LLM
+    # LLM - Remote (OpenAI)
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_BASE_URL: str = "https://api.openai.com/v1"
     LLM_MODEL: str = "gpt-4o-mini"
     LLM_TEMPERATURE: float = 0.7
     LLM_MAX_TOKENS: int = 2000
     
+    # LLM - Local (Ollama)
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_MODEL: str = "llama3.1:8b"
+    
     # RAG Settings
     VECTOR_SEARCH_TOP_K: int = 20  # Initial retrieval
     RERANK_TOP_K: int = 5  # After reranking
     GRAPH_TRAVERSAL_DEPTH: int = 3  # Max graph depth
+    
+    # Relevance Filtering
+    ENABLE_RELEVANCE_FILTER: bool = True
+    MIN_RERANK_SCORE: float = 0.3  # Minimum rerank score to keep
+    MIN_COMBINED_SCORE: float = 0.4  # Minimum combined score
+    USE_ADAPTIVE_THRESHOLD: bool = True  # Adapt threshold based on distribution
+    
+    # Intent-based Retrieval Settings
+    INTENT_RETRIEVAL_FALLBACK_STRATEGY: str = "all_classrooms"  # "all_classrooms", "first_classroom", "require_classroom"
+    INTENT_RETRIEVAL_DEFAULT_CLASSROOM_ID: Optional[str] = None  # Optional default classroom ID
     
     # Document Processing
     CHUNK_SIZE: int = 1000
@@ -57,9 +71,10 @@ class Settings(BaseSettings):
     GRAPH_CONFLICT_DETECTION: bool = True
     
     # Reranker 
-    RERANKER_PROVIDER: str = "none"  # "none", "cohere", "local"
+    RERANKER_PROVIDER: str = "local"  # "none", "cohere", "local", "llm"
     COHERE_API_KEY: Optional[str] = None
-    RERANKER_MODEL: str = "rerank-english-v3.0"
+    RERANKER_MODEL: str = "rerank-english-v3.0"  # For Cohere
+    RERANKER_CROSS_ENCODER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"  # For local
     
     # gRPC
     GRPC_PORT: int = 5010

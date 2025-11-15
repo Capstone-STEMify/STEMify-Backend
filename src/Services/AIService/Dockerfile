@@ -34,7 +34,7 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 
 # Copy application code
 COPY src/Services/AIService/app ./app
-COPY src/Services/AIService/proto ./proto
+# COPY src/Services/AIService/proto ./proto
 
 # Create non-root user
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app

@@ -21,7 +21,7 @@ service GrpcAssignmentAttempt {
 	rpc UpdateAssignmentAttempt (UpdateAssignmentAttemptRequest) returns (GrpcAssignmentAttemptResponse) {
 		option (google.api.http) = {
 			patch: "/api/assignment-attempts/{id}"
-			body: "questionGrades"
+			body: "*"
 		};
 	}
 	rpc GetAssignmentAttemptById (GetAssignmentAttemptByIdRequest) returns (GrpcAssignmentAttemptResponse) {
@@ -43,7 +43,8 @@ message CreateAssignmentAttemptRequest {
 
 message UpdateAssignmentAttemptRequest {
 	int32 id = 1;
-	repeated CreateQuestionGradeRequest questionGrades = 2;
+	google.protobuf.StringValue feedback = 2;
+	repeated CreateQuestionGradeRequest questionGrades = 3;
  }
 
 message CreateQuestionGradeRequest {

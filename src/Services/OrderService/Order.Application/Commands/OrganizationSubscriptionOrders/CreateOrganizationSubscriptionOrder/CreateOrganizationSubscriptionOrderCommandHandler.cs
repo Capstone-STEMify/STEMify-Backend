@@ -77,6 +77,9 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
                 MaxStudentSeats = request.MaxStudentSeats,
                 MaxTeacherSeats = request.MaxTeacherSeats,
                 CurriculumCount = request.CurriculumIds?.Count ?? 0,
+                Status = DateOnly.FromDateTime(request.StartDate) == DateOnly.FromDateTime(DateTime.Today)
+                        ? Domain.Enums.OrganizationSubscriptionOrderStatus.Active
+                        : Domain.Enums.OrganizationSubscriptionOrderStatus.Pending,
                 SubscriptionOrderCurriculums = request.CurriculumIds?.Select(cid => new SubscriptionOrderCurriculum
                 {
                     CurriculumId = cid

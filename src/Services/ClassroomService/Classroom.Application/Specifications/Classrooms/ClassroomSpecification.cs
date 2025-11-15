@@ -11,11 +11,6 @@ namespace Classroom.Application.Specifications.Classrooms
             if (!string.IsNullOrEmpty(classroomParams.Search))
                 Query.Where(c => c.Name.ToLower().Contains(classroomParams.Search) || c.ClassCode.ToLower().Contains(classroomParams.Search));
 
-            if (classroomParams.Status.HasValue)
-                Query.Where(c => c.Status == classroomParams.Status);
-            else
-                Query.Where(c => c.Status != ClassroomStatus.Deleted);
-
             if (classroomParams.TeacherId.HasValue)
                 Query.Where(c => c.TeacherId == classroomParams.TeacherId);
             if (classroomParams.CurriculumId.HasValue)
@@ -35,27 +30,32 @@ namespace Classroom.Application.Specifications.Classrooms
 
             // Apply filter and sorting
             var today = DateOnly.FromDateTime(DateTime.UtcNow);
-            switch (classroomParams.OrderBy?.ToLower())
+            switch (classroomParams.Status?.ToLower())
             {
                 case "upcoming":
                     Query
-                        .Where(c => c.StartDate > today)
+                        .Where(c => c.Status == ClassroomStatus.Pending)
                         .OrderBy(c => c.StartDate);
                     break;
                 case "endsoon":
                     Query
-                        .Where(c => c.EndDate >= today)
+                        .Where(c => c.Status == ClassroomStatus.InProgress)
                         .OrderBy(c => c.EndDate);
                     break;
                 case "inprogress":
                     Query
-                        .Where(c => c.StartDate <= today && c.EndDate >= today)
+                        .Where(c => c.Status == ClassroomStatus.InProgress)
                         .OrderBy(c => c.StartDate);
+                    break;
+                case "completed":
+                    Query
+                        .Where(c => c.Status == ClassroomStatus.Completed)
+                        .OrderByDescending(c => c.EndDate);
                     break;
                 default:
                     Query
-                        //.Where(c => c.StartDate <= today && c.EndDate >= today)
-                        .OrderBy(c => c.StartDate);
+                        .Where(c => c.Status != ClassroomStatus.Deleted)
+                        .OrderByDescending(c => c.StartDate);
                     break;
             }
 

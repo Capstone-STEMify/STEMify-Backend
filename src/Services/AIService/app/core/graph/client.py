@@ -92,20 +92,43 @@ class GraphClient:
         start_node_id: str,
         relationship_types: List[str],
         max_depth: int = 3,
-        limit: int = 100
+        limit: int = 100,
+        bidirectional: bool = False
     ) -> List[Dict[str, Any]]:
-        """Traverse graph from a starting node"""
+        """
+        Traverse graph from a starting node
+        
+        Args:
+            start_node_type: Type of starting node
+            start_node_id: ID of starting node
+            relationship_types: List of relationship types to traverse
+            max_depth: Maximum traversal depth
+            limit: Maximum number of paths to return
+            bidirectional: If True, traverse both directions (useful for Topic nodes)
+        """
         try:
             async with self.driver.session() as session:
                 # Build relationship pattern
                 rel_pattern = "|".join(relationship_types)
                 
-                query = f"""
-                MATCH path = (start:{start_node_type} {{id: $start_id}})
-                -[*1..{max_depth}:{rel_pattern}]->(end)
-                RETURN nodes(path) as nodes, relationships(path) as rels
-                LIMIT $limit
-                """
+                if bidirectional:
+                    # Traverse both directions: outgoing and incoming
+                    query = f"""
+                    MATCH path = (start:{start_node_type} {{id: $start_id}})
+                    -[:{rel_pattern}*1..{max_depth}]-(end)
+                    RETURN nodes(path) as nodes, relationships(path) as rels,
+                           [node in nodes(path) | labels(node)] as node_labels
+                    LIMIT $limit
+                    """
+                else:
+                    # Traverse only outgoing (default)
+                    query = f"""
+                    MATCH path = (start:{start_node_type} {{id: $start_id}})
+                    -[:{rel_pattern}*1..{max_depth}]->(end)
+                    RETURN nodes(path) as nodes, relationships(path) as rels,
+                           [node in nodes(path) | labels(node)] as node_labels
+                    LIMIT $limit
+                    """
                 
                 result = await session.run(
                     query,
@@ -115,9 +138,21 @@ class GraphClient:
                 
                 paths = []
                 async for record in result:
+                    nodes = record.get("nodes", [])
+                    node_labels = record.get("node_labels", [])
+                    
+                    # Create nodes with labels
+                    nodes_with_labels = []
+                    for i, node in enumerate(nodes):
+                        node_dict = dict(node)
+                        # Add labels to node dict for easier access
+                        labels = node_labels[i] if i < len(node_labels) else []
+                        node_dict["_labels"] = labels
+                        nodes_with_labels.append(node_dict)
+                    
                     paths.append({
-                        "nodes": [dict(node) for node in record["nodes"]],
-                        "relationships": [dict(rel) for rel in record["rels"]]
+                        "nodes": nodes_with_labels,
+                        "relationships": [dict(rel) for rel in record.get("rels", [])]
                     })
                 
                 return paths
