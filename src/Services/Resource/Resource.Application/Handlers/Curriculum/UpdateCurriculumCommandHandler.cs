@@ -6,6 +6,7 @@ using Resource.Application.Commands.Curriculum;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Specifications.Curriculums;
 using Shared.DTOs.Cloudinary;
+using Shared.Exceptions;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Curriculum
@@ -35,7 +36,7 @@ namespace Resource.Application.Handlers.Curriculum
             var spec = new CurriculumByIdSpecification(request.Id);
             var curriculum = await _unitOfWork.Curriculums.FirstOrDefaultAsync(spec, cancellationToken);
             if (curriculum == null)
-                return null;
+                throw new NotFoundException("Curriculum not found");
             var currentStatus = curriculum.Status;
 
             // Check for duplicate code if code is being updated
@@ -156,7 +157,7 @@ namespace Resource.Application.Handlers.Curriculum
                 Title = curriculum.Title,
                 ImageUrl = curriculum.ImageUrl,
                 Description = curriculum.Description,
-                Status = (CurriculumStatus)curriculum.Status,
+                Status = curriculum.Status.ToString(),
                 CreatedByUserId = curriculum.CreatedByUserId.ToString(),
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(curriculum.CreatedDate),
                 LastModifiedDate = curriculum.LastModifiedDate.HasValue

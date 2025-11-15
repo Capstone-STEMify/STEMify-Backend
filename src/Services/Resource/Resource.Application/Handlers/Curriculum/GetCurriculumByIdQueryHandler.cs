@@ -38,7 +38,7 @@ namespace Resource.Application.Handlers.Curriculum
                 Code = curriculum.Code ?? string.Empty,
                 ImageUrl = curriculum.ImageUrl ?? string.Empty,
                 Description = curriculum.Description ?? string.Empty,
-                Status = (CurriculumStatus)curriculum.Status,
+                Status = curriculum.Status.ToString(),
                 CreatedByUserId = curriculum.CreatedByUserId ?? string.Empty,
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(curriculum.CreatedDate),
                 LastModifiedDate = curriculum.LastModifiedDate != null
@@ -50,6 +50,7 @@ namespace Resource.Application.Handlers.Curriculum
                     : null,
                 CreatedByUserName = user?.Name ?? curriculum.CreatedByUserId,
                 CourseCount = curriculum.CurriculumCourses.Count,
+                Duration = curriculum.CurriculumCourses.Sum(cc => cc.Course?.Duration ?? 0)
             };
 
             // Map related courses
@@ -66,7 +67,15 @@ namespace Resource.Application.Handlers.Curriculum
                     Level = cc.Course.Level.ToString(),
                     AgeRangeLabel = cc.Course.AgeRange?.AgeRangeLabel ?? string.Empty,
                     CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(cc.Course.CreatedDate),
-                    CourseOrderIndex = cc.CourseOrderIndex
+                    CourseOrderIndex = cc.CourseOrderIndex,
+                    Lessons = {
+                        cc.Course.Lessons.Select(lesson => new GrpcLessonModel
+                        {
+                            Id = lesson.Id,
+                            Title = lesson.Title ?? string.Empty,
+                            Duration = lesson.Duration,
+                        })
+                    }
                 })
             );
 

@@ -36,6 +36,11 @@ service GrpcClassroom {
 			get: "/api/classrooms"
 		};
 	}
+	rpc GetClassroomSchedule (GetClassroomRequest) returns (GrpcClassroomScheduleResponse) {
+		option (google.api.http) = {
+			get: "/api/classrooms/{id}/schedule"
+		};
+	}
 }
 
 message CreateClassroomRequest {
@@ -134,4 +139,25 @@ message GrpcCurriculumModel {
 	google.protobuf.StringValue imageUrl = 4;
 	int32 courseCount = 5;
 	string code = 6;
+}
+
+message GrpcClassroomScheduleResponse {
+	int32 minutesPerWeek = 1;
+	int32 totalWeeks = 2;
+	repeated GrpcCourseSchedule courseSchedule = 3;
+}
+
+message GrpcCourseSchedule {
+	int32 courseId = 1;
+	string courseTitle = 2;
+	repeated GrpcCourseScheduleItem scheduleItems = 3;
+}
+message GrpcCourseScheduleItem {
+	int32 weekNumber = 1;
+	repeated GrpcLessonSchedule lessonSchedule = 2;
+}
+message GrpcLessonSchedule {
+	int32 lessonId = 1;
+	string lessonTitle = 2;
+	int32 duration = 3;
 }

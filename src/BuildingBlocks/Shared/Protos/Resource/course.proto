@@ -167,7 +167,8 @@ message CourseResponse {
 message GrpcLessonModel {
     int32 id = 1;
     string title = 2;
-    repeated int32 sectionIds = 3;
+    int32 duration = 3;
+    repeated int32 sectionIds = 4;
 }
 
 message CourseDetail {
