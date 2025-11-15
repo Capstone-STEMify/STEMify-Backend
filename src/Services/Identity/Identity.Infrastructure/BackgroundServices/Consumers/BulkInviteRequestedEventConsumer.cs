@@ -3,6 +3,7 @@ using Contracts.Abstractions.Services;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Interfaces.Services;
+using Identity.Application.Dtos.Grpc;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
 using Identity.Domain.Events;
@@ -147,12 +148,15 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             organizationId, cancellationToken);
 
         int subscriptionOrderIdToUse;
+        SubscriptionLicenseInfoDto? selectedSubscription = null;
+        
         if (job.SubscriptionOrderId.HasValue)
         {
             var specified = organization.Subscriptions.FirstOrDefault(s => s.SubscriptionOrderId == job.SubscriptionOrderId.Value);
             if (specified != null)
             {
                 subscriptionOrderIdToUse = specified.SubscriptionOrderId;
+                selectedSubscription = specified;
             }
             else
             {
@@ -164,6 +168,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                 }
                 _logger.LogWarning("Job {JobId} provided SubscriptionOrderId {SubId} but it is not valid/active for organization {OrganizationId}. Falling back to {FallbackSubId}", job.Id, job.SubscriptionOrderId, organizationId, fallback.SubscriptionOrderId);
                 subscriptionOrderIdToUse = fallback.SubscriptionOrderId;
+                selectedSubscription = fallback;
             }
         }
         else
@@ -171,11 +176,22 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             var active = organization.Subscriptions.FirstOrDefault(s => s.IsActive);
             if (active == null)
             {
-                _logger.LogError("No active subscription found for organization {OrganizationId}", organizationId);
-                throw new InvalidOperationException($"No active subscription found for organization {organizationId}");
+                 throw new InvalidOperationException($"No active subscription found for organization {organizationId}");
             }
             subscriptionOrderIdToUse = active.SubscriptionOrderId;
+            selectedSubscription = active;
         }
+        DateTime? scheduledSendDate = null;
+        if (selectedSubscription?.StartDate.HasValue == true)
+        {
+            var startDate = selectedSubscription.StartDate.Value;
+            if (startDate > DateTime.UtcNow)
+            {
+                scheduledSendDate = startDate.Date.AddHours(9);
+            }
+           
+        }
+       
 
         var invitations = new List<Invitation>();
         var successCount = 0;
@@ -296,7 +312,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                     // Add orgUser to change tracker (will be saved in batch)
                     await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
 
-                    // Create invitation
+                    
                     var invitation = Invitation.Create(
                         organizationId: organizationId,
                         email: row.Email,
@@ -310,7 +326,8 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         classId: row.ClassId,
                         externalId: row.ExternalId,
                         subscriptionOrderId: subscriptionOrderIdToUse,
-                        expirationDays: 30
+                        expirationDays: 30,
+                        scheduledSendDate: scheduledSendDate
                     );
 
                     if (invitation == null)
@@ -376,9 +393,24 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
              var emailSentCount = 0;
+            var emailFailedCount = 0;
+            var scheduledCount = 0;
+            
             foreach (var invitation in invitations)
             {
                 if (invitation == null) continue;
+
+                // Only send email immediately if not scheduled or scheduled date is today/past
+                if (invitation.IsScheduled())
+                {
+                    scheduledCount++;
+                    _logger.LogInformation(
+                        "Invitation {InvitationId} for {Email} is scheduled for {ScheduledDate}. Email will be sent by scheduled job.",
+                        invitation.Id,
+                        invitation.InviteeEmail.Value,
+                        invitation.ScheduledSendDate);
+                    continue;
+                }
 
                 try
                 {
@@ -388,13 +420,19 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         cancellationToken);
                     
                     invitation.MarkAsSent(); 
-                     emailSentCount++;
-                    
+                    emailSentCount++;
+                     
                     IdentityMetrics.RecordBulkInvitationProcessed("sent");
                 }
                 catch (Exception emailEx)
                 {
+                    emailFailedCount++;
                     IdentityMetrics.RecordBulkInvitationProcessed("failed");
+                    
+                    // Record email send failure in job
+                    job.RecordFailure(
+                        invitation.InviteeEmail.Value,
+                        $"Email send failed: {emailEx.Message}");
                     
                     _logger.LogWarning(emailEx,
                         "Failed to send email for invitation {Email} (Job: {JobId}). Invitation saved but email not sent.",
@@ -402,20 +440,25 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         job.Id);
                 }
             }
-            if (emailSentCount > 0)
+            
+            if (emailSentCount > 0 || emailFailedCount > 0)
             {
                 await _unitOfWork.SaveChangesAsync();
             }
+           
+            
             for (int i = 0; i < successCount; i++)
             {
                 job.RecordSuccess();
             }
 
             _logger.LogInformation(
-                "Job {JobId}: Batch saved successfully. Saved {Count} invitations ({EmailSentCount} emails sent)",
+                "Job {JobId}: Batch saved successfully. Saved {Count} invitations ({EmailSentCount} emails sent immediately, {ScheduledCount} scheduled, {EmailFailedCount} emails failed)",
                 job.Id,
                 invitations.Count,
-                emailSentCount);
+                emailSentCount,
+                scheduledCount,
+                emailFailedCount);
         }
         catch (Exception ex)
         {

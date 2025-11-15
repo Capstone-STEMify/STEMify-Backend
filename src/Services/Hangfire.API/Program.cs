@@ -149,7 +149,14 @@ using (var scope = app.Services.CreateScope())
                 TimeZone = TimeZoneInfo.Utc
             });
 
-        logger.LogInformation("Successfully registered {Count} recurring jobs", 5);
+        recurringJobManager.AddOrUpdate<ScheduledInvitationEmailJob>(
+            "send-scheduled-invitation-emails",
+            job => job.SendScheduledInvitationsAsync(CancellationToken.None),
+            Cron.Daily(9, 0), // 9:00 AM UTC
+            new RecurringJobOptions
+            {
+                TimeZone = TimeZoneInfo.Utc
+            });
     }
     catch (Exception ex)
     {

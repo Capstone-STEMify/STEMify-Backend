@@ -1,6 +1,8 @@
 ﻿using Contracts.Abstractions.Services;
 using Hangfire.API.Jobs;
 using Hangfire.PostgreSql;
+using Identity.Application.Extensions;
+using Identity.Infrastructure;
 using Infrastructure.Services;
 using MassTransit;
 
@@ -31,8 +33,13 @@ namespace Hangfire.API.Extensions
 
             AddMassTransitConfiguration(services, config);
 
+            
+            services.AddApplicationServices();
+            services.AddInfrastructureServices(config, enableConsumers: false); 
+
             // Register background jobs
             services.AddScoped<SubscriptionLifecycleJob>();
+            services.AddScoped<ScheduledInvitationEmailJob>();
             services.AddSingleton<Contracts.Abstractions.Services.IEmailTemplateService, global::Infrastructure.Services.EmailTemplateService>();
             services.AddScoped<Contracts.Abstractions.Services.IEmailService, global::Infrastructure.Services.EmailService>();
 

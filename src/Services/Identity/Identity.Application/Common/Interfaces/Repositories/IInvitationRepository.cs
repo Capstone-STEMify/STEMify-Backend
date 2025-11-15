@@ -84,4 +84,7 @@ public interface IInvitationRepository : IRepositoryBaseAsync<Invitation, Guid>
     Task<List<Invitation>> GetPendingInvitationsAsync(
        int organizationId,
        CancellationToken cancellationToken = default);
+    Task<List<Invitation>> GetScheduledInvitationsForDateAsync(
+        DateTime date,
+        CancellationToken cancellationToken = default);
 }
