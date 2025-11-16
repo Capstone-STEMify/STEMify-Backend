@@ -221,6 +221,7 @@ message GrpcSubscriptionLicenseInfo {
     int32 subscriptionOrderId = 1;
     string planName = 2;
     string status = 3;
+    google.protobuf.Timestamp startDate = 13;
     int32 maxStudentSeats = 4;
     int32 maxTeacherSeats = 5;
     int32 maxOrganizationAdminSeats = 6;
