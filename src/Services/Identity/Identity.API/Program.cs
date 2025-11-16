@@ -14,6 +14,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -199,8 +200,6 @@ static async Task ApplyMigrationsBeforeBuildAsync(WebApplicationBuilder builder)
     
     try
     {
-        logger.LogInformation("Applying database migrations before app build...");
-        
         var connectionString = builder.Configuration.GetConnectionString("stemifyidentity")
             ?? builder.Configuration.GetConnectionString("DefaultConnection");
         
@@ -221,15 +220,24 @@ static async Task ApplyMigrationsBeforeBuildAsync(WebApplicationBuilder builder)
         });
         optionsBuilder.UseOpenIddict<Guid>();
         
-         var tempServiceProvider = new ServiceCollection()
+        var tempServiceProvider = new ServiceCollection()
             .AddLogging()
             .BuildServiceProvider();
         
         using var context = new ApplicationDbContext(optionsBuilder.Options, tempServiceProvider);
-        await context.Database.MigrateAsync();
         
-        logger.LogInformation("Database migrations applied successfully before app build");
+        // Check for pending migrations first
+        var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
+        var appliedMigrations = await context.Database.GetAppliedMigrationsAsync();
+        
+        if (pendingMigrations.Any())
+        {
+            
+            await context.Database.MigrateAsync();
+         }
+       
     }
+    
     catch (Exception ex)
     {
         logger.LogError(ex, "Failed to apply migrations before app build. This may cause Outbox errors.");

@@ -236,10 +236,16 @@ public static class DependencyInjection
         services.AddScoped<ICsvParserService, CsvParserService>();
 
         // MassTransit Configuration for Event-Driven Architecture
-        AddMassTransitConfiguration(services, configuration, enableConsumers);
+       if (enableConsumers)
+        {
+            AddMassTransitConfiguration(services, configuration, enableConsumers);
+        }
 
         // Background Services
-        services.AddHostedService<ExpiredInvitationCleanupService>();
+       if (enableConsumers)
+        {
+            services.AddHostedService<ExpiredInvitationCleanupService>();
+        }
         
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
         services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
