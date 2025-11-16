@@ -53,7 +53,7 @@ namespace Product.Application.Features.Plans.Commands.CreatePlan
                 Description = request.Description,
                 Status = Domain.Enums.PlanStatus.Draft,
                 AccessSupportDetail = request.AccessSupportDetail,
-                CurriculumCount = request.CurriculumIds?.Count ?? 0,
+                CurriculumCount = request.CurriculumCount,  
                 MaxStudentSeats = !request.IsAddOn ? request.MaxStudentSeats : null,
                 MaxTeacherSeats = !request.IsAddOn ? request.MaxTeacherSeats : null,
                 PlanCurriculums = request.CurriculumIds?.Select(cid => new PlanCurriculum

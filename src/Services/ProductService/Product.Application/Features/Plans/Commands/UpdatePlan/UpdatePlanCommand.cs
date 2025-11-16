@@ -19,6 +19,7 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
         public List<BillingCycleDto>? BillingCycles { get; set; }
         public int? PlanBillingCycleId { get; set; }
         public bool? IsAddOn { get; set; }
+        public int? CurriculumCount { get; set; } 
     }
 
     public class UpdatePlanCommandValidator : AbstractValidator<UpdatePlanCommand>

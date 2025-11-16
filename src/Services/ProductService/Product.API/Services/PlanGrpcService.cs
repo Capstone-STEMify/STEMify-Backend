@@ -46,6 +46,7 @@ namespace Product.API.Services
             {
                 Name = request.Name,
                 Description = request.Description,
+                CurriculumCount = request.CurriculumCount,
                 AccessSupportDetail = request.AccessSupportDetail,
                 MaxTeacherSeats = request.MaxTeacherSeats,
                 MaxStudentSeats = request.MaxStudentSeats,
@@ -97,6 +98,7 @@ namespace Product.API.Services
             {
                 Id = request.Id,
                 Name = request.Name,
+                CurriculumCount = request.CurriculumCount,
                 Status = request.Status.ToEnumOrNull<Domain.Enums.PlanStatus>(),
                 Description = request.Description,
                 AccessSupportDetail = request.AccessSupportDetail,

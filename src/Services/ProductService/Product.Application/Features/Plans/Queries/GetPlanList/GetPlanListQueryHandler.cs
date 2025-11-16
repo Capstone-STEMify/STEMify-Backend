@@ -36,7 +36,7 @@ namespace Product.Application.Features.Plans.Queries.GetPlanList
                  c.Name.ToLower().Contains(search) ||
                  (c.Description != null && c.Description.ToLower().Contains(search)) ||
                  (c.AccessSupportDetail != null && c.AccessSupportDetail.ToLower().Contains(search))) &&
-                 (request.Status.HasValue ? request.Status.Value == c.Status : c.Status == Domain.Enums.PlanStatus.Published) &&
+                 (request.Status.HasValue ? request.Status.Value == c.Status : c.Status != Domain.Enums.PlanStatus.Archived) &&
                 (!billingCycle.HasValue || c.PlanBillingCycles.Any(pbc => pbc.BillingCycle == billingCycle)) &&
                 (!request.IsAddOn.HasValue || c.PlanBillingCycles.Any(pbc => pbc.IsAddOn == request.IsAddOn));
 

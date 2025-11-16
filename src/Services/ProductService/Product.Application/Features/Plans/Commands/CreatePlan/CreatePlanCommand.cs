@@ -16,6 +16,7 @@ namespace Product.Application.Features.Plans.Commands.CreatePlan
         public List<BillingCycleDto> BillingCycles { get; set; } = new();
         public int? PlanBillingCycleId { get; set; }
         public bool IsAddOn { get; set; } = false;
+        public int CurriculumCount { get; set; } = 1;
     }
 
     public class CreatePlanCommandValidator : AbstractValidator<CreatePlanCommand>
