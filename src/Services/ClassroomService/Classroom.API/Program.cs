@@ -179,12 +179,6 @@ app.Use(
 
         await next();
 
-        // Log response for debugging
-        logger.LogInformation(
-            "📤 Response - Status: {StatusCode} | Content-Type: {ContentType}",
-            context.Response.StatusCode,
-            context.Response.ContentType
-        );
     }
 );
 
