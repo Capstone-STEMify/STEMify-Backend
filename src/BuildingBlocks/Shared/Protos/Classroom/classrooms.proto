@@ -41,6 +41,11 @@ service GrpcClassroom {
 			get: "/api/classrooms/{id}/schedule"
 		};
 	}
+	rpc GetClassroomStatistic (GetClassroomRequest) returns (GrpcClassroomStatisticResponse) {
+		option (google.api.http) = {
+			get: "/api/classrooms/{id}/statistic"
+		};
+	}
 }
 
 message CreateClassroomRequest {
@@ -160,4 +165,28 @@ message GrpcLessonSchedule {
 	int32 lessonId = 1;
 	string lessonTitle = 2;
 	int32 duration = 3;
+}
+
+message GrpcClassroomStatisticResponse {
+	GrpcQuizStatistic quizStatistic = 1;
+	GrpcAssignmentStatistic assignmentStatistic = 2;
+	repeated GrpcUngradedAssignment ungradedAssignments = 3;
+}
+
+message GrpcQuizStatistic {
+	double averageScore = 1;
+	int32 submissions = 2;
+	double passRate = 3;
+}
+
+message GrpcAssignmentStatistic {
+	double averageScore = 1;
+	int32 submissions = 2;
+	double passRate = 3;
+}
+
+message GrpcUngradedAssignment {
+	int32 studentAssignmentId = 1;
+	string studentName = 2;
+	string assignmentTitle = 3;
 }

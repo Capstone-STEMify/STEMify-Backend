@@ -40,6 +40,16 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
         )
         {
             var organizationId = request.Id;
+
+            var organization = _unitOfWork.Organizations.FindByIdAsync(
+                organizationId,
+                cancellationToken
+            );
+            if (organization == null)
+            {
+                throw new KeyNotFoundException($"Organization with ID {organizationId} not found.");
+            }
+
             var period = request.Period ?? "Month";
 
             var (currentPeriodStart, currentPeriodEnd) = GetPeriodDateRange(period, DateTime.UtcNow);
