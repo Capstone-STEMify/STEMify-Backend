@@ -20,42 +20,32 @@ namespace Resource.Application.Handlers.AgeRange
             CancellationToken cancellationToken
         )
         {
-            try
+            var ageRange = await _unitOfWork.AgeRanges.FindByIdAsync(
+                request.Id,
+                cancellationToken
+            );
+            if (ageRange == null)
+                throw new KeyNotFoundException($"AgeRange with ID {request.Id} not found.");
+
+            ageRange.AgeRangeLabel = request.AgeRangeLabel;
+            ageRange.MaxAge = request.MaxAge;
+            ageRange.MinAge = request.MinAge;
+
+            await _unitOfWork.AgeRanges.UpdateAsync(ageRange, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var response = new AgeRangeResponse()
             {
-                var ageRange = await _unitOfWork.AgeRanges.FindByIdAsync(
-                    request.Id,
-                    cancellationToken
-                );
-                if (ageRange == null)
-                    return null;
+                Id = ageRange.Id,
+                AgeRangeLabel = ageRange.AgeRangeLabel,
+                MaxAge = ageRange.MaxAge,
+                MinAge = ageRange.MinAge,
+            };
+            response.CourseIds.AddRange(
+                ageRange.Courses?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+            );
 
-                ageRange.AgeRangeLabel = request.AgeRangeLabel;
-                ageRange.MaxAge = request.MaxAge;
-                ageRange.MinAge = request.MinAge;
-
-                await _unitOfWork.AgeRanges.UpdateAsync(ageRange, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-                var response = new AgeRangeResponse()
-                {
-                    Id = ageRange.Id,
-                    AgeRangeLabel = ageRange.AgeRangeLabel,
-                    MaxAge = ageRange.MaxAge,
-                    MinAge = ageRange.MinAge,
-                };
-                response.CourseIds.AddRange(
-                    ageRange.Courses?.Select(x => x.Id) ?? Enumerable.Empty<int>()
-                );
-
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while updating the AgeRange: {ex.Message}",
-                    ex
-                );
-            }
+            return response;
         }
     }
 }

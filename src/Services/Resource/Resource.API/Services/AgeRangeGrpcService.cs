@@ -23,24 +23,15 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new CreateAgeRangeCommand
             {
-                var command = new CreateAgeRangeCommand
-                {
-                    AgeRangeLabel = request.AgeRangeLabel,
-                    MinAge = request.MinAge,
-                    MaxAge = request.MaxAge,
-                };
+                AgeRangeLabel = request.AgeRangeLabel,
+                MinAge = request.MinAge,
+                MaxAge = request.MaxAge,
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateAgeRange failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<AgeRangeResponse> GetAgeRange(
@@ -48,24 +39,15 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var query = new GetAgeRangeByIdQuery(request.Id);
-                var result = await _mediator.Send(query);
+            var query = new GetAgeRangeByIdQuery(request.Id);
+            var result = await _mediator.Send(query);
 
-                if (result == null)
-                    throw new RpcException(
-                        new Status(StatusCode.NotFound, $"AgeRange with ID {request.Id} not found.")
-                    );
-
-                return result;
-            }
-            catch (Exception ex)
-            {
+            if (result == null)
                 throw new RpcException(
-                    new Status(StatusCode.Internal, $"GetAgeRange failed: {ex.Message}")
+                    new Status(StatusCode.NotFound, $"AgeRange with ID {request.Id} not found.")
                 );
-            }
+
+            return result;
         }
 
         public override async Task<AgeRangeResponse> UpdateAgeRange(
@@ -73,25 +55,16 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateAgeRangeCommand
             {
-                var command = new UpdateAgeRangeCommand
-                {
-                    Id = request.Id,
-                    AgeRangeLabel = request.AgeRangeLabel,
-                    MinAge = request.MinAge,
-                    MaxAge = request.MaxAge,
-                };
+                Id = request.Id,
+                AgeRangeLabel = request.AgeRangeLabel,
+                MinAge = request.MinAge,
+                MaxAge = request.MaxAge,
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateAgeRange failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<Empty> DeleteAgeRange(
@@ -99,19 +72,10 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var command = new DeleteAgeRangeCommand { Id = request.Id };
-                await _mediator.Send(command);
+            var command = new DeleteAgeRangeCommand { Id = request.Id };
+            await _mediator.Send(command);
 
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"DeleteAgeRange failed: {ex.Message}")
-                );
-            }
+            return new Empty();
         }
 
         public override async Task<AgeRangeList> ListAgeRanges(

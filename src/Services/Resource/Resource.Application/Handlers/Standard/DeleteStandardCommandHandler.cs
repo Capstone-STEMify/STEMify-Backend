@@ -15,25 +15,15 @@ namespace Resource.Application.Handlers.Standard
 
         public async Task Handle(DeleteStandardCommand request, CancellationToken cancellationToken)
         {
-            try
-            {
-                var standard = await _unitOfWork.Standards.FindByIdAsync(
-                    request.Id,
-                    cancellationToken
-                );
-                if (standard == null)
-                    throw new KeyNotFoundException($"Standard with ID {request.Id} not found.");
+            var standard = await _unitOfWork.Standards.FindByIdAsync(
+                request.Id,
+                cancellationToken
+            );
+            if (standard == null)
+                throw new KeyNotFoundException($"Standard with ID {request.Id} not found.");
 
-                await _unitOfWork.Standards.DeleteAsync(standard, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while deleting the Standard: {ex.Message}",
-                    ex
-                );
-            }
+            await _unitOfWork.Standards.DeleteAsync(standard, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }
 }
