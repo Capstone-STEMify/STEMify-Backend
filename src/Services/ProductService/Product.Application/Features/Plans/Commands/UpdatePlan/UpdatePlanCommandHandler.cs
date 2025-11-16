@@ -62,6 +62,9 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
             if (request.Status.HasValue)
                 plan.Status = request.Status.Value;
 
+            if (request.CurriculumCount.HasValue)
+                plan.CurriculumCount = request.CurriculumCount.Value;
+
             bool isChangingAddonStatus = request.IsAddOn.HasValue;
             bool newIsAddOn = request.IsAddOn ?? (await _unitOfWork.PlanBillingCycles.AnyAsync(
                 pb => pb.PlanId == plan.Id && pb.IsAddOn,
@@ -118,8 +121,6 @@ namespace Product.Application.Features.Plans.Commands.UpdatePlan
                     }
                 }
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-                plan.CurriculumCount = plan.PlanCurriculums?.Count ?? 0;
             }
 
             if (isChangingAddonStatus || (request.BillingCycles != null && request.BillingCycles.Count > 0))

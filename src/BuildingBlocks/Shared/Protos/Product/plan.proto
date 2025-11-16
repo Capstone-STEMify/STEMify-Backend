@@ -54,6 +54,7 @@ message CreatePlanRequest {
     bool isAddOn = 7;
     google.protobuf.Int32Value parentPlanBillingCycleId = 8;
     repeated int32 curriculumIds = 9;
+    int32 curriculumCount = 10;
 }
 
 message CreateBillingCycleRequest {
@@ -73,6 +74,7 @@ message UpdatePlanRequest {
     google.protobuf.Int32Value parentPlanBillingCycleId = 9;
     repeated int32 curriculumIds = 10;
     google.protobuf.StringValue status = 11;
+    google.protobuf.Int32Value curriculumCount = 12;
 }
 
 message DeletePlanRequest {

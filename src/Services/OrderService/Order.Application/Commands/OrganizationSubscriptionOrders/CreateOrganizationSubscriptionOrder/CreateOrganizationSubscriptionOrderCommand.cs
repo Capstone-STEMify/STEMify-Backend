@@ -14,7 +14,7 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
         public DateTime StartDate { get; set; }
         public int MaxStudentSeats { get; set; }
         public int MaxTeacherSeats { get; set; }
-        public List<int> CurriculumIds { get; set; } = new();
+        public List<int> CurriculumIds { get; set; } = [];
     }
 
     public class CreateContractDto

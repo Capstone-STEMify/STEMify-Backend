@@ -9,8 +9,7 @@
     "Duration": 360,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 1,
-    "KitId":  1
+    "AgeRangeId": 1
   },
   {
     "Title": "Biome Builders",
@@ -22,8 +21,7 @@
     "Duration": 985,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2,
-    "KitId": 2
+    "AgeRangeId": 2
   },
   {
     "Title": "Renewable Energy",
@@ -35,8 +33,7 @@
     "Duration": 1385,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2,
-    "KitId": 3
+    "AgeRangeId": 2
   },
   {
     "Title": "Geometry to Engineering Design",
@@ -48,8 +45,7 @@
     "Duration": 1355,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2,
-    "KitId": 1
+    "AgeRangeId": 2
   },
   {
     "Title": "Plant and Animal Behaviors",
@@ -61,8 +57,7 @@
     "Duration": 1355,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2,
-    "KitId": 2
+    "AgeRangeId": 2
   },
   {
     "Title": "Phenomenal Forces",
@@ -74,8 +69,7 @@
     "Duration": 1150,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2,
-    "KitId": 3
+    "AgeRangeId": 2
   },
   {
     "Title": "Inventor's Imagination",
@@ -87,8 +81,7 @@
     "Duration": 185,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 1,
-    "KitId": 1
+    "AgeRangeId": 1
   },
   {
     "Title": "Supreme Simple Machines",
@@ -100,7 +93,6 @@
     "Duration": 600,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2,
-    "KitId": 2
+    "AgeRangeId": 2
   }
 ]

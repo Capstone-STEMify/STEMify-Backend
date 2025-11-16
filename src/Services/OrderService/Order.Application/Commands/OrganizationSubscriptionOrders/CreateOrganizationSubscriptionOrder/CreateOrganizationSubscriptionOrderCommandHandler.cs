@@ -52,6 +52,9 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
                 throw new KeyNotFoundException($"Plan Billing Cycle with ID {request.PlanBillingCycleId} not found.");
             }
 
+            if (request.CurriculumIds != null && request.CurriculumIds.Count > planBillingCycle.CurriculumCount)
+                throw new ArgumentException($"The number of curriculums exceeds the limit of {planBillingCycle.CurriculumCount} for this plan billing cycle.");
+
             // Create new contract if ContractId is not provided and Contract details are given
             int contractId = await GetOrCreateContractIdAsync(request, cancellationToken);
 
