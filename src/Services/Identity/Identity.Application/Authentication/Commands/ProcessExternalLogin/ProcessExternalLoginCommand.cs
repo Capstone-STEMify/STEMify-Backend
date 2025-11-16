@@ -12,7 +12,8 @@ public record ProcessExternalLoginCommand : IRequest<ExternalAuthenticationResul
 {
     public ExternalLoginInfoDto ExternalLoginInfo { get; init; } = null!;
 
-    public UserRole DefaultUserRole { get; init; } = UserRole.Student;
+    
+    public UserRole DefaultUserRole { get; init; } = UserRole.Member;
 
     public string? ReturnUrl { get; init; }
 }

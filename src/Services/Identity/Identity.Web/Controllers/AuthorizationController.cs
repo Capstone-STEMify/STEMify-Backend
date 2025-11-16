@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Identity.Application.Common.Interfaces;
+using Identity.Application.Services;
 using Identity.Domain.Entities;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
@@ -23,6 +25,7 @@ public class AuthorizationController : ControllerBase
     private readonly IOpenIddictApplicationManager _applicationManager;
     private readonly IOpenIddictAuthorizationManager _authorizationManager;
     private readonly IOpenIddictScopeManager _scopeManager;
+    private readonly JwtOrganizationClaimsBuilder _organizationClaimsBuilder;
     private readonly ILogger<AuthorizationController> _logger;
 
     public AuthorizationController(
@@ -32,6 +35,7 @@ public class AuthorizationController : ControllerBase
         IOpenIddictApplicationManager applicationManager,
         IOpenIddictAuthorizationManager authorizationManager,
         IOpenIddictScopeManager scopeManager,
+        JwtOrganizationClaimsBuilder organizationClaimsBuilder,
         ILogger<AuthorizationController> logger
     )
     {
@@ -41,6 +45,7 @@ public class AuthorizationController : ControllerBase
         _applicationManager = applicationManager;
         _authorizationManager = authorizationManager;
         _scopeManager = scopeManager;
+        _organizationClaimsBuilder = organizationClaimsBuilder;
         _logger = logger;
     }
 
@@ -405,7 +410,17 @@ public class AuthorizationController : ControllerBase
                 .SetClaim(Claims.PreferredUsername, await _userManager.GetUserNameAsync(user))
                 .SetClaim(Claims.GivenName, user.FirstName)
                 .SetClaim(Claims.FamilyName, user.LastName)
-                .SetClaim("user_type", user.Role.ToString().ToLowerInvariant());
+                .SetClaim("user_type", user.Role.ToString().ToLowerInvariant())
+                .SetClaim("platform_role", user.Role.ToString()); // NEW: Platform-level role (Admin/Staff/Member)
+
+            // NEW: Add organizations claim with all subscriptions
+            var organizationsJson = await _organizationClaimsBuilder.BuildOrganizationsClaimAsync(user.Id);
+            identity.SetClaim("organizations", organizationsJson);
+
+            _logger.LogInformation(
+                "Added organizations claim to token for user {UserId}",
+                user.Id
+            );
 
             // Add roles
             var roles = await _userManager.GetRolesAsync(user);
@@ -574,7 +589,17 @@ public class AuthorizationController : ControllerBase
                 .SetClaim(Claims.PreferredUsername, await _userManager.GetUserNameAsync(user))
                 .SetClaim(Claims.GivenName, user.FirstName)
                 .SetClaim(Claims.FamilyName, user.LastName)
-                .SetClaim("user_type", user.Role.ToString().ToLowerInvariant());
+                .SetClaim("user_type", user.Role.ToString().ToLowerInvariant())
+                .SetClaim("platform_role", user.Role.ToString()); // NEW: Platform-level role
+
+            // NEW: Add organizations claim
+            var organizationsJson = await _organizationClaimsBuilder.BuildOrganizationsClaimAsync(user.Id);
+            identity.SetClaim("organizations", organizationsJson);
+
+            _logger.LogInformation(
+                "Added organizations claim to password grant token for user {UserId}",
+                user.Id
+            );
 
             // Add roles
             var roles = await _userManager.GetRolesAsync(user);
@@ -669,6 +694,27 @@ public class AuthorizationController : ControllerBase
             newPrincipal.SetScopes(principal.GetScopes());
             newPrincipal.SetResources(principal.GetResources());
 
+            // Refresh the organizations claim to ensure it's up-to-date
+            if (user != null)
+            {
+                var organizationsJson = await _organizationClaimsBuilder.BuildOrganizationsClaimAsync(user.Id);
+
+                // Remove old organizations claim if exists
+                var existingOrgsClaim = identity.FindFirst("organizations");
+                if (existingOrgsClaim != null)
+                {
+                    identity.RemoveClaim(existingOrgsClaim);
+                }
+
+                // Add fresh organizations claim
+                identity.AddClaim(new Claim("organizations", organizationsJson));
+
+                _logger.LogInformation(
+                    "Refreshed organizations claim for user {UserId}",
+                    user.Id
+                );
+            }
+
             foreach (var claim in newPrincipal.Claims)
             {
                 claim.SetDestinations(GetDestinations(claim, newPrincipal));
@@ -731,24 +777,11 @@ public class AuthorizationController : ControllerBase
 
             // Add user type information
             claims["user_type"] = user.Role.ToString().ToLowerInvariant();
+            claims["platform_role"] = user.Role.ToString();
 
-            // Add type-specific information based on user type
-            switch (user)
-            {
-                case Teacher teacher:
-                    if (!string.IsNullOrEmpty(teacher.Specialization))
-                        claims["specialization"] = teacher.Specialization;
-                    if (!string.IsNullOrEmpty(teacher.Bio))
-                        claims["bio"] = teacher.Bio;
-                    break;
-                case Student student:
-                    if (!string.IsNullOrEmpty(student.Major))
-                        claims["major"] = student.Major;
-                    if (!string.IsNullOrEmpty(student.Bio))
-                        claims["bio"] = student.Bio;
-                    claims["age"] = student.GetAge();
-                    break;
-            }
+            // Add organizations data (full detail)
+            var organizationsJson = await _organizationClaimsBuilder.BuildOrganizationsClaimAsync(user.Id);
+            claims["organizations"] = JsonSerializer.Deserialize<object>(organizationsJson) ?? new object();
         }
 
         if (User.HasScope(Scopes.Roles))
@@ -776,6 +809,17 @@ public class AuthorizationController : ControllerBase
                 yield break;
 
             case Claims.Role:
+                yield return Destinations.AccessToken;
+                if (principal.HasScope(Scopes.Roles))
+                    yield return Destinations.IdentityToken;
+                yield break;
+
+            case "organizations":
+                yield return Destinations.AccessToken;
+                yield return Destinations.IdentityToken; 
+                yield break;
+
+            case "platform_role":
                 yield return Destinations.AccessToken;
                 if (principal.HasScope(Scopes.Roles))
                     yield return Destinations.IdentityToken;

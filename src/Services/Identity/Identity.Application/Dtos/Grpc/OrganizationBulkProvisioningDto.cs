@@ -49,6 +49,8 @@ public class SubscriptionLicenseInfoDto
     public string PlanName { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
 
+    public DateTime? StartDate { get; set; }
+
     // Max seats
     public int MaxStudentSeats { get; set; }
     public int MaxTeacherSeats { get; set; }

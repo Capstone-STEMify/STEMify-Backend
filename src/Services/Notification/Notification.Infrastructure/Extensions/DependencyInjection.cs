@@ -1,4 +1,5 @@
 ﻿using Contracts.Abstractions.Services;
+using Contracts.Configurations;
 using Infrastructure.Abstractions.Services.File;
 using Infrastructure.Extensions;
 using Infrastructure.HealthChecks;
@@ -6,6 +7,7 @@ using Infrastructure.Idempotency;
 using Infrastructure.Resilience;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Notification.Application.Common.Configurations;
 using Notification.Application.Common.Interfaces;
 using Notification.Application.Common.Interfaces.Repositories;
@@ -47,6 +49,24 @@ namespace Notification.Infrastructure.Extensions
                 Application.Common.Interfaces.Services.IEmailService,
                 EmailService
             >();
+
+            
+            services.Configure<global::Infrastructure.Configurations.SMTPEmailSetting>(config.GetSection("EmailSettings"));
+
+            services.AddSingleton<IEmailSettings>(provider =>
+            {
+                var settings = provider.GetRequiredService<IOptions<global::Infrastructure.Configurations.SMTPEmailSetting>>().Value;
+                return settings; 
+            });
+
+            services.AddSingleton<IOptions<IEmailSettings>>(provider =>
+            {
+                var concreteSettings = provider.GetRequiredService<IOptions<global::Infrastructure.Configurations.SMTPEmailSetting>>();
+                return Options.Create<IEmailSettings>(concreteSettings.Value);
+            });
+
+            services.AddSingleton<Contracts.Abstractions.Services.IEmailTemplateService, global::Infrastructure.Services.EmailTemplateService>();
+            services.AddScoped<Contracts.Abstractions.Services.IEmailService, global::Infrastructure.Services.EmailService>();
 
             // Add Infrastructure building blocks services
             services.AddPollyResilience(config);

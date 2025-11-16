@@ -3,12 +3,14 @@ using Contracts.Abstractions.Services;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Interfaces.Services;
+using Identity.Application.Dtos.Grpc;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
 using Identity.Domain.Events;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Identity.Application.Common.Interfaces.Grpc;
 
 namespace Identity.Infrastructure.BackgroundServices.Consumers;
@@ -30,6 +32,10 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
     private readonly IUserRepository _userRepository;
     private readonly IOrganizationUserRepository _organizationUserRepository;
     private readonly Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> _userManager;
+    private static readonly JsonSerializerOptions CsvSerializationOptions = new()
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
 
     public BulkInviteRequestedEventConsumer(
         IBulkImportJobRepository jobRepository,
@@ -75,7 +81,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             IdentityMetrics.RecordBulkInvitationJob("processing");
 
             // 3. Deserialize CSV data
-            var csvRows = JsonSerializer.Deserialize<List<CsvInvitationRowData>>(job.CsvDataJson);
+            var csvRows = JsonSerializer.Deserialize<List<CsvInvitationRowData>>(job.CsvDataJson, CsvSerializationOptions);
             if (csvRows == null || !csvRows.Any())
             {
                 _logger.LogError("No CSV data found in job {JobId}", job.Id);
@@ -142,12 +148,15 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             organizationId, cancellationToken);
 
         int subscriptionOrderIdToUse;
+        SubscriptionLicenseInfoDto? selectedSubscription = null;
+        
         if (job.SubscriptionOrderId.HasValue)
         {
             var specified = organization.Subscriptions.FirstOrDefault(s => s.SubscriptionOrderId == job.SubscriptionOrderId.Value);
-            if (specified != null && specified.IsActive)
+            if (specified != null)
             {
                 subscriptionOrderIdToUse = specified.SubscriptionOrderId;
+                selectedSubscription = specified;
             }
             else
             {
@@ -159,6 +168,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                 }
                 _logger.LogWarning("Job {JobId} provided SubscriptionOrderId {SubId} but it is not valid/active for organization {OrganizationId}. Falling back to {FallbackSubId}", job.Id, job.SubscriptionOrderId, organizationId, fallback.SubscriptionOrderId);
                 subscriptionOrderIdToUse = fallback.SubscriptionOrderId;
+                selectedSubscription = fallback;
             }
         }
         else
@@ -166,11 +176,22 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             var active = organization.Subscriptions.FirstOrDefault(s => s.IsActive);
             if (active == null)
             {
-                _logger.LogError("No active subscription found for organization {OrganizationId}", organizationId);
-                throw new InvalidOperationException($"No active subscription found for organization {organizationId}");
+                 throw new InvalidOperationException($"No active subscription found for organization {organizationId}");
             }
             subscriptionOrderIdToUse = active.SubscriptionOrderId;
+            selectedSubscription = active;
         }
+        DateTime? scheduledSendDate = null;
+        if (selectedSubscription?.StartDate.HasValue == true)
+        {
+            var startDate = selectedSubscription.StartDate.Value;
+            if (startDate > DateTime.UtcNow)
+            {
+                scheduledSendDate = startDate.Date.AddHours(9);
+            }
+           
+        }
+       
 
         var invitations = new List<Invitation>();
         var successCount = 0;
@@ -208,37 +229,13 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         var lastName = row.LastName ?? string.Empty;
                         var password = $"{Guid.NewGuid():N}aA!1"; // Temporary password
 
-                        ApplicationUser newUser = row.Role switch
-                        {
-                            UserRole.Student => Student.Create(
-                                id: Guid.NewGuid(),
-                                email: row.Email,
-                                userName: row.Email,
-                                firstName: firstName,
-                                lastName: lastName,
-                                dateOfBirth: DateTime.SpecifyKind(DateTime.UtcNow.Date.AddYears(-18), DateTimeKind.Utc),
-                                bio: null,
-                                major: null
-                            ),
-                            UserRole.Teacher => Teacher.Create(
-                                id: Guid.NewGuid(),
-                                email: row.Email,
-                                userName: row.Email,
-                                firstName: firstName,
-                                lastName: lastName,
-                                bio: null,
-                                specialization: null
-                            ),
-                            UserRole.OrganizationAdmin or UserRole.Admin => User.Create(
-                                id: Guid.NewGuid(),
-                                email: row.Email,
-                                userName: row.Email,
-                                firstName: firstName,
-                                lastName: lastName,
-                                role: row.Role
-                            ),
-                            _ => throw new ArgumentException($"Unsupported role for bulk invitation: {row.Role}")
-                        };
+                        var newUser = User.Create(
+                            id: Guid.NewGuid(),
+                            email: row.Email,
+                            userName: row.Email,
+                            firstName: firstName,
+                            lastName: lastName,
+                            role: UserRole.Member);
 
                         // User is created with Status = Pending (default from ApplicationUser constructor)
                         // EmailConfirmed = false (default)
@@ -249,7 +246,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                             throw new InvalidOperationException($"Failed to create user: {errors}");
                         }
 
-                        await _userManager.AddToRoleAsync(newUser, row.Role.ToString());
+                        await _userManager.AddToRoleAsync(newUser, UserRole.Member.ToString());
                         user = newUser;
 
                         _logger.LogInformation(
@@ -303,14 +300,10 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                     }
 
                     // Create OrganizationUser with Pending status (IsActive = false)
-                    var organizationRole = row.Role == UserRole.OrganizationAdmin
-                        ? OrganizationRole.Admin
-                        : OrganizationRole.Member;
-
                     var orgUser = OrganizationUser.CreatePending(
                         organizationId: organizationId,
                         userId: user.Id,
-                        organizationRole: organizationRole,
+                        organizationRole: row.Role,
                         licenseType: licenseType,
                         licenseAssignmentId: licenseResult.LicenseAssignmentId?.ToString(),
                         subscriptionOrderId: subscriptionOrderIdToUse,
@@ -319,7 +312,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                     // Add orgUser to change tracker (will be saved in batch)
                     await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
 
-                    // Create invitation
+                    
                     var invitation = Invitation.Create(
                         organizationId: organizationId,
                         email: row.Email,
@@ -333,7 +326,8 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         classId: row.ClassId,
                         externalId: row.ExternalId,
                         subscriptionOrderId: subscriptionOrderIdToUse,
-                        expirationDays: 30
+                        expirationDays: 30,
+                        scheduledSendDate: scheduledSendDate
                     );
 
                     if (invitation == null)
@@ -362,12 +356,6 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                     {
                         failureCount++;
                         job.RecordFailure(row.Email, ex.Message);
-
-                        _logger.LogWarning(ex,
-                            "Failed to process invitation for {Email} after {Retries} attempts (Job: {JobId})",
-                            row.Email,
-                            MaxRetries,
-                            job.Id);
                     }
                     else
                     {
@@ -405,9 +393,24 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
              var emailSentCount = 0;
+            var emailFailedCount = 0;
+            var scheduledCount = 0;
+            
             foreach (var invitation in invitations)
             {
                 if (invitation == null) continue;
+
+                // Only send email immediately if not scheduled or scheduled date is today/past
+                if (invitation.IsScheduled())
+                {
+                    scheduledCount++;
+                    _logger.LogInformation(
+                        "Invitation {InvitationId} for {Email} is scheduled for {ScheduledDate}. Email will be sent by scheduled job.",
+                        invitation.Id,
+                        invitation.InviteeEmail.Value,
+                        invitation.ScheduledSendDate);
+                    continue;
+                }
 
                 try
                 {
@@ -417,41 +420,45 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         cancellationToken);
                     
                     invitation.MarkAsSent(); 
-                     emailSentCount++;
-                    
+                    emailSentCount++;
+                     
                     IdentityMetrics.RecordBulkInvitationProcessed("sent");
                 }
                 catch (Exception emailEx)
                 {
+                    emailFailedCount++;
                     IdentityMetrics.RecordBulkInvitationProcessed("failed");
+                    
+                    // Record email send failure in job
+                    job.RecordFailure(
+                        invitation.InviteeEmail.Value,
+                        $"Email send failed: {emailEx.Message}");
                     
                     _logger.LogWarning(emailEx,
                         "Failed to send email for invitation {Email} (Job: {JobId}). Invitation saved but email not sent.",
                         invitation.InviteeEmail.Value,
                         job.Id);
-                    // Continue with other invitations even if one email fails
                 }
             }
-
-            // Save email sent status updates (for invitations that were successfully sent)
-            // Invitations are already tracked, so MarkAsSent() changes will be persisted
-            if (emailSentCount > 0)
+            
+            if (emailSentCount > 0 || emailFailedCount > 0)
             {
                 await _unitOfWork.SaveChangesAsync();
             }
-
-            // Record successes AFTER successful save
-            // This ensures we only record success when data is actually persisted
+           
+            
             for (int i = 0; i < successCount; i++)
             {
                 job.RecordSuccess();
             }
 
             _logger.LogInformation(
-                "Job {JobId}: Batch saved successfully. Saved {Count} invitations ({EmailSentCount} emails sent)",
+                "Job {JobId}: Batch saved successfully. Saved {Count} invitations ({EmailSentCount} emails sent immediately, {ScheduledCount} scheduled, {EmailFailedCount} emails failed)",
                 job.Id,
                 invitations.Count,
-                emailSentCount);
+                emailSentCount,
+                scheduledCount,
+                emailFailedCount);
         }
         catch (Exception ex)
         {
@@ -491,7 +498,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
 public class CsvInvitationRowData
 {
     public string Email { get; set; } = string.Empty;
-    public UserRole Role { get; set; }
+    public OrganizationRole Role { get; set; }
     public string LicenseType { get; set; } = string.Empty;
     public string? FirstName { get; set; }
     public string? LastName { get; set; }

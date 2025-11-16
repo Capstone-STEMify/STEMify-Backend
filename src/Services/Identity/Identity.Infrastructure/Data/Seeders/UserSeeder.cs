@@ -37,7 +37,7 @@ public class UserSeeder : IUserSeeder
 
     public async Task SeedDefaultUsersAsync(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("👥 Seeding default system users...");
+        _logger.LogInformation("Seeding default system users...");
 
         // Use domain constants instead of hardcoded values
         var defaultUsers = SeedDataConstants.DefaultUsers.All;
@@ -122,9 +122,8 @@ public class UserSeeder : IUserSeeder
 
     public async Task SeedDefaultUsersAsyncV2(CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("👥 Seeding default system users...");
+        _logger.LogInformation("Seeding default system users...");
 
-        // Use domain constants instead of hardcoded values
         var defaultUsers = SeedDataConstants.DefaultUsersV2.All;
 
         foreach (var userData in defaultUsers)
@@ -190,7 +189,7 @@ public class UserSeeder : IUserSeeder
                     await _userManager.UpdateAsync(existingUser);
                     
                 }
-                _logger.LogInformation("⏭️ User {Email} already exists, skipping", userData.Email);
+                _logger.LogInformation("User {Email} already exists, skipping", userData.Email);
             }
         }
         catch (Exception ex) when (!(ex is InvalidOperationException))
@@ -210,36 +209,11 @@ public class UserSeeder : IUserSeeder
         var id = Guid.NewGuid();
         var email = userData.Email;
         var userName = GenerateValidUserName(userData.Email, userData.Role);
-        var role = ConvertRoleStringToEnum(userData.Role);
+        var requestedRole = ConvertRoleStringToEnum(userData.Role);
+        var platformRole = NormalizePlatformRole(requestedRole);
+        var (firstName, lastName) = GetDefaultNames(platformRole, userData.Role);
 
-        return role switch
-        {
-            UserRole.Admin => User.Create(id, email, userName, "System", "Administrator", role),
-            UserRole.Staff => User.Create(id, email, userName, "System", "Staff", role),
-            UserRole.Teacher => Teacher.Create(
-                id,
-                email,
-                userName,
-                "Default",
-                "Teacher",
-                "System generated teacher",
-                "General"
-            ),
-            UserRole.Student => Student.Create(
-                id,
-                email,
-                userName,
-                "Default",
-                "Student",
-                DateTime.UtcNow.AddYears(-20),
-                "System generated student",
-                "Computer Science"
-            ),
-            UserRole.Guest => User.Create(id, email, userName, "Guest", "User", role),
-            _ => throw new NotSupportedException(
-                $"User role {role} is not supported for seeding yet"
-            ),
-        };
+        return User.Create(id, email, userName, firstName, lastName, platformRole);
     }
 
     private static ApplicationUser CreateApplicationUserV2(UserSeedDataV2 userData)
@@ -247,36 +221,11 @@ public class UserSeeder : IUserSeeder
         var id = Guid.Parse(userData.Id);
         var email = userData.Email;
         var userName = GenerateValidUserName(userData.Email, userData.Role);
-        var role = ConvertRoleStringToEnum(userData.Role);
+        var requestedRole = ConvertRoleStringToEnum(userData.Role);
+        var platformRole = NormalizePlatformRole(requestedRole);
+        var (firstName, lastName) = GetDefaultNames(platformRole, userData.Role);
 
-        return role switch
-        {
-            UserRole.Admin => User.Create(id, email, userName, "System", "Administrator", role),
-            UserRole.Staff => User.Create(id, email, userName, "System", "Staff", role),
-            UserRole.Teacher => Teacher.Create(
-                id,
-                email,
-                userName,
-                "Default",
-                "Teacher",
-                "System generated teacher",
-                "General"
-            ),
-            UserRole.Student => Student.Create(
-                id,
-                email,
-                userName,
-                "Default",
-                "Student",
-                DateTime.UtcNow.AddYears(-20),
-                "System generated student",
-                "Computer Science"
-            ),
-            UserRole.Guest => User.Create(id, email, userName, "Guest", "User", role),
-            _ => throw new NotSupportedException(
-                $"User role {role} is not supported for seeding yet"
-            ),
-        };
+        return User.Create(id, email, userName, firstName, lastName, platformRole);
     }
 
     /// <summary>
@@ -320,27 +269,35 @@ public class UserSeeder : IUserSeeder
     /// </summary>
     private static UserRole ConvertRoleStringToEnum(string roleString)
     {
-        return roleString switch
+        if (Enum.TryParse<UserRole>(roleString, true, out var parsed))
         {
-            "Admin" => UserRole.Admin,
-            "Teacher" => UserRole.Teacher,
-            "Student" => UserRole.Student,
-            "Staff" => UserRole.Staff,
-            "Guest" => UserRole.Guest,
-            _ => throw new ArgumentException($"Unknown role: {roleString}"),
+            return parsed;
+        }
+
+        throw new ArgumentException($"Unknown role: {roleString}", nameof(roleString));
+    }
+
+    private static UserRole NormalizePlatformRole(UserRole requestedRole)
+    {
+        return requestedRole switch
+        {
+            UserRole.Admin => UserRole.Admin,
+            UserRole.Staff => UserRole.Staff,
+            _ => UserRole.Member,
         };
     }
 
-    private static string GetDefaultPhoneNumber(string role)
+    private static (string FirstName, string LastName) GetDefaultNames(UserRole platformRole, string requestedRole)
     {
-        return role switch
+        return platformRole switch
         {
-            "Admin" => "0123456789",
-            "Teacher" => "0987654321",
-            "Student" => "0123987654",
-            _ => "0000000000",
+            UserRole.Admin => ("System", "Administrator"),
+            UserRole.Staff => ("System", "Staff"),
+            _ => ("Default", string.IsNullOrWhiteSpace(requestedRole) ? "Member" : requestedRole),
         };
     }
+
+    
 
     private async Task<ApplicationUser?> FindUserWithRetry(
         string email,

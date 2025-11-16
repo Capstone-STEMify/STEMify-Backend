@@ -13,7 +13,7 @@ public record InvitationAcceptedEvent : DomainEvent
     public int OrganizationId { get; init; }
     public Guid UserId { get; init; }
     public string UserEmail { get; init; }
-    public UserRole TargetRole { get; init; }
+    public OrganizationRole TargetRole { get; init; }
     public string LicenseType { get; init; }
     public string? ClassId { get; init; }
 
@@ -22,7 +22,7 @@ public record InvitationAcceptedEvent : DomainEvent
         int organizationId,
         Guid userId,
         string userEmail,
-        UserRole targetRole,
+        OrganizationRole targetRole,
         string licenseType,
         string? classId = null)
     {

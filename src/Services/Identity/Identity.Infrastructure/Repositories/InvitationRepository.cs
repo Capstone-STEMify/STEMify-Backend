@@ -133,4 +133,20 @@ public class InvitationRepository : EfRepositoryBase<ApplicationDbContext, Invit
             .OrderByDescending(i => i.CreatedAt)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<List<Invitation>> GetScheduledInvitationsForDateAsync(
+        DateTime date,
+        CancellationToken cancellationToken = default)
+    {
+        var startOfDay = date.Date;
+        var endOfDay = startOfDay.AddDays(1);
+
+        return await DbSet
+            .Where(i => i.ScheduledSendDate.HasValue
+                && i.ScheduledSendDate.Value >= startOfDay
+                && i.ScheduledSendDate.Value < endOfDay
+                && i.Status == InvitationStatus.Pending)
+            .OrderBy(i => i.ScheduledSendDate)
+            .ToListAsync(cancellationToken);
+    }
 }

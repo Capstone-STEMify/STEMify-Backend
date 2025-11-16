@@ -56,16 +56,6 @@ public interface IUserRepository : IIdentityRepositoryBase<ApplicationUser, Guid
     );
 
     /// <summary>
-    /// Gets all students (TPT-specific query)
-    /// </summary>
-    Task<IEnumerable<Student>> GetStudentsAsync(CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Gets all teachers (TPT-specific query)
-    /// </summary>
-    Task<IEnumerable<Teacher>> GetTeachersAsync(CancellationToken cancellationToken = default);
-
-    /// <summary>
     /// Checks if an email is unique, optionally excluding a specific user
     /// </summary>
     Task<bool> IsEmailUniqueAsync(
@@ -93,13 +83,4 @@ public interface IUserRepository : IIdentityRepositoryBase<ApplicationUser, Guid
     /// </summary>
     Task<bool> UserNameExistsAsync(string userName, CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Gets a specific student by user ID (polymorphic query)
-    /// </summary>
-    Task<Student?> GetStudentAsync(Guid userId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Gets a specific teacher by user ID (polymorphic query)
-    /// </summary>
-    Task<Teacher?> GetTeacherAsync(Guid userId, CancellationToken cancellationToken = default);
 }

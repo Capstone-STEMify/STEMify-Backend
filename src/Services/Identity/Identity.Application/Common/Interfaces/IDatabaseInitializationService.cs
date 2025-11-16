@@ -26,4 +26,6 @@ public interface IDatabaseInitializationService
     /// </summary>
     /// <param name="exception">The exception that caused initialization to fail</param>
     void MarkAsFailed(Exception exception);
+
+    Task WaitUntilInitializedAsync(CancellationToken cancellationToken = default);
 }

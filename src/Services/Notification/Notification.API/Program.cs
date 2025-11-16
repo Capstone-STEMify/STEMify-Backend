@@ -84,6 +84,17 @@ public class Program
                         }
                     );
 
+                    cfg.ReceiveEndpoint(
+                        "notification-subscription-expiry-warning",
+                        e =>
+                        {
+                            // Configure retry policy: retry 5 times with a 5 second interval if message processing fails
+                            e.UseMessageRetry(r => r.Interval(5, 5));
+                            // Attach the SubscriptionExpiryWarningConsumer to the endpoint to handle incoming messages
+                            e.ConfigureConsumer<Consumers.SubscriptionExpiryWarningConsumer>(context);
+                        }
+                    );
+
                     cfg.ConfigureEndpoints(context);
                 }
             );

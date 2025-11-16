@@ -49,15 +49,17 @@ public class UserRepository : IdentityRepositoryBase<ApplicationUser, Guid>, IUs
         CancellationToken cancellationToken = default
     )
     {
-        return role switch
+        var normalizedRole = role switch
         {
-            UserRole.Teacher => await _context.Set<Teacher>().ToListAsync(cancellationToken),
-            UserRole.Student => await _context.Set<Student>().ToListAsync(cancellationToken),
-            _ => await _context
-                .Set<ApplicationUser>()
-                .Where(u => u.Role == role)
-                .ToListAsync(cancellationToken),
+            UserRole.Admin => UserRole.Admin,
+            UserRole.Staff => UserRole.Staff,
+            _ => UserRole.Member,
         };
+
+        return await _context
+            .Set<ApplicationUser>()
+            .Where(u => u.Role == normalizedRole)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<IEnumerable<ApplicationUser>> GetActiveUsersAsync(
@@ -89,42 +91,6 @@ public class UserRepository : IdentityRepositoryBase<ApplicationUser, Guid>, IUs
     }
 
     // CRUD operations are inherited from IdentityRepositoryBase
-
-    public async Task<Teacher?> GetTeacherAsync(
-        Guid userId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await _context
-            .Set<Teacher>()
-            .FirstOrDefaultAsync(t => t.Id == userId, cancellationToken);
-    }
-
-    public async Task<Student?> GetStudentAsync(
-        Guid userId,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await _context
-            .Set<Student>()
-            .FirstOrDefaultAsync(s => s.Id == userId, cancellationToken);
-    }
-
-    public async Task<IEnumerable<Teacher>> GetTeachersAsync(
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await _context.Set<Teacher>().ToListAsync(cancellationToken);
-    }
-
-    public async Task<IEnumerable<Student>> GetStudentsAsync(
-        CancellationToken cancellationToken = default
-    )
-    {
-        return await _context.Set<Student>().ToListAsync(cancellationToken);
-    }
-
-    // Specification pattern support is inherited from IdentityRepositoryBase
 
     // Validation methods
     public async Task<bool> IsEmailUniqueAsync(
@@ -159,6 +125,4 @@ public class UserRepository : IdentityRepositoryBase<ApplicationUser, Guid>, IUs
         return !await query.AnyAsync(cancellationToken);
     }
 
-    // TPT-specific operations for Teacher and Student can be handled through separate repositories
-    // or through Specifications on the base ApplicationUser entity
 }

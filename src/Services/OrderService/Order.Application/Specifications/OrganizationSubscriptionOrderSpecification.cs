@@ -1,5 +1,7 @@
-﻿using Ardalis.Specification;
+﻿using System;
+using Ardalis.Specification;
 using Order.Domain.Entities;
+using Order.Domain.Enums;
 
 namespace Order.Application.Specifications
 {
@@ -36,6 +38,32 @@ namespace Order.Application.Specifications
             Query
                 .Include(c => c.LicenseAssignments)
                 .Include(x => x.Contract);
+        }
+    }
+
+    public class PendingOrganizationSubscriptionOrdersReadyForActivationSpecification
+        : Specification<OrganizationSubscriptionOrder>
+    {
+        public PendingOrganizationSubscriptionOrdersReadyForActivationSpecification(DateTime executionTimeUtc)
+        {
+            Query
+                .Where(order =>
+                    order.Status == OrganizationSubscriptionOrderStatus.Pending &&
+                    order.StartDate <= executionTimeUtc)
+                .Include(order => order.Organization);
+        }
+    }
+
+    public class ActiveOrganizationSubscriptionOrdersReadyForExpirationSpecification
+        : Specification<OrganizationSubscriptionOrder>
+    {
+        public ActiveOrganizationSubscriptionOrdersReadyForExpirationSpecification(DateTime executionTimeUtc)
+        {
+            Query
+                .Where(order =>
+                    order.Status == OrganizationSubscriptionOrderStatus.Active &&
+                    order.EndDate < executionTimeUtc)
+                .Include(order => order.Organization);
         }
     }
 }

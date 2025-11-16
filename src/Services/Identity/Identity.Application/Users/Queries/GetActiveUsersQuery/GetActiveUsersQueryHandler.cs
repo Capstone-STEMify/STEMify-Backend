@@ -63,39 +63,10 @@ public class GetActiveUsersQueryHandler(IIdentityUnitOfWork unitOfWork)
             Status = user.Status.ToString(),
             CreatedAt = user.CreatedAt,
             LastLoginAt = user.LastLoginAt,
-            Bio = GetBio(user),
-            Specialization = GetSpecialization(user),
-            Major = GetMajor(user),
-            Age = GetAge(user),
+            Bio = null,
+            Specialization = null,
+            Major = null,
+            Age = null,
         });
     }
-
-    private static string? GetBio(ApplicationUser user) =>
-        user switch
-        {
-            Teacher teacher => teacher.Bio,
-            Student student => student.Bio,
-            _ => null,
-        };
-
-    private static string? GetSpecialization(ApplicationUser user) =>
-        user switch
-        {
-            Teacher teacher => teacher.Specialization,
-            _ => null,
-        };
-
-    private static string? GetMajor(ApplicationUser user) =>
-        user switch
-        {
-            Student student => student.Major,
-            _ => null,
-        };
-
-    private static int? GetAge(ApplicationUser user) =>
-        user switch
-        {
-            Student student => student.GetAge(),
-            _ => null,
-        };
 }

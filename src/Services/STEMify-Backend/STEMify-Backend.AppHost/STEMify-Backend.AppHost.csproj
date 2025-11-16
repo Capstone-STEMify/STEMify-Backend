@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\CartService\Cart.API\Cart.API.csproj" />
     <ProjectReference Include="..\..\ClassroomService\Classroom.API\Classroom.API.csproj" />
     <ProjectReference Include="..\..\EmulatorService\Emulator.API\Emulator.API.csproj" />
+    <ProjectReference Include="..\..\Hangfire.API\Hangfire.API.csproj" />
     <ProjectReference Include="..\..\Identity\Identity.API\Identity.API.csproj" />
     <ProjectReference Include="..\..\Identity\Identity.Web\Identity.Web.csproj" />
     <ProjectReference Include="..\..\Notification\Notification.API\Notification.API.csproj" />

@@ -409,87 +409,96 @@ public class InvitationGrpcService : GrpcInvitation.GrpcInvitationBase
         }
     }
 
-    public override async Task<InviteSingleUserResponse> InviteSingleUser(
-        InviteSingleUserRequest request,
+    public override async Task<InviteUsersResponse> InviteUsers(
+        InviteUsersRequest request,
         ServerCallContext context)
     {
         try
         {
             var requesterId = Guid.Parse(ExtractUserIdOrThrow(context));
-            
+
             // Parse organization ID
             if (!int.TryParse(request.OrganizationId, out var organizationId))
             {
                 throw new RpcException(new Status(StatusCode.InvalidArgument, "organization_id must be an integer"));
             }
 
-            // Parse role
-            if (!Enum.TryParse<Identity.Domain.Enums.UserRole>(request.Role, true, out var role))
-            {
-                throw new RpcException(new Status(StatusCode.InvalidArgument, 
-                    $"Invalid role: {request.Role}. Must be Student, Teacher, or OrganizationAdmin"));
-            }
+            var response = new InviteUsersResponse();
 
-            // Parse subscription order ID if provided
-            int? subscriptionOrderId = null;
-            if (!string.IsNullOrWhiteSpace(request.SubscriptionOrderId))
+            foreach (var item in request.Users)
             {
-                if (!int.TryParse(request.SubscriptionOrderId, out var subId))
+                try
                 {
-                    throw new RpcException(new Status(StatusCode.InvalidArgument, 
-                        "subscription_order_id must be an integer when provided"));
+                    // Parse role
+                    if (!Enum.TryParse<Identity.Domain.Enums.OrganizationRole>(item.Role, true, out var role))
+                    {
+                        throw new RpcException(new Status(StatusCode.InvalidArgument,
+                            $"Invalid role: {item.Role}. Must be Student, Teacher, or OrganizationAdmin"));
+                    }
+
+                    // Parse subscription order ID if provided
+                    int? subscriptionOrderId = null;
+                    if (!string.IsNullOrWhiteSpace(item.SubscriptionOrderId))
+                    {
+                        if (!int.TryParse(item.SubscriptionOrderId, out var subId))
+                        {
+                            throw new RpcException(new Status(StatusCode.InvalidArgument,
+                                "subscription_order_id must be an integer when provided"));
+                        }
+                        subscriptionOrderId = subId;
+                    }
+
+                    var command = new InviteSingleUserCommand
+                    {
+                        OrganizationId = organizationId,
+                        Email = item.Email,
+                        Role = role,
+                        LicenseType = string.IsNullOrWhiteSpace(item.LicenseType) ? null : item.LicenseType,
+                        FirstName = string.IsNullOrWhiteSpace(item.FirstName) ? null : item.FirstName,
+                        LastName = string.IsNullOrWhiteSpace(item.LastName) ? null : item.LastName,
+                        FullName = string.IsNullOrWhiteSpace(item.FullName) ? null : item.FullName,
+                        ClassId = string.IsNullOrWhiteSpace(item.ClassId) ? null : item.ClassId,
+                        ExternalId = string.IsNullOrWhiteSpace(item.ExternalId) ? null : item.ExternalId,
+                        InvitedBy = requesterId,
+                        SubscriptionOrderId = subscriptionOrderId,
+                        ExpirationDays = item.ExpirationDays > 0 ? item.ExpirationDays : 30
+                    };
+
+                    var result = await _mediator.Send(command, context.CancellationToken);
+
+                    response.Items.Add(new InviteSingleUserResponse
+                    {
+                        InvitationId = result.InvitationId.ToString(),
+                        Email = result.Email,
+                        Role = result.Role,
+                        LicenseType = result.LicenseType,
+                        InvitedAt = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(
+                            DateTime.SpecifyKind(result.InvitedAt, DateTimeKind.Utc)),
+                        ExpiresAt = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(
+                            DateTime.SpecifyKind(result.ExpiresAt, DateTimeKind.Utc)),
+                        EmailSent = result.EmailSent,
+                        InvitationToken = result.InvitationToken ?? string.Empty
+                    });
                 }
-                subscriptionOrderId = subId;
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to invite user {Email} in batch", item.Email);
+                    // Skip failed item; continue processing next
+                    continue;
+                }
             }
 
-            var command = new InviteSingleUserCommand
-            {
-                OrganizationId = organizationId,
-                Email = request.Email,
-                Role = role,
-                LicenseType = string.IsNullOrWhiteSpace(request.LicenseType) ? null : request.LicenseType,
-                FirstName = string.IsNullOrWhiteSpace(request.FirstName) ? null : request.FirstName,
-                LastName = string.IsNullOrWhiteSpace(request.LastName) ? null : request.LastName,
-                FullName = string.IsNullOrWhiteSpace(request.FullName) ? null : request.FullName,
-                ClassId = string.IsNullOrWhiteSpace(request.ClassId) ? null : request.ClassId,
-                ExternalId = string.IsNullOrWhiteSpace(request.ExternalId) ? null : request.ExternalId,
-                InvitedBy = requesterId,
-                SubscriptionOrderId = subscriptionOrderId,
-                ExpirationDays = request.ExpirationDays > 0 ? request.ExpirationDays : 30
-            };
-
-            var result = await _mediator.Send(command, context.CancellationToken);
-
-            return new InviteSingleUserResponse
-            {
-                InvitationId = result.InvitationId.ToString(),
-                Email = result.Email,
-                Role = result.Role,
-                LicenseType = result.LicenseType,
-                InvitedAt = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(
-                    DateTime.SpecifyKind(result.InvitedAt, DateTimeKind.Utc)),
-                ExpiresAt = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(
-                    DateTime.SpecifyKind(result.ExpiresAt, DateTimeKind.Utc)),
-                EmailSent = result.EmailSent,
-                InvitationToken = result.InvitationToken ?? string.Empty
-            };
+            return response;
         }
-        catch (InvalidOperationException ex)
+        catch (RpcException)
         {
-            _logger.LogWarning(ex, "Invalid operation while inviting user {Email}", request.Email);
-            throw new RpcException(new Status(StatusCode.FailedPrecondition, ex.Message));
-        }
-        catch (ArgumentException ex)
-        {
-            _logger.LogWarning(ex, "Invalid argument while inviting user {Email}", request.Email);
-            throw new RpcException(new Status(StatusCode.InvalidArgument, ex.Message));
+            throw;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error inviting single user {Email} for organization {OrganizationId}", 
-                request.Email, request.OrganizationId);
+            _logger.LogError(ex, "Error inviting users for organization {OrganizationId}", request.OrganizationId);
             throw new RpcException(new Status(StatusCode.Internal,
-                "An error occurred while processing your invitation request"));
+                "An error occurred while processing your invitation list"));
         }
     }
 

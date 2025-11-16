@@ -64,16 +64,16 @@ public class ReserveLicenseByEmailCommandHandler
                 };
             }
 
-            // Check subscription is active
-            if (subscription.Status != Domain.Enums.OrganizationSubscriptionOrderStatus.Active)
-            {
-                return new ReserveLicenseByEmailResponse
-                {
-                    Success = false,
-                    LicenseAssignmentId = 0,
-                    ErrorMessage = $"Subscription order {request.SubscriptionOrderId} is not active (status: {subscription.Status})."
-                };
-            }
+            //// Check subscription is active
+            //if (subscription.Status != Domain.Enums.OrganizationSubscriptionOrderStatus.Active)
+            //{
+            //    return new ReserveLicenseByEmailResponse
+            //    {
+            //        Success = false,
+            //        LicenseAssignmentId = 0,
+            //        ErrorMessage = $"Subscription order {request.SubscriptionOrderId} is not active (status: {subscription.Status})."
+            //    };
+            //}
 
             // Step 2: Parse and validate license type
             if (!Enum.TryParse<Domain.Enums.LicenseType>(request.LicenseType, true, out var licenseType))

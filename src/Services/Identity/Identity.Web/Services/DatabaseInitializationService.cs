@@ -1,3 +1,4 @@
+using Identity.Application.Common.Interfaces;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Identity.Web.Services;
@@ -5,7 +6,7 @@ namespace Identity.Web.Services;
 /// <summary>
 /// Service to track database initialization status for health checks
 /// </summary>
-public class DatabaseInitializationService
+public class DatabaseInitializationService : IDatabaseInitializationService
 {
     private volatile bool _isInitialized = false;
     private Exception? _initializationException = null;
@@ -28,25 +29,33 @@ public class DatabaseInitializationService
         _readyTcs.TrySetException(exception);
     }
 
-    public Task WaitUntilInitializedAsync(CancellationToken cancellationToken = default)
+    public async Task WaitUntilInitializedAsync(CancellationToken cancellationToken = default)
     {
         if (_isInitialized)
         {
-            return Task.CompletedTask;
+            return;
         }
 
         if (cancellationToken.CanBeCanceled)
         {
-            var tcs = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             var registration = cancellationToken.Register(() => tcs.TrySetCanceled(cancellationToken));
-            return Task.WhenAny(_readyTcs.Task, tcs.Task).Unwrap().ContinueWith(t =>
+            
+            try
+            {
+                await Task.WhenAny(_readyTcs.Task, tcs.Task);
+            }
+            finally
             {
                 registration.Dispose();
-                return t;
-            }).Unwrap();
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            await _readyTcs.Task;
         }
-
-        return _readyTcs.Task;
+        else
+        {
+            await _readyTcs.Task;
+        }
     }
 }
 

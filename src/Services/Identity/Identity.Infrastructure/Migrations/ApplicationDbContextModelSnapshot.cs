@@ -55,9 +55,7 @@ namespace Identity.Infrastructure.Migrations
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("FirstName")
-                        .HasComment("Teacher first name");
+                        .HasColumnType("character varying(100)");
 
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("timestamp with time zone")
@@ -66,9 +64,7 @@ namespace Identity.Infrastructure.Migrations
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("LastName")
-                        .HasComment("Teacher last name");
+                        .HasColumnType("character varying(100)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -362,6 +358,10 @@ namespace Identity.Infrastructure.Migrations
                     b.Property<int>("RetryCount")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("ScheduledSendDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Date when email should be sent (for scheduled invitations). If null, email should be sent immediately");
+
                     b.Property<DateTime?>("SentAt")
                         .HasColumnType("timestamp with time zone")
                         .HasComment("Email sent timestamp");
@@ -397,6 +397,10 @@ namespace Identity.Infrastructure.Migrations
                     b.HasIndex("OrganizationId", "Status")
                         .HasDatabaseName("IX_Invitations_Organization_Status");
 
+                    b.HasIndex("ScheduledSendDate", "Status")
+                        .HasDatabaseName("IX_Invitations_ScheduledSendDate_Status")
+                        .HasFilter("\"ScheduledSendDate\" IS NOT NULL");
+
                     b.HasIndex("Status", "ExpiresAt")
                         .HasDatabaseName("IX_Invitations_Status_Expiry");
 
@@ -426,6 +430,11 @@ namespace Identity.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<string>("Bio")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasComment("User bio/description within this subscription");
 
                     b.Property<string>("ClassId")
                         .HasMaxLength(50)
@@ -471,9 +480,23 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("character varying(20)")
                         .HasComment("User role within the organization");
 
-                    b.Property<int?>("SubscriptionOrderId")
+                    b.Property<DateTime?>("StudentDateOfBirth")
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Student date of birth (only for Student role)");
+
+                    b.Property<string>("StudentMajor")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasComment("Student major (only for Student role)");
+
+                    b.Property<int>("SubscriptionOrderId")
                         .HasColumnType("integer")
-                        .HasComment("Subscription order ID from Order Service");
+                        .HasComment("Subscription order ID from Order Service - REQUIRED for multi-subscription support");
+
+                    b.Property<string>("TeacherSpecialization")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasComment("Teacher specialization (only for Teacher role)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -500,10 +523,9 @@ namespace Identity.Infrastructure.Migrations
                     b.HasIndex("OrganizationId", "OrganizationRole")
                         .HasDatabaseName("IX_OrganizationUsers_Organization_Role");
 
-                    b.HasIndex("UserId", "OrganizationId")
+                    b.HasIndex("OrganizationId", "UserId", "SubscriptionOrderId")
                         .IsUnique()
-                        .HasDatabaseName("IX_OrganizationUsers_User_Organization")
-                        .HasFilter("\"IsActive\" = true");
+                        .HasDatabaseName("IX_OrganizationUsers_Org_User_Subscription");
 
                     b.ToTable("OrganizationUsers", (string)null);
                 });
@@ -1014,59 +1036,6 @@ namespace Identity.Infrastructure.Migrations
                     b.ToTable("OpenIddictTokens", (string)null);
                 });
 
-            modelBuilder.Entity("Identity.Domain.Entities.Student", b =>
-                {
-                    b.HasBaseType("Identity.Domain.Entities.ApplicationUser");
-
-                    b.Property<string>("Bio")
-                        .HasMaxLength(500)
-                        .HasColumnType("varchar(500)")
-                        .HasComment("Student biography/description");
-
-                    b.Property<DateTime>("DateOfBirth")
-                        .HasColumnType("timestamp with time zone")
-                        .HasComment("Student date of birth");
-
-                    b.Property<string>("Major")
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
-                        .HasComment("Student major/field of study");
-
-                    b.HasIndex("DateOfBirth")
-                        .HasDatabaseName("IX_Students_DateOfBirth");
-
-                    b.HasIndex("Major")
-                        .HasDatabaseName("IX_Students_Major");
-
-                    b.HasIndex("FirstName", "LastName")
-                        .HasDatabaseName("IX_Students_FullName");
-
-                    b.ToTable("Students", (string)null);
-                });
-
-            modelBuilder.Entity("Identity.Domain.Entities.Teacher", b =>
-                {
-                    b.HasBaseType("Identity.Domain.Entities.ApplicationUser");
-
-                    b.Property<string>("Bio")
-                        .HasMaxLength(500)
-                        .HasColumnType("varchar(500)")
-                        .HasComment("Teacher biography/description");
-
-                    b.Property<string>("Specialization")
-                        .HasMaxLength(200)
-                        .HasColumnType("varchar(200)")
-                        .HasComment("Teacher specialization/subject area");
-
-                    b.HasIndex("Specialization")
-                        .HasDatabaseName("IX_Teachers_Specialization");
-
-                    b.HasIndex("FirstName", "LastName")
-                        .HasDatabaseName("IX_Teachers_FullName");
-
-                    b.ToTable("Teachers", (string)null);
-                });
-
             modelBuilder.Entity("Identity.Domain.Entities.User", b =>
                 {
                     b.HasBaseType("Identity.Domain.Entities.ApplicationUser");
@@ -1282,24 +1251,6 @@ namespace Identity.Infrastructure.Migrations
                     b.Navigation("Application");
 
                     b.Navigation("Authorization");
-                });
-
-            modelBuilder.Entity("Identity.Domain.Entities.Student", b =>
-                {
-                    b.HasOne("Identity.Domain.Entities.ApplicationUser", null)
-                        .WithOne()
-                        .HasForeignKey("Identity.Domain.Entities.Student", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Identity.Domain.Entities.Teacher", b =>
-                {
-                    b.HasOne("Identity.Domain.Entities.ApplicationUser", null)
-                        .WithOne()
-                        .HasForeignKey("Identity.Domain.Entities.Teacher", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("Identity.Domain.Entities.User", b =>

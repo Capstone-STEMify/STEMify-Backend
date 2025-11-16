@@ -205,24 +205,29 @@ public class DatabaseInitializationHostedService(
         CancellationToken cancellationToken
     )
     {
-        logger.LogInformation("Creating database and applying migrations...");
+        logger.LogInformation("Checking and applying database migrations...");
 
-        await context.Database.MigrateAsync();
-        logger.LogInformation("Database structure created");
-
-        var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
-        if (pendingMigrations.Any())
+        try
         {
-            logger.LogInformation(
-                "Applying {Count} pending migrations...",
-                pendingMigrations.Count()
-            );
-            await context.Database.MigrateAsync();
-            logger.LogInformation("Migrations applied successfully");
+            // Check pending migrations first
+            var pendingMigrations = await context.Database.GetPendingMigrationsAsync(cancellationToken);
+            var appliedMigrations = await context.Database.GetAppliedMigrationsAsync(cancellationToken);
+
+            if (pendingMigrations.Any())
+            {
+               
+                await context.Database.MigrateAsync(cancellationToken);
+            }
         }
-        else
+        catch (PostgresException pgEx) when (pgEx.SqlState == "42P07")
         {
-            logger.LogInformation("No pending migrations");
+
+                var pendingMigrations = await context.Database.GetPendingMigrationsAsync(cancellationToken);
+                if (pendingMigrations.Any())
+                {
+                    await context.Database.MigrateAsync(cancellationToken);
+                }
+            
         }
     }
 

@@ -1,4 +1,5 @@
-﻿using Grpc.Core;
+﻿using System.Linq;
+using Grpc.Core;
 using Identity.Application.Users.Commands.CheckUserExists;
 using Identity.Application.Users.Commands.CreateUser;
 using Identity.Application.Users.Commands.DeleteUser;
@@ -7,6 +8,7 @@ using Identity.Application.Users.Queries.GetAllUsers;
 using Identity.Application.Users.Queries.GetUserInfo;
 using Identity.Application.Users.Queries.SearchUsers;
 using Identity.Application.Users.Commands.EnsureUsersExist;
+using Identity.Application.Users.Queries.GetOrganizationAdmins;
 using MediatR;
 using Shared.Protos.User;
 using ServiceStack;
@@ -51,6 +53,30 @@ namespace Identity.API.Services
 
             return response;
         }
+
+    public override async Task<GetOrganizationAdminsResponse> GetOrganizationAdmins(
+        GetOrganizationAdminsRequest request,
+        ServerCallContext context)
+    {
+        if (request.OrganizationId <= 0)
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "OrganizationId must be greater than zero."));
+        }
+
+        var query = new GetOrganizationAdminsQuery(request.OrganizationId);
+        var admins = await _mediator.Send(query, context.CancellationToken);
+
+        var response = new GetOrganizationAdminsResponse();
+        response.Admins.AddRange(
+            admins.Select(admin => new OrganizationAdminSummary
+            {
+                UserId = admin.UserId,
+                Email = admin.Email,
+                FullName = admin.FullName
+            }));
+
+        return response;
+    }
 
         public override async Task<PagedUserList> QueryUsers(
             QueryUsersRequest request,
@@ -158,7 +184,7 @@ namespace Identity.API.Services
                 Password = request.Password,
                 FirstName = request.FirstName,
                 LastName = request.LastName,
-                Role = request.UserRole.ToEnumOrDefault(Domain.Enums.UserRole.Student),
+                Role = request.UserRole.ToEnumOrDefault(Domain.Enums.UserRole.Member),
             };
             var result = await _mediator.Send(command);
 
@@ -180,7 +206,7 @@ namespace Identity.API.Services
                 LastName = request.LastName,
                 Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.UserStatus.Active),
                 Password = request.Password,
-                UserRole = string.IsNullOrEmpty(request.UserRole) ? null : request.UserRole.ToEnumOrDefault(Domain.Enums.UserRole.Student)
+                UserRole = string.IsNullOrEmpty(request.UserRole) ? null : request.UserRole.ToEnumOrDefault(Domain.Enums.UserRole.Member)
             };
             var result = await _mediator.Send(command);
 

@@ -33,10 +33,8 @@ public class BulkProvisioningGrpcService : GrpcBulkProvisioning.GrpcBulkProvisio
         try
         {
             var requesterId = Guid.Parse(ExtractUserIdOrThrow(context));
-            // Convert bytes to stream
             using var stream = new MemoryStream(request.CsvData.ToByteArray());
 
-            // Map and convert proto request to application command types
             var command = new UploadBulkInvitationCsvCommand
             {
                 OrganizationId = int.TryParse(request.OrganizationId, out var orgId)
@@ -53,7 +51,6 @@ public class BulkProvisioningGrpcService : GrpcBulkProvisioning.GrpcBulkProvisio
 
             var result = await _mediator.Send(command, context.CancellationToken);
 
-            // Map to gRPC response
             var response = new UploadBulkInvitationResponse
             {
                 JobId = result.Id.ToString(),
@@ -67,7 +64,6 @@ public class BulkProvisioningGrpcService : GrpcBulkProvisioning.GrpcBulkProvisio
         }
         catch (InvalidCsvDataException csvEx)
         {
-            // Return validation errors in response instead of throwing exception
             _logger.LogWarning(csvEx, "CSV validation failed for organization {OrganizationId}: {ErrorCount} errors",
                 request.OrganizationId, csvEx.ErrorCount);
 
@@ -79,7 +75,6 @@ public class BulkProvisioningGrpcService : GrpcBulkProvisioning.GrpcBulkProvisio
                 Message = csvEx.Message
             };
 
-            // Map errors to proto format
             foreach (var error in csvEx.Errors.Take(100)) // Limit to first 100 errors
             {
                 response.Errors.Add(new CsvParseError
@@ -120,7 +115,6 @@ public class BulkProvisioningGrpcService : GrpcBulkProvisioning.GrpcBulkProvisio
 
             var result = await _mediator.Send(query, context.CancellationToken);
 
-            // Map to gRPC response
             var response = new BulkImportJobStatusResponse
             {
                 JobId = result.Id.ToString(),

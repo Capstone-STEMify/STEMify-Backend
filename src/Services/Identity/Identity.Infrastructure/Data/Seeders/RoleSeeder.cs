@@ -15,7 +15,7 @@ public class RoleSeeder : IRoleSeeder
     private readonly RoleManager<ApplicationRole> _roleManager;
     private readonly ILogger<RoleSeeder> _logger;
 
-    public int Order => 1; // Roles must be seeded first
+    public int Order => 1;
 
     public RoleSeeder(RoleManager<ApplicationRole> roleManager, ILogger<RoleSeeder> logger)
     {
@@ -79,7 +79,7 @@ public class RoleSeeder : IRoleSeeder
             }
             else
             {
-                _logger.LogInformation("⏭️ Role {RoleName} already exists, skipping", roleName);
+                _logger.LogInformation("Role {RoleName} already exists, skipping", roleName);
             }
         }
         catch (Exception ex) when (!(ex is InvalidOperationException))

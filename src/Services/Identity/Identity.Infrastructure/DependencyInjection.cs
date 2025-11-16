@@ -77,8 +77,6 @@ public static class DependencyInjection
         // services.AddScoped<IEfUnitOfWork<ApplicationDbContext>, EfUnitOfWork<ApplicationDbContext>>();
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
 
-        // Identity Framework Configuration with TPT ApplicationUser hierarchy
-        // This configuration supports Teacher and Student entities through TPT inheritance
         services
             .AddIdentity<ApplicationUser, ApplicationRole>(options =>
             {
@@ -226,8 +224,6 @@ public static class DependencyInjection
 
         services.AddScoped<IdentityIEmailService, IdentityEmailServiceAdapter>();
         services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<ITeacherRepository, TeacherRepository>();
-        services.AddScoped<IStudentRepository, StudentRepository>();
         services.AddScoped<IJobRoleRepository, JobRoleRepository>();
         services.AddScoped<IContactRepository, ContactRepository>();
 
@@ -254,9 +250,6 @@ public static class DependencyInjection
         return services;
     }
 
-    /// <summary>
-    /// Configure MassTransit with RabbitMQ for event-driven architecture
-   /// </summary>
     private static void AddMassTransitConfiguration(
         IServiceCollection services,
         IConfiguration configuration,

@@ -5,7 +5,18 @@ using Identity.Domain.Events;
 namespace Identity.Domain.Entities;
 
 /// <summary>
-/// Junction entity representing the relationship between a User and an Organization
+/// Represents a user's subscription within an organization.
+/// 
+/// BUSINESS RULES:
+/// - A user can have multiple subscriptions (roles) within the same organization
+/// - Each subscription has its own role-specific properties (StudentDateOfBirth, TeacherSpecialization, etc.)
+/// - Unique constraint: (OrganizationId, UserId, SubscriptionOrderId) ensures no duplicate subscriptions
+/// - Subscriptions can be deactivated (soft delete) for audit purposes, but data is never hard deleted
+/// - Profile properties are subscription-scoped, not user-scoped
+/// 
+/// Example: User A can be:
+/// - Teacher in Organization 1, Subscription 101 (Specialization = Math)
+/// - Student in Organization 1, Subscription 103 (Major = Computer Science)
 /// </summary>
 public class OrganizationUser : BaseEntity<Guid>
 {
@@ -25,10 +36,16 @@ public class OrganizationUser : BaseEntity<Guid>
 
     // License information (denormalized)
     public string LicenseType { get; private set; } = string.Empty; // "Student", "Teacher", "OrganizationAdmin"
-    public int? SubscriptionOrderId { get; private set; } // References Order.OrganizationSubscriptionOrder.Id
+    public int SubscriptionOrderId { get; private set; } // References Order.OrganizationSubscriptionOrder.Id (REQUIRED for multi-subscription)
 
     // Optional class/group assignment
     public string? ClassId { get; private set; }
+
+    // Role-specific properties (subscription-scoped)
+    public string? Bio { get; private set; }
+    public DateTime? StudentDateOfBirth { get; private set; }
+    public string? StudentMajor { get; private set; }
+    public string? TeacherSpecialization { get; private set; }
 
     // Metadata
     public DateTime JoinedAt { get; private set; }
@@ -46,7 +63,7 @@ public class OrganizationUser : BaseEntity<Guid>
         OrganizationRole organizationRole,
         string licenseType,
         string? licenseAssignmentId = null,
-        int? subscriptionOrderId = null,
+        int subscriptionOrderId = 0,
         string? classId = null)
     {
         var orgUser = new OrganizationUser
@@ -94,7 +111,7 @@ public class OrganizationUser : BaseEntity<Guid>
             OrganizationRole = organizationRole,
             LicenseType = licenseType,
             LicenseAssignmentId = licenseAssignmentId,
-            SubscriptionOrderId = subscriptionOrderId,
+            SubscriptionOrderId = subscriptionOrderId ?? 0,
             ClassId = classId,
             JoinedAt = DateTime.UtcNow,
             IsActive = false, 
@@ -212,44 +229,41 @@ public class OrganizationUser : BaseEntity<Guid>
 
     /// <summary>
     /// Promote user to organization admin
-    /// Business rule: Only Members can be promoted
+    /// Business rule: Cannot change if already OrganizationAdmin
     /// </summary>
     public void PromoteToAdmin()
     {
-        if (OrganizationRole == OrganizationRole.Owner)
-            throw new InvalidOperationException("Owner cannot be changed");
+        if (OrganizationRole == Enums.OrganizationRole.OrganizationAdmin)
+            throw new InvalidOperationException("User is already OrganizationAdmin");
 
-        OrganizationRole = OrganizationRole.Admin;
+        OrganizationRole = Enums.OrganizationRole.OrganizationAdmin;
         UpdatedAt = DateTime.UtcNow;
 
         // Domain event
         // AddDomainEvent(new UserPromotedToOrgAdminEvent(UserId, OrganizationId));
     }
 
-    /// <summary>
-    /// Demote admin to regular member
-    /// Business rule: Only Admins can be demoted
-    /// </summary>
-    public void DemoteToMember()
-    {
-        if (OrganizationRole != OrganizationRole.Admin)
-            throw new InvalidOperationException("Only admins can be demoted to member");
+    
+    // public void DemoteToMember()
+    // {
+    //     if (OrganizationRole != OrganizationRole.OrganizationAdmin)
+    //         throw new InvalidOperationException("Only admins can be demoted to member");
 
-        OrganizationRole = OrganizationRole.Member;
-        UpdatedAt = DateTime.UtcNow;
+    //     OrganizationRole = OrganizationRole.Member;
+    //     UpdatedAt = DateTime.UtcNow;
 
-        // Domain event
-        // AddDomainEvent(new UserDemotedToMemberEvent(UserId, OrganizationId));
-    }
+    //     // Domain event
+    //     // AddDomainEvent(new UserDemotedToMemberEvent(UserId, OrganizationId));
+    // }
 
     /// <summary>
-    /// Remove user from organization
-    /// Business rule: Cannot remove owner
+    /// Remove user from organization (deactivate subscription)
+    /// Business rule: Cannot remove organization admin
     /// </summary>
     public void RemoveFromOrganization()
     {
-        if (OrganizationRole == OrganizationRole.Owner)
-            throw new InvalidOperationException("Cannot remove organization owner");
+        if (OrganizationRole == Enums.OrganizationRole.OrganizationAdmin)
+            throw new InvalidOperationException("Cannot remove organization admin");
 
         IsActive = false;
         LeftAt = DateTime.UtcNow;
@@ -277,15 +291,15 @@ public class OrganizationUser : BaseEntity<Guid>
     /// </summary>
     public bool IsOrgAdmin()
     {
-        return OrganizationRole == OrganizationRole.Admin || OrganizationRole == OrganizationRole.Owner;
+        return OrganizationRole == Enums.OrganizationRole.OrganizationAdmin;
     }
 
     /// <summary>
-    /// Check if user is organization owner
+    /// Check if user is organization admin (alias for IsOrgAdmin)
     /// </summary>
     public bool IsOwner()
     {
-        return OrganizationRole == OrganizationRole.Owner;
+        return OrganizationRole == Enums.OrganizationRole.OrganizationAdmin;
     }
 
     /// <summary>
@@ -295,5 +309,245 @@ public class OrganizationUser : BaseEntity<Guid>
     {
         var endDate = LeftAt ?? DateTime.UtcNow;
         return endDate - JoinedAt;
+    }
+
+    // ========================================
+    // MULTI-SUBSCRIPTION: Role-Specific Factory Methods
+    // ========================================
+
+    /// <summary>
+    /// Create Student subscription
+    /// </summary>
+    public static OrganizationUser CreateStudent(
+        int organizationId,
+        Guid userId,
+        int subscriptionOrderId,
+        DateTime dateOfBirth,
+        string? major = null,
+        string? bio = null,
+        string? classId = null,
+        string? licenseAssignmentId = null)
+    {
+        var orgUser = new OrganizationUser
+        {
+            Id = Guid.NewGuid(),
+            OrganizationId = organizationId,
+            UserId = userId,
+            OrganizationRole = Enums.OrganizationRole.Student,
+            LicenseType = "Student",
+            LicenseAssignmentId = licenseAssignmentId,
+            SubscriptionOrderId = subscriptionOrderId,
+            ClassId = classId,
+            // Student-specific properties
+            StudentDateOfBirth = dateOfBirth,
+            StudentMajor = major,
+            Bio = bio,
+            JoinedAt = DateTime.UtcNow,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+
+        orgUser.AddDomainEvent(new UserJoinedOrganizationEvent(
+            userId: userId,
+            organizationId: organizationId,
+            organizationRole: Enums.OrganizationRole.Student,
+            licenseType: "Student",
+            licenseAssignmentId: licenseAssignmentId,
+            joinedAt: orgUser.JoinedAt
+        ));
+
+        return orgUser;
+    }
+
+    /// <summary>
+    /// Create Teacher subscription
+    /// </summary>
+    public static OrganizationUser CreateTeacher(
+        int organizationId,
+        Guid userId,
+        int subscriptionOrderId,
+        string? specialization = null,
+        string? bio = null,
+        string? licenseAssignmentId = null)
+    {
+        var orgUser = new OrganizationUser
+        {
+            Id = Guid.NewGuid(),
+            OrganizationId = organizationId,
+            UserId = userId,
+            OrganizationRole = Enums.OrganizationRole.Teacher,
+            LicenseType = "Teacher",
+            LicenseAssignmentId = licenseAssignmentId,
+            SubscriptionOrderId = subscriptionOrderId,
+            // Teacher-specific properties
+            TeacherSpecialization = specialization,
+            Bio = bio,
+            JoinedAt = DateTime.UtcNow,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+
+        orgUser.AddDomainEvent(new UserJoinedOrganizationEvent(
+            userId: userId,
+            organizationId: organizationId,
+            organizationRole: Enums.OrganizationRole.Teacher,
+            licenseType: "Teacher",
+            licenseAssignmentId: licenseAssignmentId,
+            joinedAt: orgUser.JoinedAt
+        ));
+
+        return orgUser;
+    }
+
+    /// <summary>
+    /// Create OrganizationAdmin subscription
+    /// </summary>
+    public static OrganizationUser CreateOrganizationAdmin(
+        int organizationId,
+        Guid userId,
+        int subscriptionOrderId,
+        string? bio = null,
+        string? licenseAssignmentId = null)
+    {
+        var orgUser = new OrganizationUser
+        {
+            Id = Guid.NewGuid(),
+            OrganizationId = organizationId,
+            UserId = userId,
+            OrganizationRole = Enums.OrganizationRole.OrganizationAdmin,
+            LicenseType = "OrganizationAdmin",
+            LicenseAssignmentId = licenseAssignmentId,
+            SubscriptionOrderId = subscriptionOrderId,
+            Bio = bio,
+            JoinedAt = DateTime.UtcNow,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+
+        orgUser.AddDomainEvent(new UserJoinedOrganizationEvent(
+            userId: userId,
+            organizationId: organizationId,
+            organizationRole: Enums.OrganizationRole.OrganizationAdmin,
+            licenseType: "OrganizationAdmin",
+            licenseAssignmentId: licenseAssignmentId,
+            joinedAt: orgUser.JoinedAt
+        ));
+
+        return orgUser;
+    }
+
+    // ========================================
+    // Role-Specific Profile Update Methods
+    // ========================================
+
+    /// <summary>
+    /// Update Student profile properties
+    /// </summary>
+    public void UpdateStudentProfile(
+        DateTime? dateOfBirth = null,
+        string? major = null,
+        string? bio = null,
+        string? classId = null)
+    {
+        if (OrganizationRole != Enums.OrganizationRole.Student)
+            throw new InvalidOperationException("Only Student subscriptions can update student profile");
+
+        if (dateOfBirth.HasValue)
+            StudentDateOfBirth = dateOfBirth;
+
+        if (major != null)
+            StudentMajor = major;
+
+        if (bio != null)
+            Bio = bio;
+
+        if (classId != null)
+            ClassId = classId;
+
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Update Teacher profile properties
+    /// </summary>
+    public void UpdateTeacherProfile(
+        string? specialization = null,
+        string? bio = null)
+    {
+        if (OrganizationRole != Enums.OrganizationRole.Teacher)
+            throw new InvalidOperationException("Only Teacher subscriptions can update teacher profile");
+
+        if (specialization != null)
+            TeacherSpecialization = specialization;
+
+        if (bio != null)
+            Bio = bio;
+
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Update OrganizationAdmin profile properties
+    /// </summary>
+    public void UpdateOrganizationAdminProfile(string? bio = null)
+    {
+        if (OrganizationRole != Enums.OrganizationRole.OrganizationAdmin)
+            throw new InvalidOperationException("Only OrganizationAdmin subscriptions can update admin profile");
+
+        if (bio != null)
+            Bio = bio;
+
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Deactivate subscription (soft delete)
+    /// Business rule: Keeps data for audit, does not hard delete
+    /// </summary>
+    public void Deactivate()
+    {
+        if (!IsActive)
+            return; // Already deactivated
+
+        IsActive = false;
+        LeftAt = DateTime.UtcNow;
+        UpdatedAt = DateTime.UtcNow;
+
+    }
+
+    /// <summary>
+    /// Get role-specific properties for JWT token
+    /// Returns properties with PascalCase keys 
+    /// </summary>
+    public Dictionary<string, object> GetRoleProperties()
+    {
+        var properties = new Dictionary<string, object>();
+
+        if (!string.IsNullOrEmpty(Bio))
+            properties["Bio"] = Bio;
+
+        switch (OrganizationRole)
+        {
+            case Enums.OrganizationRole.Student:
+                if (StudentDateOfBirth.HasValue)
+                    properties["StudentDateOfBirth"] = StudentDateOfBirth.Value;
+                if (!string.IsNullOrEmpty(StudentMajor))
+                    properties["StudentMajor"] = StudentMajor;
+                break;
+
+            case Enums.OrganizationRole.Teacher:
+                if (!string.IsNullOrEmpty(TeacherSpecialization))
+                    properties["TeacherSpecialization"] = TeacherSpecialization;
+                break;
+
+            case Enums.OrganizationRole.OrganizationAdmin:
+                // Only bio (already added above)
+                break;
+        }
+
+        return properties;
     }
 }

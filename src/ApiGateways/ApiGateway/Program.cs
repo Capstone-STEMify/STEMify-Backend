@@ -1,5 +1,8 @@
 using ApiGateway.Extensions;
 using ApiGateway.Middleware;
+using BuildingBlocks.Authorization.Extensions;
+using BuildingBlocks.Authorization.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
@@ -32,98 +35,75 @@ namespace ApiGateway
 
             builder.Services.AddApiServices(builder.Configuration);
 
+            builder.Services.AddOrganizationPermissions();
+            
+            builder.Services.AddScoped<IAuthorizationHandler, Handlers.GatewayOrganizationPermissionHandler>();
+
             builder.Services.AddAuthorization(options =>
             {
-                // Single role policies
+                options.AddAllOrganizationPermissionPolicies();
+
                 options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
-
-                options.AddPolicy("TeacherOnly", policy => policy.RequireRole("Teacher"));
-
                 options.AddPolicy("StaffOnly", policy => policy.RequireRole("Staff"));
-
-                options.AddPolicy("StudentOnly", policy => policy.RequireRole("Student"));
-
-                options.AddPolicy("OrganizationAdminOnly", policy => policy.RequireRole("OrganizationAdmin"));
-
-                // Multiple role policies
-                options.AddPolicy(
-                    "AdminOrTeacher",
-                    policy => policy.RequireRole("Admin", "Teacher")
-                );
+                options.AddPolicy("MemberOnly", policy => policy.RequireRole("Member"));
 
                 options.AddPolicy("AdminOrStaff", policy => policy.RequireRole("Admin", "Staff"));
+                options.AddPolicy("AdminOrMember", policy => policy.RequireRole("Admin", "Member"));
+                options.AddPolicy("StaffOrMember", policy => policy.RequireRole("Staff", "Member"));
 
                 options.AddPolicy(
-                    "TeacherOrStaff",
-                    policy => policy.RequireRole("Teacher", "Staff")
+                    "AdminOrStaffOrMember",
+                    policy => policy.RequireRole("Admin", "Staff", "Member")
                 );
 
-                options.AddPolicy(
-                    "StaffOrStudent",
-                    policy => policy.RequireRole("Staff", "Student")
-                );
-
-                options.AddPolicy(
-                    "TeacherOrStudent",
-                    policy => policy.RequireRole("Teacher", "Student")
-                );
-
-                options.AddPolicy("AdminOrOrganizationAdmin", policy => policy.RequireRole("Admin", "OrganizationAdmin"));
-                options.AddPolicy("TeacherOrOrganizationAdmin", policy => policy.RequireRole("Teacher", "OrganizationAdmin"));
-                options.AddPolicy("StaffOrOrganizationAdmin", policy => policy.RequireRole("Staff", "OrganizationAdmin"));
-                options.AddPolicy("StudentOrOrganizationAdmin", policy => policy.RequireRole("Student", "OrganizationAdmin"));
-
-                // Hierarchical policies (Admin can access everything)
-                options.AddPolicy(
-                    "AdminOrTeacherOrStaff",
-                    policy => policy.RequireRole("Admin", "Teacher", "Staff")
-                );
-
-                options.AddPolicy(
-                    "AdminOrTeacherOrStudent",
-                    policy => policy.RequireRole("Admin", "Teacher", "Student")
-                );
-
-                options.AddPolicy(
-                    "AdminOrStaffOrStudent",
-                    policy => policy.RequireRole("Admin", "Staff", "Student")
-                );
-
-                options.AddPolicy(
-                    "TeacherOrStaffOrStudent",
-                    policy => policy.RequireRole("Teacher", "Staff", "Student")
-                ); 
-                
-                options.AddPolicy("AdminOrTeacherOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Teacher", "OrganizationAdmin"));
-                options.AddPolicy("AdminOrStaffOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "OrganizationAdmin"));
-                options.AddPolicy("AdminOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Student", "OrganizationAdmin"));
-                options.AddPolicy("TeacherOrStaffOrOrganizationAdmin", policy => policy.RequireRole("Teacher", "Staff", "OrganizationAdmin"));
-                options.AddPolicy("TeacherOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Teacher", "Student", "OrganizationAdmin"));
-                options.AddPolicy("StaffOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Staff", "Student", "OrganizationAdmin"));
-
-                options.AddPolicy("AdminOrTeacherOrStaffOrStudent", policy => policy.RequireRole("Admin", "Teacher", "Staff", "Student"));
-                options.AddPolicy("AdminOrTeacherOrStaffOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Teacher", "Staff", "OrganizationAdmin"));
-                options.AddPolicy("AdminOrTeacherOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Teacher", "Student", "OrganizationAdmin"));
-                options.AddPolicy("AdminOrStaffOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Student", "OrganizationAdmin"));
-                options.AddPolicy("TeacherOrStaffOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Teacher", "Staff", "Student", "OrganizationAdmin"));
-
-                // All authenticated users
                 options.AddPolicy(
                     "AllRoles",
-                    policy => policy.RequireRole("Admin", "Teacher", "Staff", "Student", "OrganizationAdmin")
+                    policy => policy.RequireRole("Admin", "Staff", "Member")
                 );
 
-                // Educational staff (Admin, Teacher, Staff - excluding Students)
-                options.AddPolicy(
-                    "EducationalStaff",
-                    policy => policy.RequireRole("Admin", "Teacher", "Staff")
-                );
-
-                // Management roles (Admin, Staff)
+                
                 options.AddPolicy("Management", policy => policy.RequireRole("Admin", "Staff"));
 
-                // Academic roles (Admin, Teacher)
-                options.AddPolicy("Academic", policy => policy.RequireRole("Admin", "Teacher"));
+                
+                // OBSOLETE: Use AdminOnly, StaffOnly, or MemberOnly instead
+                options.AddPolicy("TeacherOnly", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                
+                // OBSOLETE: Use AdminOnly, StaffOnly, or MemberOnly instead
+                options.AddPolicy("StudentOnly", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                
+                // OBSOLETE: Use AdminOnly, StaffOnly, or MemberOnly instead
+                options.AddPolicy("OrganizationAdminOnly", policy => policy.RequireRole("Admin", "Staff", "Member"));
+
+                // Legacy combined policies - map to platform roles (OBSOLETE)
+                options.AddPolicy("AdminOrTeacher", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("TeacherOrStaff", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("StaffOrStudent", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("TeacherOrStudent", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("AdminOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("TeacherOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("StaffOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("StudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("AdminOrTeacherOrStaff", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("AdminOrTeacherOrStudent", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("AdminOrStaffOrStudent", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("TeacherOrStaffOrStudent", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("AdminOrTeacherOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("AdminOrStaffOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("AdminOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("TeacherOrStaffOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("TeacherOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("StaffOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("AdminOrTeacherOrStaffOrStudent", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("AdminOrTeacherOrStaffOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("AdminOrTeacherOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("AdminOrStaffOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                options.AddPolicy("TeacherOrStaffOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                
+                // OBSOLETE: Use AdminOrStaffOrMember instead
+                options.AddPolicy("EducationalStaff", policy => policy.RequireRole("Admin", "Staff", "Member"));
+                
+                // OBSOLETE: Use AdminOrStaff instead
+                options.AddPolicy("Academic", policy => policy.RequireRole("Admin", "Staff", "Member"));
             });
 
             // YARP with caching, retries, failover
@@ -177,6 +157,24 @@ namespace ApiGateway
 
                             if (!string.IsNullOrEmpty(userName))
                                 transformContext.ProxyRequest.Headers.Add("X-User-Name", userName);
+                        }
+
+                       if (transformContext.HttpContext.Request.Headers.ContainsKey("X-Active-Organization"))
+                        {
+                            var activeOrg = transformContext.HttpContext.Request.Headers["X-Active-Organization"].ToString();
+                            if (!string.IsNullOrEmpty(activeOrg))
+                            {
+                                transformContext.ProxyRequest.Headers.Add("X-Active-Organization", activeOrg);
+                            }
+                        }
+
+                        if (transformContext.HttpContext.Request.Headers.ContainsKey("X-Active-Subscription"))
+                        {
+                            var activeSub = transformContext.HttpContext.Request.Headers["X-Active-Subscription"].ToString();
+                            if (!string.IsNullOrEmpty(activeSub))
+                            {
+                                transformContext.ProxyRequest.Headers.Add("X-Active-Subscription", activeSub);
+                            }
                         }
 
                         await Task.CompletedTask;

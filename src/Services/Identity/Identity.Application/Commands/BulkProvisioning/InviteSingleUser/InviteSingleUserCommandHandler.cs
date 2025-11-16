@@ -118,29 +118,13 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
             var lastName = request.LastName ?? string.Empty;
             var password = $"{Guid.NewGuid():N}aA!1"; // Temporary password
 
-            ApplicationUser newUser = request.Role switch
-            {
-                UserRole.Student => Student.Create(
-                    id: Guid.NewGuid(),
-                    email: request.Email,
-                    userName: request.Email,
-                    firstName: firstName,
-                    lastName: lastName,
-                    dateOfBirth: DateTime.SpecifyKind(DateTime.UtcNow.Date.AddYears(-18), DateTimeKind.Utc),
-                    bio: null,
-                    major: null
-                ),
-                UserRole.Teacher or UserRole.OrganizationAdmin => Teacher.Create(
-                    id: Guid.NewGuid(),
-                    email: request.Email,
-                    userName: request.Email,
-                    firstName: firstName,
-                    lastName: lastName,
-                    bio: null,
-                    specialization: null
-                ),
-                _ => throw new ArgumentException($"Unsupported role for invitation: {request.Role}")
-            };
+            var newUser = User.Create(
+                id: Guid.NewGuid(),
+                email: request.Email,
+                userName: request.Email,
+                firstName: firstName,
+                lastName: lastName,
+                role: UserRole.Member);
 
             // User is created with Status = Pending (default from ApplicationUser constructor)
             // EmailConfirmed = false (default)
@@ -151,7 +135,7 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                 throw new InvalidOperationException($"Failed to create user: {errors}");
             }
 
-            await _userManager.AddToRoleAsync(newUser, request.Role.ToString());
+            await _userManager.AddToRoleAsync(newUser, UserRole.Member.ToString());
             user = newUser;
 
             _logger.LogInformation(
@@ -205,14 +189,10 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
         }
 
         // 6. Create OrganizationUser with Pending status (IsActive = false)
-        var organizationRole = request.Role == UserRole.OrganizationAdmin
-            ? OrganizationRole.Admin
-            : OrganizationRole.Member;
-
         var orgUser = OrganizationUser.CreatePending(
             organizationId: request.OrganizationId,
             userId: user.Id,
-            organizationRole: organizationRole,
+            organizationRole: request.Role,
             licenseType: licenseType,
             licenseAssignmentId: licenseResult.LicenseAssignmentId?.ToString(),
             subscriptionOrderId: subscriptionOrderIdToUse,

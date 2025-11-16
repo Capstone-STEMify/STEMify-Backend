@@ -8,7 +8,7 @@ public class InviteSingleUserCommand : IRequest<SingleInvitationDto>
 {
     public int OrganizationId { get; set; }
     public string Email { get; set; } = string.Empty;
-    public UserRole Role { get; set; }
+    public OrganizationRole Role { get; set; }
     public string? LicenseType { get; set; }
     public string? FirstName { get; set; }
     public string? LastName { get; set; }

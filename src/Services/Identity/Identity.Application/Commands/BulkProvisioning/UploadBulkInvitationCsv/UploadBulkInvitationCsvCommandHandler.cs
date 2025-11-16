@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Common.Logging.Metrics;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Grpc;
@@ -54,6 +54,18 @@ public class UploadBulkInvitationCsvCommandHandler
         {
             throw new InvalidOperationException(
                 $"Organization {request.OrganizationId} is not active");
+        }
+        if (request.SubscriptionOrderId.HasValue)
+        {
+            var isSubscriptionInOrganization =
+                organization.Subscriptions != null &&
+                organization.Subscriptions.Any(s => s.SubscriptionOrderId == request.SubscriptionOrderId.Value);
+
+            if (!isSubscriptionInOrganization)
+            {
+                throw new InvalidOperationException(
+                    $"SubscriptionOrderId {request.SubscriptionOrderId.Value} is not in {request.OrganizationId}");
+            }
         }
 
         //if (string.IsNullOrEmpty(organization.EmailDomain))
@@ -132,10 +144,13 @@ public class UploadBulkInvitationCsvCommandHandler
             parseResult.ValidRowCount);
 
         // 4. Serialize CSV data to JSON for background worker
-        var csvDataJson = JsonSerializer.Serialize(parseResult.ValidRows, new JsonSerializerOptions
-        {
-            WriteIndented = false
-        });
+        var csvDataJson = JsonSerializer.Serialize(
+            parseResult.ValidRows,
+            new JsonSerializerOptions
+            {
+                WriteIndented = false,
+                Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+            });
 
         // 5. Create BulkImportJob entity (will publish domain events)
         var job = BulkImportJob.Create(
