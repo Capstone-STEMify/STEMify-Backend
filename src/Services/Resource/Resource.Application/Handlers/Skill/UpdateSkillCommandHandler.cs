@@ -20,29 +20,19 @@ namespace Resource.Application.Handlers.Skill
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var spec = new SkillByIdSpecification(request.Id);
-                var skill = await _unitOfWork.Skills.FirstOrDefaultAsync(spec, cancellationToken);
-                if (skill == null)
-                    return null;
+            var spec = new SkillByIdSpecification(request.Id);
+            var skill = await _unitOfWork.Skills.FirstOrDefaultAsync(spec, cancellationToken);
+            if (skill == null)
+                throw new KeyNotFoundException($"Skill with ID {request.Id} not found.");
 
-                skill.SkillName = request.SkillName;
+            skill.SkillName = request.SkillName;
 
-                await _unitOfWork.Skills.UpdateAsync(skill, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.Skills.UpdateAsync(skill, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                var response = new SkillResponse() { Id = skill.Id, SkillName = skill.SkillName };
+            var response = new SkillResponse() { Id = skill.Id, SkillName = skill.SkillName };
 
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while updating the Skill: {ex.Message}",
-                    ex
-                );
-            }
+            return response;
         }
     }
 }

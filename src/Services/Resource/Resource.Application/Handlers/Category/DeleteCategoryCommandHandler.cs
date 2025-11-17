@@ -15,25 +15,15 @@ namespace Resource.Application.Handlers.Category
 
         public async Task Handle(DeleteCategoryCommand request, CancellationToken cancellationToken)
         {
-            try
-            {
-                var category = await _unitOfWork.Topics.FindByIdAsync(
-                    request.Id,
-                    cancellationToken
-                );
-                if (category == null)
-                    throw new KeyNotFoundException($"Category with ID {request.Id} not found.");
+            var category = await _unitOfWork.Topics.FindByIdAsync(
+                request.Id,
+                cancellationToken
+            );
+            if (category == null)
+                throw new KeyNotFoundException($"Category with ID {request.Id} not found.");
 
-                await _unitOfWork.Topics.DeleteAsync(category, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while deleting the Category: {ex.Message}",
-                    ex
-                );
-            }
+            await _unitOfWork.Topics.DeleteAsync(category, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }
 }

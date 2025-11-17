@@ -21,28 +21,18 @@ namespace Resource.Application.Handlers.Category
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var spec = new CategoryByIdSpecification(request.Id);
-                var category = await _unitOfWork.Topics.FirstOrDefaultAsync(
-                    spec,
-                    cancellationToken
-                );
+            var spec = new CategoryByIdSpecification(request.Id);
+            var category = await _unitOfWork.Topics.FirstOrDefaultAsync(
+                spec,
+                cancellationToken
+            );
 
-                if (category == null)
-                    throw new KeyNotFoundException($"Category with ID {request.Id} not found.");
+            if (category == null)
+                throw new KeyNotFoundException($"Category with ID {request.Id} not found.");
 
-                var response = new CategoryResponse() { Id = category.Id, Name = category.Name };
+            var response = new CategoryResponse() { Id = category.Id, Name = category.Name };
 
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the Category: {ex.Message}",
-                    ex
-                );
-            }
+            return response;
         }
     }
 }

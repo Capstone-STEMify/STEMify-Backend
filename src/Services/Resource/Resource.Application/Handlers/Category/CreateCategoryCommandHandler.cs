@@ -19,22 +19,12 @@ namespace Resource.Application.Handlers.Category
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var category = new Domain.Entities.Topic { Name = request.Name };
+            var category = new Domain.Entities.Topic { Name = request.Name };
 
-                await _unitOfWork.Topics.AddAsync(category, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.Topics.AddAsync(category, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new CategoryResponse() { Id = category.Id, Name = category.Name };
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while creating the topic: {ex.Message}",
-                    ex
-                );
-            }
+            return new CategoryResponse() { Id = category.Id, Name = category.Name };
         }
     }
 }

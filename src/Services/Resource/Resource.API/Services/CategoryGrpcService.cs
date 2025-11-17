@@ -21,19 +21,10 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var command = new CreateTopicCommand { Name = request.Name };
+            var command = new CreateTopicCommand { Name = request.Name };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateCategory failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<CategoryResponse> GetCategory(
@@ -41,24 +32,15 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var query = new GetCategoryByIdQuery(request.Id);
-                var result = await _mediator.Send(query);
+            var query = new GetCategoryByIdQuery(request.Id);
+            var result = await _mediator.Send(query);
 
-                if (result == null)
-                    throw new RpcException(
-                        new Status(StatusCode.NotFound, $"Category with ID {request.Id} not found.")
-                    );
-
-                return result;
-            }
-            catch (Exception ex)
-            {
+            if (result == null)
                 throw new RpcException(
-                    new Status(StatusCode.Internal, $"GetCategory failed: {ex.Message}")
+                    new Status(StatusCode.NotFound, $"Category with ID {request.Id} not found.")
                 );
-            }
+
+            return result;
         }
 
         public override async Task<CategoryResponse> UpdateCategory(
@@ -66,19 +48,10 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var command = new UpdateCategoryCommand { Id = request.Id, Name = request.Name };
+            var command = new UpdateCategoryCommand { Id = request.Id, Name = request.Name };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateCategory failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<Empty> DeleteCategory(
@@ -86,19 +59,10 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var command = new DeleteCategoryCommand { Id = request.Id };
-                await _mediator.Send(command);
+            var command = new DeleteCategoryCommand { Id = request.Id };
+            await _mediator.Send(command);
 
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"DeleteCategory failed: {ex.Message}")
-                );
-            }
+            return new Empty();
         }
 
         public override async Task<CategoryList> ListCategories(
