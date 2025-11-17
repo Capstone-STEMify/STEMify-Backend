@@ -41,7 +41,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
         {
             var organizationId = request.Id;
 
-            var organization = _unitOfWork.Organizations.FindByIdAsync(
+            var organization = await _unitOfWork.Organizations.FindByIdAsync(
                 organizationId,
                 cancellationToken
             );
