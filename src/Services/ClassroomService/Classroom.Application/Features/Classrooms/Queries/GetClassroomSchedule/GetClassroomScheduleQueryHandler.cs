@@ -42,7 +42,7 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
 
             // 5. Build courseSchedules
             var courseSchedules = new List<GrpcCourseSchedule>();
-
+            int currentWeek = 1;
             foreach (var course in curriculum.Courses)
             {
                 var lessons = course.Lessons
@@ -54,7 +54,8 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
                     })
                     .ToList();
 
-                var distributed = DistributeLessonsByWeek(lessons, minutesPerWeek);
+                var(distributed, lastUsedWeek) = DistributeLessonsByWeek(lessons, minutesPerWeek, currentWeek);
+                currentWeek = lastUsedWeek + 1;
 
                 courseSchedules.Add(new GrpcCourseSchedule
                 {
@@ -72,12 +73,13 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
             };
         }
 
-        private List<GrpcCourseScheduleItem> DistributeLessonsByWeek(
+        private (List<GrpcCourseScheduleItem> Items, int LastWeek) DistributeLessonsByWeek(
             List<GrpcLessonSchedule> lessons,
-            int maxMinutesPerWeek)
+            int maxMinutesPerWeek,
+            int startWeek)
         {
             var result = new List<GrpcCourseScheduleItem>();
-            int week = 1;
+            int week = startWeek;
             int weekTotal = 0;
             var buffer = new List<GrpcLessonSchedule>();
 
@@ -108,8 +110,9 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
                 });
             }
 
-            return result;
+            return (result, week);
         }
+
     }
 
 }
