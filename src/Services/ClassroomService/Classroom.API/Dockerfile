@@ -100,6 +100,7 @@ COPY src/BuildingBlocks/Common.Logging src/BuildingBlocks/Common.Logging
 COPY src/BuildingBlocks/EventBus.Messages src/BuildingBlocks/EventBus.Messages
 COPY src/BuildingBlocks/Infrastructure src/BuildingBlocks/Infrastructure
 COPY src/BuildingBlocks/Shared src/BuildingBlocks/Shared
+COPY src/BuildingBlocks/Authorization src/BuildingBlocks/Authorization
 COPY src/Services/STEMify-Backend/STEMify-Backend.ServiceDefaults src/Services/STEMify-Backend/STEMify-Backend.ServiceDefaults
 
 WORKDIR /app/src/Services/ClassroomService/Classroom.API
