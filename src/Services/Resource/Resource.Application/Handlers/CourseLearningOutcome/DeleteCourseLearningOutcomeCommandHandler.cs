@@ -15,25 +15,15 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
 
         public async Task Handle(DeleteCourseLearningOutcomeCommand request, CancellationToken cancellationToken)
         {
-            try
-            {
-                var courseLearningOutcome = await _unitOfWork.CourseLearningOutcomes.FindByIdAsync(
-                    request.Id,
-                    cancellationToken
-                );
-                if (courseLearningOutcome == null)
-                    throw new KeyNotFoundException($"CourseLearningOutcome with ID {request.Id} not found.");
+            var courseLearningOutcome = await _unitOfWork.CourseLearningOutcomes.FindByIdAsync(
+                request.Id,
+                cancellationToken
+            );
+            if (courseLearningOutcome == null)
+                throw new KeyNotFoundException($"CourseLearningOutcome with ID {request.Id} not found.");
 
-                await _unitOfWork.CourseLearningOutcomes.DeleteAsync(courseLearningOutcome, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while deleting the CourseLearningOutcome: {ex.Message}",
-                    ex
-                );
-            }
+            await _unitOfWork.CourseLearningOutcomes.DeleteAsync(courseLearningOutcome, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }
 }

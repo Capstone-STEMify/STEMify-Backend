@@ -20,33 +20,23 @@ namespace Resource.Application.Handlers.ProgramLearningOutcome
             CancellationToken cancellationToken
         )
         {
-            try
+            var programLearningOutcome = new Domain.Entities.ProgramLearningOutcome
             {
-                var programLearningOutcome = new Domain.Entities.ProgramLearningOutcome
-                {
-                    Name = request.Name,
-                    Description = request.Description,
-                    CurriculumId = request.CurriculumId
-                };
+                Name = request.Name,
+                Description = request.Description,
+                CurriculumId = request.CurriculumId
+            };
 
-                await _unitOfWork.ProgramLearningOutcomes.AddAsync(programLearningOutcome, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.ProgramLearningOutcomes.AddAsync(programLearningOutcome, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new ProgramLearningOutcomeResponse()
-                {
-                    Id = programLearningOutcome.Id,
-                    Name = programLearningOutcome.Name,
-                    Description = programLearningOutcome.Description,
-                    CurriculumId = programLearningOutcome.CurriculumId
-                };
-            }
-            catch (Exception ex)
+            return new ProgramLearningOutcomeResponse()
             {
-                throw new ApplicationException(
-                    $"An error occurred while creating the ProgramLearningOutcome: {ex.Message}",
-                    ex
-                );
-            }
+                Id = programLearningOutcome.Id,
+                Name = programLearningOutcome.Name,
+                Description = programLearningOutcome.Description,
+                CurriculumId = programLearningOutcome.CurriculumId
+            };
         }
     }
 }

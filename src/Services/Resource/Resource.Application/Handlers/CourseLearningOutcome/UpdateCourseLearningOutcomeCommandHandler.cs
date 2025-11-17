@@ -21,61 +21,51 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
             CancellationToken cancellationToken
         )
         {
-            try
+            var spec = new CourseLearningOutcomeByIdSpecification(request.Id);
+            var courseLearningOutcome = await _unitOfWork.CourseLearningOutcomes.FirstOrDefaultAsync(
+                spec,
+                cancellationToken
+            );
+            if (courseLearningOutcome == null)
+                throw new KeyNotFoundException($"CourseLearningOutcome with ID {request.Id} not found.");
+
+            if (!string.IsNullOrEmpty(request.Name))
+                courseLearningOutcome.Name = request.Name;
+            if (!string.IsNullOrEmpty(request.Description))
+                courseLearningOutcome.Description = request.Description;
+            if (request.CourseId.HasValue)
+                courseLearningOutcome.CourseId = request.CourseId.Value;
+
+            if (request.ProgramLearningOutcomeIds != null && request.ProgramLearningOutcomeIds.Any())
             {
-                var spec = new CourseLearningOutcomeByIdSpecification(request.Id);
-                var courseLearningOutcome = await _unitOfWork.CourseLearningOutcomes.FirstOrDefaultAsync(
-                    spec,
-                    cancellationToken
-                );
-                if (courseLearningOutcome == null)
-                    return null;
+                var programLearningOutcomeToRemove = courseLearningOutcome.LearningOutcomeMappings
+                    .Where(cs => !request.ProgramLearningOutcomeIds.Contains(cs.PLOId))
+                    .ToList();
 
-                if (!string.IsNullOrEmpty(request.Name))
-                    courseLearningOutcome.Name = request.Name;
-                if (!string.IsNullOrEmpty(request.Description))
-                    courseLearningOutcome.Description = request.Description;
-                if (request.CourseId.HasValue)
-                    courseLearningOutcome.CourseId = request.CourseId.Value;
+                foreach (var programLearningOutcome in programLearningOutcomeToRemove)
+                    courseLearningOutcome.LearningOutcomeMappings.Remove(programLearningOutcome);
 
-                if (request.ProgramLearningOutcomeIds != null && request.ProgramLearningOutcomeIds.Any())
+                foreach (var programLearningOutcomeId in request.ProgramLearningOutcomeIds)
                 {
-                    var programLearningOutcomeToRemove = courseLearningOutcome.LearningOutcomeMappings
-                        .Where(cs => !request.ProgramLearningOutcomeIds.Contains(cs.PLOId))
-                        .ToList();
-
-                    foreach (var programLearningOutcome in programLearningOutcomeToRemove)
-                        courseLearningOutcome.LearningOutcomeMappings.Remove(programLearningOutcome);
-
-                    foreach (var programLearningOutcomeId in request.ProgramLearningOutcomeIds)
-                    {
-                        if (!courseLearningOutcome.LearningOutcomeMappings.Any(cs => cs.PLOId == programLearningOutcomeId))
-                            courseLearningOutcome.LearningOutcomeMappings.Add(
-                                new Domain.Entities.LearningOutcomeMapping { PLOId = programLearningOutcomeId }
-                            );
-                    }
+                    if (!courseLearningOutcome.LearningOutcomeMappings.Any(cs => cs.PLOId == programLearningOutcomeId))
+                        courseLearningOutcome.LearningOutcomeMappings.Add(
+                            new Domain.Entities.LearningOutcomeMapping { PLOId = programLearningOutcomeId }
+                        );
                 }
-
-                await _unitOfWork.CourseLearningOutcomes.UpdateAsync(courseLearningOutcome, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-                var response = new CourseLearningOutcomeResponse()
-                {
-                    Id = courseLearningOutcome.Id,
-                    Name = courseLearningOutcome.Name,
-                    Description = courseLearningOutcome.Description,
-                    CourseId = courseLearningOutcome.CourseId,
-                };
-
-                return response;
             }
-            catch (Exception ex)
+
+            await _unitOfWork.CourseLearningOutcomes.UpdateAsync(courseLearningOutcome, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var response = new CourseLearningOutcomeResponse()
             {
-                throw new ApplicationException(
-                    $"An error occurred while updating the CourseLearningOutcome: {ex.Message}",
-                    ex
-                );
-            }
+                Id = courseLearningOutcome.Id,
+                Name = courseLearningOutcome.Name,
+                Description = courseLearningOutcome.Description,
+                CourseId = courseLearningOutcome.CourseId,
+            };
+
+            return response;
         }
     }
 }
