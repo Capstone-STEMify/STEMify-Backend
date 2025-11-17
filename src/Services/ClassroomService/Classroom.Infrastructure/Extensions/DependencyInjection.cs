@@ -32,8 +32,6 @@ namespace Classroom.Infrastructure.Extensions
             var grpcOrderUrl = GetGrpcUrl(config, "GrpcOrderUrl", "order-api");
 
             // Registers app services
-            services.AddScoped<ClassroomDbContextSeed>();
-
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
             services.AddScoped<IClassroomUnitOfWork, ClassroomUnitOfWork>();

@@ -15,17 +15,6 @@
     <ProjectReference Include="..\Classroom.Application\Classroom.Application.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Update="Helpers\SeedData\announcementData.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="Helpers\SeedData\classroomData.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="Helpers\SeedData\studentData.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="Helpers\SeedData\teacherData.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <Folder Include="Helpers\" />
   </ItemGroup>
 </Project>

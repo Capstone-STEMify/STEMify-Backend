@@ -241,7 +241,6 @@ _ = Task.Run(async () =>
     using var scope = app.Services.CreateScope();
     var services = scope.ServiceProvider;
     var classroomDbContext = services.GetRequiredService<ClassroomDbContext>();
-    var classroomDbSeed = scope.ServiceProvider.GetRequiredService<ClassroomDbContextSeed>();
     var logger = services.GetRequiredService<ILogger<Program>>();
 
     const int maxRetries = 10;
@@ -273,10 +272,6 @@ _ = Task.Run(async () =>
             // Migrate changes to the database
             await classroomDbContext.Database.MigrateAsync();
             logger.LogInformation(" Classroom API - Database migrations completed");
-
-            // Seed the database with data
-            await classroomDbSeed.SeedAsync();
-            logger.LogInformation(" Classroom API - Database seeding completed");
 
             logger.LogInformation("Classroom API - Database initialization successful!");
             return;
