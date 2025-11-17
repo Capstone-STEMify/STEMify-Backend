@@ -50,7 +50,9 @@ namespace Resource.Application.Handlers.Curriculum
                     : null,
                 CreatedByUserName = user?.Name ?? curriculum.CreatedByUserId,
                 CourseCount = curriculum.CurriculumCourses.Count,
-                Duration = curriculum.CurriculumCourses.Sum(cc => cc.Course?.Duration ?? 0)
+                Duration = curriculum.CurriculumCourses
+                .Where(cc => cc.Course != null)
+                .Sum(cc => cc.Course.Lessons?.Sum(l => l.Duration) ?? 0)
             };
 
             // Map related courses
