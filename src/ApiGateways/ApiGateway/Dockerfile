@@ -72,6 +72,9 @@ COPY src/BuildingBlocks/Infrastructure/Infrastructure.csproj src/BuildingBlocks/
 COPY src/BuildingBlocks/Shared/Shared.csproj src/BuildingBlocks/Shared/Shared.csproj
 COPY src/BuildingBlocks/Authorization/Authorization.csproj src/BuildingBlocks/Authorization/Authorization.csproj
 
+# Copy toàn bộ source code 
+COPY . .
+
 # Aspire
 COPY src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj
 COPY src/Services/STEMify-Backend/STEMify-Backend.ServiceDefaults/STEMify-Backend.ServiceDefaults.csproj src/Services/STEMify-Backend/STEMify-Backend.ServiceDefaults/STEMify-Backend.ServiceDefaults.csproj
@@ -107,6 +110,7 @@ COPY src/BuildingBlocks/Common.Logging src/BuildingBlocks/Common.Logging
 COPY src/BuildingBlocks/EventBus.Messages src/BuildingBlocks/EventBus.Messages
 COPY src/BuildingBlocks/Infrastructure src/BuildingBlocks/Infrastructure
 COPY src/BuildingBlocks/Shared src/BuildingBlocks/Shared
+COPY src/BuildingBlocks/Authorization src/BuildingBlocks/Authorization
 COPY src/Services/STEMify-Backend/STEMify-Backend.ServiceDefaults src/Services/STEMify-Backend/STEMify-Backend.ServiceDefaults
 
 WORKDIR /app/src/ApiGateways/ApiGateway
