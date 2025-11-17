@@ -21,32 +21,22 @@ namespace Resource.Application.Handlers.Category
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var spec = new CategoryByIdSpecification(request.Id);
-                var category = await _unitOfWork.Topics.FirstOrDefaultAsync(
-                    spec,
-                    cancellationToken
-                );
-                if (category == null)
-                    return null;
+            var spec = new CategoryByIdSpecification(request.Id);
+            var category = await _unitOfWork.Topics.FirstOrDefaultAsync(
+                spec,
+                cancellationToken
+            );
+            if (category == null)
+                throw new KeyNotFoundException($"Category with ID {request.Id} not found.");
 
-                category.Name = request.Name;
+            category.Name = request.Name;
 
-                await _unitOfWork.Topics.UpdateAsync(category, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.Topics.UpdateAsync(category, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                var response = new CategoryResponse() { Id = category.Id, Name = category.Name };
+            var response = new CategoryResponse() { Id = category.Id, Name = category.Name };
 
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while updating the Category: {ex.Message}",
-                    ex
-                );
-            }
+            return response;
         }
     }
 }

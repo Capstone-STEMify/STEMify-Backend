@@ -21,19 +21,10 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var command = new CreateSkillCommand { SkillName = request.SkillName };
+            var command = new CreateSkillCommand { SkillName = request.SkillName };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateSkill failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<SkillResponse> GetSkill(
@@ -41,24 +32,15 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var query = new GetSkillByIdQuery(request.Id);
-                var result = await _mediator.Send(query);
+            var query = new GetSkillByIdQuery(request.Id);
+            var result = await _mediator.Send(query);
 
-                if (result == null)
-                    throw new RpcException(
-                        new Status(StatusCode.NotFound, $"Skill with ID {request.Id} not found.")
-                    );
-
-                return result;
-            }
-            catch (Exception ex)
-            {
+            if (result == null)
                 throw new RpcException(
-                    new Status(StatusCode.Internal, $"GetSkill failed: {ex.Message}")
+                    new Status(StatusCode.NotFound, $"Skill with ID {request.Id} not found.")
                 );
-            }
+
+            return result;
         }
 
         public override async Task<SkillResponse> UpdateSkill(
@@ -66,23 +48,14 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateSkillCommand
             {
-                var command = new UpdateSkillCommand
-                {
-                    Id = request.Id,
-                    SkillName = request.SkillName,
-                };
+                Id = request.Id,
+                SkillName = request.SkillName,
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateSkill failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<Empty> DeleteSkill(
@@ -90,19 +63,10 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var command = new DeleteSkillCommand { Id = request.Id };
-                await _mediator.Send(command);
+            var command = new DeleteSkillCommand { Id = request.Id };
+            await _mediator.Send(command);
 
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"DeleteSkill failed: {ex.Message}")
-                );
-            }
+            return new Empty();
         }
 
         public override async Task<SkillList> ListSkills(Empty request, ServerCallContext context)
