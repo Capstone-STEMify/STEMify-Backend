@@ -54,6 +54,15 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             var curriculum = await _curriculumCache.GetByIdAsync(request.CurriculumId, cancellationToken)
                 ?? throw new InvalidOperationException("Curriculum not found.");
 
+            var spec = new GetCurriculumEnrollmentSpecification
+                (request.StudentId, request.CurriculumId, request.ClassroomId);
+            var existingEnrollment = await _unitOfWork.CurriculumEnrollments
+                                        .FirstOrDefaultAsync(spec, cancellationToken);
+            if(existingEnrollment != null)
+            {
+                throw new InvalidOperationException("The student is already enrolled in this curriculum.");
+            }
+
             var enrollment = await CreateCurriculumEnrollment(request, cancellationToken);
 
             //await AutoEnrollCourseAsync(request, student, curriculum, enrollment, cancellationToken);
