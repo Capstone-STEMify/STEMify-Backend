@@ -79,28 +79,51 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
             int startWeek)
         {
             var result = new List<GrpcCourseScheduleItem>();
+
             int week = startWeek;
             int weekTotal = 0;
             var buffer = new List<GrpcLessonSchedule>();
 
             foreach (var lesson in lessons)
             {
-                if (weekTotal + lesson.Duration > maxMinutesPerWeek)
+                int remaining = lesson.Duration;
+
+                while (remaining > 0)
                 {
-                    result.Add(new GrpcCourseScheduleItem
+                    int available = maxMinutesPerWeek - weekTotal;
+
+                    // Nếu còn slot trong tuần này → nhét phần vừa đủ
+                    if (available > 0)
                     {
-                        WeekNumber = week++,
-                        LessonSchedule = { buffer }
-                    });
+                        int chunk = Math.Min(available, remaining);
 
-                    buffer = new List<GrpcLessonSchedule>();
-                    weekTotal = 0;
+                        buffer.Add(new GrpcLessonSchedule
+                        {
+                            LessonId = lesson.LessonId,
+                            LessonTitle = lesson.LessonTitle,
+                            Duration = chunk
+                        });
+
+                        weekTotal += chunk;
+                        remaining -= chunk;
+                    }
+
+                    // Nếu tuần đã đầy → đóng tuần và mở tuần mới
+                    if (weekTotal == maxMinutesPerWeek)
+                    {
+                        result.Add(new GrpcCourseScheduleItem
+                        {
+                            WeekNumber = week++,
+                            LessonSchedule = { buffer }
+                        });
+
+                        buffer = new List<GrpcLessonSchedule>();
+                        weekTotal = 0;
+                    }
                 }
-
-                buffer.Add(lesson);
-                weekTotal += lesson.Duration;
             }
 
+            // Đóng tuần cuối cùng
             if (buffer.Any())
             {
                 result.Add(new GrpcCourseScheduleItem
