@@ -144,6 +144,19 @@ namespace Classroom.Application.Extensions.Mapping
                     Code = classroomModel.Curriculum.Code,
                     ImageUrl = classroomModel.Curriculum.ImageUrl,
                     CourseCount = classroomModel.Curriculum.Courses.Count,
+                    Courses = 
+                    {
+                        classroomModel.Curriculum.Courses.Select(c => new GrpcCourseModel
+                        {
+                            Id = c.Id,
+                            Title = c.Title,
+                            Description = c.Description,
+                            ImageUrl = c.ImageUrl,
+                            Code = c.Code,
+                            LessonCount = c.Lessons.Count,
+                            TotalDuration = c.Lessons.Sum(l => l.Duration),
+                        }),
+                    },
                 },
                 NumberOfStudents = classroomModel.NumberOfStudents,
                 Students =

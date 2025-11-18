@@ -144,6 +144,17 @@ message GrpcCurriculumModel {
 	google.protobuf.StringValue imageUrl = 4;
 	int32 courseCount = 5;
 	string code = 6;
+	repeated GrpcCourseModel courses = 7;
+}
+
+message GrpcCourseModel {
+	int32 id = 1;
+	string title = 2;
+	string description = 3;
+	google.protobuf.StringValue imageUrl = 4;
+	int32 lessonCount = 5;
+	int32 totalDuration = 6;
+	string code = 7;
 }
 
 message GrpcClassroomScheduleResponse {
