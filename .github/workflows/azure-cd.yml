@@ -1,0 +1,175 @@
+name: Azure Continuous Deployment NEW(Aspire)
+
+on:
+  push:
+    branches:
+      - "*"
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target deployment environment (maps to azd env name/slot)"
+        required: true
+        default: production
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: azure-cd-${{ github.event.inputs.environment || 'production' }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_VERSION: "8.0.x"
+  SOLUTION_PATH: STEMify-Backend.sln
+
+jobs:
+  quality_gate:
+    name: Quality Gate (Build & Test)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore
+        run: dotnet restore ${{ env.SOLUTION_PATH }}
+
+      - name: Build
+        run: dotnet build ${{ env.SOLUTION_PATH }} --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test ${{ env.SOLUTION_PATH }} --configuration Release --no-build --logger trx
+
+  deploy:
+    name: Deploy to Azure
+    needs: quality_gate
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'production' }}
+    env:
+      TARGET_ENVIRONMENT: ${{ github.event.inputs.environment || 'production' }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify-prod' }}
+      AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      PGADMIN_PASSWORD: ${{ secrets.PGADMIN_PASSWORD }}
+      RABBITMQ_URL: ${{ secrets.RABBITMQ_URL }}
+      CLIENT_APP_URL: ${{ secrets.CLIENT_APP_URL }}
+      CLOUDINARY_CLOUDNAME: ${{ secrets.CLOUDINARY_CLOUDNAME }}
+      CLOUDINARY_APIKEY: ${{ secrets.CLOUDINARY_APIKEY }}
+      CLOUDINARY_APISECRET: ${{ secrets.CLOUDINARY_APISECRET }}
+      SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+      SENDGRID_FROM_EMAIL: ${{ secrets.SENDGRID_FROM_EMAIL }}
+      SENDGRID_FROM_NAME: ${{ secrets.SENDGRID_FROM_NAME }}
+      REDIS_HOST: ${{ secrets.REDIS_HOST }}
+      REDIS_PORT: ${{ secrets.REDIS_PORT }}
+      REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+      REDIS_SSL: ${{ secrets.REDIS_SSL }}
+      REDIS_ABORT_ON_CONNECT_FAIL: ${{ secrets.REDIS_ABORT_ON_CONNECT_FAIL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install .NET Aspire workload
+        run: dotnet workload install aspire
+
+      - name: Setup Azure Developer CLI
+        uses: Azure/setup-azd@v2.1.0
+
+      - name: Azure Login (federated)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Ensure azd environment exists
+        if: ${{ env.AZURE_ENV_NAME != '' }}
+        run: |
+          set -euo pipefail
+          if azd env get-values --environment "${AZURE_ENV_NAME}" > /dev/null 2>&1; then
+            echo "Environment ${AZURE_ENV_NAME} already exists."
+          else
+            echo "Creating azd environment ${AZURE_ENV_NAME}..."
+            azd env new "${AZURE_ENV_NAME}" \
+              --subscription "${AZURE_SUBSCRIPTION_ID}" \
+              --location "${AZURE_LOCATION}" \
+              --no-prompt
+          fi
+
+      - name: Configure azd environment secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Syncing secrets into azd environment ${AZURE_ENV_NAME}..."
+          
+          set_secret () {
+            local key="$1"
+            local value="$2"
+            if [ -n "${value}" ]; then
+              azd env set "${key}" "${value}"
+            else
+              echo "Skipping ${key} because no value was provided."
+            fi
+          }
+          
+          set_secret "POSTGRES_PASSWORD" "${POSTGRES_PASSWORD:-admin}"
+          set_secret "PGADMIN_PASSWORD" "${PGADMIN_PASSWORD:-admin}"
+          set_secret "RABBITMQ_URL" "${RABBITMQ_URL:-}"
+          set_secret "CLIENT_APP_URL" "${CLIENT_APP_URL:-}"
+          set_secret "CLOUDINARY_CLOUDNAME" "${CLOUDINARY_CLOUDNAME:-}"
+          set_secret "CLOUDINARY_APIKEY" "${CLOUDINARY_APIKEY:-}"
+          set_secret "CLOUDINARY_APISECRET" "${CLOUDINARY_APISECRET:-}"
+          set_secret "SENDGRID_APIKEY" "${SENDGRID_API_KEY:-}"
+          set_secret "SENDGRID_FROMEMAIL" "${SENDGRID_FROM_EMAIL:-}"
+          set_secret "SENDGRID_FROMNAME" "${SENDGRID_FROM_NAME:-}"
+          set_secret "REDIS_HOST" "${REDIS_HOST:-}"
+          set_secret "REDIS_PORT" "${REDIS_PORT:-}"
+          set_secret "REDIS_PASSWORD" "${REDIS_PASSWORD:-}"
+          set_secret "REDIS_SSL" "${REDIS_SSL:-false}"
+          set_secret "REDIS_ABORT_ON_CONNECT_FAIL" "${REDIS_ABORT_ON_CONNECT_FAIL:-false}"
+          set_secret "TARGET_ENVIRONMENT" "${TARGET_ENVIRONMENT}"
+          
+          echo "Secret synchronization complete."
+
+      - name: Deploy with Azure Developer CLI
+        run: |
+          azd up \
+            --environment "${AZURE_ENV_NAME}" \
+            --subscription "${AZURE_SUBSCRIPTION_ID}" \
+            --location "${AZURE_LOCATION}" \
+            --no-prompt \
+            --output none
+
+      - name: Deployment summary
+        run: |
+          azd show \
+            --environment "${AZURE_ENV_NAME}" \
+            --output table || true
+
