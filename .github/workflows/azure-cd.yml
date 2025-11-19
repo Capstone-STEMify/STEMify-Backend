@@ -174,8 +174,100 @@ jobs:
           
           echo "Secret synchronization complete."
 
-      - name: Deploy with Azure Developer CLI
+      - name: Debug environment variables
+        shell: bash
         run: |
+          echo "=== Environment Variables Debug ==="
+          echo "DOTNET_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-not set}"
+          echo "ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-not set}"
+          echo "ENABLE_OBSERVABILITY_STACK: ${ENABLE_OBSERVABILITY_STACK:-not set}"
+          echo "ENABLE_DOCKER_ENV: ${ENABLE_DOCKER_ENV:-not set}"
+          echo ""
+          echo "=== azd Environment Variables ==="
+          azd env get-values --environment "${AZURE_ENV_NAME}" | grep -E "(DOTNET_ENVIRONMENT|ASPNETCORE_ENVIRONMENT|ENABLE_OBSERVABILITY_STACK|ENABLE_DOCKER_ENV)" || echo "No matching env vars found in azd"
+          echo ""
+          echo "=== Checking AppHost project ==="
+          if [ -f "src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj" ]; then
+            echo "AppHost project found"
+          else
+            echo "WARNING: AppHost project not found"
+          fi
+
+      - name: Clean previous manifest artifacts
+        shell: bash
+        run: |
+          echo "Cleaning previous manifest and build artifacts..."
+          find . -name "manifest.json" -path "*/obj/*" -delete || true
+          find . -name "*.manifest.json" -delete || true
+          echo "Cleanup complete"
+          
+      - name: Preview manifest generation (dry-run)
+        shell: bash
+        env:
+          DOTNET_ENVIRONMENT: Production
+          ASPNETCORE_ENVIRONMENT: Production
+          ENABLE_OBSERVABILITY_STACK: "false"
+          ENABLE_DOCKER_ENV: "false"
+          ASPIRE_DEBUG: "true"
+        run: |
+          echo "=== Generating manifest preview ==="
+          cd src/Services/STEMify-Backend/STEMify-Backend.AppHost
+          dotnet build --configuration Release 2>&1 | head -50 || true
+          echo ""
+          echo "=== Checking for generated manifest ==="
+          if [ -f "obj/Release/net8.0/manifest.json" ]; then
+            echo "Found manifest.json, checking for alertmanager..."
+            if grep -q "alertmanager" obj/Release/net8.0/manifest.json; then
+              echo "WARNING: alertmanager found in manifest.json!"
+              echo "First 20 lines containing alertmanager:"
+              grep -A 5 -B 5 "alertmanager" obj/Release/net8.0/manifest.json | head -20
+            else
+              echo "✓ alertmanager NOT found in manifest.json"
+            fi
+          else
+            echo "Manifest not found at expected location"
+          fi
+          cd ../../../../..
+
+      - name: Check and remove alertmanager if exists
+        shell: bash
+        run: |
+          echo "=== Checking for existing alertmanager service ==="
+          ALERTMANAGER_EXISTS=$(az containerapp show \
+            --name "alertmanager" \
+            --resource-group "rg-${AZURE_ENV_NAME}" \
+            --query "name" -o tsv 2>/dev/null || echo "")
+          
+          if [ -n "$ALERTMANAGER_EXISTS" ]; then
+            echo "Found existing alertmanager service. Removing it..."
+            az containerapp delete \
+              --name "alertmanager" \
+              --resource-group "rg-${AZURE_ENV_NAME}" \
+              --yes || echo "Failed to delete alertmanager (may not exist or already deleted)"
+            echo "Waiting 30 seconds for deletion to complete..."
+            sleep 30
+          else
+            echo "No existing alertmanager service found"
+          fi
+          
+          echo "=== All existing Container Apps ==="
+          az containerapp list --resource-group "rg-${AZURE_ENV_NAME}" --query "[].{name:name, status:properties.runningStatus}" -o table || echo "No container apps found or resource group doesn't exist"
+
+      - name: Deploy with Azure Developer CLI
+        env:
+          DOTNET_ENVIRONMENT: Production
+          ASPNETCORE_ENVIRONMENT: Production
+          ENABLE_OBSERVABILITY_STACK: "false"
+          ENABLE_DOCKER_ENV: "false"
+          ASPIRE_DEBUG: "true"
+        run: |
+          echo "=== Starting azd up with environment ==="
+          echo "DOTNET_ENVIRONMENT=${DOTNET_ENVIRONMENT}"
+          echo "ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}"
+          echo "ENABLE_OBSERVABILITY_STACK=${ENABLE_OBSERVABILITY_STACK}"
+          echo "ENABLE_DOCKER_ENV=${ENABLE_DOCKER_ENV}"
+          echo "ASPIRE_DEBUG=${ASPIRE_DEBUG}"
+          echo ""
           azd up \
             --environment "${AZURE_ENV_NAME}" \
             --no-prompt \
