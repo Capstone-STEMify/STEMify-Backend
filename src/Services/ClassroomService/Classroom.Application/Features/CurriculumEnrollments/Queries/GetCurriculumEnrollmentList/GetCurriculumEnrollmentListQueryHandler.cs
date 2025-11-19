@@ -93,7 +93,9 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                 if (curriculum == null) continue;
 
                 var curriculumCourses = curriculum.Courses ?? new List<CourseDetail>();
-                var enrolledCourseDict = enrollment.CourseEnrollments.ToDictionary(c => c.CourseId, c => c);
+                var enrolledCourseDict = enrollment.CourseEnrollments
+                    .Where(c => c.Status != EnrollmentStatus.Unenrolled)
+                    .ToDictionary(c => c.CourseId, c => c);
 
                 // 3 Duyệt toàn bộ course trong curriculum để gộp thông tin
                 var courseEnrollments = new List<CourseEnrollmentModel>();
