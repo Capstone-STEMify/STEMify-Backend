@@ -3,8 +3,8 @@ using STEMifyBackend.AppHost.Extensions;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-// Add hosting integrations for publishing/deployment (only for local dev)
-if (builder.Environment.IsDevelopment())
+
+if (builder.ExecutionContext.IsRunMode && builder.Environment.IsDevelopment())
 {
     builder.AddDockerComposeEnvironment("docker-env");
 }
