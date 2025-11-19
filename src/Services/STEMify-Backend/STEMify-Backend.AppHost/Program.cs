@@ -3,8 +3,15 @@ using STEMifyBackend.AppHost.Extensions;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
+var enableDockerEnvVariable = Environment.GetEnvironmentVariable("ENABLE_DOCKER_ENV");
+var enableDockerCompose = builder.ExecutionContext.IsRunMode && builder.Environment.IsDevelopment();
 
-if (builder.ExecutionContext.IsRunMode && builder.Environment.IsDevelopment())
+if (!string.IsNullOrWhiteSpace(enableDockerEnvVariable))
+{
+    enableDockerCompose = string.Equals(enableDockerEnvVariable, "true", StringComparison.OrdinalIgnoreCase);
+}
+
+if (enableDockerCompose)
 {
     builder.AddDockerComposeEnvironment("docker-env");
 }
