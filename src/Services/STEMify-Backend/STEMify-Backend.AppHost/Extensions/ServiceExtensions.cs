@@ -49,7 +49,9 @@ namespace STEMifyBackend.AppHost.Extensions
             var rabbitmq = builder.AddRabbitMQ("messaging")
                 .WithManagementPlugin(); 
 
-            var externalObservabilityEnabled = builder.Environment.IsDevelopment();
+            var manualFlag = Environment.GetEnvironmentVariable("ENABLE_OBSERVABILITY_STACK");
+            var externalObservabilityEnabled = builder.Environment.IsDevelopment() ||
+                                               string.Equals(manualFlag, "true", StringComparison.OrdinalIgnoreCase);
             EndpointReference? grafanaEndpoint = null;
 
             if (externalObservabilityEnabled)
