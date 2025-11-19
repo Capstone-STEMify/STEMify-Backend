@@ -72,6 +72,7 @@ jobs:
       AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
       AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify-prod' }}
       AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
+      AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
       PGADMIN_PASSWORD: ${{ secrets.PGADMIN_PASSWORD }}
       RABBITMQ_URL: ${{ secrets.RABBITMQ_URL }}
@@ -102,12 +103,19 @@ jobs:
       - name: Setup Azure Developer CLI
         uses: Azure/setup-azd@v2.1.0
 
-      - name: Azure Login (federated)
+      - name: Azure Login (service principal)
         uses: azure/login@v2
         with:
-          client-id: ${{ env.AZURE_CLIENT_ID }}
-          tenant-id: ${{ env.AZURE_TENANT_ID }}
-          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+          creds: ${{ env.AZURE_CREDENTIALS }}
+
+      - name: Azure Developer CLI Login
+        shell: pwsh
+        run: |
+          $info = $Env:AZURE_CREDENTIALS | ConvertFrom-Json -AsHashtable
+          azd auth login `
+            --client-id "$($info.clientId)" `
+            --client-secret "$($info.clientSecret)" `
+            --tenant-id "$($info.tenantId)"
 
       - name: Ensure azd environment exists
         if: ${{ env.AZURE_ENV_NAME != '' }}
