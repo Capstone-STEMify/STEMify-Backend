@@ -39,7 +39,7 @@ namespace Resource.Application.Handlers.Section
             Expression<Func<Domain.Entities.Section, bool>> predicate = c =>
                 (
                     string.IsNullOrEmpty(filter.Search)
-                    || c.Description.ToLower().Contains(filter.Search)
+                    || c.Description.ToLower().Contains(filter.Search) || c.Title.ToLower().Contains(filter.Search)
                 )
                 && (!filter.Status.HasValue || c.Status == filter.Status.Value)
                 && (!filter.LessonId.HasValue || c.LessonId == filter.LessonId.Value);

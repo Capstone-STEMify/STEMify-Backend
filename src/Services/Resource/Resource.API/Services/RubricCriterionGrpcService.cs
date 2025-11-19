@@ -49,24 +49,15 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var query = new GetRubricCriterionByIdQuery(request.Id);
-                var result = await _mediator.Send(query);
+            var query = new GetRubricCriterionByIdQuery(request.Id);
+            var result = await _mediator.Send(query);
 
-                if (result == null)
-                    throw new RpcException(
-                        new Status(StatusCode.NotFound, $"RubricCriterion with ID {request.Id} not found.")
-                    );
-
-                return result;
-            }
-            catch (Exception ex)
-            {
+            if (result == null)
                 throw new RpcException(
-                    new Status(StatusCode.Internal, $"GetRubricCriterion failed: {ex.Message}")
+                    new Status(StatusCode.NotFound, $"RubricCriterion with ID {request.Id} not found.")
                 );
-            }
+
+            return result;
         }
 
         public override async Task<RubricCriterionResponse> UpdateRubricCriterion(

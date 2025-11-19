@@ -71,35 +71,26 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateAssignmentsCommand
             {
-                var command = new UpdateAssignmentsCommand
-                {
-                    Id = request.Id,
-                    Title = request.Title,
-                    PassingScore = (decimal?)request.PassingScore,
-                    DurationDays = request.DurationDays,
-                    AssignmentQuestions = request.Questions
-                        .Select(q => new UpdateAssignmentQuestionModel
-                        {
-                            Id = q.Id,
-                            AssignmentQuestionType = q.Type.ToEnumOrDefault(Domain.Enums.AssignmentQuestionType.Text),
-                            Content = q.Content,
-                            OrderIndex = q.OrderIndex,
-                            Points = (decimal)q.Points
-                        })
-                        .ToList()
-                };
+                Id = request.Id,
+                Title = request.Title,
+                PassingScore = (decimal?)request.PassingScore,
+                DurationDays = request.DurationDays,
+                AssignmentQuestions = request.Questions
+                    .Select(q => new UpdateAssignmentQuestionModel
+                    {
+                        Id = q.Id,
+                        AssignmentQuestionType = q.Type.ToEnumOrDefault(Domain.Enums.AssignmentQuestionType.Text),
+                        Content = q.Content,
+                        OrderIndex = q.OrderIndex,
+                        Points = (decimal)q.Points
+                    })
+                    .ToList()
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateAssignment failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<Empty> DeleteAssignment(
