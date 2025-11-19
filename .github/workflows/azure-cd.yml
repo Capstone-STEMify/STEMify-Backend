@@ -73,6 +73,9 @@ jobs:
       AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify-prod' }}
       AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
       AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+      DOTNET_ENVIRONMENT: Production
+      ASPNETCORE_ENVIRONMENT: Production
+      ENABLE_OBSERVABILITY_STACK: "false"
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
       PGADMIN_PASSWORD: ${{ secrets.PGADMIN_PASSWORD }}
       RABBITMQ_URL: ${{ secrets.RABBITMQ_URL }}
@@ -162,6 +165,9 @@ jobs:
           set_secret "REDIS_PASSWORD" "${REDIS_PASSWORD:-}"
           set_secret "REDIS_SSL" "${REDIS_SSL:-false}"
           set_secret "REDIS_ABORT_ON_CONNECT_FAIL" "${REDIS_ABORT_ON_CONNECT_FAIL:-false}"
+          set_secret "DOTNET_ENVIRONMENT" "Production"
+          set_secret "ASPNETCORE_ENVIRONMENT" "Production"
+          set_secret "ENABLE_OBSERVABILITY_STACK" "false"
           set_secret "TARGET_ENVIRONMENT" "${TARGET_ENVIRONMENT}"
           
           echo "Secret synchronization complete."
