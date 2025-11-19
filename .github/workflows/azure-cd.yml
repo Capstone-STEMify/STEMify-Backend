@@ -170,8 +170,6 @@ jobs:
         run: |
           azd up \
             --environment "${AZURE_ENV_NAME}" \
-            --subscription "${AZURE_SUBSCRIPTION_ID}" \
-            --location "${AZURE_LOCATION}" \
             --no-prompt \
             --output none
 
