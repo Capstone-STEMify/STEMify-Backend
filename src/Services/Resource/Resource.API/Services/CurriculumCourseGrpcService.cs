@@ -22,24 +22,14 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new CreateCurriculumCourseCommand
             {
-                var command = new CreateCurriculumCourseCommand
-                {
-                    CourseIds = request.CourseIds.ToList(),
-                    CurriculumId = request.CurriculumId,
-                };
+                CourseIds = request.CourseIds.ToList(),
+                CurriculumId = request.CurriculumId,
+            };
 
-                await _mediator.Send(command);
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "CreateCurriculumCourse failed");
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateCurriculumCourse failed: {ex.Message}")
-                );
-            }
+            await _mediator.Send(command);
+            return new Empty();
         }
 
         public override async Task<Empty> DeleteCurriculumCourse(
@@ -47,24 +37,14 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new DeleteCurriculumCourseCommand
             {
-                var command = new DeleteCurriculumCourseCommand
-                {
-                    CourseIds = request.CourseIds.ToList(),
-                    CurriculumId = request.CurriculumId
-                };
-                await _mediator.Send(command);
+                CourseIds = request.CourseIds.ToList(),
+                CurriculumId = request.CurriculumId
+            };
+            await _mediator.Send(command);
 
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "DeleteCurriculumCourse failed");
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"DeleteCurriculumCourse failed: {ex.Message}")
-                );
-            }
+            return new Empty();
         }
 
         public override async Task<Empty> UpdateCoursesOrder(
@@ -72,23 +52,14 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateCoursesOrderCommand
             {
-                var command = new UpdateCoursesOrderCommand
-                {
-                    CurriculumId = request.CurriculumId,
-                    OrderedCourseIds = request.OrderedCourseIds.ToList(),
-                };
+                CurriculumId = request.CurriculumId,
+                OrderedCourseIds = request.OrderedCourseIds.ToList(),
+            };
 
-                await _mediator.Send(command);
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateCoursesOrder failed: {ex.Message}")
-                );
-            }
+            await _mediator.Send(command);
+            return new Empty();
         }
     }
 }

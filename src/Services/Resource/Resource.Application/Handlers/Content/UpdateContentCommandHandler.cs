@@ -67,7 +67,7 @@ namespace Resource.Application.Handlers.Content
                 cancellationToken
             );
             if (content == null)
-                return null;
+                throw new KeyNotFoundException($"Content with ID {request.Id} not found.");
 
             content.Status = (Domain.Enums.ContentStatus)(int)request.Status;
             content.ContentType = (Domain.Enums.ContentType)(int)request.ContentType;

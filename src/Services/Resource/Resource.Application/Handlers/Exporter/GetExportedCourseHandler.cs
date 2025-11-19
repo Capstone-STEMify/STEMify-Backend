@@ -31,32 +31,22 @@ namespace Resource.Application.Handlers.Exporter
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var stream = await ExportCourseStreamAsync(request.Id);
-                var fileName = $"course-{request.Id}.rsa";
+            var stream = await ExportCourseStreamAsync(request.Id);
+            var fileName = $"course-{request.Id}.rsa";
 
-                byte[] bytes;
-                using (var ms = new MemoryStream())
-                {
-                    await stream.CopyToAsync(ms);
-                    bytes = ms.ToArray();
-                }
-                var zipData = Google.Protobuf.ByteString.CopyFrom(bytes);
-                return new ExportCourseResponse
-                {
-                    ZipData = zipData,
-                    Filename = fileName,
-                    Size = zipData.Length
-                };
-            }
-            catch (Exception ex)
+            byte[] bytes;
+            using (var ms = new MemoryStream())
             {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the course: {ex.Message}",
-                    ex
-                );
+                await stream.CopyToAsync(ms);
+                bytes = ms.ToArray();
             }
+            var zipData = Google.Protobuf.ByteString.CopyFrom(bytes);
+            return new ExportCourseResponse
+            {
+                ZipData = zipData,
+                Filename = fileName,
+                Size = zipData.Length
+            };
         }
 
         public async Task<Stream> ExportCourseStreamAsync(int courseId)
