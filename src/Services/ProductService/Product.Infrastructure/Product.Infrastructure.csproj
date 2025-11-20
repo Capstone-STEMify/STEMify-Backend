@@ -13,4 +13,10 @@
 
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Helpers\SeedData\planData.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

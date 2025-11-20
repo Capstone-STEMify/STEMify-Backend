@@ -35,6 +35,8 @@ namespace Order.Infrastructure.Extensions
 
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
+            services.AddScoped<OrderDbContextSeed>();
+
             services.AddScoped<IOrderUnitOfWork, OrderUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();
