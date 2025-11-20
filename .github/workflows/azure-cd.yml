@@ -253,7 +253,41 @@ jobs:
           echo "=== All existing Container Apps ==="
           az containerapp list --resource-group "rg-${AZURE_ENV_NAME}" --query "[].{name:name, status:properties.runningStatus}" -o table || echo "No container apps found or resource group doesn't exist"
 
-      - name: Deploy with Azure Developer CLI
+      - name: Find and inspect all manifest files
+        shell: bash
+        run: |
+          echo "=== Finding all manifest.json files ==="
+          find . -name "manifest.json" -type f | while read -r file; do
+            echo "Found: $file"
+            if grep -q "alertmanager" "$file" 2>/dev/null; then
+              echo "  ⚠️  Contains alertmanager!"
+              echo "  First occurrence:"
+              grep -n "alertmanager" "$file" | head -3
+            else
+              echo "  ✓ No alertmanager"
+            fi
+          done
+
+      - name: Clear azd cache and old manifests
+        shell: bash
+        run: |
+          echo "=== Clearing azd cache and old manifests ==="
+          # Remove azd cache directory
+          if [ -d ".azure/${AZURE_ENV_NAME}" ]; then
+            echo "Removing .azure/${AZURE_ENV_NAME} directory..."
+            rm -rf ".azure/${AZURE_ENV_NAME}" || true
+          fi
+          
+          # Remove any cached manifests
+          find . -path "*/.azure/*" -name "*.json" -type f -delete || true
+          
+          # Remove obj directories to force rebuild
+          find . -path "*/obj/Release/net8.0/manifest.json" -delete || true
+          find . -path "*/obj/Debug/net8.0/manifest.json" -delete || true
+          
+          echo "Cache cleared"
+
+      - name: Package services and inspect manifest
         env:
           DOTNET_ENVIRONMENT: Production
           ASPNETCORE_ENVIRONMENT: Production
@@ -261,14 +295,67 @@ jobs:
           ENABLE_DOCKER_ENV: "false"
           ASPIRE_DEBUG: "true"
         run: |
-          echo "=== Starting azd up with environment ==="
+          echo "=== Packaging services with azd package ==="
           echo "DOTNET_ENVIRONMENT=${DOTNET_ENVIRONMENT}"
           echo "ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}"
           echo "ENABLE_OBSERVABILITY_STACK=${ENABLE_OBSERVABILITY_STACK}"
           echo "ENABLE_DOCKER_ENV=${ENABLE_DOCKER_ENV}"
           echo "ASPIRE_DEBUG=${ASPIRE_DEBUG}"
           echo ""
-          azd up \
+          
+          # Package services with verbose output
+          azd package \
+            --environment "${AZURE_ENV_NAME}" \
+            --no-prompt 2>&1 | tee azd-package-output.log || true
+          
+          echo ""
+          echo "=== Checking for generated manifest files ==="
+          find . -name "manifest.json" -type f | head -10
+          
+          echo ""
+          echo "=== Checking azd output directory ==="
+          if [ -d ".azure/${AZURE_ENV_NAME}" ]; then
+            echo "Found .azure/${AZURE_ENV_NAME} directory"
+            find ".azure/${AZURE_ENV_NAME}" -name "*.json" -type f | head -10
+            echo ""
+            echo "=== Checking for alertmanager in azd manifest ==="
+            find ".azure/${AZURE_ENV_NAME}" -name "*.json" -exec grep -l "alertmanager" {} \; | head -5 || echo "No alertmanager found in azd manifests"
+          fi
+          
+          echo ""
+          echo "=== Checking AppHost manifest ==="
+          if [ -f "src/Services/STEMify-Backend/STEMify-Backend.AppHost/obj/Release/net8.0/manifest.json" ]; then
+            echo "Checking AppHost manifest for alertmanager..."
+            if grep -q "alertmanager" "src/Services/STEMify-Backend/STEMify-Backend.AppHost/obj/Release/net8.0/manifest.json"; then
+              echo "WARNING: alertmanager found in AppHost manifest!"
+              grep -A 10 -B 5 "alertmanager" "src/Services/STEMify-Backend/STEMify-Backend.AppHost/obj/Release/net8.0/manifest.json" | head -30
+            else
+              echo "✓ alertmanager NOT found in AppHost manifest"
+            fi
+          fi
+
+      - name: Provision infrastructure
+        run: |
+          echo "=== Provisioning infrastructure ==="
+          azd provision \
+            --environment "${AZURE_ENV_NAME}" \
+            --no-prompt || true
+
+      - name: Deploy services
+        env:
+          DOTNET_ENVIRONMENT: Production
+          ASPNETCORE_ENVIRONMENT: Production
+          ENABLE_OBSERVABILITY_STACK: "false"
+          ENABLE_DOCKER_ENV: "false"
+          ASPIRE_DEBUG: "true"
+        run: |
+          echo "=== Deploying services ==="
+          echo "DOTNET_ENVIRONMENT=${DOTNET_ENVIRONMENT}"
+          echo "ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}"
+          echo "ENABLE_OBSERVABILITY_STACK=${ENABLE_OBSERVABILITY_STACK}"
+          echo "ENABLE_DOCKER_ENV=${ENABLE_DOCKER_ENV}"
+          echo ""
+          azd deploy \
             --environment "${AZURE_ENV_NAME}" \
             --no-prompt \
             --output none
