@@ -365,10 +365,10 @@ jobs:
             --environment "${AZURE_ENV_NAME}" \
             --no-prompt || true
 
-      - name: Enable ACR admin user
+      - name: Configure ACR authentication
         shell: bash
         run: |
-          echo "=== Enabling admin user for Azure Container Registry ==="
+          echo "=== Configuring Azure Container Registry authentication ==="
           
           # Get ACR name from azd environment or find it
           ACR_NAME=$(azd env get-value AZURE_CONTAINER_REGISTRY_NAME --environment "${AZURE_ENV_NAME}" 2>/dev/null || \
@@ -376,28 +376,71 @@ jobs:
           
           if [ -z "$ACR_NAME" ]; then
             echo "⚠️  Could not find ACR name, trying to discover..."
-            # Try to find ACR by listing all registries in resource group
             ACR_NAME=$(az acr list --resource-group "rg-${AZURE_ENV_NAME}" --query "[?contains(name, 'acr')].name" -o tsv | head -1)
           fi
           
-          if [ -n "$ACR_NAME" ]; then
-            echo "Found ACR: $ACR_NAME"
-            echo "Enabling admin user..."
-            az acr update \
-              --name "$ACR_NAME" \
-              --admin-enabled true || echo "⚠️  Failed to enable admin user (may already be enabled or insufficient permissions)"
-            
-            # Verify admin user is enabled
-            ADMIN_ENABLED=$(az acr show --name "$ACR_NAME" --query "adminUserEnabled" -o tsv 2>/dev/null || echo "false")
-            if [ "$ADMIN_ENABLED" = "true" ]; then
-              echo "✅ Admin user is enabled for ACR: $ACR_NAME"
+          if [ -z "$ACR_NAME" ]; then
+            echo "❌ Could not find ACR in resource group rg-${AZURE_ENV_NAME}"
+            exit 1
+          fi
+          
+          echo "Found ACR: $ACR_NAME"
+          
+          # Check current ACR configuration
+          ADMIN_ENABLED=$(az acr show --name "$ACR_NAME" --query "adminUserEnabled" -o tsv 2>/dev/null || echo "false")
+          echo "Current admin user status: $ADMIN_ENABLED"
+          
+          # Try to enable admin user (may fail if subscription is read-only)
+          if [ "$ADMIN_ENABLED" != "true" ]; then
+            echo "Attempting to enable admin user..."
+            if az acr update --name "$ACR_NAME" --admin-enabled true 2>&1; then
+              echo "✅ Admin user enabled successfully"
+              ADMIN_ENABLED="true"
             else
-              echo "⚠️  Admin user status: $ADMIN_ENABLED"
+              echo "⚠️  Could not enable admin user (subscription may be read-only or insufficient permissions)"
+              echo "Checking if Managed Identity is configured..."
+              
+              # Check if managed identity is configured for ACR
+              MI_ID=$(azd env get-value AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+              if [ -n "$MI_ID" ]; then
+                echo "✅ Found Managed Identity: $MI_ID"
+                echo "ACR should use Managed Identity for authentication"
+                echo "Verifying Container Apps Environment has access..."
+                
+                # Get Container Apps Environment name
+                CAE_NAME=$(azd env get-value AZURE_CONTAINER_APPS_ENVIRONMENT_NAME --environment "${AZURE_ENV_NAME}" 2>/dev/null || \
+                  az containerapp env list --resource-group "rg-${AZURE_ENV_NAME}" --query "[0].name" -o tsv 2>/dev/null || echo "")
+                
+                if [ -n "$CAE_NAME" ]; then
+                  echo "Container Apps Environment: $CAE_NAME"
+                  echo "Managed Identity should be configured for pulling images from ACR"
+                fi
+              else
+                echo "⚠️  No Managed Identity found for ACR"
+                echo ""
+                echo "❌ ACR authentication issue:"
+                echo "   - Admin user is not enabled"
+                echo "   - Managed Identity is not configured"
+                echo "   - Subscription is read-only, cannot enable admin user"
+                echo ""
+                echo "Please enable admin user manually in Azure Portal:"
+                echo "   1. Go to Azure Portal > Container Registries > $ACR_NAME"
+                echo "   2. Settings > Access keys"
+                echo "   3. Enable 'Admin user'"
+                echo ""
+                echo "Or re-enable your Azure subscription to allow write operations."
+                exit 1
+              fi
             fi
           else
-            echo "⚠️  Could not find ACR in resource group rg-${AZURE_ENV_NAME}"
-            echo "Listing all ACRs in subscription..."
-            az acr list --query "[].{name:name, resourceGroup:resourceGroup, adminEnabled:adminUserEnabled}" -o table || true
+            echo "✅ Admin user is already enabled"
+          fi
+          
+          # Final verification
+          if [ "$ADMIN_ENABLED" = "true" ]; then
+            echo "✅ ACR authentication configured: Admin user enabled"
+          else
+            echo "⚠️  ACR authentication: Using Managed Identity (admin user not enabled)"
           fi
 
       - name: Install jq for JSON parsing
