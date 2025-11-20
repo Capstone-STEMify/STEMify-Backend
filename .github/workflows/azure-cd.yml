@@ -365,6 +365,41 @@ jobs:
             --environment "${AZURE_ENV_NAME}" \
             --no-prompt || true
 
+      - name: Enable ACR admin user
+        shell: bash
+        run: |
+          echo "=== Enabling admin user for Azure Container Registry ==="
+          
+          # Get ACR name from azd environment or find it
+          ACR_NAME=$(azd env get-value AZURE_CONTAINER_REGISTRY_NAME --environment "${AZURE_ENV_NAME}" 2>/dev/null || \
+            az acr list --resource-group "rg-${AZURE_ENV_NAME}" --query "[0].name" -o tsv 2>/dev/null || echo "")
+          
+          if [ -z "$ACR_NAME" ]; then
+            echo "⚠️  Could not find ACR name, trying to discover..."
+            # Try to find ACR by listing all registries in resource group
+            ACR_NAME=$(az acr list --resource-group "rg-${AZURE_ENV_NAME}" --query "[?contains(name, 'acr')].name" -o tsv | head -1)
+          fi
+          
+          if [ -n "$ACR_NAME" ]; then
+            echo "Found ACR: $ACR_NAME"
+            echo "Enabling admin user..."
+            az acr update \
+              --name "$ACR_NAME" \
+              --admin-enabled true || echo "⚠️  Failed to enable admin user (may already be enabled or insufficient permissions)"
+            
+            # Verify admin user is enabled
+            ADMIN_ENABLED=$(az acr show --name "$ACR_NAME" --query "adminUserEnabled" -o tsv 2>/dev/null || echo "false")
+            if [ "$ADMIN_ENABLED" = "true" ]; then
+              echo "✅ Admin user is enabled for ACR: $ACR_NAME"
+            else
+              echo "⚠️  Admin user status: $ADMIN_ENABLED"
+            fi
+          else
+            echo "⚠️  Could not find ACR in resource group rg-${AZURE_ENV_NAME}"
+            echo "Listing all ACRs in subscription..."
+            az acr list --query "[].{name:name, resourceGroup:resourceGroup, adminEnabled:adminUserEnabled}" -o table || true
+          fi
+
       - name: Install jq for JSON parsing
         shell: bash
         run: |
