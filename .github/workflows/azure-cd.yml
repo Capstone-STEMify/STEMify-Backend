@@ -130,6 +130,37 @@ jobs:
             echo "Environment ${AZURE_ENV_NAME} already exists."
           fi
 
+      - name: Clean azd state and remove observability stack env vars
+        shell: bash
+        run: |
+          echo "=== Cleaning azd state and removing observability stack references ==="
+          
+          # Remove azd cache/state directory (contains old deployment state with alertmanager config)
+          if [ -d ".azure/${AZURE_ENV_NAME}" ]; then
+            echo "Removing .azure/${AZURE_ENV_NAME} directory (contains old state)..."
+            rm -rf ".azure/${AZURE_ENV_NAME}" || true
+          fi
+          
+          # Remove known observability stack env vars (these cause template errors)
+          echo "Removing observability stack environment variables..."
+          OBSERVABILITY_VARS=(
+            "SERVICE_ALERTMANAGER_VOLUME_BM0_NAME"
+            "SERVICE_PROMETHEUS_VOLUME_BM0_NAME"
+            "SERVICE_GRAFANA_VOLUME_BM0_NAME"
+            "SERVICE_OTELCOLLECTOR_VOLUME_BM0_NAME"
+            "SERVICE_ALERTMANAGER_IMAGE_NAME"
+            "SERVICE_PROMETHEUS_IMAGE_NAME"
+            "SERVICE_GRAFANA_IMAGE_NAME"
+            "SERVICE_OTELCOLLECTOR_IMAGE_NAME"
+          )
+          
+          for var in "${OBSERVABILITY_VARS[@]}"; do
+            echo "Removing: $var"
+            azd env unset "$var" --environment "${AZURE_ENV_NAME}" 2>/dev/null || true
+          done
+          
+          echo "✅ Cleanup complete"
+
       - name: Configure azd environment secrets
         shell: bash
         run: |
@@ -224,6 +255,31 @@ jobs:
           else
             echo "✅ ACR admin user is already enabled"
           fi
+
+      - name: Remove observability stack container apps
+        shell: bash
+        run: |
+          echo "=== Removing observability stack container apps ==="
+          
+          OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
+          
+          for service in "${OBSERVABILITY_SERVICES[@]}"; do
+            echo "Checking for $service container app..."
+            if az containerapp show \
+              --name "$service" \
+              --resource-group "rg-${AZURE_ENV_NAME}" \
+              --query "name" -o tsv > /dev/null 2>&1; then
+              echo "Found $service, deleting..."
+              az containerapp delete \
+                --name "$service" \
+                --resource-group "rg-${AZURE_ENV_NAME}" \
+                --yes > /dev/null 2>&1 || echo "Failed to delete $service (may not exist)"
+            else
+              echo "$service not found, skipping"
+            fi
+          done
+          
+          echo "✅ Observability stack cleanup complete"
 
       - name: Deploy application
         shell: bash
