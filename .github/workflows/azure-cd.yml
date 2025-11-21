@@ -135,6 +135,38 @@ jobs:
               --no-prompt
           fi
 
+      - name: Verify azd environment and load provisioned values
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== Verifying azd environment ${AZURE_ENV_NAME} ==="
+          
+          # Check if environment exists
+          if ! azd env get-values --environment "${AZURE_ENV_NAME}" > /dev/null 2>&1; then
+            echo "Environment ${AZURE_ENV_NAME} does not exist, creating..."
+            azd env new "${AZURE_ENV_NAME}" \
+              --location "${AZURE_LOCATION}" \
+              --subscription "${AZURE_SUBSCRIPTION_ID}" \
+              --no-prompt || true
+          fi
+          
+          # Load existing environment values
+          echo "Loading existing environment values..."
+          ENV_VALUES=$(azd env get-values --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+          
+          if [ -n "$ENV_VALUES" ]; then
+            echo "Found existing environment values:"
+            echo "$ENV_VALUES" | grep -E "(AZURE_CONTAINER_REGISTRY|AZURE_LOCATION|AZURE_SUBSCRIPTION)" || true
+          else
+            echo "⚠️  No existing environment values found"
+          fi
+          
+          # Ensure critical values are set
+          if ! echo "$ENV_VALUES" | grep -q "AZURE_CONTAINER_REGISTRY_ENDPOINT"; then
+            echo "⚠️  AZURE_CONTAINER_REGISTRY_ENDPOINT not found in environment"
+            echo "This should be set automatically after azd provision"
+          fi
+
       - name: Configure azd environment secrets
         shell: bash
         run: |
@@ -145,7 +177,7 @@ jobs:
             local key="$1"
             local value="$2"
             if [ -n "${value}" ]; then
-              azd env set "${key}" "${value}"
+              azd env set "${key}" "${value}" --environment "${AZURE_ENV_NAME}"
             else
               echo "Skipping ${key} because no value was provided."
             fi
@@ -382,6 +414,41 @@ jobs:
           azd provision \
             --environment "${AZURE_ENV_NAME}" \
             --no-prompt || true
+
+      - name: Verify and set Container Registry endpoint
+        shell: bash
+        run: |
+          echo "=== Verifying Container Registry endpoint ==="
+          
+          # Get registry endpoint from azd environment
+          REGISTRY_ENDPOINT=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+          REGISTRY_NAME=$(azd env get-value AZURE_CONTAINER_REGISTRY_NAME --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+          
+          if [ -z "$REGISTRY_ENDPOINT" ] && [ -n "$REGISTRY_NAME" ]; then
+            echo "Registry endpoint not found, constructing from registry name..."
+            REGISTRY_ENDPOINT="${REGISTRY_NAME}.azurecr.io"
+            azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "$REGISTRY_ENDPOINT" --environment "${AZURE_ENV_NAME}"
+            echo "✅ Set AZURE_CONTAINER_REGISTRY_ENDPOINT=$REGISTRY_ENDPOINT"
+          elif [ -z "$REGISTRY_ENDPOINT" ]; then
+            echo "⚠️  Could not find registry name, trying to discover from resource group..."
+            REGISTRY_NAME=$(az acr list --resource-group "rg-${AZURE_ENV_NAME}" --query "[0].name" -o tsv 2>/dev/null || echo "")
+            if [ -n "$REGISTRY_NAME" ]; then
+              REGISTRY_ENDPOINT="${REGISTRY_NAME}.azurecr.io"
+              azd env set AZURE_CONTAINER_REGISTRY_NAME "$REGISTRY_NAME" --environment "${AZURE_ENV_NAME}"
+              azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "$REGISTRY_ENDPOINT" --environment "${AZURE_ENV_NAME}"
+              echo "✅ Discovered and set registry: $REGISTRY_ENDPOINT"
+            else
+              echo "❌ Could not find Container Registry in resource group rg-${AZURE_ENV_NAME}"
+              exit 1
+            fi
+          else
+            echo "✅ Registry endpoint already set: $REGISTRY_ENDPOINT"
+          fi
+          
+          # Verify all registry-related values
+          echo ""
+          echo "=== Registry configuration ==="
+          azd env get-values --environment "${AZURE_ENV_NAME}" | grep -E "(AZURE_CONTAINER_REGISTRY|REGISTRY)" || echo "No registry values found"
 
       - name: Configure ACR authentication
         shell: bash
