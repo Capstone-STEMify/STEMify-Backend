@@ -129,16 +129,30 @@ jobs:
           else
             echo "Environment ${AZURE_ENV_NAME} already exists."
           fi
+          
+          # Verify environment exists
+          if ! azd env get-values --environment "${AZURE_ENV_NAME}" > /dev/null 2>&1; then
+            echo "❌ Failed to create/verify environment ${AZURE_ENV_NAME}"
+            exit 1
+          fi
+          echo "✅ Environment ${AZURE_ENV_NAME} verified"
 
-      - name: Clean azd state and remove observability stack env vars
+      - name: Clean azd deployment state and remove observability stack env vars
         shell: bash
         run: |
-          echo "=== Cleaning azd state and removing observability stack references ==="
+          echo "=== Cleaning azd deployment state and removing observability stack references ==="
           
-          # Remove azd cache/state directory (contains old deployment state with alertmanager config)
+          # Only remove deployment state files, not the entire directory
+          # This preserves environment config but removes old deployment manifests
+          if [ -d ".azure/${AZURE_ENV_NAME}/.state" ]; then
+            echo "Removing .azure/${AZURE_ENV_NAME}/.state directory (contains old deployment state)..."
+            rm -rf ".azure/${AZURE_ENV_NAME}/.state" || true
+          fi
+          
+          # Remove old manifest files that might reference alertmanager
           if [ -d ".azure/${AZURE_ENV_NAME}" ]; then
-            echo "Removing .azure/${AZURE_ENV_NAME} directory (contains old state)..."
-            rm -rf ".azure/${AZURE_ENV_NAME}" || true
+            echo "Removing old manifest files..."
+            find ".azure/${AZURE_ENV_NAME}" -name "*.json" -type f -delete 2>/dev/null || true
           fi
           
           # Remove known observability stack env vars (these cause template errors)
@@ -164,11 +178,25 @@ jobs:
       - name: Configure azd environment secrets
         shell: bash
         run: |
+          # Verify environment exists before setting secrets
+          if ! azd env get-values --environment "${AZURE_ENV_NAME}" > /dev/null 2>&1; then
+            echo "❌ Environment ${AZURE_ENV_NAME} does not exist. Creating it now..."
+            azd env new "${AZURE_ENV_NAME}" \
+              --subscription "${AZURE_SUBSCRIPTION_ID}" \
+              --location "${AZURE_LOCATION}" \
+              --no-prompt || {
+              echo "❌ Failed to create environment ${AZURE_ENV_NAME}"
+              exit 1
+            }
+          fi
+          
           set_secret() {
             local key="$1"
             local value="$2"
             if [ -n "${value}" ]; then
-              azd env set "${key}" "${value}" --environment "${AZURE_ENV_NAME}"
+              azd env set "${key}" "${value}" --environment "${AZURE_ENV_NAME}" || {
+                echo "⚠️  Failed to set ${key}, continuing..."
+              }
             fi
           }
           
