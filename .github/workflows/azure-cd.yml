@@ -1,4 +1,4 @@
-name: Azure Continuous Deployment NEW(Aspire)
+name: Azure Continuous Deployment (Aspire)
 
 on:
   push:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Target deployment environment (maps to azd env name/slot)"
+        description: "Target deployment environment"
         required: true
         default: production
         type: choice
@@ -57,16 +57,12 @@ jobs:
       - name: Build
         run: dotnet build ${{ env.SOLUTION_PATH }} --configuration Release --no-restore
 
-      # - name: Test
-      #   run: dotnet test ${{ env.SOLUTION_PATH }} --configuration Release --no-build --logger trx
-
   deploy:
     name: Deploy to Azure
     needs: quality_gate
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.environment || 'production' }}
     env:
-      TARGET_ENVIRONMENT: ${{ github.event.inputs.environment || 'production' }}
       AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
       AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
@@ -122,75 +118,31 @@ jobs:
             --tenant-id "$($info.tenantId)"
 
       - name: Ensure azd environment exists
-        if: ${{ env.AZURE_ENV_NAME != '' }}
+        shell: bash
         run: |
-          set -euo pipefail
-          if azd env get-values --environment "${AZURE_ENV_NAME}" > /dev/null 2>&1; then
-            echo "Environment ${AZURE_ENV_NAME} already exists."
-          else
+          if ! azd env get-values --environment "${AZURE_ENV_NAME}" > /dev/null 2>&1; then
             echo "Creating azd environment ${AZURE_ENV_NAME}..."
             azd env new "${AZURE_ENV_NAME}" \
               --subscription "${AZURE_SUBSCRIPTION_ID}" \
               --location "${AZURE_LOCATION}" \
               --no-prompt
-          fi
-
-      - name: Verify azd environment and load provisioned values
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "=== Verifying azd environment ${AZURE_ENV_NAME} ==="
-          
-          # Check if environment exists
-          if ! azd env get-values --environment "${AZURE_ENV_NAME}" > /dev/null 2>&1; then
-            echo "Environment ${AZURE_ENV_NAME} does not exist, creating..."
-            azd env new "${AZURE_ENV_NAME}" \
-              --location "${AZURE_LOCATION}" \
-              --subscription "${AZURE_SUBSCRIPTION_ID}" \
-              --no-prompt || true
-          fi
-          
-          # Load existing environment values
-          echo "Loading existing environment values..."
-          ENV_VALUES=$(azd env get-values --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
-          
-          if [ -n "$ENV_VALUES" ]; then
-            echo "Found existing environment values:"
-            echo "$ENV_VALUES" | grep -E "(AZURE_CONTAINER_REGISTRY|AZURE_LOCATION|AZURE_SUBSCRIPTION)" || true
           else
-            echo "⚠️  No existing environment values found"
-          fi
-          
-          # Ensure critical values are set
-          if ! echo "$ENV_VALUES" | grep -q "AZURE_CONTAINER_REGISTRY_ENDPOINT"; then
-            echo "⚠️  AZURE_CONTAINER_REGISTRY_ENDPOINT not found in environment"
-            echo "This should be set automatically after azd provision"
+            echo "Environment ${AZURE_ENV_NAME} already exists."
           fi
 
       - name: Configure azd environment secrets
         shell: bash
         run: |
-          set -euo pipefail
-          echo "Syncing secrets into azd environment ${AZURE_ENV_NAME}..."
-          
-          set_secret () {
+          set_secret() {
             local key="$1"
             local value="$2"
             if [ -n "${value}" ]; then
               azd env set "${key}" "${value}" --environment "${AZURE_ENV_NAME}"
-            else
-              echo "Skipping ${key} because no value was provided."
             fi
           }
           
-          # Always set POSTGRES_PASSWORD (required for deployment)
-          POSTGRES_PWD="${POSTGRES_PASSWORD:-admin}"
-          set_secret "POSTGRES_PASSWORD" "$POSTGRES_PWD"
-          echo "Set POSTGRES_PASSWORD: ${POSTGRES_PWD:0:3}***"
-          
-          PGADMIN_PWD="${PGADMIN_PASSWORD:-admin}"
-          set_secret "PGADMIN_PASSWORD" "$PGADMIN_PWD"
-          echo "Set PGADMIN_PASSWORD: ${PGADMIN_PWD:0:3}***"
+          set_secret "POSTGRES_PASSWORD" "${POSTGRES_PASSWORD:-admin}"
+          set_secret "PGADMIN_PASSWORD" "${PGADMIN_PASSWORD:-admin}"
           set_secret "RABBITMQ_URL" "${RABBITMQ_URL:-}"
           set_secret "CLIENT_APP_URL" "${CLIENT_APP_URL:-}"
           set_secret "CLOUDINARY_CLOUDNAME" "${CLOUDINARY_CLOUDNAME:-}"
@@ -208,290 +160,51 @@ jobs:
           set_secret "ASPNETCORE_ENVIRONMENT" "Production"
           set_secret "ENABLE_OBSERVABILITY_STACK" "false"
           set_secret "ENABLE_DOCKER_ENV" "false"
-          set_secret "TARGET_ENVIRONMENT" "${TARGET_ENVIRONMENT}"
-          
-          echo "Secret synchronization complete."
-          
-          # Verify critical secrets are set
-          echo ""
-          echo "=== Verifying critical secrets ==="
-          POSTGRES_PWD_CHECK=$(azd env get-value POSTGRES_PASSWORD --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
-          if [ -n "$POSTGRES_PWD_CHECK" ]; then
-            echo "✅ POSTGRES_PASSWORD is set in azd environment"
-          else
-            echo "❌ POSTGRES_PASSWORD is NOT set in azd environment"
-            echo "Setting default value..."
-            azd env set POSTGRES_PASSWORD "admin" --environment "${AZURE_ENV_NAME}"
-          fi
-
-      - name: Debug environment variables
-        shell: bash
-        run: |
-          echo "=== Environment Variables Debug ==="
-          echo "DOTNET_ENVIRONMENT: ${DOTNET_ENVIRONMENT:-not set}"
-          echo "ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-not set}"
-          echo "ENABLE_OBSERVABILITY_STACK: ${ENABLE_OBSERVABILITY_STACK:-not set}"
-          echo "ENABLE_DOCKER_ENV: ${ENABLE_DOCKER_ENV:-not set}"
-          echo ""
-          echo "=== azd Environment Variables ==="
-          azd env get-values --environment "${AZURE_ENV_NAME}" | grep -E "(DOTNET_ENVIRONMENT|ASPNETCORE_ENVIRONMENT|ENABLE_OBSERVABILITY_STACK|ENABLE_DOCKER_ENV)" || echo "No matching env vars found in azd"
-          echo ""
-          echo "=== Checking AppHost project ==="
-          if [ -f "src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj" ]; then
-            echo "AppHost project found"
-          else
-            echo "WARNING: AppHost project not found"
-          fi
-
-      - name: Clean previous manifest artifacts
-        shell: bash
-        run: |
-          echo "Cleaning previous manifest and build artifacts..."
-          find . -name "manifest.json" -path "*/obj/*" -delete || true
-          find . -name "*.manifest.json" -delete || true
-          echo "Cleanup complete"
-          
-      - name: Preview manifest generation (dry-run)
-        shell: bash
-        env:
-          DOTNET_ENVIRONMENT: Production
-          ASPNETCORE_ENVIRONMENT: Production
-          ENABLE_OBSERVABILITY_STACK: "false"
-          ENABLE_DOCKER_ENV: "false"
-          ASPIRE_DEBUG: "true"
-        run: |
-          echo "=== Generating manifest preview ==="
-          cd src/Services/STEMify-Backend/STEMify-Backend.AppHost
-          dotnet build --configuration Release 2>&1 | head -50 || true
-          echo ""
-          echo "=== Checking for generated manifest ==="
-          if [ -f "obj/Release/net8.0/manifest.json" ]; then
-            echo "Found manifest.json, checking for alertmanager..."
-            if grep -q "alertmanager" obj/Release/net8.0/manifest.json; then
-              echo "WARNING: alertmanager found in manifest.json!"
-              echo "First 20 lines containing alertmanager:"
-              grep -A 5 -B 5 "alertmanager" obj/Release/net8.0/manifest.json | head -20
-            else
-              echo "✓ alertmanager NOT found in manifest.json"
-            fi
-          else
-            echo "Manifest not found at expected location"
-          fi
-          cd ../../../../..
-
-      - name: Check and remove alertmanager if exists
-        shell: bash
-        run: |
-          echo "=== Checking for existing alertmanager service ==="
-          ALERTMANAGER_EXISTS=$(az containerapp show \
-            --name "alertmanager" \
-            --resource-group "rg-${AZURE_ENV_NAME}" \
-            --query "name" -o tsv 2>/dev/null || echo "")
-          
-          if [ -n "$ALERTMANAGER_EXISTS" ]; then
-            echo "Found existing alertmanager service. Removing it..."
-            az containerapp delete \
-              --name "alertmanager" \
-              --resource-group "rg-${AZURE_ENV_NAME}" \
-              --yes || echo "Failed to delete alertmanager (may not exist or already deleted)"
-            echo "Waiting 30 seconds for deletion to complete..."
-            sleep 30
-          else
-            echo "No existing alertmanager service found"
-          fi
-          
-          echo "=== All existing Container Apps ==="
-          az containerapp list --resource-group "rg-${AZURE_ENV_NAME}" --query "[].{name:name, status:properties.runningStatus}" -o table || echo "No container apps found or resource group doesn't exist"
-
-      - name: Find and inspect all manifest files
-        shell: bash
-        run: |
-          echo "=== Finding all manifest.json files ==="
-          find . -name "manifest.json" -type f | while read -r file; do
-            echo "Found: $file"
-            if grep -q "alertmanager" "$file" 2>/dev/null; then
-              echo "  ⚠️  Contains alertmanager!"
-              echo "  First occurrence:"
-              grep -n "alertmanager" "$file" | head -3
-            else
-              echo "  ✓ No alertmanager"
-            fi
-          done
-
-      - name: Clear azd cache and old manifests
-        shell: bash
-        run: |
-          echo "=== Clearing azd cache and old manifests ==="
-          # Remove azd cache directory
-          if [ -d ".azure/${AZURE_ENV_NAME}" ]; then
-            echo "Removing .azure/${AZURE_ENV_NAME} directory..."
-            rm -rf ".azure/${AZURE_ENV_NAME}" || true
-          fi
-          
-          # Remove any cached manifests
-          find . -path "*/.azure/*" -name "*.json" -type f -delete || true
-          
-          # Remove obj directories to force rebuild
-          find . -path "*/obj/Release/net8.0/manifest.json" -delete || true
-          find . -path "*/obj/Debug/net8.0/manifest.json" -delete || true
-          
-          echo "Cache cleared"
-
-      - name: Package services and inspect manifest
-        env:
-          DOTNET_ENVIRONMENT: Production
-          ASPNETCORE_ENVIRONMENT: Production
-          ENABLE_OBSERVABILITY_STACK: "false"
-          ENABLE_DOCKER_ENV: "false"
-          ASPIRE_DEBUG: "true"
-        run: |
-          echo "=== Packaging services with azd package ==="
-          echo "DOTNET_ENVIRONMENT=${DOTNET_ENVIRONMENT}"
-          echo "ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}"
-          echo "ENABLE_OBSERVABILITY_STACK=${ENABLE_OBSERVABILITY_STACK}"
-          echo "ENABLE_DOCKER_ENV=${ENABLE_DOCKER_ENV}"
-          echo "ASPIRE_DEBUG=${ASPIRE_DEBUG}"
-          echo ""
-          
-          # Package services with verbose output
-          azd package \
-            --environment "${AZURE_ENV_NAME}" \
-            --no-prompt 2>&1 | tee azd-package-output.log || true
-          
-          echo ""
-          echo "=== Checking for generated manifest files ==="
-          find . -name "manifest.json" -type f | head -10
-          
-          echo ""
-          echo "=== Checking azd output directory ==="
-          if [ -d ".azure/${AZURE_ENV_NAME}" ]; then
-            echo "Found .azure/${AZURE_ENV_NAME} directory"
-            find ".azure/${AZURE_ENV_NAME}" -name "*.json" -type f | head -10
-            echo ""
-            echo "=== Checking for alertmanager in azd manifest ==="
-            find ".azure/${AZURE_ENV_NAME}" -name "*.json" -exec grep -l "alertmanager" {} \; | head -5 || echo "No alertmanager found in azd manifests"
-          fi
-          
-          echo ""
-          echo "=== Checking AppHost manifest ==="
-          if [ -f "src/Services/STEMify-Backend/STEMify-Backend.AppHost/obj/Release/net8.0/manifest.json" ]; then
-            echo "Checking AppHost manifest for alertmanager..."
-            if grep -q "alertmanager" "src/Services/STEMify-Backend/STEMify-Backend.AppHost/obj/Release/net8.0/manifest.json"; then
-              echo "WARNING: alertmanager found in AppHost manifest!"
-              grep -A 10 -B 5 "alertmanager" "src/Services/STEMify-Backend/STEMify-Backend.AppHost/obj/Release/net8.0/manifest.json" | head -30
-            else
-              echo "✓ alertmanager NOT found in AppHost manifest"
-            fi
-          fi
-
-      - name: Remove alertmanager from Azure state
-        shell: bash
-        run: |
-          echo "=== Attempting to remove alertmanager from Azure ==="
-          # Try to delete the container app if it exists
-          az containerapp delete \
-            --name "alertmanager" \
-            --resource-group "rg-${AZURE_ENV_NAME}" \
-            --yes 2>&1 || echo "alertmanager container app not found or already deleted"
-          
-          # Wait a bit for deletion to propagate
-          sleep 10
-          
-          # Also try to remove from azd state if possible
-          echo "Checking azd state..."
-          if [ -f ".azure/${AZURE_ENV_NAME}/.state/deployment.json" ]; then
-            echo "Found deployment state file"
-            # Backup and remove alertmanager references if any
-            if grep -q "alertmanager" ".azure/${AZURE_ENV_NAME}/.state/deployment.json" 2>/dev/null; then
-              echo "Found alertmanager in deployment state, creating backup..."
-              cp ".azure/${AZURE_ENV_NAME}/.state/deployment.json" ".azure/${AZURE_ENV_NAME}/.state/deployment.json.backup" || true
-            fi
-          fi
 
       - name: Provision infrastructure
-        run: |
-          echo "=== Provisioning infrastructure ==="
-          azd provision \
-            --environment "${AZURE_ENV_NAME}" \
-            --no-prompt || true
-
-      - name: Verify and set Container Registry endpoint
         shell: bash
         run: |
-          echo "=== Verifying Container Registry endpoint ==="
+          echo "=== Provisioning Azure infrastructure ==="
+          azd provision \
+            --environment "${AZURE_ENV_NAME}" \
+            --no-prompt
           
-          # Get registry endpoint from azd environment
+          echo ""
+          echo "=== Verifying provisioned values ==="
           REGISTRY_ENDPOINT=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
           REGISTRY_NAME=$(azd env get-value AZURE_CONTAINER_REGISTRY_NAME --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
-          
-          if [ -z "$REGISTRY_ENDPOINT" ] && [ -n "$REGISTRY_NAME" ]; then
-            echo "Registry endpoint not found, constructing from registry name..."
-            REGISTRY_ENDPOINT="${REGISTRY_NAME}.azurecr.io"
-            azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "$REGISTRY_ENDPOINT" --environment "${AZURE_ENV_NAME}"
-            echo "✅ Set AZURE_CONTAINER_REGISTRY_ENDPOINT=$REGISTRY_ENDPOINT"
-          elif [ -z "$REGISTRY_ENDPOINT" ]; then
-            echo "⚠️  Could not find registry name, trying to discover from resource group..."
-            REGISTRY_NAME=$(az acr list --resource-group "rg-${AZURE_ENV_NAME}" --query "[0].name" -o tsv 2>/dev/null || echo "")
-            if [ -n "$REGISTRY_NAME" ]; then
-              REGISTRY_ENDPOINT="${REGISTRY_NAME}.azurecr.io"
-              azd env set AZURE_CONTAINER_REGISTRY_NAME "$REGISTRY_NAME" --environment "${AZURE_ENV_NAME}"
-              azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "$REGISTRY_ENDPOINT" --environment "${AZURE_ENV_NAME}"
-              echo "✅ Discovered and set registry: $REGISTRY_ENDPOINT"
-            else
-              echo "❌ Could not find Container Registry in resource group rg-${AZURE_ENV_NAME}"
-              exit 1
-            fi
-          else
-            echo "✅ Registry endpoint already set: $REGISTRY_ENDPOINT"
-          fi
-          
-          # Verify and set Managed Identity ID if missing
-          echo ""
-          echo "=== Verifying Managed Identity ID ==="
           MI_ID=$(azd env get-value AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
           
+          if [ -z "$REGISTRY_ENDPOINT" ] && [ -n "$REGISTRY_NAME" ]; then
+            echo "Setting registry endpoint from registry name..."
+            azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "${REGISTRY_NAME}.azurecr.io" --environment "${AZURE_ENV_NAME}"
+            REGISTRY_ENDPOINT="${REGISTRY_NAME}.azurecr.io"
+          fi
+          
           if [ -z "$MI_ID" ]; then
-            echo "Managed Identity ID not found, discovering from resource group..."
+            echo "Discovering Managed Identity ID..."
             MI_ID=$(az identity list --resource-group "rg-${AZURE_ENV_NAME}" --query "[0].id" -o tsv 2>/dev/null || echo "")
             if [ -n "$MI_ID" ]; then
               azd env set AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID "$MI_ID" --environment "${AZURE_ENV_NAME}"
-              echo "✅ Set AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID=$MI_ID"
-            else
-              echo "⚠️  Could not find Managed Identity in resource group rg-${AZURE_ENV_NAME}"
-            fi
-          else
-            echo "✅ Managed Identity ID already set: $MI_ID"
-          fi
-          
-          # Also get and set Managed Identity Client ID if needed
-          MI_CLIENT_ID=$(azd env get-value MANAGED_IDENTITY_CLIENT_ID --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
-          if [ -z "$MI_CLIENT_ID" ] && [ -n "$MI_ID" ]; then
-            echo "Getting Managed Identity Client ID..."
-            MI_CLIENT_ID=$(az identity show --ids "$MI_ID" --query "clientId" -o tsv 2>/dev/null || echo "")
-            if [ -n "$MI_CLIENT_ID" ]; then
-              azd env set MANAGED_IDENTITY_CLIENT_ID "$MI_CLIENT_ID" --environment "${AZURE_ENV_NAME}"
-              echo "✅ Set MANAGED_IDENTITY_CLIENT_ID=$MI_CLIENT_ID"
             fi
           fi
           
-          # Verify all registry-related values
-          echo ""
-          echo "=== Registry configuration ==="
-          azd env get-values --environment "${AZURE_ENV_NAME}" | grep -E "(AZURE_CONTAINER_REGISTRY|MANAGED_IDENTITY|REGISTRY)" || echo "No registry values found"
+          echo "✅ Registry Endpoint: ${REGISTRY_ENDPOINT:-not set}"
+          echo "✅ Registry Name: ${REGISTRY_NAME:-not set}"
+          echo "✅ Managed Identity ID: ${MI_ID:-not set}"
+          
+          if [ -z "$REGISTRY_ENDPOINT" ]; then
+            echo "❌ Registry endpoint is not set. Deployment may fail."
+            exit 1
+          fi
 
       - name: Configure ACR authentication
         shell: bash
         run: |
-          echo "=== Configuring Azure Container Registry authentication ==="
+          echo "=== Configuring Azure Container Registry ==="
           
-          # Get ACR name from azd environment or find it
           ACR_NAME=$(azd env get-value AZURE_CONTAINER_REGISTRY_NAME --environment "${AZURE_ENV_NAME}" 2>/dev/null || \
             az acr list --resource-group "rg-${AZURE_ENV_NAME}" --query "[0].name" -o tsv 2>/dev/null || echo "")
-          
-          if [ -z "$ACR_NAME" ]; then
-            echo "⚠️  Could not find ACR name, trying to discover..."
-            ACR_NAME=$(az acr list --resource-group "rg-${AZURE_ENV_NAME}" --query "[?contains(name, 'acr')].name" -o tsv | head -1)
-          fi
           
           if [ -z "$ACR_NAME" ]; then
             echo "❌ Could not find ACR in resource group rg-${AZURE_ENV_NAME}"
@@ -500,185 +213,35 @@ jobs:
           
           echo "Found ACR: $ACR_NAME"
           
-          # Check current ACR configuration
+          # Enable admin user if not already enabled
           ADMIN_ENABLED=$(az acr show --name "$ACR_NAME" --query "adminUserEnabled" -o tsv 2>/dev/null || echo "false")
-          echo "Current admin user status: $ADMIN_ENABLED"
-          
-          # Try to enable admin user (may fail if subscription is read-only)
           if [ "$ADMIN_ENABLED" != "true" ]; then
-            echo "Attempting to enable admin user..."
-            if az acr update --name "$ACR_NAME" --admin-enabled true 2>&1; then
-              echo "✅ Admin user enabled successfully"
-              ADMIN_ENABLED="true"
-            else
-              echo "⚠️  Could not enable admin user (subscription may be read-only or insufficient permissions)"
-              echo "Checking if Managed Identity is configured..."
-              
-              # Check if managed identity is configured for ACR
-              MI_ID=$(azd env get-value AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
-              if [ -n "$MI_ID" ]; then
-                echo "✅ Found Managed Identity: $MI_ID"
-                echo "ACR should use Managed Identity for authentication"
-                echo "Verifying Container Apps Environment has access..."
-                
-                # Get Container Apps Environment name
-                CAE_NAME=$(azd env get-value AZURE_CONTAINER_APPS_ENVIRONMENT_NAME --environment "${AZURE_ENV_NAME}" 2>/dev/null || \
-                  az containerapp env list --resource-group "rg-${AZURE_ENV_NAME}" --query "[0].name" -o tsv 2>/dev/null || echo "")
-                
-                if [ -n "$CAE_NAME" ]; then
-                  echo "Container Apps Environment: $CAE_NAME"
-                  echo "Managed Identity should be configured for pulling images from ACR"
-                fi
-              else
-                echo "⚠️  No Managed Identity found for ACR"
-                echo ""
-                echo "❌ ACR authentication issue:"
-                echo "   - Admin user is not enabled"
-                echo "   - Managed Identity is not configured"
-                echo "   - Subscription is read-only, cannot enable admin user"
-                echo ""
-                echo "Please enable admin user manually in Azure Portal:"
-                echo "   1. Go to Azure Portal > Container Registries > $ACR_NAME"
-                echo "   2. Settings > Access keys"
-                echo "   3. Enable 'Admin user'"
-                echo ""
-                echo "Or re-enable your Azure subscription to allow write operations."
-                exit 1
-              fi
-            fi
+            echo "Enabling ACR admin user..."
+            az acr update --name "$ACR_NAME" --admin-enabled true || {
+              echo "⚠️  Could not enable admin user (subscription may be read-only)"
+              echo "Please enable manually in Azure Portal: Container Registries > $ACR_NAME > Settings > Access keys"
+            }
           else
-            echo "✅ Admin user is already enabled"
-          fi
-          
-          # Final verification
-          if [ "$ADMIN_ENABLED" = "true" ]; then
-            echo "✅ ACR authentication configured: Admin user enabled"
-          else
-            echo "⚠️  ACR authentication: Admin user not enabled"
-            echo ""
-            echo "❌ CRITICAL: azd requires admin user to be enabled for pushing images to ACR"
-            echo "   Managed Identity is configured but azd does not use it for image push operations"
-            echo ""
-            echo "📋 ACTION REQUIRED:"
-            echo "   1. Go to Azure Portal: https://portal.azure.com"
-            echo "   2. Navigate to: Container Registries > $ACR_NAME"
-            echo "   3. Go to: Settings > Access keys"
-            echo "   4. Enable 'Admin user' toggle"
-            echo "   5. Save the changes"
-            echo ""
-            echo "   OR re-enable your Azure subscription to allow write operations"
-            echo ""
-            echo "⚠️  Deployment will likely fail without admin user enabled"
-            echo "   Continuing anyway to show full error details..."
+            echo "✅ ACR admin user is already enabled"
           fi
 
-      - name: Install jq for JSON parsing
+      - name: Deploy application
         shell: bash
-        run: |
-          if ! command -v jq &> /dev/null; then
-            echo "Installing jq..."
-            sudo apt-get update && sudo apt-get install -y jq || echo "Failed to install jq, will use fallback method"
-          else
-            echo "jq is already installed"
-          fi
-
-      - name: Get list of services to deploy
-        shell: bash
-        run: |
-          echo "=== Getting list of services from manifest ==="
-          if [ -f "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json" ]; then
-            echo "Services in manifest:"
-            if command -v jq &> /dev/null; then
-              jq -r '.resources | to_entries[] | select(.value.type | test("^(project|container)\\.v0$")) | .key' \
-                "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json" 2>/dev/null || echo "Could not parse with jq"
-            else
-              echo "jq not available, using grep fallback"
-              grep -oP '"type":\s*"(project|container)\.v0"' -B 5 "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json" | \
-              grep -oP '"[^"]+":\s*\{' | grep -oP '"[^"]+"' | tr -d '"' | head -20 || echo "Could not parse manifest"
-            fi
-          fi
-
-      - name: Deploy services (with alertmanager workaround)
         env:
           DOTNET_ENVIRONMENT: Production
           ASPNETCORE_ENVIRONMENT: Production
           ENABLE_OBSERVABILITY_STACK: "false"
           ENABLE_DOCKER_ENV: "false"
-          ASPIRE_DEBUG: "true"
         run: |
-          echo "=== Deploying services ==="
-          echo "DOTNET_ENVIRONMENT=${DOTNET_ENVIRONMENT}"
-          echo "ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}"
-          echo "ENABLE_OBSERVABILITY_STACK=${ENABLE_OBSERVABILITY_STACK}"
-          echo "ENABLE_DOCKER_ENV=${ENABLE_DOCKER_ENV}"
-          echo ""
-          
-          # Deploy and capture output
-          set +e  # Don't exit on error immediately
+          echo "=== Deploying application to Azure ==="
           azd deploy \
             --environment "${AZURE_ENV_NAME}" \
-            --no-prompt \
-            --output none 2>&1 | tee /tmp/deploy-output.log
-          
-          DEPLOY_EXIT_CODE=${PIPESTATUS[0]}
-          
-          # Check if error is related to alertmanager
-          if [ $DEPLOY_EXIT_CODE -ne 0 ] && grep -q "alertmanager" /tmp/deploy-output.log; then
-            echo ""
-            echo "⚠️  alertmanager deployment error detected (expected - service should not exist)"
-            echo "Removing alertmanager from Azure and continuing with other services..."
-            
-            # Force delete alertmanager
-            az containerapp delete \
-              --name "alertmanager" \
-              --resource-group "rg-${AZURE_ENV_NAME}" \
-              --yes 2>&1 || true
-            
-            sleep 10
-            
-            # Deploy remaining services individually
-            echo "Deploying services from manifest (excluding observability stack)..."
-            
-            if command -v jq &> /dev/null && [ -f "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json" ]; then
-              # Get all deployable services except observability stack
-              jq -r '.resources | to_entries[] | 
-                select(.value.type | test("^(project|container)\\.v0$")) | 
-                select(.key | test("^(alertmanager|prometheus|grafana|otelcollector)$") | not) | 
-                .key' \
-                "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json" | \
-              while read -r service; do
-                if [ -n "$service" ]; then
-                  echo "Deploying: $service"
-                  azd deploy "$service" \
-                    --environment "${AZURE_ENV_NAME}" \
-                    --no-prompt || echo "⚠️  Failed to deploy $service"
-                fi
-              done
-            else
-              echo "jq not available or manifest not found, using fallback deploy"
-              # Fallback: deploy known services
-              for service in stemify-postgres identity identity-api classroom-api resource-api notification-api product-api order-api apigateway saga-orchestrator pgadmin; do
-                echo "Deploying: $service"
-                azd deploy "$service" \
-                  --environment "${AZURE_ENV_NAME}" \
-                  --no-prompt || echo "⚠️  Failed to deploy $service"
-              done
-            fi
-            
-            echo "✅ Deployment completed (alertmanager was skipped)"
-          elif [ $DEPLOY_EXIT_CODE -ne 0 ]; then
-            echo "❌ Deployment failed with non-alertmanager error"
-            cat /tmp/deploy-output.log
-            exit $DEPLOY_EXIT_CODE
-          else
-            echo "✅ Deployment completed successfully"
-          fi
-          
-          set -e  # Re-enable exit on error
+            --no-prompt
 
       - name: Deployment summary
+        shell: bash
         run: |
+          echo "=== Deployment Summary ==="
           azd show \
             --environment "${AZURE_ENV_NAME}" \
             --output table || true
-
