@@ -445,10 +445,39 @@ jobs:
             echo "✅ Registry endpoint already set: $REGISTRY_ENDPOINT"
           fi
           
+          # Verify and set Managed Identity ID if missing
+          echo ""
+          echo "=== Verifying Managed Identity ID ==="
+          MI_ID=$(azd env get-value AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+          
+          if [ -z "$MI_ID" ]; then
+            echo "Managed Identity ID not found, discovering from resource group..."
+            MI_ID=$(az identity list --resource-group "rg-${AZURE_ENV_NAME}" --query "[0].id" -o tsv 2>/dev/null || echo "")
+            if [ -n "$MI_ID" ]; then
+              azd env set AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID "$MI_ID" --environment "${AZURE_ENV_NAME}"
+              echo "✅ Set AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID=$MI_ID"
+            else
+              echo "⚠️  Could not find Managed Identity in resource group rg-${AZURE_ENV_NAME}"
+            fi
+          else
+            echo "✅ Managed Identity ID already set: $MI_ID"
+          fi
+          
+          # Also get and set Managed Identity Client ID if needed
+          MI_CLIENT_ID=$(azd env get-value MANAGED_IDENTITY_CLIENT_ID --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+          if [ -z "$MI_CLIENT_ID" ] && [ -n "$MI_ID" ]; then
+            echo "Getting Managed Identity Client ID..."
+            MI_CLIENT_ID=$(az identity show --ids "$MI_ID" --query "clientId" -o tsv 2>/dev/null || echo "")
+            if [ -n "$MI_CLIENT_ID" ]; then
+              azd env set MANAGED_IDENTITY_CLIENT_ID "$MI_CLIENT_ID" --environment "${AZURE_ENV_NAME}"
+              echo "✅ Set MANAGED_IDENTITY_CLIENT_ID=$MI_CLIENT_ID"
+            fi
+          fi
+          
           # Verify all registry-related values
           echo ""
           echo "=== Registry configuration ==="
-          azd env get-values --environment "${AZURE_ENV_NAME}" | grep -E "(AZURE_CONTAINER_REGISTRY|REGISTRY)" || echo "No registry values found"
+          azd env get-values --environment "${AZURE_ENV_NAME}" | grep -E "(AZURE_CONTAINER_REGISTRY|MANAGED_IDENTITY|REGISTRY)" || echo "No registry values found"
 
       - name: Configure ACR authentication
         shell: bash
