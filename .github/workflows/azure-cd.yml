@@ -151,8 +151,14 @@ jobs:
             fi
           }
           
-          set_secret "POSTGRES_PASSWORD" "${POSTGRES_PASSWORD:-admin}"
-          set_secret "PGADMIN_PASSWORD" "${PGADMIN_PASSWORD:-admin}"
+          # Always set POSTGRES_PASSWORD (required for deployment)
+          POSTGRES_PWD="${POSTGRES_PASSWORD:-admin}"
+          set_secret "POSTGRES_PASSWORD" "$POSTGRES_PWD"
+          echo "Set POSTGRES_PASSWORD: ${POSTGRES_PWD:0:3}***"
+          
+          PGADMIN_PWD="${PGADMIN_PASSWORD:-admin}"
+          set_secret "PGADMIN_PASSWORD" "$PGADMIN_PWD"
+          echo "Set PGADMIN_PASSWORD: ${PGADMIN_PWD:0:3}***"
           set_secret "RABBITMQ_URL" "${RABBITMQ_URL:-}"
           set_secret "CLIENT_APP_URL" "${CLIENT_APP_URL:-}"
           set_secret "CLOUDINARY_CLOUDNAME" "${CLOUDINARY_CLOUDNAME:-}"
@@ -173,6 +179,18 @@ jobs:
           set_secret "TARGET_ENVIRONMENT" "${TARGET_ENVIRONMENT}"
           
           echo "Secret synchronization complete."
+          
+          # Verify critical secrets are set
+          echo ""
+          echo "=== Verifying critical secrets ==="
+          POSTGRES_PWD_CHECK=$(azd env get-value POSTGRES_PASSWORD --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+          if [ -n "$POSTGRES_PWD_CHECK" ]; then
+            echo "✅ POSTGRES_PASSWORD is set in azd environment"
+          else
+            echo "❌ POSTGRES_PASSWORD is NOT set in azd environment"
+            echo "Setting default value..."
+            azd env set POSTGRES_PASSWORD "admin" --environment "${AZURE_ENV_NAME}"
+          fi
 
       - name: Debug environment variables
         shell: bash
@@ -440,7 +458,22 @@ jobs:
           if [ "$ADMIN_ENABLED" = "true" ]; then
             echo "✅ ACR authentication configured: Admin user enabled"
           else
-            echo "⚠️  ACR authentication: Using Managed Identity (admin user not enabled)"
+            echo "⚠️  ACR authentication: Admin user not enabled"
+            echo ""
+            echo "❌ CRITICAL: azd requires admin user to be enabled for pushing images to ACR"
+            echo "   Managed Identity is configured but azd does not use it for image push operations"
+            echo ""
+            echo "📋 ACTION REQUIRED:"
+            echo "   1. Go to Azure Portal: https://portal.azure.com"
+            echo "   2. Navigate to: Container Registries > $ACR_NAME"
+            echo "   3. Go to: Settings > Access keys"
+            echo "   4. Enable 'Admin user' toggle"
+            echo "   5. Save the changes"
+            echo ""
+            echo "   OR re-enable your Azure subscription to allow write operations"
+            echo ""
+            echo "⚠️  Deployment will likely fail without admin user enabled"
+            echo "   Continuing anyway to show full error details..."
           fi
 
       - name: Install jq for JSON parsing

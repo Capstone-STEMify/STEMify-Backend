@@ -82,11 +82,12 @@ namespace ApiGateway.Middleware
 
             var skipPaths = new[]
             {
-                "/swagger",
+                "/swagger", 
                 "/swagger-ui",
                 "/favicon",
                 "/health",
-                "/metrics"
+                "/metrics",
+                "/api/ai/"
             };
 
             var skipExtensions = new[]
