@@ -29,12 +29,17 @@ class Settings(BaseSettings):
     EMBEDDING_DEVICE: str = "cpu"  # "cpu" or "cuda"
     EMBEDDING_BATCH_SIZE: int = 32
     
-    # LLM - Remote (OpenAI)
+    # LLM - Remote (OpenAI-compatible)
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_BASE_URL: str = "https://api.openai.com/v1"
     LLM_MODEL: str = "gpt-4o-mini"
     LLM_TEMPERATURE: float = 0.7
     LLM_MAX_TOKENS: int = 2000
+
+    # DeepSeek 
+    DEEPSEEK_API_KEY: Optional[str] = None
+    DEEPSEEK_BASE_URL: str = "https://api.deepseek.com/v1"
+    DEEPSEEK_MODEL: str = "deepseek-chat"
     
     # LLM - Local (Ollama)
     OLLAMA_BASE_URL: str = "http://localhost:11434"
