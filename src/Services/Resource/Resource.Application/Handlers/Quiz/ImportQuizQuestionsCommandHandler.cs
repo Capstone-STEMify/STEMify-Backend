@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Resource.Application.Commands.Quiz;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Models.Quiz;
+using Resource.Application.Specifications.Questions;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Quiz
@@ -45,7 +46,7 @@ namespace Resource.Application.Handlers.Quiz
                 }
 
                 // Verify quiz exists
-                var quiz = await _unitOfWork.Quizzes.FindByIdAsync(request.QuizId);
+                var quiz = await _unitOfWork.Quizzes.FindByIdAsync(request.QuizId, cancellationToken);
                 if (quiz == null)
                 {
                     result.Errors.Add(new QuizImportError
@@ -57,6 +58,13 @@ namespace Resource.Application.Handlers.Quiz
                     });
                     return result;
                 }
+
+                // Get existing questions to append after them (preserve order)
+                var spec = new QuestionByQuizIdSpecification(request.QuizId);
+                var existingQuestions = await _unitOfWork.Questions.GetAllAsync(spec, cancellationToken);
+                var startIndex = (existingQuestions != null && existingQuestions.Any())
+                    ? existingQuestions.Max(q => q.OrderIndex) + 1
+                    : 1;
 
                 // Parse CSV from bytes
                 using var stream = new MemoryStream(request.CsvFileBytes);
@@ -82,7 +90,7 @@ namespace Resource.Application.Handlers.Quiz
 
                 // Convert CSV rows to Question entities
                 var questions = new List<Resource.Domain.Entities.Question>();
-                int orderIndex = 1;
+                var orderIndex = startIndex;
 
                 foreach (var row in rows)
                 {
@@ -106,17 +114,13 @@ namespace Resource.Application.Handlers.Quiz
                     }
                 }
 
-                // Save questions to database
+                // Save questions to database (extend existing)
                 if (questions.Any())
                 {
                     try
                     {
-                        foreach (var question in questions)
-                        {
-                            var createdQuestion = await _unitOfWork.Questions.AddAsync(question);
-                        }
-
-                        await _unitOfWork.SaveChangesAsync();
+                        await _unitOfWork.Questions.AddRangeAsync(questions, cancellationToken);
+                        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                         result.SuccessCount = questions.Count;
 

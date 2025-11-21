@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Resource.Application.Commands.Assignment;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Models.Quiz;
+using Resource.Application.Specifications.Assignments;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Assignment
@@ -44,9 +45,8 @@ namespace Resource.Application.Handlers.Assignment
                     return result;
                 }
 
-                // Verify quiz exists
-                var quiz = await _unitOfWork.Assignments.FindByIdAsync(request.AssignmentId);
-                if (quiz == null)
+                var assignment = await _unitOfWork.Assignments.FindByIdAsync(request.AssignmentId, cancellationToken);
+                if (assignment == null)
                 {
                     result.Errors.Add(new AssignmentImportError
                     {
@@ -57,6 +57,12 @@ namespace Resource.Application.Handlers.Assignment
                     });
                     return result;
                 }
+
+                var spec = new QuestionByAssignmentIdSpecification(request.AssignmentId);
+                var existingQuestions = await _unitOfWork.AssignmentQuestions.GetAllAsync(spec, cancellationToken);
+                var startIndex = (existingQuestions != null && existingQuestions.Any())
+                    ? existingQuestions.Max(q => q.OrderIndex) + 1
+                    : 1;
 
                 // Parse CSV from bytes
                 using var stream = new MemoryStream(request.CsvFileBytes);
@@ -80,9 +86,9 @@ namespace Resource.Application.Handlers.Assignment
                     return result;
                 }
 
-                // Convert CSV rows to Question entities
+                // Convert CSV rows to AssignmentQuestion entities
                 var questions = new List<Resource.Domain.Entities.AssignmentQuestion>();
-                int orderIndex = 1;
+                var orderIndex = startIndex;
 
                 foreach (var row in rows)
                 {
@@ -106,22 +112,18 @@ namespace Resource.Application.Handlers.Assignment
                     }
                 }
 
-                // Save questions to database
+                // Save questions to database (extend existing)
                 if (questions.Any())
                 {
                     try
                     {
-                        foreach (var question in questions)
-                        {
-                            var createdQuestion = await _unitOfWork.AssignmentQuestions.AddAsync(question);
-                        }
-
-                        await _unitOfWork.SaveChangesAsync();
+                        await _unitOfWork.AssignmentQuestions.AddRangeAsync(questions, cancellationToken);
+                        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                         result.SuccessCount = questions.Count;
 
                         _logger.LogInformation(
-                            "Successfully imported {SuccessCount} questions for quiz {AssignmentId}",
+                            "Successfully imported {SuccessCount} assignment questions for assignment {AssignmentId}",
                             result.SuccessCount,
                             request.AssignmentId);
                     }
@@ -142,7 +144,7 @@ namespace Resource.Application.Handlers.Assignment
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unexpected error during quiz import");
+                _logger.LogError(ex, "Unexpected error during assignment import");
                 result.Errors.Add(new AssignmentImportError
                 {
                     RowNumber = 0,
@@ -157,12 +159,12 @@ namespace Resource.Application.Handlers.Assignment
 
         private Resource.Domain.Entities.AssignmentQuestion ConvertToQuestionEntity(
             AssignmentQuestionCsvRow row,
-            int quizId,
+            int assignmentId,
             int orderIndex)
         {
             var question = new Resource.Domain.Entities.AssignmentQuestion
             {
-                AssignmentId = quizId,
+                AssignmentId = assignmentId,
                 Content = row.Content,
                 OrderIndex = orderIndex,
                 Points = row.Points,
