@@ -11,7 +11,7 @@ namespace Resource.Application.Commands.Assignment
         public string Title { get; set; } = string.Empty;
         public decimal PassingScore { get; set; } = 80;
         public int? DurationDays { get; set; }
-        public List<CreateAssignmentQuestionModel> AssignmentQuestions { get; set; } = new();
+        public List<CreateAssignmentQuestionModel>? AssignmentQuestions { get; set; }
     }
 
     public class CreateAssignmentQuestionModel
@@ -52,12 +52,11 @@ namespace Resource.Application.Commands.Assignment
                 .LessThanOrEqualTo(100m)
                 .WithMessage("PassingScore must be less than or equal to 100.");
 
-            RuleFor(x => x.AssignmentQuestions)
-                .NotEmpty()
-                .WithMessage("At least one question must be provided.");
-
-            RuleForEach(x => x.AssignmentQuestions)
-                .SetValidator(new CreateAssignmentQuestModelValidator());
+            When(x => x.AssignmentQuestions?.Any() == true, () =>
+            {
+                RuleForEach(x => x.AssignmentQuestions)
+                    .SetValidator(new CreateAssignmentQuestModelValidator());
+            });
 
             //RuleFor(x => x)
             //    .Must(cmd => cmd.AssignmentQuestions != null
