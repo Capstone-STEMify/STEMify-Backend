@@ -103,5 +103,23 @@ namespace Resource.API.Services
 
             return new Empty();
         }
+
+        public override async Task<AssignmentImportResult> ImportAssignmentQuestions(ImportAssignmentQuestionsRequest request, ServerCallContext context)
+        {
+            var command = new ImportAssignmentQuestionsCommand()
+            {
+                AssignmentId = request.Id,
+                CsvFileBytes = request.CsvFile.ToByteArray(),
+            };
+            var result = await _mediator.Send(command);
+
+            return result;
+        }
+
+        public override async Task<AssignmentQuestionsTemplate> GetAssignmentQuestionsTemplate(Empty request, ServerCallContext context)
+        {
+            var result = await _mediator.Send(new GetAssignmentTemplateQuery());
+            return result;
+        }
     }
 }

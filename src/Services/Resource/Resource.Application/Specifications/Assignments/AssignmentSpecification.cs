@@ -19,4 +19,12 @@ namespace Resource.Application.Specifications.Assignments
             Query.Include(x => x.AssignmentQuestions);
         }
     }
+
+    public class QuestionByAssignmentIdSpecification : Specification<AssignmentQuestion>
+    {
+        public QuestionByAssignmentIdSpecification(int assignmentId)
+        {
+            Query.Where(x => x.AssignmentId == assignmentId);
+        }
+    }
 }
