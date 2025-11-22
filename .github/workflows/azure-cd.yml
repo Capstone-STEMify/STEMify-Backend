@@ -232,19 +232,29 @@ jobs:
             local key="$1"
             local value="$2"
             local required="${3:-false}"
+            local always_set="${4:-false}"  # New parameter: always set even if empty
             
             if [ "$required" = "true" ] && [ -z "${value}" ]; then
               echo "❌ Required variable $key is not set"
               return 1
             fi
             
-            if [ -n "${value}" ]; then
+            # Always set if always_set=true (for optional vars with defaults)
+            if [ "$always_set" = "true" ] || [ -n "${value}" ]; then
               if azd env set "${key}" "${value}" --environment "${AZURE_ENV_NAME}" 2>/dev/null; then
                 # Mask sensitive values in logs
                 if [[ "$key" == *"PASSWORD"* ]] || [[ "$key" == *"SECRET"* ]] || [[ "$key" == *"KEY"* ]]; then
-                  echo "✅ Set $key (***)"
+                  if [ -n "${value}" ]; then
+                    echo "✅ Set $key (***)"
+                  else
+                    echo "✅ Set $key (empty, using default)"
+                  fi
                 else
-                  echo "✅ Set $key"
+                  if [ -n "${value}" ]; then
+                    echo "✅ Set $key = ${value}"
+                  else
+                    echo "✅ Set $key (empty, using default)"
+                  fi
                 fi
                 return 0
               else
@@ -275,19 +285,19 @@ jobs:
           set_secret "CLOUDINARY_APIKEY" "${CLOUDINARY_APIKEY:-}" true || FAILED_VARS+=("CLOUDINARY_APIKEY")
           set_secret "CLOUDINARY_APISECRET" "${CLOUDINARY_APISECRET:-}" true || FAILED_VARS+=("CLOUDINARY_APISECRET")
           
-          # Optional variables
+          # Optional variables - Always set with default values to prevent template errors
           echo ""
-          echo "Setting optional environment variables..."
-          set_secret "CLIENT_APP_URL" "${CLIENT_APP_URL:-}" false
-          set_secret "RABBITMQ_HOST" "${RABBITMQ_HOST:-}" false
-          set_secret "SENDGRID_APIKEY" "${SENDGRID_API_KEY:-}" false
-          set_secret "SENDGRID_FROMEMAIL" "${SENDGRID_FROM_EMAIL:-}" false
-          set_secret "SENDGRID_FROMNAME" "${SENDGRID_FROM_NAME:-}" false
-          set_secret "REDIS_HOST" "${REDIS_HOST:-}" false
-          set_secret "REDIS_PORT" "${REDIS_PORT:-}" false
-          set_secret "REDIS_PASSWORD" "${REDIS_PASSWORD:-}" false
-          set_secret "REDIS_SSL" "${REDIS_SSL:-false}" false
-          set_secret "REDIS_ABORT_ON_CONNECT_FAIL" "${REDIS_ABORT_ON_CONNECT_FAIL:-false}" false
+          echo "Setting optional environment variables (with defaults)..."
+          set_secret "CLIENT_APP_URL" "${CLIENT_APP_URL:-https://localhost:3000}" false true
+          set_secret "RABBITMQ_HOST" "${RABBITMQ_HOST:-localhost}" false true
+          set_secret "SENDGRID_APIKEY" "${SENDGRID_API_KEY:-}" false false
+          set_secret "SENDGRID_FROMEMAIL" "${SENDGRID_FROM_EMAIL:-}" false false
+          set_secret "SENDGRID_FROMNAME" "${SENDGRID_FROM_NAME:-}" false false
+          set_secret "REDIS_HOST" "${REDIS_HOST:-localhost}" false true
+          set_secret "REDIS_PORT" "${REDIS_PORT:-6379}" false true
+          set_secret "REDIS_PASSWORD" "${REDIS_PASSWORD:-}" false false
+          set_secret "REDIS_SSL" "${REDIS_SSL:-false}" false true
+          set_secret "REDIS_ABORT_ON_CONNECT_FAIL" "${REDIS_ABORT_ON_CONNECT_FAIL:-false}" false true
           
           # Gemini API (optional, for resource-api)
           set_secret "GEMINI_API_KEY" "${GEMINI_API_KEY:-}" false
@@ -298,35 +308,35 @@ jobs:
           set_secret "GOOGLE_REDIRECT_URI" "${GOOGLE_REDIRECT_URI:-}" false
           
           # OpenIddict Configuration (optional, for identity)
-          set_secret "OPENIDDICT_SIGNING_KEY" "${OPENIDDICT_SIGNING_KEY:-}" false
-          set_secret "OPENIDDICT_ENCRYPTION_KEY" "${OPENIDDICT_ENCRYPTION_KEY:-}" false
-          set_secret "OPENIDDICT_API_CLIENT_SECRET" "${OPENIDDICT_API_CLIENT_SECRET:-}" false
-          set_secret "OPENIDDICT_FORCE_RECREATE_CLIENTS" "${OPENIDDICT_FORCE_RECREATE_CLIENTS:-true}" false
-          set_secret "OPENIDDICT_DISABLE_HTTPS" "${OPENIDDICT_DISABLE_HTTPS:-true}" false
+          set_secret "OPENIDDICT_SIGNING_KEY" "${OPENIDDICT_SIGNING_KEY:-}" false false
+          set_secret "OPENIDDICT_ENCRYPTION_KEY" "${OPENIDDICT_ENCRYPTION_KEY:-}" false false
+          set_secret "OPENIDDICT_API_CLIENT_SECRET" "${OPENIDDICT_API_CLIENT_SECRET:-}" false false
+          set_secret "OPENIDDICT_FORCE_RECREATE_CLIENTS" "${OPENIDDICT_FORCE_RECREATE_CLIENTS:-true}" false true
+          set_secret "OPENIDDICT_DISABLE_HTTPS" "${OPENIDDICT_DISABLE_HTTPS:-true}" false true
           
           # Identity Email Settings (optional, for identity services)
-          set_secret "IDENTITY_EMAIL_SMTP_SERVER" "${IDENTITY_EMAIL_SMTP_SERVER:-}" false
-          set_secret "IDENTITY_EMAIL_PORT" "${IDENTITY_EMAIL_PORT:-}" false
-          set_secret "IDENTITY_EMAIL_USERNAME" "${IDENTITY_EMAIL_USERNAME:-}" false
-          set_secret "IDENTITY_EMAIL_PASSWORD" "${IDENTITY_EMAIL_PASSWORD:-}" false
-          set_secret "IDENTITY_EMAIL_FROM" "${IDENTITY_EMAIL_FROM:-}" false
-          set_secret "IDENTITY_EMAIL_DISPLAY_NAME" "${IDENTITY_EMAIL_DISPLAY_NAME:-}" false
-          set_secret "IDENTITY_EMAIL_APP_NAME" "${IDENTITY_EMAIL_APP_NAME:-}" false
-          set_secret "IDENTITY_EMAIL_SUPPORT" "${IDENTITY_EMAIL_SUPPORT:-}" false
-          set_secret "IDENTITY_EMAIL_USE_SSL" "${IDENTITY_EMAIL_USE_SSL:-}" false
-          set_secret "IDENTITY_EMAIL_ENABLED" "${IDENTITY_EMAIL_ENABLED:-}" false
-          set_secret "IDENTITY_EMAIL_ENABLE_VERIFICATION" "${IDENTITY_EMAIL_ENABLE_VERIFICATION:-}" false
-          set_secret "IDENTITY_EMAIL_TIMEOUT_MS" "${IDENTITY_EMAIL_TIMEOUT_MS:-}" false
-          set_secret "IDENTITY_EMAIL_MAX_RETRY" "${IDENTITY_EMAIL_MAX_RETRY:-}" false
-          set_secret "IDENTITY_EMAIL_LOG_CONTENT" "${IDENTITY_EMAIL_LOG_CONTENT:-}" false
+          set_secret "IDENTITY_EMAIL_SMTP_SERVER" "${IDENTITY_EMAIL_SMTP_SERVER:-}" false false
+          set_secret "IDENTITY_EMAIL_PORT" "${IDENTITY_EMAIL_PORT:-}" false false
+          set_secret "IDENTITY_EMAIL_USERNAME" "${IDENTITY_EMAIL_USERNAME:-}" false false
+          set_secret "IDENTITY_EMAIL_PASSWORD" "${IDENTITY_EMAIL_PASSWORD:-}" false false
+          set_secret "IDENTITY_EMAIL_FROM" "${IDENTITY_EMAIL_FROM:-}" false false
+          set_secret "IDENTITY_EMAIL_DISPLAY_NAME" "${IDENTITY_EMAIL_DISPLAY_NAME:-}" false false
+          set_secret "IDENTITY_EMAIL_APP_NAME" "${IDENTITY_EMAIL_APP_NAME:-}" false false
+          set_secret "IDENTITY_EMAIL_SUPPORT" "${IDENTITY_EMAIL_SUPPORT:-}" false false
+          set_secret "IDENTITY_EMAIL_USE_SSL" "${IDENTITY_EMAIL_USE_SSL:-false}" false true
+          set_secret "IDENTITY_EMAIL_ENABLED" "${IDENTITY_EMAIL_ENABLED:-false}" false true
+          set_secret "IDENTITY_EMAIL_ENABLE_VERIFICATION" "${IDENTITY_EMAIL_ENABLE_VERIFICATION:-false}" false true
+          set_secret "IDENTITY_EMAIL_TIMEOUT_MS" "${IDENTITY_EMAIL_TIMEOUT_MS:-}" false false
+          set_secret "IDENTITY_EMAIL_MAX_RETRY" "${IDENTITY_EMAIL_MAX_RETRY:-}" false false
+          set_secret "IDENTITY_EMAIL_LOG_CONTENT" "${IDENTITY_EMAIL_LOG_CONTENT:-false}" false true
           
           # Identity Configuration (optional)
-          set_secret "IDENTITY_CORS_ORIGINS" "${IDENTITY_CORS_ORIGINS:-}" false
-          set_secret "IDENTITY_BACKEND_URL" "${IDENTITY_BACKEND_URL:-}" false
+          set_secret "IDENTITY_CORS_ORIGINS" "${IDENTITY_CORS_ORIGINS:-https://localhost:3000}" false true
+          set_secret "IDENTITY_BACKEND_URL" "${IDENTITY_BACKEND_URL:-}" false false
           
           # Database Options (optional)
-          set_secret "DB_ENABLE_SENSITIVE_LOGGING" "${DB_ENABLE_SENSITIVE_LOGGING:-false}" false
-          set_secret "DB_ENABLE_DETAILED_ERRORS" "${DB_ENABLE_DETAILED_ERRORS:-false}" false
+          set_secret "DB_ENABLE_SENSITIVE_LOGGING" "${DB_ENABLE_SENSITIVE_LOGGING:-false}" false true
+          set_secret "DB_ENABLE_DETAILED_ERRORS" "${DB_ENABLE_DETAILED_ERRORS:-false}" false true
           
           # System variables
           echo ""

@@ -287,9 +287,6 @@ public static class DependencyInjection
             // Configure RabbitMQ
             x.UsingRabbitMq((context, cfg) =>
             {
-                var loggerFactory = context.GetRequiredService<ILoggerFactory>();
-                var logger = loggerFactory.CreateLogger("MassTransit.RabbitMQ");
-                
                 var connectionString = configuration.GetConnectionString("messaging")
                     ?? configuration["RabbitMq:Url"]
                     ?? configuration["RabbitMQ:ConnectionString"];
@@ -297,7 +294,6 @@ public static class DependencyInjection
                 if (!string.IsNullOrEmpty(connectionString))
                 {
                     // Use connection string (Aspire or full URI format)
-                    logger.LogInformation("Configuring RabbitMQ using connection string");
                     cfg.Host(new Uri(connectionString));
                 }
                 else
@@ -309,21 +305,6 @@ public static class DependencyInjection
                     var username = rabbitMqSection["Username"] ?? "guest";
                     var password = rabbitMqSection["Password"] ?? "guest";
                     var virtualHost = rabbitMqSection["VirtualHost"] ?? "/";
-
-                    // Log warning if using localhost fallback in production
-                    var environment = context.GetRequiredService<IHostEnvironment>();
-                    if (environment.IsProduction() && host == "localhost")
-                    {
-                        logger.LogWarning(
-                            "RabbitMQ connection string not found. Falling back to localhost:{Port}. " +
-                            "This will fail in production. Please set RABBITMQ_URL or ConnectionStrings__messaging environment variable.",
-                            port
-                        );
-                    }
-                    else
-                    {
-                        logger.LogInformation("Configuring RabbitMQ using individual settings: {Host}:{Port}", host, port);
-                    }
 
                     cfg.Host(host, port, virtualHost, h =>
                     {
