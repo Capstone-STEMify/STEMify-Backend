@@ -11,7 +11,7 @@ properties:
     activeRevisionsMode: single
     runtime:
       dotnet:
-        autoConfigureDataProtection: true
+        autoConfigureDataProtection: false
     ingress:
       external: true
       targetPort: {{ targetPortOrDefault 8084 }}
@@ -112,18 +112,12 @@ properties:
             value: {{ if .Env.DB_ENABLE_SENSITIVE_LOGGING }}{{ .Env.DB_ENABLE_SENSITIVE_LOGGING }}{{ else }}false{{ end }}
           - name: DatabaseOptions__EnableDetailedErrors
             value: {{ if .Env.DB_ENABLE_DETAILED_ERRORS }}{{ .Env.DB_ENABLE_DETAILED_ERRORS }}{{ else }}false{{ end }}
-          - name: ASPNETCORE_HTTP_PORTS
-            value: '{{ targetPortOrDefault 8084 }}'
-          - name: ASPNETCORE_HTTPS_PORTS
-            value: ''
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: ASPNETCORE_URLS
             value: http://+:{{ targetPortOrDefault 8084 }}
-          - name: Kestrel__Endpoints__Http__Protocols
-            value: Http1AndHttp2
-          - name: Kestrel__Endpoints__Http__Url
-            value: http://+:{{ targetPortOrDefault 8084 }}
+          - name: ASPNETCORE_DATA_PROTECTION_KEYS_PATH
+            value: /tmp/keys
           
         # Add health probes to ensure proper startup order (within Azure limits)
         # probes:

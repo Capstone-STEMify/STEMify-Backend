@@ -15,15 +15,32 @@ public class Program
     public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+        
+        var urls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
+        if (!builder.Environment.IsDevelopment() && !string.IsNullOrEmpty(urls))
+        {
+            // ASPNETCORE_URLS is set, configure limits only (port binding handled by ASP.NET Core)
+            builder.WebHost.ConfigureKestrel(options =>
+            {
+                options.Limits.MaxConcurrentConnections = 1000;
+                options.Limits.MaxConcurrentUpgradedConnections = 100;
+                options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
+                options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+                options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
+            });
+        }
+        
         builder.AddServiceDefaults();
-
-        // Configure Kestrel for dual protocol support (HTTP/1.1 and HTTP/2)
-        // This is required for Azure Container Apps where only one port is allowed
-        if (!builder.Environment.IsDevelopment())
+        
+        // If ASPNETCORE_URLS is not set and not in development, configure port manually
+        if (!builder.Environment.IsDevelopment() && string.IsNullOrEmpty(urls))
         {
             builder.WebHost.ConfigureKestrel(options =>
             {
-                var port = builder.Configuration.GetValue("PORT", 8080);
+                var port = builder.Configuration.GetValue<int?>("PORT")
+                    ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+                    ?? builder.Configuration.GetValue<int?>("Kestrel:Endpoints:WebApi:Url")
+                    ?? 8082;
 
                 options.ListenAnyIP(
                     port,
@@ -35,14 +52,10 @@ public class Program
                     }
                 );
 
-                // Additional configuration for production environment
-                // Configure limits for production
                 options.Limits.MaxConcurrentConnections = 1000;
                 options.Limits.MaxConcurrentUpgradedConnections = 100;
                 options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
                 options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
-
-                // Optimize for Azure Container Apps health checks
                 options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
             });
         }
@@ -67,9 +80,11 @@ public class Program
             $"Resource API - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}"
         );
         Console.WriteLine($"Resource API - Kestrel dual protocol: ENABLED for all environments");
-        Console.WriteLine(
-            $"Resource API - Port: {builder.Configuration.GetValue("PORT", 8080)}"
-        );
+        var configuredPort = Environment.GetEnvironmentVariable("ASPNETCORE_URLS") 
+            ?? builder.Configuration.GetValue<string>("PORT")
+            ?? builder.Configuration.GetValue<string>("ASPNETCORE_HTTP_PORTS")
+            ?? "8082";
+        Console.WriteLine($"Resource API - Port: {configuredPort}");
         Console.WriteLine(
             $"Resource API - Log Level: {builder.Configuration.GetValue("Logging:LogLevel:Default", "Information")}"
         );
@@ -291,7 +306,10 @@ public class Program
                         Protocols = new[] { "HTTP/1.1", "HTTP/2 (gRPC)" },
                         Environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
                             ?? "Unknown",
-                        Port = Environment.GetEnvironmentVariable("PORT") ?? "8080",
+                        Port = Environment.GetEnvironmentVariable("ASPNETCORE_URLS") 
+                            ?? Environment.GetEnvironmentVariable("PORT") 
+                            ?? builder.Configuration.GetValue<string>("ASPNETCORE_HTTP_PORTS")
+                            ?? "8082",
                         Timestamp = DateTimeOffset.UtcNow,
                         Endpoints = new
                         {

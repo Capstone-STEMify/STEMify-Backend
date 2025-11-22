@@ -334,8 +334,8 @@ jobs:
           set_secret "IDENTITY_EMAIL_USE_SSL" "${IDENTITY_EMAIL_USE_SSL:-false}" false true
           set_secret "IDENTITY_EMAIL_ENABLED" "${IDENTITY_EMAIL_ENABLED:-false}" false true
           set_secret "IDENTITY_EMAIL_ENABLE_VERIFICATION" "${IDENTITY_EMAIL_ENABLE_VERIFICATION:-false}" false true
-          set_secret "IDENTITY_EMAIL_TIMEOUT_MS" "${IDENTITY_EMAIL_TIMEOUT_MS:-}" false false
-          set_secret "IDENTITY_EMAIL_MAX_RETRY" "${IDENTITY_EMAIL_MAX_RETRY:-}" false false
+          set_secret "IDENTITY_EMAIL_TIMEOUT_MS" "${IDENTITY_EMAIL_TIMEOUT_MS:-5000}" false true
+          set_secret "IDENTITY_EMAIL_MAX_RETRY" "${IDENTITY_EMAIL_MAX_RETRY:-3}" false true
           set_secret "IDENTITY_EMAIL_LOG_CONTENT" "${IDENTITY_EMAIL_LOG_CONTENT:-false}" false true
           
           # Identity Configuration (optional)
