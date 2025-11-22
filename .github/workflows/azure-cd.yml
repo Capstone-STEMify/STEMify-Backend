@@ -88,6 +88,41 @@ jobs:
       REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
       REDIS_SSL: ${{ secrets.REDIS_SSL }}
       REDIS_ABORT_ON_CONNECT_FAIL: ${{ secrets.REDIS_ABORT_ON_CONNECT_FAIL }}
+      # Gemini API
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # Google Authentication
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      GOOGLE_REDIRECT_URI: ${{ secrets.GOOGLE_REDIRECT_URI }}
+      # OpenIddict Configuration
+      OPENIDDICT_SIGNING_KEY: ${{ secrets.OPENIDDICT_SIGNING_KEY }}
+      OPENIDDICT_ENCRYPTION_KEY: ${{ secrets.OPENIDDICT_ENCRYPTION_KEY }}
+      OPENIDDICT_API_CLIENT_SECRET: ${{ secrets.OPENIDDICT_API_CLIENT_SECRET }}
+      OPENIDDICT_FORCE_RECREATE_CLIENTS: ${{ secrets.OPENIDDICT_FORCE_RECREATE_CLIENTS }}
+      OPENIDDICT_DISABLE_HTTPS: ${{ secrets.OPENIDDICT_DISABLE_HTTPS }}
+      # Identity Email Settings
+      IDENTITY_EMAIL_SMTP_SERVER: ${{ secrets.IDENTITY_EMAIL_SMTP_SERVER }}
+      IDENTITY_EMAIL_PORT: ${{ secrets.IDENTITY_EMAIL_PORT }}
+      IDENTITY_EMAIL_USERNAME: ${{ secrets.IDENTITY_EMAIL_USERNAME }}
+      IDENTITY_EMAIL_PASSWORD: ${{ secrets.IDENTITY_EMAIL_PASSWORD }}
+      IDENTITY_EMAIL_FROM: ${{ secrets.IDENTITY_EMAIL_FROM }}
+      IDENTITY_EMAIL_DISPLAY_NAME: ${{ secrets.IDENTITY_EMAIL_DISPLAY_NAME }}
+      IDENTITY_EMAIL_APP_NAME: ${{ secrets.IDENTITY_EMAIL_APP_NAME }}
+      IDENTITY_EMAIL_SUPPORT: ${{ secrets.IDENTITY_EMAIL_SUPPORT }}
+      IDENTITY_EMAIL_USE_SSL: ${{ secrets.IDENTITY_EMAIL_USE_SSL }}
+      IDENTITY_EMAIL_ENABLED: ${{ secrets.IDENTITY_EMAIL_ENABLED }}
+      IDENTITY_EMAIL_ENABLE_VERIFICATION: ${{ secrets.IDENTITY_EMAIL_ENABLE_VERIFICATION }}
+      IDENTITY_EMAIL_TIMEOUT_MS: ${{ secrets.IDENTITY_EMAIL_TIMEOUT_MS }}
+      IDENTITY_EMAIL_MAX_RETRY: ${{ secrets.IDENTITY_EMAIL_MAX_RETRY }}
+      IDENTITY_EMAIL_LOG_CONTENT: ${{ secrets.IDENTITY_EMAIL_LOG_CONTENT }}
+      # Identity Configuration
+      IDENTITY_CORS_ORIGINS: ${{ secrets.IDENTITY_CORS_ORIGINS }}
+      IDENTITY_BACKEND_URL: ${{ secrets.IDENTITY_BACKEND_URL }}
+      # Database Options
+      DB_ENABLE_SENSITIVE_LOGGING: ${{ secrets.DB_ENABLE_SENSITIVE_LOGGING }}
+      DB_ENABLE_DETAILED_ERRORS: ${{ secrets.DB_ENABLE_DETAILED_ERRORS }}
+      # RabbitMQ Configuration
+      RABBITMQ_HOST: ${{ secrets.RABBITMQ_HOST }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -253,6 +288,45 @@ jobs:
           set_secret "REDIS_PASSWORD" "${REDIS_PASSWORD:-}" false
           set_secret "REDIS_SSL" "${REDIS_SSL:-false}" false
           set_secret "REDIS_ABORT_ON_CONNECT_FAIL" "${REDIS_ABORT_ON_CONNECT_FAIL:-false}" false
+          
+          # Gemini API (optional, for resource-api)
+          set_secret "GEMINI_API_KEY" "${GEMINI_API_KEY:-}" false
+          
+          # Google Authentication (optional, for identity services)
+          set_secret "GOOGLE_CLIENT_ID" "${GOOGLE_CLIENT_ID:-}" false
+          set_secret "GOOGLE_CLIENT_SECRET" "${GOOGLE_CLIENT_SECRET:-}" false
+          set_secret "GOOGLE_REDIRECT_URI" "${GOOGLE_REDIRECT_URI:-}" false
+          
+          # OpenIddict Configuration (optional, for identity)
+          set_secret "OPENIDDICT_SIGNING_KEY" "${OPENIDDICT_SIGNING_KEY:-}" false
+          set_secret "OPENIDDICT_ENCRYPTION_KEY" "${OPENIDDICT_ENCRYPTION_KEY:-}" false
+          set_secret "OPENIDDICT_API_CLIENT_SECRET" "${OPENIDDICT_API_CLIENT_SECRET:-}" false
+          set_secret "OPENIDDICT_FORCE_RECREATE_CLIENTS" "${OPENIDDICT_FORCE_RECREATE_CLIENTS:-true}" false
+          set_secret "OPENIDDICT_DISABLE_HTTPS" "${OPENIDDICT_DISABLE_HTTPS:-true}" false
+          
+          # Identity Email Settings (optional, for identity services)
+          set_secret "IDENTITY_EMAIL_SMTP_SERVER" "${IDENTITY_EMAIL_SMTP_SERVER:-}" false
+          set_secret "IDENTITY_EMAIL_PORT" "${IDENTITY_EMAIL_PORT:-}" false
+          set_secret "IDENTITY_EMAIL_USERNAME" "${IDENTITY_EMAIL_USERNAME:-}" false
+          set_secret "IDENTITY_EMAIL_PASSWORD" "${IDENTITY_EMAIL_PASSWORD:-}" false
+          set_secret "IDENTITY_EMAIL_FROM" "${IDENTITY_EMAIL_FROM:-}" false
+          set_secret "IDENTITY_EMAIL_DISPLAY_NAME" "${IDENTITY_EMAIL_DISPLAY_NAME:-}" false
+          set_secret "IDENTITY_EMAIL_APP_NAME" "${IDENTITY_EMAIL_APP_NAME:-}" false
+          set_secret "IDENTITY_EMAIL_SUPPORT" "${IDENTITY_EMAIL_SUPPORT:-}" false
+          set_secret "IDENTITY_EMAIL_USE_SSL" "${IDENTITY_EMAIL_USE_SSL:-}" false
+          set_secret "IDENTITY_EMAIL_ENABLED" "${IDENTITY_EMAIL_ENABLED:-}" false
+          set_secret "IDENTITY_EMAIL_ENABLE_VERIFICATION" "${IDENTITY_EMAIL_ENABLE_VERIFICATION:-}" false
+          set_secret "IDENTITY_EMAIL_TIMEOUT_MS" "${IDENTITY_EMAIL_TIMEOUT_MS:-}" false
+          set_secret "IDENTITY_EMAIL_MAX_RETRY" "${IDENTITY_EMAIL_MAX_RETRY:-}" false
+          set_secret "IDENTITY_EMAIL_LOG_CONTENT" "${IDENTITY_EMAIL_LOG_CONTENT:-}" false
+          
+          # Identity Configuration (optional)
+          set_secret "IDENTITY_CORS_ORIGINS" "${IDENTITY_CORS_ORIGINS:-}" false
+          set_secret "IDENTITY_BACKEND_URL" "${IDENTITY_BACKEND_URL:-}" false
+          
+          # Database Options (optional)
+          set_secret "DB_ENABLE_SENSITIVE_LOGGING" "${DB_ENABLE_SENSITIVE_LOGGING:-false}" false
+          set_secret "DB_ENABLE_DETAILED_ERRORS" "${DB_ENABLE_DETAILED_ERRORS:-false}" false
           
           # System variables
           echo ""
