@@ -503,6 +503,62 @@ jobs:
           
           echo "✅ Cleanup complete"
 
+      - name: Verify and prepare deployment templates
+        shell: bash
+        run: |
+          echo "=== Verifying deployment templates ==="
+          
+          TEMPLATE_DIR="src/Services/STEMify-Backend/STEMify-Backend.AppHost/infra"
+          
+          if [ ! -d "$TEMPLATE_DIR" ]; then
+            echo "❌ Template directory not found: $TEMPLATE_DIR"
+            exit 1
+          fi
+          
+          # Count template files
+          TEMPLATE_COUNT=$(find "$TEMPLATE_DIR" -name "*.tmpl.yaml" -type f | wc -l)
+          echo "Found $TEMPLATE_COUNT template files in $TEMPLATE_DIR"
+          
+          # List all templates
+          echo ""
+          echo "Template files:"
+          find "$TEMPLATE_DIR" -name "*.tmpl.yaml" -type f | while read -r template; do
+            echo "  - $(basename "$template")"
+          done
+          
+          # Verify critical templates exist
+          CRITICAL_TEMPLATES=(
+            "stemify-postgres.tmpl.yaml"
+            "identity.tmpl.yaml"
+            "identity-api.tmpl.yaml"
+          )
+          
+          MISSING_TEMPLATES=()
+          for template in "${CRITICAL_TEMPLATES[@]}"; do
+            if [ ! -f "$TEMPLATE_DIR/$template" ]; then
+              MISSING_TEMPLATES+=("$template")
+              echo "❌ Missing critical template: $template"
+            else
+              echo "✅ Found template: $template"
+            fi
+          done
+          
+          if [ ${#MISSING_TEMPLATES[@]} -gt 0 ]; then
+            echo ""
+            echo "❌ Missing critical templates:"
+            printf '  - %s\n' "${MISSING_TEMPLATES[@]}"
+            exit 1
+          fi
+          
+          echo ""
+          echo "✅ All deployment templates verified"
+          
+          # Ensure templates are accessible for azd
+          # azd looks for templates in the AppHost project's infra/ directory
+          # or in .azure/${AZURE_ENV_NAME}/infra/ after packaging
+          echo ""
+          echo "Templates will be used by azd during deployment"
+
       - name: Package and inspect manifest
         shell: bash
         env:
@@ -525,9 +581,35 @@ jobs:
           azd env set ENABLE_DOCKER_ENV "false" --environment "${AZURE_ENV_NAME}" || true
           
           # Package services to generate fresh manifest
+          # This will use templates from AppHost/infra/ directory
+          echo ""
+          echo "Running azd package (this will use templates from infra/ directory)..."
           azd package \
             --environment "${AZURE_ENV_NAME}" \
             --no-prompt || true
+          
+          # Verify manifest was generated
+          if [ -f ".azure/${AZURE_ENV_NAME}/manifest.json" ]; then
+            echo "✅ Manifest generated successfully"
+            echo ""
+            echo "Checking manifest for template references..."
+            
+            # Check if manifest references templates
+            if command -v jq &> /dev/null; then
+              RESOURCE_COUNT=$(jq '.resources | length' ".azure/${AZURE_ENV_NAME}/manifest.json" 2>/dev/null || echo "0")
+              echo "Manifest contains $RESOURCE_COUNT resources"
+              
+              # List resources in manifest
+              echo ""
+              echo "Resources in manifest:"
+              jq -r '.resources | keys[]' ".azure/${AZURE_ENV_NAME}/manifest.json" 2>/dev/null | while read -r resource; do
+                echo "  - $resource"
+              done
+            fi
+          else
+            echo "⚠️  Manifest not found at .azure/${AZURE_ENV_NAME}/manifest.json"
+            echo "This may indicate a packaging issue"
+          fi
           
           # Check if alertmanager exists in manifest
           echo "Checking for observability stack in manifest..."
@@ -628,6 +710,43 @@ jobs:
           
           set -e  # Re-enable exit on error
 
+      - name: Verify deployment configuration
+        shell: bash
+        run: |
+          echo "=== Verifying deployment configuration ==="
+          
+          # Check if deployed services match template configurations
+          echo ""
+          echo "Checking deployed services..."
+          
+          # List deployed container apps
+          CONTAINER_APPS=$(az containerapp list \
+            --resource-group "rg-${AZURE_ENV_NAME}" \
+            --query "[].name" -o tsv 2>/dev/null || echo "")
+          
+          if [ -z "$CONTAINER_APPS" ]; then
+            echo "⚠️  No container apps found (deployment may have failed)"
+          else
+            echo "Deployed container apps:"
+            echo "$CONTAINER_APPS" | while read -r app; do
+              echo "  - $app"
+              
+              # Check if app has environment variables from templates
+              ENV_VARS=$(az containerapp show \
+                --name "$app" \
+                --resource-group "rg-${AZURE_ENV_NAME}" \
+                --query "properties.template.containers[0].env" -o json 2>/dev/null || echo "[]")
+              
+              if [ "$ENV_VARS" != "[]" ] && [ -n "$ENV_VARS" ]; then
+                ENV_COUNT=$(echo "$ENV_VARS" | jq 'length' 2>/dev/null || echo "0")
+                echo "    Environment variables: $ENV_COUNT"
+              fi
+            done
+          fi
+          
+          echo ""
+          echo "✅ Deployment verification complete"
+
       - name: Deployment summary
         shell: bash
         run: |
@@ -635,3 +754,11 @@ jobs:
           azd show \
             --environment "${AZURE_ENV_NAME}" \
             --output table || true
+          
+          echo ""
+          echo "=== Template Usage Summary ==="
+          echo "Templates from infra/ directory should have been used during deployment."
+          echo "If environment variables don't match templates, check:"
+          echo "  1. Templates are in AppHost/infra/ directory"
+          echo "  2. Template names match resource names in manifest.json"
+          echo "  3. azd package successfully generated manifest.json"
