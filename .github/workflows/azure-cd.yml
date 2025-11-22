@@ -606,207 +606,86 @@ jobs:
             --environment "${AZURE_ENV_NAME}" \
             --no-prompt || true
           
-          # Verify manifest was generated
+          # Verify manifest was generated (check both possible locations)
+          MANIFEST_FOUND=false
           if [ -f ".azure/${AZURE_ENV_NAME}/manifest.json" ]; then
-            echo "✅ Manifest generated successfully"
-            echo ""
-            echo "Checking manifest for template references..."
-            
-            # Check if manifest references templates
-            if command -v jq &> /dev/null; then
-              RESOURCE_COUNT=$(jq '.resources | length' ".azure/${AZURE_ENV_NAME}/manifest.json" 2>/dev/null || echo "0")
-              echo "Manifest contains $RESOURCE_COUNT resources"
-              
-              # List resources in manifest
-              echo ""
-              echo "Resources in manifest:"
-              jq -r '.resources | keys[]' ".azure/${AZURE_ENV_NAME}/manifest.json" 2>/dev/null | while read -r resource; do
-                echo "  - $resource"
-              done
-            fi
+            echo "✅ Manifest generated at .azure/${AZURE_ENV_NAME}/manifest.json"
+            MANIFEST_FOUND=true
+          elif [ -f "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json" ]; then
+            echo "✅ Manifest generated at src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
+            MANIFEST_FOUND=true
           else
-            echo "⚠️  Manifest not found at .azure/${AZURE_ENV_NAME}/manifest.json"
-            echo "This may indicate a packaging issue"
+            echo "⚠️  Manifest not found (may be generated during deployment)"
+          fi
+          
+          if [ "$MANIFEST_FOUND" = "true" ] && command -v jq &> /dev/null; then
+            MANIFEST_FILE=".azure/${AZURE_ENV_NAME}/manifest.json"
+            [ -f "$MANIFEST_FILE" ] || MANIFEST_FILE="src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
+            
+            RESOURCE_COUNT=$(jq '.resources | length' "$MANIFEST_FILE" 2>/dev/null || echo "0")
+            echo "Manifest contains $RESOURCE_COUNT resources"
           fi
           
           # Remove observability stack services from manifest if they exist
-          echo ""
-          echo "Removing observability stack services from manifest..."
-          if [ -f ".azure/${AZURE_ENV_NAME}/manifest.json" ] && command -v jq &> /dev/null; then
+          MANIFEST_FILE=".azure/${AZURE_ENV_NAME}/manifest.json"
+          [ -f "$MANIFEST_FILE" ] || MANIFEST_FILE="src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
+          
+          if [ -f "$MANIFEST_FILE" ] && command -v jq &> /dev/null; then
             OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
-            MANIFEST_UPDATED=false
-            
             for service in "${OBSERVABILITY_SERVICES[@]}"; do
-              if jq -e ".resources.${service}" ".azure/${AZURE_ENV_NAME}/manifest.json" > /dev/null 2>&1; then
+              if jq -e ".resources.${service}" "$MANIFEST_FILE" > /dev/null 2>&1; then
                 echo "Removing $service from manifest..."
-                jq "del(.resources.${service})" ".azure/${AZURE_ENV_NAME}/manifest.json" > ".azure/${AZURE_ENV_NAME}/manifest.json.tmp" && \
-                mv ".azure/${AZURE_ENV_NAME}/manifest.json.tmp" ".azure/${AZURE_ENV_NAME}/manifest.json" && \
-                MANIFEST_UPDATED=true
+                jq "del(.resources.${service})" "$MANIFEST_FILE" > "${MANIFEST_FILE}.tmp" && \
+                mv "${MANIFEST_FILE}.tmp" "$MANIFEST_FILE"
               fi
             done
-            
-            if [ "$MANIFEST_UPDATED" = "true" ]; then
-              echo "✅ Observability stack services removed from manifest"
-            else
-              echo "✅ No observability stack services found in manifest"
-            fi
-          elif [ ! -f ".azure/${AZURE_ENV_NAME}/manifest.json" ]; then
-            echo "⚠️  Manifest not found, cannot remove observability services"
-          elif ! command -v jq &> /dev/null; then
-            echo "⚠️  jq not available, cannot remove observability services from manifest"
           fi
 
       - name: Verify manifest before deployment
         shell: bash
         run: |
           echo "=== Verifying manifest before deployment ==="
-          echo ""
-          echo "Environment: ${AZURE_ENV_NAME}"
-          echo "Current directory: $(pwd)"
-          echo ""
           
-          # Check primary location
-          PRIMARY_MANIFEST=".azure/${AZURE_ENV_NAME}/manifest.json"
-          echo "Checking primary location: $PRIMARY_MANIFEST"
+          # Check common manifest locations
+          MANIFEST_PATHS=(
+            ".azure/${AZURE_ENV_NAME}/manifest.json"
+            "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
+          )
           
-          if [ -f "$PRIMARY_MANIFEST" ]; then
-            echo "✅ Manifest found at primary location"
-            echo "   File size: $(wc -c < "$PRIMARY_MANIFEST" | xargs) bytes"
-            echo "   File permissions: $(ls -la "$PRIMARY_MANIFEST" | awk '{print $1, $3, $4}')"
-            echo "   Last modified: $(stat -c %y "$PRIMARY_MANIFEST" 2>/dev/null || stat -f "%Sm" "$PRIMARY_MANIFEST" 2>/dev/null || echo "unknown")"
-            
-            # Verify manifest is valid JSON
-            if command -v jq &> /dev/null; then
-              echo ""
-              echo "Validating manifest JSON structure..."
-              if jq empty "$PRIMARY_MANIFEST" 2>/dev/null; then
-                echo "✅ Manifest is valid JSON"
-                
-                # Extract key information
-                RESOURCE_COUNT=$(jq '.resources | length' "$PRIMARY_MANIFEST" 2>/dev/null || echo "0")
-                echo "   Total resources: $RESOURCE_COUNT"
-                
-                # List all resources
-                echo ""
-                echo "Resources in manifest:"
-                jq -r '.resources | keys[]' "$PRIMARY_MANIFEST" 2>/dev/null | while read -r resource; do
-                  RESOURCE_TYPE=$(jq -r ".resources.${resource}.type // \"unknown\"" "$PRIMARY_MANIFEST" 2>/dev/null)
-                  echo "   - $resource (type: $RESOURCE_TYPE)"
-                done
-                
-                # Check for observability services
-                echo ""
-                echo "Checking for observability stack services..."
-                OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
-                FOUND_OBSERVABILITY=false
-                for service in "${OBSERVABILITY_SERVICES[@]}"; do
-                  if jq -e ".resources.${service}" "$PRIMARY_MANIFEST" > /dev/null 2>&1; then
-                    echo "   ⚠️  WARNING: $service found in manifest (should be removed)"
-                    FOUND_OBSERVABILITY=true
-                  fi
-                done
-                
-                if [ "$FOUND_OBSERVABILITY" = "false" ]; then
-                  echo "   ✅ No observability stack services found (expected)"
-                fi
-                
-                # Check for required services
-                echo ""
-                echo "Checking for required services..."
-                REQUIRED_SERVICES=("stemify-postgres" "identity" "identity-api" "apigateway")
-                MISSING_SERVICES=()
-                for service in "${REQUIRED_SERVICES[@]}"; do
-                  if jq -e ".resources.${service}" "$PRIMARY_MANIFEST" > /dev/null 2>&1; then
-                    echo "   ✅ $service found"
-                  else
-                    echo "   ⚠️  $service NOT found"
-                    MISSING_SERVICES+=("$service")
-                  fi
-                done
-                
-                if [ ${#MISSING_SERVICES[@]} -gt 0 ]; then
-                  echo ""
-                  echo "⚠️  WARNING: Some required services are missing from manifest"
-                  echo "   Missing: ${MISSING_SERVICES[*]}"
-                else
-                  echo ""
-                  echo "✅ All required services found in manifest"
-                fi
-                
-              else
-                echo "❌ Manifest is NOT valid JSON"
-                echo "First 10 lines of file:"
-                head -10 "$PRIMARY_MANIFEST"
-                exit 1
-              fi
-            else
-              echo "⚠️  jq not available, cannot validate JSON structure"
+          MANIFEST_PATH=""
+          for path in "${MANIFEST_PATHS[@]}"; do
+            if [ -f "$path" ]; then
+              MANIFEST_PATH="$path"
+              echo "✅ Found manifest at: $MANIFEST_PATH"
+              break
             fi
-            
-            echo ""
-            echo "✅ Manifest verification passed"
-            
-          else
-            echo "❌ Manifest NOT found at primary location: $PRIMARY_MANIFEST"
-            echo ""
-            echo "Searching for manifest in alternative locations..."
-            
-            # Check alternative locations
-            ALTERNATIVE_PATHS=(
-              ".azure/${AZURE_ENV_NAME}/manifest.json"
-              "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
-              "src/Services/STEMify-Backend/STEMify-Backend.AppHost/obj/Release/net8.0/manifest.json"
-              "src/Services/STEMify-Backend/STEMify-Backend.AppHost/obj/Debug/net8.0/manifest.json"
-            )
-            
-            FOUND=false
-            for alt_path in "${ALTERNATIVE_PATHS[@]}"; do
-              if [ -f "$alt_path" ]; then
-                echo "✅ Found manifest at: $alt_path"
-                echo "   File size: $(wc -c < "$alt_path" | xargs) bytes"
-                FOUND=true
-                break
-              fi
-            done
-            
-            if [ "$FOUND" = "false" ]; then
-              echo ""
-              echo "Searching entire repository for manifest.json..."
-              ALL_MANIFESTS=$(find . -name "manifest.json" -type f 2>/dev/null | head -10)
-              if [ -n "$ALL_MANIFESTS" ]; then
-                echo "Found manifest files:"
-                echo "$ALL_MANIFESTS" | while read -r manifest; do
-                  echo "   - $manifest ($(wc -c < "$manifest" | xargs) bytes)"
-                done
-              else
-                echo "❌ No manifest.json files found anywhere in repository"
-              fi
-              
-              echo ""
-              echo "❌ CRITICAL: Manifest not found. Deployment cannot proceed."
-              echo ""
-              echo "Possible causes:"
-              echo "  1. 'azd package' step failed or did not complete"
-              echo "  2. Manifest was generated in a different location"
-              echo "  3. Environment variable AZURE_ENV_NAME is incorrect"
-              echo ""
-              echo "Current AZURE_ENV_NAME: ${AZURE_ENV_NAME}"
-              echo "Expected manifest path: .azure/${AZURE_ENV_NAME}/manifest.json"
-              echo ""
-              echo "Checking .azure directory structure:"
-              if [ -d ".azure" ]; then
-                find .azure -type f -name "*.json" 2>/dev/null | head -10 || echo "No JSON files in .azure"
-                find .azure -type d 2>/dev/null | head -10 || echo "No directories in .azure"
-              else
-                echo "   .azure directory does not exist"
-              fi
-              
-              exit 1
-            fi
+          done
+          
+          if [ -z "$MANIFEST_PATH" ]; then
+            echo "❌ Manifest not found. Deployment cannot proceed."
+            exit 1
           fi
           
-          echo ""
-          echo "=== Manifest verification complete ==="
+          # Validate JSON and check resources
+          if command -v jq &> /dev/null; then
+            if ! jq empty "$MANIFEST_PATH" 2>/dev/null; then
+              echo "❌ Manifest is not valid JSON"
+              exit 1
+            fi
+            
+            RESOURCE_COUNT=$(jq '.resources | length' "$MANIFEST_PATH" 2>/dev/null || echo "0")
+            echo "Total resources: $RESOURCE_COUNT"
+            
+            # Check for observability services (should not exist)
+            OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
+            for service in "${OBSERVABILITY_SERVICES[@]}"; do
+              if jq -e ".resources.${service}" "$MANIFEST_PATH" > /dev/null 2>&1; then
+                echo "⚠️  WARNING: $service found in manifest (should be removed)"
+              fi
+            done
+          fi
+          
+          echo "✅ Manifest verification complete"
 
       - name: Deploy application (excluding observability stack)
         shell: bash
@@ -818,111 +697,46 @@ jobs:
         run: |
           echo "=== Deploying application to Azure (excluding observability stack) ==="
           
-          # Ensure we're in the repository root
-          cd "${GITHUB_WORKSPACE}" || cd "$(git rev-parse --show-toplevel)" || pwd
-          echo "Current working directory: $(pwd)"
+          # Find manifest
+          MANIFEST_PATHS=(
+            ".azure/${AZURE_ENV_NAME}/manifest.json"
+            "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
+          )
+          
+          MANIFEST_PATH=""
+          for path in "${MANIFEST_PATHS[@]}"; do
+            if [ -f "$path" ]; then
+              MANIFEST_PATH="$path"
+              break
+            fi
+          done
+          
+          if [ -z "$MANIFEST_PATH" ]; then
+            echo "❌ Manifest not found. Cannot proceed with deployment."
+            exit 1
+          fi
+          
+          echo "Using manifest: $MANIFEST_PATH"
           
           # Get list of observability services to skip
           OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
           
-          # Deploy services individually to have better control
-          echo ""
-          echo "Deploying services individually (excluding observability stack)..."
-          
-          # Debug: Check prerequisites
-          echo ""
-          echo "=== Debug: Checking prerequisites ==="
-          echo "AZURE_ENV_NAME: ${AZURE_ENV_NAME}"
-          echo "GITHUB_WORKSPACE: ${GITHUB_WORKSPACE}"
-          echo "Current directory: $(pwd)"
-          echo "Manifest path: .azure/${AZURE_ENV_NAME}/manifest.json"
-          echo "Absolute manifest path: $(pwd)/.azure/${AZURE_ENV_NAME}/manifest.json"
-          
-          # Try to find manifest in multiple locations
-          MANIFEST_PATH=""
-          
-          # Check primary location first
-          PRIMARY_PATH=".azure/${AZURE_ENV_NAME}/manifest.json"
-          if [ -f "$PRIMARY_PATH" ]; then
-            MANIFEST_PATH="$PRIMARY_PATH"
-            echo "✅ Manifest file found at primary location: $MANIFEST_PATH"
-            echo "Manifest file size: $(wc -c < "$MANIFEST_PATH") bytes"
-          else
-            echo "❌ Manifest file NOT found at primary location: $PRIMARY_PATH"
-            echo "Checking for manifest in other locations..."
-            
-            # Check alternative locations
-            ALTERNATIVE_PATHS=(
-              ".azure/${AZURE_ENV_NAME}/manifest.json"
-              "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
-              "src/Services/STEMify-Backend/STEMify-Backend.AppHost/obj/Release/net8.0/manifest.json"
-            )
-            
-            for alt_path in "${ALTERNATIVE_PATHS[@]}"; do
-              if [ -f "$alt_path" ]; then
-                echo "✅ Found manifest at: $alt_path"
-                MANIFEST_PATH="$alt_path"
-                break
-              fi
-            done
-            
-            if [ -z "$MANIFEST_PATH" ]; then
-              echo "Searching for any manifest.json files in repository..."
-              FOUND_FILES=$(find . -name "manifest.json" -type f 2>/dev/null | head -5)
-              if [ -n "$FOUND_FILES" ]; then
-                echo "Found manifest files:"
-                echo "$FOUND_FILES"
-                # Use the first one found
-                MANIFEST_PATH=$(echo "$FOUND_FILES" | head -1)
-                echo "Using: $MANIFEST_PATH"
-              else
-                echo "⚠️  No manifest.json files found anywhere"
-              fi
-            fi
-          fi
-          
-          # Final check
-          if [ -n "$MANIFEST_PATH" ] && [ -f "$MANIFEST_PATH" ]; then
-            echo "✅ Using manifest: $MANIFEST_PATH"
-          else
-            echo "⚠️  No valid manifest file found"
-          fi
-          
-          if command -v jq &> /dev/null; then
-            echo "✅ jq is available: $(jq --version)"
-          else
-            echo "❌ jq is NOT available"
-            echo "PATH: $PATH"
-            which jq || echo "jq not in PATH"
-          fi
-          
           # Get list of all services from manifest
-          if [ -n "$MANIFEST_PATH" ] && [ -f "$MANIFEST_PATH" ] && command -v jq &> /dev/null; then
-            echo ""
-            echo "Reading services from manifest: $MANIFEST_PATH"
-            
-            # Get all services from manifest to temp file
-            if jq -r '.resources | keys[]' "$MANIFEST_PATH" > /tmp/all-services.txt 2>&1; then
-              echo "✅ Successfully extracted services from manifest"
-              echo "Services found:"
-              cat /tmp/all-services.txt | while read -r svc; do echo "  - $svc"; done
-            else
+          if [ -f "$MANIFEST_PATH" ] && command -v jq &> /dev/null; then
+            # Extract services from manifest
+            jq -r '.resources | keys[]' "$MANIFEST_PATH" > /tmp/all-services.txt 2>/dev/null || {
               echo "❌ Failed to extract services from manifest"
-              echo "jq error output:"
-              cat /tmp/all-services.txt 2>&1 || true
               rm -f /tmp/all-services.txt
-              # Fall through to known services
-            fi
+              exit 1
+            }
             
             # Filter out observability stack services
             SERVICES_TO_DEPLOY=()
             while IFS= read -r service; do
-              # Skip observability stack services
               SKIP=false
               for obs_service in "${OBSERVABILITY_SERVICES[@]}"; do
                 if [ "$service" = "$obs_service" ]; then
                   SKIP=true
-                  echo "Skipping: $service (observability stack)"
                   break
                 fi
               done
@@ -961,62 +775,8 @@ jobs:
             fi
             
           else
-            echo ""
-            echo "⚠️  Cannot parse manifest or jq not available"
-            if [ -z "$MANIFEST_PATH" ] || [ ! -f "$MANIFEST_PATH" ]; then
-              echo "   Reason: Manifest file not found"
-              if [ -z "$MANIFEST_PATH" ]; then
-                echo "   Details: MANIFEST_PATH is empty"
-              else
-                echo "   Details: File does not exist at $MANIFEST_PATH"
-              fi
-            fi
-            if ! command -v jq &> /dev/null; then
-              echo "   Reason: jq command not available"
-              echo "   Details: PATH=$PATH"
-            fi
-            echo "Falling back to deploying known services manually..."
-            
-            # Deploy known services (excluding observability stack)
-            KNOWN_SERVICES=(
-              "stemify-postgres"
-              "identity"
-              "identity-api"
-              "classroom-api"
-              "resource-api"
-              "notification-api"
-              "product-api"
-              "order-api"
-              "apigateway"
-              "saga-orchestrator"
-              "pgadmin"
-              "hangfire-api"
-            )
-            
-            FAILED_SERVICES=()
-            for service in "${KNOWN_SERVICES[@]}"; do
-              echo ""
-              echo "Deploying: $service"
-              if azd deploy "$service" \
-                --environment "${AZURE_ENV_NAME}" \
-                --no-prompt 2>&1 | tee "/tmp/deploy-${service}.log"; then
-                echo "✅ Successfully deployed: $service"
-              else
-                echo "⚠️  Failed to deploy: $service"
-                FAILED_SERVICES+=("$service")
-              fi
-            done
-            
-            # Summary
-            echo ""
-            echo "=== Deployment Summary ==="
-            echo "Total services: ${#KNOWN_SERVICES[@]}"
-            if [ ${#FAILED_SERVICES[@]} -gt 0 ]; then
-              echo "Failed services: ${#FAILED_SERVICES[@]}"
-              printf '  - %s\n' "${FAILED_SERVICES[@]}"
-            else
-              echo "✅ All services deployed successfully"
-            fi
+            echo "❌ Cannot parse manifest (jq not available or manifest invalid)"
+            exit 1
           fi
 
       - name: Verify deployment configuration
