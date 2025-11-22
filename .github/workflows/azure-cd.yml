@@ -723,12 +723,16 @@ jobs:
           
           # Get list of all services from manifest
           if [ -f "$MANIFEST_PATH" ] && command -v jq &> /dev/null; then
-            # Extract services from manifest
-            jq -r '.resources | keys[]' "$MANIFEST_PATH" > /tmp/all-services.txt 2>/dev/null || {
+            # Extract only deployable services (exclude value.v0, parameter.v0, etc.)
+            # Only include: project.v0, container.v0, and other deployable types
+            jq -r '.resources | to_entries[] | select(.value.type == "project.v0" or .value.type == "container.v0" or (.value.type | test("^container\\.|^project\\."))) | .key' "$MANIFEST_PATH" > /tmp/all-services.txt 2>/dev/null || {
               echo "❌ Failed to extract services from manifest"
               rm -f /tmp/all-services.txt
               exit 1
             }
+            
+            echo "Deployable services found in manifest:"
+            cat /tmp/all-services.txt | while read -r svc; do echo "  - $svc"; done
             
             # Filter out observability stack services
             SERVICES_TO_DEPLOY=()
@@ -737,6 +741,7 @@ jobs:
               for obs_service in "${OBSERVABILITY_SERVICES[@]}"; do
                 if [ "$service" = "$obs_service" ]; then
                   SKIP=true
+                  echo "Skipping: $service (observability stack)"
                   break
                 fi
               done
