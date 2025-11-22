@@ -94,8 +94,12 @@ public class DatabaseInitializationHostedService(
     )
     {
         logger.LogInformation("Waiting for PostgreSQL to be fully ready...");
-        const int maxRetries = 15;
-        const int retryDelayMs = 8000;
+    
+        var isProduction = environment.IsProduction();
+        var maxRetries = isProduction ? 30 : 15;
+        var initialDelayMs = isProduction ? 10000 : 5000;
+        var baseRetryDelayMs = isProduction ? 10000 : 8000; 
+        await Task.Delay(initialDelayMs, cancellationToken);
 
         for (int retryCount = 1; retryCount <= maxRetries; retryCount++)
         {
@@ -118,23 +122,48 @@ public class DatabaseInitializationHostedService(
             }
             catch (Exception ex)
             {
-                logger.LogWarning(
-                    ex,
-                    "Database initialization attempt {RetryCount} failed: {Message}",
-                    retryCount,
-                    ex.Message
-                );
+                var isConnectionError = ex is NpgsqlException || 
+                                       ex.InnerException is NpgsqlException ||
+                                       ex.Message.Contains("Failed to connect", StringComparison.OrdinalIgnoreCase) ||
+                                       ex.Message.Contains("Connection refused", StringComparison.OrdinalIgnoreCase);
+
+                if (isConnectionError)
+                {
+                    logger.LogWarning(
+                        "Database connection failed (attempt {RetryCount}/{MaxRetries}): {Message}. " +
+                        "This is expected if database is still starting up.",
+                        retryCount,
+                        maxRetries,
+                        ex.Message
+                    );
+                }
+                else
+                {
+                    logger.LogWarning(
+                        ex,
+                        "Database initialization attempt {RetryCount} failed: {Message}",
+                        retryCount,
+                        ex.Message
+                    );
+                }
 
                 if (retryCount < maxRetries)
                 {
-                    logger.LogInformation("Retrying in {Delay} seconds...", retryDelayMs / 1000);
-                    await Task.Delay(retryDelayMs, cancellationToken);
+                   
+                    var delayMs = Math.Min(
+                        baseRetryDelayMs * (int)Math.Pow(1.2, retryCount - 1),
+                        30000
+                    );
+                    await Task.Delay((int)delayMs, cancellationToken);
                 }
                 else
                 {
                     logger.LogError(
-                        "CRITICAL: Cannot initialize database after {MaxRetries} attempts.",
-                        maxRetries
+                        ex,
+                        "CRITICAL: Cannot initialize database after {MaxRetries} attempts. " +
+                        "Total wait time: approximately {TotalWaitMinutes} minutes.",
+                        maxRetries,
+                        (initialDelayMs + baseRetryDelayMs * maxRetries) / 60000.0
                     );
                     throw;
                 }
@@ -150,21 +179,42 @@ public class DatabaseInitializationHostedService(
         logger.LogInformation("Testing PostgreSQL server and database...");
 
         var connectionString = context.Database.GetConnectionString();
-
-        // Parse connection string to get database name and create server connection
+       
         var connectionBuilder = new NpgsqlConnectionStringBuilder(connectionString);
         var databaseName = connectionBuilder.Database;
+        
+        connectionBuilder.Timeout = 10; 
         var serverConnectionString = connectionBuilder.ConnectionString.Replace(
             $"Database={databaseName}",
             "Database=postgres"
         );
 
-        logger.LogInformation("Checking if database '{DatabaseName}' exists...", databaseName);
+        logger.LogInformation(
+            "Checking if database '{DatabaseName}' exists on server '{Host}:{Port}'...",
+            databaseName,
+            connectionBuilder.Host,
+            connectionBuilder.Port
+        );
 
         // Connect to postgres database to check if target database exists
         using var serverConnection = new NpgsqlConnection(serverConnectionString);
-        await serverConnection.OpenAsync(cancellationToken);
-        logger.LogInformation("Connected to PostgreSQL server");
+        
+        try
+        {
+            await serverConnection.OpenAsync(cancellationToken);
+            logger.LogInformation("Connected to PostgreSQL server successfully");
+        }
+        catch (NpgsqlException ex)
+        {
+            logger.LogError(
+                ex,
+                "Failed to connect to PostgreSQL server at '{Host}:{Port}'. " +
+                "This may indicate the database container is still starting up.",
+                connectionBuilder.Host,
+                connectionBuilder.Port
+            );
+            throw;
+        }
 
         // Check if database exists
         using var cmd = new NpgsqlCommand(

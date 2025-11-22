@@ -26,8 +26,10 @@ if (!builder.Environment.IsDevelopment())
 {
     builder.WebHost.ConfigureKestrel(options =>
     {
-        var port = builder.Configuration.GetValue("PORT", 8080);
-
+        var port = builder.Configuration.GetValue<int?>("PORT")
+            ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+            ?? builder.Configuration.GetValue<int?>("Kestrel:Endpoints:WebApi:Url")
+            ?? 8083; 
         options.ListenAnyIP(
             port,
             listenOptions =>
