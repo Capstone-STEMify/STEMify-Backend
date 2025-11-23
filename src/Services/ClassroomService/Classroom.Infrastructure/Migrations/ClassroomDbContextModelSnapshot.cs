@@ -629,6 +629,9 @@ namespace Classroom.Infrastructure.Migrations
                     b.Property<int?>("MaxAttemptAllowed")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("NextAttemptAvailableAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -729,6 +732,9 @@ namespace Classroom.Infrastructure.Migrations
 
                     b.Property<int?>("MaxAttemptAllowed")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime?>("NextAttemptAvailableAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("QuizId")
                         .HasColumnType("integer");

@@ -85,6 +85,9 @@ namespace Resource.Infrastructure.Migrations
                     b.Property<int>("ContentId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("CooldownHours")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("DurationDays")
                         .HasColumnType("integer");
 
@@ -681,6 +684,9 @@ namespace Resource.Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<int>("ContentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("CooldownHours")
                         .HasColumnType("integer");
 
                     b.Property<string>("Description")
