@@ -11,6 +11,7 @@ namespace Resource.Application.Commands.Assignment
         public string Title { get; set; } = string.Empty;
         public decimal PassingScore { get; set; } = 80;
         public int? DurationDays { get; set; }
+        public int? CooldownHours { get; set; }
         public List<CreateAssignmentQuestionModel>? AssignmentQuestions { get; set; }
     }
 
@@ -56,6 +57,13 @@ namespace Resource.Application.Commands.Assignment
             {
                 RuleForEach(x => x.AssignmentQuestions)
                     .SetValidator(new CreateAssignmentQuestModelValidator());
+            });
+
+            When(x => x.CooldownHours.HasValue, () =>
+            {
+                RuleFor(x => x.CooldownHours.Value)
+                    .GreaterThanOrEqualTo(0)
+                    .WithMessage("CooldownHours must be 0 or greater.");
             });
 
             //RuleFor(x => x)

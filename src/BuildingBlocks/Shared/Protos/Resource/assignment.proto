@@ -55,6 +55,7 @@ message CreateAssignmentRequest {
     google.protobuf.Int32Value durationDays = 3;
     repeated assignment_question.CreateAssignmentQuestionRequest questions = 4;
     string title = 5;
+    google.protobuf.Int32Value cooldownHours = 6;
 }
 
 message UpdateAssignmentRequest {
@@ -63,6 +64,7 @@ message UpdateAssignmentRequest {
     google.protobuf.Int32Value durationDays = 3;
     repeated assignment_question.UpdateAssignmentQuestionRequest questions = 4;
     google.protobuf.StringValue title = 5;
+    google.protobuf.Int32Value cooldownHours = 6;
 }
 
 message GetAssignmentRequest {

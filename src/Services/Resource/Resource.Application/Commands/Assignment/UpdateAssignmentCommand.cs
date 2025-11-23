@@ -11,6 +11,7 @@ namespace Resource.Application.Commands.Assignment
         public string? Title { get; set; }
         public decimal? PassingScore { get; set; }
         public int? DurationDays { get; set; }
+        public int? CooldownHours { get; set; }
         public List<UpdateAssignmentQuestionModel> AssignmentQuestions { get; set; } = new();
     }
 
@@ -64,6 +65,13 @@ namespace Resource.Application.Commands.Assignment
                 //        cmd.AssignmentQuestions != null
                 //        && Math.Abs(cmd.AssignmentQuestions.Sum(q => q.Points) - TotalPoints) <= Epsilon)
                 //    .WithMessage($"Sum of all question points must equal {TotalPoints}.");
+            });
+
+            When(x => x.CooldownHours.HasValue, () =>
+            {
+                RuleFor(x => x.CooldownHours.Value)
+                    .GreaterThanOrEqualTo(0)
+                    .WithMessage("CooldownHours must be 0 or greater.");
             });
         }
     }

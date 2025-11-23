@@ -32,6 +32,7 @@ namespace Resource.API.Services
                 DurationDays = request.DurationDays,
                 Description = request.Description,
                 TimeLimitMinutes = request.TimeLimitMinutes,
+                CooldownHours = request.CooldownHours,
             };
 
             var result = await _mediator.Send(command);
@@ -62,6 +63,7 @@ namespace Resource.API.Services
                 PassingMarks = request.PassingMarks,
                 DurationDays = request.DurationDays,
                 TimeLimitMinutes = request.TimeLimitMinutes,
+                CooldownHours = request.CooldownHours,
                 Status = request.Status.ToEnumOrNull<Domain.Enums.ContentStatus>(),
             };
 

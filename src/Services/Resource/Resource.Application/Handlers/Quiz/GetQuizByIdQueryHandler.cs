@@ -37,6 +37,7 @@ namespace Resource.Application.Handlers.Quiz
                 Status = quiz.Content.Status.ToString(),
                 Title = quiz.Title,
                 Description = quiz.Description,
+                CooldownHours = quiz.CooldownHours,
                 ContentId = quiz.ContentId,
                 TotalQuestions = quiz.Questions?.Count ?? 0
             };

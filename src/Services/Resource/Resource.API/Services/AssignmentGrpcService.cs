@@ -28,6 +28,7 @@ namespace Resource.API.Services
                 Title = request.Title,
                 PassingScore = (decimal)request.PassingScore,
                 DurationDays = request.DurationDays,
+                CooldownHours = request.CooldownHours,
                 AssignmentQuestions = request.Questions
                     .Select(q => new CreateAssignmentQuestionModel
                     {
@@ -77,6 +78,7 @@ namespace Resource.API.Services
                 Title = request.Title,
                 PassingScore = (decimal?)request.PassingScore,
                 DurationDays = request.DurationDays,
+                CooldownHours = request.CooldownHours,
                 AssignmentQuestions = request.Questions
                     .Select(q => new UpdateAssignmentQuestionModel
                     {
