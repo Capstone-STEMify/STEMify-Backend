@@ -15,6 +15,7 @@ namespace Classroom.Domain.Entities
         public int? MaxAttemptAllowed { get; set; }
         public int? TimeLimitMinutes { get; set; }
         public int AttemptCount { get; set; }
+        public DateTime? NextAttemptAvailableAt { get; set; }
 
         // Navigation properties
         public virtual ICollection<QuizAttempt> QuizAttempts { get; set; } = [];

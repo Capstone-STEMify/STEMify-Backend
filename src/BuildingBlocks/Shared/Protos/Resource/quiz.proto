@@ -128,6 +128,7 @@ message QuizResponse {
     repeated resource.QuestionResponse questions = 9;
     google.protobuf.Int32Value timeLimitMinutes = 10;
     google.protobuf.Int32Value totalQuestions = 11;
+    google.protobuf.Int32Value cooldownHours = 12;
 }
 
 message PagedQuizList {

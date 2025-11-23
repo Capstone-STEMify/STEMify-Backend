@@ -81,6 +81,7 @@ message GrpcAssignmentModel {
     double passingScore = 5;
     google.protobuf.Int32Value durationDays = 6;
     repeated assignment_question.GrpcAssignmentQuestionModel questions = 7;
+    google.protobuf.Int32Value cooldownHours = 8;
 }
 
 message GrpcAssignment {
