@@ -13,6 +13,7 @@ namespace Resource.Domain.Entities
         public double PassingMarks { get; set; } = 80;
         public int DurationDays { get; set; }
         public int? TimeLimitInMinutes { get; set; }
+        public int? CooldownHours { get; set; }
 
         [ForeignKey("Content")]
         public int ContentId { get; set; }

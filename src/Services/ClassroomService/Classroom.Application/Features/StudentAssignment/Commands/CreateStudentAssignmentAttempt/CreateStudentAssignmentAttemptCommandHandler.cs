@@ -1,4 +1,5 @@
 ﻿using Classroom.Application.Common.Interfaces;
+using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Features.StudentAssignment.Queries.GetAssignmentAttemptById;
 using Classroom.Application.Specifications.StudentAssignment;
 using Classroom.Domain.Entities;
@@ -8,6 +9,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Classroom;
+using Shared.Protos.Resource;
 
 namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStudentAssignmentAttempt
 {
@@ -17,17 +19,20 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
         private readonly ILogger<CreateStudentAssignmentAttemptCommandHandler> _logger;
         private readonly ICloudinaryService _cloudinaryService;
         private readonly IMediator _mediator;
+        private readonly IGrpcAssignmentClient _assignmentClient;
 
         public CreateStudentAssignmentAttemptCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             ICloudinaryService cloudinaryService,
             IMediator mediator,
+            IGrpcAssignmentClient assignmentClient,
             ILogger<CreateStudentAssignmentAttemptCommandHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _cloudinaryService = cloudinaryService;
             _logger = logger;
             _mediator = mediator;
+            _assignmentClient = assignmentClient;
         }
 
         public async Task<GrpcAssignmentAttemptResponse> Handle(CreateStudentAssignmentAttemptCommand request, CancellationToken cancellationToken)
@@ -39,13 +44,16 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
                 _logger.LogWarning("StudentAssignment with Id: {Id} not found", request.StudentAssignmentId);
                 throw new KeyNotFoundException($"StudentAssignment with Id {request.StudentAssignmentId} not found.");
             }
-            if (studentAssignment.MaxAttemptAllowed.HasValue &&
-                studentAssignment.AttemptCount >= studentAssignment.MaxAttemptAllowed.Value)
+
+            // Get the Assignment entity to retrieve CooldownHours
+            var assignment = await _assignmentClient.GetAssignmentByIdAsync(studentAssignment.AssignmentId);
+            if (assignment == null)
             {
-                _logger.LogWarning("Maximum attempts reached for StudentAssignmentId: {StudentAssignmentId}", request.StudentAssignmentId);
-                throw new InvalidOperationException("Maximum attempts reached for this assignment.");
+                _logger.LogWarning("Assignment with Id: {Id} not found", studentAssignment.AssignmentId);
+                throw new KeyNotFoundException($"Assignment with Id {studentAssignment.AssignmentId} not found.");
             }
 
+            // Check due date
             if (studentAssignment.DueDate.HasValue && studentAssignment.DueDate.Value < DateTime.UtcNow)
             {
                 studentAssignment.Status = StudentAssignmentStatus.Expired;
@@ -53,6 +61,65 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
                 throw new InvalidOperationException("Assignment has expired.");
             }
 
+            var now = DateTime.UtcNow;
+
+            // Check attempt limitations with cooldown logic
+            if (studentAssignment.MaxAttemptAllowed.HasValue)
+            {
+                if (studentAssignment.AttemptCount < studentAssignment.MaxAttemptAllowed.Value)
+                {
+                    // Still have attempts available
+                    await CreateAssignmentAttempt(studentAssignment, assignment, request, cancellationToken);
+                }
+                else if (studentAssignment.NextAttemptAvailableAt.HasValue && now >= studentAssignment.NextAttemptAvailableAt.Value)
+                {
+                    // Cooldown finished, allow new attempt
+                    await CreateAssignmentAttempt(studentAssignment, assignment, request, cancellationToken);
+                }
+                else
+                {
+                    // Cooldown not finished or no cooldown set
+                    if (studentAssignment.NextAttemptAvailableAt.HasValue)
+                    {
+                        var timeRemaining = studentAssignment.NextAttemptAvailableAt.Value - now;
+                        _logger.LogWarning("Cooldown period active for StudentAssignmentId: {StudentAssignmentId}. Time remaining: {TimeRemaining}",
+                            request.StudentAssignmentId, timeRemaining);
+                        throw new InvalidOperationException(
+                            $"You must wait {timeRemaining.Hours} hours and {timeRemaining.Minutes} minutes before attempting this assignment again.");
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Maximum attempts reached for StudentAssignmentId: {StudentAssignmentId}", request.StudentAssignmentId);
+                        throw new InvalidOperationException("Maximum attempts reached for this assignment.");
+                    }
+                }
+            }
+            else
+            {
+                // No attempt limit, create attempt
+                await CreateAssignmentAttempt(studentAssignment, assignment, request, cancellationToken);
+            }
+
+            var assignmentAttempts = await _unitOfWork.AssignmentAttempts
+                .FindAsync(a => a.StudentAssignmentId == request.StudentAssignmentId, cancellationToken);
+
+            var lastAttempt = assignmentAttempts.OrderByDescending(a => a.AttemptNumber).FirstOrDefault();
+
+            if (lastAttempt == null)
+            {
+                throw new InvalidOperationException("Failed to create assignment attempt.");
+            }
+
+            var query = new GetAssignmentAttemptByIdQuery { Id = lastAttempt.Id };
+            return await _mediator.Send(query, cancellationToken);
+        }
+
+        private async Task CreateAssignmentAttempt(
+            Domain.Entities.StudentAssignment studentAssignment,
+            GrpcAssignmentModel assignment,
+            CreateStudentAssignmentAttemptCommand request,
+            CancellationToken cancellationToken)
+        {
             var assignmentQuestionAttempts = new List<AssignmentQuestionAttempt>();
             if (request.AssignmentQuestionAttempts != null)
             {
@@ -99,13 +166,20 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
             studentAssignment.AttemptCount++;
             studentAssignment.Status = Domain.Enums.StudentAssignmentStatus.Submitted;
 
+            // Set cooldown if reaching max attempts and cooldown is configured
+            if (studentAssignment.MaxAttemptAllowed.HasValue &&
+                studentAssignment.AttemptCount >= studentAssignment.MaxAttemptAllowed.Value &&
+                assignment.CooldownHours.HasValue)
+            {
+                studentAssignment.NextAttemptAvailableAt = DateTime.UtcNow.AddHours(assignment.CooldownHours.Value);
+                _logger.LogInformation("Cooldown set for StudentAssignmentId: {StudentAssignmentId} until {NextAttemptAvailableAt}",
+                    studentAssignment.Id, studentAssignment.NextAttemptAvailableAt);
+            }
+
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             _logger.LogInformation("Created new assignment attempt for StudentAssignmentId: {StudentAssignmentId}, AttemptNumber: {AttemptNumber}",
                 request.StudentAssignmentId, assignmentAttempt.AttemptNumber);
-
-            var query = new GetAssignmentAttemptByIdQuery { Id = assignmentAttempt.Id };
-            return await _mediator.Send(query, cancellationToken);
         }
     }
 }

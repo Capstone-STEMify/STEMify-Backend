@@ -38,6 +38,7 @@ namespace Resource.Application.Handlers.Quiz
                 TimeLimitInMinutes = request.TimeLimitMinutes,
                 ContentId = content.Id,
                 Description = request.Description,
+                CooldownHours = request.CooldownHours,
             };
 
             await _unitOfWork.Quizzes.AddAsync(quiz, cancellationToken);
@@ -53,6 +54,7 @@ namespace Resource.Application.Handlers.Quiz
                 Title = quiz.Title,
                 Description = quiz.Description,
                 TimeLimitMinutes = quiz.TimeLimitInMinutes,
+                CooldownHours = quiz.CooldownHours,
                 ContentId = quiz.ContentId,
             };
 

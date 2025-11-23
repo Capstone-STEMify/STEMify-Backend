@@ -38,6 +38,7 @@ namespace Resource.Application.Handlers.Assignment
                 Title = request.Title,
                 PassingScore = request.PassingScore,
                 DurationDays = request.DurationDays,
+                CooldownHours = request.CooldownHours,
                 AssignmentQuestions = request.AssignmentQuestions.Select(q => new Domain.Entities.AssignmentQuestion
                 {
                     Type = q.AssignmentQuestionType,
@@ -63,7 +64,8 @@ namespace Resource.Application.Handlers.Assignment
                 Title = assignment.Title,
                 TotalScore = (double)assignment.TotalScore,
                 PassingScore = (double)assignment.PassingScore,
-                DurationDays = assignment.DurationDays ?? 0,
+                DurationDays = assignment.DurationDays,
+                CooldownHours = assignment.CooldownHours,
                 Questions =
                 {
                     assignment.AssignmentQuestions.Select(q => new GrpcAssignmentQuestionModel

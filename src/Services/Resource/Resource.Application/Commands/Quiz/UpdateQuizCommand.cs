@@ -12,6 +12,7 @@ namespace Resource.Application.Commands.Quiz
         public double? PassingMarks { get; set; }
         public int? DurationDays { get; set; }
         public int? TimeLimitMinutes { get; set; }
+        public int? CooldownHours { get; set; }
         public Domain.Enums.ContentStatus? Status { get; set; }
     }
 }
