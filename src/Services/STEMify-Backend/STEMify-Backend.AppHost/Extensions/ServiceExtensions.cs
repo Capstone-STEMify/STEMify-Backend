@@ -240,6 +240,19 @@ namespace STEMifyBackend.AppHost.Extensions
                 ;
             ConfigureObservability(hangfireApiService);
 
+            // Add AI Service (Python FastAPI) as container
+            var aiService = builder
+                .AddContainer("ai-service", "ai-service")
+                .WithDockerfile("../../AIService/Dockerfile", "../../AIService")
+                .WithHttpEndpoint(targetPort: 80, name: "http")
+                .WithExternalHttpEndpoints()
+                .WithEnvironment("RESOURCE_GRPC_ENDPOINT", resourceApiService.GetEndpoint("http").Replace("http://", "").Replace("https://", ""))
+                .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
+                .WithEnvironment("PYTHONUNBUFFERED", "1")
+                .WithEnvironment("PYTHONDONTWRITEBYTECODE", "1")
+                .WaitFor(resourceApiService);
+            ConfigureObservability(aiService);
+
             var apiGateway = builder
                 .AddProject<Projects.ApiGateway>("apigateway")
                 .WithExternalHttpEndpoints()
@@ -249,6 +262,7 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithReference(resourceApiService)
                 .WithReference(notificationApiService)
                 .WithReference(emulatorApiService)
+                .WithReference(aiService)
                 .WaitFor(identityService)
                 .WaitFor(resourceApiService)
                 .WaitFor(classroomService)
@@ -258,6 +272,7 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(cartApiService)
                 .WaitFor(emulatorApiService)
                 .WaitFor(paymentApiService)
+                .WaitFor(aiService)
                 ;
             ConfigureObservability(apiGateway);
 

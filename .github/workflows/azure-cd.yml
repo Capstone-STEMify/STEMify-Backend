@@ -123,6 +123,29 @@ jobs:
       DB_ENABLE_DETAILED_ERRORS: ${{ secrets.DB_ENABLE_DETAILED_ERRORS }}
       # RabbitMQ Configuration
       RABBITMQ_HOST: ${{ secrets.RABBITMQ_HOST }}
+      # AI Service Configuration
+      RESOURCE_GRPC_ENDPOINT: ${{ secrets.RESOURCE_GRPC_ENDPOINT }}
+      RESOURCE_GRPC_USE_TLS: ${{ secrets.RESOURCE_GRPC_USE_TLS }}
+      RESOURCE_GRPC_CERT_PATH: ${{ secrets.RESOURCE_GRPC_CERT_PATH }}
+      RESOURCE_GRPC_OVERRIDE_AUTHORITY: ${{ secrets.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
+      LLM_TEMPERATURE: ${{ secrets.LLM_TEMPERATURE }}
+      LLM_MAX_TOKENS: ${{ secrets.LLM_MAX_TOKENS }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      DEEPSEEK_BASE_URL: ${{ secrets.DEEPSEEK_BASE_URL }}
+      DEEPSEEK_MODEL: ${{ secrets.DEEPSEEK_MODEL }}
+      QDRANT_URL: ${{ secrets.QDRANT_URL }}
+      QDRANT_GRPC_URL: ${{ secrets.QDRANT_GRPC_URL }}
+      QDRANT_COLLECTION: ${{ secrets.QDRANT_COLLECTION }}
+      EMBEDDING_MODEL: ${{ secrets.EMBEDDING_MODEL }}
+      EMBEDDING_DEVICE: ${{ secrets.EMBEDDING_DEVICE }}
+      EMBEDDING_BATCH_SIZE: ${{ secrets.EMBEDDING_BATCH_SIZE }}
+      CONTENT_GENERATION_SYSTEM_PROMPT: ${{ secrets.CONTENT_GENERATION_SYSTEM_PROMPT }}
+      CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE: ${{ secrets.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}
+      ENVIRONMENT: ${{ secrets.ENVIRONMENT }}
+      LOG_LEVEL: ${{ secrets.LOG_LEVEL }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -345,6 +368,30 @@ jobs:
           # Database Options (optional)
           set_secret "DB_ENABLE_SENSITIVE_LOGGING" "${DB_ENABLE_SENSITIVE_LOGGING:-false}" false true
           set_secret "DB_ENABLE_DETAILED_ERRORS" "${DB_ENABLE_DETAILED_ERRORS:-false}" false true
+          
+          # AI Service Configuration (optional)
+          set_secret "RESOURCE_GRPC_ENDPOINT" "${RESOURCE_GRPC_ENDPOINT:-resource-api:5003}" false true
+          set_secret "RESOURCE_GRPC_USE_TLS" "${RESOURCE_GRPC_USE_TLS:-false}" false true
+          set_secret "RESOURCE_GRPC_CERT_PATH" "${RESOURCE_GRPC_CERT_PATH:-}" false false
+          set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-}" false false
+          set_secret "OPENAI_API_KEY" "${OPENAI_API_KEY:-}" false false
+          set_secret "OPENAI_BASE_URL" "${OPENAI_BASE_URL:-https://api.openai.com/v1}" false true
+          set_secret "LLM_MODEL" "${LLM_MODEL:-gpt-4o-mini}" false true
+          set_secret "LLM_TEMPERATURE" "${LLM_TEMPERATURE:-0.7}" false true
+          set_secret "LLM_MAX_TOKENS" "${LLM_MAX_TOKENS:-2000}" false true
+          set_secret "DEEPSEEK_API_KEY" "${DEEPSEEK_API_KEY:-}" false false
+          set_secret "DEEPSEEK_BASE_URL" "${DEEPSEEK_BASE_URL:-https://api.deepseek.com/v1}" false true
+          set_secret "DEEPSEEK_MODEL" "${DEEPSEEK_MODEL:-deepseek-chat}" false true
+          set_secret "QDRANT_URL" "${QDRANT_URL:-http://localhost:6333}" false true
+          set_secret "QDRANT_GRPC_URL" "${QDRANT_GRPC_URL:-http://localhost:6334}" false true
+          set_secret "QDRANT_COLLECTION" "${QDRANT_COLLECTION:-classroom_insights}" false true
+          set_secret "EMBEDDING_MODEL" "${EMBEDDING_MODEL:-paraphrase-multilingual-MiniLM-L12-v2}" false true
+          set_secret "EMBEDDING_DEVICE" "${EMBEDDING_DEVICE:-cpu}" false true
+          set_secret "EMBEDDING_BATCH_SIZE" "${EMBEDDING_BATCH_SIZE:-32}" false true
+          set_secret "CONTENT_GENERATION_SYSTEM_PROMPT" "${CONTENT_GENERATION_SYSTEM_PROMPT:-You are a helpful educational designer.}" false true
+          set_secret "CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE" "${CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE:-}" false false
+          set_secret "ENVIRONMENT" "${ENVIRONMENT:-Production}" false true
+          set_secret "LOG_LEVEL" "${LOG_LEVEL:-INFO}" false true
           
           # System variables
           echo ""
