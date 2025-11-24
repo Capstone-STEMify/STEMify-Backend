@@ -37,10 +37,6 @@ async def test_ingestion():
     # Load mock data
     print("\n1. Loading mock data...")
     data = get_mock_classroom_data()
-    print(f"   [OK] Loaded data for classroom: {data['classroom']['name']}")
-    print(f"   [OK] Students: {len(data['students'])}")
-    print(f"   [OK] Quiz attempts: {len(data['quizzes']['quiz_attempts'])}")
-    print(f"   [OK] Assignment attempts: {len(data['assignments']['assignment_attempts'])}")
     
     # Initialize components
     print("\n2. Initializing components...")

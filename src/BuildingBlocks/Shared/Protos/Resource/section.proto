@@ -46,10 +46,10 @@ service SectionService {
 }
 
 enum SectionStatus {
-    DRAFT = 0;
-    PUBLISHED = 1;
-    ARCHIVED = 2;
-    DELETED = 3;
+    SECTION_STATUS_DRAFT = 0;
+    SECTION_STATUS_PUBLISHED = 1;
+    SECTION_STATUS_ARCHIVED = 2;
+    SECTION_STATUS_DELETED = 3;
 }
 
 message Section {
