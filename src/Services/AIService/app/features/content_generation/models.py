@@ -11,13 +11,15 @@ from pydantic import BaseModel, Field
 class LessonSectionRequest(BaseModel):
     """
     Request model for generating a new lesson section.
-
-    Hiện tại luôn dùng mock lesson, nhưng model sẵn sàng
-    để sau này truyền lesson_id thật.
     """
-    use_mock_lesson: bool = Field(
-        default=True,
-        description="Whether to use mock lesson data (currently always True).",
+
+    lesson_id: Optional[str] = Field(
+        default=None,
+        description="Identifier of the lesson to extend. None falls back to mock repository.",
+    )
+    force_mock: bool = Field(
+        default=False,
+        description="Force using mock repository regardless of lesson_id (useful for testing).",
     )
 
 
@@ -38,5 +40,9 @@ class LessonSectionResponse(BaseModel):
     """API response wrapper for generated lesson section."""
 
     section: GeneratedLessonSection
-    provider: str = Field(default="DeepSeek", description="LLM provider used")
-    model: str = Field(default="deepseek-chat", description="Model name used")
+    provider: str = Field(default="llm-remote", description="LLM provider used")
+    model: str = Field(default="gpt-4o-mini", description="Model name used")
+    is_fallback_data: bool = Field(
+        default=False,
+        description="True if fallback mock data was used instead of real gRPC data",
+    )

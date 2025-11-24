@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     NEO4J_USER: str = "neo4j"
     NEO4J_PASSWORD: str = "password"
     
+    # Service endpoints
+    RESOURCE_GRPC_ENDPOINT: str = "localhost:7003"
+    RESOURCE_GRPC_USE_TLS: bool = True
+    RESOURCE_GRPC_CERT_PATH: Optional[str] = None
+    RESOURCE_GRPC_OVERRIDE_AUTHORITY: Optional[str] = "localhost"
+
     # Embeddings
     EMBEDDING_MODEL: str = "paraphrase-multilingual-MiniLM-L12-v2"
     EMBEDDING_DEVICE: str = "cpu"  # "cpu" or "cuda"
@@ -35,6 +41,10 @@ class Settings(BaseSettings):
     LLM_MODEL: str = "gpt-4o-mini"
     LLM_TEMPERATURE: float = 0.7
     LLM_MAX_TOKENS: int = 2000
+    
+    # Content Generation Prompts
+    CONTENT_GENERATION_SYSTEM_PROMPT: str = "You are a helpful educational designer."
+    CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE: Optional[str] = None  
 
     # DeepSeek 
     DEEPSEEK_API_KEY: Optional[str] = None
