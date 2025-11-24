@@ -24,24 +24,42 @@ builder.AddServiceDefaults();
 
 if (!builder.Environment.IsDevelopment())
 {
-    builder.WebHost.ConfigureKestrel(options =>
+
+    var urls = builder.Configuration["ASPNETCORE_URLS"];
+    if (string.IsNullOrEmpty(urls))
     {
-        var port = builder.Configuration.GetValue("PORT", 8080);
-
-        options.ListenAnyIP(
-            port,
-            listenOptions =>
-            {
-                listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-
-                listenOptions.UseConnectionLogging();
-            }
-        );
-        options.Limits.MaxConcurrentConnections = 1000;
-        options.Limits.MaxConcurrentUpgradedConnections = 100;
-        options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
-        options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
-    });
+        builder.WebHost.ConfigureKestrel(options =>
+        {
+            var port = builder.Configuration.GetValue<int?>("PORT")
+                ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+                ?? builder.Configuration.GetValue<int?>("Kestrel:Endpoints:Http:Url")
+                ?? 8084;
+            
+            options.ListenAnyIP(
+                port,
+                listenOptions =>
+                {
+                    listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+                    listenOptions.UseConnectionLogging();
+                }
+            );
+            options.Limits.MaxConcurrentConnections = 1000;
+            options.Limits.MaxConcurrentUpgradedConnections = 100;
+            options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
+            options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+        });
+    }
+    else
+    {
+        
+        builder.WebHost.ConfigureKestrel(options =>
+        {
+            options.Limits.MaxConcurrentConnections = 1000;
+            options.Limits.MaxConcurrentUpgradedConnections = 100;
+            options.Limits.MaxRequestBodySize = 30_000_000; 
+            options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+        });
+    }
 }
 
 builder.Services.AddControllers();
@@ -143,8 +161,25 @@ builder.Services.AddCors(options =>
         policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
     });
 });
+
+var dataProtectionKeysPath = Environment.GetEnvironmentVariable("ASPNETCORE_DATA_PROTECTION_KEYS_PATH") 
+    ?? "/tmp/keys";
+var keysDirectory = new DirectoryInfo(dataProtectionKeysPath);
+
+if (!keysDirectory.Exists)
+{
+    try
+    {
+        keysDirectory.Create();
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Warning: Could not create Data Protection keys directory at {dataProtectionKeysPath}: {ex.Message}");
+    }
+}
+
 builder.Services.AddDataProtection()
-    .PersistKeysToFileSystem(new DirectoryInfo(@"/app/keys"))
+    .PersistKeysToFileSystem(keysDirectory)
     .SetApplicationName("Stemify.Identity");
 
 builder

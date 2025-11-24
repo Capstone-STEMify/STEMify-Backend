@@ -29,12 +29,17 @@ class Settings(BaseSettings):
     EMBEDDING_DEVICE: str = "cpu"  # "cpu" or "cuda"
     EMBEDDING_BATCH_SIZE: int = 32
     
-    # LLM - Remote (OpenAI)
+    # LLM - Remote (OpenAI-compatible)
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_BASE_URL: str = "https://api.openai.com/v1"
     LLM_MODEL: str = "gpt-4o-mini"
     LLM_TEMPERATURE: float = 0.7
     LLM_MAX_TOKENS: int = 2000
+
+    # DeepSeek 
+    DEEPSEEK_API_KEY: Optional[str] = None
+    DEEPSEEK_BASE_URL: str = "https://api.deepseek.com/v1"
+    DEEPSEEK_MODEL: str = "deepseek-chat"
     
     # LLM - Local (Ollama)
     OLLAMA_BASE_URL: str = "http://localhost:11434"
@@ -79,6 +84,14 @@ class Settings(BaseSettings):
     # gRPC
     GRPC_PORT: int = 5010
     GRPC_HOST: str = "0.0.0.0"
+    
+    # Decision Point (Query Complexity & Routing)
+    DECISION_POINT_ENABLED: bool = True
+    COMPLEXITY_SIMPLE_THRESHOLD: float = 0.4  # Score below this is simple
+    COMPLEXITY_COMPLEX_THRESHOLD: float = 0.6  # Score above this is complex
+    COMPLEXITY_WORD_COUNT_SIMPLE: int = 20  # Queries with fewer words are more likely simple
+    COMPLEXITY_WORD_COUNT_COMPLEX: int = 30  # Queries with more words are more likely complex
+    DECISION_DEFAULT_TO_SIMPLE: bool = True  # Default unknown complexity to simple path
     
     class Config:
         env_file = ".env"
