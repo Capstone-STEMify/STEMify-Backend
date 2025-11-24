@@ -15,42 +15,31 @@ public class Program
     public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-        
-        var urls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
-        if (!builder.Environment.IsDevelopment() && !string.IsNullOrEmpty(urls))
-        {
-            // ASPNETCORE_URLS is set, configure limits only (port binding handled by ASP.NET Core)
-            builder.WebHost.ConfigureKestrel(options =>
-            {
-                options.Limits.MaxConcurrentConnections = 1000;
-                options.Limits.MaxConcurrentUpgradedConnections = 100;
-                options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
-                options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
-                options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
-            });
-        }
-        
-        builder.AddServiceDefaults();
-        
-        // If ASPNETCORE_URLS is not set and not in development, configure port manually
-        if (!builder.Environment.IsDevelopment() && string.IsNullOrEmpty(urls))
-        {
-            builder.WebHost.ConfigureKestrel(options =>
-            {
-                var port = builder.Configuration.GetValue<int?>("PORT")
-                    ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
-                    ?? builder.Configuration.GetValue<int?>("Kestrel:Endpoints:WebApi:Url")
-                    ?? 8082;
 
-                options.ListenAnyIP(
-                    port,
-                    listenOptions =>
-                    {
-                        // Enable HTTP/2 without TLS for Azure Container Apps gRPC
-                        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-                        listenOptions.UseConnectionLogging();
-                    }
-                );
+        builder.AddServiceDefaults();
+
+        if (!builder.Environment.IsDevelopment())
+        {
+            builder.WebHost.ConfigureKestrel(options =>
+            {
+                var urls = builder.Configuration["ASPNETCORE_URLS"];
+
+                if (string.IsNullOrEmpty(urls))
+                {
+                    var port = builder.Configuration.GetValue<int?>("PORT")
+                        ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+                        ?? builder.Configuration.GetValue<int?>("Kestrel:Endpoints:Http:Url")
+                        ?? 8082;
+
+                    options.ListenAnyIP(
+                        port,
+                        listenOptions =>
+                        {
+                            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+                            listenOptions.UseConnectionLogging();
+                        }
+                    );
+                }
 
                 options.Limits.MaxConcurrentConnections = 1000;
                 options.Limits.MaxConcurrentUpgradedConnections = 100;
