@@ -182,6 +182,7 @@ message GrpcClassroomStatisticResponse {
 	GrpcQuizStatistic quizStatistic = 1;
 	GrpcAssignmentStatistic assignmentStatistic = 2;
 	repeated GrpcUngradedAssignment ungradedAssignments = 3;
+	repeated GrpcCourseStatistic courseStats = 4;
 }
 
 message GrpcQuizStatistic {
@@ -200,4 +201,31 @@ message GrpcUngradedAssignment {
 	int32 studentAssignmentId = 1;
 	string studentName = 2;
 	string assignmentTitle = 3;
+}
+
+message GrpcCourseStatistic {
+	int32 id = 1;
+	string name = 2;
+	GrpcDetailedQuizStatistic quizStats = 3;
+	GrpcDetailedAssignmentStatistic assignmentStats = 4;
+}
+
+message GrpcDetailedQuizStatistic {
+	double mean = 1;
+	double median = 2;
+	double min = 3;
+	double max = 4;
+	double q1 = 5;
+	double q3 = 6;
+	repeated double outliers = 7;
+}
+
+message GrpcDetailedAssignmentStatistic {
+	double mean = 1;
+	double median = 2;
+	double min = 3;
+	double max = 4;
+	double q1 = 5;
+	double q3 = 6;
+	repeated double outliers = 7;
 }
