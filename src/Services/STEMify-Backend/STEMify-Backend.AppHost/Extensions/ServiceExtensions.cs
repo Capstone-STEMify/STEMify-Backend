@@ -47,13 +47,14 @@ namespace STEMifyBackend.AppHost.Extensions
             //     .WaitFor(postgres);
 
             // Add RabbitMQ for messaging (required for Payment Service Saga pattern)
+            IResourceBuilder<IResourceWithConnectionString> rabbitmqReference;
             if ( builder.Environment.IsProduction() )
             {
                 var cloudAmqpUrl = builder.Configuration["RabbitMQ:Url"]
         ?? Environment.GetEnvironmentVariable("RABBITMQ_URL")
         ?? throw new InvalidOperationException("RabbitMQ URL not configured.");
 
-    rabbitmqReference = builder.AddConnectionString("messaging", cloudAmqpUrl);
+              rabbitmqReference = builder.AddConnectionString("messaging", cloudAmqpUrl);
             }
             else
             {
@@ -284,9 +285,7 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(notificationApiService)
                 .WaitFor(productApiService)
                 .WaitFor(orderApiService)
-                .WaitFor(cartApiService)
                 .WaitFor(emulatorApiService)
-                .WaitFor(paymentApiService)
                 .WaitFor(aiService)
                 ;
             ConfigureObservability(apiGateway);
