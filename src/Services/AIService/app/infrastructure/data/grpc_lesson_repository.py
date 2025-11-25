@@ -13,10 +13,10 @@ from app.core.data.lesson_repository import LessonRepository
 from app.core.data.models import LessonDto, LessonSectionDto
 from app.infrastructure.data.mock_lesson_repository import MockLessonRepository
 
-from Resource import lesson_pb2
-from Resource import lesson_pb2_grpc
-from Resource import section_pb2
-from Resource import section_pb2_grpc
+from app.grpc.generated.Resource import lesson_pb2
+from app.grpc.generated.Resource import lesson_pb2_grpc
+from app.grpc.generated.Resource import section_pb2
+from app.grpc.generated.Resource import section_pb2_grpc
 
 logger = logging.getLogger(__name__)
 

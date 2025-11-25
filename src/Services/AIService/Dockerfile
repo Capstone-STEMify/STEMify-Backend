@@ -50,16 +50,18 @@ RUN --mount=type=cache,target=/root/.cache/pip \
         aiofiles==24.1.0 && \
     echo "=== Base dependencies installed successfully ==="
 
-# Install torch and sentence-transformers separately with detailed logging
+# Install torch CPU-only version to avoid CUDA dependencies (saves ~600MB)
+# If GPU is needed, remove --index-url and install CUDA version
 RUN --mount=type=cache,target=/root/.cache/pip \
-    echo "=== Starting torch installation (this may take several minutes) ===" && \
+    echo "=== Starting torch CPU-only installation (this may take several minutes) ===" && \
     pip install --no-cache-dir \
         --timeout=600 \
         --retries=10 \
         --verbose \
         --progress-bar=on \
+        --index-url https://download.pytorch.org/whl/cpu \
         torch==2.9.1 && \
-    echo "=== Torch installed successfully ===" && \
+    echo "=== Torch CPU-only installed successfully ===" && \
     echo "=== Starting sentence-transformers installation ===" && \
     pip install --no-cache-dir \
         --timeout=300 \

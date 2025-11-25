@@ -23,7 +23,7 @@ import logging
 
 # Import project modules
 try:
-    from tests.fixtures.mock_classroom_data import get_mock_lec_sec_data
+    from app.infrastructure.data.fixtures.mock_lesson_data import get_mock_lec_sec_data
     from app.core.rag.document_processor import DocumentProcessor
     from app.core.embedding.pipeline import EmbeddingPipeline
     from app.core.vector_store import VectorStoreClient

@@ -245,10 +245,14 @@ namespace STEMifyBackend.AppHost.Extensions
                 .AddDockerfile("ai-service", "../../AIService")
                 .WithHttpEndpoint(targetPort: 80, name: "http")
                 .WithExternalHttpEndpoints()
-                .WithEnvironment("RESOURCE_GRPC_ENDPOINT", $"{resourceApiService.GetEndpoint("http")}".Replace("http://", "").Replace("https://", ""))
+                // gRPC endpoint: use service name in container, port 5003 for gRPC
+                .WithEnvironment("RESOURCE_GRPC_ENDPOINT", "resource-api:5003")
                 .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
                 .WithEnvironment("PYTHONUNBUFFERED", "1")
                 .WithEnvironment("PYTHONDONTWRITEBYTECODE", "1")
+                // LLM API Keys (set via environment variables or user secrets)
+                .WithEnvironment("OPENAI_API_KEY", Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? "")
+                .WithEnvironment("DEEPSEEK_API_KEY", Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY") ?? "")
                 .WaitFor(resourceApiService);
             ConfigureObservability(aiService);
 

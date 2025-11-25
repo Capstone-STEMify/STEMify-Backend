@@ -1,13 +1,13 @@
 """
 Mock lesson repository
-Uses existing test fixture to provide lesson data until real data source is wired.
+Uses mock fixture to provide lesson data until real data source is wired.
 """
 
 from typing import Optional
 
 from app.core.data.lesson_repository import LessonRepository
 from app.core.data.models import LessonDto, LessonSectionDto
-from tests.fixtures.mock_classroom_data import get_mock_lec_sec_data
+from app.infrastructure.data.fixtures.mock_lesson_data import get_mock_lec_sec_data
 
 
 class MockLessonRepository(LessonRepository):
