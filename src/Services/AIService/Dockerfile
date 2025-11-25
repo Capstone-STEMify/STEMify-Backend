@@ -1,5 +1,5 @@
 # Multi-stage build for Python AI Service
-FROM python:3.11-slim as builder
+FROM python:3.11-slim AS builder
 
 WORKDIR /app
 
@@ -11,12 +11,63 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements first for better caching
-COPY src/Services/AIService/requirements.txt .
-COPY src/Services/AIService/requirements-dev.txt .
+COPY requirements.txt .
+COPY requirements-dev.txt .
 
-# Install Python dependencies
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+# Upgrade pip first with verbose logging
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --no-cache-dir --upgrade pip --verbose && \
+    echo "=== Pip upgraded successfully ==="
+
+# Install base dependencies first (without torch-heavy packages)
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --no-cache-dir \
+        --timeout=300 \
+        --retries=5 \
+        --verbose \
+        --progress-bar=on \
+        fastapi==0.115.0 \
+        uvicorn[standard]==0.32.0 \
+        python-multipart==0.0.18 \
+        grpcio==1.76.0 \
+        grpcio-tools==1.76.0 \
+        grpcio-status==1.76.0 \
+        protobuf==6.31.1 \
+        langchain>=0.3.4 \
+        langchain-openai==0.2.0 \
+        langchain-community>=0.3.3 \
+        openai>=1.54.0 \
+        httpx>=0.27.0 \
+        qdrant-client==1.11.0 \
+        neo4j>=5.25.0 \
+        langchain-neo4j==0.1.0 \
+        cohere==4.47 \
+        networkx==3.2.1 \
+        pydantic>=2.10.0 \
+        pydantic-settings>=2.6.0 \
+        python-dotenv==1.0.1 \
+        structlog==24.2.0 \
+        aiofiles==24.1.0 && \
+    echo "=== Base dependencies installed successfully ==="
+
+# Install torch and sentence-transformers separately with detailed logging
+RUN --mount=type=cache,target=/root/.cache/pip \
+    echo "=== Starting torch installation (this may take several minutes) ===" && \
+    pip install --no-cache-dir \
+        --timeout=600 \
+        --retries=10 \
+        --verbose \
+        --progress-bar=on \
+        torch==2.9.1 && \
+    echo "=== Torch installed successfully ===" && \
+    echo "=== Starting sentence-transformers installation ===" && \
+    pip install --no-cache-dir \
+        --timeout=300 \
+        --retries=5 \
+        --verbose \
+        --progress-bar=on \
+        sentence-transformers==3.0.0 && \
+    echo "=== All dependencies installed successfully ==="
 
 # Runtime stage
 FROM python:3.11-slim
@@ -33,8 +84,8 @@ COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/pytho
 COPY --from=builder /usr/local/bin /usr/local/bin
 
 # Copy application code
-COPY src/Services/AIService/app ./app
-# COPY src/Services/AIService/proto ./proto
+COPY app ./app
+# COPY proto ./proto
 
 # Create non-root user
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app

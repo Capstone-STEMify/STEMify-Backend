@@ -1,4 +1,4 @@
-name: 🚀 Deploy STEMify to Azure
+name: Deploy STEMify to Azure
 
 on:
   push:
