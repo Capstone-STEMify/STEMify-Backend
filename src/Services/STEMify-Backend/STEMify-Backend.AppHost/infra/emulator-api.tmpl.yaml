@@ -59,8 +59,8 @@ properties:
             value: {{ .Env.CLOUDINARY_APIKEY }}
           - name: Cloudinary__ApiSecret
             value: {{ .Env.CLOUDINARY_APISECRET }}
-          - name: OTEL_EXPORTER_OTLP_ENDPOINT
-            value: {{ if .Env.OTEL_EXPORTER_OTLP_ENDPOINT }}{{ .Env.OTEL_EXPORTER_OTLP_ENDPOINT }}{{ else }}http://otelcollector:4317{{ end }}
+          # - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          #   value: {{ if .Env.OTEL_EXPORTER_OTLP_ENDPOINT }}{{ .Env.OTEL_EXPORTER_OTLP_ENDPOINT }}{{ else }}http://otelcollector:4317{{ end }}
           - name: OTEL_EXPORTER_OTLP_PROTOCOL
             value: grpc
           - name: OTEL_SERVICE_NAME
