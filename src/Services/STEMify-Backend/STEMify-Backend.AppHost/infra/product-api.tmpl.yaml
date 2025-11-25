@@ -41,9 +41,9 @@ properties:
           - name: ConnectionStrings__stemifyproduct
             secretRef: connectionstrings--stemifyproduct
           - name: GrpcIdentityUrl
-            value: http://identity-api:8083
+            value: https://identity-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: GrpcResourceUrl
-            value: http://resource-api:8082
+            value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: RabbitMq__Url
             value: {{ .Env.RABBITMQ_URL }}
           - name: ASPNETCORE_ENVIRONMENT

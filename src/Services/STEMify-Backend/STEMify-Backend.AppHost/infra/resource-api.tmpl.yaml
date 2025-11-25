@@ -43,7 +43,7 @@ properties:
           - name: ConnectionStrings__stemifyresource
             secretRef: connectionstrings--stemifyresource
           - name: GrpcIdentityUrl
-            value: http://identity-api:8083
+            value: https://identity-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ClientApp
             value: {{ if .Env.CLIENT_APP_URL }}{{ .Env.CLIENT_APP_URL }}{{ else }}https://localhost:3000{{ end }}
           - name: RabbitMq__Url
@@ -57,7 +57,7 @@ properties:
           - name: Kestrel__Endpoints__Grpc__Protocols
             value: Http2
           - name: Kestrel__Endpoints__Grpc__Url
-            value: http://+:5003
+            value: http://+:8082
           - name: RedisConfig__Host
             value: {{ if .Env.REDIS_HOST }}{{ .Env.REDIS_HOST }}{{ else }}localhost{{ end }}
           - name: RedisConfig__Port

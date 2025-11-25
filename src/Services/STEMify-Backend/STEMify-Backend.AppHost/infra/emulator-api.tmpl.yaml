@@ -50,37 +50,23 @@ properties:
           - name: RedisConfig__Ssl
             value: {{ if .Env.REDIS_SSL }}{{ .Env.REDIS_SSL }}{{ else }}false{{ end }}
           - name: GrpcIdentityUrl
-            value: http://identity-api:8083
+            value: https://identity-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: GrpcResourceUrl
-            value: http://resource-api:5003
+            value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: Cloudinary__CloudName
             value: {{ .Env.CLOUDINARY_CLOUDNAME }}
           - name: Cloudinary__ApiKey
             value: {{ .Env.CLOUDINARY_APIKEY }}
           - name: Cloudinary__ApiSecret
             value: {{ .Env.CLOUDINARY_APISECRET }}
-          - name: QDRANT_URL
-            value: {{ if .Env.QDRANT_URL }}{{ .Env.QDRANT_URL }}{{ else }}http://qdrant:6333{{ end }}
-          - name: QDRANT_GRPC_URL
-            value: {{ if .Env.QDRANT_GRPC_URL }}{{ .Env.QDRANT_GRPC_URL }}{{ else }}http://qdrant:6334{{ end }}
-          - name: QDRANT_COLLECTION
-            value: {{ if .Env.QDRANT_COLLECTION }}{{ .Env.QDRANT_COLLECTION }}{{ else }}classroom_insights{{ end }}
-          - name: OPENAI_API_KEY
-            value: {{ if .Env.OPENAI_API_KEY }}{{ .Env.OPENAI_API_KEY }}{{ else }}{{ end }}
-          - name: OPENAI_BASE_URL
-            value: {{ if .Env.OPENAI_BASE_URL }}{{ .Env.OPENAI_BASE_URL }}{{ else }}https://api.openai.com/v1{{ end }}
-          - name: EMBEDDING_MODEL
-            value: {{ if .Env.EMBEDDING_MODEL }}{{ .Env.EMBEDDING_MODEL }}{{ else }}paraphrase-multilingual-MiniLM-L12-v2{{ end }}
-          - name: LLM_MODEL
-            value: {{ if .Env.LLM_MODEL }}{{ .Env.LLM_MODEL }}{{ else }}gpt-4o-mini{{ end }}
-          - name: LLM_TEMPERATURE
-            value: {{ if .Env.LLM_TEMPERATURE }}{{ .Env.LLM_TEMPERATURE }}{{ else }}0.7{{ end }}
-          - name: LLM_MAX_TOKENS
-            value: {{ if .Env.LLM_MAX_TOKENS }}{{ .Env.LLM_MAX_TOKENS }}{{ else }}2000{{ end }}
-          - name: LOG_LEVEL
-            value: {{ if .Env.LOG_LEVEL }}{{ .Env.LOG_LEVEL }}{{ else }}INFO{{ end }}
-          - name: ENVIRONMENT
-            value: {{ if .Env.ENVIRONMENT }}{{ .Env.ENVIRONMENT }}{{ else }}Production{{ end }}
+          - name: OTEL_EXPORTER_OTLP_ENDPOINT
+            value: {{ if .Env.OTEL_EXPORTER_OTLP_ENDPOINT }}{{ .Env.OTEL_EXPORTER_OTLP_ENDPOINT }}{{ else }}http://otelcollector:4317{{ end }}
+          - name: OTEL_EXPORTER_OTLP_PROTOCOL
+            value: grpc
+          - name: OTEL_SERVICE_NAME
+            value: emulator-service
+          - name: OTEL_RESOURCE_ATTRIBUTES
+            value: service.name=emulator-service,service.version=1.0.0
         probes:
           - type: Readiness
             httpGet:

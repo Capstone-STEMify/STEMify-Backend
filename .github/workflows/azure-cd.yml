@@ -146,6 +146,8 @@ jobs:
       CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE: ${{ secrets.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}
       ENVIRONMENT: ${{ secrets.ENVIRONMENT }}
       LOG_LEVEL: ${{ secrets.LOG_LEVEL }}
+      MONGODB_CONNECTION_STRING: ${{ secrets.MONGODB_CONNECTION_STRING }}
+      EMULATOR_MONGODB_DATABASE: ${{ secrets.EMULATOR_MONGODB_DATABASE }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -392,6 +394,8 @@ jobs:
           set_secret "CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE" "${CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE:-}" false false
           set_secret "ENVIRONMENT" "${ENVIRONMENT:-Production}" false true
           set_secret "LOG_LEVEL" "${LOG_LEVEL:-INFO}" false true
+          set_secret "MONGODB_CONNECTION_STRING" "${MONGODB_CONNECTION_STRING:-mongodb://root:mongopw@mongo}" false true
+          set_secret "EMULATOR_MONGODB_DATABASE" "${EMULATOR_MONGODB_DATABASE:-stemify_emulator}" false true
           
           # System variables
           echo ""
