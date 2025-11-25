@@ -135,11 +135,7 @@ public static class DependencyInjection
                     .EnableUserInfoEndpointPassthrough()
                     .EnableEndSessionEndpointPassthrough();
 
-                // Disable access token encryption in development
-                if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
-                {
-                    options.DisableAccessTokenEncryption();
-                }
+                options.DisableAccessTokenEncryption();
             })
             .AddValidation(options =>
             {
