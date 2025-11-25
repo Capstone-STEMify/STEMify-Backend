@@ -30,8 +30,10 @@ properties:
             value: {{ if .Env.RESOURCE_GRPC_ENDPOINT }}{{ .Env.RESOURCE_GRPC_ENDPOINT }}{{ else }}resource-api:5003{{ end }}
           - name: RESOURCE_GRPC_USE_TLS
             value: {{ if .Env.RESOURCE_GRPC_USE_TLS }}{{ .Env.RESOURCE_GRPC_USE_TLS }}{{ else }}false{{ end }}
-          #- name: RESOURCE_GRPC_CERT_PATH
-          #  value: {{ if .Env.RESOURCE_GRPC_CERT_PATH }}{{ .Env.RESOURCE_GRPC_CERT_PATH }}{{ else }}{{ end }}
+          {{- if .Env.RESOURCE_GRPC_CERT_PATH }}
+          - name: RESOURCE_GRPC_CERT_PATH
+            value: {{ .Env.RESOURCE_GRPC_CERT_PATH }}
+          {{- end }}
           - name: RESOURCE_GRPC_OVERRIDE_AUTHORITY
             value: {{ if .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ else }}{{ end }}
           # LLM Configuration

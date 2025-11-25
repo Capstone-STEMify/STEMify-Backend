@@ -58,8 +58,6 @@ properties:
             value: '{{ targetPortOrDefault 8082 }}'
           - name: GRPC_PORT
             value: '5082'
-          - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8082 }}
           - name: RedisConfig__Host
             value: {{ if .Env.REDIS_HOST }}{{ .Env.REDIS_HOST }}{{ else }}localhost{{ end }}
           - name: RedisConfig__Port
