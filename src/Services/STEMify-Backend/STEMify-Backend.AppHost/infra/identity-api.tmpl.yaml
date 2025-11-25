@@ -86,16 +86,6 @@ properties:
         value: ''
       - name: ASPNETCORE_ENVIRONMENT
         value: Production
-      - name: ASPNETCORE_URLS
-        value: http://+:{{ targetPortOrDefault 8083 }}
-      - name: Kestrel__Endpoints__WebApi__Protocols
-        value: Http1
-      - name: Kestrel__Endpoints__WebApi__Url
-        value: http://+:{{ targetPortOrDefault 8083 }}
-      - name: Kestrel__Endpoints__Grpc__Protocols
-        value: Http2
-      - name: Kestrel__Endpoints__Grpc__Url
-        value: http://+:5002
         # Add health probes to ensure proper startup order
         # probes:
         #   - type: Startup

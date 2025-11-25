@@ -51,9 +51,9 @@ properties:
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: ASPNETCORE_HTTP_PORTS
-            value: '{{ 8082 }}'
+            value: '{{ targetPortOrDefault 8082 }}'
           - name: ASPNETCORE_URLS
-            value: http://+:{{ 8082 }}
+            value: http://+:{{ targetPortOrDefault 8082 }}
           - name: RedisConfig__Host
             value: {{ if .Env.REDIS_HOST }}{{ .Env.REDIS_HOST }}{{ else }}localhost{{ end }}
           - name: RedisConfig__Port

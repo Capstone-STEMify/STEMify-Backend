@@ -1,18 +1,9 @@
-﻿using Aspire.Hosting;
-using Aspire.Hosting.ApplicationModel;
-using Microsoft.Extensions.Hosting;
-using Projects;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.Extensions.Hosting;
 
 namespace STEMifyBackend.AppHost.Extensions
 {
     public static class ServiceExtensions
-{
+    {
         public static IDistributedApplicationBuilder AddApplicationServices(this IDistributedApplicationBuilder builder)
         {
             var postgres = builder.AddPostgres("stemify-postgres");
@@ -48,21 +39,21 @@ namespace STEMifyBackend.AppHost.Extensions
 
             // Add RabbitMQ for messaging (required for Payment Service Saga pattern)
             IResourceBuilder<IResourceWithConnectionString> rabbitmqReference;
-            if ( builder.Environment.IsProduction() )
+            if (builder.Environment.IsProduction())
             {
                 var cloudAmqpUrl = builder.Configuration["RabbitMQ:Url"]
         ?? Environment.GetEnvironmentVariable("RABBITMQ_URL")
         ?? throw new InvalidOperationException("RabbitMQ URL not configured.");
 
-              rabbitmqReference = builder.AddConnectionString("messaging", cloudAmqpUrl);
+                rabbitmqReference = builder.AddConnectionString("messaging", cloudAmqpUrl);
             }
             else
             {
                 var rabbitmq = builder.AddRabbitMQ("messaging")
-                .WithManagementPlugin(); 
+                .WithManagementPlugin();
                 rabbitmqReference = rabbitmq;
             }
-            
+
 
             var manualFlag = Environment.GetEnvironmentVariable("ENABLE_OBSERVABILITY_STACK");
             var externalObservabilityEnabled = builder.Environment.IsDevelopment() ||
@@ -130,9 +121,9 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithExternalHttpEndpoints()
                 .WithReference(identityDb)
                 .WithReference(rabbitmqReference)
-                .WaitFor(postgres) 
+                .WaitFor(postgres)
                 .WaitFor(identityDb)
-                .WaitFor(rabbitmqReference) 
+                .WaitFor(rabbitmqReference)
                 ;
             ConfigureObservability(identityService);
 
@@ -141,7 +132,7 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithExternalHttpEndpoints()
                 .WithReference(identityDb)
                 .WithReference(identityService)
-                .WithReference(rabbitmqReference) 
+                .WithReference(rabbitmqReference)
                 .WaitFor(postgres)
                 .WaitFor(identityDb)
                 .WaitFor(identityService)
@@ -304,5 +295,5 @@ namespace STEMifyBackend.AppHost.Extensions
 
             return builder;
         }
-        }
+    }
 }

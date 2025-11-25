@@ -195,6 +195,26 @@ await ApplyMigrationsBeforeBuildAsync(builder);
 
 var app = builder.Build();
 
+app.Use(async (context, next) =>
+{
+    var logger = context.RequestServices.GetRequiredService<ILoggerFactory>()
+                                      .CreateLogger("RequestLogger");
+
+    logger.LogInformation("➡ Incoming request: {method} {path}, Protocol={protocol}, Scheme={scheme}, Host={host}",
+        context.Request.Method,
+        context.Request.Path,
+        context.Request.Protocol,
+        context.Request.Scheme,
+        context.Request.Host);
+
+    foreach (var header in context.Request.Headers)
+    {
+        logger.LogInformation("Header: {key}: {value}", header.Key, header.Value);
+    }
+
+    await next();
+});
+
 
 // Map default endpoints (Aspire)
 app.MapDefaultEndpoints();
