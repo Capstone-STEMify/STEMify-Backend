@@ -2,9 +2,7 @@ syntax = "proto3";
 
 option csharp_namespace = "Shared.Protos.Cart";
 
-import "google/protobuf/empty.proto";
 import "google/api/annotations.proto";
-import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 
 package cart;

@@ -27,8 +27,8 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             RuleFor(x => x.StartDate)
                 .NotEmpty()
                 .WithMessage("Start date is required.")
-                .Must(date => date.ToDateTime(TimeOnly.MinValue) > DateTime.Now)
-                .WithMessage("Start date must be in the future.");
+                .Must(date => date.ToDateTime(TimeOnly.MinValue).Date >= DateTime.Now.Date)
+                .WithMessage("Start date must be today or in the future.");
 
             RuleFor(x => x.EndDate).NotEmpty().WithMessage("End date is required.");
 

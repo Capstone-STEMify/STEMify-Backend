@@ -15,25 +15,15 @@ namespace Resource.Application.Handlers.ProgramLearningOutcome
 
         public async Task Handle(DeleteProgramLearningOutcomeCommand request, CancellationToken cancellationToken)
         {
-            try
-            {
-                var programLearningOutcome = await _unitOfWork.ProgramLearningOutcomes.FindByIdAsync(
-                    request.Id,
-                    cancellationToken
-                );
-                if (programLearningOutcome == null)
-                    throw new KeyNotFoundException($"ProgramLearningOutcome with ID {request.Id} not found.");
+            var programLearningOutcome = await _unitOfWork.ProgramLearningOutcomes.FindByIdAsync(
+                request.Id,
+                cancellationToken
+            );
+            if (programLearningOutcome == null)
+                throw new KeyNotFoundException($"ProgramLearningOutcome with ID {request.Id} not found.");
 
-                await _unitOfWork.ProgramLearningOutcomes.DeleteAsync(programLearningOutcome, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while deleting the ProgramLearningOutcome: {ex.Message}",
-                    ex
-                );
-            }
+            await _unitOfWork.ProgramLearningOutcomes.DeleteAsync(programLearningOutcome, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }
 }

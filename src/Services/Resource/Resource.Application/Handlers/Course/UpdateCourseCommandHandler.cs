@@ -33,8 +33,7 @@ namespace Resource.Application.Handlers.Course
             CancellationToken cancellationToken
         )
         {
-            try
-            {
+
                 var spec = new CourseByIdSpecification(request.Id);
                 var course = await _unitOfWork.Courses.FirstOrDefaultAsync(spec, cancellationToken);
                 if (course == null)
@@ -85,14 +84,7 @@ namespace Resource.Application.Handlers.Course
                     cancellationToken
                 );
                 return updatedCourse != null ? MapToResponse(updatedCourse) : null;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while updating the course: {ex.Message}",
-                    ex
-                );
-            }
+
         }
 
         private async Task UpdateCourseFieldsAsync(
@@ -130,9 +122,6 @@ namespace Resource.Application.Handlers.Course
                 course.KitId = null;
             else if (request.KitId.HasValue && request.KitId.Value > 0)
                 course.KitId = request.KitId.Value;
-
-            if (request.Price.HasValue)
-                course.Price = request.Price.Value;
 
             course.LastModifiedDate = DateTimeOffset.UtcNow;
 
@@ -215,7 +204,6 @@ namespace Resource.Application.Handlers.Course
                     : null,
                 AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
                 KitId = course.KitId,
-                Price = (long)course.Price,
             };
 
             response.LessonIds.AddRange(course.Lessons?.Select(l => l.Id) ?? Enumerable.Empty<int>());

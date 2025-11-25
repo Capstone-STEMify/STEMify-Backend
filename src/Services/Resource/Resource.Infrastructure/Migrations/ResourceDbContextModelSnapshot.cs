@@ -56,10 +56,13 @@ namespace Resource.Infrastructure.Migrations
 
                     b.Property<string>("Content")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
 
                     b.Property<bool>("IsCorrect")
-                        .HasColumnType("boolean");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<int>("QuestionId")
                         .HasColumnType("integer");
@@ -69,6 +72,87 @@ namespace Resource.Infrastructure.Migrations
                     b.HasIndex("QuestionId");
 
                     b.ToTable("Answers");
+                });
+
+            modelBuilder.Entity("Resource.Domain.Entities.Assignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ContentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("CooldownHours")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DurationDays")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("PassingScore")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("numeric")
+                        .HasDefaultValue(80m);
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<decimal>("TotalScore")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("numeric")
+                        .HasDefaultValue(100m);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContentId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Assignment_SectionId");
+
+                    b.ToTable("Assignments");
+                });
+
+            modelBuilder.Entity("Resource.Domain.Entities.AssignmentQuestion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AssignmentId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int>("OrderIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Points")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasDefaultValue("Text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentId")
+                        .HasDatabaseName("IX_AssignmentQuestion_AssignmentId");
+
+                    b.HasIndex("AssignmentId", "OrderIndex")
+                        .HasDatabaseName("IX_AssignmentQuestion_AssignmentId_OrderIndex");
+
+                    b.ToTable("AssignmentQuestions");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.Content", b =>
@@ -83,8 +167,12 @@ namespace Resource.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("ContentType")
-                        .HasColumnType("integer");
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasDefaultValue("Text");
 
                     b.Property<string>("FileName")
                         .HasColumnType("text");
@@ -164,9 +252,6 @@ namespace Resource.Infrastructure.Migrations
 
                     b.Property<string>("Prerequisites")
                         .HasColumnType("text");
-
-                    b.Property<decimal>("Price")
-                        .HasColumnType("decimal(10,2)");
 
                     b.Property<DateTime?>("ReviewedAt")
                         .HasColumnType("timestamp with time zone");
@@ -270,9 +355,6 @@ namespace Resource.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
-
-                    b.Property<decimal>("Price")
-                        .HasColumnType("decimal(10,2)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -557,17 +639,30 @@ namespace Resource.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AnswerExplanation")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<string>("Content")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("FileUrl")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
 
                     b.Property<int>("OrderIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Points")
                         .HasColumnType("integer");
 
                     b.Property<string>("QuestionType")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("text")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
                         .HasDefaultValue("MultipleChoice");
 
                     b.Property<int>("QuizId")
@@ -588,40 +683,31 @@ namespace Resource.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("CreatedByUserId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTimeOffset>("CreatedDate")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
-
-                    b.Property<int>("Duration")
+                    b.Property<int>("ContentId")
                         .HasColumnType("integer");
 
-                    b.Property<DateTimeOffset?>("LastModifiedDate")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh'");
+                    b.Property<int?>("CooldownHours")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int>("DurationDays")
+                        .HasColumnType("integer");
 
                     b.Property<double>("PassingMarks")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("double precision")
                         .HasDefaultValue(80.0);
 
-                    b.Property<int>("SectionId")
+                    b.Property<int?>("TimeLimitInMinutes")
                         .HasColumnType("integer");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("text")
-                        .HasDefaultValue("Draft");
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<double>("TotalMarks")
                         .ValueGeneratedOnAdd()
@@ -630,9 +716,39 @@ namespace Resource.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SectionId");
+                    b.HasIndex("ContentId")
+                        .IsUnique();
 
                     b.ToTable("Quizzes");
+                });
+
+            modelBuilder.Entity("Resource.Domain.Entities.RubricCriterion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AssignmentQuestionId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CriterionName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("MaxPoints")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignmentQuestionId");
+
+                    b.ToTable("RubricCriterions");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.Section", b =>
@@ -762,6 +878,28 @@ namespace Resource.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("Resource.Domain.Entities.Assignment", b =>
+                {
+                    b.HasOne("Resource.Domain.Entities.Content", "Content")
+                        .WithOne("Assignment")
+                        .HasForeignKey("Resource.Domain.Entities.Assignment", "ContentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Content");
+                });
+
+            modelBuilder.Entity("Resource.Domain.Entities.AssignmentQuestion", b =>
+                {
+                    b.HasOne("Resource.Domain.Entities.Assignment", "Assignment")
+                        .WithMany("AssignmentQuestions")
+                        .HasForeignKey("AssignmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Assignment");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.Content", b =>
@@ -960,13 +1098,24 @@ namespace Resource.Infrastructure.Migrations
 
             modelBuilder.Entity("Resource.Domain.Entities.Quiz", b =>
                 {
-                    b.HasOne("Resource.Domain.Entities.Section", "Section")
-                        .WithMany("Quizzes")
-                        .HasForeignKey("SectionId")
+                    b.HasOne("Resource.Domain.Entities.Content", "Content")
+                        .WithOne("Quiz")
+                        .HasForeignKey("Resource.Domain.Entities.Quiz", "ContentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Section");
+                    b.Navigation("Content");
+                });
+
+            modelBuilder.Entity("Resource.Domain.Entities.RubricCriterion", b =>
+                {
+                    b.HasOne("Resource.Domain.Entities.AssignmentQuestion", "AssignmentQuestion")
+                        .WithMany("RubricCriterions")
+                        .HasForeignKey("AssignmentQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AssignmentQuestion");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.Section", b =>
@@ -983,6 +1132,23 @@ namespace Resource.Infrastructure.Migrations
             modelBuilder.Entity("Resource.Domain.Entities.AgeRange", b =>
                 {
                     b.Navigation("Courses");
+                });
+
+            modelBuilder.Entity("Resource.Domain.Entities.Assignment", b =>
+                {
+                    b.Navigation("AssignmentQuestions");
+                });
+
+            modelBuilder.Entity("Resource.Domain.Entities.AssignmentQuestion", b =>
+                {
+                    b.Navigation("RubricCriterions");
+                });
+
+            modelBuilder.Entity("Resource.Domain.Entities.Content", b =>
+                {
+                    b.Navigation("Assignment");
+
+                    b.Navigation("Quiz");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.Course", b =>
@@ -1042,8 +1208,6 @@ namespace Resource.Infrastructure.Migrations
             modelBuilder.Entity("Resource.Domain.Entities.Section", b =>
                 {
                     b.Navigation("Contents");
-
-                    b.Navigation("Quizzes");
                 });
 
             modelBuilder.Entity("Resource.Domain.Entities.Skill", b =>

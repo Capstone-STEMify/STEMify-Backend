@@ -35,6 +35,28 @@ service GrpcUser{
             get: "/api/users"
         };
     }
+    rpc CheckUserExists (CheckUserExistsRequest) returns (CheckUserExistsResponse) {
+        option (google.api.http) = {
+            get: "/api/users/exists"
+        };
+    }
+    rpc EnsureUsersExist (EnsureUsersRequest) returns (CheckUserExistsResponse) {
+        option (google.api.http) = {
+            post: "/api/users/ensure"
+            body: "*"
+        };
+    }
+    
+    rpc SearchUsers (SearchUsersRequest) returns (PagedUserList) {
+        option (google.api.http) = {
+            get: "/api/users/search"
+        };
+    }
+    rpc GetOrganizationAdmins (GetOrganizationAdminsRequest) returns (GetOrganizationAdminsResponse) {
+        option (google.api.http) = {
+            get: "/api/organizations/{organization_id}/admins"
+        };
+    }
 }
 
 message GrpcUserResponse {
@@ -45,7 +67,24 @@ message GrpcUserResponse {
 	string lastName = 5;
     string userRole = 6;
 	google.protobuf.StringValue imageUrl = 7;
-    UserStatus status = 8;
+    string status = 8;
+    int32 organization_id = 9;
+}
+
+message CheckUserExistsRequest {
+	repeated string emails = 1;
+}
+
+message CheckUserExistsResult {
+    string userId = 1;
+    string email = 2;
+}
+
+message CheckUserExistsResponse {
+    repeated CheckUserExistsResult results = 1;
+}
+message EnsureUsersRequest {
+    repeated string emails = 1;
 }
 
 message GetUserRequest {
@@ -54,9 +93,11 @@ message GetUserRequest {
 
 message UpdateUserRequest {
     string id = 1;
-    string email = 2;
-    string userName = 3;
-    string fullName = 4;
+    google.protobuf.StringValue userRole = 2;
+    google.protobuf.StringValue firstName = 3; 
+    google.protobuf.StringValue lastName = 4;  
+    google.protobuf.StringValue status = 5;
+    google.protobuf.StringValue password = 6;
 }
 
 message UpdateUserResponse {
@@ -75,7 +116,7 @@ message CreateUserRequest {
     string email = 1;
     string userName = 2;
     string password = 3;
-    UserRole role = 4;
+    string userRole = 4;
     string firstName = 5;
     string lastName = 6;
 }
@@ -115,4 +156,31 @@ enum UserStatus {
     DISABLED = 3;
     DELETED = 4;
     LOCKED = 5;
+}
+
+
+
+message SearchUsersRequest {
+    int32 subscription_order_id = 1;
+    string license_type = 2;
+    int32 page_number = 3;
+    int32 page_size = 4;
+    string search = 5;
+    string order_by = 6;
+    string status = 7;
+    string role = 8;
+}
+
+message GetOrganizationAdminsRequest {
+    int32 organization_id = 1;
+}
+
+message OrganizationAdminSummary {
+    string user_id = 1;
+    string email = 2;
+    string full_name = 3;
+}
+
+message GetOrganizationAdminsResponse {
+    repeated OrganizationAdminSummary admins = 1;
 }

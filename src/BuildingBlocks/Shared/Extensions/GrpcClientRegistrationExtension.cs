@@ -1,5 +1,4 @@
-﻿using System.Net.Http;
-using Grpc.Core;
+﻿using Grpc.Core;
 using Grpc.Net.Client.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,7 +17,8 @@ namespace Shared.Extensions
         public static IServiceCollection AddConfiguredGrpcClient<T>(
             this IServiceCollection services,
             string address,
-            MethodConfig? methodConfig = null
+            MethodConfig? methodConfig = null,
+            bool enableLoadBalancing = false
         )
             where T : ClientBase<T>
         {
@@ -78,12 +78,18 @@ namespace Shared.Extensions
                 })
                 .ConfigureChannel(c =>
                 {
-                    // Enhanced channel configuration
-                    c.ServiceConfig = new ServiceConfig
+                    var serviceConfig = new ServiceConfig
                     {
-                        MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() },
-                        LoadBalancingConfigs = { new RoundRobinConfig() },
+                        MethodConfigs = { methodConfig ?? GetDefaultNoNotFoundRetryPolicy() }
                     };
+
+                    if (enableLoadBalancing)
+                    {
+                        serviceConfig.LoadBalancingConfigs.Add(new RoundRobinConfig());
+                    }
+
+                    // Enhanced channel configuration
+                    c.ServiceConfig = serviceConfig;
 
                     // Set channel options for better reliability
                     c.MaxReceiveMessageSize = 4 * 1024 * 1024; // 4MB

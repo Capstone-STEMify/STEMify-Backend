@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Queries.LessonAsset;
 using Shared.Protos.Resource;
-using System;
 using System.Linq.Expressions;
 
 namespace Resource.Application.Handlers.LessonAsset

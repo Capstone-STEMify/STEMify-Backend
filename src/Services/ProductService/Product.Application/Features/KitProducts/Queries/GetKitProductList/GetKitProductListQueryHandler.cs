@@ -6,7 +6,6 @@ using Product.Domain.Entities;
 using Product.Domain.Enums;
 using Shared.Protos.Product;
 using System.Linq.Expressions;
-using System.Net.NetworkInformation;
 
 namespace Product.Application.Features.KitProducts.Queries.GetKitProductList
 {
@@ -27,18 +26,13 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductList
         {
             Expression<Func<KitProduct, bool>> predicate = c =>
                 (string.IsNullOrEmpty(request.Search) || c.Name.ToLower().Contains(request.Search)) &&
-                (!request.MinPrice.HasValue || c.Price >= request.MinPrice.Value) &&
-                (!request.MaxPrice.HasValue || c.Price <= request.MaxPrice.Value) &&
                 (!request.AgeRangeId.HasValue || c.AgeRangeId == request.AgeRangeId.Value) &&
-                (!request.IsPreOrder.HasValue || c.IsPreOrder == request.IsPreOrder.Value) &&
-                (!request.Status.HasValue || c.Status == request.Status.Value) &&
                 (request.Status.HasValue ? c.Status == request.Status.Value : c.Status != KitProductStatus.Archived);
 
             Expression<Func<KitProduct, object>>? sortExpression =
                 request.OrderBy?.ToLower() switch
                 {
                     "name" => c => c.Name,
-                    "price" => c => c.Price,
                     _ => c => c.CreatedDate,
                 };
 
@@ -51,12 +45,9 @@ namespace Product.Application.Features.KitProducts.Queries.GetKitProductList
                     Id = kit.Id,
                     Name = kit.Name,
                     Description = kit.Description,
-                    Price = (long)kit.Price,
                     ImageUrl = kit.KitImages.OrderBy(x => x.Id).Select(x => x.ImageUrl).FirstOrDefault(),
                     AltText = kit.KitImages.OrderBy(x => x.Id).Select(x => x.AltText).FirstOrDefault(),
                     Status = kit.Status.ToString(),
-                    Sku = kit.Sku,
-                    StockQuantity = kit.StockQuantity,
                     CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                                 kit.CreatedDate
                             ),

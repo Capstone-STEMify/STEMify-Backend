@@ -6,12 +6,13 @@ namespace Classroom.Application.Specifications.CourseEnrollments
 {
     public class GetLatestActiveCourseEnrollmentSpecification : Specification<CourseEnrollment>
     {
-        public GetLatestActiveCourseEnrollmentSpecification(Guid studentId, int courseId)
+        public GetLatestActiveCourseEnrollmentSpecification(Guid studentId, int courseId, int? curriculumEnrollmentId = null)
         {
             Query
                 .Where(e => e.StudentId == studentId
                          && e.CourseId == courseId
-                         && e.Status != EnrollmentStatus.Dropped)
+                         && (curriculumEnrollmentId.HasValue ? e.CurriculumEnrollmentId == curriculumEnrollmentId : e.CurriculumEnrollmentId == null)
+                         && e.Status != EnrollmentStatus.Unenrolled)
                 .OrderByDescending(e => e.EnrolledAt);
         }
     }
@@ -22,6 +23,19 @@ namespace Classroom.Application.Specifications.CourseEnrollments
         {
             Query
                 .Where(e => e.Id == enrollmentId);
+        }
+    }
+    public class GetStudentCourseProgressByClassroomIdSpecification : Specification<CourseEnrollment>
+    {
+        public GetStudentCourseProgressByClassroomIdSpecification(int classroomId, int courseId)
+        {
+            Query
+            .Where(ce => ce.CourseId == courseId &&
+                         ce.CurriculumEnrollment != null &&
+                         ce.CurriculumEnrollment.ClassroomId == classroomId)
+            .Include(ce => ce.CurriculumEnrollment!)
+            .Include(ce => ce.LessonProgress)
+                .ThenInclude(lp => lp.SectionProgress);
         }
     }
 }

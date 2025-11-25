@@ -42,10 +42,11 @@ namespace Classroom.Application.Features.CourseEnrollments.Queries.GetCourseEnro
                 predicate: e =>
                     (!param.StudentId.HasValue || e.StudentId == param.StudentId)
                     && (!param.CourseId.HasValue || e.CourseId == param.CourseId)
+                    && (string.IsNullOrEmpty(param.VerificationCode) || (e.Certificate != null && e.Certificate.VerificationCode == param.VerificationCode))
                     && (
                         param.Status.HasValue
                             ? e.Status == param.Status.Value
-                            : e.Status != Domain.Enums.EnrollmentStatus.Dropped
+                            : e.Status != Domain.Enums.EnrollmentStatus.Unenrolled
                     ),
                 cancellationToken: cancellationToken
             );

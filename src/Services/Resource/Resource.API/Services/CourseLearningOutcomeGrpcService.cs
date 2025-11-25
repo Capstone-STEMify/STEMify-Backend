@@ -21,25 +21,16 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new CreateCourseLearningOutcomeCommand
             {
-                var command = new CreateCourseLearningOutcomeCommand
-                {
-                    Name = request.Name,
-                    Description = request.Description,
-                    CourseId = request.CourseId,
-                    ProgramLearningOutcomeIds = request.ProgramLearningOutcomeIds.ToList(),
-                };
+                Name = request.Name,
+                Description = request.Description,
+                CourseId = request.CourseId,
+                ProgramLearningOutcomeIds = request.ProgramLearningOutcomeIds.ToList(),
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateCourseLearningOutcome failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<CourseLearningOutcomeResponse> GetCourseLearningOutcome(
@@ -47,24 +38,15 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var query = new GetCourseLearningOutcomeByIdQuery(request.Id);
-                var result = await _mediator.Send(query);
+            var query = new GetCourseLearningOutcomeByIdQuery(request.Id);
+            var result = await _mediator.Send(query);
 
-                if (result == null)
-                    throw new RpcException(
-                        new Status(StatusCode.NotFound, $"CourseLearningOutcome with ID {request.Id} not found.")
-                    );
-
-                return result;
-            }
-            catch (Exception ex)
-            {
+            if (result == null)
                 throw new RpcException(
-                    new Status(StatusCode.Internal, $"GetCourseLearningOutcome failed: {ex.Message}")
+                    new Status(StatusCode.NotFound, $"CourseLearningOutcome with ID {request.Id} not found.")
                 );
-            }
+
+            return result;
         }
 
         public override async Task<CourseLearningOutcomeResponse> UpdateCourseLearningOutcome(
@@ -72,26 +54,17 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateCourseLearningOutcomeCommand
             {
-                var command = new UpdateCourseLearningOutcomeCommand
-                {
-                    Id = request.Id,
-                    Name = request.Name,
-                    Description = request.Description,
-                    CourseId = request.CourseId,
-                    ProgramLearningOutcomeIds = request.ProgramLearningOutcomeIds.ToList(),
-                };
+                Id = request.Id,
+                Name = request.Name,
+                Description = request.Description,
+                CourseId = request.CourseId,
+                ProgramLearningOutcomeIds = request.ProgramLearningOutcomeIds.ToList(),
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateCourseLearningOutcome failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<Empty> DeleteCourseLearningOutcome(
@@ -99,19 +72,10 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var command = new DeleteCourseLearningOutcomeCommand { Id = request.Id };
-                await _mediator.Send(command);
+            var command = new DeleteCourseLearningOutcomeCommand { Id = request.Id };
+            await _mediator.Send(command);
 
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"DeleteCourseLearningOutcome failed: {ex.Message}")
-                );
-            }
+            return new Empty();
         }
 
         public override async Task<CourseLearningOutcomeList> ListCourseLearningOutcomes(
@@ -137,26 +101,17 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var query = new QueryCourseLearningOutcomesQuery
             {
-                var query = new QueryCourseLearningOutcomesQuery
-                {
-                    Search = request.Search,
-                    PageNumber = request.PageNumber,
-                    PageSize = request.PageSize,
-                    OrderBy = request.OrderBy,
-                    CourseId = request.CourseId,
-                };
-                var result = await _mediator.Send(query);
+                Search = request.Search,
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize,
+                OrderBy = request.OrderBy,
+                CourseId = request.CourseId,
+            };
+            var result = await _mediator.Send(query);
 
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"QueryCourseLearningOutcomes failed: {ex.Message}")
-                );
-            }
+            return result;
         }
     }
 }

@@ -21,27 +21,18 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new CreateSectionCommand
             {
-                var command = new CreateSectionCommand
-                {
-                    Title = request.Title,
-                    Description = request.Description,
-                    Duration = request.Duration,
-                    Status = request.Status,
-                    LessonId = request.LessonId,
-                    IsVisibleToStudent = request.IsVisibleToStudent,
-                };
+                Title = request.Title,
+                Description = request.Description,
+                Duration = request.Duration,
+                Status = request.Status,
+                LessonId = request.LessonId,
+                IsVisibleToStudent = request.IsVisibleToStudent,
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateSection failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<SectionResponse> GetSection(
@@ -49,24 +40,15 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var query = new GetSectionByIdQuery(request.Id);
-                var result = await _mediator.Send(query);
+            var query = new GetSectionByIdQuery(request.Id);
+            var result = await _mediator.Send(query);
 
-                if (result == null)
-                    throw new RpcException(
-                        new Status(StatusCode.NotFound, $"Section with ID {request.Id} not found.")
-                    );
-
-                return result;
-            }
-            catch (Exception ex)
-            {
+            if (result == null)
                 throw new RpcException(
-                    new Status(StatusCode.Internal, $"GetSection failed: {ex.Message}")
+                    new Status(StatusCode.NotFound, $"Section with ID {request.Id} not found.")
                 );
-            }
+
+            return result;
         }
 
         public override async Task<SectionResponse> UpdateSection(
@@ -74,27 +56,18 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateSectionCommand
             {
-                var command = new UpdateSectionCommand
-                {
-                    Id = request.Id,
-                    Description = request.Description,
-                    Duration = request.Duration,
-                    Status = request.Status,
-                    Title = request.Title,
-                    IsVisibleToStudent = request.IsVisibleToStudent,
-                };
+                Id = request.Id,
+                Description = request.Description,
+                Duration = request.Duration,
+                Status = request.Status,
+                Title = request.Title,
+                IsVisibleToStudent = request.IsVisibleToStudent,
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateSection failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<Empty> DeleteSection(
@@ -102,19 +75,10 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var command = new DeleteSectionCommand { Id = request.Id };
-                await _mediator.Send(command);
+            var command = new DeleteSectionCommand { Id = request.Id };
+            await _mediator.Send(command);
 
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"DeleteSection failed: {ex.Message}")
-                );
-            }
+            return new Empty();
         }
 
         public override async Task<SectionList> ListSections(
@@ -141,41 +105,32 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            Domain.Enums.SectionStatus? status = null;
+            if (!string.IsNullOrWhiteSpace(request.Status))
             {
-                Domain.Enums.SectionStatus? status = null;
-                if (!string.IsNullOrWhiteSpace(request.Status))
-                {
-                    if (
-                        System.Enum.TryParse<Domain.Enums.SectionStatus>(
-                            request.Status,
-                            true,
-                            out var parsedStatus
-                        )
+                if (
+                    System.Enum.TryParse<Domain.Enums.SectionStatus>(
+                        request.Status,
+                        true,
+                        out var parsedStatus
                     )
-                    {
-                        status = parsedStatus;
-                    }
-                }
-
-                var query = new QuerySectionsQuery
+                )
                 {
-                    Search = request.Search,
-                    PageNumber = request.PageNumber,
-                    PageSize = request.PageSize,
-                    OrderBy = request.OrderBy,
-                    Status = status,
-                    LessonId = request.LessonId,
-                };
-                var result = await _mediator.Send(query);
-                return result;
+                    status = parsedStatus;
+                }
             }
-            catch (Exception ex)
+
+            var query = new QuerySectionsQuery
             {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"QuerySections failed: {ex.Message}")
-                );
-            }
+                Search = request.Search,
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize,
+                OrderBy = request.OrderBy,
+                Status = status,
+                LessonId = request.LessonId,
+            };
+            var result = await _mediator.Send(query);
+            return result;
         }
 
         public override async Task<Empty> UpdateSectionsOrder(
@@ -183,23 +138,14 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateSectionsOrderCommand
             {
-                var command = new UpdateSectionsOrderCommand
-                {
-                    LessonId = request.LessonId,
-                    OrderedSectionIds = request.OrderedSectionIds.ToList(),
-                };
+                LessonId = request.LessonId,
+                OrderedSectionIds = request.OrderedSectionIds.ToList(),
+            };
 
-                await _mediator.Send(command);
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateSectionsOrder failed: {ex.Message}")
-                );
-            }
+            await _mediator.Send(command);
+            return new Empty();
         }
     }
 }

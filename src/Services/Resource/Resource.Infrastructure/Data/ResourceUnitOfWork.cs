@@ -88,6 +88,9 @@ namespace Resource.Infrastructure.Data
         public ILessonAssetRepository LessonAssets { get; }
         public ILessonAssetTagRepository LessonAssetTags { get; }
         public ITagRepository Tags { get; }
+        public IAssignmentQuestionRepository AssignmentQuestions { get; }
+        public IAssignmentRepository Assignments { get; }
+        public IRubricCriterionRepository RubricCriterions { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -129,6 +132,9 @@ namespace Resource.Infrastructure.Data
             ICurriculumCourseRepository curriculumCourseRepository,
             ILessonAssetRepository lessonAssetRepository,
             ILessonAssetTagRepository lessonAssetTagRepository,
+            IAssignmentRepository assignmentRepository,
+            IRubricCriterionRepository rubricCriterionRepository,
+            IAssignmentQuestionRepository assignmentQuestionRepository,
             ITagRepository tagRepository
         )
         {
@@ -151,6 +157,9 @@ namespace Resource.Infrastructure.Data
             LessonAssets = lessonAssetRepository;
             LessonAssetTags = lessonAssetTagRepository;
             Tags = tagRepository;
+            Assignments = assignmentRepository;
+            AssignmentQuestions = assignmentQuestionRepository;
+            RubricCriterions = rubricCriterionRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()

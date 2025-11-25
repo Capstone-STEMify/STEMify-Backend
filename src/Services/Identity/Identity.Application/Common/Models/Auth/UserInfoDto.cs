@@ -27,6 +27,7 @@ public class UserInfoDto
     public string? Major { get; set; } // For students
     public string? Bio { get; set; } // For both teachers and students
     public int? Age { get; set; } // For students
+    public int? OrganizationId { get; set; }
 
     /// <summary>
     /// Convert to dictionary for OpenIddict response - Updated for TPT inheritance
@@ -72,6 +73,9 @@ public class UserInfoDto
 
         if (Age.HasValue)
             claims["age"] = Age.Value;
+
+        if (OrganizationId.HasValue)
+            claims["organization_id"] = OrganizationId.Value;
 
         return claims;
     }

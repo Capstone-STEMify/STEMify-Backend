@@ -21,36 +21,26 @@ namespace Resource.Application.Handlers.AgeRange
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var spec = new AgeRangeByIdSpecification(request.Id);
-                var ageRange = await _unitOfWork.AgeRanges.FirstOrDefaultAsync(
-                    spec,
-                    cancellationToken
-                );
-                if (ageRange == null)
-                    throw new KeyNotFoundException($"AgeRange with ID {request.Id} not found.");
+            var spec = new AgeRangeByIdSpecification(request.Id);
+            var ageRange = await _unitOfWork.AgeRanges.FirstOrDefaultAsync(
+                spec,
+                cancellationToken
+            );
+            if (ageRange == null)
+                throw new KeyNotFoundException($"AgeRange with ID {request.Id} not found.");
 
-                var response = new AgeRangeResponse()
-                {
-                    Id = ageRange.Id,
-                    AgeRangeLabel = ageRange.AgeRangeLabel,
-                    MaxAge = ageRange.MaxAge,
-                    MinAge = ageRange.MinAge,
-                };
-                response.CourseIds.AddRange(
-                    ageRange.Courses?.Select(x => x.Id) ?? Enumerable.Empty<int>()
-                );
-
-                return response;
-            }
-            catch (Exception ex)
+            var response = new AgeRangeResponse()
             {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the AgeRange: {ex.Message}",
-                    ex
-                );
-            }
+                Id = ageRange.Id,
+                AgeRangeLabel = ageRange.AgeRangeLabel,
+                MaxAge = ageRange.MaxAge,
+                MinAge = ageRange.MinAge,
+            };
+            response.CourseIds.AddRange(
+                ageRange.Courses?.Select(x => x.Id) ?? Enumerable.Empty<int>()
+            );
+
+            return response;
         }
     }
 }

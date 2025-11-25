@@ -10,16 +10,18 @@ namespace Resource.Domain.Entities
         public QuestionType QuestionType { get; set; } = QuestionType.MultipleChoice;
 
         [Required]
-        public string Content { get; set; }
-
-        [Required]
         public int OrderIndex { get; set; }
 
         [ForeignKey("Quiz")]
         public int QuizId { get; set; }
+        [Required]
+        public string Content { get; set; } = string.Empty;
+        public string? FileUrl { get; set; }
+        public string? AnswerExplanation { get; set; }
+        public int Points { get; set; }
 
         // Navigation properties
         public virtual ICollection<Answer> Answers { get; set; } = new List<Answer>();
-        public virtual Quiz Quiz { get; set; }
+        public virtual Quiz Quiz { get; set; } = null!;
     }
 }

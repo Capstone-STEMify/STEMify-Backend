@@ -1,5 +1,6 @@
 using Common.Logging.Enrichers;
 using Common.Logging.Extensions;
+using Identity.Application.Common.Interfaces;
 using Identity.Application.Extensions;
 using Identity.Infrastructure;
 using Identity.Infrastructure.Data;
@@ -8,6 +9,7 @@ using Identity.Web.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serilog;
 
@@ -38,8 +40,8 @@ public static class ProgramExtensions
             options.KnownNetworks.Clear();
             options.KnownProxies.Clear();
         });
-        // Configure application services
-        builder.Services.AddApplicationServices().AddInfrastructureServices(builder.Configuration);
+            // Configure application services
+        builder.Services.AddApplicationServices().AddInfrastructureServices(builder.Configuration, enableConsumers: false);
 
         // Configure web services
         builder.ConfigureWebServices();
@@ -99,7 +101,9 @@ public static class ProgramExtensions
         builder.Services.AddControllersWithViews();
 
         // Register database initialization services first
-        builder.Services.AddSingleton<DatabaseInitializationService>();
+        var dbInitService = new DatabaseInitializationService();
+        builder.Services.AddSingleton(dbInitService);
+        builder.Services.AddSingleton<IDatabaseInitializationService>(dbInitService);
         builder.Services.AddSingleton<DatabaseInitializationHealthCheck>();
         builder.Services.AddHostedService<DatabaseInitializationHostedService>();
 

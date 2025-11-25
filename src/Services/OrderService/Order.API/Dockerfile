@@ -49,6 +49,11 @@ COPY src/Services/CartService/Cart.Application/Cart.Application.csproj src/Servi
 COPY src/Services/CartService/Cart.Domain/Cart.Domain.csproj src/Services/CartService/Cart.Domain/Cart.Domain.csproj
 COPY src/Services/CartService/Cart.Infrastructure/Cart.Infrastructure.csproj src/Services/CartService/Cart.Infrastructure/Cart.Infrastructure.csproj
 
+# Emulator Service
+COPY src/Services/EmulatorService/Emulator.API/Emulator.API.csproj src/Services/EmulatorService/Emulator.API/Emulator.API.csproj
+COPY src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj
+COPY src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj
+
 # Gateway Service
 COPY src/ApiGateways/ApiGateway/ApiGateway.csproj src/ApiGateways/ApiGateway/ApiGateway.csproj
 
@@ -65,6 +70,7 @@ COPY src/BuildingBlocks/Common.Logging/Common.Logging.csproj src/BuildingBlocks/
 COPY src/BuildingBlocks/EventBus.Messages/EventBus.Messages.csproj src/BuildingBlocks/EventBus.Messages/EventBus.Messages.csproj
 COPY src/BuildingBlocks/Infrastructure/Infrastructure.csproj src/BuildingBlocks/Infrastructure/Infrastructure.csproj
 COPY src/BuildingBlocks/Shared/Shared.csproj src/BuildingBlocks/Shared/Shared.csproj
+COPY src/BuildingBlocks/Authorization/Authorization.csproj src/BuildingBlocks/Authorization/Authorization.csproj
 
 # Aspire
 COPY src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj

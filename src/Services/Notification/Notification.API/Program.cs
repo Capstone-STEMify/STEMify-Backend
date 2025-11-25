@@ -1,5 +1,6 @@
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Notification.API.Extensions;
 using Notification.API.Services;
 using Notification.Application.Common.Hubs;
@@ -55,6 +56,7 @@ public class Program
                 {
                     cfg.Host(
                         new Uri(
+                            builder.Configuration.GetConnectionString("messaging") ??
                             builder.Configuration["RabbitMq:Url"]
                                 ?? "amqp://guest:guest@localhost:5672"
                         )
@@ -79,6 +81,17 @@ public class Program
                             e.UseMessageRetry(r => r.Interval(5, 5));
                             // Attach the EnrollmentCreatedConsumer to the endpoint to handle incoming messages
                             e.ConfigureConsumer<Consumers.EnrollmentCreatedConsumer>(context);
+                        }
+                    );
+
+                    cfg.ReceiveEndpoint(
+                        "notification-subscription-expiry-warning",
+                        e =>
+                        {
+                            // Configure retry policy: retry 5 times with a 5 second interval if message processing fails
+                            e.UseMessageRetry(r => r.Interval(5, 5));
+                            // Attach the SubscriptionExpiryWarningConsumer to the endpoint to handle incoming messages
+                            e.ConfigureConsumer<Consumers.SubscriptionExpiryWarningConsumer>(context);
                         }
                     );
 

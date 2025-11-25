@@ -1,3 +1,4 @@
+using Identity.Domain.Enums;
 using MediatR;
 
 namespace Identity.Application.Users.Commands.UpdateUser;
@@ -8,7 +9,9 @@ namespace Identity.Application.Users.Commands.UpdateUser;
 public class UpdateUserCommand : IRequest<bool>
 {
     public Guid UserId { get; init; }
-    public string? Email { get; init; }
-    public string? UserName { get; init; }
-    public string? FullName { get; init; }
+    public string? FirstName { get; init; }
+    public string? LastName { get; init; }
+    public UserStatus? Status { get; init; }
+    public string? Password { get; init; }
+    public UserRole? UserRole { get; init; }
 }

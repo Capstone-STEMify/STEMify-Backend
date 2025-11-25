@@ -91,7 +91,6 @@ message CreateCourseRequest {
     int32 ageRangeId = 10;
     repeated int32 curriculumIds = 11;
     google.protobuf.Int32Value kitId = 12;
-    int64 price = 13;
 }
 
 message UpdateCourseRequest {
@@ -108,7 +107,6 @@ message UpdateCourseRequest {
     google.protobuf.Int32Value ageRangeId = 11;
     repeated int32 curriculumIds = 12;
     google.protobuf.Int32Value kitId = 13;
-    google.protobuf.Int64Value price = 14;
 }
 
 message GetCourseRequest {
@@ -164,7 +162,13 @@ message CourseResponse {
     string createdByUserName = 23;
     repeated int32 curriculumIds = 24;
     google.protobuf.Int32Value kitId = 25;
-    int64 price = 26;
+}
+
+message GrpcLessonModel {
+    int32 id = 1;
+    string title = 2;
+    int32 duration = 3;
+    repeated int32 sectionIds = 4;
 }
 
 message CourseDetail {
@@ -188,12 +192,13 @@ message CourseDetail {
     repeated string topicNames = 18;
     repeated string skillNames = 19;
     repeated string standardNames = 20;
-    repeated int32 lessonIds = 21;
+    repeated GrpcLessonModel lessons = 21;
     string code = 22;
     string createdByUserName = 23;
     repeated int32 curriculumIds = 24;
     google.protobuf.Int32Value kitId = 25;
-    int64 price = 26;
+    repeated int32 quizIds = 26;
+
 }
 
 message PagedCourseList {

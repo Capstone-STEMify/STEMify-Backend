@@ -47,7 +47,11 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
             .MaximumLength(50)
             .WithMessage("Last name must not exceed 50 characters");
 
-        RuleFor(x => x.Role).IsInEnum().WithMessage("Role must be a valid user role");
+        RuleFor(x => x.Role)
+            .IsInEnum()
+            .WithMessage("Role must be a valid user role")
+            .Must(role => role is Domain.Enums.UserRole.Admin or Domain.Enums.UserRole.Staff or Domain.Enums.UserRole.Member)
+            .WithMessage("Role must be Admin, Staff, or Member");
 
         // Role-specific validations
         RuleFor(x => x.Bio)
@@ -72,19 +76,5 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
             .WithMessage("Date of birth cannot be more than 120 years ago")
             .When(x => x.DateOfBirth.HasValue);
 
-        // Student age validation
-        RuleFor(x => x.DateOfBirth)
-            .Must(dob => dob.HasValue && CalculateAge(dob.Value) >= 16)
-            .WithMessage("Student must be at least 16 years old")
-            .When(x => x.Role == Identity.Domain.Enums.UserRole.Student && x.DateOfBirth.HasValue);
-    }
-
-    private static int CalculateAge(DateTime dateOfBirth)
-    {
-        var today = DateTime.Today;
-        var age = today.Year - dateOfBirth.Year;
-        if (dateOfBirth.Date > today.AddYears(-age))
-            age--;
-        return age;
     }
 }

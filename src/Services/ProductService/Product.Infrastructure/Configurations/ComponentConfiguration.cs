@@ -16,7 +16,7 @@ namespace Product.Infrastructure.Configurations
               .HasMaxLength(255);
 
             builder.HasMany(c => c.KitComponents)
-               .WithOne(k => k.Component) 
+               .WithOne(k => k.Component)
                .HasForeignKey(c => c.ComponentId)
                .OnDelete(DeleteBehavior.Cascade);
         }

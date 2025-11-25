@@ -21,38 +21,28 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
             CancellationToken cancellationToken
         )
         {
-            try
+            var spec = new CourseLearningOutcomeByIdSpecification(request.Id);
+            var courseLearningOutcome = await _unitOfWork.CourseLearningOutcomes.FirstOrDefaultAsync(
+                spec,
+                cancellationToken
+            );
+
+            if (courseLearningOutcome == null)
+                throw new KeyNotFoundException($"CourseLearningOutcome with ID {request.Id} not found.");
+
+            var response = new CourseLearningOutcomeResponse()
             {
-                var spec = new CourseLearningOutcomeByIdSpecification(request.Id);
-                var courseLearningOutcome = await _unitOfWork.CourseLearningOutcomes.FirstOrDefaultAsync(
-                    spec,
-                    cancellationToken
-                );
+                Id = courseLearningOutcome.Id,
+                Description = courseLearningOutcome.Description,
+                Name = courseLearningOutcome.Name,
+                CourseId = courseLearningOutcome.CourseId,
+            };
 
-                if (courseLearningOutcome == null)
-                    throw new KeyNotFoundException($"CourseLearningOutcome with ID {request.Id} not found.");
+            response.ProgramLearningOutcomeIds.AddRange(
+                courseLearningOutcome.LearningOutcomeMappings?.Select(cc => cc.PLOId) ?? Enumerable.Empty<int>()
+            );
 
-                var response = new CourseLearningOutcomeResponse()
-                {
-                    Id = courseLearningOutcome.Id,
-                    Description = courseLearningOutcome.Description,
-                    Name = courseLearningOutcome.Name,
-                    CourseId = courseLearningOutcome.CourseId,
-                };
-
-                response.ProgramLearningOutcomeIds.AddRange(
-                    courseLearningOutcome.LearningOutcomeMappings?.Select(cc => cc.PLOId) ?? Enumerable.Empty<int>()
-                );
-
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the CourseLearningOutcome: {ex.Message}",
-                    ex
-                );
-            }
+            return response;
         }
     }
 }

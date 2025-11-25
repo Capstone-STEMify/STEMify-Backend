@@ -1,7 +1,7 @@
 ﻿using Classroom.Domain.Entities;
+using Classroom.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Shared.Enums;
 
 namespace Classroom.Infrastructure.Configurations
 {
@@ -30,7 +30,7 @@ namespace Classroom.Infrastructure.Configurations
                 .HasMaxLength(50)
                 .HasColumnType("varchar(50)")
                 .HasComment(
-                    "Progress status: NotStarted, InProgress, Completed, Submitted, Failed."
+                    "Progress status: InProgress, Completed, Failed."
                 );
 
             // CompletedAt (nullable)

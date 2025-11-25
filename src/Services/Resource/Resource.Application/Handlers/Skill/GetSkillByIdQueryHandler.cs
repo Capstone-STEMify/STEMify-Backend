@@ -20,24 +20,14 @@ namespace Resource.Application.Handlers.Skill
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var spec = new SkillByIdSpecification(request.Id);
-                var skill = await _unitOfWork.Skills.FirstOrDefaultAsync(spec, cancellationToken);
-                if (skill == null)
-                    throw new KeyNotFoundException($"Skill with ID {request.Id} not found.");
+            var spec = new SkillByIdSpecification(request.Id);
+            var skill = await _unitOfWork.Skills.FirstOrDefaultAsync(spec, cancellationToken);
+            if (skill == null)
+                throw new KeyNotFoundException($"Skill with ID {request.Id} not found.");
 
-                var response = new SkillResponse() { Id = skill.Id, SkillName = skill.SkillName };
+            var response = new SkillResponse() { Id = skill.Id, SkillName = skill.SkillName };
 
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the Skill: {ex.Message}",
-                    ex
-                );
-            }
+            return response;
         }
     }
 }

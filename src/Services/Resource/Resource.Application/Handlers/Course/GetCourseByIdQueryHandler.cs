@@ -24,105 +24,107 @@ namespace Resource.Application.Handlers.Course
             CancellationToken cancellationToken
         )
         {
-            try
+            var spec = new CourseByIdSpecification(request.Id);
+            var course = await _unitOfWork.Courses.FirstOrDefaultAsync(spec, cancellationToken);
+
+            if (course == null)
+                throw new KeyNotFoundException($"Course with ID {request.Id} not found.");
+
+            var user = await _userCache.GetByIdAsync(Guid.Parse(course.CreatedByUserId), cancellationToken);
+
+            //if (user == null)
+            //{
+            //    throw new UnauthorizedAccessException(
+            //        $"User with ID {course.CreatedByUserId} does not exist."
+            //    );
+            //}
+
+            var response = new CourseDetail
             {
-                var spec = new CourseByIdSpecification(request.Id);
-                var course = await _unitOfWork.Courses.FirstOrDefaultAsync(spec, cancellationToken);
+                Id = course.Id,
+                Title = course.Title,
+                ImageUrl = course.ImageUrl,
+                Slug = course.Slug,
+                Description = course.Description,
+                Code = course.Code,
+                Prerequisites = course.Prerequisites,
+                StudentTasks = course.StudentTasks,
+                Level = (CourseLevel)course.Level,
+                Duration = course.Lessons.Sum(c => c.Duration),
+                Status = (CourseStatus)course.Status,
+                CreatedByUserId = course.CreatedByUserId.ToString(),
+                AgeRangeId = course.AgeRangeId,
+                CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                    course.CreatedDate
+                ),
+                LastModifiedDate =
+                    course.LastModifiedDate != null
+                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                            course.LastModifiedDate.Value
+                        )
+                        : null,
+                AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
+                CreatedByUserName = user?.Name ?? course.CreatedByUserId,
+                KitId = course.KitId,
+            };
 
-                if (course == null)
-                    throw new KeyNotFoundException($"Course with ID {request.Id} not found.");
+            response.SkillNames.AddRange(
+                course
+                    .Lessons?.SelectMany(lesson =>
+                        lesson.LessonSkills ?? Enumerable.Empty<LessonSkill>()
+                    )
+                    .Where(ls =>
+                        ls.Skill != null && !string.IsNullOrWhiteSpace(ls.Skill.SkillName)
+                    )
+                    .Select(ls => ls.Skill.SkillName)
+                    .Distinct() ?? Enumerable.Empty<string>()
+            );
 
-                var user = await _userCache.GetByIdAsync(Guid.Parse(course.CreatedByUserId), cancellationToken);
+            response.TopicNames.AddRange(
+                course
+                    .Lessons?.SelectMany(lesson =>
+                        lesson.LessonTopics ?? Enumerable.Empty<LessonTopic>()
+                    )
+                    .Where(ls => ls.Topic != null && !string.IsNullOrWhiteSpace(ls.Topic.Name))
+                    .Select(ls => ls.Topic.Name)
+                    .Distinct() ?? Enumerable.Empty<string>()
+            );
 
-                //if (user == null)
-                //{
-                //    throw new UnauthorizedAccessException(
-                //        $"User with ID {course.CreatedByUserId} does not exist."
-                //    );
-                //}
+            response.StandardNames.AddRange(
+                course
+                    .Lessons?.SelectMany(lesson =>
+                        lesson.LessonStandards ?? Enumerable.Empty<LessonStandard>()
+                    )
+                    .Where(ls =>
+                        ls.Standard != null && !string.IsNullOrWhiteSpace(ls.Standard.Name)
+                    )
+                    .Select(ls => ls.Standard.Name)
+                    .Distinct() ?? Enumerable.Empty<string>()
+            );
 
-                var response = new CourseDetail
+            response.Lessons.AddRange(
+                course.Lessons?.Select(l => new GrpcLessonModel
                 {
-                    Id = course.Id,
-                    Title = course.Title,
-                    ImageUrl = course.ImageUrl,
-                    Slug = course.Slug,
-                    Description = course.Description,
-                    Code = course.Code,
-                    Prerequisites = course.Prerequisites,
-                    StudentTasks = course.StudentTasks,
-                    Level = (CourseLevel)course.Level,
-                    Duration = course.Lessons.Sum(c => c.Duration),
-                    Status = (CourseStatus)course.Status,
-                    CreatedByUserId = course.CreatedByUserId.ToString(),
-                    AgeRangeId = course.AgeRangeId,
-                    CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                        course.CreatedDate
-                    ),
-                    LastModifiedDate =
-                        course.LastModifiedDate != null
-                            ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                                course.LastModifiedDate.Value
-                            )
-                            : null,
-                    AgeRangeLabel = course.AgeRange?.AgeRangeLabel,
-                    CreatedByUserName = user?.Name ?? course.CreatedByUserId,
-                    KitId = course.KitId,
-                    Price = (long)course.Price,
+                    Id = l.Id,
+                    Title = l.Title,
+                    SectionIds = { l.Sections.Select(s => s.Id) }
+                }) ?? []
+            );
 
-                };
+            response.CurriculumIds.AddRange(
+                course.CurriculumCourses?.Select(cc => cc.CurriculumId) ?? Enumerable.Empty<int>()
+            );
 
-                response.SkillNames.AddRange(
-                    course
-                        .Lessons?.SelectMany(lesson =>
-                            lesson.LessonSkills ?? Enumerable.Empty<LessonSkill>()
-                        )
-                        .Where(ls =>
-                            ls.Skill != null && !string.IsNullOrWhiteSpace(ls.Skill.SkillName)
-                        )
-                        .Select(ls => ls.Skill.SkillName)
-                        .Distinct() ?? Enumerable.Empty<string>()
-                );
+            response.QuizIds.AddRange(
+                course.Lessons?
+                    .SelectMany(l => l.Sections != null ? l.Sections : Enumerable.Empty<Domain.Entities.Section>())
+                    .SelectMany(s => s.Contents != null ? s.Contents : Enumerable.Empty<Domain.Entities.Content>())
+                    .Where(c => c.Quiz != null && c.Quiz.Id != 0)
+                    .Select(c => c.Quiz.Id)
+                ?? Enumerable.Empty<int>()
+            );
 
-                response.TopicNames.AddRange(
-                    course
-                        .Lessons?.SelectMany(lesson =>
-                            lesson.LessonTopics ?? Enumerable.Empty<LessonTopic>()
-                        )
-                        .Where(ls => ls.Topic != null && !string.IsNullOrWhiteSpace(ls.Topic.Name))
-                        .Select(ls => ls.Topic.Name)
-                        .Distinct() ?? Enumerable.Empty<string>()
-                );
-
-                response.StandardNames.AddRange(
-                    course
-                        .Lessons?.SelectMany(lesson =>
-                            lesson.LessonStandards ?? Enumerable.Empty<LessonStandard>()
-                        )
-                        .Where(ls =>
-                            ls.Standard != null && !string.IsNullOrWhiteSpace(ls.Standard.Name)
-                        )
-                        .Select(ls => ls.Standard.Name)
-                        .Distinct() ?? Enumerable.Empty<string>()
-                );
-
-                response.LessonIds.AddRange(
-                    course.Lessons?.Select(l => l.Id) ?? Enumerable.Empty<int>()
-                );
-
-                response.CurriculumIds.AddRange(
-                    course.CurriculumCourses?.Select(cc => cc.CurriculumId) ?? Enumerable.Empty<int>()
-                );
-
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the course: {ex.Message}",
-                    ex
-                );
-            }
+            return response;
         }
     }
 }

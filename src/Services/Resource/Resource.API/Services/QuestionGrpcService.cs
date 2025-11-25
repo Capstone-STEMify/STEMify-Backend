@@ -1,8 +1,8 @@
-﻿using Google.Protobuf.WellKnownTypes;
-using Grpc.Core;
+﻿using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Question;
-using Resource.Application.Queries.Question;
+using Resource.Domain.Enums;
+using ServiceStack;
 using Shared.Protos.Resource;
 
 namespace Resource.API.Services
@@ -16,146 +16,62 @@ namespace Resource.API.Services
             _mediator = mediator;
         }
 
-        public override async Task<QuestionResponse> CreateQuestion(
+        public override async Task<QuestionList> CreateQuestion(
             CreateQuestionRequest request,
             ServerCallContext context
         )
         {
-            try
+            var command = new CreateQuestionCommand
             {
-                var command = new CreateQuestionCommand
+                QuizId = request.QuizId,
+                Questions = request.Questions.Select(q => new CreateQuestionModel
                 {
-                    QuestionType = request.QuestionType,
-                    Content = request.Content,
-                    OrderIndex = request.OrderIndex,
-                    QuizId = request.QuizId,
-                };
+                    QuestionType = q.QuestionType.ToEnumOrDefault(QuestionType.MultipleChoice),
+                    Content = q.Content,
+                    OrderIndex = q.OrderIndex,
+                    FileUrl = string.IsNullOrWhiteSpace(q.FileUrl) ? null : q.FileUrl,
+                    AnswerExplanation = string.IsNullOrWhiteSpace(q.AnswerExplanation) ? null : q.AnswerExplanation,
+                    Points = q.Points,
+                    Answers = q.Answers.Select(a => new CreateAnswerModel
+                    {
+                        Content = a.Content,
+                        IsCorrect = a.IsCorrect
+                    }).ToList()
+                }).ToList()
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateQuestion failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
-        public override async Task<QuestionResponse> GetQuestion(
-            GetQuestionRequest request,
-            ServerCallContext context
-        )
-        {
-            try
-            {
-                var query = new GetQuestionByIdQuery(request.Id);
-                var result = await _mediator.Send(query);
-
-                if (result == null)
-                    throw new RpcException(
-                        new Status(StatusCode.NotFound, $"Question with ID {request.Id} not found.")
-                    );
-
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"GetQuestion failed: {ex.Message}")
-                );
-            }
-        }
-
-        public override async Task<QuestionResponse> UpdateQuestion(
+        public override async Task<QuestionList> UpdateQuestion(
             UpdateQuestionRequest request,
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateQuestionsCommand
             {
-                var command = new UpdateQuestionCommand
+                QuizId = request.QuizId,
+                Questions = request.Questions.Select(q => new UpdateQuestionModel
                 {
-                    Id = request.Id,
-                    QuestionType = request.QuestionType,
-                    Content = request.Content,
-                    OrderIndex = request.OrderIndex,
-                };
+                    Id = q.Id == 0 ? null : q.Id,
+                    QuestionType = q.QuestionType.ToEnumOrDefault(QuestionType.MultipleChoice),
+                    Content = q.Content,
+                    OrderIndex = q.OrderIndex,
+                    FileUrl = string.IsNullOrWhiteSpace(q.FileUrl) ? null : q.FileUrl,
+                    AnswerExplanation = string.IsNullOrWhiteSpace(q.AnswerExplanation) ? null : q.AnswerExplanation,
+                    Points = q.Points,
+                    Answers = q.Answers.Select(a => new UpdateAnswerModel
+                    {
+                        Id = a.Id == 0 ? null : a.Id,
+                        Content = a.Content,
+                        IsCorrect = a.IsCorrect
+                    }).ToList()
+                }).ToList()
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateQuestion failed: {ex.Message}")
-                );
-            }
-        }
-
-        public override async Task<Empty> DeleteQuestion(
-            DeleteQuestionRequest request,
-            ServerCallContext context
-        )
-        {
-            try
-            {
-                var command = new DeleteQuestionCommand { Id = request.Id };
-                await _mediator.Send(command);
-
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"DeleteQuestion failed: {ex.Message}")
-                );
-            }
-        }
-
-        public override async Task<QuestionList> ListQuestions(
-            Empty request,
-            ServerCallContext context
-        )
-        {
-            try
-            {
-                var result = await _mediator.Send(new GetQuestionListQuery());
-
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"ListQuestions failed: {ex.Message}")
-                );
-            }
-        }
-
-        public override async Task<PagedQuestionList> QueryQuestions(
-            QueryQuestionsRequest request,
-            ServerCallContext context
-        )
-        {
-            try
-            {
-                var query = new QueryQuestionsQuery
-                {
-                    Search = request.Search,
-                    PageNumber = request.PageNumber,
-                    PageSize = request.PageSize,
-                    OrderBy = request.OrderBy,
-                    QuizId = request.QuizId,
-                };
-                var result = await _mediator.Send(query);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"QueryQuestions failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
     }
 }

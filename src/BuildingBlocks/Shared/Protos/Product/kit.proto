@@ -53,14 +53,10 @@ message CreateKitRequest {
     google.protobuf.StringValue name = 1;
     google.protobuf.StringValue description = 2;
     repeated KitImageUpload images = 3;
-    int32 stockQuantity = 4;
-    bool isPreOrder = 5;
-    int64 weight = 6;
-    google.protobuf.StringValue dimensions = 7;
-    int64 price = 8;
-    string sku = 9;
-    int32 ageRangeId = 10;
-    string createdByUserId = 11;
+    int64 weight = 4;
+    google.protobuf.StringValue dimensions = 5;
+    int32 ageRangeId = 6;
+    string createdByUserId = 7;
 }
 
 message UpdateKitRequest {
@@ -68,13 +64,10 @@ message UpdateKitRequest {
     google.protobuf.StringValue name = 2;
     google.protobuf.StringValue description = 3;
     repeated KitImageUpload images = 4;
-    google.protobuf.Int32Value stockQuantity = 5;
-    google.protobuf.BoolValue isPreOrder = 6;
-    google.protobuf.Int64Value weight = 7;
-    google.protobuf.StringValue dimensions = 8;
-    google.protobuf.Int64Value price = 9;
-    google.protobuf.Int32Value ageRangeId = 10;
-    google.protobuf.StringValue status = 11;
+    google.protobuf.Int64Value weight = 5;
+    google.protobuf.StringValue dimensions = 6;
+    google.protobuf.Int32Value ageRangeId = 7;
+    google.protobuf.StringValue status = 8;
 }
 
 message GetKitRequest {
@@ -115,10 +108,7 @@ message KitResponseV2 {
     int32 totalComponents = 6;
     google.protobuf.Timestamp createdDate = 7;
     google.protobuf.Timestamp lastModifiedDate = 8;
-    int64 price = 9;
-    string status = 10;
-    string sku = 11;
-    int32 stockQuantity = 12;
+    string status = 9;
 }
 
 message KitDetail {
@@ -130,13 +120,9 @@ message KitDetail {
     repeated KitComponentModel components = 6;
     google.protobuf.Timestamp createdDate = 7;
     google.protobuf.Timestamp lastModifiedDate = 8;
-    int32 stockQuantity = 9;
-    bool isPreOrder = 10;
-    int64 weight = 11;
-    google.protobuf.StringValue dimensions = 12;
-    int64 price = 13;
-    string status = 14;
-    string sku = 15;
+    int64 weight = 9;
+    google.protobuf.StringValue dimensions = 10;
+    string status = 11;
 }
 
 message QueryKitsRequest {
@@ -144,12 +130,9 @@ message QueryKitsRequest {
     google.protobuf.Int32Value pageNumber = 2;
     google.protobuf.Int32Value pageSize = 3;
     google.protobuf.StringValue orderBy = 4;
-    google.protobuf.Int32Value minPrice = 5;
-    google.protobuf.Int32Value maxPrice = 6;
-    google.protobuf.Int32Value ageRangeId = 7;
-    google.protobuf.StringValue status = 8;
-    google.protobuf.BoolValue isPreOrder = 9;
-    google.protobuf.StringValue sortDirection = 10;
+    google.protobuf.Int32Value ageRangeId = 5;
+    google.protobuf.StringValue status = 6;
+    google.protobuf.StringValue sortDirection = 7;
 }
 
 message KitImageUpload {

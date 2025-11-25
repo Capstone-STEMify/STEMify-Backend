@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Identity.Application.Common.Interfaces;
+using Identity.Application.Services;
 using Identity.Domain.Entities;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
@@ -23,6 +25,7 @@ public class AuthorizationController : ControllerBase
     private readonly IOpenIddictApplicationManager _applicationManager;
     private readonly IOpenIddictAuthorizationManager _authorizationManager;
     private readonly IOpenIddictScopeManager _scopeManager;
+    private readonly JwtOrganizationClaimsBuilder _organizationClaimsBuilder;
     private readonly ILogger<AuthorizationController> _logger;
 
     public AuthorizationController(
@@ -32,6 +35,7 @@ public class AuthorizationController : ControllerBase
         IOpenIddictApplicationManager applicationManager,
         IOpenIddictAuthorizationManager authorizationManager,
         IOpenIddictScopeManager scopeManager,
+        JwtOrganizationClaimsBuilder organizationClaimsBuilder,
         ILogger<AuthorizationController> logger
     )
     {
@@ -41,6 +45,7 @@ public class AuthorizationController : ControllerBase
         _applicationManager = applicationManager;
         _authorizationManager = authorizationManager;
         _scopeManager = scopeManager;
+        _organizationClaimsBuilder = organizationClaimsBuilder;
         _logger = logger;
     }
 
@@ -62,9 +67,32 @@ public class AuthorizationController : ControllerBase
         // Step 3-4: Check user authentication
         var authResult = await HttpContext.AuthenticateAsync(IdentityConstants.ApplicationScheme);
 
-        // Step 5: If not authenticated, redirect to login
+        // Step 5: If not authenticated, check for external login provider
         if (!authResult.Succeeded)
         {
+            // Check if provider parameter is present (e.g., provider=google)
+            var provider = request.GetParameter("provider")?.ToString();
+            
+            if (!string.IsNullOrEmpty(provider))
+            {
+                // Redirect to external login with returnUrl pointing back to authorize endpoint
+                var returnUrl = Request.PathBase + Request.Path + Request.QueryString.Value;
+                var externalLoginUrl = Url.Action(
+                    "ExternalLogin",
+                    "Account",
+                    new { provider = provider, returnUrl = returnUrl }
+                );
+                
+                _logger.LogInformation(
+                    "User not authenticated, redirecting to external login provider: {Provider}, ReturnUrl: {ReturnUrl}",
+                    provider,
+                    returnUrl
+                );
+                
+                return Redirect(externalLoginUrl!);
+            }
+            
+            // No provider specified, redirect to regular login
             return Challenge(
                 new AuthenticationProperties
                 {
@@ -131,7 +159,7 @@ public class AuthorizationController : ControllerBase
         if (consentType == ConsentTypes.Implicit)
         {
             _logger.LogInformation(
-                "🔓 Implicit consent client detected for {ClientId}, automatically accepting consent for user {UserId}",
+                "Implicit consent client detected for {ClientId}, automatically accepting consent for user {UserId}",
                 request.ClientId,
                 user.Id
             );
@@ -307,7 +335,6 @@ public class AuthorizationController : ControllerBase
 
     /// <summary>
     /// OAuth2 Token Endpoint
-    /// Handles steps 21-25 in the sequence diagram
     /// OpenIddict middleware automatically handles token generation
     /// </summary>
     [HttpPost("token")]
@@ -383,7 +410,24 @@ public class AuthorizationController : ControllerBase
                 .SetClaim(Claims.PreferredUsername, await _userManager.GetUserNameAsync(user))
                 .SetClaim(Claims.GivenName, user.FirstName)
                 .SetClaim(Claims.FamilyName, user.LastName)
-                .SetClaim("user_type", user.Role.ToString().ToLowerInvariant());
+                .SetClaim("user_type", user.Role.ToString().ToLowerInvariant())
+                .SetClaim("platform_role", user.Role.ToString()); // NEW: Platform-level role (Admin/Staff/Member)
+
+            // NEW: Add organizations claim with all subscriptions
+            var organizationsJson = await _organizationClaimsBuilder.BuildOrganizationsClaimAsync(user.Id);
+            identity.SetClaim("organizations", organizationsJson);
+
+            _logger.LogInformation(
+                "Added organizations claim to token for user {UserId}",
+                user.Id
+            );
+
+            // Add roles
+            var roles = await _userManager.GetRolesAsync(user);
+            foreach (var role in roles)
+            {
+                identity.AddClaim(new Claim(Claims.Role, role));
+            }
 
             // Set destinations for the claims
             var newPrincipal = new ClaimsPrincipal(identity);
@@ -395,7 +439,205 @@ public class AuthorizationController : ControllerBase
                 claim.SetDestinations(GetDestinations(claim, newPrincipal));
             }
 
-            // Step 25: Return tokens (OpenIddict generates them automatically)
+            // Step 25: Return tokens (OpenIddict generates automatically)
+            return SignIn(newPrincipal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+        }
+
+        if (request.IsPasswordGrantType())
+        {
+            // Handle password grant type (Resource Owner Password Credentials)
+            var username = request.Username;
+            var password = request.Password;
+
+            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] =
+                                Errors.InvalidGrant,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "The username and password are required.",
+                        }
+                    )
+                );
+            }
+
+            // Find user by email (username)
+            var user = await _userManager.FindByEmailAsync(username);
+            if (user == null)
+            {
+                // Try finding by username as fallback
+                user = await _userManager.FindByNameAsync(username);
+            }
+
+            if (user == null)
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] =
+                                Errors.InvalidGrant,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "The username or password is incorrect.",
+                        }
+                    )
+                );
+            }
+
+            // Validate password
+            if (!await _userManager.CheckPasswordAsync(user, password))
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] =
+                                Errors.InvalidGrant,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "The username or password is incorrect.",
+                        }
+                    )
+                );
+            }
+
+            // Ensure the user is still allowed to sign in
+            if (!await _signInManager.CanSignInAsync(user))
+            {
+                return Forbid(
+                    authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
+                    properties: new AuthenticationProperties(
+                        new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] =
+                                Errors.InvalidGrant,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] =
+                                "The user is no longer allowed to sign in.",
+                        }
+                    )
+                );
+            }
+
+            // Get application info for authorization
+            var application =
+                await _applicationManager.FindByClientIdAsync(request.ClientId!)
+                ?? throw new InvalidOperationException(
+                    $"Details concerning the calling client application cannot be found."
+                );
+
+            // Get scopes from request
+            var scopes = request.GetScopes();
+            var subject = await _userManager.GetUserIdAsync(user);
+            var client = await _applicationManager.GetIdAsync(application);
+
+            // Check for existing authorization or create new one
+            var authorizations = new List<object>();
+            await foreach (
+                var authorization in _authorizationManager.FindAsync(
+                    subject: subject,
+                    client: client!,
+                    status: Statuses.Valid,
+                    type: AuthorizationTypes.Permanent,
+                    scopes: scopes
+                )
+            )
+            {
+                authorizations.Add(authorization);
+            }
+
+            // Create authorization if it doesn't exist
+            if (!authorizations.Any())
+            {
+                var authorizationDescriptor = new OpenIddictAuthorizationDescriptor
+                {
+                    ApplicationId = client,
+                    Subject = subject,
+                    Type = AuthorizationTypes.Permanent,
+                };
+
+                authorizationDescriptor.Scopes.UnionWith(scopes);
+
+                var newAuthorization = await _authorizationManager.CreateAsync(
+                    authorizationDescriptor
+                );
+                authorizations.Add(newAuthorization);
+
+                _logger.LogInformation(
+                    "Created new authorization for password grant - User: {UserId}, Client: {ClientId}",
+                    user.Id,
+                    request.ClientId
+                );
+            }
+
+            // Create principal for the access token
+            var identity = new ClaimsIdentity(
+                TokenValidationParameters.DefaultAuthenticationType,
+                Claims.Name,
+                Claims.Role
+            );
+
+            // Set user claims
+            identity
+                .SetClaim(Claims.Subject, await _userManager.GetUserIdAsync(user))
+                .SetClaim(Claims.Email, await _userManager.GetEmailAsync(user))
+                .SetClaim(Claims.Name, user.FullName)
+                .SetClaim(Claims.PreferredUsername, await _userManager.GetUserNameAsync(user))
+                .SetClaim(Claims.GivenName, user.FirstName)
+                .SetClaim(Claims.FamilyName, user.LastName)
+                .SetClaim("user_type", user.Role.ToString().ToLowerInvariant())
+                .SetClaim("platform_role", user.Role.ToString()); // NEW: Platform-level role
+
+            // NEW: Add organizations claim
+            var organizationsJson = await _organizationClaimsBuilder.BuildOrganizationsClaimAsync(user.Id);
+            identity.SetClaim("organizations", organizationsJson);
+
+            _logger.LogInformation(
+                "Added organizations claim to password grant token for user {UserId}",
+                user.Id
+            );
+
+            // Add roles
+            var roles = await _userManager.GetRolesAsync(user);
+            foreach (var role in roles)
+            {
+                identity.AddClaim(new Claim(Claims.Role, role));
+            }
+
+            // Set scopes and resources
+            var newPrincipal = new ClaimsPrincipal(identity);
+            newPrincipal.SetScopes(scopes);
+
+            var resources = new List<string>();
+            await foreach (var resource in _scopeManager.ListResourcesAsync(scopes))
+            {
+                resources.Add(resource);
+            }
+            newPrincipal.SetResources(resources);
+
+            // Set authorization ID
+            var existingAuthorization = authorizations.Last();
+            newPrincipal.SetAuthorizationId(
+                await _authorizationManager.GetIdAsync(existingAuthorization)
+            );
+
+            // Set destinations for the claims
+            foreach (var claim in newPrincipal.Claims)
+            {
+                claim.SetDestinations(GetDestinations(claim, newPrincipal));
+            }
+
+            _logger.LogInformation(
+                "Password grant successful - User: {UserId}, Client: {ClientId}",
+                user.Id,
+                request.ClientId
+            );
+
+            // Return tokens (OpenIddict generates automatically)
             return SignIn(newPrincipal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
@@ -451,6 +693,27 @@ public class AuthorizationController : ControllerBase
             var newPrincipal = new ClaimsPrincipal(identity);
             newPrincipal.SetScopes(principal.GetScopes());
             newPrincipal.SetResources(principal.GetResources());
+
+            // Refresh the organizations claim to ensure it's up-to-date
+            if (user != null)
+            {
+                var organizationsJson = await _organizationClaimsBuilder.BuildOrganizationsClaimAsync(user.Id);
+
+                // Remove old organizations claim if exists
+                var existingOrgsClaim = identity.FindFirst("organizations");
+                if (existingOrgsClaim != null)
+                {
+                    identity.RemoveClaim(existingOrgsClaim);
+                }
+
+                // Add fresh organizations claim
+                identity.AddClaim(new Claim("organizations", organizationsJson));
+
+                _logger.LogInformation(
+                    "Refreshed organizations claim for user {UserId}",
+                    user.Id
+                );
+            }
 
             foreach (var claim in newPrincipal.Claims)
             {
@@ -514,24 +777,11 @@ public class AuthorizationController : ControllerBase
 
             // Add user type information
             claims["user_type"] = user.Role.ToString().ToLowerInvariant();
+            claims["platform_role"] = user.Role.ToString();
 
-            // Add type-specific information based on user type
-            switch (user)
-            {
-                case Teacher teacher:
-                    if (!string.IsNullOrEmpty(teacher.Specialization))
-                        claims["specialization"] = teacher.Specialization;
-                    if (!string.IsNullOrEmpty(teacher.Bio))
-                        claims["bio"] = teacher.Bio;
-                    break;
-                case Student student:
-                    if (!string.IsNullOrEmpty(student.Major))
-                        claims["major"] = student.Major;
-                    if (!string.IsNullOrEmpty(student.Bio))
-                        claims["bio"] = student.Bio;
-                    claims["age"] = student.GetAge();
-                    break;
-            }
+            // Add organizations data (full detail)
+            var organizationsJson = await _organizationClaimsBuilder.BuildOrganizationsClaimAsync(user.Id);
+            claims["organizations"] = JsonSerializer.Deserialize<object>(organizationsJson) ?? new object();
         }
 
         if (User.HasScope(Scopes.Roles))
@@ -559,6 +809,17 @@ public class AuthorizationController : ControllerBase
                 yield break;
 
             case Claims.Role:
+                yield return Destinations.AccessToken;
+                if (principal.HasScope(Scopes.Roles))
+                    yield return Destinations.IdentityToken;
+                yield break;
+
+            case "organizations":
+                yield return Destinations.AccessToken;
+                yield return Destinations.IdentityToken; 
+                yield break;
+
+            case "platform_role":
                 yield return Destinations.AccessToken;
                 if (principal.HasScope(Scopes.Roles))
                     yield return Destinations.IdentityToken;

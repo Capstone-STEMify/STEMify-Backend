@@ -20,6 +20,8 @@ namespace Resource.Domain.Entities
         public int SectionId { get; set; }
 
         // Navigation properties
-        public virtual Section Section { get; set; }
+        public virtual Section Section { get; set; } = null!;
+        public virtual Quiz? Quiz { get; set; }
+        public virtual Assignment? Assignment { get; set; }
     }
 }

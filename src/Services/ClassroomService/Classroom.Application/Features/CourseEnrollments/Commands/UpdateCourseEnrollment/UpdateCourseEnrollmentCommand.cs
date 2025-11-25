@@ -8,5 +8,6 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourse
     {
         public int Id { get; set; }
         public EnrollmentStatus? Status { get; set; }
+        public int? ProgressPercentage { get; set; }
     }
 }

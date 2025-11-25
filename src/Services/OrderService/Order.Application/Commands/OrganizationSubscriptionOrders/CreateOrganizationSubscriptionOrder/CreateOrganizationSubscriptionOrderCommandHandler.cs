@@ -1,0 +1,146 @@
+﻿using Contracts.Abstractions.Services;
+using MediatR;
+using Order.Application.Common.Interfaces;
+using Order.Application.Common.Interfaces.Cache;
+using Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizationSubscriptionOrderById;
+using Order.Domain.Entities;
+using Shared.DTOs.Cloudinary;
+using Shared.Protos.Order;
+using System.Diagnostics.Contracts;
+
+namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrganizationSubscriptionOrder
+{
+    public class CreateOrganizationSubscriptionOrderCommandHandler : IRequestHandler<CreateOrganizationSubscriptionOrderCommand, GrpcOrganizationSubscriptionOrderDetail>
+    {
+        private readonly IOrderUnitOfWork _unitOfWork;
+        private readonly ICurriculumCacheService _curriculumCacheService;
+        private readonly IPlanBillingCycleCacheService _planBillingCycleCacheService;
+        private readonly IMediator _mediator;
+        private readonly ICloudinaryService _cloudinaryService;
+
+        public CreateOrganizationSubscriptionOrderCommandHandler(
+            IOrderUnitOfWork unitOfWork, 
+            ICurriculumCacheService curriculumCacheService, 
+            IPlanBillingCycleCacheService planBillingCycleCacheService, 
+            IMediator mediator,
+            ICloudinaryService cloudinaryService)
+        {
+            _unitOfWork = unitOfWork;
+            _curriculumCacheService = curriculumCacheService;
+            _planBillingCycleCacheService = planBillingCycleCacheService;
+            _mediator = mediator;
+            _cloudinaryService = cloudinaryService;
+        }
+
+        public async Task<GrpcOrganizationSubscriptionOrderDetail> Handle(CreateOrganizationSubscriptionOrderCommand request, CancellationToken cancellationToken)
+        {
+            if (request.CurriculumIds != null && request.CurriculumIds.Count > 0)
+            {
+                foreach (var curriculumId in request.CurriculumIds)
+                {
+                    var curriculumExists = await _curriculumCacheService.GetCurriculumByIdAsync(curriculumId, cancellationToken);
+                    if (curriculumExists == null)
+                    {
+                        throw new KeyNotFoundException($"Curriculum with ID {curriculumId} not found.");
+                    }
+                }
+            }
+
+            var planBillingCycle = await _planBillingCycleCacheService.GetPlanBillingCycleByIdAsync(request.PlanBillingCycleId, cancellationToken);
+            if (planBillingCycle == null)
+            {
+                throw new KeyNotFoundException($"Plan Billing Cycle with ID {request.PlanBillingCycleId} not found.");
+            }
+
+            if (request.CurriculumIds != null && request.CurriculumIds.Count > planBillingCycle.CurriculumCount)
+                throw new ArgumentException($"The number of curriculums exceeds the limit of {planBillingCycle.CurriculumCount} for this plan billing cycle.");
+
+            // Create new contract if ContractId is not provided and Contract details are given
+            int contractId = await GetOrCreateContractIdAsync(request, cancellationToken);
+
+            var grossAmount = (decimal)planBillingCycle.Price;
+            var netAmount = grossAmount - (grossAmount * request.DiscountPercent / 100);
+
+            var months = (int)planBillingCycle.BillingCycle;
+            if (months <= 0)
+                months = 12;
+
+            var oso = new OrganizationSubscriptionOrder
+            {
+                OrganizationId = request.OrganizationId,
+                PlanBillingCycleId = request.PlanBillingCycleId,
+                ContractId = contractId,
+                ParentSubscriptionId = request.ParentSubscriptionId,
+                PlanName = planBillingCycle.Name,
+                GrossAmount = grossAmount,
+                NetAmount = netAmount,
+                DiscountPercent = request.DiscountPercent,
+                StartDate = request.StartDate,
+                EndDate = request.StartDate.AddMonths(months),
+                MaxStudentSeats = request.MaxStudentSeats,
+                MaxTeacherSeats = request.MaxTeacherSeats,
+                CurriculumCount = request.CurriculumIds?.Count ?? 0,
+                Status = DateOnly.FromDateTime(request.StartDate) == DateOnly.FromDateTime(DateTime.Today)
+                        ? Domain.Enums.OrganizationSubscriptionOrderStatus.Active
+                        : Domain.Enums.OrganizationSubscriptionOrderStatus.Pending,
+                SubscriptionOrderCurriculums = request.CurriculumIds?.Select(cid => new SubscriptionOrderCurriculum
+                {
+                    CurriculumId = cid
+                }).ToList() ?? new List<SubscriptionOrderCurriculum>()
+            };
+
+            await _unitOfWork.OrganizationSubscriptionOrders.AddAsync(oso, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var query = new GetOrganizationSubscriptionOrderByIdQuery
+            {
+                Id = oso.Id
+            };
+            var result = await _mediator.Send(query);
+
+            return result;
+        }
+
+        private async Task<int> GetOrCreateContractIdAsync(CreateOrganizationSubscriptionOrderCommand request, CancellationToken cancellationToken)
+        {
+            // Nếu đã có ContractId hợp lệ → dùng luôn
+            if (request.ContractId is not null && request.ContractId > 0)
+                return request.ContractId.Value;
+
+            // Nếu chưa có contractId mà cũng không có dữ liệu contract → lỗi
+            if (request.Contract == null)
+                throw new ArgumentException("Contract data is required when ContractId is not provided.");
+
+            // Tạo mới contract
+            var newContract = new Domain.Entities.Contract
+            {
+                OrganizationId = request.OrganizationId,
+                Name = request.Contract.Name,
+                Description = request.Contract.Description
+            };
+
+            // Upload file nếu có
+            if (request.Contract.FileBytes != null && request.Contract.FileBytes.Length > 0)
+            {
+                var uploadRequest = new UploadDocumentBytesRequest
+                {
+                    FileBytes = request.Contract.FileBytes,
+                    FileName = $"{request.Contract.Name}-{Guid.NewGuid()}",
+                };
+
+                var uploadResult = await _cloudinaryService.UploadDocumentAsync(uploadRequest);
+                if (uploadResult != null)
+                {
+                    newContract.FileUrl = uploadResult.AssetUrl;
+                }
+            }
+
+            // Lưu contract mới
+            await _unitOfWork.Contracts.AddAsync(newContract, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            return newContract.Id;
+        }
+
+    }
+}

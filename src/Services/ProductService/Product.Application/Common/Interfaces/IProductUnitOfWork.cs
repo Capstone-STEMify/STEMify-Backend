@@ -5,12 +5,12 @@ namespace Product.Application.Common.Interfaces
 {
     public interface IProductUnitOfWork : IEfUnitOfWork
     {
-        IPlanProductRepository PlanProducts { get; }
+        IPlanRepository Plans { get; }
+        IPlanBillingCycleRepository PlanBillingCycles { get; }
+        IPlanCurriculumRepository PlanCurriculums { get; }
         IKitProductRepository KitProducts { get; }
-        IEducationalProductRepository EducationalProducts { get; }
         IKitImageRepository KitImages { get; }
         IComponentRepository Components { get; }
-        IProductRepository Products { get; }
         IKitComponentRepository KitComponents { get; }
     }
 }

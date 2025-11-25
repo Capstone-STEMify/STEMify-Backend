@@ -17,11 +17,10 @@ namespace Resource.Application.Extensions.Mapping
                 Title = model.Title ?? string.Empty,
                 ImageUrl = model.ImageUrl ?? string.Empty,
                 Description = model.Description ?? string.Empty,
-                Status = (CurriculumStatus)model.Status,
+                Status = model.Status.ToString(),
                 CreatedByUserId = model.CreatedByUserId ?? string.Empty,
                 CreatedByUserName = model.CreatedByUserName ?? string.Empty,
                 ApprovedByUserId = model.ApprovedByUserId,
-                Price = (long)model.Price,  
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     model.CreatedDate
                 ),

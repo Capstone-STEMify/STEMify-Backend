@@ -22,8 +22,7 @@ namespace Resource.Domain.Entities
         public bool IsVisibleToStudent { get; set; } = true;
 
         // Navigation properties
-        public virtual Lesson Lesson { get; set; }
-        public virtual ICollection<Quiz> Quizzes { get; set; } = new List<Quiz>();
+        public virtual Lesson Lesson { get; set; } = null!;
         public virtual ICollection<Content> Contents { get; set; } = new List<Content>();
     }
 }

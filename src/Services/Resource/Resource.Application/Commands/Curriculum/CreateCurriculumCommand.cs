@@ -11,7 +11,6 @@ namespace Resource.Application.Commands.Curriculum
         public byte[] ImageBytes { get; set; }
         public string Description { get; set; }
         public string CreatedByUserId { get; set; }
-        public decimal Price { get; set; }
     }
 
     public class CreateCurriculumCommandValidator : AbstractValidator<CreateCurriculumCommand>
@@ -37,8 +36,6 @@ namespace Resource.Application.Commands.Curriculum
             RuleFor(x => x.Description).NotEmpty().WithMessage("Description is required.");
 
             RuleFor(x => x.CreatedByUserId).NotEmpty().WithMessage("CreatedByUserId is required.");
-            RuleFor(x => x.Price)
-            .GreaterThanOrEqualTo(0).WithMessage("Price must be greater than or equal to 0.");
         }
     }
 }

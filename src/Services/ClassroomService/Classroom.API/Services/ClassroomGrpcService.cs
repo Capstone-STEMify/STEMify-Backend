@@ -1,6 +1,8 @@
 ﻿using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Features.Classrooms.Commands.DeleteClassroom;
 using Classroom.Application.Features.Classrooms.Queries.GetClassroomById;
+using Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule;
+using Classroom.Application.Features.Classrooms.Queries.GetClassroomStatistic;
 using Classroom.Application.Queries.Classrooms;
 using Grpc.Core;
 using MediatR;
@@ -35,7 +37,7 @@ namespace Classroom.API.Services
                 TotalCount = result.TotalCount,
                 TotalPages = result.TotalPages,
             };
-            response.Classrooms.AddRange(result.Items.Select(c => c.ToGrpcClassroomModel()));
+            response.Items.AddRange(result.Items.Select(c => c.ToGrpcClassroomModel()));
 
             return response;
         }
@@ -47,8 +49,7 @@ namespace Classroom.API.Services
         {
             var result = await _mediator.Send(new GetClassroomByIdQuery(request.Id));
             // Map result domain → gRPC
-            var response = new GrpcClassroomResponse { Classroom = result.ToGrpcClassroomModel() };
-
+            var response = result.ToGrpcClassroomModel();
             return response;
         }
 
@@ -61,7 +62,7 @@ namespace Classroom.API.Services
             var command = request.ToCreateClassroomCommand();
             var result = await _mediator.Send(command);
             // Map result domain → gRPC
-            var response = new GrpcClassroomResponse { Classroom = result.ToGrpcClassroomModel() };
+            var response = result.ToGrpcClassroomModel();
             return response;
         }
 
@@ -74,7 +75,7 @@ namespace Classroom.API.Services
             var command = request.ToUpdateClassroomCommand();
             var result = await _mediator.Send(command);
             // Map result domain → gRPC
-            var response = new GrpcClassroomResponse { Classroom = result.ToGrpcClassroomModel() };
+            var response = result.ToGrpcClassroomModel();
             return response;
         }
 
@@ -89,6 +90,24 @@ namespace Classroom.API.Services
 
             var response = new DeleteClassroomResponse { Success = result };
             return response;
+        }
+
+        public async override Task<GrpcClassroomScheduleResponse> GetClassroomSchedule(GetClassroomRequest request, ServerCallContext context)
+        {
+            var query = new GetClassroomScheduleQuery
+            {
+                ClassroomId = request.Id
+            };
+            return await _mediator.Send(query);
+        }
+
+        public async override Task<GrpcClassroomStatisticResponse> GetClassroomStatistic(GetClassroomRequest request, ServerCallContext context)
+        {
+            var query = new GetClassroomStatisticQuery
+            {
+                ClassroomId = request.Id
+            };
+            return await _mediator.Send(query);
         }
     }
 }

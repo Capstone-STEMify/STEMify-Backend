@@ -21,34 +21,24 @@ namespace Resource.Application.Handlers.ProgramLearningOutcome
             CancellationToken cancellationToken
         )
         {
-            try
+            var spec = new ProgramLearningOutcomeByIdSpecification(request.Id);
+            var programLearningOutcome = await _unitOfWork.ProgramLearningOutcomes.FirstOrDefaultAsync(
+                spec,
+                cancellationToken
+            );
+
+            if (programLearningOutcome == null)
+                throw new KeyNotFoundException($"ProgramLearningOutcome with ID {request.Id} not found.");
+
+            var response = new ProgramLearningOutcomeResponse()
             {
-                var spec = new ProgramLearningOutcomeByIdSpecification(request.Id);
-                var programLearningOutcome = await _unitOfWork.ProgramLearningOutcomes.FirstOrDefaultAsync(
-                    spec,
-                    cancellationToken
-                );
+                Id = programLearningOutcome.Id,
+                Description = programLearningOutcome.Description,
+                Name = programLearningOutcome.Name,
+                CurriculumId = programLearningOutcome.CurriculumId,
+            };
 
-                if (programLearningOutcome == null)
-                    throw new KeyNotFoundException($"ProgramLearningOutcome with ID {request.Id} not found.");
-
-                var response = new ProgramLearningOutcomeResponse()
-                {
-                    Id = programLearningOutcome.Id,
-                    Description = programLearningOutcome.Description,
-                    Name = programLearningOutcome.Name,
-                    CurriculumId = programLearningOutcome.CurriculumId,
-                };
-
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the ProgramLearningOutcome: {ex.Message}",
-                    ex
-                );
-            }
+            return response;
         }
     }
 }

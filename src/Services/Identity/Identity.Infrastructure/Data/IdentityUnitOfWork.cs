@@ -16,6 +16,8 @@ public class IdentityUnitOfWork : IEfUnitOfWork<ApplicationDbContext>, IIdentity
     /// User repository - handles all user types via TPT inheritance
     /// </summary>
     public IUserRepository Users { get; }
+    public IContactRepository Contacts { get; init; }
+    public IJobRoleRepository JobRoles { get; init; }
 
     public ApplicationDbContext DbContext => _context;
 
@@ -24,10 +26,16 @@ public class IdentityUnitOfWork : IEfUnitOfWork<ApplicationDbContext>, IIdentity
     /// </summary>
     /// <param name="context">Database context</param>
     /// <param name="userRepository">User repository handling TPT inheritance</param>
-    public IdentityUnitOfWork(ApplicationDbContext context, IUserRepository userRepository)
+    public IdentityUnitOfWork(
+        ApplicationDbContext context, 
+        IUserRepository userRepository,
+        IContactRepository contacts,
+        IJobRoleRepository jobRoles)
     {
         _context = context;
         Users = userRepository;
+        Contacts = contacts;
+        JobRoles = jobRoles;
     }
 
     public DbSet<TEntity> Set<TEntity>()

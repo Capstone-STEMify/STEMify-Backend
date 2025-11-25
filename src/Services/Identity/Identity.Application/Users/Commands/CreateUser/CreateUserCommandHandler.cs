@@ -1,3 +1,4 @@
+using Common.Logging.Metrics;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Domain.Entities;
@@ -41,31 +42,15 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Creat
             throw new InvalidOperationException($"Username {request.UserName} is already in use");
         }
 
-        // Create the appropriate TPT entity using factory methods
-        ApplicationUser user = request.Role switch
-        {
-            UserRole.Teacher => Teacher.Create(
-                Guid.NewGuid(),
-                request.Email,
-                request.UserName,
-                request.FirstName,
-                request.LastName,
-                request.Bio,
-                request.Specialization
-            ),
-            UserRole.Student => Student.Create(
-                Guid.NewGuid(),
-                request.Email,
-                request.UserName,
-                request.FirstName,
-                request.LastName,
-                //request.DateOfBirth ?? DateTime.Today.AddYears(-18),
-                request.DateOfBirth?.ToUniversalTime() ?? DateTime.UtcNow.Date.AddYears(-18),
-                request.Bio,
-                request.Major
-            ),
-            _ => throw new ArgumentException($"Unsupported user role: {request.Role}"),
-        };
+        var platformRole = NormalizePlatformRole(request.Role);
+
+        var user = User.Create(
+            Guid.NewGuid(),
+            request.Email,
+            request.UserName,
+            request.FirstName,
+            request.LastName,
+            platformRole);
 
         // Create user with password using UserManager for proper Identity integration
         var result = await _userManager.CreateAsync(user, request.Password);
@@ -77,7 +62,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Creat
         }
 
         // Add user to the appropriate role
-        var roleResult = await _userManager.AddToRoleAsync(user, request.Role.ToString());
+        var roleResult = await _userManager.AddToRoleAsync(user, platformRole.ToString());
         if (!roleResult.Succeeded)
         {
             var errors = string.Join(", ", roleResult.Errors.Select(e => e.Description));
@@ -87,6 +72,9 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Creat
         // Save changes to persist domain events
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+        // Record user registration metrics
+        IdentityMetrics.RecordUserRegistration(user.Role.ToString());
+
         return new CreateUserResponse
         {
             Id = user.Id,
@@ -95,6 +83,16 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Creat
             FullName = user.FullName,
             Role = user.Role.ToString(),
             CreatedAt = user.CreatedAt,
+        };
+    }
+    private static UserRole NormalizePlatformRole(UserRole requestedRole)
+    {
+        return requestedRole switch
+        {
+            UserRole.Admin => UserRole.Admin,
+            UserRole.Staff => UserRole.Staff,
+            UserRole.Member => UserRole.Member,
+            _ => UserRole.Member,
         };
     }
 }

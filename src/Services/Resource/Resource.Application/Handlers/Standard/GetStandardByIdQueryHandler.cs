@@ -21,33 +21,23 @@ namespace Resource.Application.Handlers.Standard
             CancellationToken cancellationToken
         )
         {
-            try
+            var spec = new StandardByIdSpecification(request.Id);
+            var standard = await _unitOfWork.Standards.FirstOrDefaultAsync(
+                spec,
+                cancellationToken
+            );
+
+            if (standard == null)
+                throw new KeyNotFoundException($"Standard with ID {request.Id} not found.");
+
+            var response = new StandardResponse()
             {
-                var spec = new StandardByIdSpecification(request.Id);
-                var standard = await _unitOfWork.Standards.FirstOrDefaultAsync(
-                    spec,
-                    cancellationToken
-                );
+                Id = standard.Id,
+                Description = standard.Description,
+                StandardName = standard.Name,
+            };
 
-                if (standard == null)
-                    throw new KeyNotFoundException($"Standard with ID {request.Id} not found.");
-
-                var response = new StandardResponse()
-                {
-                    Id = standard.Id,
-                    Description = standard.Description,
-                    StandardName = standard.Name,
-                };
-
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the Standard: {ex.Message}",
-                    ex
-                );
-            }
+            return response;
         }
     }
 }

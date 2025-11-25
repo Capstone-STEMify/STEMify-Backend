@@ -59,6 +59,11 @@ COPY src/Services/Notification/Notification.Application/Notification.Application
 COPY src/Services/Notification/Notification.Domain/Notification.Domain.csproj src/Services/Notification/Notification.Domain/Notification.Domain.csproj
 COPY src/Services/Notification/Notification.Infrastructure/Notification.Infrastructure.csproj src/Services/Notification/Notification.Infrastructure/Notification.Infrastructure.csproj
 
+# Emulator Service
+COPY src/Services/EmulatorService/Emulator.API/Emulator.API.csproj src/Services/EmulatorService/Emulator.API/Emulator.API.csproj
+COPY src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj
+COPY src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj
+
 # Building Blocks
 COPY src/BuildingBlocks/Caching/Caching.csproj src/BuildingBlocks/Caching/Caching.csproj
 COPY src/BuildingBlocks/Contracts/Contracts.csproj src/BuildingBlocks/Contracts/Contracts.csproj
@@ -66,6 +71,7 @@ COPY src/BuildingBlocks/Common.Logging/Common.Logging.csproj src/BuildingBlocks/
 COPY src/BuildingBlocks/EventBus.Messages/EventBus.Messages.csproj src/BuildingBlocks/EventBus.Messages/EventBus.Messages.csproj
 COPY src/BuildingBlocks/Infrastructure/Infrastructure.csproj src/BuildingBlocks/Infrastructure/Infrastructure.csproj
 COPY src/BuildingBlocks/Shared/Shared.csproj src/BuildingBlocks/Shared/Shared.csproj
+COPY src/BuildingBlocks/Authorization/Authorization.csproj src/BuildingBlocks/Authorization/Authorization.csproj
 
 # Aspire
 COPY src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj

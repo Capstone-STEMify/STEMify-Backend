@@ -31,12 +31,8 @@ namespace Product.API.Services
             {
                 Name = request.Name,
                 Description = request.Description,
-                Sku = request.Sku,
                 AgeRangeId = request.AgeRangeId,
                 Weight = request.Weight,
-                Price = request.Price,
-                StockQuantity = request.StockQuantity,
-                IsPreOrder = request.IsPreOrder,
                 CreatedByUserId = request.CreatedByUserId,
                 Dimensions = request.Dimensions,
                 Images = request.Images.Select(img => new KitImageUploadDto
@@ -76,10 +72,7 @@ namespace Product.API.Services
                 Description = request.Description,
                 Dimensions = request.Dimensions,
                 Weight = request.Weight,
-                StockQuantity = request.StockQuantity,
-                IsPreOrder = request.IsPreOrder,
                 AgeRangeId = request.AgeRangeId,
-                Price = request.Price,
                 Status = request.Status.ToEnumOrNull<Domain.Enums.KitProductStatus>(),
                 Images = request.Images.Select(img => new KitImageUploadDto
                 {
@@ -116,9 +109,6 @@ namespace Product.API.Services
                 PageSize = request.PageSize,
                 OrderBy = request.OrderBy,
                 AgeRangeId = request.AgeRangeId,
-                IsPreOrder = request.IsPreOrder,
-                MinPrice = request.MinPrice,
-                MaxPrice = request.MaxPrice,
                 IsDescending = request.SortDirection != null && request.SortDirection == SortDirection.Desc.ToString(),
                 Status = request.Status != null ? System.Enum.Parse<Domain.Enums.KitProductStatus>(request.Status) : null,
             };

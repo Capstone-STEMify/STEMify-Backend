@@ -36,6 +36,16 @@ service GrpcClassroom {
 			get: "/api/classrooms"
 		};
 	}
+	rpc GetClassroomSchedule (GetClassroomRequest) returns (GrpcClassroomScheduleResponse) {
+		option (google.api.http) = {
+			get: "/api/classrooms/{id}/schedule"
+		};
+	}
+	rpc GetClassroomStatistic (GetClassroomRequest) returns (GrpcClassroomStatisticResponse) {
+		option (google.api.http) = {
+			get: "/api/classrooms/{id}/statistic"
+		};
+	}
 }
 
 message CreateClassroomRequest {
@@ -46,6 +56,10 @@ message CreateClassroomRequest {
 	google.protobuf.Timestamp endDate = 5;
 	google.protobuf.StringValue coverImageUrl = 6;
 	string teacherId = 7;
+	int32 curriculumId = 8;
+	int32 organizationSubscriptionOrderId = 9;
+	repeated string studentIds = 10;
+	string classCode = 11;
 }
 
 message UpdateClassroomRequest {
@@ -56,6 +70,9 @@ message UpdateClassroomRequest {
 	optional google.protobuf.Timestamp startDate = 5;
 	optional google.protobuf.Timestamp endDate = 6;
 	google.protobuf.StringValue coverImageUrl = 7;
+	google.protobuf.StringValue teacherId = 8;
+	google.protobuf.Int32Value curriculumId = 9;
+	google.protobuf.StringValue classCode = 10;
 }
 
 message DeleteClassroomRequest {
@@ -69,18 +86,40 @@ message GetClassroomRequest {
 message GetClassroomsRequest {
 	int32 pageNumber = 1;
 	int32 pageSize = 2;
-	string search = 3;
-	string orderBy = 4;
-	string teacherId = 5;
-	ClassroomStatus status = 6;
+	google.protobuf.StringValue search = 3;
+	google.protobuf.StringValue orderBy = 4;
+	google.protobuf.StringValue teacherId = 5;
+	google.protobuf.Int32Value curriculumId = 6;
+	google.protobuf.StringValue status = 7;
+	google.protobuf.Int32Value organizationId = 8;
+	google.protobuf.Timestamp fromDate = 9;
+	google.protobuf.Timestamp toDate = 10;
+	google.protobuf.StringValue studentId = 11;
+	google.protobuf.Int32Value organizationSubscriptionOrderId = 12;
 }
 
 message GrpcClassroomResponse {
-	GrpcClassroomModel classroom = 1;
+	int32 id = 1;
+	string name = 2;
+	string grade = 3;
+	google.protobuf.StringValue description = 4;
+	string createdAt = 5;
+	google.protobuf.StringValue updatedAt = 6;
+	string startDate = 7;
+	string endDate = 8;
+	GrpcUserModel teacher = 9;
+	string classCode = 10;
+	google.protobuf.StringValue coverImageUrl = 11;
+	string status = 12;
+	int32 numberOfStudents = 13;
+	repeated GrpcUserModel students = 14;
+	GrpcCurriculumModel curriculum = 15;
+	int32 organizationSubscriptionOrderId = 16;
+	int32 organizationId = 17;
 }
 
 message GrpcPagedClassroomsResponse {
-	repeated GrpcClassroomModel classrooms = 1;
+	repeated GrpcClassroomResponse items = 1;
 	int32 totalCount = 2;
 	int32 pageNumber = 3;
 	int32 pageSize = 4;
@@ -91,28 +130,21 @@ message DeleteClassroomResponse {
   bool success = 1;
 }
 
-message GrpcClassroomModel {
-	int32 id = 1;
-	string name = 2;
-	string grade = 3;
-	google.protobuf.StringValue description = 4;
-	google.protobuf.Timestamp createdAt = 5;
-	google.protobuf.Timestamp updatedAt = 6;
-	google.protobuf.Timestamp startDate = 7;
-	google.protobuf.Timestamp endDate = 8;
-	GrpcUserModel teacher = 9;
-	string classCode = 10;
-	google.protobuf.StringValue coverImageUrl = 11;
-	string status = 12;
-	int32 numberOfStudents = 13;
-	repeated GrpcUserModel students = 14;
-}
-
 message GrpcUserModel {
 	string id = 1;
-	string Name = 2;
-	string Email = 3;
-	google.protobuf.StringValue ImageUrl = 4;
+	string name = 2;
+	string email = 3;
+	google.protobuf.StringValue imageUrl = 4;
+}
+
+message GrpcCurriculumModel {
+	int32 id = 1;
+	string title = 2;
+	string description = 3;
+	google.protobuf.StringValue imageUrl = 4;
+	int32 courseCount = 5;
+	string code = 6;
+	repeated GrpcCourseModel courses = 7;
 }
 
 message GrpcCourseModel {
@@ -120,14 +152,80 @@ message GrpcCourseModel {
 	string title = 2;
 	string description = 3;
 	google.protobuf.StringValue imageUrl = 4;
-	int32 duration = 5;
-	string ageRangeLabel = 6;
+	int32 lessonCount = 5;
+	int32 totalDuration = 6;
+	string code = 7;
 }
 
-enum ClassroomStatus {
-	UNKNOWN = 0;
-	ACTIVE = 1;
-	INACTIVE = 2;
-	ARCHIVED = 3;
-	DELETED = 4;
+message GrpcClassroomScheduleResponse {
+	int32 minutesPerWeek = 1;
+	int32 totalWeeks = 2;
+	repeated GrpcCourseSchedule courseSchedule = 3;
+}
+
+message GrpcCourseSchedule {
+	int32 courseId = 1;
+	string courseTitle = 2;
+	repeated GrpcCourseScheduleItem scheduleItems = 3;
+}
+message GrpcCourseScheduleItem {
+	int32 weekNumber = 1;
+	repeated GrpcLessonSchedule lessonSchedule = 2;
+}
+message GrpcLessonSchedule {
+	int32 lessonId = 1;
+	string lessonTitle = 2;
+	int32 duration = 3;
+}
+
+message GrpcClassroomStatisticResponse {
+	GrpcQuizStatistic quizStatistic = 1;
+	GrpcAssignmentStatistic assignmentStatistic = 2;
+	repeated GrpcUngradedAssignment ungradedAssignments = 3;
+	repeated GrpcCourseStatistic courseStats = 4;
+}
+
+message GrpcQuizStatistic {
+	double averageScore = 1;
+	int32 submissions = 2;
+	double passRate = 3;
+}
+
+message GrpcAssignmentStatistic {
+	double averageScore = 1;
+	int32 submissions = 2;
+	double passRate = 3;
+}
+
+message GrpcUngradedAssignment {
+	int32 studentAssignmentId = 1;
+	string studentName = 2;
+	string assignmentTitle = 3;
+}
+
+message GrpcCourseStatistic {
+	int32 id = 1;
+	string name = 2;
+	GrpcDetailedQuizStatistic quizStats = 3;
+	GrpcDetailedAssignmentStatistic assignmentStats = 4;
+}
+
+message GrpcDetailedQuizStatistic {
+	double mean = 1;
+	double median = 2;
+	double min = 3;
+	double max = 4;
+	double q1 = 5;
+	double q3 = 6;
+	repeated double outliers = 7;
+}
+
+message GrpcDetailedAssignmentStatistic {
+	double mean = 1;
+	double median = 2;
+	double min = 3;
+	double max = 4;
+	double q1 = 5;
+	double q3 = 6;
+	repeated double outliers = 7;
 }

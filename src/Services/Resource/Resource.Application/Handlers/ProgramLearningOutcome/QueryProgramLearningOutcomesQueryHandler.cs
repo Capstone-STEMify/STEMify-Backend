@@ -23,69 +23,59 @@ namespace Resource.Application.Handlers.ProgramLearningOutcome
             CancellationToken cancellationToken
         )
         {
-            try
+            var filter = new ProgramLearningOutcomeParams
             {
-                var filter = new ProgramLearningOutcomeParams
-                {
-                    Search = request.Search,
-                    PageNumber = request.PageNumber < 1 ? 1 : request.PageNumber,
-                    PageSize = request.PageSize < 1 ? 10 : request.PageSize,
-                    OrderBy = request.OrderBy,
-                    CurriculumId = request.CurriculumId,
-                };
+                Search = request.Search,
+                PageNumber = request.PageNumber < 1 ? 1 : request.PageNumber,
+                PageSize = request.PageSize < 1 ? 10 : request.PageSize,
+                OrderBy = request.OrderBy,
+                CurriculumId = request.CurriculumId,
+            };
 
-                var pageRequest = filter.ToPageRequest();
+            var pageRequest = filter.ToPageRequest();
 
-                Expression<Func<Domain.Entities.ProgramLearningOutcome, bool>> predicate = c =>
-                    (
-                        (string.IsNullOrEmpty(filter.Search) || c.Name.ToLower().Contains(filter.Search))
-                        && (!filter.CurriculumId.HasValue || c.CurriculumId == filter.CurriculumId.Value)
-                    );
-
-                Expression<Func<Domain.Entities.ProgramLearningOutcome, object>>? sortExpression =
-                    request.OrderBy?.ToLower() switch
-                    {
-                        "name" => c => c.Name,
-                        _ => c => c.Name,
-                    };
-
-                var paged = await _unitOfWork.ProgramLearningOutcomes.GetByPageFilter(
-                    pageRequest,
-                    sortExpression: sortExpression,
-                    predicate: predicate,
-                    cancellationToken: cancellationToken
+            Expression<Func<Domain.Entities.ProgramLearningOutcome, bool>> predicate = c =>
+                (
+                    (string.IsNullOrEmpty(filter.Search) || c.Name.ToLower().Contains(filter.Search))
+                    && (!filter.CurriculumId.HasValue || c.CurriculumId == filter.CurriculumId.Value)
                 );
 
-                var response = new PagedProgramLearningOutcomeList
+            Expression<Func<Domain.Entities.ProgramLearningOutcome, object>>? sortExpression =
+                request.OrderBy?.ToLower() switch
                 {
-                    TotalCount = paged.TotalCount,
-                    PageNumber = paged.PageNumber,
-                    PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages,
+                    "name" => c => c.Name,
+                    _ => c => c.Name,
                 };
 
-                foreach (var programLearningOutcome in paged.Items)
-                {
-                    var ProgramLearningOutcomeResponse = new ProgramLearningOutcomeResponse
-                    {
-                        Id = programLearningOutcome.Id,
-                        Name = programLearningOutcome.Name,
-                        Description = programLearningOutcome.Description,
-                        CurriculumId = programLearningOutcome.CurriculumId,
-                    };
+            var paged = await _unitOfWork.ProgramLearningOutcomes.GetByPageFilter(
+                pageRequest,
+                sortExpression: sortExpression,
+                predicate: predicate,
+                cancellationToken: cancellationToken
+            );
 
-                    response.Items.Add(ProgramLearningOutcomeResponse);
-                }
-
-                return response;
-            }
-            catch (Exception ex)
+            var response = new PagedProgramLearningOutcomeList
             {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the ProgramLearningOutcome list: {ex.Message}",
-                    ex
-                );
+                TotalCount = paged.TotalCount,
+                PageNumber = paged.PageNumber,
+                PageSize = paged.PageSize,
+                TotalPages = paged.TotalPages,
+            };
+
+            foreach (var programLearningOutcome in paged.Items)
+            {
+                var ProgramLearningOutcomeResponse = new ProgramLearningOutcomeResponse
+                {
+                    Id = programLearningOutcome.Id,
+                    Name = programLearningOutcome.Name,
+                    Description = programLearningOutcome.Description,
+                    CurriculumId = programLearningOutcome.CurriculumId,
+                };
+
+                response.Items.Add(ProgramLearningOutcomeResponse);
             }
+
+            return response;
         }
     }
 }

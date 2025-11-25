@@ -1,0 +1,296 @@
+﻿using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
+using Microsoft.Extensions.Hosting;
+using Projects;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace STEMifyBackend.AppHost.Extensions
+{
+    public static class ServiceExtensions
+{
+        public static IDistributedApplicationBuilder AddApplicationServices(this IDistributedApplicationBuilder builder)
+        {
+            var postgres = builder.AddPostgres("stemify-postgres");
+
+            var identityDb = postgres.AddDatabase("stemifyidentity");
+
+            var classroomDb = postgres.AddDatabase("stemifyclassroom");
+
+            var resourceDb = postgres.AddDatabase("stemifyresource");
+
+            var notificationDb = postgres.AddDatabase("stemifynotification");
+
+            var productDb = postgres.AddDatabase("stemifyproduct");
+
+            var orderDb = postgres.AddDatabase("stemifyorder");
+            var paymentDb = postgres.AddDatabase("stemifypayment");
+
+            var cartDb = postgres.AddDatabase("stemifycart");
+
+            var hangfireDb = postgres.AddDatabase("stemifyhangfire");
+
+            // // Add pgAdmin for database administration (Production)
+            // var pgAdmin = builder
+            //     .AddContainer("pgadmin", "dpage/pgadmin4")
+            //     .WithHttpEndpoint(targetPort: 5050, name: "http")
+            //     .WithExternalHttpEndpoints()
+            //     .WithEnvironment("PGADMIN_DEFAULT_EMAIL", "admin@stemify.com")
+            //     .WithEnvironment("PGADMIN_DEFAULT_PASSWORD", Environment.GetEnvironmentVariable("PGADMIN_PASSWORD") ?? "admin")
+            //     .WithEnvironment("PGADMIN_CONFIG_SERVER_MODE", "False")
+            //     .WithEnvironment("PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED", "False")
+            //     .WithEnvironment("PGADMIN_LISTEN_PORT", "5050")
+            //     .WaitFor(postgres);
+
+            // Add RabbitMQ for messaging (required for Payment Service Saga pattern)
+            var rabbitmq = builder.AddRabbitMQ("messaging")
+                .WithManagementPlugin(); 
+
+            var manualFlag = Environment.GetEnvironmentVariable("ENABLE_OBSERVABILITY_STACK");
+            var externalObservabilityEnabled = builder.Environment.IsDevelopment() ||
+                                               string.Equals(manualFlag, "true", StringComparison.OrdinalIgnoreCase);
+            EndpointReference? grafanaEndpoint = null;
+
+            if (externalObservabilityEnabled)
+            {
+                var prometheus = builder.AddContainer("prometheus", "prom/prometheus", "v3.5.0")
+                    .WithBindMount("../../../../config/prometheus", "/etc/prometheus", isReadOnly: true)
+                    .WithArgs(
+                        "--web.enable-otlp-receiver",
+                        "--config.file=/etc/prometheus/prometheus.yml",
+                        "--storage.tsdb.retention.time=15d",
+                        "--storage.tsdb.retention.size=10GB"
+                    )
+                    .WithHttpEndpoint(targetPort: 9090, name: "http");
+
+                var alertmanager = builder.AddContainer("alertmanager", "prom/alertmanager", "v0.27.0")
+                    .WithBindMount("../../../../config/alertmanager", "/etc/alertmanager", isReadOnly: true)
+                    .WithArgs("--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager")
+                    .WithHttpEndpoint(targetPort: 9093, name: "http");
+
+                var grafana = builder.AddContainer("grafana", "grafana/grafana")
+                                     .WithBindMount("../../../../config/grafana/config", "/etc/grafana", isReadOnly: true)
+                                     .WithBindMount("../../../../config/grafana/dashboards", "/var/lib/grafana/dashboards", isReadOnly: true)
+                                     .WithEnvironment("PROMETHEUS_ENDPOINT", prometheus.GetEndpoint("http"))
+                                     .WithHttpEndpoint(targetPort: 3000, name: "http");
+
+                grafanaEndpoint = grafana.GetEndpoint("http");
+
+                var configFile = "../../../../config/otelcollector/config.dev.yaml";
+
+                builder.AddOpenTelemetryCollector("otelcollector", configFile)
+                       .WithEnvironment("PROMETHEUS_ENDPOINT", $"{prometheus.GetEndpoint("http")}/api/v1/otlp")
+                       .WithEnvironment("ALERTMANAGER_ENDPOINT", alertmanager.GetEndpoint("http"));
+            }
+
+            var pgAdmin = builder.Environment.IsProduction()
+                ? builder
+                    .AddContainer("pgadmin", "dpage/pgadmin4:8.10")
+                    .WithHttpEndpoint(targetPort: 5050, name: "pgadmin-http")
+                    .WithExternalHttpEndpoints()
+                    .WithEnvironment("PGADMIN_DEFAULT_EMAIL", "admin@stemify.com")
+                    .WithEnvironment(
+                        "PGADMIN_DEFAULT_PASSWORD",
+                        Environment.GetEnvironmentVariable("PGADMIN_PASSWORD") ?? "admin"
+                    )
+                    .WithEnvironment("PGADMIN_CONFIG_SERVER_MODE", "False")
+                    .WithEnvironment("PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED", "False")
+                    .WithEnvironment("PGADMIN_LISTEN_PORT", "5050")
+                    .WithEnvironment("PGADMIN_CONFIG_CHECK_EMAIL_DELIVERABILITY", "False")
+                    .WithEnvironment("GUNICORN_TIMEOUT", "120")
+                    .WaitFor(postgres)
+                : postgres.WithPgAdmin(x =>
+                {
+                    x.WithHttpEndpoint(targetPort: 5050, name: "pgadmin-dev");
+                    x.WithExternalHttpEndpoints();
+                    x.WithEnvironment("PGADMIN_CONFIG_CHECK_EMAIL_DELIVERABILITY", "False");
+                    x.WithEnvironment("GUNICORN_TIMEOUT", "120");
+                });
+
+            var identityService = builder
+                .AddProject<Projects.Identity_Web>("identity")
+                .WithExternalHttpEndpoints()
+                .WithReference(identityDb)
+                .WithReference(rabbitmq)
+                .WaitFor(postgres) 
+                .WaitFor(identityDb)
+                .WaitFor(rabbitmq) 
+                ;
+            ConfigureObservability(identityService);
+
+            var identityApiService = builder
+                .AddProject<Projects.Identity_API>("identity-api")
+                .WithExternalHttpEndpoints()
+                .WithReference(identityDb)
+                .WithReference(identityService)
+                .WithReference(rabbitmq) 
+                .WaitFor(postgres)
+                .WaitFor(identityDb)
+                .WaitFor(identityService)
+                .WaitFor(rabbitmq)
+                ;
+            ConfigureObservability(identityApiService);
+
+            var sagaOrchestrator = builder
+                .AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
+                .WithReference(identityService)
+                .WithReference(rabbitmq)
+                .WaitFor(identityService)
+                .WaitFor(rabbitmq)
+                ;
+            ConfigureObservability(sagaOrchestrator);
+
+            var classroomService = builder
+                .AddProject<Projects.Classroom_API>("classroom-api")
+                .WithExternalHttpEndpoints()
+                .WithReference(classroomDb)
+                .WithReference(rabbitmq)
+                .WaitFor(postgres)
+                .WaitFor(classroomDb)
+                .WaitFor(rabbitmq)
+                ;
+            ConfigureObservability(classroomService);
+
+            var resourceApiService = builder
+                .AddProject<Projects.Resource_API>("resource-api")
+                .WithExternalHttpEndpoints()
+                .WithReference(resourceDb)
+                .WithReference(rabbitmq)
+                .WaitFor(postgres)
+                .WaitFor(resourceDb)
+                .WaitFor(rabbitmq)
+                ;
+            ConfigureObservability(resourceApiService);
+
+            var notificationApiService = builder
+                .AddProject<Projects.Notification_API>("notification-api")
+                .WithExternalHttpEndpoints()
+                .WithReference(notificationDb)
+                .WithReference(rabbitmq)
+                .WaitFor(postgres)
+                .WaitFor(notificationDb)
+                .WaitFor(rabbitmq)
+                ;
+            ConfigureObservability(notificationApiService);
+
+            var productApiService = builder
+                .AddProject<Projects.Product_API>("product-api")
+                .WithExternalHttpEndpoints()
+                .WithReference(productDb)
+                .WithReference(rabbitmq)
+                .WaitFor(postgres)
+                .WaitFor(productDb)
+                .WaitFor(rabbitmq)
+                ;
+            ConfigureObservability(productApiService);
+
+            var orderApiService = builder
+                .AddProject<Projects.Order_API>("order-api")
+                .WithExternalHttpEndpoints()
+                .WithReference(orderDb)
+                .WithReference(rabbitmq)
+                .WaitFor(postgres)
+                .WaitFor(orderDb)
+                .WaitFor(rabbitmq)
+                ;
+            ConfigureObservability(orderApiService);
+
+            var paymentApiService = builder
+                .AddProject<Projects.Payment_API>("payment-api")
+                .WithExternalHttpEndpoints()
+                .WithReference(paymentDb)
+                .WithReference(rabbitmq)
+                .WaitFor(postgres)
+                .WaitFor(paymentDb)
+                .WaitFor(rabbitmq)
+                ;
+            ConfigureObservability(paymentApiService);
+
+            var cartApiService = builder
+                .AddProject<Projects.Cart_API>("cart-api")
+                .WithExternalHttpEndpoints()
+                .WithReference(cartDb)
+                .WithReference(rabbitmq)
+                .WaitFor(postgres)
+                .WaitFor(cartDb)
+                .WaitFor(rabbitmq)
+                ;
+            ConfigureObservability(cartApiService);
+
+            var emulatorApiService = builder
+                .AddProject<Projects.Emulator_API>("emulator-api")
+                .WithExternalHttpEndpoints();
+            ConfigureObservability(emulatorApiService);
+
+            var hangfireApiService = builder
+                .AddProject<Projects.Hangfire_API>("hangfire-api")
+                .WithExternalHttpEndpoints()
+                .WithReference(hangfireDb)
+                .WithReference(identityDb)
+                .WithReference(orderDb)
+                .WithReference(rabbitmq)
+                .WaitFor(postgres)
+                .WaitFor(hangfireDb)
+                .WaitFor(identityDb)
+                .WaitFor(orderDb)
+                .WaitFor(rabbitmq)
+                ;
+            ConfigureObservability(hangfireApiService);
+
+            var aiService = builder
+                .AddDockerfile("ai-service", "../../AIService")
+                .WithHttpEndpoint(targetPort: 80, name: "http")
+                .WithExternalHttpEndpoints()
+                // gRPC endpoint: use service name in container, port 5003 for gRPC
+                .WithEnvironment("RESOURCE_GRPC_ENDPOINT", "resource-api:5003")
+                .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
+                .WithEnvironment("PYTHONUNBUFFERED", "1")
+                .WithEnvironment("PYTHONDONTWRITEBYTECODE", "1")
+                // LLM API Keys (set via environment variables or user secrets)
+                .WithEnvironment("OPENAI_API_KEY", Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? "")
+                .WithEnvironment("DEEPSEEK_API_KEY", Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY") ?? "")
+                .WaitFor(resourceApiService);
+            ConfigureObservability(aiService);
+
+            var apiGateway = builder
+                .AddProject<Projects.ApiGateway>("apigateway")
+                .WithExternalHttpEndpoints()
+                .WithReference(identityService)
+                //    .WithReference(identityApiService)
+                .WithReference(classroomService)
+                .WithReference(resourceApiService)
+                .WithReference(notificationApiService)
+                .WithReference(emulatorApiService)
+                .WaitFor(identityService)
+                .WaitFor(resourceApiService)
+                .WaitFor(classroomService)
+                .WaitFor(notificationApiService)
+                .WaitFor(productApiService)
+                .WaitFor(orderApiService)
+                .WaitFor(cartApiService)
+                .WaitFor(emulatorApiService)
+                .WaitFor(paymentApiService)
+                .WaitFor(aiService)
+                ;
+            ConfigureObservability(apiGateway);
+
+            void ConfigureObservability<TResource>(IResourceBuilder<TResource> resourceBuilder)
+                where TResource : IResourceWithEnvironment
+            {
+                var enabledValue = externalObservabilityEnabled ? "true" : "false";
+                resourceBuilder.WithEnvironment("Observability__ExternalStackEnabled", enabledValue);
+
+                if (grafanaEndpoint is not null)
+                {
+                    resourceBuilder.WithEnvironment("GRAFANA_URL", grafanaEndpoint);
+                }
+            }
+
+            return builder;
+        }
+        }
+}

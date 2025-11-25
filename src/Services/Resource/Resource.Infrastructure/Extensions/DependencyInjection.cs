@@ -1,6 +1,7 @@
 ﻿using Caching.Cache;
 using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.File;
+using Infrastructure.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Resource.Application.Common.Interfaces;
@@ -10,12 +11,11 @@ using Resource.Application.Common.Interfaces.Repositories;
 using Resource.Infrastructure.Data;
 using Resource.Infrastructure.Persistence;
 using Resource.Infrastructure.Persistence.Repositories;
+using Resource.Infrastructure.Services;
 using Resource.Infrastructure.Services.Cache;
 using Resource.Infrastructure.Services.Grpc;
 using Shared.Protos.User;
 using Sieve.Services;
-using Infrastructure.Extensions;
-using Resource.Infrastructure.Services;
 
 namespace Resource.Infrastructure.Extensions
 {
@@ -35,6 +35,7 @@ namespace Resource.Infrastructure.Extensions
 
             services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
 
+            services.AddScoped<ICsvParserService, CsvParserService>();
             services.AddScoped<IFileReader, FileReader>();
             services.AddScoped<ResourceDbContextSeed>();
             services.AddScoped<ICourseRepository, CourseRepository>();
@@ -55,6 +56,9 @@ namespace Resource.Infrastructure.Extensions
             services.AddScoped<ILessonAssetRepository, LessonAssetRepository>();
             services.AddScoped<ILessonAssetTagRepository, LessonAssetTagRepository>();
             services.AddScoped<ITagRepository, TagRepository>();
+            services.AddScoped<IAssignmentQuestionRepository, AssignmentQuestionRepository>();
+            services.AddScoped<IAssignmentRepository, AssignmentRepository>();
+            services.AddScoped<IRubricCriterionRepository, RubricCriterionRepository>();
 
             // Register AI services with HttpClient
             services.AddHttpClient<IAgentService, AgentService>(client =>

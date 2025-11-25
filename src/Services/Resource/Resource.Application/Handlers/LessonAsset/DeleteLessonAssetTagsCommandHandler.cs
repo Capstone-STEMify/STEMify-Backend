@@ -15,7 +15,7 @@ namespace Resource.Application.Handlers.LessonAsset
         public async Task<bool> Handle(DeleteLessonAssetTagsCommand request, CancellationToken cancellationToken)
         {
             await _unitOfWork.LessonAssetTags.DeleteAsync
-                (lat => lat.LessonAssetId == request.LessonAssetId 
+                (lat => lat.LessonAssetId == request.LessonAssetId
                 && request.TagIds.Contains(lat.TagId), cancellationToken);
             var result = await _unitOfWork.SaveChangesAsync(cancellationToken);
             return result > 0;

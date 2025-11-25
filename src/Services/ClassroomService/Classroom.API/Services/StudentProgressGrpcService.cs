@@ -1,9 +1,10 @@
-﻿using Classroom.Application.Features.StudentProgress.Commands.UpdateLessonProgress;
-using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
+﻿using Classroom.Application.Features.StudentProgress.Commands.UpdateSectionProgress;
 using Classroom.Application.Features.StudentProgress.Queries.GetLessonProgress;
 using Classroom.Application.Features.StudentProgress.Queries.GetSectionProgress;
+using Classroom.Application.Features.StudentProgress.Queries.GetStudentProgressByClassroomId;
 using Grpc.Core;
 using MediatR;
+using ServiceStack;
 using Shared.Helper;
 using Shared.Protos.Classroom;
 
@@ -70,37 +71,39 @@ namespace Classroom.API.Services
                     SectionId = e.SectionId,
                     CompletedAt = e.CompletedAt?.ToUtcTimestamp(),
                     Status = e.Status,
+                    StudentQuizId = e.StudentQuizId,
+                    StudentAssignmentId = e.StudentAssignmentId,
                 })
             );
 
             return response;
         }
 
-        public override async Task<GrpcLessonProgressResponse> UpdateLessonProgress(
-            UpdateLessonProgressRequest request,
-            ServerCallContext context
-        )
-        {
-            // Map request gRPC → domain model
-            var command = new UpdateLessonProgressCommand
-            {
-                EnrollmentId = request.EnrollmentId,
-                LessonId = request.LessonId,
-            };
-            var result = await _mediator.Send(command);
-            // Map result domain → gRPC
-            var response = new GrpcLessonProgressResponse
-            {
-                LessonProgress = new LessonProgressModel
-                {
-                    Id = result.Id,
-                    LessonId = result.LessonId,
-                    CompletedAt = result.CompletedAt?.ToUtcTimestamp(),
-                    Status = result.Status,
-                },
-            };
-            return response;
-        }
+        //public override async Task<GrpcLessonProgressResponse> UpdateLessonProgress(
+        //    UpdateLessonProgressRequest request,
+        //    ServerCallContext context
+        //)
+        //{
+        //    // Map request gRPC → domain model
+        //    var command = new UpdateLessonProgressCommand
+        //    {
+        //        EnrollmentId = request.EnrollmentId,
+        //        LessonId = request.LessonId,
+        //    };
+        //    var result = await _mediator.Send(command);
+        //    // Map result domain → gRPC
+        //    var response = new GrpcLessonProgressResponse
+        //    {
+        //        LessonProgress = new LessonProgressModel
+        //        {
+        //            Id = result.Id,
+        //            LessonId = result.LessonId,
+        //            CompletedAt = result.CompletedAt?.ToUtcTimestamp(),
+        //            Status = result.Status,
+        //        },
+        //    };
+        //    return response;
+        //}
 
         public override async Task<GrpcSectionProgressResponse> UpdateSectionProgress(
             UpdateSectionProgressRequest request,
@@ -108,11 +111,13 @@ namespace Classroom.API.Services
         )
         {
             // Map request gRPC → domain model
-            var command = new UpdateSectionProgressCommand(
-                request.EnrollmentId,
-                request.LessonId,
-                request.SectionId
-            );
+            var command = new UpdateSectionProgressCommand
+            {
+                EnrollmentId = request.EnrollmentId,
+                LessonId = request.LessonId,
+                SectionId = request.SectionId,
+                Status = request.Status.ToEnumOrDefault(Domain.Enums.ProgressStatus.InProgress)
+            };
 
             var result = await _mediator.Send(command);
 
@@ -128,6 +133,16 @@ namespace Classroom.API.Services
                 },
             };
             return response;
+        }
+
+        public async override Task<GrpcClassroomStudentProgressResponse> GetStudentProgressByClassroomId(GetStudentProgressByClassroomIdRequest request, ServerCallContext context)
+        {
+            var query = new GetStudentProgressByClassroomIdQuery
+            {
+                ClassroomId = request.ClassroomId,
+                CourseId = request.CourseId
+            };
+            return await _mediator.Send(query);
         }
     }
 }

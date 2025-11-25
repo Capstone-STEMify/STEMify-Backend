@@ -1,3 +1,4 @@
+using BuildingBlocks.Authorization.Extensions;
 using Classroom.API.Extensions;
 using Classroom.API.Services;
 using Classroom.Application.Extensions;
@@ -67,22 +68,15 @@ builder.WebHost.ConfigureKestrel(options =>
     }
 });
 
-// Add security middleware for internal gRPC calls
-// builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-//     .AddJwtBearer(options =>
-//     {
-//         options.Authority = builder.Configuration["IdentityServiceUrl"];
-//         options.RequireHttpsMetadata = false; // Allow HTTP for internal calls
-//         options.TokenValidationParameters.ValidateAudience = false;
-//         options.TokenValidationParameters.NameClaimType = "username";
-//     });
 
-// // Add authorization for gRPC services
-// builder.Services.AddAuthorization(options =>
-// {
-//     options.AddPolicy("InternalService", policy =>
-//         policy.RequireClaim("scope", "internal_api"));
-// });
+
+// Add organization-level authorization
+builder.Services.AddOrganizationPermissions();
+builder.Services.AddOrganizationAuthorization(options =>
+{
+    // Add all permission policies for classroom operations
+    options.AddAllOrganizationPermissionPolicies();
+});
 
 // Add services to the container.
 
@@ -185,12 +179,6 @@ app.Use(
 
         await next();
 
-        // Log response for debugging
-        logger.LogInformation(
-            "📤 Response - Status: {StatusCode} | Content-Type: {ContentType}",
-            context.Response.StatusCode,
-            context.Response.ContentType
-        );
     }
 );
 
@@ -231,15 +219,19 @@ app.Use(
 
 //app.UseHttpsRedirection();
 
-//app.UseAuthentication();
-//app.UseAuthorization();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGrpcService<ClassroomGrpcService>();
 app.MapGrpcService<CourseEnrollmentGrpcService>();
-app.MapGrpcService<ClassroomResourceGrpcService>();
 app.MapGrpcService<StudentProgressGrpcService>();
 app.MapGrpcService<CurriculumEnrollmentGrpcService>();
 app.MapGrpcService<CertificateGrpcService>();
+app.MapGrpcService<StudentQuizGrpcService>();
+app.MapGrpcService<QuizAttemptGrpcService>();
+app.MapGrpcService<ClassroomStudentGrpcService>();
+app.MapGrpcService<StudentAssignmentGrpcService>();
+app.MapGrpcService<AssignmentAttemptGrpcService>();
 
 //app.MapControllers();
 
@@ -249,7 +241,6 @@ _ = Task.Run(async () =>
     using var scope = app.Services.CreateScope();
     var services = scope.ServiceProvider;
     var classroomDbContext = services.GetRequiredService<ClassroomDbContext>();
-    var classroomDbSeed = scope.ServiceProvider.GetRequiredService<ClassroomDbContextSeed>();
     var logger = services.GetRequiredService<ILogger<Program>>();
 
     const int maxRetries = 10;
@@ -282,10 +273,6 @@ _ = Task.Run(async () =>
             await classroomDbContext.Database.MigrateAsync();
             logger.LogInformation(" Classroom API - Database migrations completed");
 
-            // Seed the database with data
-            await classroomDbSeed.SeedAsync();
-            logger.LogInformation(" Classroom API - Database seeding completed");
-
             logger.LogInformation("Classroom API - Database initialization successful!");
             return;
         }
@@ -310,7 +297,7 @@ _ = Task.Run(async () =>
             {
                 logger.LogError(
                     ex,
-                    "🔥 Classroom API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.",
+                    "Classroom API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.",
                     maxRetries
                 );
             }
@@ -360,7 +347,7 @@ static async Task EnsureDatabaseExists(ClassroomDbContext context, ILogger logge
                 if (exists == null)
                 {
                     logger.LogInformation(
-                        "🔨 Database '{DatabaseName}' does not exist. Creating it...",
+                        "Database '{DatabaseName}' does not exist. Creating it...",
                         databaseName
                     );
 

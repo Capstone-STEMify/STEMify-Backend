@@ -38,6 +38,11 @@ COPY src/Services/OrderService/Order.Application/Order.Application.csproj src/Se
 COPY src/Services/OrderService/Order.Domain/Order.Domain.csproj src/Services/OrderService/Order.Domain/Order.Domain.csproj
 COPY src/Services/OrderService/Order.Infrastructure/Order.Infrastructure.csproj src/Services/OrderService/Order.Infrastructure/Order.Infrastructure.csproj
 
+# Emulator Service
+COPY src/Services/EmulatorService/Emulator.API/Emulator.API.csproj src/Services/EmulatorService/Emulator.API/Emulator.API.csproj
+COPY src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj src/Services/EmulatorService/Emulator.Service/Emulator.Service.csproj
+COPY src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj src/Services/EmulatorService/Emulator.Repository/Emulator.Repository.csproj
+
 # Payment Service
 COPY src/Services/PaymentService/Payment.API/Payment.API.csproj src/Services/PaymentService/Payment.API/Payment.API.csproj
 COPY src/Services/PaymentService/Payment.Application/Payment.Application.csproj src/Services/PaymentService/Payment.Application/Payment.Application.csproj
@@ -66,6 +71,7 @@ COPY src/BuildingBlocks/Common.Logging/Common.Logging.csproj src/BuildingBlocks/
 COPY src/BuildingBlocks/EventBus.Messages/EventBus.Messages.csproj src/BuildingBlocks/EventBus.Messages/EventBus.Messages.csproj
 COPY src/BuildingBlocks/Infrastructure/Infrastructure.csproj src/BuildingBlocks/Infrastructure/Infrastructure.csproj
 COPY src/BuildingBlocks/Shared/Shared.csproj src/BuildingBlocks/Shared/Shared.csproj
+COPY src/BuildingBlocks/Authorization/Authorization.csproj src/BuildingBlocks/Authorization/Authorization.csproj
 
 # Aspire
 COPY src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj

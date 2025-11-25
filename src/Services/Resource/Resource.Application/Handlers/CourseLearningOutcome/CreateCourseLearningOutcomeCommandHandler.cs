@@ -20,37 +20,27 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
             CancellationToken cancellationToken
         )
         {
-            try
+            var courseLearningOutcome = new Domain.Entities.CourseLearningOutcome
             {
-                var courseLearningOutcome = new Domain.Entities.CourseLearningOutcome
+                Name = request.Name,
+                Description = request.Description,
+                CourseId = request.CourseId,
+                LearningOutcomeMappings = request.ProgramLearningOutcomeIds.Select(cid => new Domain.Entities.LearningOutcomeMapping
                 {
-                    Name = request.Name,
-                    Description = request.Description,
-                    CourseId = request.CourseId,
-                    LearningOutcomeMappings = request.ProgramLearningOutcomeIds.Select(cid => new Domain.Entities.LearningOutcomeMapping
-                    {
-                        PLOId = cid
-                    }).ToList(),
-                };
+                    PLOId = cid
+                }).ToList(),
+            };
 
-                await _unitOfWork.CourseLearningOutcomes.AddAsync(courseLearningOutcome, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.CourseLearningOutcomes.AddAsync(courseLearningOutcome, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new CourseLearningOutcomeResponse()
-                {
-                    Id = courseLearningOutcome.Id,
-                    Name = courseLearningOutcome.Name,
-                    Description = courseLearningOutcome.Description,
-                    CourseId = courseLearningOutcome.CourseId
-                };
-            }
-            catch (Exception ex)
+            return new CourseLearningOutcomeResponse()
             {
-                throw new ApplicationException(
-                    $"An error occurred while creating the CourseLearningOutcome: {ex.Message}",
-                    ex
-                );
-            }
+                Id = courseLearningOutcome.Id,
+                Name = courseLearningOutcome.Name,
+                Description = courseLearningOutcome.Description,
+                CourseId = courseLearningOutcome.CourseId
+            };
         }
     }
 }

@@ -26,11 +26,7 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
                 AgeRangeId = request.AgeRangeId,
                 Dimensions = request.Dimensions,
                 CreatedByUserId = Guid.Parse(request.CreatedByUserId),
-                IsPreOrder = request.IsPreOrder,
-                StockQuantity = request.StockQuantity,
                 Weight = request.Weight,
-                Sku = request.Sku,
-                Price = request.Price,
             };
 
             kit.KitImages = await UploadKitImagesAsync(request, kit.Id, cancellationToken);
@@ -91,6 +87,6 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
             return kitImages;
         }
 
-        
+
     }
 }

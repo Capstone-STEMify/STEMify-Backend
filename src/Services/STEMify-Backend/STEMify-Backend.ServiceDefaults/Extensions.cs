@@ -72,10 +72,16 @@ public static class Extensions
                     .AddHttpClientInstrumentation()
                     .AddRuntimeInstrumentation();
 
-                // Custom meters - add your application-specific meters here
-                // metrics.AddMeter("STEMifyBackend.Identity")
-                //        .AddMeter("STEMifyBackend.Classroom")
-                //        .AddMeter("STEMifyBackend.Resource");
+                // Custom meters
+                metrics.AddMeter("STEMifyBackend.Identity")
+                       .AddMeter("STEMifyBackend.Classroom")
+                       .AddMeter("STEMifyBackend.Resource")
+                       .AddMeter("STEMifyBackend.Product")
+                       .AddMeter("STEMifyBackend.Order")
+                       .AddMeter("STEMifyBackend.Payment")
+                       .AddMeter("STEMifyBackend.Cart")
+                       .AddMeter("STEMifyBackend.Notification")
+                       .AddMeter("STEMifyBackend.Emulator");
 
                 // Enhanced HTTP metrics configuration
                 metrics.AddView(
@@ -164,9 +170,15 @@ public static class Extensions
                 tracing.AddSource("MassTransit");
 
                 // Custom activity sources
-                // tracing.AddSource("STEMifyBackend.Identity")
-                //        .AddSource("STEMifyBackend.Classroom")
-                //        .AddSource("STEMifyBackend.Resource");
+                tracing.AddSource("STEMifyBackend.Identity")
+                       .AddSource("STEMifyBackend.Classroom")
+                       .AddSource("STEMifyBackend.Resource")
+                       .AddSource("STEMifyBackend.Product")
+                       .AddSource("STEMifyBackend.Order")
+                       .AddSource("STEMifyBackend.Payment")
+                       .AddSource("STEMifyBackend.Cart")
+                       .AddSource("STEMifyBackend.Notification")
+                       .AddSource("STEMifyBackend.Emulator");
 
                 // Development vs Production sampling
                 if (builder.Environment.IsDevelopment())
@@ -191,7 +203,7 @@ public static class Extensions
 
         if (useOtlpExporter)
         {
-            builder.Services.AddOpenTelemetry().UseOtlpExporter();
+             builder.Services.AddOpenTelemetry().UseOtlpExporter();
         }
         // External observability stack integration
         var externalStackEnabled = builder.Configuration.GetValue<bool>(
@@ -214,14 +226,8 @@ public static class Extensions
                 })
                 .WithMetrics(metrics =>
                 {
-                    // Prometheus
-                    var prometheusEnabled = builder.Configuration.GetValue<bool>(
-                        "Observability:Exporters:Prometheus:Enabled"
-                    );
-                    if (prometheusEnabled)
-                    {
-                        metrics.AddPrometheusExporter();
-                    }
+                    // Prometheus - automatically enabled when external stack is enabled
+                    metrics.AddPrometheusExporter();
                 });
         }
 

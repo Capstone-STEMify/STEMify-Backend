@@ -8,10 +8,12 @@ using Classroom.Infrastructure.Persistence.Repositories;
 using Classroom.Infrastructure.Services.Cache;
 using Classroom.Infrastructure.Services.Grpc;
 using Contracts.Abstractions.Services;
+using Infrastructure.Abstractions.Services.Cloudinary;
 using Infrastructure.Abstractions.Services.File;
 using Infrastructure.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Protos.Order;
 using Shared.Protos.Resource;
 using Shared.Protos.User;
 using Sieve.Services;
@@ -27,24 +29,31 @@ namespace Classroom.Infrastructure.Extensions
         {
             var grpcResourceUrl = GetGrpcUrl(config, "GrpcResourceUrl", "resource-api");
             var grpcIdentityUrl = GetGrpcUrl(config, "GrpcIdentityUrl", "identity-api");
+            var grpcOrderUrl = GetGrpcUrl(config, "GrpcOrderUrl", "order-api");
 
             // Registers app services
-            services.AddScoped<ClassroomDbContextSeed>();
-
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
             services.AddScoped<IClassroomUnitOfWork, ClassroomUnitOfWork>();
+
+            services.AddScoped<ICloudinaryService, CloudinaryService>();
 
             services.AddScoped<IFileReader, FileReader>();
 
             services.AddScoped<IAnnoucementRepository, AnnoucementRepository>();
             services.AddScoped<IClassroomRepository, ClassroomRepository>();
             services.AddScoped<ICourseEnrollmentRepository, CourseEnrollmentRepository>();
-            services.AddScoped<IClassroomResourceRepository, ClassroomResourceRepository>();
             services.AddScoped<ILessonProgressRepository, LessonProgressRepository>();
             services.AddScoped<ISectionProgressRepository, SectionProgressRepository>();
             services.AddScoped<ICurriculumEnrollmentRepository, CurriculumEnrollmentRepository>();
             services.AddScoped<ICertificateRepository, CertificateRepository>();
+            services.AddScoped<IStudentQuizRepository, StudentQuizRepository>();
+            services.AddScoped<IQuizAttemptRepository, QuizAttemptRepository>();
+            services.AddScoped<IClassroomStudentRepository, ClassroomStudentRepository>();
+            services.AddScoped<IRubricScoreRepository, RubricScoreRepository>();
+            services.AddScoped<IAssignmentAttemptRepository, AssignmentAttemptRepository>();
+            services.AddScoped<IAssignmentQuestionAttemptRepository, AssignmentQuestionAttemptRepository>();
+            services.AddScoped<IStudentAssignmentRepository, StudentAssignmentRepository>();
 
             // Add cache service
             var redisHost = config["RedisConfig:Host"];
@@ -88,11 +97,21 @@ namespace Classroom.Infrastructure.Extensions
             services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
             services.AddConfiguredGrpcClient<LessonService.LessonServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<CurriculumService.CurriculumServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<ContentService.ContentServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<QuizService.QuizServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<GrpcOrganizationSubscriptionOrderService.GrpcOrganizationSubscriptionOrderServiceClient>(grpcOrderUrl);
+            services.AddConfiguredGrpcClient<GrpcAssignmentService.GrpcAssignmentServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<RubricCriterionService.RubricCriterionServiceClient>(grpcResourceUrl);
 
+            services.AddScoped<IGrpcAssignmentClient, GrpcAssignmentClient>();
+            services.AddScoped<IGrpcRubricCriterionClient, GrpcRubricCriterionClient>();
             services.AddScoped<IGrpcCourseClient, GrpcCourseClient>();
             services.AddScoped<IGrpcUserClient, GrpcUserClient>();
             services.AddScoped<IGrpcLessonClient, GrpcLessonClient>();
             services.AddScoped<IGrpcCurriculumClient, GrpcCurriculumClient>();
+            services.AddScoped<IGrpcContentClient, GrpcContentClient>();
+            services.AddScoped<IGrpcQuizClient, GrpcQuizClient>();
+            services.AddScoped<IGrpcOrganizationSubscriptionOrderClient, GrpcOrganizationSubscriptionOrderClient>();
 
             return services;
         }
@@ -132,6 +151,7 @@ namespace Classroom.Infrastructure.Extensions
             {
                 "GrpcResourceUrl" => "https://localhost:7003",
                 "GrpcIdentityUrl" => "https://localhost:7002",
+                "GrpcOrderUrl" => "https://localhost:7006",
                 _ => "http://localhost:8080",
             };
 

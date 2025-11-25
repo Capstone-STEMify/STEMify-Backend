@@ -7,13 +7,9 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
     public class CreateKitProductCommand : IRequest<Shared.Protos.Product.KitResponse>
     {
         public string Name { get; set; } = string.Empty;
-        public string Sku { get; set; } = string.Empty;
-        public int StockQuantity { get; set; }
         public decimal Weight { get; set; }
-        public decimal Price { get; set; }
         public string? Description { get; set; }
         public string? Dimensions { get; set; }
-        public bool IsPreOrder { get; set; } = false;
         public int AgeRangeId { get; set; }
         public List<KitImageUploadDto> Images { get; set; } = new();
         public string CreatedByUserId { get; set; } = string.Empty;
@@ -28,9 +24,6 @@ namespace Product.Application.Features.KitProducts.Commands.CreateKitProduct
                 .WithMessage("Kit name is required.")
                 .MaximumLength(255)
                 .WithMessage("Kit name must not exceed 255 characters.");
-
-            RuleFor(x => x.Sku)
-                .NotEmpty();
 
             RuleForEach(x => x.Images)
                 .SetValidator(new KitImageUploadDtoValidator());

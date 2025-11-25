@@ -4,15 +4,14 @@ using Classroom.Domain.Enums;
 
 namespace Classroom.Application.Specifications.CurriculumEnrollments
 {
-    public class GetLatestActiveCurriculumEnrollmentSpecification : Specification<CurriculumEnrollment>
+    public class GetCurriculumEnrollmentSpecification : Specification<CurriculumEnrollment>
     {
-        public GetLatestActiveCurriculumEnrollmentSpecification(Guid studentId, int curriculumId)
+        public GetCurriculumEnrollmentSpecification(Guid studentId, int curriculumId)
         {
             Query
                 .Where(e => e.StudentId == studentId
                          && e.CurriculumId == curriculumId
-                         && e.Status != EnrollmentStatus.Dropped)
-                .OrderByDescending(e => e.EnrolledAt);
+                         && e.Status == EnrollmentStatus.InProgress);
         }
     }
 
@@ -22,6 +21,27 @@ namespace Classroom.Application.Specifications.CurriculumEnrollments
         {
             Query
                 .Where(e => e.Id == enrollmentId);
+        }
+    }
+
+    public class GetCurriculumEnrollmentByClassroomIdSpecification : Specification<CurriculumEnrollment>
+    {
+        public GetCurriculumEnrollmentByClassroomIdSpecification(int classroomId)
+        {
+            Query
+                .Where(e => e.ClassroomId == classroomId)
+                .Include(e => e.CourseEnrollments)
+                    .ThenInclude(ce => ce.LessonProgress)
+                        .ThenInclude(lp => lp.SectionProgress)
+                            .ThenInclude(sp => sp.StudentQuiz!)
+                                .ThenInclude(sq => sq.QuizAttempts)
+                                    .ThenInclude(qa => qa.QuestionAttempts)
+                                        .ThenInclude(qa => qa.AnswerAttempts)
+                .Include(e => e.CourseEnrollments)
+                    .ThenInclude(ce => ce.LessonProgress)
+                        .ThenInclude(lp => lp.SectionProgress)
+                            .ThenInclude(sp => sp.StudentAssignment!)
+                                .ThenInclude(sa => sa.AssignmentAttempts);
         }
     }
 }

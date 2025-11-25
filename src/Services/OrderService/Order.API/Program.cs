@@ -1,5 +1,7 @@
+using Infrastructure.Middlewares;
 using Microsoft.EntityFrameworkCore;
 using Order.API.Extensions;
+using Order.API.Services;
 using Order.Application.Extensions;
 using Order.Infrastructure.Extensions;
 using Order.Infrastructure.Persistence;
@@ -69,7 +71,14 @@ public class Program
         app.MapHealthChecks("/health/ready");
         app.MapHealthChecks("/health/live");
 
-        //app.MapGrpcService<NotificationGrpcService>();
+        // middleware to handle errors and return proper gRPC status codes
+        app.UseMiddleware<ErrorWrappingMiddleware>();
+
+        app.MapGrpcService<ContractGrpcService>();
+        app.MapGrpcService<OrganizationGrpcService>();
+        app.MapGrpcService<OrganizationSubscriptionOrderGrpcService>();
+        app.MapGrpcService<OrganizationTypeGrpcService>();
+        app.MapGrpcService<LicenseAssignmentGrpcService>();
 
         //app.UseAuthentication();
         //app.UseAuthorization();
@@ -84,12 +93,25 @@ public class Program
         using (var scope = app.Services.CreateScope())
         {
             var services = scope.ServiceProvider;
-            var notificationDbContext = services.GetRequiredService<OrderDbContext>();
+            var orderDbContext = services.GetRequiredService<OrderDbContext>();
+            var orderDbSeed = scope.ServiceProvider.GetRequiredService<OrderDbContextSeed>();
             var logger = services.GetRequiredService<ILogger<Program>>();
 
             try
             {
-                await notificationDbContext.Database.MigrateAsync();
+                await orderDbContext.Database.MigrateAsync();
+
+                logger.LogInformation("Order API - Database migrations completed");
+
+                // Seed the database with data
+                if (app.Environment.IsDevelopment())
+                {
+                    logger.LogInformation("Order API - Development environment detected, seeding sample data...");
+                    await orderDbSeed.SeedAsync();
+                }
+                logger.LogInformation("Order API - Database seeding completed");
+
+                logger.LogInformation("Order API - Database initialization successful!");
             }
             catch (Exception ex)
             {

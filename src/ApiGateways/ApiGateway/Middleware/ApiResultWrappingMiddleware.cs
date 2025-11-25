@@ -1,6 +1,6 @@
-﻿using System.Text;
+﻿using Shared.SeedWork;
+using System.Text;
 using System.Text.Json;
-using Shared.SeedWork;
 
 namespace ApiGateway.Middleware
 {
@@ -82,11 +82,12 @@ namespace ApiGateway.Middleware
 
             var skipPaths = new[]
             {
-                "/swagger",
+                "/swagger", 
                 "/swagger-ui",
                 "/favicon",
                 "/health",
-                "/metrics"
+                "/metrics",
+                "/api/ai/"
             };
 
             var skipExtensions = new[]

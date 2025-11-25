@@ -48,6 +48,7 @@ message CreateCurriculumEnrollmentRequest {
   string studentId = 1;
   int32 curriculumId = 2;
   string status = 3;
+  google.protobuf.Int32Value classroomId = 4;
 }
 
 message UpdateCurriculumEnrollmentRequest {
@@ -70,8 +71,12 @@ message GetCurriculumEnrollmentsRequest {
   google.protobuf.StringValue search = 3;
   google.protobuf.StringValue orderBy = 4;
   google.protobuf.StringValue studentId = 5;
-  string status = 6;
+  google.protobuf.StringValue status = 6;
   google.protobuf.Int32Value curriculumId = 7;
+  google.protobuf.Int32Value certificateId = 8;
+  google.protobuf.StringValue verificationCode = 9;
+  google.protobuf.Int32Value classroomId = 10;
+  google.protobuf.Int32Value organizationSubscriptionOrderId = 11;
 }
 
 message GrpcCurriculumEnrollmentResponse {
@@ -100,6 +105,7 @@ message GrpcCurriculumEnrollmentModel {
   google.protobuf.Timestamp completedAt = 7;
   string status = 8;
   google.protobuf.StringValue coverImageUrl = 9;
+  int32 progressPercentage = 10;
 }
 
 message GrpcCurriculumEnrollmentDetail {
@@ -116,6 +122,9 @@ message GrpcCurriculumEnrollmentDetail {
   google.protobuf.StringValue certificateUrl = 11;
   google.protobuf.Int32Value certificateId = 12;
   repeated courseEnrollment.GrpcCourseEnrollmentModel courseEnrollments = 13;
+  string studentName = 14;
+  int32 progressPercentage = 15;
+  google.protobuf.Int32Value classroomId = 16;
 }
 
 enum CurriculumEnrollmentStatus {

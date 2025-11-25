@@ -6,6 +6,7 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
+import "Protos/Resource/course.proto";
 
 package resource;
 
@@ -40,38 +41,12 @@ service CurriculumService {
     }
 }
 
-enum CurriculumStatus {
-    STATUS_UNSPECIFIED = 0;
-    DRAFT = 1;
-    PENDING = 2;
-    APPROVED = 3;
-    PUBLISHED = 4;
-    ARCHIVED = 5;
-    REJECTED = 6;
-    DELETED = 7;
-}
-
-message Curriculum {
-    int32 id = 1;
-    string title = 2;
-    string imageUrl = 3;
-    string code = 4;
-    string description = 5;
-    CurriculumStatus status = 6;
-    string createdByUserId = 7;
-    string approvedByUserId = 8;
-    google.protobuf.Timestamp approvedAt = 9;
-    google.protobuf.Timestamp createdDate = 10;
-    google.protobuf.Timestamp lastModifiedDate = 11;
-}
-
 message CreateCurriculumRequest {
     string title = 1;
     string code = 2;
     google.protobuf.BytesValue image = 3;
     string description = 4;
     string createdByUserId = 5;
-    int64 price = 6;
 }
 
 message UpdateCurriculumRequest {
@@ -80,8 +55,7 @@ message UpdateCurriculumRequest {
     google.protobuf.StringValue code = 3;
     google.protobuf.BytesValue image = 4;
     google.protobuf.StringValue description = 5;
-    CurriculumStatus status = 6;
-    google.protobuf.Int64Value price = 7;
+    string status = 6;
 }
 
 message GetCurriculumRequest {
@@ -113,7 +87,7 @@ message CurriculumResponse {
     string code = 3;
     string imageUrl = 4;
     string description = 5;
-    CurriculumStatus status = 6;
+    string status = 6;
     string createdByUserId = 7;
     google.protobuf.StringValue approvedByUserId = 8;
     google.protobuf.Timestamp approvedAt = 9;
@@ -122,7 +96,7 @@ message CurriculumResponse {
     string createdByUserName = 12;
     repeated int32 kitIds = 13;
     int32 courseCount = 14;
-    int64 price = 15;
+    int32 duration = 15;
 }
 
 message PagedCurriculumList {
@@ -139,7 +113,7 @@ message CurriculumDetails {
     string code = 3;
     string imageUrl = 4;
     string description = 5;
-    CurriculumStatus status = 6;
+    string status = 6;
     string createdByUserId = 7;
     google.protobuf.StringValue approvedByUserId = 8;
     google.protobuf.Timestamp approvedAt = 9;
@@ -151,7 +125,7 @@ message CurriculumDetails {
     repeated int32 kitIds = 15;
     repeated string skills = 16;
     repeated string topics = 17;
-    int64 price = 18;
+    int32 duration = 18;
 }
 
 message CourseDetails {
@@ -166,6 +140,7 @@ message CourseDetails {
     string ageRangeLabel = 9;
     google.protobuf.Timestamp createdDate = 10;
     int32 courseOrderIndex = 11;
+    repeated resource.GrpcLessonModel lessons = 12;
 }
 
 message KitDetails {
@@ -180,4 +155,12 @@ message KitImageDetails {
     int32 id = 1;
     string imageUrl = 2;
     string altText = 3;
+}
+
+message GrpcCurriculumInformation {
+    int32 id = 1;
+    string title = 2;
+    string imageUrl = 3;
+    string code = 4;
+    int32 courseCount = 5;
 }

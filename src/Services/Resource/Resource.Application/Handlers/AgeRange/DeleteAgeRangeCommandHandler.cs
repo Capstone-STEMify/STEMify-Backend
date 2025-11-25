@@ -15,25 +15,15 @@ namespace Resource.Application.Handlers.AgeRange
 
         public async Task Handle(DeleteAgeRangeCommand request, CancellationToken cancellationToken)
         {
-            try
-            {
-                var ageRange = await _unitOfWork.AgeRanges.FindByIdAsync(
-                    request.Id,
-                    cancellationToken
-                );
-                if (ageRange == null)
-                    throw new KeyNotFoundException($"AgeRange with ID {request.Id} not found.");
+            var ageRange = await _unitOfWork.AgeRanges.FindByIdAsync(
+                request.Id,
+                cancellationToken
+            );
+            if (ageRange == null)
+                throw new KeyNotFoundException($"AgeRange with ID {request.Id} not found.");
 
-                await _unitOfWork.AgeRanges.DeleteAsync(ageRange, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while deleting the AgeRange: {ex.Message}",
-                    ex
-                );
-            }
+            await _unitOfWork.AgeRanges.DeleteAsync(ageRange, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }
 }

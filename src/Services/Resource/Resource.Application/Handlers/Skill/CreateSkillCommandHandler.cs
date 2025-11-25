@@ -19,22 +19,12 @@ namespace Resource.Application.Handlers.Skill
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var skill = new Domain.Entities.Skill { SkillName = request.SkillName };
+            var skill = new Domain.Entities.Skill { SkillName = request.SkillName };
 
-                await _unitOfWork.Skills.AddAsync(skill, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.Skills.AddAsync(skill, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                return new SkillResponse() { Id = skill.Id, SkillName = skill.SkillName };
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while creating the Skill: {ex.Message}",
-                    ex
-                );
-            }
+            return new SkillResponse() { Id = skill.Id, SkillName = skill.SkillName };
         }
     }
 }

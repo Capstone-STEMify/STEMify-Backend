@@ -5,7 +5,7 @@ using Product.Domain.Entities;
 
 namespace Product.Application.Features.KitComponents.Handlers
 {
-    public class DeleteKitComponentCommandHandler : IRequestHandler<DeleteKitComponentCommand,bool>
+    public class DeleteKitComponentCommandHandler : IRequestHandler<DeleteKitComponentCommand, bool>
     {
         private readonly IProductUnitOfWork _unitOfWork;
 

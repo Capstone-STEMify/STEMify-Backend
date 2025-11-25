@@ -1,9 +1,9 @@
-﻿using System.Text.Json;
-using Grpc.Core;
+﻿using Grpc.Core;
 using Grpc.Core.Interceptors;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Shared.Exceptions;
+using System.Text.Json;
 
 namespace Infrastructure.Middlewares
 {
@@ -37,6 +37,11 @@ namespace Infrastructure.Middlewares
                 return await continuation(request, context);
             }
             catch (NotFoundException ex)
+            {
+                _logger.LogWarning(ex, "NotFoundException: {Message}", ex.Message);
+                throw CreateRpcException(StatusCode.NotFound, ex.Message);
+            }
+            catch (KeyNotFoundException ex)
             {
                 _logger.LogWarning(ex, "NotFoundException: {Message}", ex.Message);
                 throw CreateRpcException(StatusCode.NotFound, ex.Message);

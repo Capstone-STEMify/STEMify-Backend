@@ -3,8 +3,9 @@
     public enum ClassroomStatus
     {
         Active,
-        Inactive,
-        Archived,
-        Deleted, // soft delete
+        Pending,
+        InProgress,
+        Completed,
+        Deleted
     }
 }

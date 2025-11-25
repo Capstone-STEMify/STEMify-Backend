@@ -2,7 +2,7 @@
 using Classroom.Application.Features.Classrooms.Commands.UpdateClassroom;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Specifications.Classrooms;
-using Google.Protobuf.WellKnownTypes;
+using Shared.Extensions;
 using Shared.Helper;
 using Shared.Protos.Classroom;
 
@@ -30,6 +30,8 @@ namespace Classroom.Application.Extensions.Mapping
                 Grade = classroom.Grade,
                 StartDate = classroom.StartDate,
                 Status = classroom.Status.ToString(),
+                OrganizationSubscriptionOrderId = classroom.OrganizationSubscriptionOrderId,
+                OrganizationId = classroom.OrganizationId,
             };
         }
 
@@ -49,11 +51,16 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 Name = command.Name,
                 Description = command.Description,
+                ClassCode = command.ClassCode,
                 TeacherId = command.TeacherId,
+                CurriculumId = command.CurriculumId,
                 EndDate = command.EndDate,
                 Grade = command.Grade,
                 StartDate = command.StartDate,
-                Status = Domain.Enums.ClassroomStatus.Active, // Default status
+                Status = command.StartDate == DateOnly.FromDateTime(DateTime.Today)
+                        ? Domain.Enums.ClassroomStatus.InProgress
+                        : Domain.Enums.ClassroomStatus.Pending,
+                OrganizationSubscriptionOrderId = command.OrganizationSubscriptionOrderId,
             };
         }
 
@@ -77,16 +84,28 @@ namespace Classroom.Application.Extensions.Mapping
                 entity.Description = command.Description;
 
             if (command.StartDate.HasValue)
+            {
                 entity.StartDate = command.StartDate.Value;
+                entity.Status = command.StartDate.Value == DateOnly.FromDateTime(DateTime.Today)
+                    ? Domain.Enums.ClassroomStatus.InProgress
+                    : Domain.Enums.ClassroomStatus.Pending;
+            }
 
             if (command.EndDate.HasValue)
                 entity.EndDate = command.EndDate.Value;
+
+            if (command.TeacherId != null && command.TeacherId != Guid.Empty)
+                entity.TeacherId = command.TeacherId.Value;
+            if (command.CurriculumId.HasValue)
+                entity.CurriculumId = command.CurriculumId.Value;
+            if(!string.IsNullOrEmpty(command.ClassCode))
+                entity.ClassCode = command.ClassCode;
 
             entity.UpdatedAt = DateTime.UtcNow; // Update the timestamp on modification
         }
 
         // Map result domain → gRPC
-        public static GrpcClassroomModel ToGrpcClassroomModel(this ClassroomModel classroomModel)
+        public static GrpcClassroomResponse ToGrpcClassroomModel(this ClassroomModel classroomModel)
         {
             if (classroomModel == null)
             {
@@ -95,25 +114,49 @@ namespace Classroom.Application.Extensions.Mapping
                     "ClassroomModel cannot be null"
                 );
             }
-            return new GrpcClassroomModel
+            return new GrpcClassroomResponse
             {
                 Id = classroomModel.Id,
                 Name = classroomModel.Name,
                 Grade = classroomModel.Grade,
                 Description = classroomModel.Description,
-                CreatedAt = classroomModel.CreatedAt.ToUtcTimestamp(),
-                UpdatedAt = classroomModel.UpdatedAt.ToUtcTimestamp(),
-                StartDate = classroomModel.StartDate.ToTimestamp(),
-                EndDate = classroomModel.EndDate.ToTimestamp(),
+                CreatedAt = classroomModel.CreatedAt.ToString(),
+                UpdatedAt = classroomModel.UpdatedAt.ToString(),
+                StartDate = classroomModel.StartDate.ToString(),
+                EndDate = classroomModel.EndDate.ToString(),
                 ClassCode = classroomModel.ClassCode,
                 CoverImageUrl = classroomModel.CoverImageUrl,
                 Status = classroomModel.Status,
+                OrganizationId = classroomModel.OrganizationId,
+                OrganizationSubscriptionOrderId = classroomModel.OrganizationSubscriptionOrderId,
                 Teacher = new GrpcUserModel
                 {
                     Id = classroomModel.Teacher.UserId,
                     Name = classroomModel.Teacher.Name,
                     ImageUrl = classroomModel.Teacher.ImageUrl,
                     Email = classroomModel.Teacher.Email,
+                },
+                Curriculum = new GrpcCurriculumModel
+                {
+                    Id = classroomModel.Curriculum.Id,
+                    Title = classroomModel.Curriculum.Title,
+                    Description = classroomModel.Curriculum.Description,
+                    Code = classroomModel.Curriculum.Code,
+                    ImageUrl = classroomModel.Curriculum.ImageUrl,
+                    CourseCount = classroomModel.Curriculum.Courses.Count,
+                    Courses = 
+                    {
+                        classroomModel.Curriculum.Courses.Select(c => new GrpcCourseModel
+                        {
+                            Id = c.Id,
+                            Title = c.Title,
+                            Description = c.Description,
+                            ImageUrl = c.ImageUrl,
+                            Code = c.Code,
+                            LessonCount = c.Lessons.Count,
+                            TotalDuration = c.Lessons.Sum(l => l.Duration),
+                        }),
+                    },
                 },
                 NumberOfStudents = classroomModel.NumberOfStudents,
                 Students =
@@ -138,17 +181,17 @@ namespace Classroom.Application.Extensions.Mapping
                 PageSize = request.PageSize,
                 Search = request.Search,
                 OrderBy = request.OrderBy,
+                CurriculumId = request.CurriculumId,
                 TeacherId =
                     string.IsNullOrWhiteSpace(request.TeacherId) ? null
                     : Guid.TryParse(request.TeacherId, out var guid) ? guid
                     : throw new FormatException("TeacherId is not a valid GUID"),
-
-                Status = System.Enum.IsDefined(
-                    typeof(Domain.Enums.ClassroomStatus),
-                    (int)request.Status
-                )
-                    ? (Domain.Enums.ClassroomStatus?)request.Status
-                    : null,
+                Status = request.Status,
+                FromDate = request.FromDate?.ToDateTime(),
+                ToDate = request.ToDate?.ToDateTime(),
+                OrganizationId = request.OrganizationId,
+                StudentId = request.StudentId,
+                OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId
             };
         }
 
@@ -167,6 +210,7 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 Name = request.Name,
                 Grade = request.Grade,
+                ClassCode = request.ClassCode,
                 Description = request.Description,
                 StartDate = request.StartDate.ToDateOnly(),
                 EndDate = request.EndDate.ToDateOnly(),
@@ -174,6 +218,9 @@ namespace Classroom.Application.Extensions.Mapping
                     ? teacherId
                     : throw new FormatException("TeacherId is not a valid GUID"),
                 CoverImageUrl = request.CoverImageUrl,
+                CurriculumId = request.CurriculumId,
+                OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
+                StudentIds = request.StudentIds.ToList(),
             };
         }
 
@@ -193,10 +240,17 @@ namespace Classroom.Application.Extensions.Mapping
                 Id = request.Id,
                 Name = request.Name,
                 Grade = request.Grade,
+                ClassCode = request.ClassCode,
                 Description = request.Description,
                 StartDate = request.StartDate != null ? request.StartDate.ToDateOnly() : null,
                 EndDate = request.EndDate != null ? request.EndDate.ToDateOnly() : null,
                 CoverImageUrl = request.CoverImageUrl,
+                CurriculumId = request.CurriculumId,
+                TeacherId = request.TeacherId != null
+                    ? Guid.TryParse(request.TeacherId, out var teacherId)
+                        ? teacherId
+                        : throw new FormatException("TeacherId is not a valid GUID")
+                    : null
             };
         }
     }

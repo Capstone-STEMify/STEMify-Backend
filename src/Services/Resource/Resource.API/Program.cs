@@ -7,7 +7,6 @@ using Resource.API.Services;
 using Resource.Application.Extensions;
 using Resource.Infrastructure.Extensions;
 using Resource.Infrastructure.Persistence;
-using Shared.Protos.Agent;
 
 namespace Resource.API;
 
@@ -16,34 +15,36 @@ public class Program
     public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+
         builder.AddServiceDefaults();
 
-        // Configure Kestrel for dual protocol support (HTTP/1.1 and HTTP/2)
-        // This is required for Azure Container Apps where only one port is allowed
         if (!builder.Environment.IsDevelopment())
         {
             builder.WebHost.ConfigureKestrel(options =>
             {
-                var port = builder.Configuration.GetValue("PORT", 8080);
+                var urls = builder.Configuration["ASPNETCORE_URLS"];
 
-                options.ListenAnyIP(
-                    port,
-                    listenOptions =>
-                    {
-                        // Enable HTTP/2 without TLS for Azure Container Apps gRPC
-                        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-                        listenOptions.UseConnectionLogging();
-                    }
-                );
+                if (string.IsNullOrEmpty(urls))
+                {
+                    var port = builder.Configuration.GetValue<int?>("PORT")
+                        ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+                        ?? builder.Configuration.GetValue<int?>("Kestrel:Endpoints:Http:Url")
+                        ?? 8082;
 
-                // Additional configuration for production environment
-                // Configure limits for production
+                    options.ListenAnyIP(
+                        port,
+                        listenOptions =>
+                        {
+                            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+                            listenOptions.UseConnectionLogging();
+                        }
+                    );
+                }
+
                 options.Limits.MaxConcurrentConnections = 1000;
                 options.Limits.MaxConcurrentUpgradedConnections = 100;
                 options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
                 options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
-
-                // Optimize for Azure Container Apps health checks
                 options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
             });
         }
@@ -68,9 +69,11 @@ public class Program
             $"Resource API - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}"
         );
         Console.WriteLine($"Resource API - Kestrel dual protocol: ENABLED for all environments");
-        Console.WriteLine(
-            $"Resource API - Port: {builder.Configuration.GetValue("PORT", 8080)}"
-        );
+        var configuredPort = Environment.GetEnvironmentVariable("ASPNETCORE_URLS") 
+            ?? builder.Configuration.GetValue<string>("PORT")
+            ?? builder.Configuration.GetValue<string>("ASPNETCORE_HTTP_PORTS")
+            ?? "8082";
+        Console.WriteLine($"Resource API - Port: {configuredPort}");
         Console.WriteLine(
             $"Resource API - Log Level: {builder.Configuration.GetValue("Logging:LogLevel:Default", "Information")}"
         );
@@ -270,6 +273,9 @@ public class Program
         app.MapGrpcService<LessonAssetGrpcService>();
         app.MapGrpcService<ExportGrpcService>();
         app.MapGrpcService<TagGrpcService>();
+        app.MapGrpcService<AssignmentGrpcService>();
+        app.MapGrpcService<RubricCriterionGrpcService>();
+
         app.MapGrpcService<AgentGrpcService>();
 
         Console.WriteLine("Resource API - gRPC services mapped successfully");
@@ -289,7 +295,10 @@ public class Program
                         Protocols = new[] { "HTTP/1.1", "HTTP/2 (gRPC)" },
                         Environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
                             ?? "Unknown",
-                        Port = Environment.GetEnvironmentVariable("PORT") ?? "8080",
+                        Port = Environment.GetEnvironmentVariable("ASPNETCORE_URLS") 
+                            ?? Environment.GetEnvironmentVariable("PORT") 
+                            ?? builder.Configuration.GetValue<string>("ASPNETCORE_HTTP_PORTS")
+                            ?? "8082",
                         Timestamp = DateTimeOffset.UtcNow,
                         Endpoints = new
                         {
@@ -387,7 +396,11 @@ public class Program
                     logger.LogInformation(" Resource API - Database migrations completed");
 
                     // Seed the database with data
-                    await resourceDbSeed.SeedAsync();
+                    if (app.Environment.IsDevelopment())
+                    {
+                        logger.LogInformation("Resource API - Development environment detected, seeding sample data...");
+                        await resourceDbSeed.SeedAsync();
+                    }
                     logger.LogInformation("Resource API - Database seeding completed");
 
                     logger.LogInformation("Resource API - Database initialization successful!");

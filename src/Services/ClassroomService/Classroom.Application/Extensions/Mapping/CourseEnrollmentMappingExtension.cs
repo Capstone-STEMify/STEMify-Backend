@@ -21,7 +21,8 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 StudentId = command.StudentId,
                 CourseId = command.CourseId,
-                Status = command.Status
+                Status = command.Status,
+                CurriculumEnrollmentId = command.CurriculumEnrollmentId
             };
         }
 
@@ -69,6 +70,7 @@ namespace Classroom.Application.Extensions.Mapping
                     : Guid.TryParse(request.StudentId, out var guid) ? guid
                     : throw new FormatException("StudentId is not a valid GUID"),
                 CourseId = request.CourseId,
+                VerificationCode = request.VerificationCode,
                 Status = !string.IsNullOrWhiteSpace(request.Status)
                         ? System.Enum.Parse<EnrollmentStatus>(
                             request.Status) : null,
@@ -86,7 +88,9 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 StudentId = Guid.Parse(request.StudentId),
                 CourseId = request.CourseId,
-                Status = request.Status.ToEnumOrNull<EnrollmentStatus>() ?? EnrollmentStatus.NotStarted
+                Status = request.Status.ToEnumOrNull<EnrollmentStatus>()
+                         ?? EnrollmentStatus.InProgress,
+                CurriculumEnrollmentId = request.CurriculumEnrollmentId
             };
         }
 
@@ -99,8 +103,9 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 Id = model.Id,
                 StudentId = model.StudentId.ToString(),
+                StudentName = model.StudentName,
                 CourseId = model.CourseId,
-                EnrolledAt = model.EnrolledAt.ToUtcTimestamp(),
+                EnrolledAt = model.EnrolledAt?.ToUtcTimestamp(),
                 CompletedAt = model.CompletedAt?.ToUtcTimestamp(),
                 Status = model.Status,
                 CourseTitle = model.CourseTitle,

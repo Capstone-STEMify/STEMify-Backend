@@ -98,6 +98,7 @@ public abstract class ApplicationUser : IdentityUser<Guid>, IAggregateRoot<Guid>
         if (EmailConfirmedAt.HasValue)
             return;
 
+        EmailConfirmed = true;
         EmailConfirmedAt = DateTime.UtcNow;
         SetUpdatedAt();
     }
@@ -112,10 +113,38 @@ public abstract class ApplicationUser : IdentityUser<Guid>, IAggregateRoot<Guid>
         SetUpdatedAt();
     }
 
+    public void UpdateName(string firstName, string lastName)
+    {
+        if (string.IsNullOrWhiteSpace(firstName))
+            throw new ArgumentException("First name cannot be empty", nameof(firstName));
+
+        if (string.IsNullOrWhiteSpace(lastName))
+            throw new ArgumentException("Last name cannot be empty", nameof(lastName));
+
+        FirstName = firstName;
+        LastName = lastName;
+    }
+
+    public void UpdateRole(UserRole role)
+    {
+        if (!Enum.IsDefined(typeof(UserRole), role))
+            throw new ArgumentException("Invalid user role", nameof(role));
+
+        Role = role;
+    }
+
+    public void UpdateStatus(UserStatus status)
+    {
+        if (!Enum.IsDefined(typeof(UserStatus), status))
+            throw new ArgumentException("Invalid user status", nameof(status));
+
+        Status = status;
+    }
+
     // Business logic methods
     public bool IsActive() => Status == UserStatus.Active;
 
-    public bool IsEmailConfirmed() => EmailConfirmedAt.HasValue;
+    public bool IsEmailConfirmed() => EmailConfirmed;
 
     public bool CanLogin() => Status == UserStatus.Active && IsEmailConfirmed();
 }

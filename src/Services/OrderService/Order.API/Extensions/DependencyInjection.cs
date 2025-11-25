@@ -1,4 +1,7 @@
 ﻿
+using Infrastructure.Middlewares;
+using MassTransit;
+
 namespace Order.API.Extensions
 {
     public static class DependencyInjection
@@ -8,31 +11,31 @@ namespace Order.API.Extensions
             IConfiguration config
         )
         {
-            {
-                services.AddDataProtection();
+            services.AddDataProtection();
 
                 services.AddRouting(opt => opt.LowercaseUrls = true);
 
-                // Configure MassTransit
-                //services.AddMassTransit(x =>
-                //{
-                //    // Set endpoint for the exchange
-                //    x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("classroom", false));
+                // Configure MassTransit for publishing integration events
+                services.AddMassTransit(x =>
+                {
+                   x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("order", false));
 
-                //    x.UsingRabbitMq(
-                //        (context, cfg) =>
-                //        {
-                //            cfg.Host(
-                //                new Uri(config["RabbitMq:Url"] ?? "amqp://guest:guest@localhost:5672")
-                //            );
+                    x.UsingRabbitMq((context, cfg) =>
+                    {
+                        var rabbitUrl = config.GetConnectionString("messaging") 
+                            ?? config["RabbitMq:Url"] 
+                            ?? "amqp://guest:guest@localhost:5672";
+                        cfg.Host(new Uri(rabbitUrl));
 
-                //            cfg.ConfigureEndpoints(context);
-                //        }
-                //    );
-                //});
+                       cfg.ConfigureEndpoints(context);
+                    });
+                });
+                services.AddGrpc(options =>
+                {
+                    options.Interceptors.Add<GrpcExceptionInterceptor>();
+                });
 
-                return services;
-            }
+            return services;
         }
     }
 }

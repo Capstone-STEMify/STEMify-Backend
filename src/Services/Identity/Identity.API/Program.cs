@@ -4,56 +4,68 @@ using Identity.API.Middleware;
 using Identity.API.Services;
 using Identity.Application.Extensions;
 using Identity.Infrastructure;
+using Identity.Infrastructure.Data;
 using Infrastructure.Middlewares;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configure Serilog as early as possible
 builder.AddCustomSerilog();
 
-// Add service defaults (includes Aspire integration)
 builder.AddServiceDefaults();
 
-// Configure Kestrel for dual protocol support (HTTP/1.1 and HTTP/2)
-// Only apply this configuration in production/Azure environments
 if (!builder.Environment.IsDevelopment())
 {
-    builder.WebHost.ConfigureKestrel(options =>
+
+    var urls = builder.Configuration["ASPNETCORE_URLS"];
+    if (string.IsNullOrEmpty(urls))
     {
-        var port = builder.Configuration.GetValue("PORT", 8080);
-
-        // Configure endpoint to support both HTTP/1.1 and HTTP/2
-        options.ListenAnyIP(
-            port,
-            listenOptions =>
-            {
-                listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-
-                // Enable HTTP/2 without TLS for Azure Container Apps
-                // This is required for gRPC in Azure Container Apps environment
-                listenOptions.UseConnectionLogging();
-            }
-        );
-
-        // Additional configuration for production environment
-        // Configure limits for production
-        options.Limits.MaxConcurrentConnections = 1000;
-        options.Limits.MaxConcurrentUpgradedConnections = 100;
-        options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
-        options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
-    });
+        builder.WebHost.ConfigureKestrel(options =>
+        {
+            var port = builder.Configuration.GetValue<int?>("PORT")
+                ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+                ?? builder.Configuration.GetValue<int?>("Kestrel:Endpoints:Http:Url")
+                ?? 8084;
+            
+            options.ListenAnyIP(
+                port,
+                listenOptions =>
+                {
+                    listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+                    listenOptions.UseConnectionLogging();
+                }
+            );
+            options.Limits.MaxConcurrentConnections = 1000;
+            options.Limits.MaxConcurrentUpgradedConnections = 100;
+            options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
+            options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+        });
+    }
+    else
+    {
+        
+        builder.WebHost.ConfigureKestrel(options =>
+        {
+            options.Limits.MaxConcurrentConnections = 1000;
+            options.Limits.MaxConcurrentUpgradedConnections = 100;
+            options.Limits.MaxRequestBodySize = 30_000_000; 
+            options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+        });
+    }
 }
 
-// Add services to the container
 builder.Services.AddControllers();
 
-// Add FluentValidation
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
-// Add OpenAPI/Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -67,7 +79,6 @@ builder.Services.AddSwaggerGen(c =>
         }
     );
 
-    // Add JWT Authentication to Swagger
     c.AddSecurityDefinition(
         "Bearer",
         new Microsoft.OpenApi.Models.OpenApiSecurityScheme
@@ -98,13 +109,10 @@ builder.Services.AddSwaggerGen(c =>
     );
 });
 
-// Add Application layer
 builder.Services.AddApplicationServices();
 
-// Add Infrastructure layer
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
-// Add JWT Authentication
 builder
     .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -116,7 +124,7 @@ builder
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
-            ValidateAudience = false, // Tạm thời disable để test
+            ValidateAudience = false, 
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
             ClockSkew = TimeSpan.FromMinutes(5),
@@ -124,7 +132,6 @@ builder
             RoleClaimType = "role",
         };
 
-        // Add events for debugging
         options.Events = new JwtBearerEvents
         {
             OnAuthenticationFailed = context =>
@@ -155,6 +162,26 @@ builder.Services.AddCors(options =>
     });
 });
 
+var dataProtectionKeysPath = Environment.GetEnvironmentVariable("ASPNETCORE_DATA_PROTECTION_KEYS_PATH") 
+    ?? "/tmp/keys";
+var keysDirectory = new DirectoryInfo(dataProtectionKeysPath);
+
+if (!keysDirectory.Exists)
+{
+    try
+    {
+        keysDirectory.Create();
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Warning: Could not create Data Protection keys directory at {dataProtectionKeysPath}: {ex.Message}");
+    }
+}
+
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(keysDirectory)
+    .SetApplicationName("Stemify.Identity");
+
 builder
     .Services.AddGrpc(options =>
     {
@@ -162,7 +189,12 @@ builder
     })
     .AddJsonTranscoding();
 
+// Apply migrations BEFORE building the app to ensure Outbox tables exist
+// before MassTransit Outbox processor starts querying
+await ApplyMigrationsBeforeBuildAsync(builder);
+
 var app = builder.Build();
+
 
 // Map default endpoints (Aspire)
 app.MapDefaultEndpoints();
@@ -177,6 +209,10 @@ app.UseSwaggerUI(c =>
 });
 
 app.MapGrpcService<UserGrpcService>();
+app.MapGrpcService<JobRoleGrpcService>();
+app.MapGrpcService<ContactGrpcService>();
+app.MapGrpcService<BulkProvisioningGrpcService>();
+app.MapGrpcService<InvitationGrpcService>();
 
 app.UseHttpsRedirection();
 
@@ -191,3 +227,54 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+static async Task ApplyMigrationsBeforeBuildAsync(WebApplicationBuilder builder)
+{
+    var loggerFactory = LoggerFactory.Create(logging => logging.AddConsole());
+    var logger = loggerFactory.CreateLogger<Program>();
+    
+    try
+    {
+        var connectionString = builder.Configuration.GetConnectionString("stemifyidentity")
+            ?? builder.Configuration.GetConnectionString("DefaultConnection");
+        
+        if (string.IsNullOrEmpty(connectionString))
+        {
+            logger.LogWarning("No connection string found. Skipping pre-build migrations.");
+            return;
+        }
+        
+        var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
+        optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
+        {
+            npgsqlOptions.MigrationsAssembly("Identity.Infrastructure");
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(10),
+                errorCodesToAdd: null);
+        });
+        optionsBuilder.UseOpenIddict<Guid>();
+        
+        var tempServiceProvider = new ServiceCollection()
+            .AddLogging()
+            .BuildServiceProvider();
+        
+        using var context = new ApplicationDbContext(optionsBuilder.Options, tempServiceProvider);
+        
+        // Check for pending migrations first
+        var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
+        var appliedMigrations = await context.Database.GetAppliedMigrationsAsync();
+        
+        if (pendingMigrations.Any())
+        {
+            
+            await context.Database.MigrateAsync();
+         }
+       
+    }
+    
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Failed to apply migrations before app build. This may cause Outbox errors.");
+    }
+}

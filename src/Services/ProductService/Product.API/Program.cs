@@ -6,6 +6,7 @@ using Product.Infrastructure.Extensions;
 using Product.Infrastructure.Persistence;
 
 namespace Product.API;
+
 public class Program
 {
     public static async Task Main(string[] args)
@@ -69,12 +70,11 @@ public class Program
         app.MapHealthChecks("/health/ready");
         app.MapHealthChecks("/health/live");
 
-        app.MapGrpcService<EducationalProductGrpcService>();
-        app.MapGrpcService<PlanProductGrpcService>();
         app.MapGrpcService<KitProductGrpcService>();
         app.MapGrpcService<ComponentGrpcService>();
-        app.MapGrpcService<ProductGrpcService>();
         app.MapGrpcService<KitComponentGrpcService>();
+        app.MapGrpcService<PlanGrpcService>();
+        app.MapGrpcService<PlanBillingCycleGrpcService>();
 
         //app.UseAuthentication();
         //app.UseAuthorization();
@@ -89,12 +89,25 @@ public class Program
         using (var scope = app.Services.CreateScope())
         {
             var services = scope.ServiceProvider;
-            var notificationDbContext = services.GetRequiredService<ProductDbContext>();
+            var productDbContext = services.GetRequiredService<ProductDbContext>();
+            var productDbSeed = scope.ServiceProvider.GetRequiredService<ProductDbContextSeed>();
             var logger = services.GetRequiredService<ILogger<Program>>();
 
             try
             {
-                await notificationDbContext.Database.MigrateAsync();
+                await productDbContext.Database.MigrateAsync(); 
+                
+                logger.LogInformation("Product API - Database migrations completed");
+
+                // Seed the database with data
+                if (app.Environment.IsDevelopment())
+                {
+                    logger.LogInformation("Product API - Development environment detected, seeding sample data...");
+                    await productDbSeed.SeedAsync();
+                }
+                logger.LogInformation("Product API - Database seeding completed");
+
+                logger.LogInformation("Product API - Database initialization successful!");
             }
             catch (Exception ex)
             {

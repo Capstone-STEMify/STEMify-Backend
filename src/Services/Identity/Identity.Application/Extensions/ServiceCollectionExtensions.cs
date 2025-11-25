@@ -38,6 +38,7 @@ public static class ServiceCollectionExtensions
 
         // Register application services
         services.AddScoped<IDataSeeder, DataSeederService>();
+        services.AddScoped<JwtOrganizationClaimsBuilder>();
 
         return services;
     }

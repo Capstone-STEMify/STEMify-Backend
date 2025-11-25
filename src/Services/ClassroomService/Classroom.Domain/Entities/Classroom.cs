@@ -15,10 +15,12 @@ namespace Classroom.Domain.Entities
         public Guid TeacherId { get; set; }
         public string ClassCode { get; set; } = string.Empty;
         public string? CoverImageUrl { get; set; }
-        public ClassroomStatus Status { get; set; } = ClassroomStatus.Active;
-
-        // Navigation properties
-        public virtual ICollection<ClassroomResource> Resources { get; set; } = [];
+        public ClassroomStatus Status { get; set; } = ClassroomStatus.Pending;
+        public int CurriculumId { get; set; }
+        public int OrganizationSubscriptionOrderId { get; set; }
+        public int OrganizationId { get; set; }
         public virtual ICollection<Annoucement> Annoucements { get; set; } = [];
+        public virtual ICollection<ClassroomStudent> ClassroomStudents { get; set; } = [];
+        public virtual ICollection<CurriculumEnrollment> CurriculumEnrollments { get; set; } = [];
     }
 }

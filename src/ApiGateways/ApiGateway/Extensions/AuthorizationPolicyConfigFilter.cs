@@ -1,4 +1,6 @@
-﻿using Yarp.ReverseProxy.Configuration;
+﻿using BuildingBlocks.Authorization.Extensions;
+using BuildingBlocks.Authorization.Requirements;
+using Yarp.ReverseProxy.Configuration;
 
 namespace ApiGateway.Extensions
 {
@@ -9,13 +11,13 @@ namespace ApiGateway.Extensions
             CancellationToken cancel
         )
         {
-            // You can modify cluster-level config here if needed
+            
             return new ValueTask<ClusterConfig>(cluster);
         }
 
         public ValueTask<RouteConfig> ConfigureRouteAsync(
             RouteConfig route,
-            ClusterConfig cluster,
+            ClusterConfig? cluster,
             CancellationToken cancel
         )
         {
@@ -27,6 +29,17 @@ namespace ApiGateway.Extensions
             {
                 route = route with { AuthorizationPolicy = policyName };
             }
+
+            if (
+                route.Metadata != null
+                && route.Metadata.TryGetValue("RequiredPermission", out var permission)
+                && !string.IsNullOrEmpty(permission)
+            )
+            {
+                var permissionPolicyName = $"RequirePermission:{permission}";
+                route = route with { AuthorizationPolicy = permissionPolicyName };
+            }
+
             return new ValueTask<RouteConfig>(route);
         }
     }

@@ -44,21 +44,20 @@ properties:
             secretRef: connectionstrings--stemifyresource
           - name: GrpcIdentityUrl
             value: http://identity-api:8083
+          - name: ClientApp
+            value: {{ if .Env.CLIENT_APP_URL }}{{ .Env.CLIENT_APP_URL }}{{ else }}https://localhost:3000{{ end }}
           - name: RabbitMq__Url
             value: {{ .Env.RABBITMQ_URL }}
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
-          - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8082 }}
-          - name: Kestrel__Endpoints__Http__Protocols
-            value: Http1AndHttp2
-          - name: Kestrel__Endpoints__Http__Url
-            value: http://+:{{ targetPortOrDefault 8082 }}
-          # Add environment variables to support dual protocol
           - name: ASPNETCORE_HTTP_PORTS
             value: '{{ targetPortOrDefault 8082 }}'
-          - name: ASPNETCORE_HTTPS_PORTS
-            value: ''
+          - name: ASPNETCORE_URLS
+            value: http://+:{{ targetPortOrDefault 8082 }}
+          - name: Kestrel__Endpoints__Grpc__Protocols
+            value: Http2
+          - name: Kestrel__Endpoints__Grpc__Url
+            value: http://+:5003
           - name: RedisConfig__Host
             value: {{ if .Env.REDIS_HOST }}{{ .Env.REDIS_HOST }}{{ else }}localhost{{ end }}
           - name: RedisConfig__Port
@@ -75,6 +74,12 @@ properties:
             value: {{ .Env.CLOUDINARY_APIKEY }}
           - name: Cloudinary__ApiSecret
             value: {{ .Env.CLOUDINARY_APISECRET }}
+          - name: Gemini__BaseUrl
+            value: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
+          - name: Gemini__ApiKey
+            value: {{ if .Env.GEMINI_API_KEY }}{{ .Env.GEMINI_API_KEY }}{{ else }}{{ end }}
+          - name: Gemini__Model
+            value: gemini-2.5-flash
         # Add health probes to ensure proper startup order (within Azure limits)
         # probes:
         #   - type: Startup

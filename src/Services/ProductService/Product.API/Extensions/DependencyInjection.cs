@@ -1,6 +1,4 @@
 ﻿using Infrastructure.Middlewares;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.SignalR;
 
 namespace Product.API.Extensions
 {

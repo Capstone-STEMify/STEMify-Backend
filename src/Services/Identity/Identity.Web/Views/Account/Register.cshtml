@@ -7,31 +7,6 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const studentRadio = document.getElementById('userTypeStudent');
-            const teacherRadio = document.getElementById('userTypeTeacher');
-            const studentFields = document.getElementById('studentFields');
-            const teacherFields = document.getElementById('teacherFields');
-
-            function toggleFields() {
-                if (studentRadio?.checked) {
-                    studentFields.style.display = 'block';
-                    teacherFields.style.display = 'none';
-                } else if (teacherRadio?.checked) {
-                    studentFields.style.display = 'none';
-                    teacherFields.style.display = 'block';
-                } else {
-                    studentFields.style.display = 'none';
-                    teacherFields.style.display = 'none';
-                }
-            }
-
-            studentRadio?.addEventListener('change', toggleFields);
-            teacherRadio?.addEventListener('change', toggleFields);
-            toggleFields();
-        });
-    </script>
 }
 
 @section Styles {
@@ -213,10 +188,6 @@
             margin-bottom: 30px;
         }
 
-        .role-option {
-            display:flex;
-        }
-
         }
     </style>
 }
@@ -263,38 +234,10 @@
             </div>
 
             <div class="form-group">
-                <label>Bạn là?</label>
-                <div class="form-group" style="display: flex; align-items: center; gap: 16px;">
-                    <input asp-for="UserType" type="radio" value="student" id="userTypeStudent" required />
-                    <label for="userTypeStudent">Học sinh</label>
-                    <input asp-for="UserType" type="radio" value="teacher" id="userTypeTeacher" required style="margin-left: 10px;" />
-                    <label for="userTypeTeacher">Giáo viên</label>
-                </div>
+                <label asp-for="Bio">Giới thiệu (tuỳ chọn)</label>
+                <textarea asp-for="Bio" class="form-input" style="height:100px" placeholder="Tell us about yourself (optional)"></textarea>
+                <span asp-validation-for="Bio" class="text-danger"></span>
             </div>
-
-            @* <div id="studentFields" style="display:none"> *@
-            @*     <div class="form-group"> *@
-            @*         <label asp-for="DateOfBirth"></label> *@
-            @*         <input asp-for="DateOfBirth" class="form-input" type="date" /> *@
-            @*     </div> *@
-
-            @*     <div class="form-group"> *@
-            @*         <label asp-for="Major"></label> *@
-            @*         <input asp-for="Major" class="form-input" placeholder="Your major" /> *@
-            @*     </div> *@
-            @* </div> *@
-
-            @* <div id="teacherFields" style="display:none"> *@
-            @*     <div class="form-group"> *@
-            @*         <label asp-for="Specialization"></label> *@
-            @*         <input asp-for="Specialization" class="form-input" placeholder="Your specialization" /> *@
-            @*     </div> *@
-            @* </div> *@
-
-            @* <div class="form-group"> *@
-            @*     <label asp-for="Bio"></label> *@
-            @*     <textarea asp-for="Bio" class="form-input" style="height:100px" placeholder="Tell us about yourself (optional)"></textarea> *@
-            @* </div> *@
 
             <button type="submit" class="login-btn">Đăng ký tài khoản</button>
 

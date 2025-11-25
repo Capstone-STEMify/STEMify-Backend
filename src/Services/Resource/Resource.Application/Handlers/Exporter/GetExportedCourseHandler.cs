@@ -31,32 +31,22 @@ namespace Resource.Application.Handlers.Exporter
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var stream = await ExportCourseStreamAsync(request.Id);
-                var fileName = $"course-{request.Id}.rsa";
+            var stream = await ExportCourseStreamAsync(request.Id);
+            var fileName = $"course-{request.Id}.rsa";
 
-                byte[] bytes;
-                using (var ms = new MemoryStream())
-                {
-                    await stream.CopyToAsync(ms);
-                    bytes = ms.ToArray();
-                }
-                var zipData = Google.Protobuf.ByteString.CopyFrom(bytes);
-                return new ExportCourseResponse
-                {
-                    ZipData = zipData,
-                    Filename = fileName,
-                    Size = zipData.Length
-                };
-            }
-            catch (Exception ex)
+            byte[] bytes;
+            using (var ms = new MemoryStream())
             {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the course: {ex.Message}",
-                    ex
-                );
+                await stream.CopyToAsync(ms);
+                bytes = ms.ToArray();
             }
+            var zipData = Google.Protobuf.ByteString.CopyFrom(bytes);
+            return new ExportCourseResponse
+            {
+                ZipData = zipData,
+                Filename = fileName,
+                Size = zipData.Length
+            };
         }
 
         public async Task<Stream> ExportCourseStreamAsync(int courseId)
@@ -98,6 +88,11 @@ namespace Resource.Application.Handlers.Exporter
                 Topics = course.Lessons.SelectMany(l => l.LessonTopics).Select(t => t.Topic.Name.Trim()).ToList() ?? new List<string>(),
                 Lessons = course.Lessons
                     //.Where(l => l.Status == Domain.Enums.LessonStatus.Published)
+                    .Where(l =>
+                        l.Status != Domain.Enums.LessonStatus.Archived &&
+                        l.Status != Domain.Enums.LessonStatus.Rejected &&
+                        l.Status != Domain.Enums.LessonStatus.Deleted
+                    )
                     .OrderBy(l => l.OrderIndex)
                     .Select(l => new LessonExportModel
                     {
@@ -120,6 +115,10 @@ namespace Resource.Application.Handlers.Exporter
                                 Duration = s.Duration,
                                 Contents = s.Contents
                                     //.Where(c => c.Status == Domain.Enums.ContentStatus.Published)
+                                    .Where(l =>
+                                        l.Status != Domain.Enums.ContentStatus.Archived &&
+                                        l.Status != Domain.Enums.ContentStatus.Deleted
+                                    )
                                     .OrderByDescending(c => c.Id)
                                     .Take(1)
                                     .Select(c => new ContentExportModel
@@ -127,34 +126,38 @@ namespace Resource.Application.Handlers.Exporter
                                         Id = c.Id,
                                         ContentType = c.ContentType.ToString(),
                                         ContentBody = c.ContentBody
-                                    }).ToList(),
-                                Quizzes = s.Quizzes
-                                    //.Where(q => q.Status == Domain.Enums.QuizStatus.Published)
-                                    .OrderByDescending(c => c.Id)
-                                    .Take(1)
-                                    .Select(q => new QuizExportDataModel
-                                    {
-                                        Id = q.Id,
-                                        Title = q.Title,
-                                        TotalMarks = q.TotalMarks,
-                                        PassingMarks = q.PassingMarks,
-                                        Duration = q.Duration,
-                                        Questions = q.Questions
-                                            .OrderBy(qu => qu.OrderIndex)
-                                            .Select(qu => new QuestionExportModel
-                                            {
-                                                Id = qu.Id,
-                                                Content = qu.Content,
-                                                QuestionType = qu.QuestionType.ToString(),
-                                                OrderIndex = qu.OrderIndex,
-                                                Answers = qu.Answers.Select(a => new AnswerExportModel
-                                                {
-                                                    Id = a.Id,
-                                                    Content = a.Content,
-                                                    IsCorrect = a.IsCorrect
-                                                }).ToList()
-                                            }).ToList()
                                     }).ToList()
+                                //Quizzes = s.Quizzes
+                                //    //.Where(q => q.Status == Domain.Enums.QuizStatus.Published)
+                                //    .Where(l =>
+                                //        l.Status != Domain.Enums.QuizStatus.Archived &&
+                                //        l.Status != Domain.Enums.QuizStatus.Deleted
+                                //    )
+                                //    .OrderByDescending(c => c.Id)
+                                //    .Take(1)
+                                //    .Select(q => new QuizExportDataModel
+                                //    {
+                                //        Id = q.Id,
+                                //        Title = q.Title,
+                                //        TotalMarks = q.TotalMarks,
+                                //        PassingMarks = q.PassingMarks,
+                                //        Duration = q.Duration,
+                                //        Questions = q.Questions
+                                //            .OrderBy(qu => qu.OrderIndex)
+                                //            .Select(qu => new QuestionExportModel
+                                //            {
+                                //                Id = qu.Id,
+                                //                Content = qu.Content,
+                                //                QuestionType = qu.QuestionType.ToString(),
+                                //                OrderIndex = qu.OrderIndex,
+                                //                Answers = qu.Answers.Select(a => new AnswerExportModel
+                                //                {
+                                //                    Id = a.Id,
+                                //                    Content = a.Content,
+                                //                    IsCorrect = a.IsCorrect
+                                //                }).ToList()
+                                //            }).ToList()
+                                //    }).ToList()
                             }).ToList()
                     }).ToList()
             };

@@ -21,15 +21,13 @@ namespace Resource.Application.Handlers.Standard
             CancellationToken cancellationToken
         )
         {
-            try
-            {
                 var spec = new StandardByIdSpecification(request.Id);
                 var standard = await _unitOfWork.Standards.FirstOrDefaultAsync(
                     spec,
                     cancellationToken
                 );
                 if (standard == null)
-                    return null;
+                    throw new KeyNotFoundException($"Standard with ID {request.Id} not found.");
 
                 if (!string.IsNullOrEmpty(request.StandardName))
                     standard.Name = request.StandardName;
@@ -47,14 +45,6 @@ namespace Resource.Application.Handlers.Standard
                 };
 
                 return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while updating the Standard: {ex.Message}",
-                    ex
-                );
-            }
         }
     }
 }
