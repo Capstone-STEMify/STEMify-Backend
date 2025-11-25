@@ -647,14 +647,18 @@ jobs:
           
           echo ""
           echo "Generating manifest via Aspire manifest publisher..."
-          MANIFEST_OUTPUT_DIR="src/Services/STEMify-Backend/STEMify-Backend.AppHost/.azure/${AZURE_ENV_NAME}"
+          MANIFEST_PROJECT_DIR="src/Services/STEMify-Backend/STEMify-Backend.AppHost"
+          MANIFEST_OUTPUT_DIR="${MANIFEST_PROJECT_DIR}/.azure/${AZURE_ENV_NAME}"
           MANIFEST_OUTPUT_PATH="${MANIFEST_OUTPUT_DIR}/manifest.json"
+          
           mkdir -p "${MANIFEST_OUTPUT_DIR}"
           
+          pushd "${MANIFEST_PROJECT_DIR}" > /dev/null
           dotnet run \
-            --project src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj \
+            --project STEMify-Backend.AppHost.csproj \
             --publisher manifest \
-            --output-path "${MANIFEST_OUTPUT_PATH}"
+            --output-path ".azure/${AZURE_ENV_NAME}/manifest.json"
+          popd > /dev/null
           
           if [ ! -f "${MANIFEST_OUTPUT_PATH}" ]; then
             echo "❌ Manifest generation failed (file not found at ${MANIFEST_OUTPUT_PATH})"
