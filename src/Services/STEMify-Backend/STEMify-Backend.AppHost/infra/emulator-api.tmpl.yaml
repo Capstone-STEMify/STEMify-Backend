@@ -1,0 +1,106 @@
+api-version: 2024-02-02-preview
+location: {{ .Env.AZURE_LOCATION }}
+identity:
+  type: UserAssigned
+  userAssignedIdentities:
+    ? "{{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}"
+    : {}
+properties:
+  environmentId: {{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_ID }}
+  configuration:
+    activeRevisionsMode: single
+    runtime:
+      dotnet:
+        autoConfigureDataProtection: true
+    ingress:
+      external: true
+      targetPort: {{ targetPortOrDefault 8089 }}
+      transport: auto
+      allowInsecure: true
+    registries:
+      - server: {{ .Env.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
+        identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
+  template:
+    containers:
+      - image: {{ .Image }}
+        name: emulator-api
+        env:
+          - name: ASPNETCORE_ENVIRONMENT
+            value: Production
+          - name: ASPNETCORE_HTTP_PORTS
+            value: '{{ targetPortOrDefault 8089 }}'
+          - name: ASPNETCORE_URLS
+            value: http://+:{{ targetPortOrDefault 8089 }}
+          - name: Kestrel__Endpoints__Grpc__Protocols
+            value: Http2
+          - name: Kestrel__Endpoints__Grpc__Url
+            value: http://+:5009
+          - name: RabbitMq__Url
+            value: {{ .Env.RABBITMQ_URL }}
+          - name: MongoDb__ConnectionString
+            value: {{ if .Env.MONGODB_CONNECTION_STRING }}{{ .Env.MONGODB_CONNECTION_STRING }}{{ else }}mongodb://root:mongopw@mongo{{ end }}
+          - name: MongoDb__DatabaseName
+            value: {{ if .Env.EMULATOR_MONGODB_DATABASE }}{{ .Env.EMULATOR_MONGODB_DATABASE }}{{ else }}stemify_emulator{{ end }}
+          - name: RedisConfig__Host
+            value: {{ if .Env.REDIS_HOST }}{{ .Env.REDIS_HOST }}{{ else }}localhost{{ end }}
+          - name: RedisConfig__Port
+            value: {{ if .Env.REDIS_PORT }}{{ .Env.REDIS_PORT }}{{ else }}6379{{ end }}
+          - name: RedisConfig__Password
+            value: {{ if .Env.REDIS_PASSWORD }}{{ .Env.REDIS_PASSWORD }}{{ else }}{{ end }}
+          - name: RedisConfig__Ssl
+            value: {{ if .Env.REDIS_SSL }}{{ .Env.REDIS_SSL }}{{ else }}false{{ end }}
+          - name: GrpcIdentityUrl
+            value: http://identity-api:8083
+          - name: GrpcResourceUrl
+            value: http://resource-api:5003
+          - name: Cloudinary__CloudName
+            value: {{ .Env.CLOUDINARY_CLOUDNAME }}
+          - name: Cloudinary__ApiKey
+            value: {{ .Env.CLOUDINARY_APIKEY }}
+          - name: Cloudinary__ApiSecret
+            value: {{ .Env.CLOUDINARY_APISECRET }}
+          - name: QDRANT_URL
+            value: {{ if .Env.QDRANT_URL }}{{ .Env.QDRANT_URL }}{{ else }}http://qdrant:6333{{ end }}
+          - name: QDRANT_GRPC_URL
+            value: {{ if .Env.QDRANT_GRPC_URL }}{{ .Env.QDRANT_GRPC_URL }}{{ else }}http://qdrant:6334{{ end }}
+          - name: QDRANT_COLLECTION
+            value: {{ if .Env.QDRANT_COLLECTION }}{{ .Env.QDRANT_COLLECTION }}{{ else }}classroom_insights{{ end }}
+          - name: OPENAI_API_KEY
+            value: {{ if .Env.OPENAI_API_KEY }}{{ .Env.OPENAI_API_KEY }}{{ else }}{{ end }}
+          - name: OPENAI_BASE_URL
+            value: {{ if .Env.OPENAI_BASE_URL }}{{ .Env.OPENAI_BASE_URL }}{{ else }}https://api.openai.com/v1{{ end }}
+          - name: EMBEDDING_MODEL
+            value: {{ if .Env.EMBEDDING_MODEL }}{{ .Env.EMBEDDING_MODEL }}{{ else }}paraphrase-multilingual-MiniLM-L12-v2{{ end }}
+          - name: LLM_MODEL
+            value: {{ if .Env.LLM_MODEL }}{{ .Env.LLM_MODEL }}{{ else }}gpt-4o-mini{{ end }}
+          - name: LLM_TEMPERATURE
+            value: {{ if .Env.LLM_TEMPERATURE }}{{ .Env.LLM_TEMPERATURE }}{{ else }}0.7{{ end }}
+          - name: LLM_MAX_TOKENS
+            value: {{ if .Env.LLM_MAX_TOKENS }}{{ .Env.LLM_MAX_TOKENS }}{{ else }}2000{{ end }}
+          - name: LOG_LEVEL
+            value: {{ if .Env.LOG_LEVEL }}{{ .Env.LOG_LEVEL }}{{ else }}INFO{{ end }}
+          - name: ENVIRONMENT
+            value: {{ if .Env.ENVIRONMENT }}{{ .Env.ENVIRONMENT }}{{ else }}Production{{ end }}
+        probes:
+          - type: Readiness
+            httpGet:
+              path: /health
+              port: {{ targetPortOrDefault 8089 }}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          - type: Liveness
+            httpGet:
+              path: /health
+              port: {{ targetPortOrDefault 8089 }}
+            initialDelaySeconds: 40
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+    scale:
+      minReplicas: 1
+tags:
+  azd-service-name: emulator-api
+  aspire-resource-name: emulator-api
+
