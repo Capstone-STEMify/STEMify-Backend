@@ -79,7 +79,7 @@ properties:
         probes:
           - type: Readiness
             httpGet:
-              path: /health/ready
+              path: /health
               port: {{ targetPortOrDefault 8082 }}
             initialDelaySeconds: 30
             periodSeconds: 30
@@ -87,7 +87,7 @@ properties:
             failureThreshold: 3
           - type: Liveness
             httpGet:
-              path: /health
+              path: /alive
               port: {{ targetPortOrDefault 8082 }}
             initialDelaySeconds: 60
             periodSeconds: 60
