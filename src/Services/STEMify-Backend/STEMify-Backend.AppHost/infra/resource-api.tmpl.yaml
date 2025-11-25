@@ -51,9 +51,9 @@ properties:
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: ASPNETCORE_HTTP_PORTS
-            value: '{{ targetPortOrDefault 8082 }}'
+            value: '{{ 8082 }}'
           - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8082 }}
+            value: http://+:{{ 8082 }}
           - name: Kestrel__Endpoints__Grpc__Protocols
             value: Http2
           - name: Kestrel__Endpoints__Grpc__Url
