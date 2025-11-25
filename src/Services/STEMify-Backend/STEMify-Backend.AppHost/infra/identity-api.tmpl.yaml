@@ -17,6 +17,10 @@ properties:
       targetPort: {{ targetPortOrDefault 8083 }}
       transport: auto
       allowInsecure: true
+      additionalPortMappings:
+        - targetPort: 5083
+          exposedPort: 5083
+          external: false
     registries:
       - server: {{ .Env.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
         identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
@@ -82,6 +86,8 @@ properties:
         value: {{ if .Env.IDENTITY_BACKEND_URL }}{{ .Env.IDENTITY_BACKEND_URL }}{{ else }}http://apigateway.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}{{ end }}
       - name: ASPNETCORE_HTTP_PORTS
         value: '{{ targetPortOrDefault 8083 }}'
+      - name: GRPC_PORT
+        value: '5083'
       - name: ASPNETCORE_HTTPS_PORTS
         value: ''
       - name: ASPNETCORE_ENVIRONMENT

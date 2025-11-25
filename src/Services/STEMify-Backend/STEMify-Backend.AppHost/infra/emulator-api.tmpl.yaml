@@ -50,9 +50,9 @@ properties:
           - name: RedisConfig__Ssl
             value: {{ if .Env.REDIS_SSL }}{{ .Env.REDIS_SSL }}{{ else }}false{{ end }}
           - name: GrpcIdentityUrl
-            value: https://identity-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: http://identity-api:5083
           - name: GrpcResourceUrl
-            value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: http://resource-api:5082
           - name: Cloudinary__CloudName
             value: {{ .Env.CLOUDINARY_CLOUDNAME }}
           - name: Cloudinary__ApiKey

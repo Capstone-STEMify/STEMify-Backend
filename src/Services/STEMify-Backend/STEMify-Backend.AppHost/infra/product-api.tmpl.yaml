@@ -17,6 +17,10 @@ properties:
       targetPort: {{ targetPortOrDefault 8084 }}
       transport: auto
       allowInsecure: true
+      additionalPortMappings:
+        - targetPort: 5084
+          exposedPort: 5084
+          external: false
     registries:
       - server: {{ .Env.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
         identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
@@ -41,13 +45,15 @@ properties:
           - name: ConnectionStrings__stemifyproduct
             secretRef: connectionstrings--stemifyproduct
           - name: GrpcIdentityUrl
-            value: https://identity-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: http://identity-api:5083
           - name: GrpcResourceUrl
-            value: https://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: http://resource-api:5082
           - name: RabbitMq__Url
             value: {{ .Env.RABBITMQ_URL }}
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
+          - name: GRPC_PORT
+            value: '5084'
           - name: ASPNETCORE_URLS
             value: http://+:{{ targetPortOrDefault 8084 }}
           - name: Kestrel__Endpoints__WebApi__Protocols

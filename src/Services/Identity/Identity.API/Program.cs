@@ -24,42 +24,39 @@ builder.AddServiceDefaults();
 
 if (!builder.Environment.IsDevelopment())
 {
-
-    var urls = builder.Configuration["ASPNETCORE_URLS"];
-    if (string.IsNullOrEmpty(urls))
+    builder.WebHost.ConfigureKestrel(options =>
     {
-        builder.WebHost.ConfigureKestrel(options =>
-        {
-            var port = builder.Configuration.GetValue<int?>("PORT")
-                ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
-                ?? builder.Configuration.GetValue<int?>("Kestrel:Endpoints:Http:Url")
-                ?? 8084;
-            
-            options.ListenAnyIP(
-                port,
-                listenOptions =>
-                {
-                    listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-                    listenOptions.UseConnectionLogging();
-                }
-            );
-            options.Limits.MaxConcurrentConnections = 1000;
-            options.Limits.MaxConcurrentUpgradedConnections = 100;
-            options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
-            options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
-        });
-    }
-    else
-    {
+        var httpPort = builder.Configuration.GetValue<int?>("PORT")
+            ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+            ?? 8083;
         
-        builder.WebHost.ConfigureKestrel(options =>
-        {
-            options.Limits.MaxConcurrentConnections = 1000;
-            options.Limits.MaxConcurrentUpgradedConnections = 100;
-            options.Limits.MaxRequestBodySize = 30_000_000; 
-            options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
-        });
-    }
+        var grpcPort = builder.Configuration.GetValue<int?>("GRPC_PORT") ?? 5083;
+        
+        // Port for HTTP/1.1 + HTTP/2 (REST API, JSON transcoding from gateway)
+        options.ListenAnyIP(
+            httpPort,
+            listenOptions =>
+            {
+                listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+                listenOptions.UseConnectionLogging();
+            }
+        );
+        
+        // Dedicated port for gRPC (HTTP/2 only) - internal service-to-service calls
+        options.ListenAnyIP(
+            grpcPort,
+            listenOptions =>
+            {
+                listenOptions.Protocols = HttpProtocols.Http2;
+                listenOptions.UseConnectionLogging();
+            }
+        );
+        
+        options.Limits.MaxConcurrentConnections = 1000;
+        options.Limits.MaxConcurrentUpgradedConnections = 100;
+        options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
+        options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
+    });
 }
 
 builder.Services.AddControllers();
