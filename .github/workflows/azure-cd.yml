@@ -148,6 +148,7 @@ jobs:
       LOG_LEVEL: ${{ secrets.LOG_LEVEL }}
       MONGODB_CONNECTION_STRING: ${{ secrets.MONGODB_CONNECTION_STRING }}
       EMULATOR_MONGODB_DATABASE: ${{ secrets.EMULATOR_MONGODB_DATABASE }}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -331,6 +332,7 @@ jobs:
           set_secret "REDIS_PASSWORD" "${REDIS_PASSWORD:-}" false false
           set_secret "REDIS_SSL" "${REDIS_SSL:-false}" false true
           set_secret "REDIS_ABORT_ON_CONNECT_FAIL" "${REDIS_ABORT_ON_CONNECT_FAIL:-false}" false true
+          set_secret "OTEL_EXPORTER_OTLP_ENDPOINT" "${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otelcollector:4317}" false true
           
           # Gemini API (optional, for resource-api)
           set_secret "GEMINI_API_KEY" "${GEMINI_API_KEY:-}" false

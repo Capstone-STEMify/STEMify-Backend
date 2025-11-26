@@ -7,6 +7,7 @@ import logging
 from typing import Optional, List
 
 from app.core.llm.providers.base_provider import BaseLLMProvider, LLMMessage, LLMResponse
+from app.core.llm.providers.deepseek_provider import DeepSeekProvider
 from app.core.llm.providers.ollama_provider import OllamaProvider
 from app.core.llm.providers.openai_provider import OpenAIProvider
 from app.infrastructure.config.settings import settings
@@ -46,19 +47,9 @@ class LLMClient:
         else:
             self.local_provider = local_provider
         
-        # Initialize remote provider (OpenAI)
+        # Initialize remote provider (DeepSeek preferred, OpenAI fallback)
         if remote_provider is None:
-            if settings.OPENAI_API_KEY:
-                self.remote_provider = OpenAIProvider(
-                    model=settings.LLM_MODEL,
-                    api_key=settings.OPENAI_API_KEY,
-                    base_url=settings.OPENAI_BASE_URL,
-                    temperature=settings.LLM_TEMPERATURE,
-                    max_tokens=settings.LLM_MAX_TOKENS
-                )
-            else:
-                logger.warning("OpenAI API key not set, remote provider unavailable")
-                self.remote_provider = None
+            self.remote_provider = self._build_remote_provider()
         else:
             self.remote_provider = remote_provider
     
@@ -119,3 +110,72 @@ class LLMClient:
             await self.local_provider.close()
         if self.remote_provider:
             await self.remote_provider.close()
+
+    def _build_remote_provider(self) -> Optional[BaseLLMProvider]:
+        """
+        Select and instantiate the configured remote provider.
+        """
+        preferred = getattr(settings, "LLM_REMOTE_PROVIDER", "deepseek").lower()
+        fallback_chain = self._build_remote_preference_chain(preferred)
+
+        for candidate in fallback_chain:
+            provider = self._create_remote_provider(candidate)
+            if provider:
+                logger.info("Initialized %s remote provider", candidate)
+                return provider
+
+        logger.warning("No remote LLM provider configured or API keys missing")
+        return None
+
+    def _build_remote_preference_chain(self, preferred: str) -> List[str]:
+        """
+        Build an ordered list of provider names to try based on preference.
+        """
+        supported = ["deepseek", "openai"]
+        chain: List[str] = []
+
+        if preferred in supported:
+            chain.append(preferred)
+        else:
+            chain.append("deepseek")
+
+        for provider_name in supported:
+            if provider_name not in chain:
+                chain.append(provider_name)
+
+        return chain
+
+    def _create_remote_provider(self, provider_name: str) -> Optional[BaseLLMProvider]:
+        """
+        Instantiate a remote provider based on name if credentials exist.
+        """
+        if provider_name == "deepseek":
+            api_key = getattr(settings, "DEEPSEEK_API_KEY", None)
+            if not api_key:
+                logger.debug("DeepSeek API key not provided; skipping DeepSeek provider")
+                return None
+
+            return DeepSeekProvider(
+                model=settings.DEEPSEEK_MODEL,
+                api_key=api_key,
+                base_url=settings.DEEPSEEK_BASE_URL,
+                temperature=settings.LLM_TEMPERATURE,
+                max_tokens=settings.LLM_MAX_TOKENS,
+            )
+
+        if provider_name == "openai":
+            api_key = getattr(settings, "OPENAI_API_KEY", None)
+            if not api_key:
+                logger.debug("OpenAI API key not provided; skipping OpenAI provider")
+                return None
+
+            return OpenAIProvider(
+                model=settings.LLM_MODEL,
+                api_key=api_key,
+                base_url=settings.OPENAI_BASE_URL,
+                temperature=settings.LLM_TEMPERATURE,
+                max_tokens=settings.LLM_MAX_TOKENS,
+            )
+
+        logger.debug("Provider %s is not supported", provider_name)
+        return None
