@@ -22,24 +22,31 @@ public class Program
         {
             builder.WebHost.ConfigureKestrel(options =>
             {
-                var urls = builder.Configuration["ASPNETCORE_URLS"];
+                var httpPort = builder.Configuration.GetValue<int?>("PORT")
+                    ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+                    ?? 8082;
+                
+                var grpcPort = builder.Configuration.GetValue<int?>("GRPC_PORT") ?? 5082;
 
-                if (string.IsNullOrEmpty(urls))
-                {
-                    var port = builder.Configuration.GetValue<int?>("PORT")
-                        ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
-                        ?? builder.Configuration.GetValue<int?>("Kestrel:Endpoints:Http:Url")
-                        ?? 8082;
-
-                    options.ListenAnyIP(
-                        port,
-                        listenOptions =>
-                        {
-                            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-                            listenOptions.UseConnectionLogging();
-                        }
-                    );
-                }
+                // Port for HTTP/1.1 + HTTP/2 (REST API, JSON transcoding from gateway)
+                options.ListenAnyIP(
+                    httpPort,
+                    listenOptions =>
+                    {
+                        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+                        listenOptions.UseConnectionLogging();
+                    }
+                );
+                
+                // Dedicated port for gRPC (HTTP/2 only) - internal service-to-service calls
+                options.ListenAnyIP(
+                    grpcPort,
+                    listenOptions =>
+                    {
+                        listenOptions.Protocols = HttpProtocols.Http2;
+                        listenOptions.UseConnectionLogging();
+                    }
+                );
 
                 options.Limits.MaxConcurrentConnections = 1000;
                 options.Limits.MaxConcurrentUpgradedConnections = 100;

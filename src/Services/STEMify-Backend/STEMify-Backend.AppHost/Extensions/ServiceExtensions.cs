@@ -1,18 +1,9 @@
-﻿using Aspire.Hosting;
-using Aspire.Hosting.ApplicationModel;
-using Microsoft.Extensions.Hosting;
-using Projects;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.Extensions.Hosting;
 
 namespace STEMifyBackend.AppHost.Extensions
 {
     public static class ServiceExtensions
-{
+    {
         public static IDistributedApplicationBuilder AddApplicationServices(this IDistributedApplicationBuilder builder)
         {
             var postgres = builder.AddPostgres("stemify-postgres");
@@ -47,8 +38,22 @@ namespace STEMifyBackend.AppHost.Extensions
             //     .WaitFor(postgres);
 
             // Add RabbitMQ for messaging (required for Payment Service Saga pattern)
-            var rabbitmq = builder.AddRabbitMQ("messaging")
-                .WithManagementPlugin(); 
+            IResourceBuilder<IResourceWithConnectionString> rabbitmqReference;
+            if (builder.Environment.IsProduction())
+            {
+                var cloudAmqpUrl = builder.Configuration["RabbitMQ:Url"]
+        ?? Environment.GetEnvironmentVariable("RABBITMQ_URL")
+        ?? throw new InvalidOperationException("RabbitMQ URL not configured.");
+
+                rabbitmqReference = builder.AddConnectionString("messaging", cloudAmqpUrl);
+            }
+            else
+            {
+                var rabbitmq = builder.AddRabbitMQ("messaging")
+                .WithManagementPlugin();
+                rabbitmqReference = rabbitmq;
+            }
+
 
             var manualFlag = Environment.GetEnvironmentVariable("ENABLE_OBSERVABILITY_STACK");
             var externalObservabilityEnabled = builder.Environment.IsDevelopment() ||
@@ -115,10 +120,10 @@ namespace STEMifyBackend.AppHost.Extensions
                 .AddProject<Projects.Identity_Web>("identity")
                 .WithExternalHttpEndpoints()
                 .WithReference(identityDb)
-                .WithReference(rabbitmq)
-                .WaitFor(postgres) 
+                .WithReference(rabbitmqReference)
+                .WaitFor(postgres)
                 .WaitFor(identityDb)
-                .WaitFor(rabbitmq) 
+                .WaitFor(rabbitmqReference)
                 ;
             ConfigureObservability(identityService);
 
@@ -127,31 +132,31 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithExternalHttpEndpoints()
                 .WithReference(identityDb)
                 .WithReference(identityService)
-                .WithReference(rabbitmq) 
+                .WithReference(rabbitmqReference)
                 .WaitFor(postgres)
                 .WaitFor(identityDb)
                 .WaitFor(identityService)
-                .WaitFor(rabbitmq)
+                .WaitFor(rabbitmqReference)
                 ;
             ConfigureObservability(identityApiService);
 
-            var sagaOrchestrator = builder
-                .AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
-                .WithReference(identityService)
-                .WithReference(rabbitmq)
-                .WaitFor(identityService)
-                .WaitFor(rabbitmq)
-                ;
-            ConfigureObservability(sagaOrchestrator);
+            // var sagaOrchestrator = builder
+            //     .AddProject<Projects.Saga_Orchestrator>("saga-orchestrator")
+            //     .WithReference(identityService)
+            //     .WithReference(rabbitmqReference)
+            //     .WaitFor(identityService)
+            //     .WaitFor(rabbitmqReference)
+            //     ;
+            // ConfigureObservability(sagaOrchestrator);
 
             var classroomService = builder
                 .AddProject<Projects.Classroom_API>("classroom-api")
                 .WithExternalHttpEndpoints()
                 .WithReference(classroomDb)
-                .WithReference(rabbitmq)
+                .WithReference(rabbitmqReference)
                 .WaitFor(postgres)
                 .WaitFor(classroomDb)
-                .WaitFor(rabbitmq)
+                .WaitFor(rabbitmqReference)
                 ;
             ConfigureObservability(classroomService);
 
@@ -159,10 +164,10 @@ namespace STEMifyBackend.AppHost.Extensions
                 .AddProject<Projects.Resource_API>("resource-api")
                 .WithExternalHttpEndpoints()
                 .WithReference(resourceDb)
-                .WithReference(rabbitmq)
+                .WithReference(rabbitmqReference)
                 .WaitFor(postgres)
                 .WaitFor(resourceDb)
-                .WaitFor(rabbitmq)
+                .WaitFor(rabbitmqReference)
                 ;
             ConfigureObservability(resourceApiService);
 
@@ -170,10 +175,10 @@ namespace STEMifyBackend.AppHost.Extensions
                 .AddProject<Projects.Notification_API>("notification-api")
                 .WithExternalHttpEndpoints()
                 .WithReference(notificationDb)
-                .WithReference(rabbitmq)
+                .WithReference(rabbitmqReference)
                 .WaitFor(postgres)
                 .WaitFor(notificationDb)
-                .WaitFor(rabbitmq)
+                .WaitFor(rabbitmqReference)
                 ;
             ConfigureObservability(notificationApiService);
 
@@ -181,10 +186,10 @@ namespace STEMifyBackend.AppHost.Extensions
                 .AddProject<Projects.Product_API>("product-api")
                 .WithExternalHttpEndpoints()
                 .WithReference(productDb)
-                .WithReference(rabbitmq)
+                .WithReference(rabbitmqReference)
                 .WaitFor(postgres)
                 .WaitFor(productDb)
-                .WaitFor(rabbitmq)
+                .WaitFor(rabbitmqReference)
                 ;
             ConfigureObservability(productApiService);
 
@@ -192,34 +197,34 @@ namespace STEMifyBackend.AppHost.Extensions
                 .AddProject<Projects.Order_API>("order-api")
                 .WithExternalHttpEndpoints()
                 .WithReference(orderDb)
-                .WithReference(rabbitmq)
+                .WithReference(rabbitmqReference)
                 .WaitFor(postgres)
                 .WaitFor(orderDb)
-                .WaitFor(rabbitmq)
+                .WaitFor(rabbitmqReference)
                 ;
             ConfigureObservability(orderApiService);
 
-            var paymentApiService = builder
-                .AddProject<Projects.Payment_API>("payment-api")
-                .WithExternalHttpEndpoints()
-                .WithReference(paymentDb)
-                .WithReference(rabbitmq)
-                .WaitFor(postgres)
-                .WaitFor(paymentDb)
-                .WaitFor(rabbitmq)
-                ;
-            ConfigureObservability(paymentApiService);
+            // var paymentApiService = builder
+            //     .AddProject<Projects.Payment_API>("payment-api")
+            //     .WithExternalHttpEndpoints()
+            //     .WithReference(paymentDb)
+            //     .WithReference(rabbitmq)
+            //     .WaitFor(postgres)
+            //     .WaitFor(paymentDb)
+            //     .WaitFor(rabbitmq)
+            //     ;
+            // ConfigureObservability(paymentApiService);
 
-            var cartApiService = builder
-                .AddProject<Projects.Cart_API>("cart-api")
-                .WithExternalHttpEndpoints()
-                .WithReference(cartDb)
-                .WithReference(rabbitmq)
-                .WaitFor(postgres)
-                .WaitFor(cartDb)
-                .WaitFor(rabbitmq)
-                ;
-            ConfigureObservability(cartApiService);
+            // var cartApiService = builder
+            //     .AddProject<Projects.Cart_API>("cart-api")
+            //     .WithExternalHttpEndpoints()
+            //     .WithReference(cartDb)
+            //     .WithReference(rabbitmq)
+            //     .WaitFor(postgres)
+            //     .WaitFor(cartDb)
+            //     .WaitFor(rabbitmq)
+            //     ;
+            // ConfigureObservability(cartApiService);
 
             var emulatorApiService = builder
                 .AddProject<Projects.Emulator_API>("emulator-api")
@@ -232,12 +237,12 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithReference(hangfireDb)
                 .WithReference(identityDb)
                 .WithReference(orderDb)
-                .WithReference(rabbitmq)
+                .WithReference(rabbitmqReference)
                 .WaitFor(postgres)
                 .WaitFor(hangfireDb)
                 .WaitFor(identityDb)
                 .WaitFor(orderDb)
-                .WaitFor(rabbitmq)
+                .WaitFor(rabbitmqReference)
                 ;
             ConfigureObservability(hangfireApiService);
 
@@ -271,9 +276,7 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(notificationApiService)
                 .WaitFor(productApiService)
                 .WaitFor(orderApiService)
-                .WaitFor(cartApiService)
                 .WaitFor(emulatorApiService)
-                .WaitFor(paymentApiService)
                 .WaitFor(aiService)
                 ;
             ConfigureObservability(apiGateway);
@@ -292,5 +295,5 @@ namespace STEMifyBackend.AppHost.Extensions
 
             return builder;
         }
-        }
+    }
 }

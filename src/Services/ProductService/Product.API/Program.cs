@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.EntityFrameworkCore;
 using Product.API.Extensions;
 using Product.API.Services;
@@ -13,6 +14,33 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.AddServiceDefaults();
+        
+        // Configure Kestrel for dual ports (HTTP + gRPC)
+        if (!builder.Environment.IsDevelopment())
+        {
+            builder.WebHost.ConfigureKestrel(options =>
+            {
+                var httpPort = builder.Configuration.GetValue<int?>("PORT")
+                    ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+                    ?? 8084;
+                
+                var grpcPort = builder.Configuration.GetValue<int?>("GRPC_PORT") ?? 5084;
+                
+                // Port for HTTP/1.1 + HTTP/2 (REST API, JSON transcoding from gateway)
+                options.ListenAnyIP(httpPort, listenOptions =>
+                {
+                    listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+                });
+                
+                // Dedicated port for gRPC (HTTP/2 only) - internal service-to-service calls
+                options.ListenAnyIP(grpcPort, listenOptions =>
+                {
+                    listenOptions.Protocols = HttpProtocols.Http2;
+                });
+                
+                Console.WriteLine($"Product API - HTTP port {httpPort}, gRPC port {grpcPort}");
+            });
+        }
 
         builder.AddNpgsqlDbContext<ProductDbContext>(
             "stemifyproduct",

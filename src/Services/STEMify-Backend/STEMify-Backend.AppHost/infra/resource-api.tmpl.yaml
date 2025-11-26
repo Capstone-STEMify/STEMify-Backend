@@ -17,6 +17,10 @@ properties:
       targetPort: {{ targetPortOrDefault 8082 }}
       transport: auto
       allowInsecure: true
+      additionalPortMappings:
+        - targetPort: 5082
+          exposedPort: 5082
+          external: false
     registries:
       - server: {{ .Env.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
         identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
@@ -43,7 +47,7 @@ properties:
           - name: ConnectionStrings__stemifyresource
             secretRef: connectionstrings--stemifyresource
           - name: GrpcIdentityUrl
-            value: http://identity-api:8083
+            value: http://identity-api:5083
           - name: ClientApp
             value: {{ if .Env.CLIENT_APP_URL }}{{ .Env.CLIENT_APP_URL }}{{ else }}https://localhost:3000{{ end }}
           - name: RabbitMq__Url
@@ -52,12 +56,8 @@ properties:
             value: Production
           - name: ASPNETCORE_HTTP_PORTS
             value: '{{ targetPortOrDefault 8082 }}'
-          - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8082 }}
-          - name: Kestrel__Endpoints__Grpc__Protocols
-            value: Http2
-          - name: Kestrel__Endpoints__Grpc__Url
-            value: http://+:5003
+          - name: GRPC_PORT
+            value: '5082'
           - name: RedisConfig__Host
             value: {{ if .Env.REDIS_HOST }}{{ .Env.REDIS_HOST }}{{ else }}localhost{{ end }}
           - name: RedisConfig__Port
@@ -80,32 +80,23 @@ properties:
             value: {{ if .Env.GEMINI_API_KEY }}{{ .Env.GEMINI_API_KEY }}{{ else }}{{ end }}
           - name: Gemini__Model
             value: gemini-2.5-flash
-        # Add health probes to ensure proper startup order (within Azure limits)
-        # probes:
-        #   - type: Startup
-        #     httpGet:
-        #       path: "/health"
-        #       port: {{ targetPortOrDefault 8080 }}
-        #     initialDelaySeconds: 60
-        #     periodSeconds: 10
-        #     timeoutSeconds: 5
-        #     failureThreshold: 90
-        #   - type: Readiness
-        #     httpGet:
-        #       path: "/health"
-        #       port: {{ targetPortOrDefault 8080 }}
-        #     initialDelaySeconds: 30
-        #     periodSeconds: 5
-        #     timeoutSeconds: 5
-        #     failureThreshold: 24
-        #   - type: Liveness
-        #     httpGet:
-        #       path: "/health"
-        #       port: {{ targetPortOrDefault 8080 }}
-        #     initialDelaySeconds: 60
-        #     periodSeconds: 30
-        #     timeoutSeconds: 5
-        #     failureThreshold: 3
+        probes:
+          - type: Readiness
+            httpGet:
+              path: /health
+              port: {{ targetPortOrDefault 8082 }}
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          - type: Liveness
+            httpGet:
+              path: /alive
+              port: {{ targetPortOrDefault 8082 }}
+            initialDelaySeconds: 60
+            periodSeconds: 60
+            timeoutSeconds: 5
+            failureThreshold: 3
     scale:
       minReplicas: 1
 tags:

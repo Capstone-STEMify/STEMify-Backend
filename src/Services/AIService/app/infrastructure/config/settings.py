@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     EMBEDDING_BATCH_SIZE: int = 32
     
     # LLM - Remote (OpenAI-compatible)
+    LLM_REMOTE_PROVIDER: str = "deepseek"  # "deepseek" or "openai"
     OPENAI_API_KEY: Optional[str] = None
     OPENAI_BASE_URL: str = "https://api.openai.com/v1"
     LLM_MODEL: str = "gpt-4o-mini"

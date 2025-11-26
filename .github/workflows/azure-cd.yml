@@ -146,6 +146,9 @@ jobs:
       CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE: ${{ secrets.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}
       ENVIRONMENT: ${{ secrets.ENVIRONMENT }}
       LOG_LEVEL: ${{ secrets.LOG_LEVEL }}
+      MONGODB_CONNECTION_STRING: ${{ secrets.MONGODB_CONNECTION_STRING }}
+      EMULATOR_MONGODB_DATABASE: ${{ secrets.EMULATOR_MONGODB_DATABASE }}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${{ secrets.OTEL_EXPORTER_OTLP_ENDPOINT }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -329,6 +332,7 @@ jobs:
           set_secret "REDIS_PASSWORD" "${REDIS_PASSWORD:-}" false false
           set_secret "REDIS_SSL" "${REDIS_SSL:-false}" false true
           set_secret "REDIS_ABORT_ON_CONNECT_FAIL" "${REDIS_ABORT_ON_CONNECT_FAIL:-false}" false true
+          set_secret "OTEL_EXPORTER_OTLP_ENDPOINT" "${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otelcollector:4317}" false true
           
           # Gemini API (optional, for resource-api)
           set_secret "GEMINI_API_KEY" "${GEMINI_API_KEY:-}" false
@@ -392,6 +396,8 @@ jobs:
           set_secret "CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE" "${CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE:-}" false false
           set_secret "ENVIRONMENT" "${ENVIRONMENT:-Production}" false true
           set_secret "LOG_LEVEL" "${LOG_LEVEL:-INFO}" false true
+          set_secret "MONGODB_CONNECTION_STRING" "${MONGODB_CONNECTION_STRING:-mongodb://root:mongopw@mongo}" false true
+          set_secret "EMULATOR_MONGODB_DATABASE" "${EMULATOR_MONGODB_DATABASE:-stemify_emulator}" false true
           
           # System variables
           echo ""
@@ -645,18 +651,38 @@ jobs:
           azd env set ENABLE_OBSERVABILITY_STACK "false" --environment "${AZURE_ENV_NAME}" || true
           azd env set ENABLE_DOCKER_ENV "false" --environment "${AZURE_ENV_NAME}" || true
           
-          # Package services to generate fresh manifest
-          # This will use templates from AppHost/infra/ directory
           echo ""
-          echo "Running azd package (this will use templates from infra/ directory)..."
+          echo "Generating manifest via Aspire manifest publisher..."
+          MANIFEST_PROJECT_DIR="src/Services/STEMify-Backend/STEMify-Backend.AppHost"
+          MANIFEST_OUTPUT_DIR="${MANIFEST_PROJECT_DIR}/.azure/${AZURE_ENV_NAME}"
+          MANIFEST_OUTPUT_PATH="${MANIFEST_OUTPUT_DIR}/manifest.json"
+          
+          mkdir -p "${MANIFEST_OUTPUT_DIR}"
+          
+          pushd "${MANIFEST_PROJECT_DIR}" > /dev/null
+          dotnet run \
+            --project STEMify-Backend.AppHost.csproj \
+            --publisher manifest \
+            --output-path ".azure/${AZURE_ENV_NAME}/manifest.json"
+          popd > /dev/null
+          
+          if [ ! -f "${MANIFEST_OUTPUT_PATH}" ]; then
+            echo "❌ Manifest generation failed (file not found at ${MANIFEST_OUTPUT_PATH})"
+            exit 1
+          fi
+          
+          echo "✅ Manifest generated at ${MANIFEST_OUTPUT_PATH}"
+          
+          echo ""
+          echo "Running azd package (build artifacts for deployment)..."
           azd package \
             --environment "${AZURE_ENV_NAME}" \
             --no-prompt || true
           
           # Verify manifest was generated (check both possible locations)
           MANIFEST_FOUND=false
-          if [ -f ".azure/${AZURE_ENV_NAME}/manifest.json" ]; then
-            echo "✅ Manifest generated at .azure/${AZURE_ENV_NAME}/manifest.json"
+          if [ -f "${MANIFEST_OUTPUT_PATH}" ]; then
+            echo "✅ Manifest available at ${MANIFEST_OUTPUT_PATH}"
             MANIFEST_FOUND=true
           elif [ -f "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json" ]; then
             echo "✅ Manifest generated at src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
@@ -666,7 +692,7 @@ jobs:
           fi
           
           if [ "$MANIFEST_FOUND" = "true" ] && command -v jq &> /dev/null; then
-            MANIFEST_FILE=".azure/${AZURE_ENV_NAME}/manifest.json"
+            MANIFEST_FILE="src/Services/STEMify-Backend/STEMify-Backend.AppHost/.azure/${AZURE_ENV_NAME}/manifest.json"
             [ -f "$MANIFEST_FILE" ] || MANIFEST_FILE="src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
             
             RESOURCE_COUNT=$(jq '.resources | length' "$MANIFEST_FILE" 2>/dev/null || echo "0")
@@ -674,7 +700,7 @@ jobs:
           fi
           
           # Remove observability stack services from manifest if they exist
-          MANIFEST_FILE=".azure/${AZURE_ENV_NAME}/manifest.json"
+          MANIFEST_FILE="src/Services/STEMify-Backend/STEMify-Backend.AppHost/.azure/${AZURE_ENV_NAME}/manifest.json"
           [ -f "$MANIFEST_FILE" ] || MANIFEST_FILE="src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
           
           if [ -f "$MANIFEST_FILE" ] && command -v jq &> /dev/null; then
@@ -687,52 +713,6 @@ jobs:
               fi
             done
           fi
-
-      - name: Verify manifest before deployment
-        shell: bash
-        run: |
-          echo "=== Verifying manifest before deployment ==="
-          
-          # Check common manifest locations
-          MANIFEST_PATHS=(
-            ".azure/${AZURE_ENV_NAME}/manifest.json"
-            "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
-          )
-          
-          MANIFEST_PATH=""
-          for path in "${MANIFEST_PATHS[@]}"; do
-            if [ -f "$path" ]; then
-              MANIFEST_PATH="$path"
-              echo "✅ Found manifest at: $MANIFEST_PATH"
-              break
-            fi
-          done
-          
-          if [ -z "$MANIFEST_PATH" ]; then
-            echo "❌ Manifest not found. Deployment cannot proceed."
-            exit 1
-          fi
-          
-          # Validate JSON and check resources
-          if command -v jq &> /dev/null; then
-            if ! jq empty "$MANIFEST_PATH" 2>/dev/null; then
-              echo "❌ Manifest is not valid JSON"
-              exit 1
-            fi
-            
-            RESOURCE_COUNT=$(jq '.resources | length' "$MANIFEST_PATH" 2>/dev/null || echo "0")
-            echo "Total resources: $RESOURCE_COUNT"
-            
-            # Check for observability services (should not exist)
-            OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
-            for service in "${OBSERVABILITY_SERVICES[@]}"; do
-              if jq -e ".resources.${service}" "$MANIFEST_PATH" > /dev/null 2>&1; then
-                echo "⚠️  WARNING: $service found in manifest (should be removed)"
-              fi
-            done
-          fi
-          
-          echo "✅ Manifest verification complete"
 
       - name: Deploy application (excluding observability stack)
         shell: bash
@@ -748,6 +728,7 @@ jobs:
           MANIFEST_PATHS=(
             ".azure/${AZURE_ENV_NAME}/manifest.json"
             "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
+            "src/Services/STEMify-Backend/STEMify-Backend.AppHost/.azure/${AZURE_ENV_NAME}/manifest.json"
           )
           
           MANIFEST_PATH=""
