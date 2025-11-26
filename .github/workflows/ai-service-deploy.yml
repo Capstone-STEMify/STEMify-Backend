@@ -33,6 +33,9 @@ jobs:
       AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify-prod' }}
       AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
       AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+      AZURE_CONTAINER_REGISTRY_ENDPOINT: ${{ secrets.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
+      AZURE_CONTAINER_REGISTRY_NAME: ${{ secrets.AZURE_CONTAINER_REGISTRY_NAME }}
+      AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID: ${{ secrets.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
       DOTNET_ENVIRONMENT: Production
       ASPNETCORE_ENVIRONMENT: Production
       RESOURCE_GRPC_ENDPOINT: ${{ secrets.RESOURCE_GRPC_ENDPOINT }}
@@ -94,6 +97,40 @@ jobs:
               --subscription "${AZURE_SUBSCRIPTION_ID}" \
               --location "${AZURE_LOCATION}" \
               --no-prompt
+          fi
+
+      - name: Ensure container registry configuration
+        shell: bash
+        run: |
+          ensure_env() {
+            local key="$1"
+            local value="$2"
+            if [ -n "$value" ]; then
+              azd env set "$key" "$value" --environment "${AZURE_ENV_NAME}"
+              echo "✅ Ensured $key = $value"
+            fi
+          }
+
+          ensure_env "AZURE_CONTAINER_REGISTRY_ENDPOINT" "${AZURE_CONTAINER_REGISTRY_ENDPOINT}"
+          ensure_env "AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID" "${AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID}"
+
+          current_endpoint=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+          if [ -z "$current_endpoint" ]; then
+            if [ -n "${AZURE_CONTAINER_REGISTRY_NAME}" ]; then
+              endpoint="${AZURE_CONTAINER_REGISTRY_NAME}.azurecr.io"
+            else
+              endpoint=$(az acr list --resource-group "rg-${AZURE_ENV_NAME}" --query "[0].name" -o tsv 2>/dev/null)
+              if [ -z "$endpoint" ]; then
+                echo "❌ Unable to determine Azure Container Registry. Set AZURE_CONTAINER_REGISTRY_ENDPOINT or AZURE_CONTAINER_REGISTRY_NAME."
+                exit 1
+              fi
+              endpoint="${endpoint}.azurecr.io"
+            fi
+
+            azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "$endpoint" --environment "${AZURE_ENV_NAME}"
+            echo "✅ Set AZURE_CONTAINER_REGISTRY_ENDPOINT=$endpoint"
+          else
+            echo "Registry endpoint already configured: $current_endpoint"
           fi
 
       - name: Configure AI service environment variables
