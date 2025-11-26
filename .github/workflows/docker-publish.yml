@@ -45,6 +45,12 @@ jobs:
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG10 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH10 }}
             check_path: src/Services/PaymentService
+          - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG11 }}
+            path: ${{ vars.DOCKERHUB_DOCKERFILEPATH11 }}
+            check_path: src/Services/EmulatorService
+          - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG12 }}
+            path: ${{ vars.DOCKERHUB_DOCKERFILEPATH12 }}
+            check_path: src/Services/AIService
 
     steps:
       # Step 1: Checkout repository for source code
