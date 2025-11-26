@@ -34,6 +34,8 @@ namespace Product.Infrastructure.Extensions
             // });
             services.AddScoped<ISieveProcessor, SieveProcessor>();
 
+            services.AddScoped<ProductDbContextSeed>();
+
             services.AddScoped<IProductUnitOfWork, ProductUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();

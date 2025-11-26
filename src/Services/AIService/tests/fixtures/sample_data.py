@@ -12,7 +12,8 @@ from .mock_classroom_data import (
     STUDENT_ID_3,
     TEACHER_ID,
     BASE_DATE,
-    NOW
+    NOW,
+    get_mock_lec_sec_data
 )
 
 __all__ = [
@@ -24,5 +25,6 @@ __all__ = [
     "STUDENT_ID_3",
     "TEACHER_ID",
     "BASE_DATE",
-    "NOW"
+    "NOW",
+    "get_mock_lec_sec_data"
 ]

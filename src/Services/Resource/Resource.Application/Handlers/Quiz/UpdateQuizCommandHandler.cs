@@ -34,6 +34,8 @@ namespace Resource.Application.Handlers.Quiz
                 quiz.TimeLimitInMinutes = request.TimeLimitMinutes.Value;
             if (request.DurationDays.HasValue)
                 quiz.DurationDays = request.DurationDays.Value;
+            if (request.CooldownHours.HasValue)
+                quiz.CooldownHours = request.CooldownHours.Value;
             if (!string.IsNullOrEmpty(request.Description))
                 quiz.Description = request.Description;
             if (request.TotalMarks.HasValue)
@@ -60,7 +62,7 @@ namespace Resource.Application.Handlers.Quiz
                 Status = content.Status.ToString(),
                 Title = quiz.Title,
                 ContentId = quiz.ContentId,
-
+                CooldownHours = quiz.CooldownHours,
             };
 
             return response;

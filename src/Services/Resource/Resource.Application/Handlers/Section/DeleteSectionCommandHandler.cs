@@ -15,35 +15,25 @@ namespace Resource.Application.Handlers.Section
 
         public async Task Handle(DeleteSectionCommand request, CancellationToken cancellationToken)
         {
-            try
-            {
-                var section = await _unitOfWork.Sections.FindByIdAsync(
-                    request.Id,
-                    cancellationToken
-                );
-                if (section == null)
-                    throw new KeyNotFoundException($"Section with ID {request.Id} not found.");
+            var section = await _unitOfWork.Sections.FindByIdAsync(
+                request.Id,
+                cancellationToken
+            );
+            if (section == null)
+                throw new KeyNotFoundException($"Section with ID {request.Id} not found.");
 
-                await _unitOfWork.Sections.DeleteAsync(section, cancellationToken);
-                // Update the lesson's total duration after deleting the section
-                var lesson = await _unitOfWork.Lessons.FindByIdAsync(
-                    section.LessonId,
-                    cancellationToken
-                );
-                if (lesson != null)
-                {
-                    lesson.Duration -= section.Duration;
-                    await _unitOfWork.Lessons.UpdateAsync(lesson);
-                }
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-            }
-            catch (Exception ex)
+            await _unitOfWork.Sections.DeleteAsync(section, cancellationToken);
+            // Update the lesson's total duration after deleting the section
+            var lesson = await _unitOfWork.Lessons.FindByIdAsync(
+                section.LessonId,
+                cancellationToken
+            );
+            if (lesson != null)
             {
-                throw new ApplicationException(
-                    $"An error occurred while deleting the section: {ex.Message}",
-                    ex
-                );
+                lesson.Duration -= section.Duration;
+                await _unitOfWork.Lessons.UpdateAsync(lesson);
             }
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }
 }

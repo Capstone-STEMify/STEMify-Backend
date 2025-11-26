@@ -35,6 +35,18 @@ service GrpcAssignmentService {
             delete: "/api/assignments/{id}"
         };
     }
+
+    rpc GetAssignmentQuestionsTemplate (google.protobuf.Empty) returns (AssignmentQuestionsTemplate) {
+        option (google.api.http) = {
+            get: "/api/assignments/template"
+        };
+    }
+    rpc ImportAssignmentQuestions (ImportAssignmentQuestionsRequest) returns (AssignmentImportResult) {
+        option (google.api.http) = {
+            post: "/api/assignments/{id}/import"
+            body: "*"
+        };
+    }
 }
 
 message CreateAssignmentRequest {
@@ -43,6 +55,7 @@ message CreateAssignmentRequest {
     google.protobuf.Int32Value durationDays = 3;
     repeated assignment_question.CreateAssignmentQuestionRequest questions = 4;
     string title = 5;
+    google.protobuf.Int32Value cooldownHours = 6;
 }
 
 message UpdateAssignmentRequest {
@@ -51,6 +64,7 @@ message UpdateAssignmentRequest {
     google.protobuf.Int32Value durationDays = 3;
     repeated assignment_question.UpdateAssignmentQuestionRequest questions = 4;
     google.protobuf.StringValue title = 5;
+    google.protobuf.Int32Value cooldownHours = 6;
 }
 
 message GetAssignmentRequest {
@@ -69,6 +83,7 @@ message GrpcAssignmentModel {
     double passingScore = 5;
     google.protobuf.Int32Value durationDays = 6;
     repeated assignment_question.GrpcAssignmentQuestionModel questions = 7;
+    google.protobuf.Int32Value cooldownHours = 8;
 }
 
 message GrpcAssignment {
@@ -77,4 +92,28 @@ message GrpcAssignment {
     double totalScore = 3;
     double passingScore = 4;
     google.protobuf.Int32Value durationDays = 5;
+}
+
+message AssignmentQuestionsTemplate  {
+    google.protobuf.BytesValue csvFile = 1;
+    string fileName = 2;
+}
+
+message ImportAssignmentQuestionsRequest  {
+    int32 id = 1;
+    google.protobuf.BytesValue csvFile = 2;
+}
+
+message AssignmentImportResult {
+    int32 totalRows = 1;
+    int32 successCount = 2;
+    int32 failureCount = 3;
+    repeated AssignmentImportError errors = 4;
+}
+
+message AssignmentImportError  {
+    int32 rowNumber = 1;
+    string field = 2;
+    string errorMessage = 3;
+    string rowData = 4;
 }

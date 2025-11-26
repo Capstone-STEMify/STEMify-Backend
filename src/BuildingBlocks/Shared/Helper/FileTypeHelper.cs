@@ -1,4 +1,7 @@
-﻿namespace Shared.Helper
+﻿using System.IO.Compression;
+using System.Text;
+
+namespace Shared.Helper
 {
     public static class FileTypeHelper
     {
@@ -75,6 +78,38 @@
 
             // DOCX / XLSX / PPTX (ZIP): PK\x03\x04
             if (bytes[0] == 0x50 && bytes[1] == 0x4B && bytes[2] == 0x03 && bytes[3] == 0x04)
+                return true;
+
+            return false;
+        }
+
+        public static bool IsCsv(byte[]? bytes)
+        {
+            if (bytes == null || bytes.Length < 2)
+                return false;
+
+            // CSV is plain text → must be readable
+            // Check if first 2 KB are mostly ASCII
+            int length = Math.Min(bytes.Length, 2048);
+            int asciiCount = 0;
+
+            for (int i = 0; i < length; i++)
+            {
+                byte b = bytes[i];
+
+                // Allow ASCII printable chars & whitespace
+                if (b == 9 || b == 10 || b == 13 || (b >= 32 && b <= 126))
+                    asciiCount++;
+            }
+
+            // if >95% ASCII → it's plain text (csv, txt, json, etc.)
+            double ratio = asciiCount / (double)length;
+            if (ratio < 0.95)
+                return false;
+
+            // Check for CSV separators
+            string sample = Encoding.UTF8.GetString(bytes.Take(length).ToArray());
+            if (sample.Contains(",") || sample.Contains(";"))
                 return true;
 
             return false;

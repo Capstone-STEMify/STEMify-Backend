@@ -2,6 +2,7 @@
 using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Quiz;
+using Resource.Application.Queries.Assignment;
 using Resource.Application.Queries.Quiz;
 using Shared.Extensions;
 using Shared.Protos.Resource;
@@ -31,6 +32,7 @@ namespace Resource.API.Services
                 DurationDays = request.DurationDays,
                 Description = request.Description,
                 TimeLimitMinutes = request.TimeLimitMinutes,
+                CooldownHours = request.CooldownHours,
             };
 
             var result = await _mediator.Send(command);
@@ -61,6 +63,7 @@ namespace Resource.API.Services
                 PassingMarks = request.PassingMarks,
                 DurationDays = request.DurationDays,
                 TimeLimitMinutes = request.TimeLimitMinutes,
+                CooldownHours = request.CooldownHours,
                 Status = request.Status.ToEnumOrNull<Domain.Enums.ContentStatus>(),
             };
 
@@ -82,6 +85,23 @@ namespace Resource.API.Services
         public override async Task<QuizList> ListQuizzes(Empty request, ServerCallContext context)
         {
             var result = await _mediator.Send(new GetQuizListQuery());
+            return result;
+        }
+
+        public override async Task<QuizImportResult> ImportQuizQuestions(ImportQuizQuestionsRequest request, ServerCallContext context)
+        {
+            var command = new ImportQuizQuestionsCommand()
+            {
+                QuizId = request.Id,
+                CsvFileBytes = request.CsvFile.ToByteArray(),
+            };
+            var result = await _mediator.Send(command);
+            return result;
+        }
+
+        public override async Task<QuizQuestionsTemplate> GetQuizQuestionsTemplate(Empty request, ServerCallContext context)
+        {
+            var result = await _mediator.Send(new GetQuizTemplateQuery());
             return result;
         }
 

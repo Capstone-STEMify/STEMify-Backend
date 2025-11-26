@@ -26,17 +26,32 @@ if (!builder.Environment.IsDevelopment())
 {
     builder.WebHost.ConfigureKestrel(options =>
     {
-        var port = builder.Configuration.GetValue("PORT", 8080);
-
+        var httpPort = builder.Configuration.GetValue<int?>("PORT")
+            ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+            ?? 8083;
+        
+        var grpcPort = builder.Configuration.GetValue<int?>("GRPC_PORT") ?? 5083;
+        
+        // Port for HTTP/1.1 + HTTP/2 (REST API, JSON transcoding from gateway)
         options.ListenAnyIP(
-            port,
+            httpPort,
             listenOptions =>
             {
                 listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
-
                 listenOptions.UseConnectionLogging();
             }
         );
+        
+        // Dedicated port for gRPC (HTTP/2 only) - internal service-to-service calls
+        options.ListenAnyIP(
+            grpcPort,
+            listenOptions =>
+            {
+                listenOptions.Protocols = HttpProtocols.Http2;
+                listenOptions.UseConnectionLogging();
+            }
+        );
+        
         options.Limits.MaxConcurrentConnections = 1000;
         options.Limits.MaxConcurrentUpgradedConnections = 100;
         options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
@@ -143,8 +158,25 @@ builder.Services.AddCors(options =>
         policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
     });
 });
+
+var dataProtectionKeysPath = Environment.GetEnvironmentVariable("ASPNETCORE_DATA_PROTECTION_KEYS_PATH") 
+    ?? "/tmp/keys";
+var keysDirectory = new DirectoryInfo(dataProtectionKeysPath);
+
+if (!keysDirectory.Exists)
+{
+    try
+    {
+        keysDirectory.Create();
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Warning: Could not create Data Protection keys directory at {dataProtectionKeysPath}: {ex.Message}");
+    }
+}
+
 builder.Services.AddDataProtection()
-    .PersistKeysToFileSystem(new DirectoryInfo(@"/app/keys"))
+    .PersistKeysToFileSystem(keysDirectory)
     .SetApplicationName("Stemify.Identity");
 
 builder
@@ -159,6 +191,26 @@ builder
 await ApplyMigrationsBeforeBuildAsync(builder);
 
 var app = builder.Build();
+
+app.Use(async (context, next) =>
+{
+    var logger = context.RequestServices.GetRequiredService<ILoggerFactory>()
+                                      .CreateLogger("RequestLogger");
+
+    logger.LogInformation("➡ Incoming request: {method} {path}, Protocol={protocol}, Scheme={scheme}, Host={host}",
+        context.Request.Method,
+        context.Request.Path,
+        context.Request.Protocol,
+        context.Request.Scheme,
+        context.Request.Host);
+
+    foreach (var header in context.Request.Headers)
+    {
+        logger.LogInformation("Header: {key}: {value}", header.Key, header.Value);
+    }
+
+    await next();
+});
 
 
 // Map default endpoints (Aspire)

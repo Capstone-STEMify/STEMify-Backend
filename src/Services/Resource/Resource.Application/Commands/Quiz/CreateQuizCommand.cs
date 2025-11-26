@@ -12,6 +12,7 @@ namespace Resource.Application.Commands.Quiz
         public double PassingMarks { get; set; }
         public int DurationDays { get; set; }
         public int? TimeLimitMinutes { get; set; }
+        public int? CooldownHours { get; set; }
         public int SectionId { get; set; }
     }
 
@@ -46,6 +47,13 @@ namespace Resource.Application.Commands.Quiz
             RuleFor(x => x)
                 .Must(x => x.PassingMarks <= x.TotalMarks)
                 .WithMessage("PassingMarks must not exceed TotalMarks.");
+
+            When(x => x.CooldownHours.HasValue, () =>
+            {
+                RuleFor(x => x.CooldownHours.Value)
+                    .GreaterThanOrEqualTo(0)
+                    .WithMessage("CooldownHours must be 0 or greater.");
+            });
         }
     }
 }

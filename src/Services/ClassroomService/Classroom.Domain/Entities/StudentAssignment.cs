@@ -13,6 +13,7 @@ namespace Classroom.Domain.Entities
         public DateTime? DueDate { get; set; }
         public int AttemptCount { get; set; }
         public int? MaxAttemptAllowed { get; set; }
+        public DateTime? NextAttemptAvailableAt { get; set; }
         public StudentAssignmentStatus Status { get; set; } = StudentAssignmentStatus.Assigned;
 
         /// Navigation properties

@@ -21,32 +21,23 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new CreateLessonCommand
             {
-                var command = new CreateLessonCommand
-                {
-                    Title = request.Title,
-                    ImageBytes = request.Image?.ToByteArray(),
-                    Description = request.Description,
-                    //OrderIndex = request.OrderIndex,
-                    CreatedByUserId = request.CreatedByUserId,
-                    CourseId = request.CourseId,
-                    LearningOutcome = request.LearningOutcome,
-                    Requirement = request.Requirement,
-                    SkillIds = request.SkillIds.ToList(),
-                    TopicIds = request.TopicIds.ToList(),
-                    StandardIds = request.StandardIds.ToList(),
-                };
+                Title = request.Title,
+                ImageBytes = request.Image?.ToByteArray(),
+                Description = request.Description,
+                //OrderIndex = request.OrderIndex,
+                CreatedByUserId = request.CreatedByUserId,
+                CourseId = request.CourseId,
+                LearningOutcome = request.LearningOutcome,
+                Requirement = request.Requirement,
+                SkillIds = request.SkillIds.ToList(),
+                TopicIds = request.TopicIds.ToList(),
+                StandardIds = request.StandardIds.ToList(),
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateLesson failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<LessonResponse> GetLesson(
@@ -54,24 +45,15 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var query = new GetLessonByIdQuery(request.Id);
-                var result = await _mediator.Send(query);
+            var query = new GetLessonByIdQuery(request.Id);
+            var result = await _mediator.Send(query);
 
-                if (result == null)
-                    throw new RpcException(
-                        new Status(StatusCode.NotFound, $"Lesson with ID {request.Id} not found.")
-                    );
-
-                return result;
-            }
-            catch (Exception ex)
-            {
+            if (result == null)
                 throw new RpcException(
-                    new Status(StatusCode.Internal, $"GetLesson failed: {ex.Message}")
+                    new Status(StatusCode.NotFound, $"Lesson with ID {request.Id} not found.")
                 );
-            }
+
+            return result;
         }
 
         public override async Task<LessonResponse> UpdateLesson(
@@ -79,32 +61,23 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateLessonCommand
             {
-                var command = new UpdateLessonCommand
-                {
-                    Id = request.Id,
-                    Title = request.Title,
-                    LearningOutcome = request.LearningOutcome,
-                    Requirement = request.Requirement,
-                    StandardIds = request.StandardIds.ToList(),
-                    SkillIds = request.SkillIds.ToList(),
-                    TopicIds = request.TopicIds.ToList(),
-                    ImageBytes = request.Image?.ToByteArray(),
-                    Description = request.Description,
-                    Status = request.Status == LessonStatus.Unknown ? null : request.Status,
-                    OrderIndex = request.OrderIndex,
-                };
+                Id = request.Id,
+                Title = request.Title,
+                LearningOutcome = request.LearningOutcome,
+                Requirement = request.Requirement,
+                StandardIds = request.StandardIds.ToList(),
+                SkillIds = request.SkillIds.ToList(),
+                TopicIds = request.TopicIds.ToList(),
+                ImageBytes = request.Image?.ToByteArray(),
+                Description = request.Description,
+                Status = request.Status == LessonStatus.Unknown ? null : request.Status,
+                OrderIndex = request.OrderIndex,
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateLesson failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<Empty> DeleteLesson(
@@ -112,19 +85,10 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var command = new DeleteLessonCommand { Id = request.Id };
-                await _mediator.Send(command);
+            var command = new DeleteLessonCommand { Id = request.Id };
+            await _mediator.Send(command);
 
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"DeleteLesson failed: {ex.Message}")
-                );
-            }
+            return new Empty();
         }
 
         public override async Task<LessonList> ListLessons(Empty request, ServerCallContext context)
@@ -148,63 +112,54 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            Domain.Enums.LessonStatus? status = null;
+            if (!string.IsNullOrWhiteSpace(request.Status))
             {
-                Domain.Enums.LessonStatus? status = null;
-                if (!string.IsNullOrWhiteSpace(request.Status))
-                {
-                    if (
-                        System.Enum.TryParse<Domain.Enums.LessonStatus>(
-                            request.Status,
-                            true,
-                            out var parsedStatus
-                        )
+                if (
+                    System.Enum.TryParse<Domain.Enums.LessonStatus>(
+                        request.Status,
+                        true,
+                        out var parsedStatus
                     )
-                    {
-                        status = parsedStatus;
-                    }
-                }
-
-                Shared.Enums.SortDirection? sortDirection = null;
-                if (!string.IsNullOrWhiteSpace(request.SortDirection))
+                )
                 {
-                    if (
-                        System.Enum.TryParse<Shared.Enums.SortDirection>(
-                            request.SortDirection,
-                            true,
-                            out var parsedSortDirection
-                        )
-                    )
-                    {
-                        sortDirection = parsedSortDirection;
-                    }
+                    status = parsedStatus;
                 }
-
-                var query = new QueryLessonsQuery
-                {
-                    Search = request.Search,
-                    PageNumber = request.PageNumber,
-                    PageSize = request.PageSize,
-                    OrderBy = request.OrderBy,
-                    CreatedByUserId = request.CreatedByUserId,
-                    Status = status,
-                    CourseId = request.CourseId,
-                    Duration = request.Duration,
-                    AgeRangeId = request.AgeRangeId,
-                    TopicId = request.TopicId,
-                    SkillId = request.SkillId,
-                    StandardId = request.StandardId,
-                    SortDirection = sortDirection,
-                };
-                var result = await _mediator.Send(query);
-                return result;
             }
-            catch (Exception ex)
+
+            Shared.Enums.SortDirection? sortDirection = null;
+            if (!string.IsNullOrWhiteSpace(request.SortDirection))
             {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"QueryLessons failed: {ex.Message}")
-                );
+                if (
+                    System.Enum.TryParse<Shared.Enums.SortDirection>(
+                        request.SortDirection,
+                        true,
+                        out var parsedSortDirection
+                    )
+                )
+                {
+                    sortDirection = parsedSortDirection;
+                }
             }
+
+            var query = new QueryLessonsQuery
+            {
+                Search = request.Search,
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize,
+                OrderBy = request.OrderBy,
+                CreatedByUserId = request.CreatedByUserId,
+                Status = status,
+                CourseId = request.CourseId,
+                Duration = request.Duration,
+                AgeRangeId = request.AgeRangeId,
+                TopicId = request.TopicId,
+                SkillId = request.SkillId,
+                StandardId = request.StandardId,
+                SortDirection = sortDirection,
+            };
+            var result = await _mediator.Send(query);
+            return result;
         }
 
         public override async Task<Empty> UpdateLessonsOrder(
@@ -212,23 +167,14 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateLessonsOrderCommand
             {
-                var command = new UpdateLessonsOrderCommand
-                {
-                    CourseId = request.CourseId,
-                    OrderedLessonIds = request.OrderedLessonIds.ToList(),
-                };
+                CourseId = request.CourseId,
+                OrderedLessonIds = request.OrderedLessonIds.ToList(),
+            };
 
-                await _mediator.Send(command);
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateLessonsOrder failed: {ex.Message}")
-                );
-            }
+            await _mediator.Send(command);
+            return new Empty();
         }
     }
 }

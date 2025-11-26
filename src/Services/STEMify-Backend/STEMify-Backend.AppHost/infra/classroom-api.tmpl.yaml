@@ -17,6 +17,10 @@ properties:
       targetPort: {{ targetPortOrDefault 8081 }}
       transport: auto
       allowInsecure: true
+      additionalPortMappings:
+        - targetPort: 5081
+          exposedPort: 5081
+          external: false
     registries:
       - server: {{ .Env.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
         identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
@@ -43,20 +47,21 @@ properties:
           - name: ConnectionStrings__stemifyclassroom
             secretRef: connectionstrings--stemifyclassroom
           - name: GrpcResourceUrl
-            value: https://resource-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: http://resource-api:5082
           - name: GrpcIdentityUrl
-            value: http://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
-          # Add environment variables to support dual protocol
-          - name: ASPNETCORE_HTTP_PORTS
-            value: '{{ targetPortOrDefault 8081 }}'
-          - name: ASPNETCORE_HTTPS_PORTS
-            value: ''
+            value: http://identity-api:5083
+          - name: GrpcOrderUrl
+            value: http://order-api:5085
           - name: RabbitMq__Url
             value: {{ .Env.RABBITMQ_URL }}
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
-          - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8081 }}
+          - name: GRPC_PORT
+            value: '5081'
+          - name: ASPNETCORE_HTTP_PORTS
+            value: '{{ targetPortOrDefault 8081 }}'
+          - name: ASPNETCORE_HTTPS_PORTS
+            value: ''
           - name: RedisConfig__Host
             value: {{ if .Env.REDIS_HOST }}{{ .Env.REDIS_HOST }}{{ else }}localhost{{ end }}
           - name: RedisConfig__Port
@@ -67,6 +72,12 @@ properties:
             value: {{ if .Env.REDIS_SSL }}{{ .Env.REDIS_SSL }}{{ else }}false{{ end }}
           - name: RedisConfig__AbortOnConnectFail
             value: {{ if .Env.REDIS_ABORT_ON_CONNECT_FAIL }}{{ .Env.REDIS_ABORT_ON_CONNECT_FAIL }}{{ else }}false{{ end }}
+          - name: Cloudinary__CloudName
+            value: {{ .Env.CLOUDINARY_CLOUDNAME }}
+          - name: Cloudinary__ApiKey
+            value: {{ .Env.CLOUDINARY_APIKEY }}
+          - name: Cloudinary__ApiSecret
+            value: {{ .Env.CLOUDINARY_APISECRET }}
           # - name: Kestrel__Endpoints__Http__Protocols
           #   value: Http1AndHttp2
           # - name: Kestrel__Endpoints__Http__Url

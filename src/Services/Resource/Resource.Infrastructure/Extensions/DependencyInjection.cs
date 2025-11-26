@@ -35,6 +35,7 @@ namespace Resource.Infrastructure.Extensions
 
             services.AddScoped<IResourceUnitOfWork, ResourceUnitOfWork>();
 
+            services.AddScoped<ICsvParserService, CsvParserService>();
             services.AddScoped<IFileReader, FileReader>();
             services.AddScoped<ResourceDbContextSeed>();
             services.AddScoped<ICourseRepository, CourseRepository>();

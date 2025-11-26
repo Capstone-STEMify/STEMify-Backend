@@ -15,34 +15,43 @@ public class Program
     public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+
         builder.AddServiceDefaults();
 
-        // Configure Kestrel for dual protocol support (HTTP/1.1 and HTTP/2)
-        // This is required for Azure Container Apps where only one port is allowed
         if (!builder.Environment.IsDevelopment())
         {
             builder.WebHost.ConfigureKestrel(options =>
             {
-                var port = builder.Configuration.GetValue("PORT", 8080);
+                var httpPort = builder.Configuration.GetValue<int?>("PORT")
+                    ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+                    ?? 8082;
+                
+                var grpcPort = builder.Configuration.GetValue<int?>("GRPC_PORT") ?? 5082;
 
+                // Port for HTTP/1.1 + HTTP/2 (REST API, JSON transcoding from gateway)
                 options.ListenAnyIP(
-                    port,
+                    httpPort,
                     listenOptions =>
                     {
-                        // Enable HTTP/2 without TLS for Azure Container Apps gRPC
                         listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
                         listenOptions.UseConnectionLogging();
                     }
                 );
+                
+                // Dedicated port for gRPC (HTTP/2 only) - internal service-to-service calls
+                options.ListenAnyIP(
+                    grpcPort,
+                    listenOptions =>
+                    {
+                        listenOptions.Protocols = HttpProtocols.Http2;
+                        listenOptions.UseConnectionLogging();
+                    }
+                );
 
-                // Additional configuration for production environment
-                // Configure limits for production
                 options.Limits.MaxConcurrentConnections = 1000;
                 options.Limits.MaxConcurrentUpgradedConnections = 100;
                 options.Limits.MaxRequestBodySize = 30_000_000; // 30MB
                 options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
-
-                // Optimize for Azure Container Apps health checks
                 options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
             });
         }
@@ -67,9 +76,11 @@ public class Program
             $"Resource API - Enhanced logging configured for environment: {builder.Environment.EnvironmentName}"
         );
         Console.WriteLine($"Resource API - Kestrel dual protocol: ENABLED for all environments");
-        Console.WriteLine(
-            $"Resource API - Port: {builder.Configuration.GetValue("PORT", 8080)}"
-        );
+        var configuredPort = Environment.GetEnvironmentVariable("ASPNETCORE_URLS") 
+            ?? builder.Configuration.GetValue<string>("PORT")
+            ?? builder.Configuration.GetValue<string>("ASPNETCORE_HTTP_PORTS")
+            ?? "8082";
+        Console.WriteLine($"Resource API - Port: {configuredPort}");
         Console.WriteLine(
             $"Resource API - Log Level: {builder.Configuration.GetValue("Logging:LogLevel:Default", "Information")}"
         );
@@ -291,7 +302,10 @@ public class Program
                         Protocols = new[] { "HTTP/1.1", "HTTP/2 (gRPC)" },
                         Environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
                             ?? "Unknown",
-                        Port = Environment.GetEnvironmentVariable("PORT") ?? "8080",
+                        Port = Environment.GetEnvironmentVariable("ASPNETCORE_URLS") 
+                            ?? Environment.GetEnvironmentVariable("PORT") 
+                            ?? builder.Configuration.GetValue<string>("ASPNETCORE_HTTP_PORTS")
+                            ?? "8082",
                         Timestamp = DateTimeOffset.UtcNow,
                         Endpoints = new
                         {

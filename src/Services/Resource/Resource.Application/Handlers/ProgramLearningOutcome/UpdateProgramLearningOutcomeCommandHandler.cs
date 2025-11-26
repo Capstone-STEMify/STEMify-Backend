@@ -21,43 +21,33 @@ namespace Resource.Application.Handlers.ProgramLearningOutcome
             CancellationToken cancellationToken
         )
         {
-            try
+            var spec = new ProgramLearningOutcomeByIdSpecification(request.Id);
+            var programLearningOutcome = await _unitOfWork.ProgramLearningOutcomes.FirstOrDefaultAsync(
+                spec,
+                cancellationToken
+            );
+            if (programLearningOutcome == null)
+                throw new KeyNotFoundException($"ProgramLearningOutcome with ID {request.Id} not found.");
+
+            if (!string.IsNullOrEmpty(request.Name))
+                programLearningOutcome.Name = request.Name;
+            if (!string.IsNullOrEmpty(request.Description))
+                programLearningOutcome.Description = request.Description;
+            if (request.CurriculumId.HasValue)
+                programLearningOutcome.CurriculumId = request.CurriculumId.Value;
+
+            await _unitOfWork.ProgramLearningOutcomes.UpdateAsync(programLearningOutcome, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var response = new ProgramLearningOutcomeResponse()
             {
-                var spec = new ProgramLearningOutcomeByIdSpecification(request.Id);
-                var programLearningOutcome = await _unitOfWork.ProgramLearningOutcomes.FirstOrDefaultAsync(
-                    spec,
-                    cancellationToken
-                );
-                if (programLearningOutcome == null)
-                    return null;
+                Id = programLearningOutcome.Id,
+                Name = programLearningOutcome.Name,
+                Description = programLearningOutcome.Description,
+                CurriculumId = programLearningOutcome.CurriculumId,
+            };
 
-                if (!string.IsNullOrEmpty(request.Name))
-                    programLearningOutcome.Name = request.Name;
-                if (!string.IsNullOrEmpty(request.Description))
-                    programLearningOutcome.Description = request.Description;
-                if (request.CurriculumId.HasValue)
-                    programLearningOutcome.CurriculumId = request.CurriculumId.Value;
-
-                await _unitOfWork.ProgramLearningOutcomes.UpdateAsync(programLearningOutcome, cancellationToken);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
-
-                var response = new ProgramLearningOutcomeResponse()
-                {
-                    Id = programLearningOutcome.Id,
-                    Name = programLearningOutcome.Name,
-                    Description = programLearningOutcome.Description,
-                    CurriculumId = programLearningOutcome.CurriculumId,
-                };
-
-                return response;
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException(
-                    $"An error occurred while updating the ProgramLearningOutcome: {ex.Message}",
-                    ex
-                );
-            }
+            return response;
         }
     }
 }

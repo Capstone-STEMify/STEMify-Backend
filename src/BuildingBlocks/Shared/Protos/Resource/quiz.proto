@@ -40,6 +40,17 @@ service QuizService {
             get: "/api/quizzes"
         };
     }
+    rpc GetQuizQuestionsTemplate (google.protobuf.Empty) returns (QuizQuestionsTemplate) {
+        option (google.api.http) = {
+            get: "/api/quizzes/template"
+        };
+    }
+    rpc ImportQuizQuestions (ImportQuizQuestionsRequest) returns (QuizImportResult) {
+        option (google.api.http) = {
+            post: "/api/quizzes/{id}/import"
+            body: "*"
+        };
+    }
 }
 
 enum QuizStatus {
@@ -71,6 +82,7 @@ message CreateQuizRequest {
     string contentType = 6;
     google.protobuf.StringValue description = 7;
     int32 sectionId = 8;
+    google.protobuf.Int32Value cooldownHours = 9;
 }
 
 message UpdateQuizRequest {
@@ -82,6 +94,7 @@ message UpdateQuizRequest {
     google.protobuf.Int32Value timeLimitMinutes = 6;
     google.protobuf.StringValue status = 7;
     google.protobuf.StringValue description = 8;
+    google.protobuf.Int32Value cooldownHours = 9;
 }
 
 message GetQuizRequest {
@@ -117,6 +130,7 @@ message QuizResponse {
     repeated resource.QuestionResponse questions = 9;
     google.protobuf.Int32Value timeLimitMinutes = 10;
     google.protobuf.Int32Value totalQuestions = 11;
+    google.protobuf.Int32Value cooldownHours = 12;
 }
 
 message PagedQuizList {
@@ -125,4 +139,28 @@ message PagedQuizList {
     int32 pageNumber = 3;
     int32 pageSize = 4;
     int32 totalPages = 5;
+}
+
+message QuizQuestionsTemplate  {
+    google.protobuf.BytesValue csvFile = 1;
+    string fileName = 2;
+}
+
+message ImportQuizQuestionsRequest  {
+    int32 id = 1;
+    google.protobuf.BytesValue csvFile = 2;
+}
+
+message QuizImportResult {
+    int32 totalRows = 1;
+    int32 successCount = 2;
+    int32 failureCount = 3;
+    repeated QuizImportError errors = 4;
+}
+
+message QuizImportError  {
+    int32 rowNumber = 1;
+    string field = 2;
+    string errorMessage = 3;
+    string rowData = 4;
 }

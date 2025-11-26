@@ -76,7 +76,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
         {
             var enrollment = request.ToEnrollmentEntity();
             var spec = new GetCurriculumEnrollmentSpecification
-                (enrollment.StudentId, enrollment.CurriculumId, enrollment.ClassroomId);
+                (enrollment.StudentId, enrollment.CurriculumId);
             var existing = await _unitOfWork.CurriculumEnrollments
                 .FirstOrDefaultAsync(spec, cancellationToken);
 

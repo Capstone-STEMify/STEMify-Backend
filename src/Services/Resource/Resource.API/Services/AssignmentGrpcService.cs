@@ -28,6 +28,7 @@ namespace Resource.API.Services
                 Title = request.Title,
                 PassingScore = (decimal)request.PassingScore,
                 DurationDays = request.DurationDays,
+                CooldownHours = request.CooldownHours,
                 AssignmentQuestions = request.Questions
                     .Select(q => new CreateAssignmentQuestionModel
                     {
@@ -71,35 +72,27 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateAssignmentsCommand
             {
-                var command = new UpdateAssignmentsCommand
-                {
-                    Id = request.Id,
-                    Title = request.Title,
-                    PassingScore = (decimal?)request.PassingScore,
-                    DurationDays = request.DurationDays,
-                    AssignmentQuestions = request.Questions
-                        .Select(q => new UpdateAssignmentQuestionModel
-                        {
-                            Id = q.Id,
-                            AssignmentQuestionType = q.Type.ToEnumOrDefault(Domain.Enums.AssignmentQuestionType.Text),
-                            Content = q.Content,
-                            OrderIndex = q.OrderIndex,
-                            Points = (decimal)q.Points
-                        })
-                        .ToList()
-                };
+                Id = request.Id,
+                Title = request.Title,
+                PassingScore = (decimal?)request.PassingScore,
+                DurationDays = request.DurationDays,
+                CooldownHours = request.CooldownHours,
+                AssignmentQuestions = request.Questions
+                    .Select(q => new UpdateAssignmentQuestionModel
+                    {
+                        Id = q.Id,
+                        AssignmentQuestionType = q.Type.ToEnumOrDefault(Domain.Enums.AssignmentQuestionType.Text),
+                        Content = q.Content,
+                        OrderIndex = q.OrderIndex,
+                        Points = (decimal)q.Points
+                    })
+                    .ToList()
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateAssignment failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<Empty> DeleteAssignment(
@@ -111,6 +104,24 @@ namespace Resource.API.Services
             await _mediator.Send(command);
 
             return new Empty();
+        }
+
+        public override async Task<AssignmentImportResult> ImportAssignmentQuestions(ImportAssignmentQuestionsRequest request, ServerCallContext context)
+        {
+            var command = new ImportAssignmentQuestionsCommand()
+            {
+                AssignmentId = request.Id,
+                CsvFileBytes = request.CsvFile.ToByteArray(),
+            };
+            var result = await _mediator.Send(command);
+
+            return result;
+        }
+
+        public override async Task<AssignmentQuestionsTemplate> GetAssignmentQuestionsTemplate(Empty request, ServerCallContext context)
+        {
+            var result = await _mediator.Send(new GetAssignmentTemplateQuery());
+            return result;
         }
     }
 }

@@ -1,6 +1,8 @@
 ﻿using MediatR;
 using Resource.Application.Commands.CurriculumCourse;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Specifications.Curriculums;
+using Shared.Exceptions;
 
 namespace Resource.Application.Handlers.CurriculumCourse
 {
@@ -14,6 +16,12 @@ namespace Resource.Application.Handlers.CurriculumCourse
         }
         public async Task Handle(DeleteCurriculumCourseCommand request, CancellationToken cancellationToken)
         {
+
+            var spec = new CurriculumByIdSpecification(request.CurriculumId);
+            var curriculum =
+                await _unitOfWork.Curriculums.FirstOrDefaultAsync(spec, cancellationToken)
+                ?? throw new NotFoundException($"Curriculum with {request.CurriculumId} not found");
+
             var curriculumCourses = new List<Domain.Entities.CurriculumCourse>();
             foreach (var courseId in request.CourseIds)
             {

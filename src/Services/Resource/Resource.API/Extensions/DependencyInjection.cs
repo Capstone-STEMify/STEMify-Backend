@@ -24,7 +24,7 @@ namespace Resource.API.Extensions
                     {
                         var clientAppUrls = config["ClientApp"] ?? config["Cors__Origins"] ?? "https://localhost:3000";
                         var allowedOrigins = clientAppUrls.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                        Console.WriteLine("Allowed origins: " + allowedOrigins);
+                   
                         b.AllowAnyHeader()
                             .AllowAnyMethod()
                             .AllowCredentials()

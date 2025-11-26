@@ -21,27 +21,18 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new CreateContentCommand
             {
-                var command = new CreateContentCommand
-                {
-                    ContentType = request.ContentType,
-                    ContentBody = request.ContentBody,
-                    FileName = request.FileName,
-                    FileBytes = request.File?.ToByteArray(),
-                    SectionId = request.SectionId,
-                    Status = request.Status,
-                };
+                ContentType = request.ContentType,
+                ContentBody = request.ContentBody,
+                FileName = request.FileName,
+                FileBytes = request.File?.ToByteArray(),
+                SectionId = request.SectionId,
+                Status = request.Status,
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"CreateContent failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<ContentResponse> GetContent(
@@ -49,24 +40,15 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var query = new GetContentByIdQuery(request.Id);
-                var result = await _mediator.Send(query);
+            var query = new GetContentByIdQuery(request.Id);
+            var result = await _mediator.Send(query);
 
-                if (result == null)
-                    throw new RpcException(
-                        new Status(StatusCode.NotFound, $"Content with ID {request.Id} not found.")
-                    );
-
-                return result;
-            }
-            catch (Exception ex)
-            {
+            if (result == null)
                 throw new RpcException(
-                    new Status(StatusCode.Internal, $"GetContent failed: {ex.Message}")
+                    new Status(StatusCode.NotFound, $"Content with ID {request.Id} not found.")
                 );
-            }
+
+            return result;
         }
 
         public override async Task<ContentResponse> UpdateContent(
@@ -74,27 +56,18 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            var command = new UpdateContentCommand
             {
-                var command = new UpdateContentCommand
-                {
-                    Id = request.Id,
-                    Status = request.Status,
-                    ContentType = request.ContentType,
-                    ContentName = request.ContentBody,
-                    FileName = request.FileName,
-                    FileBytes = request.File?.ToByteArray(),
-                };
+                Id = request.Id,
+                Status = request.Status,
+                ContentType = request.ContentType,
+                ContentName = request.ContentBody,
+                FileName = request.FileName,
+                FileBytes = request.File?.ToByteArray(),
+            };
 
-                var result = await _mediator.Send(command);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"UpdateContent failed: {ex.Message}")
-                );
-            }
+            var result = await _mediator.Send(command);
+            return result;
         }
 
         public override async Task<Empty> DeleteContent(
@@ -102,19 +75,10 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
-            {
-                var command = new DeleteContentCommand { Id = request.Id };
-                await _mediator.Send(command);
+            var command = new DeleteContentCommand { Id = request.Id };
+            await _mediator.Send(command);
 
-                return new Empty();
-            }
-            catch (Exception ex)
-            {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"DeleteContent failed: {ex.Message}")
-                );
-            }
+            return new Empty();
         }
 
         public override async Task<ContentList> ListContents(
@@ -141,57 +105,48 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            try
+            Domain.Enums.ContentStatus? status = null;
+            if (!string.IsNullOrWhiteSpace(request.Status))
             {
-                Domain.Enums.ContentStatus? status = null;
-                if (!string.IsNullOrWhiteSpace(request.Status))
-                {
-                    if (
-                        System.Enum.TryParse<Domain.Enums.ContentStatus>(
-                            request.Status,
-                            true,
-                            out var parsedStatus
-                        )
+                if (
+                    System.Enum.TryParse<Domain.Enums.ContentStatus>(
+                        request.Status,
+                        true,
+                        out var parsedStatus
                     )
-                    {
-                        status = parsedStatus;
-                    }
-                }
-
-                Domain.Enums.ContentType? type = null;
-                if (!string.IsNullOrWhiteSpace(request.ContentType))
+                )
                 {
-                    if (
-                        System.Enum.TryParse<Domain.Enums.ContentType>(
-                            request.ContentType,
-                            true,
-                            out var parsedType
-                        )
-                    )
-                    {
-                        type = parsedType;
-                    }
+                    status = parsedStatus;
                 }
-
-                var query = new QueryContentsQuery
-                {
-                    Search = request.Search,
-                    PageNumber = request.PageNumber,
-                    PageSize = request.PageSize,
-                    OrderBy = request.OrderBy,
-                    Status = status,
-                    ContentType = type,
-                    SectionId = request.SectionId,
-                };
-                var result = await _mediator.Send(query);
-                return result;
             }
-            catch (Exception ex)
+
+            Domain.Enums.ContentType? type = null;
+            if (!string.IsNullOrWhiteSpace(request.ContentType))
             {
-                throw new RpcException(
-                    new Status(StatusCode.Internal, $"QueryContents failed: {ex.Message}")
-                );
+                if (
+                    System.Enum.TryParse<Domain.Enums.ContentType>(
+                        request.ContentType,
+                        true,
+                        out var parsedType
+                    )
+                )
+                {
+                    type = parsedType;
+                }
             }
+
+            var query = new QueryContentsQuery
+            {
+                Search = request.Search,
+                PageNumber = request.PageNumber,
+                PageSize = request.PageSize,
+                OrderBy = request.OrderBy,
+                Status = status,
+                ContentType = type,
+                SectionId = request.SectionId,
+            };
+            var result = await _mediator.Send(query);
+            return result;
         }
     }
 }

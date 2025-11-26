@@ -20,6 +20,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Sieve.Services;
 using static OpenIddict.Abstractions.OpenIddictConstants;
@@ -133,11 +135,7 @@ public static class DependencyInjection
                     .EnableUserInfoEndpointPassthrough()
                     .EnableEndSessionEndpointPassthrough();
 
-                // Disable access token encryption in development
-                if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
-                {
-                    options.DisableAccessTokenEncryption();
-                }
+                options.DisableAccessTokenEncryption();
             })
             .AddValidation(options =>
             {

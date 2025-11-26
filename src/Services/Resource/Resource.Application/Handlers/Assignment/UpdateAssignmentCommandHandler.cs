@@ -30,6 +30,9 @@ namespace Resource.Application.Handlers.Assignment
             if (request.DurationDays.HasValue)
                 assignment.DurationDays = request.DurationDays;
 
+            if (request.CooldownHours.HasValue)
+                assignment.CooldownHours = request.CooldownHours;
+
             var existingQuestions = (await _unitOfWork.AssignmentQuestions
                 .FindAsync(q => q.AssignmentId == request.Id, cancellationToken))
                 .ToList();

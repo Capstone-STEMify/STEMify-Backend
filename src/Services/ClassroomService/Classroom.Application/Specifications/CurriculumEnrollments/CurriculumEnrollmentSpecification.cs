@@ -6,12 +6,12 @@ namespace Classroom.Application.Specifications.CurriculumEnrollments
 {
     public class GetCurriculumEnrollmentSpecification : Specification<CurriculumEnrollment>
     {
-        public GetCurriculumEnrollmentSpecification(Guid studentId, int curriculumId, int? classroomId = null)
+        public GetCurriculumEnrollmentSpecification(Guid studentId, int curriculumId)
         {
             Query
                 .Where(e => e.StudentId == studentId
                          && e.CurriculumId == curriculumId
-                         && (classroomId.HasValue ? e.ClassroomId == classroomId : e.ClassroomId == null));
+                         && e.Status == EnrollmentStatus.InProgress);
         }
     }
 

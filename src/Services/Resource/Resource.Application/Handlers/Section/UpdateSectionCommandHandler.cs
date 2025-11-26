@@ -26,7 +26,7 @@ namespace Resource.Application.Handlers.Section
                 cancellationToken
             );
             if (section == null)
-                return null;
+                throw new KeyNotFoundException($"Section with ID {request.Id} not found.");
 
             if (request.Description != null)
                 section.Description = request.Description;

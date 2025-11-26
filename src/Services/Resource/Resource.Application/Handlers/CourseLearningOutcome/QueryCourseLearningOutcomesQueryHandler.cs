@@ -23,69 +23,59 @@ namespace Resource.Application.Handlers.CourseLearningOutcome
             CancellationToken cancellationToken
         )
         {
-            try
+            var filter = new CourseLearningOutcomeParams
             {
-                var filter = new CourseLearningOutcomeParams
-                {
-                    Search = request.Search,
-                    PageNumber = request.PageNumber < 1 ? 1 : request.PageNumber,
-                    PageSize = request.PageSize < 1 ? 10 : request.PageSize,
-                    OrderBy = request.OrderBy,
-                    CourseId = request.CourseId,
-                };
+                Search = request.Search,
+                PageNumber = request.PageNumber < 1 ? 1 : request.PageNumber,
+                PageSize = request.PageSize < 1 ? 10 : request.PageSize,
+                OrderBy = request.OrderBy,
+                CourseId = request.CourseId,
+            };
 
-                var pageRequest = filter.ToPageRequest();
+            var pageRequest = filter.ToPageRequest();
 
-                Expression<Func<Domain.Entities.CourseLearningOutcome, bool>> predicate = c =>
-                    (
-                        (string.IsNullOrEmpty(filter.Search) || c.Name.ToLower().Contains(filter.Search))
-                        && (!filter.CourseId.HasValue || c.CourseId == filter.CourseId.Value)
-                    );
-
-                Expression<Func<Domain.Entities.CourseLearningOutcome, object>>? sortExpression =
-                    request.OrderBy?.ToLower() switch
-                    {
-                        "name" => c => c.Name,
-                        _ => c => c.Name,
-                    };
-
-                var paged = await _unitOfWork.CourseLearningOutcomes.GetByPageFilter(
-                    pageRequest,
-                    sortExpression: sortExpression,
-                    predicate: predicate,
-                    cancellationToken: cancellationToken
+            Expression<Func<Domain.Entities.CourseLearningOutcome, bool>> predicate = c =>
+                (
+                    (string.IsNullOrEmpty(filter.Search) || c.Name.ToLower().Contains(filter.Search))
+                    && (!filter.CourseId.HasValue || c.CourseId == filter.CourseId.Value)
                 );
 
-                var response = new PagedCourseLearningOutcomeList
+            Expression<Func<Domain.Entities.CourseLearningOutcome, object>>? sortExpression =
+                request.OrderBy?.ToLower() switch
                 {
-                    TotalCount = paged.TotalCount,
-                    PageNumber = paged.PageNumber,
-                    PageSize = paged.PageSize,
-                    TotalPages = paged.TotalPages,
+                    "name" => c => c.Name,
+                    _ => c => c.Name,
                 };
 
-                foreach (var programLearningOutcome in paged.Items)
-                {
-                    var courseLearningOutcomeResponse = new CourseLearningOutcomeResponse
-                    {
-                        Id = programLearningOutcome.Id,
-                        Name = programLearningOutcome.Name,
-                        Description = programLearningOutcome.Description,
-                        CourseId = programLearningOutcome.CourseId,
-                    };
+            var paged = await _unitOfWork.CourseLearningOutcomes.GetByPageFilter(
+                pageRequest,
+                sortExpression: sortExpression,
+                predicate: predicate,
+                cancellationToken: cancellationToken
+            );
 
-                    response.Items.Add(courseLearningOutcomeResponse);
-                }
-
-                return response;
-            }
-            catch (Exception ex)
+            var response = new PagedCourseLearningOutcomeList
             {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the CourseLearningOutcome list: {ex.Message}",
-                    ex
-                );
+                TotalCount = paged.TotalCount,
+                PageNumber = paged.PageNumber,
+                PageSize = paged.PageSize,
+                TotalPages = paged.TotalPages,
+            };
+
+            foreach (var programLearningOutcome in paged.Items)
+            {
+                var courseLearningOutcomeResponse = new CourseLearningOutcomeResponse
+                {
+                    Id = programLearningOutcome.Id,
+                    Name = programLearningOutcome.Name,
+                    Description = programLearningOutcome.Description,
+                    CourseId = programLearningOutcome.CourseId,
+                };
+
+                response.Items.Add(courseLearningOutcomeResponse);
             }
+
+            return response;
         }
     }
 }

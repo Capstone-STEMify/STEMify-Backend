@@ -17,6 +17,10 @@ properties:
       targetPort: {{ targetPortOrDefault 8084 }}
       transport: auto
       allowInsecure: true
+      additionalPortMappings:
+        - targetPort: 5084
+          exposedPort: 5084
+          external: false
     registries:
       - server: {{ .Env.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
         identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
@@ -41,17 +45,15 @@ properties:
           - name: ConnectionStrings__stemifyproduct
             secretRef: connectionstrings--stemifyproduct
           - name: GrpcIdentityUrl
-            value: http://identity-api:8083
+            value: http://identity-api:5083
+          - name: GrpcResourceUrl
+            value: http://resource-api:5082
           - name: RabbitMq__Url
             value: {{ .Env.RABBITMQ_URL }}
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
-          - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8084 }}
-          - name: Kestrel__Endpoints__Http__Protocols
-            value: Http1AndHttp2
-          - name: Kestrel__Endpoints__Http__Url
-            value: http://+:{{ targetPortOrDefault 8084 }}
+          - name: GRPC_PORT
+            value: '5084'
           - name: ASPNETCORE_HTTP_PORTS
             value: '{{ targetPortOrDefault 8084 }}'
           - name: ASPNETCORE_HTTPS_PORTS
@@ -66,6 +68,12 @@ properties:
             value: {{ if .Env.REDIS_SSL }}{{ .Env.REDIS_SSL }}{{ else }}false{{ end }}
           - name: RedisConfig__AbortOnConnectFail
             value: {{ if .Env.REDIS_ABORT_ON_CONNECT_FAIL }}{{ .Env.REDIS_ABORT_ON_CONNECT_FAIL }}{{ else }}false{{ end }}
+          - name: Cloudinary__CloudName
+            value: {{ .Env.CLOUDINARY_CLOUDNAME }}
+          - name: Cloudinary__ApiKey
+            value: {{ .Env.CLOUDINARY_APIKEY }}
+          - name: Cloudinary__ApiSecret
+            value: {{ .Env.CLOUDINARY_APISECRET }}
     scale:
       minReplicas: 1
 tags:

@@ -21,34 +21,24 @@ namespace Resource.Application.Handlers.RubricCriterion
             CancellationToken cancellationToken
         )
         {
-            try
-            {
-                var spec = new RubricCriterionByIdSpecification(request.Id);
-                var rubricCriterion = await _unitOfWork.RubricCriterions.FirstOrDefaultAsync(
-                    spec,
-                    cancellationToken
-                );
-                if (rubricCriterion == null)
-                    throw new KeyNotFoundException($"RubricCriterion with ID {request.Id} not found.");
+            var spec = new RubricCriterionByIdSpecification(request.Id);
+            var rubricCriterion = await _unitOfWork.RubricCriterions.FirstOrDefaultAsync(
+                spec,
+                cancellationToken
+            );
+            if (rubricCriterion == null)
+                throw new KeyNotFoundException($"RubricCriterion with ID {request.Id} not found.");
 
-                var response = new RubricCriterionResponse()
-                {
-                    Id = rubricCriterion.Id,
-                    AssignmentQuestionId = rubricCriterion.AssignmentQuestionId,
-                    CriterionName = rubricCriterion.CriterionName,
-                    Description = rubricCriterion.Description,
-                    MaxPoints = (double)rubricCriterion.MaxPoints,
-                };
-
-                return response;
-            }
-            catch (Exception ex)
+            var response = new RubricCriterionResponse()
             {
-                throw new ApplicationException(
-                    $"An error occurred while retrieving the RubricCriterion: {ex.Message}",
-                    ex
-                );
-            }
+                Id = rubricCriterion.Id,
+                AssignmentQuestionId = rubricCriterion.AssignmentQuestionId,
+                CriterionName = rubricCriterion.CriterionName,
+                Description = rubricCriterion.Description,
+                MaxPoints = (double)rubricCriterion.MaxPoints,
+            };
+
+            return response;
         }
     }
 }
