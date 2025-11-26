@@ -34,8 +34,10 @@ properties:
           - name: RESOURCE_GRPC_CERT_PATH
             value: {{ .Env.RESOURCE_GRPC_CERT_PATH }}
           {{- end }}
+          {{- with .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}
           - name: RESOURCE_GRPC_OVERRIDE_AUTHORITY
-            value: {{ if .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ else }}{{ end }}
+            value: {{ . }}
+          {{- end }}
           # LLM Configuration
           # - name: OPENAI_API_KEY
           #   value: {{ if .Env.OPENAI_API_KEY }}{{ .Env.OPENAI_API_KEY }}{{ else }}{{ end }}
@@ -57,8 +59,10 @@ properties:
           # Content Generation Prompts
           - name: CONTENT_GENERATION_SYSTEM_PROMPT
             value: {{ if .Env.CONTENT_GENERATION_SYSTEM_PROMPT }}{{ .Env.CONTENT_GENERATION_SYSTEM_PROMPT }}{{ else }}You are a helpful educational designer.{{ end }}
+          {{- with .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}
           - name: CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE
-            value: {{ if .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}{{ .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}{{ else }}{{ end }}
+            value: {{ . }}
+          {{- end }}
           # Vector Store (Qdrant)
           - name: QDRANT_URL
             value: {{ if .Env.QDRANT_URL }}{{ .Env.QDRANT_URL }}{{ else }}http://localhost:6333{{ end }}
