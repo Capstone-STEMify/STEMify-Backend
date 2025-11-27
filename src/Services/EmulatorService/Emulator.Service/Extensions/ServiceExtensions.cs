@@ -24,11 +24,9 @@ public static class ServiceExtensions
            this IServiceCollection services,
            IConfiguration configuration)
     {
-        // MongoDB Configuration
         services.Configure<MongoDbSettings>(options =>
         {
             configuration.GetSection("MongoDb").Bind(options);
-            // If database name is not configured, use default
             if (string.IsNullOrEmpty(options.DatabaseName))
             {
                 options.DatabaseName = "stemify-emulator";

@@ -265,18 +265,26 @@ namespace STEMifyBackend.AppHost.Extensions
                 ;
             ConfigureObservability(hangfireApiService);
 
+            
+            var resourceGrpcPort = builder.Configuration["ResourceApi:GrpcPort"] ?? "5082";
+            var resourceGrpcEndpoint = $"localhost:{resourceGrpcPort}";
+            
             var aiService = builder
-                .AddDockerfile("ai-service", "../../AIService")
-                .WithHttpEndpoint(targetPort: 80, name: "http")
+                .AddUvicornApp("ai-service", "../../AIService", "app.main:app")
                 .WithExternalHttpEndpoints()
-                // gRPC endpoint: use service name in container, port 5003 for gRPC
-                .WithEnvironment("RESOURCE_GRPC_ENDPOINT", "resource-api:5003")
+                .WithHttpHealthCheck("/health")
+                .WithEnvironment("RESOURCE_GRPC_ENDPOINT", resourceGrpcEndpoint)
                 .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
                 .WithEnvironment("PYTHONUNBUFFERED", "1")
                 .WithEnvironment("PYTHONDONTWRITEBYTECODE", "1")
-                // LLM API Keys (set via environment variables or user secrets)
-                .WithEnvironment("OPENAI_API_KEY", Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? "")
-                .WithEnvironment("DEEPSEEK_API_KEY", Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY") ?? "")
+                // LLM API Keys: get from configuration or environment variables
+                .WithEnvironment("OPENAI_API_KEY", builder.Configuration["OpenAI:ApiKey"] 
+                    ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY") 
+                    ?? "")
+                .WithEnvironment("DEEPSEEK_API_KEY", builder.Configuration["DeepSeek:ApiKey"] 
+                    ?? Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY") 
+                    ?? "")
+                .WithReference(resourceApiService)
                 .WaitFor(resourceApiService);
             ConfigureObservability(aiService);
 
