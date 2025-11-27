@@ -1,3 +1,5 @@
+name: Azure Continuous Deployment (Aspire) - Optimized
+
 on:
   push:
     branches:
