@@ -9,7 +9,7 @@ namespace Resource.Application.Commands.Section
         public string Description { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
         public int Duration { get; set; }
-        public SectionStatus Status { get; set; }
+        //public Domain.Enums.SectionStatus Status { get; set; }
         public int LessonId { get; set; }
         public bool IsVisibleToStudent { get; set; } = true;
     }
@@ -24,7 +24,7 @@ namespace Resource.Application.Commands.Section
                 .GreaterThanOrEqualTo(0)
                 .WithMessage("Duration must be 0 or greater.");
 
-            RuleFor(x => x.Status).IsInEnum().WithMessage("Status must be a valid enum value.");
+            //RuleFor(x => x.Status).IsInEnum().WithMessage("Status must be a valid enum value.");
 
             RuleFor(x => x.LessonId).GreaterThan(0).WithMessage("LessonId must be greater than 0.");
         }

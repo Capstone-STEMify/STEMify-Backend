@@ -10,7 +10,7 @@ namespace Resource.Application.Commands.Section
         public string? Description { get; set; }
         public string? Title { get; set; }
         public int? Duration { get; set; }
-        public SectionStatus Status { get; set; }
+        public Domain.Enums.SectionStatus? Status { get; set; }
         public bool? IsVisibleToStudent { get; set; }
     }
 

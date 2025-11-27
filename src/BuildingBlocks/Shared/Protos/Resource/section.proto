@@ -64,7 +64,7 @@ message Section {
 message CreateSectionRequest {
     string description = 1;
     int32 duration = 2;
-    SectionStatus status = 3;
+    string status = 3;
     int32 lessonId = 4;
     string title = 5;
     bool isVisibleToStudent = 6;
@@ -74,7 +74,7 @@ message UpdateSectionRequest {
     int32 id = 1;
     google.protobuf.StringValue description = 2;
     google.protobuf.Int32Value duration = 3;
-    SectionStatus status = 4;
+    string status = 4;
     google.protobuf.StringValue title = 5;
     google.protobuf.BoolValue isVisibleToStudent = 6;
 }
@@ -105,7 +105,7 @@ message SectionResponse {
     string description = 2;
     int32 duration = 3;
     int32 orderIndex = 4;
-    SectionStatus status = 5;
+    string status = 5;
     int32 lessonId = 6;
     repeated int32 contentIds = 7;
     repeated int32 quizIds = 8;

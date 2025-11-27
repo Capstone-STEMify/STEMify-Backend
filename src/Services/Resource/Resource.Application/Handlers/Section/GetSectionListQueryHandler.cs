@@ -31,7 +31,7 @@ namespace Resource.Application.Handlers.Section
                     Id = section.Id,
                     Description = section.Description,
                     Duration = section.Duration,
-                    Status = (SectionStatus)section.Status,
+                    Status = section.Status.ToString(),
                     OrderIndex = section.OrderIndex,
                     LessonId = section.LessonId,
                     IsVisibleToStudent = section.IsVisibleToStudent
