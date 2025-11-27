@@ -51,6 +51,7 @@ namespace Order.Infrastructure.Services.Cache
                 _logger.LogWarning("User {UserId} not found via gRPC", id);
                 throw new InvalidOperationException($"User {id} not found from gRPC");
             }
+            user.Name = $"{user.FirstName} {user.LastName}";
 
             try
             {
