@@ -635,6 +635,7 @@ jobs:
         env:
           DOTNET_ENVIRONMENT: Production
           ASPNETCORE_ENVIRONMENT: Production
+          ASPIRE_ENVIRONMENT: Production
           ENABLE_OBSERVABILITY_STACK: "false"
           ENABLE_DOCKER_ENV: "false"
         run: |
@@ -642,12 +643,14 @@ jobs:
           echo "Environment variables:"
           echo "  DOTNET_ENVIRONMENT=${DOTNET_ENVIRONMENT}"
           echo "  ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}"
+          echo "  ASPIRE_ENVIRONMENT=${ASPIRE_ENVIRONMENT}"
           echo "  ENABLE_OBSERVABILITY_STACK=${ENABLE_OBSERVABILITY_STACK}"
           echo "  ENABLE_DOCKER_ENV=${ENABLE_DOCKER_ENV}"
           
           # Ensure environment variables are set in azd environment
           azd env set DOTNET_ENVIRONMENT "Production" --environment "${AZURE_ENV_NAME}" || true
           azd env set ASPNETCORE_ENVIRONMENT "Production" --environment "${AZURE_ENV_NAME}" || true
+          azd env set ASPIRE_ENVIRONMENT "Production" --environment "${AZURE_ENV_NAME}" || true
           azd env set ENABLE_OBSERVABILITY_STACK "false" --environment "${AZURE_ENV_NAME}" || true
           azd env set ENABLE_DOCKER_ENV "false" --environment "${AZURE_ENV_NAME}" || true
           
@@ -663,8 +666,9 @@ jobs:
           dotnet run \
             --project STEMify-Backend.AppHost.csproj \
             --publisher manifest \
-            --environment Production \
-            --output-path ".azure/${AZURE_ENV_NAME}/manifest.json"
+            --output-path ".azure/${AZURE_ENV_NAME}/manifest.json" \
+            -- \
+            --environment Production
           popd > /dev/null
           
           if [ ! -f "${MANIFEST_OUTPUT_PATH}" ]; then
@@ -676,6 +680,9 @@ jobs:
           
           echo ""
           echo "Running azd package (build artifacts for deployment)..."
+          ASPIRE_ENVIRONMENT="${ASPIRE_ENVIRONMENT}" \
+          DOTNET_ENVIRONMENT="${DOTNET_ENVIRONMENT}" \
+          ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT}" \
           azd package \
             --environment "${AZURE_ENV_NAME}" \
             --no-prompt || true
@@ -720,6 +727,7 @@ jobs:
         env:
           DOTNET_ENVIRONMENT: Production
           ASPNETCORE_ENVIRONMENT: Production
+          ASPIRE_ENVIRONMENT: Production
           ENABLE_OBSERVABILITY_STACK: "false"
           ENABLE_DOCKER_ENV: "false"
         run: |
@@ -787,7 +795,10 @@ jobs:
             for service in "${SERVICES_TO_DEPLOY[@]}"; do
               echo ""
               echo "Deploying: $service"
-              if azd deploy "$service" \
+              if ASPIRE_ENVIRONMENT="${ASPIRE_ENVIRONMENT}" \
+                DOTNET_ENVIRONMENT="${DOTNET_ENVIRONMENT}" \
+                ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT}" \
+                azd deploy "$service" \
                 --environment "${AZURE_ENV_NAME}" \
                 --no-prompt 2>&1 | tee "/tmp/deploy-${service}.log"; then
                 echo "✅ Successfully deployed: $service"

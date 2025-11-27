@@ -31,6 +31,13 @@ RUN dotnet publish "./Emulator.API.csproj" -c $BUILD_CONFIGURATION -o /app/publi
 
 # Final runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+
+# Install CA certificates for SSL/TLS connections (required for MongoDB Atlas)
+RUN apt-get update && \
+    apt-get install -y ca-certificates && \
+    update-ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
@@ -38,9 +45,12 @@ EXPOSE 8080
 # Copy the published app
 COPY --from=publish /app/publish .
 
-# Set environment variables for gRPC
+# Set environment variables for gRPC and SSL/TLS
 ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production
+# Disable Windows certificate store usage in Linux containers
+ENV DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_HTTP2FLOWCONTROL_DISABLED=1
+ENV DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_HTTP2SUPPORT=1
 
 # Health check for gRPC service
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \

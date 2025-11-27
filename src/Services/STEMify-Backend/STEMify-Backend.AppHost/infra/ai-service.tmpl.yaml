@@ -11,7 +11,7 @@ properties:
     activeRevisionsMode: single
     ingress:
       external: true
-      targetPort: {{ targetPortOrDefault 80 }}
+      targetPort: {{ targetPortOrDefault 8080 }}
       transport: auto
       allowInsecure: true
     registries:
@@ -86,7 +86,7 @@ properties:
           - type: Liveness
             httpGet:
               path: /health
-              port: {{ targetPortOrDefault 80 }}
+              port: {{ targetPortOrDefault 8080 }}
             initialDelaySeconds: 30
             periodSeconds: 10
             timeoutSeconds: 5
@@ -94,7 +94,7 @@ properties:
           - type: Readiness
             httpGet:
               path: /health
-              port: {{ targetPortOrDefault 80 }}
+              port: {{ targetPortOrDefault 8080 }}
             initialDelaySeconds: 10
             periodSeconds: 5
             timeoutSeconds: 3
