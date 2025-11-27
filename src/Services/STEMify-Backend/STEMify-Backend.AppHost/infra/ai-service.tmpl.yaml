@@ -36,7 +36,7 @@ properties:
           {{- end }}
           {{- with .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}
           - name: RESOURCE_GRPC_OVERRIDE_AUTHORITY
-            value: {{ . }}
+            value: {{ if .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ else }}http://resource-api:5082{{ end }}
           {{- end }}
           # LLM Configuration
           # - name: OPENAI_API_KEY

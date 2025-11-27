@@ -99,7 +99,7 @@ properties:
           - name: EmailSettings__LogEmailContent
             value: {{ if .Env.IDENTITY_EMAIL_LOG_CONTENT }}{{ .Env.IDENTITY_EMAIL_LOG_CONTENT }}{{ else }}{{ end }}
           - name: GrpcServices__OrderService__Address
-            value: http://order-api:8085
+            value: http://order-api:5085
           - name: DatabaseOptions__MaxRetryCount
             value: "5"
           - name: DatabaseOptions__MaxRetryDelay

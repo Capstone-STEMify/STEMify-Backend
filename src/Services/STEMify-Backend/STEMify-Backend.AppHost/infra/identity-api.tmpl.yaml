@@ -81,7 +81,7 @@ properties:
       - name: Authentication__Google__RedirectUri
         value: {{ if .Env.GOOGLE_REDIRECT_URI }}{{ .Env.GOOGLE_REDIRECT_URI }}{{ else }}{{ end }}
       - name: GrpcServices__OrderService__Address
-        value: http://order-api:8085
+        value: http://order-api:5085
       - name: BackendUrl
         value: {{ if .Env.IDENTITY_BACKEND_URL }}{{ .Env.IDENTITY_BACKEND_URL }}{{ else }}http://apigateway.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}{{ end }}
       - name: ASPNETCORE_HTTP_PORTS

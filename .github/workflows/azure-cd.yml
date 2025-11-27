@@ -358,7 +358,7 @@ jobs:
           set_secret "IDENTITY_EMAIL_DISPLAY_NAME" "${IDENTITY_EMAIL_DISPLAY_NAME:-}" false false
           set_secret "IDENTITY_EMAIL_APP_NAME" "${IDENTITY_EMAIL_APP_NAME:-}" false false
           set_secret "IDENTITY_EMAIL_SUPPORT" "${IDENTITY_EMAIL_SUPPORT:-}" false false
-          set_secret "IDENTITY_EMAIL_USE_SSL" "${IDENTITY_EMAIL_USE_SSL:-false}" false true
+          set_secret "IDENTITY_EMAIL_USE_SSL" "${IDENTITY_EMAIL_USE_SSL:-true}" false true
           set_secret "IDENTITY_EMAIL_ENABLED" "${IDENTITY_EMAIL_ENABLED:-false}" false true
           set_secret "IDENTITY_EMAIL_ENABLE_VERIFICATION" "${IDENTITY_EMAIL_ENABLE_VERIFICATION:-false}" false true
           set_secret "IDENTITY_EMAIL_TIMEOUT_MS" "${IDENTITY_EMAIL_TIMEOUT_MS:-5000}" false true
@@ -377,7 +377,7 @@ jobs:
           set_secret "RESOURCE_GRPC_ENDPOINT" "${RESOURCE_GRPC_ENDPOINT:-resource-api:5003}" false true
           set_secret "RESOURCE_GRPC_USE_TLS" "${RESOURCE_GRPC_USE_TLS:-false}" false true
           set_secret "RESOURCE_GRPC_CERT_PATH" "${RESOURCE_GRPC_CERT_PATH:-}" false false
-          set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-}" false false
+          set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-}" false true
           set_secret "OPENAI_API_KEY" "${OPENAI_API_KEY:-}" false false
           set_secret "OPENAI_BASE_URL" "${OPENAI_BASE_URL:-https://api.openai.com/v1}" false true
           set_secret "LLM_MODEL" "${LLM_MODEL:-gpt-4o-mini}" false true
@@ -393,7 +393,7 @@ jobs:
           set_secret "EMBEDDING_DEVICE" "${EMBEDDING_DEVICE:-cpu}" false true
           set_secret "EMBEDDING_BATCH_SIZE" "${EMBEDDING_BATCH_SIZE:-32}" false true
           set_secret "CONTENT_GENERATION_SYSTEM_PROMPT" "${CONTENT_GENERATION_SYSTEM_PROMPT:-You are a helpful educational designer.}" false true
-          set_secret "CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE" "${CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE:-}" false false
+          set_secret "CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE" "${CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE:-}" false true
           set_secret "ENVIRONMENT" "${ENVIRONMENT:-Production}" false true
           set_secret "LOG_LEVEL" "${LOG_LEVEL:-INFO}" false true
           set_secret "MONGODB_CONNECTION_STRING" "${MONGODB_CONNECTION_STRING:-mongodb://root:mongopw@mongo}" false true
