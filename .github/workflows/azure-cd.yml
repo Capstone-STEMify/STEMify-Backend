@@ -374,7 +374,7 @@ jobs:
           set_secret "DB_ENABLE_DETAILED_ERRORS" "${DB_ENABLE_DETAILED_ERRORS:-false}" false true
           
           # AI Service Configuration (optional)
-          set_secret "RESOURCE_GRPC_ENDPOINT" "${RESOURCE_GRPC_ENDPOINT:-resource-api:5003}" false true
+          set_secret "RESOURCE_GRPC_ENDPOINT" "${RESOURCE_GRPC_ENDPOINT:-resource-api.${AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN}}" false true
           set_secret "RESOURCE_GRPC_USE_TLS" "${RESOURCE_GRPC_USE_TLS:-false}" false true
           set_secret "RESOURCE_GRPC_CERT_PATH" "${RESOURCE_GRPC_CERT_PATH:-}" false false
           set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-}" false true
