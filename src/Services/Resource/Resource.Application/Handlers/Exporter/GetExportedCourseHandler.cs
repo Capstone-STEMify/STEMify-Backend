@@ -117,7 +117,8 @@ namespace Resource.Application.Handlers.Exporter
                                     //.Where(c => c.Status == Domain.Enums.ContentStatus.Published)
                                     .Where(l =>
                                         l.Status != Domain.Enums.ContentStatus.Archived &&
-                                        l.Status != Domain.Enums.ContentStatus.Deleted
+                                        l.Status != Domain.Enums.ContentStatus.Deleted &&
+                                        l.ContentType == Domain.Enums.ContentType.Text
                                     )
                                     .OrderByDescending(c => c.Id)
                                     .Take(1)
