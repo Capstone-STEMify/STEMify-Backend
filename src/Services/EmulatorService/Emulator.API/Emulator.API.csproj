@@ -11,6 +11,7 @@
     <PackageReference Include="Grpc.AspNetCore.Server.Reflection" Version="2.57.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.21" />
     <PackageReference Include="Microsoft.AspNetCore.Grpc.JsonTranscoding" Version="8.0.19" />
+    <PackageReference Include="Aspire.MongoDB.Driver.v3" Version="9.5.2" />
   </ItemGroup>
 
   <ItemGroup>

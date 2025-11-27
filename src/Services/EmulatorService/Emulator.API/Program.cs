@@ -15,6 +15,8 @@ builder.WebHost.ConfigureKestrel(options =>
     });
 });
 
+builder.AddMongoDBClient("emulator-mongodb");
+
 // Add Service layer services
 builder.Services.AddServiceServices(builder.Configuration);
 

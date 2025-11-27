@@ -225,10 +225,29 @@ namespace STEMifyBackend.AppHost.Extensions
             //     .WaitFor(rabbitmq)
             //     ;
             // ConfigureObservability(cartApiService);
+           
+            IResourceBuilder<IResourceWithConnectionString>? emulatorMongoDbReference = null;
+            if (!builder.Environment.IsDevelopment())
+            {
+                var mongo = builder.AddMongoDB("mongo")
+                                   .WithLifetime(ContainerLifetime.Persistent);
+                
+                var emulatorMongoDb = mongo.AddDatabase("stemify-emulator");
+                emulatorMongoDbReference = emulatorMongoDb;
+            }
+            
 
             var emulatorApiService = builder
                 .AddProject<Projects.Emulator_API>("emulator-api")
                 .WithExternalHttpEndpoints();
+            
+            if (emulatorMongoDbReference is not null)
+            {
+                emulatorApiService
+                    .WithReference(emulatorMongoDbReference)
+                    .WaitFor(emulatorMongoDbReference);
+            }
+            
             ConfigureObservability(emulatorApiService);
 
             var hangfireApiService = builder
