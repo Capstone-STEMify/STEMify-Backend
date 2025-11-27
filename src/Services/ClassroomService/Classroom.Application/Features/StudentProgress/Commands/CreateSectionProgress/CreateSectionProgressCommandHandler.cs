@@ -5,6 +5,7 @@ using Classroom.Application.Features.StudentQuiz.Commands.CreateStudentQuiz;
 using Classroom.Application.Specifications.StudentProgress;
 using Classroom.Domain.Entities;
 using MediatR;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Shared.Protos.Resource;
 
@@ -16,16 +17,22 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
         private readonly ILogger<CreateSectionProgressCommandHandler> _logger;
         private readonly IGrpcContentClient _grpcContentClient;
         private readonly IMediator _mediator;
+        private readonly int _maxAttemptAllowed;
+
         public CreateSectionProgressCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             ILogger<CreateSectionProgressCommandHandler> logger,
             IGrpcContentClient grpcContentClient,
-            IMediator mediator)
+            IMediator mediator,
+            IConfiguration configuration)
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _grpcContentClient = grpcContentClient ?? throw new ArgumentNullException(nameof(grpcContentClient));
-            _mediator = mediator;
+            _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
+            if (configuration == null) throw new ArgumentNullException(nameof(configuration));
+
+            _maxAttemptAllowed = configuration.GetValue<int?>("MaxAttemptAllowed") ?? 3;
         }
 
         public async Task<Unit> Handle(CreateSectionProgressCommand request, CancellationToken cancellationToken)
@@ -57,6 +64,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                         TimeLimitMinutes = content.TimeLimitInMinutes,
                         DueDate = content.DurationDays.HasValue ? DateTime.UtcNow.AddDays(content.DurationDays.Value) : null,
                         StudentSectionProgressId = sectionProgress.Id,
+                        MaxAttemptAllowed = _maxAttemptAllowed
                     };
                     await _mediator.Send(createStudentQuizCommand, cancellationToken);
                 }
@@ -73,6 +81,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                         AssignmentId = content.AssignmentId.Value,
                         DueDate = content.DurationDays.HasValue ? DateTime.UtcNow.AddDays(content.DurationDays.Value) : null,
                         StudentSectionProgressId = sectionProgress.Id,
+                        MaxAttemptAllowed = _maxAttemptAllowed
                     };
                     await _mediator.Send(createStudentAssignmentCommand, cancellationToken);
                 }

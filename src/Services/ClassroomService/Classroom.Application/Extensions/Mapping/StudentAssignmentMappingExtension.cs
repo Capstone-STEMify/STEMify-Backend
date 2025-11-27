@@ -21,6 +21,9 @@ namespace Classroom.Application.Extensions.Mapping
                 AttemptCount = studentAssignment.AttemptCount,
                 MaxAttemptAllowed = studentAssignment.MaxAttemptAllowed,
                 FinalScore = (long?)studentAssignment.FinalScore,
+                NextAttemptAvailableAt = studentAssignment.NextAttemptAvailableAt.HasValue
+                    ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(studentAssignment.NextAttemptAvailableAt.Value.ToUniversalTime())
+                    : null
             };
             response.Attempts.AddRange(studentAssignment.AssignmentAttempts
                 .Select(qa => qa.ToGrpcAssignmentAttemptResponse()));

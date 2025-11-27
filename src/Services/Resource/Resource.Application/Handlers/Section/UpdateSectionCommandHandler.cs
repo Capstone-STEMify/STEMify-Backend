@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Section;
 using Resource.Application.Common.Interfaces;
-using Resource.Application.Specifications.Lessons;
+using Resource.Application.Specifications.Sections;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Section
@@ -10,10 +10,12 @@ namespace Resource.Application.Handlers.Section
         : IRequestHandler<UpdateSectionCommand, SectionResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly IMediator _mediator;
 
-        public UpdateSectionCommandHandler(IResourceUnitOfWork unitOfWork)
+        public UpdateSectionCommandHandler(IResourceUnitOfWork unitOfWork, IMediator mediator)
         {
             _unitOfWork = unitOfWork;
+            _mediator = mediator;
         }
 
         public async Task<SectionResponse> Handle(
@@ -36,19 +38,28 @@ namespace Resource.Application.Handlers.Section
                 section.Duration = request.Duration.Value;
             if (request.IsVisibleToStudent.HasValue)
                 section.IsVisibleToStudent = request.IsVisibleToStudent.Value;
-
-            section.Status = (Domain.Enums.SectionStatus)(int)request.Status;
+            if (request.Status.HasValue)
+                section.Status = request.Status.Value;
 
             await _unitOfWork.Sections.UpdateAsync(section, cancellationToken);
             // Update the lesson's total duration after updating the section
-            var spec = new LessonByIdSpecification(section.LessonId);
-            var lesson = await _unitOfWork.Lessons.FirstOrDefaultAsync(spec, cancellationToken);
-            if (lesson != null)
+            var sections = await _unitOfWork.Sections.GetAllAsync(
+                new PublishedSectionByLessonIdSpecification(section.LessonId),
+                cancellationToken
+            );
+            int duration = 0;
+            foreach (var l in sections)
             {
-                lesson.Duration = lesson.Sections?.Sum(s => s.Duration) ?? 0;
-                await _unitOfWork.Lessons.UpdateAsync(lesson);
+                duration += l.Duration;
             }
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var updateLessonCommand = new Commands.Lesson.UpdateLessonCommand
+            {
+                Id = section.LessonId,
+                Duration = duration
+            };
+
+            await _mediator.Send(updateLessonCommand, cancellationToken);
 
             var response = new SectionResponse
             {
@@ -56,7 +67,7 @@ namespace Resource.Application.Handlers.Section
                 Title = section.Title,
                 Description = section.Description,
                 Duration = section.Duration,
-                Status = (SectionStatus)section.Status,
+                Status = section.Status.ToString(),
                 OrderIndex = section.OrderIndex,
                 LessonId = section.LessonId,
                 IsVisibleToStudent = section.IsVisibleToStudent

@@ -55,6 +55,8 @@ namespace Resource.Application.Handlers.Lesson
                 lesson.Requirement = request.Requirement;
             if (request.OrderIndex.HasValue)
                 lesson.OrderIndex = request.OrderIndex.Value;
+            if (request.Duration.HasValue)
+                lesson.Duration = request.Duration.Value;
             lesson.ImageUrl = imageUrl;
             lesson.LastModifiedDate = DateTimeOffset.UtcNow;
 
@@ -117,6 +119,24 @@ namespace Resource.Application.Handlers.Lesson
 
             await _unitOfWork.Lessons.UpdateAsync(lesson, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var lessons = await _unitOfWork.Lessons.GetAllAsync(
+                new PublishedLessonsByCourseIdSpecification(lesson.CourseId),
+                cancellationToken
+            );
+            int duration = 0;
+            foreach (var l in lessons)
+            {
+                duration += l.Duration;
+            }
+
+            var course = await _unitOfWork.Courses.FindByIdAsync(lesson.CourseId, cancellationToken);
+            if (course != null)
+            {
+                course.Duration = duration;
+                await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
 
             var response = new LessonResponse
             {

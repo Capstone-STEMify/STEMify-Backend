@@ -1,16 +1,19 @@
 ﻿using MediatR;
 using Resource.Application.Commands.Section;
 using Resource.Application.Common.Interfaces;
+using Resource.Application.Specifications.Sections;
 
 namespace Resource.Application.Handlers.Section
 {
     public class DeleteSectionCommandHandler : IRequestHandler<DeleteSectionCommand>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
+        private readonly IMediator _mediator;
 
-        public DeleteSectionCommandHandler(IResourceUnitOfWork unitOfWork)
+        public DeleteSectionCommandHandler(IResourceUnitOfWork unitOfWork, IMediator mediator)
         {
             _unitOfWork = unitOfWork;
+            _mediator = mediator;
         }
 
         public async Task Handle(DeleteSectionCommand request, CancellationToken cancellationToken)
@@ -23,17 +26,25 @@ namespace Resource.Application.Handlers.Section
                 throw new KeyNotFoundException($"Section with ID {request.Id} not found.");
 
             await _unitOfWork.Sections.DeleteAsync(section, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             // Update the lesson's total duration after deleting the section
-            var lesson = await _unitOfWork.Lessons.FindByIdAsync(
-                section.LessonId,
+            var sections = await _unitOfWork.Sections.GetAllAsync(
+                new PublishedSectionByLessonIdSpecification(section.LessonId),
                 cancellationToken
             );
-            if (lesson != null)
+            int duration = 0;
+            foreach (var l in sections)
             {
-                lesson.Duration -= section.Duration;
-                await _unitOfWork.Lessons.UpdateAsync(lesson);
+                duration += l.Duration;
             }
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var updateLessonCommand = new Commands.Lesson.UpdateLessonCommand
+            {
+                Id = section.LessonId,
+                Duration = duration
+            };
+
+            await _mediator.Send(updateLessonCommand, cancellationToken);
         }
     }
 }

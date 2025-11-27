@@ -1,5 +1,6 @@
 ﻿using Ardalis.Specification;
 using Resource.Domain.Entities;
+using Resource.Domain.Enums;
 
 namespace Resource.Application.Specifications.Lessons
 {
@@ -54,6 +55,14 @@ namespace Resource.Application.Specifications.Lessons
         public LessonsByCourseIdSpecification(int courseId)
         {
             Query.Where(l => l.CourseId == courseId);
+        }
+    }
+
+    public class PublishedLessonsByCourseIdSpecification : Specification<Lesson>
+    {
+        public PublishedLessonsByCourseIdSpecification(int courseId)
+        {
+            Query.Where(l => l.CourseId == courseId && l.Status == LessonStatus.Published);
         }
     }
 }

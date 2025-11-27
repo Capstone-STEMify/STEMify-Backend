@@ -16,7 +16,7 @@ namespace Resource.Application.Extensions.Mapping
                 Description = model.Description ?? string.Empty,
                 Title = model.Title,
                 Duration = model.Duration,
-                Status = (Shared.Protos.Resource.SectionStatus)model.Status,
+                Status = model.Status.ToString(),
                 LessonId = model.LessonId,
                 OrderIndex = model.OrderIndex,
                 IsVisibleToStudent = model.IsVisibleToStudent,

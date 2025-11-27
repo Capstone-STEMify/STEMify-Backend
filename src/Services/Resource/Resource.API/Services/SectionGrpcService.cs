@@ -3,6 +3,7 @@ using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Section;
 using Resource.Application.Queries.Section;
+using ServiceStack;
 using Shared.Protos.Resource;
 
 namespace Resource.API.Services
@@ -26,7 +27,6 @@ namespace Resource.API.Services
                 Title = request.Title,
                 Description = request.Description,
                 Duration = request.Duration,
-                Status = request.Status,
                 LessonId = request.LessonId,
                 IsVisibleToStudent = request.IsVisibleToStudent,
             };
@@ -61,7 +61,7 @@ namespace Resource.API.Services
                 Id = request.Id,
                 Description = request.Description,
                 Duration = request.Duration,
-                Status = request.Status,
+                Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.SectionStatus.Published),
                 Title = request.Title,
                 IsVisibleToStudent = request.IsVisibleToStudent,
             };
