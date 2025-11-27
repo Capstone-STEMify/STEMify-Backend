@@ -707,3 +707,4 @@ jobs:
           echo "  1. Container app logs in Azure Portal"
           echo "  2. azd environment variables: azd env get-values --environment ${AZURE_ENV_NAME}"
           echo "  3. Template files in: src/Services/STEMify-Backend/STEMify-Backend.AppHost/infra/"
+
