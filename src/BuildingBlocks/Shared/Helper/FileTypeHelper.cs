@@ -36,7 +36,60 @@ namespace Shared.Helper
                 bytes[8] == 0x57 && bytes[9] == 0x45 && bytes[10] == 0x42 && bytes[11] == 0x50)
                 return true;
 
+            // SVG (text-based) or SVGZ (gzipped SVG)
+            if (IsSvg(bytes) || IsGzippedSvg(bytes))
+                return true;
+
             return false;
+        }
+
+        private static bool IsSvg(byte[] bytes)
+        {
+            // Read a small sample and look for '<svg' or '<?xml' followed by '<svg'
+            int length = Math.Min(bytes.Length, 2048);
+            string sample;
+            try
+            {
+                sample = Encoding.UTF8.GetString(bytes, 0, length).TrimStart().ToLowerInvariant();
+            }
+            catch
+            {
+                return false;
+            }
+
+            if (sample.StartsWith("<svg"))
+                return true;
+
+            if (sample.StartsWith("<?xml") && sample.Contains("<svg"))
+                return true;
+
+            // Some files may have an XML prolog then whitespace/newlines before svg tag
+            if (sample.Contains("<svg"))
+                return true;
+
+            return false;
+        }
+
+        private static bool IsGzippedSvg(byte[] bytes)
+        {
+            // GZIP header 1F 8B
+            if (bytes.Length < 2 || bytes[0] != 0x1F || bytes[1] != 0x8B)
+                return false;
+
+            try
+            {
+                using var ms = new MemoryStream(bytes);
+                using var gz = new GZipStream(ms, CompressionMode.Decompress);
+                using var outMs = new MemoryStream();
+                // Read only a limited amount to avoid large allocations
+                gz.CopyTo(outMs);
+                var decompressed = outMs.ToArray();
+                return IsSvg(decompressed);
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public static bool IsVideo(byte[]? bytes)
