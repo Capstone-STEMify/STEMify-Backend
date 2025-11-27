@@ -106,7 +106,15 @@ class OpenAIProvider(BaseLLMProvider):
             )
             
         except Exception as e:
-            logger.error(f"OpenAI API error: {e}")
+            error_msg = str(e)
+            logger.error(
+                f"OpenAI API error: {error_msg}",
+                extra={
+                    "base_url": self.base_url,
+                    "model": self.model,
+                    "api_key_prefix": self.api_key[:10] + "..." if self.api_key and len(self.api_key) > 10 else "N/A"
+                }
+            )
             raise
     
     async def generate_stream(

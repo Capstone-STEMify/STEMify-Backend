@@ -32,12 +32,6 @@ RUN dotnet publish "./Emulator.API.csproj" -c $BUILD_CONFIGURATION -o /app/publi
 # Final runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 
-# Install CA certificates for SSL/TLS connections (required for MongoDB Atlas)
-RUN apt-get update && \
-    apt-get install -y ca-certificates && \
-    update-ca-certificates && \
-    rm -rf /var/lib/apt/lists/*
-
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080

@@ -45,7 +45,11 @@ class Settings(BaseSettings):
     
     # Content Generation Prompts
     CONTENT_GENERATION_SYSTEM_PROMPT: str = "You are a helpful educational designer."
-    CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE: Optional[str] = None  
+    CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE: Optional[str] = None
+    
+    # Recommendations Prompts
+    RECOMMENDATIONS_SYSTEM_PROMPT: Optional[str] = None  # Uses default if None
+    RECOMMENDATIONS_INTERVENTION_PROMPT_TEMPLATE: Optional[str] = None  # Uses default if None  
 
     # DeepSeek 
     DEEPSEEK_API_KEY: Optional[str] = None
