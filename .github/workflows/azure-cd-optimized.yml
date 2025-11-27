@@ -184,7 +184,11 @@ jobs:
           set_secret() {
             local key="$1"
             local value="$2"
-            [ -n "${value}" ] && azd env set "${key}" "${value}" --environment "${AZURE_ENV_NAME}" || true
+            local force_set="${3:-false}"  # Optional: force set even if empty
+            
+            if [ "$force_set" = "true" ] || [ -n "${value}" ]; then
+              azd env set "${key}" "${value}" --environment "${AZURE_ENV_NAME}" || true
+            fi
           }
           
           set_secret "POSTGRES_PASSWORD" "${POSTGRES_PASSWORD}"
@@ -233,8 +237,8 @@ jobs:
           set_secret "DB_ENABLE_DETAILED_ERRORS" "${DB_ENABLE_DETAILED_ERRORS:-false}"
           set_secret "RESOURCE_GRPC_ENDPOINT" "${RESOURCE_GRPC_ENDPOINT:-resource-api.${AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN}}"
           set_secret "RESOURCE_GRPC_USE_TLS" "${RESOURCE_GRPC_USE_TLS:-false}"
-          set_secret "RESOURCE_GRPC_CERT_PATH" "${RESOURCE_GRPC_CERT_PATH:-}"
-          set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-}"
+          set_secret "RESOURCE_GRPC_CERT_PATH" "${RESOURCE_GRPC_CERT_PATH:-}" true
+          set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-localhost}" true
           set_secret "OPENAI_API_KEY" "${OPENAI_API_KEY}"
           set_secret "OPENAI_BASE_URL" "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
           set_secret "LLM_MODEL" "${LLM_MODEL:-gpt-4o-mini}"
