@@ -27,7 +27,7 @@ properties:
           - name: PYTHONDONTWRITEBYTECODE
             value: "1"
           - name: RESOURCE_GRPC_ENDPOINT
-            value: {{ if .Env.RESOURCE_GRPC_ENDPOINT }}{{ .Env.RESOURCE_GRPC_ENDPOINT }}{{ else }}resource-api:5003{{ end }}
+            value: {{ if .Env.RESOURCE_GRPC_ENDPOINT }}{{ .Env.RESOURCE_GRPC_ENDPOINT }}{{ else }}resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}{{ end }}
           - name: RESOURCE_GRPC_USE_TLS
             value: {{ if .Env.RESOURCE_GRPC_USE_TLS }}{{ .Env.RESOURCE_GRPC_USE_TLS }}{{ else }}false{{ end }}
           {{- if .Env.RESOURCE_GRPC_CERT_PATH }}
@@ -36,7 +36,7 @@ properties:
           {{- end }}
           {{- with .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}
           - name: RESOURCE_GRPC_OVERRIDE_AUTHORITY
-            value: {{ if .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ else }}http://resource-api:5082{{ end }}
+            value: {{ if .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ else }}http://resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}{{ end }}
           {{- end }}
           # LLM Configuration
           - name: OPENAI_API_KEY
