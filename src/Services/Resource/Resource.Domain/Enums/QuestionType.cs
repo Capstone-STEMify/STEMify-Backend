@@ -4,5 +4,6 @@
     {
         MultipleChoice,
         TrueFalse,
+        SingleChoice,
     }
 }

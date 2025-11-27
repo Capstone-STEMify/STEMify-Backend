@@ -11,6 +11,8 @@ using Caching.Cache;
 using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.Cloudinary;
 
+
+
 namespace Emulator.Service.Extensions;
 
 /// <summary>
@@ -19,20 +21,18 @@ namespace Emulator.Service.Extensions;
 public static class ServiceExtensions
 {
     public static IServiceCollection AddServiceServices(
-        this IServiceCollection services,
-        IConfiguration configuration)
+           this IServiceCollection services,
+           IConfiguration configuration)
     {
-        // MongoDB Configuration
         services.Configure<MongoDbSettings>(options =>
-            configuration.GetSection("MongoDb").Bind(options));
-
-        services.AddSingleton<IMongoClient>(sp =>
         {
-            var mongoSettings = new MongoDbSettings();
-            configuration.GetSection("MongoDb").Bind(mongoSettings);
-            return new MongoClient(mongoSettings.ConnectionString);
+            configuration.GetSection("MongoDb").Bind(options);
+            if (string.IsNullOrEmpty(options.DatabaseName))
+            {
+                options.DatabaseName = "stemify-emulator";
+            }
         });
-
+       
         services.AddScoped<IMongoDatabase>(sp =>
         {
             var client = sp.GetRequiredService<IMongoClient>();
@@ -93,5 +93,6 @@ public static class ServiceExtensions
         services.AddScoped<ICloudinaryService, CloudinaryService>();
 
         return services;
+
     }
 }

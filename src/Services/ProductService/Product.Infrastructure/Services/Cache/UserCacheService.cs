@@ -52,6 +52,7 @@ namespace Product.Infrastructure.Services.Cache
                 throw new InvalidOperationException($"User {id} not found from gRPC");
             }
 
+            user.Name = $"{user.FirstName} {user.LastName}";
             try
             {
                 await _cache.SetAsync(key, user, _defaultTtl);
