@@ -69,7 +69,7 @@ properties:
           - name: Authentication__Google__ClientSecret
             value: {{ if .Env.GOOGLE_CLIENT_SECRET }}{{ .Env.GOOGLE_CLIENT_SECRET }}{{ else }}{{ end }}
           - name: Authentication__Google__RedirectUri
-            value: {{ if .Env.GOOGLE_REDIRECT_URI }}{{ .Env.GOOGLE_REDIRECT_URI }}{{ else }}{{ end }}
+            value: https://identity-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}/api/auth/google/callback
           - name: EmailSettings__SMTPServer
             value: {{ if .Env.IDENTITY_EMAIL_SMTP_SERVER }}{{ .Env.IDENTITY_EMAIL_SMTP_SERVER }}{{ else }}{{ end }}
           - name: EmailSettings__Port
