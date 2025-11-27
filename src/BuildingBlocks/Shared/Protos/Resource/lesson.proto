@@ -95,7 +95,7 @@ message UpdateLessonRequest {
     repeated int32 topicIds = 8;
     repeated int32 skillIds = 9;
     repeated int32 standardIds = 10;
-    LessonStatus status = 11;
+    string status = 11;
 }
 
 message GetLessonRequest {
@@ -135,7 +135,7 @@ message LessonResponse {
     google.protobuf.StringValue requirement = 6;
     int32 duration = 7;
     int32 orderIndex = 8;
-    LessonStatus status = 9;
+    string status = 9;
     string createdByUserId = 10;
     int32 courseId = 11;
     google.protobuf.Timestamp createdDate = 12;

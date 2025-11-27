@@ -33,7 +33,7 @@ namespace Resource.Application.Handlers.Lesson
                 LearningOutcome = lesson.LearningOutcome,
                 Requirement = lesson.Requirement,
                 Duration = lesson.Duration,
-                Status = (LessonStatus)lesson.Status,
+                Status = lesson.Status.ToString(),
                 OrderIndex = lesson.OrderIndex,
                 Title = lesson.Title,
                 ImageUrl = lesson.ImageUrl,

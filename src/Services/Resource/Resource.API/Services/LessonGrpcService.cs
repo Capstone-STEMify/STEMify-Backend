@@ -3,6 +3,7 @@ using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Lesson;
 using Resource.Application.Queries.Lesson;
+using ServiceStack;
 using Shared.Protos.Resource;
 
 namespace Resource.API.Services
@@ -72,7 +73,7 @@ namespace Resource.API.Services
                 TopicIds = request.TopicIds.ToList(),
                 ImageBytes = request.Image?.ToByteArray(),
                 Description = request.Description,
-                Status = request.Status == LessonStatus.Unknown ? null : request.Status,
+                Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.LessonStatus.Draft),
                 OrderIndex = request.OrderIndex,
             };
 

@@ -13,7 +13,7 @@ namespace Resource.Application.Commands.Lesson
         public string? LearningOutcome { get; set; }
         public string? Requirement { get; set; }
         public int? OrderIndex { get; set; }
-        public LessonStatus? Status { get; set; }
+        public Domain.Enums.LessonStatus? Status { get; set; }
         public List<int> SkillIds { get; set; } = new List<int>();
         public List<int> TopicIds { get; set; } = new List<int>();
         public List<int> StandardIds { get; set; } = new List<int>();

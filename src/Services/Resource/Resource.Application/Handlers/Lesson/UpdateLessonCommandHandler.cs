@@ -46,7 +46,7 @@ namespace Resource.Application.Handlers.Lesson
             if (!string.IsNullOrEmpty(request.Description))
                 lesson.Description = request.Description;
             if (request.Status.HasValue)
-                lesson.Status = (Domain.Enums.LessonStatus)(int)request.Status;
+                lesson.Status = request.Status.Value;
             if (!string.IsNullOrEmpty(request.Title))
                 lesson.Title = request.Title;
             if (!string.IsNullOrEmpty(request.LearningOutcome))
@@ -125,7 +125,7 @@ namespace Resource.Application.Handlers.Lesson
                 LearningOutcome = lesson.LearningOutcome,
                 Requirement = lesson.Requirement,
                 Duration = lesson.Duration,
-                Status = (LessonStatus)lesson.Status,
+                Status = lesson.Status.ToString(),
                 OrderIndex = lesson.OrderIndex,
                 CourseId = lesson.CourseId,
                 Title = lesson.Title,

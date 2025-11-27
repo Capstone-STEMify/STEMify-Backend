@@ -33,7 +33,7 @@ namespace Resource.Application.Handlers.Lesson
                         Id = lesson.Id,
                         Description = lesson.Description,
                         Duration = lesson.Duration,
-                        Status = (LessonStatus)lesson.Status,
+                        Status = lesson.Status.ToString(),
                         OrderIndex = lesson.OrderIndex,
                         Title = lesson.Title,
                         ImageUrl = lesson.ImageUrl,
