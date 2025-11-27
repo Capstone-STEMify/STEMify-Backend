@@ -83,7 +83,7 @@ properties:
       - name: GrpcServices__OrderService__Address
         value: http://order-api:5085
       - name: BackendUrl
-        value: {{ if .Env.IDENTITY_BACKEND_URL }}{{ .Env.IDENTITY_BACKEND_URL }}{{ else }}http://apigateway.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}{{ end }}
+        value: https://identity-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}/
       - name: ASPNETCORE_HTTP_PORTS
         value: '{{ targetPortOrDefault 8083 }}'
       - name: GRPC_PORT

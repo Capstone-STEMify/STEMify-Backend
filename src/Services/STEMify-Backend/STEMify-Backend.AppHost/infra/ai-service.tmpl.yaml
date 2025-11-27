@@ -39,8 +39,8 @@ properties:
             value: {{ if .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ else }}http://resource-api:5082{{ end }}
           {{- end }}
           # LLM Configuration
-          # - name: OPENAI_API_KEY
-          #   value: {{ if .Env.OPENAI_API_KEY }}{{ .Env.OPENAI_API_KEY }}{{ else }}{{ end }}
+          - name: OPENAI_API_KEY
+            value: {{ if .Env.OPENAI_API_KEY }}{{ .Env.OPENAI_API_KEY }}{{ else }}{{ end }}
           - name: OPENAI_BASE_URL
             value: {{ if .Env.OPENAI_BASE_URL }}{{ .Env.OPENAI_BASE_URL }}{{ else }}https://api.openai.com/v1{{ end }}
           - name: LLM_MODEL

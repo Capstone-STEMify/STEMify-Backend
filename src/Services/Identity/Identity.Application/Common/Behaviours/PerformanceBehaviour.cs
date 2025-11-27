@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace Identity.Application.Common.Behaviours;
 
@@ -39,14 +41,94 @@ public class PerformanceBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequ
         {
             var requestName = typeof(TRequest).Name;
 
+            // Safely serialize request, excluding IFormFile properties that can throw NullReferenceException
+            var safeRequest = CreateSafeRequestForLogging(request);
+
             _logger.LogWarning(
                 "Identity Long Running Request: {Name} ({ElapsedMilliseconds} milliseconds) {@Request}",
                 requestName,
                 elapsedMilliseconds,
-                request
+                safeRequest
             );
         }
 
         return response;
+    }
+
+    /// <summary>
+    /// Creates a safe version of the request for logging by replacing IFormFile with safe metadata
+    /// </summary>
+    private static object CreateSafeRequestForLogging(TRequest request)
+    {
+        // Use reflection to check if request contains IFormFile
+        var requestType = typeof(TRequest);
+        var formFileProperties = requestType.GetProperties()
+            .Where(p => typeof(IFormFile).IsAssignableFrom(p.PropertyType))
+            .ToList();
+
+        if (!formFileProperties.Any())
+        {
+            // No IFormFile properties, safe to serialize directly
+            return request;
+        }
+
+        // Create a dictionary representation, replacing IFormFile with safe metadata
+        var safeRequest = new Dictionary<string, object?>();
+        var allProperties = requestType.GetProperties();
+
+        foreach (var property in allProperties)
+        {
+            var value = property.GetValue(request);
+            
+            if (formFileProperties.Contains(property))
+            {
+                // Replace IFormFile with safe metadata
+                if (value is IFormFile formFile)
+                {
+                    safeRequest[property.Name] = new
+                    {
+                        FileName = formFile.FileName,
+                        Length = formFile.Length,
+                        Name = formFile.Name,
+                        ContentType = GetSafeContentType(formFile),
+                        ContentDisposition = GetSafeContentDisposition(formFile)
+                    };
+                }
+                else
+                {
+                    safeRequest[property.Name] = null;
+                }
+            }
+            else
+            {
+                safeRequest[property.Name] = value;
+            }
+        }
+
+        return safeRequest;
+    }
+
+    private static string? GetSafeContentType(IFormFile formFile)
+    {
+        try
+        {
+            return formFile.ContentType;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static string? GetSafeContentDisposition(IFormFile formFile)
+    {
+        try
+        {
+            return formFile.ContentDisposition;
+        }
+        catch
+        {
+            return null;
+        }
     }
 }

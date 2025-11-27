@@ -87,7 +87,9 @@ namespace ApiGateway.Middleware
                 "/favicon",
                 "/health",
                 "/metrics",
-                "/api/ai/"
+                "/api/ai/",
+                "/api/invitations/accept-oauth",  
+                "/api/auth/google/callback"       
             };
 
             var skipExtensions = new[]
@@ -96,8 +98,8 @@ namespace ApiGateway.Middleware
                 ".html", ".htm", ".svg", ".woff", ".woff2", ".ttf", ".eot"
             };
 
-            return skipPaths.Any(skipPath => path.StartsWith(skipPath)) ||
-                   skipExtensions.Any(ext => path.EndsWith(ext));
+            return skipPaths.Any(skipPath => path.StartsWith(skipPath, StringComparison.OrdinalIgnoreCase)) ||
+                   skipExtensions.Any(ext => path.EndsWith(ext, StringComparison.OrdinalIgnoreCase));
         }
 
         private static bool IsAlreadyWrappedResponse(string responseBody)

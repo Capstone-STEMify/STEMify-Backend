@@ -378,12 +378,12 @@ jobs:
           set_secret "RESOURCE_GRPC_USE_TLS" "${RESOURCE_GRPC_USE_TLS:-false}" false true
           set_secret "RESOURCE_GRPC_CERT_PATH" "${RESOURCE_GRPC_CERT_PATH:-}" false false
           set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-}" false true
-          set_secret "OPENAI_API_KEY" "${OPENAI_API_KEY:-}" false false
+          set_secret "OPENAI_API_KEY" "${OPENAI_API_KEY:-}" false true
           set_secret "OPENAI_BASE_URL" "${OPENAI_BASE_URL:-https://api.openai.com/v1}" false true
           set_secret "LLM_MODEL" "${LLM_MODEL:-gpt-4o-mini}" false true
           set_secret "LLM_TEMPERATURE" "${LLM_TEMPERATURE:-0.7}" false true
           set_secret "LLM_MAX_TOKENS" "${LLM_MAX_TOKENS:-2000}" false true
-          set_secret "DEEPSEEK_API_KEY" "${DEEPSEEK_API_KEY:-}" false false
+          set_secret "DEEPSEEK_API_KEY" "${DEEPSEEK_API_KEY:-}" false true
           set_secret "DEEPSEEK_BASE_URL" "${DEEPSEEK_BASE_URL:-https://api.deepseek.com/v1}" false true
           set_secret "DEEPSEEK_MODEL" "${DEEPSEEK_MODEL:-deepseek-chat}" false true
           set_secret "QDRANT_URL" "${QDRANT_URL:-http://localhost:6333}" false true
