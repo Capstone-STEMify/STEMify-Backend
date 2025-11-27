@@ -663,6 +663,7 @@ jobs:
           dotnet run \
             --project STEMify-Backend.AppHost.csproj \
             --publisher manifest \
+            --environment Production \
             --output-path ".azure/${AZURE_ENV_NAME}/manifest.json"
           popd > /dev/null
           
