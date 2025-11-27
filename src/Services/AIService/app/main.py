@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.http.routers import content_generation
+from app.api.http.routers import content_generation, recommendations
 
 
 logging.basicConfig(
@@ -36,3 +36,4 @@ async def health_check():
 
 # HTTP routers
 app.include_router(content_generation.router, prefix="/api/v1")
+app.include_router(recommendations.router, prefix="/api/v1")

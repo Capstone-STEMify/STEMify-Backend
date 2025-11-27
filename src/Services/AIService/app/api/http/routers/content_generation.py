@@ -7,6 +7,7 @@ import logging
 
 import grpc
 from fastapi import APIRouter, Depends, HTTPException, status
+from openai import AuthenticationError as OpenAIAuthenticationError
 
 from app.api.http.dependencies import get_content_generation_service
 from app.features.content_generation.models import (
@@ -42,6 +43,16 @@ async def generate_lesson_section(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error),
+        ) from error
+    except OpenAIAuthenticationError as error:
+        logger.error(
+            "LLM API authentication failed",
+            extra={"lesson_id": body.lesson_id},
+            exc_info=error,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="LLM API authentication failed. Please check API key configuration.",
         ) from error
     except grpc.aio.AioRpcError as error:
         logger.exception(

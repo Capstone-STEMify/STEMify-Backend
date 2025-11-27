@@ -4,9 +4,19 @@ Dependency injection for services
 """
 
 from functools import lru_cache
+from typing import Optional
+
 from app.core.llm.client import LLMClient
 from app.core.llm.providers.openai_provider import OpenAIProvider
+from app.core.rag.ingestion_pipeline import IngestionPipeline
+from app.core.rag.document_processor import DocumentProcessor
+from app.core.embedding.pipeline import EmbeddingPipeline
+from app.core.graph.builder import GraphBuilder
+from app.core.graph.client import GraphClient
+from app.core.graph.monitor import GraphMonitor
+from app.core.vector_store.client import VectorStoreClient
 from app.features.content_generation.service import ContentGenerationService
+from app.features.recommendations.service import RecommendationsService
 from app.infrastructure.config.settings import settings
 from app.infrastructure.data.grpc_lesson_repository import GrpcLessonRepository
 from app.infrastructure.data.mock_lesson_repository import MockLessonRepository
@@ -29,10 +39,46 @@ def get_lesson_repository() -> LessonRepository:
 
 @lru_cache(maxsize=1)
 def get_llm_client() -> LLMClient:
-    """Provide configured LLM client for remote generation."""
-    api_key = settings.DEEPSEEK_API_KEY or settings.OPENAI_API_KEY
-    base_url = settings.DEEPSEEK_BASE_URL if settings.DEEPSEEK_API_KEY else settings.OPENAI_BASE_URL
-    model = settings.DEEPSEEK_MODEL if settings.DEEPSEEK_API_KEY else settings.LLM_MODEL
+    """
+    Priority: DeepSeek 
+    """
+    import logging
+    logger = logging.getLogger(__name__)
+    
+    # Check DeepSeek
+    use_deepseek = (
+        settings.DEEPSEEK_API_KEY is not None 
+        and settings.DEEPSEEK_API_KEY.strip() != ""
+    )
+    
+    if use_deepseek:
+        api_key = settings.DEEPSEEK_API_KEY
+        base_url = settings.DEEPSEEK_BASE_URL
+        model = settings.DEEPSEEK_MODEL
+        logger.info(
+            "Using DeepSeek provider",
+            extra={"base_url": base_url, "model": model}
+        )
+    else:
+        # Fallback to OpenAI
+        use_openai = (
+            settings.OPENAI_API_KEY is not None 
+            and settings.OPENAI_API_KEY.strip() != ""
+        )
+        
+        if use_openai:
+            api_key = settings.OPENAI_API_KEY
+            base_url = settings.OPENAI_BASE_URL
+            model = settings.LLM_MODEL
+            logger.info(
+                "Using OpenAI provider",
+                extra={"base_url": base_url, "model": model}
+            )
+        else:
+            logger.warning("No LLM API key configured. LLM features will be unavailable.")
+            api_key = None
+            base_url = None
+            model = None
 
     remote_provider = None
     if api_key:
@@ -53,4 +99,46 @@ def get_content_generation_service() -> ContentGenerationService:
     return ContentGenerationService(
         lesson_repository=get_lesson_repository(),
         llm_client=get_llm_client(),
+    )
+
+
+@lru_cache(maxsize=1)
+def get_ingestion_pipeline() -> Optional[IngestionPipeline]:
+    """
+    Provide ingestion pipeline for RAG-based analysis.
+    Returns None if RAG features are disabled or unavailable.
+    """
+    try:
+        document_processor = DocumentProcessor()
+        embedding_pipeline = EmbeddingPipeline()
+        graph_client = GraphClient()
+        monitor = GraphMonitor(
+            log_level=settings.GRAPH_MONITOR_LOG_LEVEL,
+            enable_detection=settings.GRAPH_CONFLICT_DETECTION,
+        )
+        graph_builder = GraphBuilder(graph_client, monitor)
+        vector_store = VectorStoreClient()
+        
+        return IngestionPipeline(
+            document_processor=document_processor,
+            embedding_pipeline=embedding_pipeline,
+            graph_builder=graph_builder,
+            vector_store=vector_store,
+            graph_client=graph_client,
+        )
+    except Exception as e:
+        # RAG is optional
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.warning(f"Failed to initialize ingestion pipeline: {e}. Continuing without RAG.")
+        return None
+
+
+@lru_cache(maxsize=1)
+def get_recommendations_service() -> RecommendationsService:
+    """Dependency for recommendations service."""
+    ingestion_pipeline = get_ingestion_pipeline()
+    return RecommendationsService(
+        llm_client=get_llm_client(),
+        ingestion_pipeline=ingestion_pipeline,
     )
