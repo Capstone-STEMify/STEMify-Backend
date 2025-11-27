@@ -6,11 +6,10 @@ namespace Resource.Application.Commands.Content
 {
     public class CreateContentCommand : IRequest<ContentResponse>
     {
-        public ContentType ContentType { get; set; }
+        public Domain.Enums.ContentType ContentType { get; set; }
         public string ContentBody { get; set; }
         public string FileName { get; set; }
         public byte[] FileBytes { get; set; }
-        public ContentStatus Status { get; set; }
         public int SectionId { get; set; }
     }
 
@@ -18,8 +17,6 @@ namespace Resource.Application.Commands.Content
     {
         public CreateContentCommandValidator()
         {
-            RuleFor(x => x.Status).IsInEnum().WithMessage("Status must be a valid enum value.");
-
             RuleFor(x => x.ContentType)
                 .IsInEnum()
                 .WithMessage("ContentType must be a valid enum value.");
@@ -38,16 +35,16 @@ namespace Resource.Application.Commands.Content
                             ? Path.GetExtension(command.FileName.Trim())?.ToLowerInvariant()
                             : null;
 
-                        if (command.ContentType == ContentType.Text)
-                        {
-                            if (
-                                !string.IsNullOrEmpty(command.FileName)
-                                || (command.FileBytes != null && command.FileBytes.Length > 0)
-                            )
-                            {
-                                context.AddFailure("For Text content, no file should be uploaded.");
-                            }
-                        }
+                        //if (command.ContentType == ContentType.Text)
+                        //{
+                        //    if (
+                        //        !string.IsNullOrEmpty(command.FileName)
+                        //        || (command.FileBytes != null && command.FileBytes.Length > 0)
+                        //    )
+                        //    {
+                        //        context.AddFailure("For Text content, no file should be uploaded.");
+                        //    }
+                        //}
                         //else if (command.ContentType == ContentType.Video)
                         //{
                         //    if (

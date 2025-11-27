@@ -3,6 +3,7 @@ using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Content;
 using Resource.Application.Queries.Content;
+using ServiceStack;
 using Shared.Protos.Resource;
 
 namespace Resource.API.Services
@@ -23,12 +24,11 @@ namespace Resource.API.Services
         {
             var command = new CreateContentCommand
             {
-                ContentType = request.ContentType,
+                ContentType = request.ContentType.ToEnumOrDefault(Domain.Enums.ContentType.Text),
                 ContentBody = request.ContentBody,
                 FileName = request.FileName,
                 FileBytes = request.File?.ToByteArray(),
                 SectionId = request.SectionId,
-                Status = request.Status,
             };
 
             var result = await _mediator.Send(command);
@@ -59,8 +59,8 @@ namespace Resource.API.Services
             var command = new UpdateContentCommand
             {
                 Id = request.Id,
-                Status = request.Status,
-                ContentType = request.ContentType,
+                Status = string.IsNullOrEmpty(request.Status) ? null : request.Status.ToEnumOrDefault(Domain.Enums.ContentStatus.Published),
+                //ContentType = string.IsNullOrEmpty(request.ContentType) ? null : request.Status.ToEnumOrDefault(Domain.Enums.ContentType.Text),
                 ContentName = request.ContentBody,
                 FileName = request.FileName,
                 FileBytes = request.File?.ToByteArray(),

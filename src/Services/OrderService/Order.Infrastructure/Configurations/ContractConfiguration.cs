@@ -12,7 +12,7 @@ namespace Order.Infrastructure.Configurations
             builder.ToTable("Contracts");
 
             builder.Property(x => x.Name).HasMaxLength(100).IsRequired();
-            builder.Property(x => x.Description).HasMaxLength(255);
+            //builder.Property(x => x.Description).HasMaxLength(255);
 
             builder
                 .Property(e => e.Status)

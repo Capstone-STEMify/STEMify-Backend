@@ -65,21 +65,20 @@ message Content {
 }
 
 message CreateContentRequest {
-    ContentType contentType = 1;
+    string contentType = 1;
     string contentBody = 2;
     string fileName = 3;
     google.protobuf.BytesValue file = 4;
-    ContentStatus status = 5;
-    int32 sectionId = 6;
+    int32 sectionId = 5;
 }
 
 message UpdateContentRequest {
     int32 id = 1;
-    ContentType contentType = 2;
+    string contentType = 2;
     google.protobuf.StringValue contentBody = 3;
     google.protobuf.StringValue fileName = 4;
     google.protobuf.BytesValue file = 5;
-    ContentStatus status = 6;
+    string status = 6;
 }
 
 message GetContentRequest {

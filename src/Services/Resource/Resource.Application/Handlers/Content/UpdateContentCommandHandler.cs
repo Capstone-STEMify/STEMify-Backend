@@ -1,5 +1,4 @@
-﻿using Contracts.Abstractions.Services;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Content;
 using Resource.Application.Common.Interfaces;
 using Shared.Protos.Resource;
@@ -10,15 +9,12 @@ namespace Resource.Application.Handlers.Content
         : IRequestHandler<UpdateContentCommand, ContentResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
-        private readonly ICloudinaryService _cloudinaryService;
 
         public UpdateContentCommandHandler(
-            IResourceUnitOfWork unitOfWork,
-            ICloudinaryService cloudinaryService
+            IResourceUnitOfWork unitOfWork
         )
         {
             _unitOfWork = unitOfWork;
-            _cloudinaryService = cloudinaryService;
         }
 
         public async Task<ContentResponse> Handle(
@@ -57,10 +53,10 @@ namespace Resource.Application.Handlers.Content
             //        duration = 3;
             //    }
             //}
-            if (request.ContentType == ContentType.Text)
-            {
-                fileUrl = "";
-            }
+            //if (request.ContentType == ContentType.Text)
+            //{
+            //    fileUrl = "";
+            //}
 
             var content = await _unitOfWork.Contents.FindByIdAsync(
                 request.Id,
@@ -69,8 +65,9 @@ namespace Resource.Application.Handlers.Content
             if (content == null)
                 throw new KeyNotFoundException($"Content with ID {request.Id} not found.");
 
-            content.Status = (Domain.Enums.ContentStatus)(int)request.Status;
-            content.ContentType = (Domain.Enums.ContentType)(int)request.ContentType;
+            //content.Status = request.Status;
+            if (request.Status != null)
+                content.Status = request.Status.Value;
             if (!string.IsNullOrEmpty(request.ContentName))
                 content.ContentBody = request.ContentName;
             if (!string.IsNullOrEmpty(request.FileName))

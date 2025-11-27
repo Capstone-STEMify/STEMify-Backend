@@ -1,5 +1,4 @@
-﻿using Contracts.Abstractions.Services;
-using MediatR;
+﻿using MediatR;
 using Resource.Application.Commands.Content;
 using Resource.Application.Common.Interfaces;
 using Shared.Protos.Resource;
@@ -10,15 +9,12 @@ namespace Resource.Application.Handlers.Content
         : IRequestHandler<CreateContentCommand, ContentResponse>
     {
         private readonly IResourceUnitOfWork _unitOfWork;
-        private readonly ICloudinaryService _cloudinaryService;
 
         public CreateContentCommandHandler(
-            IResourceUnitOfWork unitOfWork,
-            ICloudinaryService cloudinaryService
+            IResourceUnitOfWork unitOfWork
         )
         {
             _unitOfWork = unitOfWork;
-            _cloudinaryService = cloudinaryService;
         }
 
         public async Task<ContentResponse> Handle(
@@ -26,8 +22,6 @@ namespace Resource.Application.Handlers.Content
             CancellationToken cancellationToken
         )
         {
-            string fileUrl = "";
-            int duration = 0;
             //if (request.ContentType == ContentType.Video)
             //{
             //    if (request.FileBytes != null && request.FileBytes.Length > 0)
@@ -57,18 +51,13 @@ namespace Resource.Application.Handlers.Content
             //        duration = 3;
             //    }
             //}
-            if (request.ContentType == ContentType.Text)
-            {
-                fileUrl = "";
-            }
 
             var content = new Domain.Entities.Content
             {
-                Status = (Domain.Enums.ContentStatus)(int)request.Status,
+                Status = Domain.Enums.ContentStatus.Published,
                 ContentType = (Domain.Enums.ContentType)(int)request.ContentType,
                 ContentBody = request.ContentBody,
                 FileName = request.FileName ?? string.Empty,
-                FileUrl = fileUrl,
                 UploadDate = DateTimeOffset.UtcNow,
                 SectionId = request.SectionId,
             };
