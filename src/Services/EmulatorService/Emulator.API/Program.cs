@@ -3,6 +3,7 @@ using Caching.Cache;
 using Emulator.API.Services;
 using Emulator.Service.Extensions;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using MongoDB.Driver;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +16,35 @@ builder.WebHost.ConfigureKestrel(options =>
     });
 });
 
-builder.AddMongoDBClient("emulator-mongodb");
+
+var mongoConnectionString = builder.Configuration.GetConnectionString("emulator-mongodb");
+if (!string.IsNullOrEmpty(mongoConnectionString) && 
+    !builder.Environment.IsDevelopment() &&
+    (mongoConnectionString.Contains("mongodb.net") || mongoConnectionString.Contains("mongodb+srv://")))
+{
+    if (!mongoConnectionString.Contains("tlsDisableCertificateRevocationCheck"))
+    {
+        var separator = mongoConnectionString.Contains("?") ? "&" : "?";
+        mongoConnectionString = $"{mongoConnectionString}{separator}tlsDisableCertificateRevocationCheck=true";
+        
+        builder.Configuration["ConnectionStrings:emulator-mongodb"] = mongoConnectionString;
+    }
+}
+
+builder.AddMongoDBClient("emulator-mongodb", configureClientSettings: settings =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("emulator-mongodb");
+    if (!string.IsNullOrEmpty(connectionString) && 
+        (connectionString.Contains("mongodb.net") || connectionString.Contains("mongodb+srv://")))
+    {
+        settings.UseTls = true;
+        
+        if (builder.Environment.IsDevelopment())
+        {
+            settings.AllowInsecureTls = false;
+        }
+    }
+});
 
 // Add Service layer services
 builder.Services.AddServiceServices(builder.Configuration);
