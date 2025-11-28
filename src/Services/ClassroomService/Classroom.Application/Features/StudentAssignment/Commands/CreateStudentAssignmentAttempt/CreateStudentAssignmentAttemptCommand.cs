@@ -60,7 +60,7 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
                         .Must(bytes => bytes != null && bytes.Length <= MaxImageBytes)
                         .WithMessage($"File must not exceed {MaxImageBytes / 1024 / 1024} MB.")
                         .Must(bytes => FileTypeHelper.IsDocument(bytes!) || FileTypeHelper.IsVideo(bytes!) || FileTypeHelper.IsImage(bytes!))
-                        .WithMessage("Invalid docs file format.");
+                        .WithMessage("File must be a valid document, image, or video format.");
                 });
             }
         }
