@@ -33,7 +33,15 @@ class GrpcLessonRepository(LessonRepository):
         cert_path: Optional[str] = None,
         authority_override: Optional[str] = None,
     ):
-        self.endpoint = endpoint
+        sanitized_endpoint = endpoint.strip()
+        if sanitized_endpoint.startswith(("http://", "https://")):
+            sanitized_endpoint = sanitized_endpoint.split("://", 1)[1]
+            logger.warning(
+                "Removed protocol prefix from gRPC endpoint",
+                extra={"original": endpoint, "sanitized": sanitized_endpoint}
+            )
+        
+        self.endpoint = sanitized_endpoint
         self.fallback = fallback
         self.page_size = page_size
         self.use_tls = use_tls
