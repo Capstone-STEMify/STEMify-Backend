@@ -34,7 +34,7 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
 
         private class AssignmentQuestionAttemptCommandValidator : AbstractValidator<AssignmentQuestionAttemptCommand>
         {
-            private const int MaxImageBytes = 5 * 1024 * 1024;
+            private const int MaxImageBytes = 10 * 1024 * 1024;
 
             public AssignmentQuestionAttemptCommandValidator()
             {
@@ -59,7 +59,7 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
                         .WithMessage("File is required.")
                         .Must(bytes => bytes != null && bytes.Length <= MaxImageBytes)
                         .WithMessage($"File must not exceed {MaxImageBytes / 1024 / 1024} MB.")
-                        .Must(bytes => FileTypeHelper.IsDocument(bytes!))
+                        .Must(bytes => FileTypeHelper.IsDocument(bytes!) || FileTypeHelper.IsVideo(bytes!) || FileTypeHelper.IsImage(bytes!))
                         .WithMessage("Invalid docs file format.");
                 });
             }
