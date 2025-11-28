@@ -4,7 +4,7 @@ Sample data for testing - Re-export from mock_classroom_data
 """
 
 from .mock_classroom_data import (
-    get_mock_classroom_data,
+    get_mock_classroom_data_test,
     get_minimal_classroom_data,
     get_topic_focused_data,
     STUDENT_ID_1,
@@ -17,7 +17,7 @@ from .mock_classroom_data import (
 )
 
 __all__ = [
-    "get_mock_classroom_data",
+    "get_mock_classroom_data_test",
     "get_minimal_classroom_data",
     "get_topic_focused_data",
     "STUDENT_ID_1",

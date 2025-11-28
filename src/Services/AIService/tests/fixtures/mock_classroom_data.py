@@ -64,7 +64,7 @@ def get_mock_lec_sec_data() -> Dict[str, Any]:
   ]
     }
 
-def get_mock_classroom_data() -> Dict[str, Any]:
+def get_mock_classroom_data_test() -> Dict[str, Any]:
     """
     Generate complete mock classroom data with all required fields
     """
@@ -1020,7 +1020,7 @@ def get_topic_focused_data() -> Dict[str, Any]:
     """
     Generate data focused on topic analysis (for testing weak topics detection)
     """
-    data = get_mock_classroom_data()
+    data = get_mock_classroom_data_test()
     
     # Add more quiz attempts with different topics
     data["quizzes"]["quiz_attempts"].extend([

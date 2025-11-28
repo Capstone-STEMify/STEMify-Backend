@@ -15,7 +15,7 @@ from app.core.reranker import create_reranker, RelevanceFilter
 from app.core.reranker.cross_encoder_reranker import CrossEncoderReranker
 from app.core.rag.document_processor import DocumentProcessor
 from app.core.embedding.pipeline import EmbeddingPipeline
-from tests.fixtures.mock_classroom_data import get_mock_classroom_data
+from tests.fixtures.mock_classroom_data import get_mock_classroom_data_test
 from app.infrastructure.config.settings import settings
 import numpy as np
 
@@ -134,7 +134,7 @@ async def test_reranker_with_classroom_data():
     
     # Load mock classroom data
     print("\n1. Loading mock classroom data...")
-    classroom_data = get_mock_classroom_data()
+    classroom_data = get_mock_classroom_data_test()
     print(f"   ✓ Loaded data for: {classroom_data['classroom']['name']}")
     print(f"   ✓ Students: {len(classroom_data['students'])}")
     print(f"   ✓ Quiz attempts: {len(classroom_data['quizzes']['quiz_attempts'])}")
@@ -388,7 +388,7 @@ async def test_reranker_comparison():
     print("=" * 60)
     
     # Load data
-    classroom_data = get_mock_classroom_data()
+    classroom_data = get_mock_classroom_data_test()
     
     # Create reranker
     reranker = create_reranker("local")

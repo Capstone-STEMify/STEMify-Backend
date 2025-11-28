@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from app.core.reranker import create_reranker, RelevanceFilter
 from app.core.rag.document_processor import DocumentProcessor
 from app.core.embedding.pipeline import EmbeddingPipeline
-from tests.fixtures.mock_classroom_data import get_mock_classroom_data
+from tests.fixtures.mock_classroom_data import get_mock_classroom_data_test
 from app.infrastructure.config.settings import settings
 import numpy as np
 
@@ -70,7 +70,7 @@ async def test_relevance_filter():
     print("=" * 60)
     
     # Load data
-    classroom_data = get_mock_classroom_data()
+    classroom_data = get_mock_classroom_data_test()
     query = "Which students are struggling with physics topics?"
     
     print(f"\nQuery: {query}")
