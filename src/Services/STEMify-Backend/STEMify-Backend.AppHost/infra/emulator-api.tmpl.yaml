@@ -37,7 +37,7 @@ properties:
             value: http://+:5009
           - name: RabbitMq__Url
             value: {{ .Env.RABBITMQ_URL }}
-          - name: MongoDb__ConnectionString
+          - name: ConnectionStrings__emulator-mongodb
             value: {{ if .Env.MONGODB_CONNECTION_STRING }}{{ .Env.MONGODB_CONNECTION_STRING }}{{ else }}mongodb://root:mongopw@mongo{{ end }}
           - name: MongoDb__DatabaseName
             value: {{ if .Env.EMULATOR_MONGODB_DATABASE }}{{ .Env.EMULATOR_MONGODB_DATABASE }}{{ else }}stemify_emulator{{ end }}
