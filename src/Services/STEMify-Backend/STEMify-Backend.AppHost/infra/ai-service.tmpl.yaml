@@ -27,7 +27,7 @@ properties:
           - name: PYTHONDONTWRITEBYTECODE
             value: "1"
           - name: RESOURCE_GRPC_ENDPOINT
-            value: {{ if .Env.RESOURCE_GRPC_ENDPOINT }}{{ .Env.RESOURCE_GRPC_ENDPOINT }}{{ else }}resource-api.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}{{ end }}
+            value: {{ if .Env.RESOURCE_GRPC_ENDPOINT }}{{ .Env.RESOURCE_GRPC_ENDPOINT }}{{ else }}resource-api:5082{{ end }}
           - name: RESOURCE_GRPC_USE_TLS
             value: {{ if .Env.RESOURCE_GRPC_USE_TLS }}{{ .Env.RESOURCE_GRPC_USE_TLS }}{{ else }}false{{ end }}
           - name: RESOURCE_GRPC_CERT_PATH

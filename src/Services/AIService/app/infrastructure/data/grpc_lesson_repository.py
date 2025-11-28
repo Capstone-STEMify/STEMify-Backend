@@ -40,6 +40,11 @@ class GrpcLessonRepository(LessonRepository):
                 "Removed protocol prefix from gRPC endpoint",
                 extra={"original": endpoint, "sanitized": sanitized_endpoint}
             )
+        if ":" not in sanitized_endpoint:
+            logger.warning(
+                "gRPC endpoint missing port number. gRPC may use default port.",
+                extra={"endpoint": sanitized_endpoint}
+            )
         
         self.endpoint = sanitized_endpoint
         self.fallback = fallback
@@ -74,7 +79,18 @@ class GrpcLessonRepository(LessonRepository):
         )
 
         try:
-            lesson_proto = await self._fetch_lesson(int(lesson_id))
+            lesson_id_int = int(lesson_id)
+        except (ValueError, TypeError) as e:
+            error_msg = f"Invalid lesson_id format: '{lesson_id}'. Expected a numeric value."
+            logger.error(error_msg, extra={"lesson_id": lesson_id})
+            if self.fallback:
+                logger.warning("Falling back to mock repository due to invalid lesson_id.")
+                self._last_call_used_fallback = True
+                return await self.fallback.get_lesson_with_sections()
+            raise ValueError(error_msg) from e
+
+        try:
+            lesson_proto = await self._fetch_lesson(lesson_id_int)
             sections = await self._fetch_sections(lesson_proto.id)
             logger.info(
                 "Successfully retrieved lesson and sections via gRPC",
@@ -82,10 +98,27 @@ class GrpcLessonRepository(LessonRepository):
             )
             return self._map_to_dto(lesson_proto, sections)
         except grpc.aio.AioRpcError as error:
+            error_details = {
+                "lesson_id": lesson_id,
+                "endpoint": self.endpoint,
+                "status_code": error.code().name if hasattr(error.code(), 'name') else str(error.code()),
+                "status_value": error.code().value[0] if hasattr(error.code(), 'value') else None,
+                "details": error.details(),
+                "use_tls": self.use_tls,
+            }
             logger.exception(
                 "gRPC error fetching lesson",
-                extra={"lesson_id": lesson_id, "endpoint": self.endpoint},
+                extra=error_details,
             )
+            
+            if error.code() == grpc.StatusCode.UNAVAILABLE:
+                logger.error(
+                    f"gRPC service unavailable. Endpoint: {self.endpoint}. "
+                    f"This may indicate: 1) Service is not running, 2) Network connectivity issue, "
+                    f"3) Port not accessible, 4) DNS resolution failure.",
+                    extra=error_details
+                )
+            
             if self.fallback:
                 logger.warning("Falling back to mock repository due to gRPC error.")
                 self._last_call_used_fallback = True
