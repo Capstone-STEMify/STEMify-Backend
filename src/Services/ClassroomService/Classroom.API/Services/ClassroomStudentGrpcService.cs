@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Features.Classrooms.Commands.CreateClassroomStudent;
 using Classroom.Application.Features.Classrooms.Commands.DeleteClassroomStudent;
+using Classroom.Application.Features.ClassroomStudents.GetClassroomStudentById;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using MediatR;
@@ -34,6 +35,17 @@ namespace Classroom.API.Services
             };
             await _mediator.Send(command);
             return new Empty();
+        }
+
+        public override async Task<GrpcClassroomStudentResponse> GetClassroomStudentById(GetClassroomStudentByIdRequest request, ServerCallContext context)
+        {
+            
+            var command = new GetClassroomStudentByIdQuery
+            {
+                ClassroomId = request.ClassroomId,
+                StudentId = request.StudentId
+            };
+            return await _mediator.Send(command);
         }
     }
 }

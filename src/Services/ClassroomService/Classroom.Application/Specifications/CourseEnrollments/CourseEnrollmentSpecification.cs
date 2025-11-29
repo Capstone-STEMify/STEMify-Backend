@@ -6,12 +6,15 @@ namespace Classroom.Application.Specifications.CourseEnrollments
 {
     public class GetLatestActiveCourseEnrollmentSpecification : Specification<CourseEnrollment>
     {
-        public GetLatestActiveCourseEnrollmentSpecification(Guid studentId, int courseId, int? curriculumEnrollmentId = null)
+        public GetLatestActiveCourseEnrollmentSpecification(
+            Guid studentId, int courseId, int? curriculumEnrollmentId = null, int? classroomId = null)
         {
             Query
                 .Where(e => e.StudentId == studentId
                          && e.CourseId == courseId
                          && (curriculumEnrollmentId.HasValue ? e.CurriculumEnrollmentId == curriculumEnrollmentId : e.CurriculumEnrollmentId == null)
+                         // TODO: re-enable classroom filtering when courseEnrollment has ClassroomId
+                         //&& (classroomId.HasValue ? e.ClassroomId == classroomId : e.ClassroomId == null)
                          && e.Status != EnrollmentStatus.Unenrolled)
                 .OrderByDescending(e => e.EnrolledAt);
         }
