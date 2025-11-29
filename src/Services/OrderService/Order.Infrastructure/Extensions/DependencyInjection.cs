@@ -95,6 +95,7 @@ namespace Order.Infrastructure.Extensions
 
             services.AddScoped<IGrpcClassroomClient, GrpcClassroomClient>();
             services.AddScoped<IGrpcCurriculumEnrollmentClient, GrpcCurriculumEnrollmentClient>();
+            services.AddScoped<IGrpcCourseEnrollmentClient, GrpcCourseEnrollmentClient>();
             services.AddScoped<IGrpcCertificateClient, GrpcCertificateClient>();
             services.AddScoped<IGrpcQuizAttemptClient, GrpcQuizAttemptClient>();
             // Register repositories

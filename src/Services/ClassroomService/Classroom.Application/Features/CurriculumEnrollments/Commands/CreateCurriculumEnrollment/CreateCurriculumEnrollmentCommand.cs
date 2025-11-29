@@ -9,6 +9,5 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
         public Guid StudentId { get; set; }
         public int CurriculumId { get; set; }
         public EnrollmentStatus Status { get; set; }
-        public int? ClassroomId { get; set; }
     }
 }

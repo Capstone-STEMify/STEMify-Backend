@@ -105,8 +105,8 @@ message ClassroomStatisticModel {
     string name = 2;
     double passRate = 3;
     double averageScore = 4;
-    string curriculumCode = 5;
-    string curriculumTitle = 6;
+    string courseCode = 5;
+    string courseTitle = 6;
 }
 
 message CreateOrganizationRequest {
