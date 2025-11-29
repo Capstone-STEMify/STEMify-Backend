@@ -227,14 +227,12 @@ namespace STEMifyBackend.AppHost.Extensions
             // ConfigureObservability(cartApiService);
            
             IResourceBuilder<IResourceWithConnectionString>? emulatorMongoDbReference = null;
-            if (!builder.Environment.IsDevelopment())
-            {
-                var mongo = builder.AddMongoDB("mongo")
+            
+                var mongo = builder.AddMongoDB("emulator-mongodb")
                                    .WithLifetime(ContainerLifetime.Persistent);
                 
                 var emulatorMongoDb = mongo.AddDatabase("stemify-emulator");
                 emulatorMongoDbReference = emulatorMongoDb;
-            }
             
 
             var emulatorApiService = builder

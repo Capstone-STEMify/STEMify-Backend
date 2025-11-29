@@ -154,7 +154,7 @@ class RecommendationsService:
         if request.force_mock or request.classroom_id is None:
             logger.info("Using mock classroom data")
             # Import here to avoid circular dependencies
-            from tests.fixtures.mock_classroom_data import get_mock_classroom_data
+            from app.infrastructure.data.fixtures.mock_classroom_data import get_mock_classroom_data
             
             data = get_mock_classroom_data()
             
@@ -178,7 +178,7 @@ class RecommendationsService:
         logger.warning(
             f"Classroom repository not implemented, using mock data for classroom_id={request.classroom_id}"
         )
-        from tests.fixtures.mock_classroom_data import get_mock_classroom_data
+        from app.infrastructure.data.fixtures.mock_classroom_data import get_mock_classroom_data
         
         return get_mock_classroom_data()
 
