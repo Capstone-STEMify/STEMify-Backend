@@ -22,7 +22,6 @@ namespace Resource.Infrastructure.Configurations
                 .HasDefaultValue(AssignmentQuestionType.Text);
 
             builder.Property(x => x.Content)
-                .HasMaxLength(255)
                 .IsRequired();
 
             builder.Property(x => x.OrderIndex)

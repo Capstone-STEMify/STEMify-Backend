@@ -328,8 +328,8 @@ public partial class ResourceDbContext : DbContext
 
             entity.Property(e => e.TimeLimitInMinutes).IsRequired(false);
 
-            entity.Property(e => e.Description).IsRequired(false).HasMaxLength(255);
-            entity.Property(e => e.Title).IsRequired(true).HasMaxLength(100);
+            entity.Property(e => e.Description).IsRequired(false);
+            entity.Property(e => e.Title).IsRequired(true);
         });
 
         modelBuilder.Entity<Question>(entity =>
@@ -344,9 +344,9 @@ public partial class ResourceDbContext : DbContext
                 .HasConversion<string>()
                 .HasMaxLength(20);
 
-            entity.Property(e => e.Content).IsRequired(true).HasMaxLength(255);
-            entity.Property(e => e.AnswerExplanation).IsRequired(false).HasMaxLength(255);
-            entity.Property(e => e.FileUrl).IsRequired(false).HasMaxLength(255);
+            entity.Property(e => e.Content).IsRequired(true);
+            entity.Property(e => e.AnswerExplanation).IsRequired(false);
+            entity.Property(e => e.FileUrl).IsRequired(false);
         });
 
         modelBuilder.Entity<Answer>(entity =>
@@ -354,7 +354,7 @@ public partial class ResourceDbContext : DbContext
             entity.HasKey(e => e.Id);
 
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
-            entity.Property(e => e.Content).IsRequired(true).HasMaxLength(255);
+            entity.Property(e => e.Content).IsRequired(true);
             entity.Property(e => e.IsCorrect).HasDefaultValue(false);
         });
     }

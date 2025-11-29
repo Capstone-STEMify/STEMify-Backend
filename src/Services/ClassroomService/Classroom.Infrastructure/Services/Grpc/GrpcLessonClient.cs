@@ -37,8 +37,20 @@ namespace Classroom.Infrastructure.Services.Grpc
                 Id = response.Id,
                 Title = response.Title,
                 SectionIds = response.SectionIds,
+                OrderIndex = response.OrderIndex,
             };
             return lessonModel;
+        }
+
+        public async Task<PagedLessonList> GetLessonsAsync(QueryLessonsRequest request)
+        {
+            _logger.LogInformation("Calling GRPC Service to get lessons with request: {@request}", request);
+
+            var response = await _client.QueryLessonsAsync(request);
+
+            _logger.LogInformation("Received {count} lessons from GRPC Service", response.Items.Count);
+
+            return response;
         }
     }
 }
