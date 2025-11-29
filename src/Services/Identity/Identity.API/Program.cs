@@ -64,18 +64,16 @@ builder.Services.AddControllers();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
 builder.Services.AddEndpointsApiExplorer();
+
+builder.Services.AddGrpcSwagger();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc(
-        "v1",
-        new()
-        {
-            Title = "STEMify Identity API",
-            Version = "v1",
-            Description = "APIs for Teacher and Student management",
-        }
-    );
-
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "Identity Service API",
+        Version = "v1",
+        Description = "gRPC service with HTTP/JSON transcoding"
+    });
     c.AddSecurityDefinition(
         "Bearer",
         new Microsoft.OpenApi.Models.OpenApiSecurityScheme
@@ -222,8 +220,10 @@ app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "STEMify Identity API v1");
-    c.RoutePrefix = string.Empty; // Swagger at root
+    c.RoutePrefix = "swagger";
 });
+
+
 
 app.MapGrpcService<UserGrpcService>();
 app.MapGrpcService<JobRoleGrpcService>();

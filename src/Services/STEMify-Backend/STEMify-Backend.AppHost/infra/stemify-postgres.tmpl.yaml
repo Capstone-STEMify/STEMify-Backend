@@ -24,9 +24,16 @@ properties:
       - name: postgres-password
         value: '{{ .Env.POSTGRES_PASSWORD }}'
   template:
+    volumes:
+      - name: postgres-data
+        storageType: AzureFile
+        storageName: {{ .Env.AZURE_STORAGE_ACCOUNT_NAME | default "stemifypostgresdata" }}
     containers:
       - image: {{ .Image }}
         name: stemify-postgres
+        volumeMounts:
+          - volumeName: postgres-data
+            mountPath: /var/lib/postgresql/data
         env:
           - name: AZURE_CLIENT_ID
             value: {{ .Env.MANAGED_IDENTITY_CLIENT_ID }}
