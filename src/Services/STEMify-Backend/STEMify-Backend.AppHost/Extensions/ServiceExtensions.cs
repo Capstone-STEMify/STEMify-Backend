@@ -6,7 +6,18 @@ namespace STEMifyBackend.AppHost.Extensions
     {
         public static IDistributedApplicationBuilder AddApplicationServices(this IDistributedApplicationBuilder builder)
         {
+            // Create data directory for Postgres persistence (relative to AppHost project)
+            var postgresDataPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "STEMify",
+                "postgres-data");
+
+            // Ensure directory exists
+            Directory.CreateDirectory(postgresDataPath);
+
             var postgres = builder.AddPostgres("stemify-postgres");
+            if (builder.Environment.IsDevelopment())
+                postgres.WithBindMount(postgresDataPath, "/var/lib/postgresql/data", isReadOnly: false);
 
             var identityDb = postgres.AddDatabase("stemifyidentity");
 

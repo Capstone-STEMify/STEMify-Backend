@@ -158,17 +158,17 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                 user.Id, request.Email);
         }
 
-        // 4. Check if OrganizationUser already exists
-        var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
-            user.Id, request.OrganizationId, cancellationToken);
+        // 4. Check if OrganizationUser already exists for this specific subscription
+        var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAndSubscriptionAsync(
+            user.Id, 
+            request.OrganizationId, 
+            subscriptionOrderIdToUse, 
+            cancellationToken);
         
         if (existingOrgUser != null)
         {
-            _logger.LogWarning(
-                "OrganizationUser already exists for UserId {UserId} in Organization {OrganizationId}",
-                user.Id, request.OrganizationId);
-            throw new InvalidOperationException(
-                $"User {request.Email} is already a member of this organization");
+                        throw new InvalidOperationException(
+                $"User {request.Email} already has an invitation/membership for subscription {subscriptionOrderIdToUse} in this organization");
         }
 
         // 5. Reserve license (Status = Pending)

@@ -27,26 +27,30 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                 request.PageSize);
         }
 
-        // Get all organization users (we need all to group properly)
-        // For better performance with large datasets, we could optimize this later
-        var allOrganizationUsers = await _organizationUserRepository.GetByOrganizationAsync(
+        var (userIds, totalUniqueUsers) = await _organizationUserRepository.GetDistinctUserIdsByOrganizationAsync(
             request.OrganizationId,
             request.ActiveOnly,
-            pageNumber: 1,
-            pageSize: int.MaxValue, // Get all to group properly
+            request.PageNumber,
+            request.PageSize,
             cancellationToken);
 
-        // Get total unique user count for pagination
-        var uniqueUserIds = allOrganizationUsers
-            .Where(ou => ou.User != null)
-            .Select(ou => ou.UserId)
-            .Distinct()
-            .ToList();
+        if (userIds.Count == 0)
+        {
+            return new PagedResult<OrganizationUserGroupedDto>(
+                Enumerable.Empty<OrganizationUserGroupedDto>(),
+                totalUniqueUsers,
+                request.PageNumber,
+                request.PageSize);
+        }
 
-        var totalUniqueUsers = uniqueUserIds.Count;
 
-        // Group by UserId
-        var groupedByUser = allOrganizationUsers
+        var organizationUsers = await _organizationUserRepository.GetSubscriptionsForUsersAsync(
+            request.OrganizationId,
+            userIds,
+            request.ActiveOnly,
+            cancellationToken);
+
+        var groupedByUser = organizationUsers
             .Where(ou => ou.User != null)
             .GroupBy(ou => ou.UserId)
             .Select(g =>
@@ -82,22 +86,16 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                         StudentMajor = ou.StudentMajor,
                         TeacherSpecialization = ou.TeacherSpecialization
                     })
-                    .OrderByDescending(s => s.JoinedAt) // Most recent subscription first
+                    .OrderByDescending(s => s.JoinedAt)
                     .ToList()
                 };
             })
-            .OrderBy(u => u.FullName) // Sort by name
+            .OrderBy(u => u.FullName)
             .ThenBy(u => u.Email)
             .ToList();
 
-        // Apply pagination on grouped users
-        var paginatedUsers = groupedByUser
-            .Skip((request.PageNumber - 1) * request.PageSize)
-            .Take(request.PageSize)
-            .ToList();
-
         return new PagedResult<OrganizationUserGroupedDto>(
-            paginatedUsers,
+            groupedByUser,
             totalUniqueUsers,
             request.PageNumber,
             request.PageSize);
