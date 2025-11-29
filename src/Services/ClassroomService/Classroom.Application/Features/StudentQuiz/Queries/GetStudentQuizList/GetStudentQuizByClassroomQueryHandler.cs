@@ -177,6 +177,7 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
                     StudentId = sq.StudentId,
                     StudentName = student?.Name ?? "Unknown",
                     ImageUrl = student?.ImageUrl ?? "",
+                    CompletedAt = latestAttempt?.CompletedAt?.ToString("o") ?? "",
                     TotalScore = (long?)sq.FinalScore,
                     Status = sq.Status.ToString(),
                     TotalCorrectAnswers = totalCorrect,

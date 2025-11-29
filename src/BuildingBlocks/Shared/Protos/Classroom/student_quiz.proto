@@ -73,15 +73,15 @@ message GrpcStudentStatisticResponse {
   string studentId = 1;
   string studentName = 2;
   google.protobuf.StringValue imageUrl = 3;
-
   google.protobuf.Int64Value totalScore = 4;                 
   string status = 5;               
   int32 totalCorrectAnswers = 6;
   int32 totalIncorrectAnswers = 7;
   int32 totalSkipAnswers = 8;
   int32 totalAnswers = 9;
+  string completedAt = 10;
 
-  repeated GrpcQuestionResultResponse questionResults = 10; 
+  repeated GrpcQuestionResultResponse questionResults = 11; 
 }
 
 message GrpcQuestionStatisticResponse {
