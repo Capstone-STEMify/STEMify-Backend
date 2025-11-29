@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
+using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Features.StudentProgress.Commands.CreateLessonProgress;
 using Classroom.Application.Models.EnrollmentModels;
@@ -9,6 +10,7 @@ using EventBus.Messages;
 using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Shared.Protos.Resource;
 
 namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourseEnrollment
 {
@@ -20,6 +22,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
         private readonly ICourseCacheService _courseCache;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly IMediator _mediator;
+        private readonly IGrpcLessonClient _grpcLessonClient;
         private readonly ILogger<CreateCourseEnrollmentCommandHandler> _logger;
 
         public CreateCourseEnrollmentCommandHandler(
@@ -28,6 +31,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
             IPublishEndpoint publishEndpoint,
             ICourseCacheService courseCache,
             IMediator mediator,
+            IGrpcLessonClient grpcLessonClient,
             ILogger<CreateCourseEnrollmentCommandHandler> logger
         )
         {
@@ -38,6 +42,8 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
                 publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
             _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _grpcLessonClient =
+                grpcLessonClient ?? throw new ArgumentNullException(nameof(grpcLessonClient));
         }
 
         public async Task<CourseEnrollmentModel> Handle(
@@ -97,15 +103,42 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
             //    }, ct);
             //});
 
-            foreach (var lesson in course.Lessons)
+            //foreach (var lesson in course.Lessons)
+            //{
+            //    await _mediator.Send(new CreateLessonProgressCommand
+            //    {
+            //        CourseEnrollmentId = courseEnrollment.Id,
+            //        LessonId = lesson.Id,
+            //        Status = ProgressStatus.InProgress
+            //    });
+            //}
+            // Sort lessons by orderIndex
+
+            var queryLessonRequest = new QueryLessonsRequest
             {
+                CourseId = course.Id,
+                PageNumber = 1,
+                PageSize = 1000,
+                Status = "Published"
+            };
+            var response = await _grpcLessonClient.GetLessonsAsync(queryLessonRequest);
+
+            bool isFirstLesson = true;
+
+            foreach (var lesson in response.Items.OrderBy(x => x.OrderIndex))
+            {
+                var status = isFirstLesson ? ProgressStatus.InProgress : ProgressStatus.Locked;
+
                 await _mediator.Send(new CreateLessonProgressCommand
                 {
                     CourseEnrollmentId = courseEnrollment.Id,
                     LessonId = lesson.Id,
-                    Status = ProgressStatus.InProgress
+                    Status = status
                 });
+
+                isFirstLesson = false;
             }
+
 
             var enrollmentModel = courseEnrollment.ToEnrollmentModel(course);
 
