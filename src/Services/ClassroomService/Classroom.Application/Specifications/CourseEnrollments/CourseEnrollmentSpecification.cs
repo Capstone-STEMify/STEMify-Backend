@@ -13,8 +13,7 @@ namespace Classroom.Application.Specifications.CourseEnrollments
                 .Where(e => e.StudentId == studentId
                          && e.CourseId == courseId
                          && (curriculumEnrollmentId.HasValue ? e.CurriculumEnrollmentId == curriculumEnrollmentId : e.CurriculumEnrollmentId == null)
-                         // TODO: re-enable classroom filtering when courseEnrollment has ClassroomId
-                         //&& (classroomId.HasValue ? e.ClassroomId == classroomId : e.ClassroomId == null)
+                         && (classroomId.HasValue ? e.ClassroomId == classroomId : e.ClassroomId == null)
                          && e.Status != EnrollmentStatus.Unenrolled)
                 .OrderByDescending(e => e.EnrolledAt);
         }
