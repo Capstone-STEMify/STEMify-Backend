@@ -15,16 +15,17 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
     {
     }
 
-   
-    public async Task<OrganizationUser?> GetByUserAndOrganizationAsync(
+    public async Task<OrganizationUser?> GetByUserAndOrganizationAndSubscriptionAsync(
         Guid userId,
         int organizationId,
+        int subscriptionOrderId,
         CancellationToken cancellationToken = default)
     {
         return await DbSet
             .Include(ou => ou.User)
             .FirstOrDefaultAsync(ou => ou.UserId == userId
-                && ou.OrganizationId == organizationId,
+                && ou.OrganizationId == organizationId
+                && ou.SubscriptionOrderId == subscriptionOrderId,
                 cancellationToken);
     }
 
@@ -296,5 +297,55 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
             .ToListAsync(cancellationToken);
 
         return (items, totalCount);
+    }
+
+    public async Task<(List<Guid> UserIds, int TotalCount)> GetDistinctUserIdsByOrganizationAsync(
+        int organizationId,
+        bool activeOnly = true,
+        int pageNumber = 1,
+        int pageSize = 100,
+        CancellationToken cancellationToken = default)
+    {
+        var query = DbSet
+            .Where(ou => ou.OrganizationId == organizationId);
+
+        if (activeOnly)
+            query = query.Where(ou => ou.IsActive);
+
+        var totalCount = await query
+            .Select(ou => ou.UserId)
+            .Distinct()
+            .CountAsync(cancellationToken);
+
+        var userIds = await query
+            .GroupBy(ou => ou.UserId)
+            .OrderByDescending(g => g.Max(ou => ou.JoinedAt)) 
+            .Select(g => g.Key)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (userIds, totalCount);
+    }
+
+    public async Task<List<OrganizationUser>> GetSubscriptionsForUsersAsync(
+        int organizationId,
+        List<Guid> userIds,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default)
+    {
+        if (userIds == null || userIds.Count == 0)
+            return new List<OrganizationUser>();
+
+        var query = DbSet
+            .Include(ou => ou.User)
+            .Where(ou => ou.OrganizationId == organizationId && userIds.Contains(ou.UserId));
+
+        if (activeOnly)
+            query = query.Where(ou => ou.IsActive);
+
+        return await query
+            .OrderByDescending(ou => ou.JoinedAt)
+            .ToListAsync(cancellationToken);
     }
 }

@@ -34,8 +34,7 @@ namespace Classroom.Application.Specifications.CourseEnrollments
         {
             Query
             .Where(ce => ce.CourseId == courseId &&
-                         ce.CurriculumEnrollment != null &&
-                         ce.CurriculumEnrollment.ClassroomId == classroomId)
+                         ce.ClassroomId == classroomId)
             .Include(ce => ce.CurriculumEnrollment!)
             .Include(ce => ce.LessonProgress)
                 .ThenInclude(lp => lp.SectionProgress);

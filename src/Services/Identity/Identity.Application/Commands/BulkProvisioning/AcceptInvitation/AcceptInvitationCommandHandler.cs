@@ -93,23 +93,12 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         // 4. Get or create user
         var user = await GetOrCreateUserAsync(request, invitation, cancellationToken);
 
-        // 5. Check if user is already active in organization
-        var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
-            user.Id,
-            invitation.OrganizationId,
-            cancellationToken);
-
-        if (existingOrgUser != null && existingOrgUser.IsActive)
-        {
-            throw new DuplicateOrganizationUserException(user.Id, invitation.OrganizationId);
-        }
-
-        // 6. Get organization name for DTO
+        // 5. Get organization name for DTO
         var organization = await _orderLicenseService.GetOrganizationForBulkProvisioningAsync(
             invitation.OrganizationId,
             cancellationToken);
 
-        // 7. Determine subscription order ID
+        // 6. Determine subscription order ID
         int subscriptionOrderId;
         if (invitation.SubscriptionOrderId.HasValue)
         {
@@ -136,6 +125,18 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
                     "No active subscription found for organization {OrganizationId}. Using default subscriptionOrderId 0",
                     invitation.OrganizationId);
             }
+        }
+
+        // 7. Check if user is already active in organization with this subscription
+        var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAndSubscriptionAsync(
+            user.Id,
+            invitation.OrganizationId,
+            subscriptionOrderId,
+            cancellationToken);
+
+        if (existingOrgUser != null && existingOrgUser.IsActive)
+        {
+            throw new DuplicateOrganizationUserException(user.Id, invitation.OrganizationId);
         }
 
         // 8. Activate reserved license (Pending -> Active) or create new if not reserved

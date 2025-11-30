@@ -57,6 +57,11 @@ service GrpcUser{
             get: "/api/organizations/{organization_id}/admins"
         };
     }
+    rpc GetOrganizationUsers (GetOrganizationUsersRequest) returns (PagedOrganizationUserList) {
+        option (google.api.http) = {
+            get: "/api/organizations/{organization_id}/users"
+        };
+    }
 }
 
 message GrpcUserResponse {
@@ -184,4 +189,46 @@ message OrganizationAdminSummary {
 
 message GetOrganizationAdminsResponse {
     repeated OrganizationAdminSummary admins = 1;
+}
+
+message GetOrganizationUsersRequest {
+    int32 organization_id = 1;
+    bool active_only = 2;
+    int32 page_number = 3;
+    int32 page_size = 4;
+}
+
+message SubscriptionInfo {
+    string organization_user_id = 1;
+    int32 organization_id = 2;
+    string organization_role = 3;
+    string license_type = 4;
+    google.protobuf.StringValue license_assignment_id = 5;
+    int32 subscription_order_id = 6;
+    bool is_active = 7;
+    string joined_at = 8;
+    google.protobuf.StringValue class_id = 9;
+    google.protobuf.StringValue bio = 10;
+    google.protobuf.StringValue student_date_of_birth = 11;
+    google.protobuf.StringValue student_major = 12;
+    google.protobuf.StringValue teacher_specialization = 13;
+}
+
+message OrganizationUserGroupedResponse {
+    string user_id = 1;
+    string email = 2;
+    string user_name = 3;
+    string full_name = 4;
+    string first_name = 5;
+    string last_name = 6;
+    google.protobuf.StringValue last_login_at = 7;
+    repeated SubscriptionInfo subscriptions = 8;
+}
+
+message PagedOrganizationUserList {
+    repeated OrganizationUserGroupedResponse items = 1;
+    int32 total_count = 2;
+    int32 page_number = 3;
+    int32 page_size = 4;
+    int32 total_pages = 5;
 }

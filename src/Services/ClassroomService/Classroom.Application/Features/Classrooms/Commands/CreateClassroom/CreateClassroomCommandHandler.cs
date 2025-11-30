@@ -13,18 +13,18 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly IUserCacheService _userCache;
-        private readonly ICurriculumCacheService _curriculumCache;
+        private readonly ICourseCacheService _courseCache;
         private readonly IGrpcOrganizationSubscriptionOrderClient _grpcOrderClient;
         public CreateClassroomCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             IUserCacheService userCache,
-            ICurriculumCacheService curriculumCache,
+            ICourseCacheService courseCache,
             IGrpcOrganizationSubscriptionOrderClient grpcOrderClient
         )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
-            _curriculumCache = curriculumCache ?? throw new ArgumentNullException(nameof(curriculumCache));
+            _courseCache = courseCache ?? throw new ArgumentNullException(nameof(courseCache));
             _grpcOrderClient = grpcOrderClient ?? throw new ArgumentNullException(nameof(grpcOrderClient));
         }
 
@@ -36,7 +36,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             // Validate and fetch external resources if needed
             // get teacher from cache, if not found in cache, it will call gRPC to identity service
             var teacher = await _userCache.GetByIdAsync(request.TeacherId, cancellationToken);
-            var curriculum = await _curriculumCache.GetByIdAsync(request.CurriculumId, cancellationToken);
+            var course = await _courseCache.GetByIdAsync(request.CourseId, cancellationToken);
             var subscription = await _grpcOrderClient.GetOrganizationSubscriptionByIdAsync(request.OrganizationSubscriptionOrderId);
 
             // validate subscription status
@@ -59,11 +59,6 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             if (!subscription.LicenseAssignmentUserIds.Contains(request.TeacherId.ToString()))
             {
                 throw new ArgumentException("The teacher does not have a license assigned in the organization subscription.");
-            }
-            // validate curriculum is included in the subscription
-            if (!subscription.Curriculums.Any(c => c.Id == request.CurriculumId))
-            {
-                throw new ArgumentException("The curriculum is not included in the organization subscription.");
             }
 
             // Convert the CreateClassroomModel to a Classroom entity
@@ -95,7 +90,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             // Map the Classroom entity to ClassroomModel
             var classroomModel = classroomEntity.ToClassroomModel();
             classroomModel.Teacher = teacher;
-            classroomModel.Curriculum = curriculum;
+            classroomModel.Course = course;
 
             return classroomModel;
         }

@@ -81,6 +81,7 @@ namespace Order.Infrastructure.Extensions
             services.AddConfiguredGrpcClient<GrpcCertificate.GrpcCertificateClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcQuizAttempt.GrpcQuizAttemptClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcCurriculumEnrollment.GrpcCurriculumEnrollmentClient>(grpcClassroomUrl);
+            services.AddConfiguredGrpcClient<GrpcCourseEnrollment.GrpcCourseEnrollmentClient>(grpcClassroomUrl);
 
             services.AddScoped<ICloudinaryService, CloudinaryService>();
 
@@ -95,6 +96,7 @@ namespace Order.Infrastructure.Extensions
 
             services.AddScoped<IGrpcClassroomClient, GrpcClassroomClient>();
             services.AddScoped<IGrpcCurriculumEnrollmentClient, GrpcCurriculumEnrollmentClient>();
+            services.AddScoped<IGrpcCourseEnrollmentClient, GrpcCourseEnrollmentClient>();
             services.AddScoped<IGrpcCertificateClient, GrpcCertificateClient>();
             services.AddScoped<IGrpcQuizAttemptClient, GrpcQuizAttemptClient>();
             // Register repositories

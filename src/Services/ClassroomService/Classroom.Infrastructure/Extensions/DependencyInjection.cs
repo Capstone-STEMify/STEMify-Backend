@@ -102,7 +102,9 @@ namespace Classroom.Infrastructure.Extensions
             services.AddConfiguredGrpcClient<GrpcOrganizationSubscriptionOrderService.GrpcOrganizationSubscriptionOrderServiceClient>(grpcOrderUrl);
             services.AddConfiguredGrpcClient<GrpcAssignmentService.GrpcAssignmentServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<RubricCriterionService.RubricCriterionServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<SectionService.SectionServiceClient>(grpcResourceUrl);
 
+            services.AddScoped<IGrpcSectionClient, GrpcSectionClient>();
             services.AddScoped<IGrpcAssignmentClient, GrpcAssignmentClient>();
             services.AddScoped<IGrpcRubricCriterionClient, GrpcRubricCriterionClient>();
             services.AddScoped<IGrpcCourseClient, GrpcCourseClient>();

@@ -85,14 +85,22 @@ public class PerformanceBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequ
                 // Replace IFormFile with safe metadata
                 if (value is IFormFile formFile)
                 {
-                    safeRequest[property.Name] = new
+                    try
                     {
-                        FileName = formFile.FileName,
-                        Length = formFile.Length,
-                        Name = formFile.Name,
-                        ContentType = GetSafeContentType(formFile),
-                        ContentDisposition = GetSafeContentDisposition(formFile)
-                    };
+                        safeRequest[property.Name] = new
+                        {
+                            FileName = GetSafeFileName(formFile),
+                            Length = GetSafeLength(formFile),
+                            Name = GetSafeName(formFile),
+                            ContentType = GetSafeContentType(formFile),
+                            ContentDisposition = GetSafeContentDisposition(formFile)
+                        };
+                    }
+                    catch
+                    {
+                        // If any property access fails, just log that file exists
+                        safeRequest[property.Name] = new { FileExists = true, Error = "Unable to read file metadata" };
+                    }
                 }
                 else
                 {
@@ -108,11 +116,59 @@ public class PerformanceBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequ
         return safeRequest;
     }
 
-    private static string? GetSafeContentType(IFormFile formFile)
+    private static string? GetSafeContentType(IFormFile? formFile)
     {
+        if (formFile == null)
+            return null;
+
         try
         {
-            return formFile.ContentType;
+            // ContentType getter can throw NullReferenceException if internal state is invalid
+            // Use null-conditional operator and null-coalescing for safety
+            return formFile.ContentType ?? "unknown";
+        }
+        catch (NullReferenceException)
+        {
+            // Internal state of IFormFile may be invalid
+            return null;
+        }
+        catch
+        {
+            // Catch any other exceptions
+            return null;
+        }
+    }
+
+    private static string? GetSafeContentDisposition(IFormFile? formFile)
+    {
+        if (formFile == null)
+            return null;
+
+        try
+        {
+            // ContentDisposition getter can throw NullReferenceException if internal state is invalid
+            return formFile.ContentDisposition;
+        }
+        catch (NullReferenceException)
+        {
+            // Internal state of IFormFile may be invalid
+            return null;
+        }
+        catch
+        {
+            // Catch any other exceptions
+            return null;
+        }
+    }
+
+    private static string? GetSafeFileName(IFormFile? formFile)
+    {
+        if (formFile == null)
+            return null;
+
+        try
+        {
+            return formFile.FileName;
         }
         catch
         {
@@ -120,11 +176,29 @@ public class PerformanceBehaviour<TRequest, TResponse> : IPipelineBehavior<TRequ
         }
     }
 
-    private static string? GetSafeContentDisposition(IFormFile formFile)
+    private static long GetSafeLength(IFormFile? formFile)
     {
+        if (formFile == null)
+            return 0;
+
         try
         {
-            return formFile.ContentDisposition;
+            return formFile.Length;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    private static string? GetSafeName(IFormFile? formFile)
+    {
+        if (formFile == null)
+            return null;
+
+        try
+        {
+            return formFile.Name;
         }
         catch
         {

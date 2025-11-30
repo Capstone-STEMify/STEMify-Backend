@@ -270,15 +270,18 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                             user.Id, row.Email, job.Id);
                     }
 
-                    // Check if OrganizationUser already exists
-                    var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
-                        user.Id, organizationId, cancellationToken);
+                    // Check if OrganizationUser already exists for this specific subscription
+                    var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAndSubscriptionAsync(
+                        user.Id, 
+                        organizationId, 
+                        subscriptionOrderIdToUse, 
+                        cancellationToken);
                     
                     if (existingOrgUser != null)
                     {
                         _logger.LogWarning(
-                            "OrganizationUser already exists for UserId {UserId} in Organization {OrganizationId}. Skipping.",
-                            user.Id, organizationId);
+                            "OrganizationUser already exists for UserId {UserId} in Organization {OrganizationId} with SubscriptionOrderId {SubscriptionOrderId}. Skipping.",
+                            user.Id, organizationId, subscriptionOrderIdToUse);
                         successCount++;
                         success = true;
                         continue;
