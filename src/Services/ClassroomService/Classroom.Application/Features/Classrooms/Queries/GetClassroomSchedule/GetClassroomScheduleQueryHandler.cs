@@ -10,13 +10,13 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
         IRequestHandler<GetClassroomScheduleQuery, GrpcClassroomScheduleResponse>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly IGrpcCurriculumClient _grpcCurriculumClient;
+        private readonly IGrpcCourseClient _grpcCourseClient;
         public GetClassroomScheduleQueryHandler(
             IClassroomUnitOfWork unitOfWork,
-            IGrpcCurriculumClient grpcCurriculumClient)
+            IGrpcCourseClient grpcCourseClient)
         {
             _unitOfWork = unitOfWork;
-            _grpcCurriculumClient = grpcCurriculumClient;
+            _grpcCourseClient = grpcCourseClient;
         }
         public async Task<GrpcClassroomScheduleResponse> Handle(GetClassroomScheduleQuery request, CancellationToken cancellationToken)
         {
@@ -24,18 +24,18 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
             if (classroom == null)
                 throw new NotFoundException("Classroom not found");
 
-            var curriculum = await _grpcCurriculumClient.GetCurriculumByIdAsync(classroom.CurriculumId);
+            var course = await _grpcCourseClient.GetCourseByIdAsync(classroom.CourseId);
 
             // 1. Tính số tuần
             var totalWeeks = (int)Math.Ceiling(
                 (classroom.EndDate.ToDateTime(TimeOnly.MinValue) - classroom.StartDate.ToDateTime(TimeOnly.MinValue)).TotalDays / 7
             );
 
-            // 2. Tổng thời lượng curriculum (gốc, chưa scale)
-            var originalTotalMinutes = curriculum.Duration;
+            // 2. Tổng thời lượng course (gốc, chưa scale)
+            var originalTotalMinutes = course.Duration;
 
             if (originalTotalMinutes <= 0)
-                throw new InvalidOperationException("Curriculum has no valid duration");
+                throw new InvalidOperationException("Course has no valid duration");
 
             // 3. Tính minutesPerWeek
             var minutesPerWeek = (int)Math.Ceiling((double)originalTotalMinutes / totalWeeks);
@@ -43,27 +43,24 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
             // 5. Build courseSchedules
             var courseSchedules = new List<GrpcCourseSchedule>();
             int currentWeek = 1;
-            foreach (var course in curriculum.Courses)
-            {
-                var lessons = course.Lessons
-                    .Select(l => new GrpcLessonSchedule
-                    {
-                        LessonId = l.Id,
-                        LessonTitle = l.Title,
-                        Duration = l.Duration
-                    })
-                    .ToList();
-
-                var(distributed, lastUsedWeek) = DistributeLessonsByWeek(lessons, minutesPerWeek, currentWeek);
-                currentWeek = lastUsedWeek + 1;
-
-                courseSchedules.Add(new GrpcCourseSchedule
+            var lessons = course.Lessons
+                .Select(l => new GrpcLessonSchedule
                 {
-                    CourseId = course.Id,
-                    CourseTitle = course.Title,
-                    ScheduleItems = { distributed }
-                });
-            }
+                    LessonId = l.Id,
+                    LessonTitle = l.Title,
+                    Duration = l.Duration
+                })
+                .ToList();
+
+            var (distributed, lastUsedWeek) = DistributeLessonsByWeek(lessons, minutesPerWeek, currentWeek);
+            currentWeek = lastUsedWeek + 1;
+
+            courseSchedules.Add(new GrpcCourseSchedule
+            {
+                CourseId = course.Id,
+                CourseTitle = course.Title,
+                ScheduleItems = { distributed }
+            });
 
             return new GrpcClassroomScheduleResponse
             {

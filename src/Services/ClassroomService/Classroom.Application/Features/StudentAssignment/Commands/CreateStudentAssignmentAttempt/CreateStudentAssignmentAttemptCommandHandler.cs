@@ -158,7 +158,7 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
                 Status = Domain.Enums.AssignmentAttemptStatus.UnderReview,
                 AttemptNumber = studentAssignment.AttemptCount + 1,
                 TotalScore = 0,
-                TeacherId = studentAssignment.StudentSectionProgress?.LessonProgress?.CourseEnrollment?.CurriculumEnrollment?.Classroom?.TeacherId.ToString() ?? string.Empty,
+                TeacherId = studentAssignment.StudentSectionProgress?.LessonProgress?.CourseEnrollment?.Classroom?.TeacherId.ToString() ?? string.Empty,
                 AssignmentQuestionAttempts = assignmentQuestionAttempts
             };
             await _unitOfWork.AssignmentAttempts.AddAsync(assignmentAttempt, cancellationToken);
