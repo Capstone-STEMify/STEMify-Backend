@@ -29,7 +29,7 @@ namespace Classroom.Application.Specifications.CurriculumEnrollments
         public GetCurriculumEnrollmentByClassroomIdSpecification(int classroomId)
         {
             Query
-                .Where(e => e.ClassroomId == classroomId)
+                .Where(e => e.CourseEnrollments != null && e.CourseEnrollments.Any(ce => ce.ClassroomId == classroomId))
                 .Include(e => e.CourseEnrollments)
                     .ThenInclude(ce => ce.LessonProgress)
                         .ThenInclude(lp => lp.SectionProgress)

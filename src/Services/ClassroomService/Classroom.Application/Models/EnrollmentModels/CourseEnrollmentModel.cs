@@ -19,5 +19,6 @@
         public string? CertificateUrl { get; set; }
         public int? CertificateId { get; set; }
         public int ProgressPercentage { get; set; }
+        public int? ClassroomId { get; set; }
     }
 }
