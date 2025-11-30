@@ -1,6 +1,7 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
+using Classroom.Application.Specifications.CourseEnrollments;
 using Classroom.Application.Specifications.CurriculumEnrollments;
 using Classroom.Domain.Enums;
 using MediatR;
@@ -31,8 +32,8 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
 
         public async Task<GrpcPagedStudentAssignmentsResponse> Handle(GetStudentAssignmentByClassroomIdQuery request, CancellationToken cancellationToken)
         {
-            var spec = new GetCurriculumEnrollmentByClassroomIdSpecification(request.ClassroomId);
-            var curriculumEnrollments = await _unitOfWork.CurriculumEnrollments
+            var spec = new GetCourseEnrollmentByClassroomIdSpecification(request.ClassroomId);
+            var curriculumEnrollments = await _unitOfWork.CourseEnrollments
                 .GetAllAsync(spec, cancellationToken);
 
             if (curriculumEnrollments == null || !curriculumEnrollments.Any())
@@ -49,7 +50,6 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
 
             // Flatten StudentAsm
             var studentAssignments = curriculumEnrollments
-                .SelectMany(ce => ce.CourseEnrollments)
                 .SelectMany(co => co.LessonProgress)
                 .SelectMany(lp => lp.SectionProgress)
                 .Select(sp => sp.StudentAssignment)
