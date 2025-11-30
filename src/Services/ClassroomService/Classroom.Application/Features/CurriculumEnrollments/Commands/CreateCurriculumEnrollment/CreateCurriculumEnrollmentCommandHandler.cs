@@ -60,7 +60,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             var orderedCourses = curriculum.Courses.OrderBy(c => c.OrderIndex).ToList();
             var firstCourse = orderedCourses.FirstOrDefault();
             if (firstCourse != null)
-                await EnrollFirstCourseAsInProgressAsync(request.StudentId, firstCourse, enrollment.Id, cancellationToken);
+                await EnrollFirstCourseAsInProgressAsync(request.StudentId, firstCourse, enrollment.Id, request.ClassroomId, cancellationToken);
 
             await PublishCurriculumEnrollmentCreatedEventAsync(enrollment, student, curriculum, cancellationToken);
 
@@ -144,6 +144,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             Guid studentId,
             CourseDetail firstCourse,
             int curriculumEnrollmentId,
+            int? classroomId,
             CancellationToken cancellationToken)
         {
             var createCourseEnrollmentCommand = new CreateCourseEnrollmentCommand
@@ -151,7 +152,8 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
                 StudentId = studentId,
                 CourseId = firstCourse.Id,
                 Status = EnrollmentStatus.InProgress,
-                CurriculumEnrollmentId = curriculumEnrollmentId
+                CurriculumEnrollmentId = curriculumEnrollmentId,
+                ClassroomId = classroomId
             };
             await _mediator.Send(createCourseEnrollmentCommand, cancellationToken);
         }

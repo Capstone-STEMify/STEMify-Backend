@@ -114,7 +114,7 @@ namespace Classroom.Application.Extensions.Mapping
                     "ClassroomModel cannot be null"
                 );
             }
-            return new GrpcClassroomResponse
+            var response = new GrpcClassroomResponse
             {
                 Id = classroomModel.Id,
                 Name = classroomModel.Name,
@@ -148,6 +148,20 @@ namespace Classroom.Application.Extensions.Mapping
                     }),
                 },
             };
+            if (classroomModel.Course is not null)
+            {
+                response.Course = new GrpcCourseModel
+                {
+                    Id = classroomModel.Course.Id,
+                    Title = classroomModel.Course.Title ?? string.Empty,
+                    Description = classroomModel.Course.Description ?? string.Empty,
+                    ImageUrl = classroomModel.Course.ImageUrl ?? string.Empty,
+                    Code = classroomModel.Course.Code ?? string.Empty,
+                    TotalDuration = classroomModel.Course.Duration,
+                    LessonCount = classroomModel.Course.Lessons?.Count ?? 0
+                };
+            }
+            return response;
         }
 
         // Map request gRPC → domain params

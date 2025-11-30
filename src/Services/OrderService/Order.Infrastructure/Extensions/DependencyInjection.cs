@@ -81,6 +81,7 @@ namespace Order.Infrastructure.Extensions
             services.AddConfiguredGrpcClient<GrpcCertificate.GrpcCertificateClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcQuizAttempt.GrpcQuizAttemptClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcCurriculumEnrollment.GrpcCurriculumEnrollmentClient>(grpcClassroomUrl);
+            services.AddConfiguredGrpcClient<GrpcCourseEnrollment.GrpcCourseEnrollmentClient>(grpcClassroomUrl);
 
             services.AddScoped<ICloudinaryService, CloudinaryService>();
 
