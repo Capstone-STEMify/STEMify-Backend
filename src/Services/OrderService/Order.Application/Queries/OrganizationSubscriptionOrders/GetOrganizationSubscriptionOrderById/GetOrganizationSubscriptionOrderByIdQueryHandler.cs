@@ -43,6 +43,7 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
             var grpcOrganizationSubscriptionOrder = new GrpcOrganizationSubscriptionOrderDetail
             {
                 Id = organization.Id,
+                Code = organization.Code,
                 OrganizationId = organization.OrganizationId,
                 ContractId = organization.ContractId,
                 PlanBillingCycleId = organization.PlanBillingCycleId,
@@ -89,6 +90,7 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
                 {
                     Id = organization.Organization.Id,
                     Name = organization.Organization.Name,
+                    Code = organization.Organization.Code,
                     ImageUrl = organization.Organization.ImageUrl,
                     OrganizationType = organization.Organization.OrganizationType?.Name ?? string.Empty
                 };

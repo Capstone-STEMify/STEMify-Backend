@@ -6,6 +6,7 @@ namespace Order.Application.Models
         public int OrganizationId { get; set; }
         public string OrganizationName { get; set; } = string.Empty;
         public string PlanName { get; set; } = string.Empty;
+        public string Code { get; set; } = string.Empty;
         public DateTime ExpiryDate { get; set; }
         public int DaysUntilExpiry { get; set; }
         public int MaxStudentSeats { get; set; }

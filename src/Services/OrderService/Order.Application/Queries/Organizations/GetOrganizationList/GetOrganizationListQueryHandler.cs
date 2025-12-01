@@ -53,6 +53,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationList
                    {
                        Id = organization.Id,
                        Name = organization.Name,
+                       Code = organization.Code,
                        Description = organization.Description ?? string.Empty,
                        ImageUrl = organization.ImageUrl,
                        OrganizationType = organization.OrganizationType.Name,
@@ -130,6 +131,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationList
                 {
                     Id = dto.Id,
                     Name = dto.Name,
+                    Code = dto.Code,
                     Description = dto.Description,
                     ImageUrl = dto.ImageUrl,
                     OrganizationType = dto.OrganizationType,
@@ -145,6 +147,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationList
                 {
                     Id = s.Id,
                     PlanName = s.PlanName ?? string.Empty,
+                    Code = s.Code ?? string.Empty,
                     PlanBillingCycle = s.PlanBillingCycle ?? string.Empty,
                     GrossAmount = (double)s.GrossAmount,
                     NetAmount = (double)s.NetAmount,

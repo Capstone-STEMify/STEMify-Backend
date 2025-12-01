@@ -45,6 +45,7 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetExpiringSu
                         OrganizationId = s.OrganizationId,
                         OrganizationName = s.Organization != null ? s.Organization.Name : $"Organization {s.OrganizationId}",
                         PlanName = s.PlanName,
+                        Code = s.Code,
                         ExpiryDate = s.EndDate,
                         DaysUntilExpiry = (int)(s.EndDate - now).TotalDays,
                         MaxStudentSeats = s.MaxStudentSeats,
