@@ -183,6 +183,7 @@ message GrpcOrganizationDetail {
     google.protobuf.Timestamp createdDate = 7;
     google.protobuf.Timestamp lastModifiedDate = 8;
     repeated GrpcSubscriptionModel subscriptions = 9;
+    string code = 10;
 }
 
 message GrpcOrganizationInformation {
@@ -190,6 +191,7 @@ message GrpcOrganizationInformation {
     string organizationType = 2;
     string name = 3;
     google.protobuf.StringValue imageUrl = 4;
+    string code = 5;
 }
 
 message GrpcSubscriptionModel {
@@ -205,6 +207,7 @@ message GrpcSubscriptionModel {
     int32 maxTeacherSeats = 10;
     int32 currentStudentSeats = 11;
     int32 currentTeacherSeats = 12;
+    string code = 13;
 }
 
 // Message for bulk provisioning (Identity Service integration)
