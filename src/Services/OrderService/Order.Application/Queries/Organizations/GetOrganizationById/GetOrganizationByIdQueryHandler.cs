@@ -41,6 +41,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationById
                 ImageUrl = organization.ImageUrl ?? string.Empty,
                 Status = organization.Status.ToString(),
                 OrganizationType = organization.OrganizationType.Name,
+                Code = organization.Code,
                 CreatedDate = Timestamp.FromDateTimeOffset(organization.CreatedDate),
                 LastModifiedDate = organization.LastModifiedDate.HasValue
                         ? Timestamp.FromDateTimeOffset(organization.LastModifiedDate.Value)
@@ -62,6 +63,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationById
                     {
                         Id = s.Id,
                         PlanName = planBillingCycle.Name,
+                        Code = s.Code,
                         PlanBillingCycle = planBillingCycle.BillingCycle.ToString(),
                         GrossAmount = (double)s.GrossAmount,
                         NetAmount = (double)s.NetAmount,

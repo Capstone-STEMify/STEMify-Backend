@@ -9,7 +9,7 @@ namespace Order.Domain.Entities
         public int PlanBillingCycleId { get; set; }
         public int ContractId { get; set; }
         public int? ParentSubscriptionId { get; set; }
-
+        public string Code { get; set; } = null!;
         public string PlanName { get; set; } = String.Empty;
         public decimal GrossAmount { get; set; }
         public decimal NetAmount { get; set; }

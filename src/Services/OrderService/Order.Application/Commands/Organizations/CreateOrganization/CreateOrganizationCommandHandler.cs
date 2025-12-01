@@ -3,6 +3,7 @@ using MediatR;
 using Order.Application.Common.Interfaces;
 using Order.Application.Queries.Organizations.GetOrganizationById;
 using Shared.DTOs.Cloudinary;
+using Shared.Helper;
 using Shared.Protos.Order;
 
 namespace Order.Application.Commands.Organizations.CreateOrganization
@@ -26,8 +27,11 @@ namespace Order.Application.Commands.Organizations.CreateOrganization
             if (orgType == null)
                 throw new KeyNotFoundException($"OrganizationType with ID {request.OrganizationTypeId} not found.");
 
+            string code = CodeGeneratorHelper.GenerateOrganizationCode(request.Name);
+
             var organization = new Domain.Entities.Organization
             {
+                Code = code,
                 Name = request.Name,
                 Description = request.Description,
                 OrganizationTypeId = request.OrganizationTypeId,
@@ -55,7 +59,7 @@ namespace Order.Application.Commands.Organizations.CreateOrganization
             {
                 Id = organization.Id
             };
-            return await _mediator.Send(query);
+            return await _mediator.Send(query, cancellationToken);
         }
     }
 }
