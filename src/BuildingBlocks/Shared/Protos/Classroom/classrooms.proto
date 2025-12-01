@@ -191,6 +191,7 @@ message GrpcUngradedAssignment {
 	int32 studentAssignmentId = 1;
 	string studentName = 2;
 	string assignmentTitle = 3;
+	int32 assignmentAttemptId = 4;
 }
 
 message GrpcCourseStatistic {
