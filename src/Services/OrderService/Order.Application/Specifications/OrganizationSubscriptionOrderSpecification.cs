@@ -66,4 +66,14 @@ namespace Order.Application.Specifications
                 .Include(order => order.Organization);
         }
     }
+
+    public class OrganizationCurriculumByOrganizationIdSpecification : Specification<OrganizationSubscriptionOrder>
+    {
+        public OrganizationCurriculumByOrganizationIdSpecification(int organizationId)
+        {
+            Query
+                .Where(o => o.OrganizationId == organizationId)
+                .Include(o => o.SubscriptionOrderCurriculums);
+        }
+    }
 }
