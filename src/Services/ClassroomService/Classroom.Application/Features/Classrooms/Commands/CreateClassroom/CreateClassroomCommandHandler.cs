@@ -1,42 +1,40 @@
 ﻿using Classroom.Application.Common.Interfaces;
-using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
-using Classroom.Application.Models.ClassroomModels;
 using Classroom.Domain.Entities;
 using MediatR;
+using Shared.Protos.Classroom;
 
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 {
     public class CreateClassroomCommandHandler
-        : IRequestHandler<CreateClassroomCommand, ClassroomModel>
+        : IRequestHandler<CreateClassroomCommand, GrpcCreateClassroomResponse>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly IUserCacheService _userCache;
-        private readonly ICourseCacheService _courseCache;
+        private readonly IGrpcCourseClient _courseClient;
         private readonly IGrpcOrganizationSubscriptionOrderClient _grpcOrderClient;
         public CreateClassroomCommandHandler(
             IClassroomUnitOfWork unitOfWork,
-            IUserCacheService userCache,
-            ICourseCacheService courseCache,
+            IGrpcCourseClient courseClient,
             IGrpcOrganizationSubscriptionOrderClient grpcOrderClient
         )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
-            _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
-            _courseCache = courseCache ?? throw new ArgumentNullException(nameof(courseCache));
+            _courseClient = courseClient ?? throw new ArgumentNullException(nameof(courseClient));
             _grpcOrderClient = grpcOrderClient ?? throw new ArgumentNullException(nameof(grpcOrderClient));
         }
 
-        public async Task<ClassroomModel> Handle(
+        public async Task<GrpcCreateClassroomResponse> Handle(
             CreateClassroomCommand request,
             CancellationToken cancellationToken
         )
         {
+            if(request.StudentGroups.Count <= 0)
+            {
+                throw new ArgumentException("Student Groups could not be empty");
+            }
             // Validate and fetch external resources if needed
-            // get teacher from cache, if not found in cache, it will call gRPC to identity service
-            var teacher = await _userCache.GetByIdAsync(request.TeacherId, cancellationToken);
-            var course = await _courseCache.GetByIdAsync(request.CourseId, cancellationToken);
+            var course = await _courseClient.GetCourseByIdAsync(request.CourseId);
             var subscription = await _grpcOrderClient.GetOrganizationSubscriptionByIdAsync(request.OrganizationSubscriptionOrderId);
 
             // validate subscription status
@@ -55,44 +53,57 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             {
                 throw new ArgumentException("Classroom start and end date must be within the subscription period.");
             }
-            // validate teacher has license in the subscription
-            if (!subscription.LicenseAssignmentUserIds.Contains(request.TeacherId.ToString()))
-            {
-                throw new ArgumentException("The teacher does not have a license assigned in the organization subscription.");
-            }
+
+            List<Domain.Entities.Classroom> classroomEntities = new();
 
             // Convert the CreateClassroomModel to a Classroom entity
-            var classroomEntity = request.ToClassroomEntity();
-            classroomEntity.OrganizationId = subscription.OrganizationId;
-
-            if (request.StudentIds != null && request.StudentIds.Count > 0)
+            foreach (var group in request.StudentGroups)
             {
-                foreach (var id in request.StudentIds)
+                // Validate teacher license
+                if (!subscription.LicenseAssignmentUserIds.Contains(group.TeacherId.ToString()))
+                    throw new ArgumentException(
+                        $"Teacher {group.TeacherId} does not have license in subscription"
+                    );
+
+                // Validate student license
+                foreach (var studentId in group.StudentIds)
                 {
-                    // validate student has license in the subscription
-                    if (!subscription.LicenseAssignmentUserIds.Contains(id))
-                    {
-                        throw new ArgumentException($"The student with id {id} does not have a license assigned in the organization subscription.");
-                    }
+                    if (!subscription.LicenseAssignmentUserIds.Contains(studentId))
+                        throw new ArgumentException($"Student {studentId} has no valid license.");
                 }
-                classroomEntity.ClassroomStudents = request.StudentIds.Select(sid => new ClassroomStudent
+
+                // Build Classroom per group
+                var classroom = request.ToClassroomEntity();                 // map base fields
+                classroom.OrganizationId = subscription.OrganizationId;
+                classroom.TeacherId = group.TeacherId;
+                classroom.ClassCode = $"{course.Code}-{group.GroupCode}";    // class unique code
+                classroom.Name = $"{course.Code}-{group.GroupName}";
+
+                classroom.ClassroomStudents = group.StudentIds.Select(id => new ClassroomStudent
                 {
-                    StudentId = sid,
+                    StudentId = id,
                     JoinedAt = DateTime.UtcNow
                 }).ToList();
+
+                classroomEntities.Add(classroom);
             }
 
             // Add classroom entity
-            await _unitOfWork.Classrooms.AddAsync(classroomEntity, cancellationToken);
+            await _unitOfWork.Classrooms.AddRangeAsync(classroomEntities, cancellationToken);
 
             // save all changes
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            // Map the Classroom entity to ClassroomModel
-            var classroomModel = classroomEntity.ToClassroomModel();
-            classroomModel.Teacher = teacher;
-            classroomModel.Course = course;
 
-            return classroomModel;
+            var grpcResponse = new GrpcCreateClassroomResponse
+            {
+                Classrooms ={classroomEntities.Select(c => new GrpcCreateClassroomModel
+                                {
+                                    Id = c.Id,
+                                    ClassCode = c.ClassCode,
+                                    ClassName = c.Name,
+                                })}
+            };
+            return grpcResponse;
         }
     }
 }
