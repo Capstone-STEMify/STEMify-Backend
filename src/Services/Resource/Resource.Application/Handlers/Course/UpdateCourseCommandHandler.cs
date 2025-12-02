@@ -204,9 +204,8 @@ namespace Resource.Application.Handlers.Course
                 Prerequisites = course.Prerequisites,
                 StudentTasks = course.StudentTasks,
                 Duration = course.Duration,
-                Status = (CourseStatus)course.Status,
-                Level = (CourseLevel)course.Level,
-                CreatedByUserId = course.CreatedByUserId.ToString(),
+                Status = course.Status.ToString(),
+                Level = course.Level.ToString(),
                 AgeRangeId = course.AgeRangeId,
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(course.CreatedDate),
                 LastModifiedDate = course.LastModifiedDate.HasValue

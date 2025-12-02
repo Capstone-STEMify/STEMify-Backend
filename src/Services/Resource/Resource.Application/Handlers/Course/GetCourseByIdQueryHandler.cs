@@ -50,9 +50,9 @@ namespace Resource.Application.Handlers.Course
                 Code = course.Code,
                 Prerequisites = course.Prerequisites,
                 StudentTasks = course.StudentTasks,
-                Level = (CourseLevel)course.Level,
+                Level = course.Level.ToString(),
                 Duration = course.Duration,
-                Status = (CourseStatus)course.Status,
+                Status = course.Status.ToString(),
                 CreatedByUserId = course.CreatedByUserId.ToString(),
                 AgeRangeId = course.AgeRangeId,
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(

@@ -40,24 +40,6 @@ service CourseService {
     }
 }
 
-enum CourseStatus {
-    STATUS_UNSPECIFIED = 0;
-    DRAFT = 1;
-    PENDING = 2;
-    APPROVED = 3;
-    PUBLISHED = 4;
-    ARCHIVED = 5;
-    REJECTED = 6;
-    DELETED = 7;
-}
-
-enum CourseLevel {
-    LEVEL_UNSPECIFIED = 0;
-    BEGINNER = 1;
-    INTERMEDIATE = 2;
-    ADVANCED = 3;
-}
-
 message Course {
     int32 id = 1;
     string title = 2;
@@ -66,9 +48,9 @@ message Course {
     string description = 5;
     string StudentTasks = 6;
     int32 duration = 7;
-    CourseStatus status = 8;
+    string status = 8;
     google.protobuf.StringValue prerequisites = 9;
-    CourseLevel level = 10;
+    string level = 10;
     string createdByUserId = 11;
     int32 ageRangeId = 12;
     google.protobuf.Timestamp createdDate = 13;
@@ -86,7 +68,7 @@ message CreateCourseRequest {
     string description = 5;
     string studentTasks = 6;
     google.protobuf.StringValue prerequisites = 7;
-    CourseLevel level = 8;
+    string level = 8;
     string createdByUserId = 9;
     int32 ageRangeId = 10;
     repeated int32 curriculumIds = 11;
@@ -102,8 +84,8 @@ message UpdateCourseRequest {
     google.protobuf.StringValue description = 6;
     google.protobuf.StringValue studentTasks = 7;
     google.protobuf.StringValue prerequisites = 8;
-    CourseLevel level = 9;
-    CourseStatus status = 10;
+    google.protobuf.StringValue level = 9;
+    google.protobuf.StringValue status = 10;
     google.protobuf.Int32Value ageRangeId = 11;
     repeated int32 curriculumIds = 12;
     google.protobuf.Int32Value kitId = 13;
@@ -145,23 +127,19 @@ message CourseResponse {
     string studentTasks = 6;
     google.protobuf.StringValue prerequisites = 7;
     int32 duration = 8;
-    CourseStatus status = 9;
-    CourseLevel level = 10;
-    string createdByUserId = 11;
-    google.protobuf.StringValue reviewedByUserId = 12;
-    int32 ageRangeId = 13;
-    google.protobuf.Timestamp createdDate = 14;
-    google.protobuf.Timestamp lastModifiedDate = 15;
-    google.protobuf.Timestamp reviewedAt = 16;
-    string ageRangeLabel = 17;
-    repeated string topicNames = 18;
-    repeated string skillNames = 19;
-    repeated string standardNames = 20;
-    repeated int32 lessonIds = 21;
-    string code = 22;
-    string createdByUserName = 23;
-    repeated int32 curriculumIds = 24;
-    google.protobuf.Int32Value kitId = 25;
+    string status = 9;
+    string level = 10;
+    int32 ageRangeId = 11;
+    google.protobuf.Timestamp createdDate = 12;
+    google.protobuf.Timestamp lastModifiedDate = 13;
+    string ageRangeLabel = 14;
+    repeated string topicNames = 15;
+    repeated string skillNames = 16;
+    repeated string standardNames = 17;
+    repeated int32 lessonIds = 18;
+    string code = 19;
+    repeated int32 curriculumIds = 20;
+    google.protobuf.Int32Value kitId = 21;
 }
 
 message GrpcLessonModel {
@@ -180,8 +158,8 @@ message CourseDetail {
     string studentTasks = 6;
     google.protobuf.StringValue prerequisites = 7;
     int32 duration = 8;
-    CourseStatus status = 9;
-    CourseLevel level = 10;
+    string status = 9;
+    string level = 10;
     string createdByUserId = 11;
     google.protobuf.StringValue reviewedByUserId = 12;
     int32 ageRangeId = 13;

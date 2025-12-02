@@ -36,8 +36,7 @@ namespace Resource.Application.Handlers.Course
                         Slug = course.Slug,
                         Description = course.Description,
                         Duration = course.Lessons?.Sum(c => c.Duration) ?? 0,
-                        Status = (CourseStatus)course.Status,
-                        CreatedByUserId = course.CreatedByUserId.ToString(),
+                        Status = course.Status.ToString(),
                         AgeRangeId = course.AgeRangeId,
                         CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                             course.CreatedDate

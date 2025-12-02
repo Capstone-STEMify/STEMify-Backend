@@ -3,6 +3,8 @@ using Grpc.Core;
 using MediatR;
 using Resource.Application.Commands.Course;
 using Resource.Application.Queries.Course;
+using ServiceStack;
+using Shared.Extensions;
 using Shared.Protos.Resource;
 
 namespace Resource.API.Services
@@ -30,10 +32,7 @@ namespace Resource.API.Services
                 Code = request.Code,
                 StudentTasks = request.StudentTasks,
                 Prerequisites = request.Prerequisites,
-                Level =
-                    request.Level == CourseLevel.LevelUnspecified
-                        ? CourseLevel.Beginner
-                        : request.Level,
+                Level = request.Level.ToEnumOrDefault(Domain.Enums.CourseLevel.Beginner),
                 Slug = request.Slug,
                 Description = request.Description,
                 CreatedByUserId = request.CreatedByUserId,
@@ -76,9 +75,8 @@ namespace Resource.API.Services
                 ImageBytes = request.Image?.ToByteArray(),
                 Slug = request.Slug,
                 Description = request.Description,
-                Status =
-                    request.Status == CourseStatus.StatusUnspecified ? null : request.Status,
-                Level = request.Level == CourseLevel.LevelUnspecified ? null : request.Level,
+                Status = request.Status.ToEnumOrNull<Domain.Enums.CourseStatus>(),
+                Level = request.Level.ToEnumOrNull<Domain.Enums.CourseLevel>(),
                 AgeRangeId = request.AgeRangeId,
                 KitId = request.KitId,
             };
