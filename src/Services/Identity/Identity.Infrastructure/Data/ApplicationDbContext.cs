@@ -38,6 +38,7 @@ namespace Identity.Infrastructure.Data
         public DbSet<BulkImportJob> BulkImportJobs { get; set; } = null!;
         public DbSet<Invitation> Invitations { get; set; } = null!;
         public DbSet<OrganizationUser> OrganizationUsers { get; set; } = null!;
+        public DbSet<Group> Groups { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

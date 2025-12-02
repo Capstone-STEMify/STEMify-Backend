@@ -44,6 +44,9 @@ public class OrganizationUserConfiguration : IEntityTypeConfiguration<Organizati
             .HasMaxLength(50)
             .HasComment("Class ID for students");
 
+        builder.Property(ou => ou.GroupId)
+            .HasComment("Group ID");
+
         // Role-specific properties (subscription-scoped)
         builder.Property(ou => ou.Bio)
             .HasMaxLength(500)
@@ -106,5 +109,17 @@ public class OrganizationUserConfiguration : IEntityTypeConfiguration<Organizati
 
         builder.HasIndex(ou => new { ou.OrganizationId, ou.IsActive })
             .HasDatabaseName("IX_OrganizationUsers_Organization_Active");
+
+        builder.HasIndex(ou => ou.GroupId)
+            .HasDatabaseName("IX_OrganizationUsers_GroupId");
+
+        builder.HasIndex(ou => new { ou.GroupId, ou.IsActive })
+            .HasDatabaseName("IX_OrganizationUsers_GroupId_IsActive")
+            .HasFilter("[GroupId] IS NOT NULL");
+
+        builder.HasOne(ou => ou.Group)
+            .WithMany(g => g.Students)
+            .HasForeignKey(ou => ou.GroupId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

@@ -148,4 +148,33 @@ public interface IOrganizationUserRepository : IRepositoryBaseAsync<Organization
         List<Guid> userIds,
         bool activeOnly = true,
         CancellationToken cancellationToken = default);
+
+    Task<List<OrganizationUser>> GetStudentsByGroupIdAsync(
+        int groupId,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default);
+
+   
+    Task<int> CountStudentsByGroupIdAsync(
+        int groupId,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default);
+
+   
+    Task<Dictionary<int, int>> CountStudentsByGroupIdsAsync(
+        List<int> groupIds,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default);
+
+    
+    Task<List<OrganizationUser>> GetByIdsAsync(
+        List<Guid> ids,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Update multiple organization users (for batch operations)
+    /// </summary>
+    Task UpdateRangeAsync(
+        List<OrganizationUser> organizationUsers,
+        CancellationToken cancellationToken = default);
 }
