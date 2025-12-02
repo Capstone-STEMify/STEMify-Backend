@@ -11,8 +11,8 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements first for better caching
-COPY requirements.txt .
-COPY requirements-dev.txt .
+COPY src/Services/AIService/requirements.txt .
+COPY src/Services/AIService/requirements-dev.txt .
 
 # Upgrade pip first with verbose logging
 RUN --mount=type=cache,target=/root/.cache/pip \
@@ -86,7 +86,7 @@ COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/pytho
 COPY --from=builder /usr/local/bin /usr/local/bin
 
 # Copy application code
-COPY app ./app
+COPY src/Services/AIService/app ./app
 # COPY proto ./proto
 
 # Create non-root user
