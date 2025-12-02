@@ -250,4 +250,5 @@ message OrganizationCurriculumModel {
     string code = 7;
     string status = 8;
     repeated resource.CourseDetails courses = 9;
+    google.protobuf.StringValue description = 10;
 }
