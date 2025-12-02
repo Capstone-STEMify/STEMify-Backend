@@ -30,7 +30,6 @@ public class GetGroupListQueryHandler : IRequestHandler<GetGroupListQuery, Paged
                 request.PageSize);
         }
 
-        // Get groups
         var groups = await _groupRepository.GetByOrganizationAsync(
             request.OrganizationId,
             request.IncludeArchived,
@@ -45,14 +44,12 @@ public class GetGroupListQueryHandler : IRequestHandler<GetGroupListQuery, Paged
                 request.PageSize);
         }
 
-        // Count students for each group (optimized query)
         var groupIds = groups.Select(g => g.Id).ToList();
         var studentCounts = await _organizationUserRepository.CountStudentsByGroupIdsAsync(
             groupIds,
             activeOnly: true,
             cancellationToken);
 
-        // Map to DTO
         var groupDtos = groups.Select(g => new GroupListItemDto
         {
             Id = g.Id,
@@ -66,7 +63,6 @@ public class GetGroupListQueryHandler : IRequestHandler<GetGroupListQuery, Paged
             UpdatedAt = g.UpdatedAt
         }).ToList();
 
-        // Apply pagination
         var totalCount = groupDtos.Count;
         var pagedItems = groupDtos
             .Skip((request.PageNumber - 1) * request.PageSize)
