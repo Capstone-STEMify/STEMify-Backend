@@ -41,7 +41,8 @@ namespace Order.Application.Queries.OrganizationCurriculums.GetOrganizationCurri
                         StartDate = orgSub.StartDate.ToString("o"),
                         EndDate = orgSub.EndDate.ToString("o"),
                         Status = orgSub.Status.ToString(),
-                        CourseCount = curriculum.Courses.Count
+                        CourseCount = curriculum.Courses.Count,
+                        Description = curriculum.Description
                     };
                     var courses = curriculum.Courses.Select(c => new CourseDetails
                     {

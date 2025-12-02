@@ -55,26 +55,6 @@ namespace Resource.Application.Handlers.Curriculum
 
             await UpdateCurriculumFieldsAsync(curriculum, request, cancellationToken);
 
-            // If the curriculum is being published/reviewed, update all lessons to published/reviewed status
-            //if (request.Status.HasValue)
-            //{
-            //    await UpdateLessonStatusesAsync(curriculum.Id, currentStatus, request.Status.Value, cancellationToken);
-            //}
-
-            if (request.Status.HasValue && currentStatus == Domain.Enums.CurriculumStatus.Approved)
-            {
-                curriculum.ApprovedAt = DateTime.UtcNow;
-                // publish event to message queue
-                var curriculumUpdated = new CurriculumUpdatedEvent
-                {
-                    Id = curriculum.Id,
-                    Title = curriculum.Title,
-                    Status = curriculum.Status.ToString(),
-                    CreatedByUserId = curriculum.CreatedByUserId.ToString(),
-                };
-                await _publishEndpoint.Publish(curriculumUpdated);
-            }
-
             // Save changes to the database
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -112,41 +92,6 @@ namespace Resource.Application.Handlers.Curriculum
 
             await _unitOfWork.Curriculums.UpdateAsync(curriculum, cancellationToken);
         }
-
-        //private async Task UpdateLessonStatusesAsync(
-        //    int curriculumId,
-        //    Domain.Enums.CurriculumStatus currentCurriculumStatus,
-        //    CurriculumStatus newCurriculumStatus,
-        //    CancellationToken cancellationToken)
-        //{
-        //    Expression<Func<Domain.Entities.Lesson, bool>> predicate = null;
-        //    Domain.Enums.LessonStatus newLessonStatus;
-
-        //    if (newCurriculumStatus == CurriculumStatus.Pending)
-        //    {
-        //        predicate = l => l.CurriculumId == curriculumId && l.Status == Domain.Enums.LessonStatus.Draft;
-        //        newLessonStatus = Domain.Enums.LessonStatus.Pending;
-        //    }
-        //    else if (newCurriculumStatus == CurriculumStatus.Published)
-        //    {
-        //        predicate = l => l.CurriculumId == curriculumId
-        //        && (l.Status == Domain.Enums.LessonStatus.Pending || l.Status == Domain.Enums.LessonStatus.Draft);
-        //        newLessonStatus = Domain.Enums.LessonStatus.Published;
-        //    }
-        //    else
-        //    {
-        //        return; // no need to update lessons
-        //    }
-
-        //    var lessons = await _unitOfWork.Lessons.FindAsync(predicate, cancellationToken);
-
-        //    foreach (var lesson in lessons)
-        //    {
-        //        lesson.Status = newLessonStatus;
-        //        lesson.LastModifiedDate = DateTimeOffset.UtcNow;
-        //        await _unitOfWork.Lessons.UpdateAsync(lesson, cancellationToken);
-        //    }
-        //}
 
         private CurriculumResponse MapToResponse(Domain.Entities.Curriculum curriculum)
         {

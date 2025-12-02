@@ -46,7 +46,17 @@ namespace Resource.Application.Handlers.Lesson
             if (!string.IsNullOrEmpty(request.Description))
                 lesson.Description = request.Description;
             if (request.Status.HasValue)
+            {
                 lesson.Status = request.Status.Value;
+                foreach (var section in lesson.Sections)
+                {
+                    section.Status = (Domain.Enums.SectionStatus)request.Status.Value;
+                    foreach (var content in section.Contents)
+                    {
+                        content.Status = (Domain.Enums.ContentStatus)request.Status.Value;
+                    }
+                }
+            }
             if (!string.IsNullOrEmpty(request.Title))
                 lesson.Title = request.Title;
             if (!string.IsNullOrEmpty(request.LearningOutcome))

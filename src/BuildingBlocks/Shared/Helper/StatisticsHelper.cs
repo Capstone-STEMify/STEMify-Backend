@@ -1,4 +1,6 @@
-﻿namespace Shared.Helper
+﻿using Shared.Protos.Classroom;
+
+namespace Shared.Helper
 {
     public static class StatisticsHelper
     {
@@ -59,6 +61,37 @@
             {
                 return sortedValues[n / 2];
             }
+        }
+
+        public static List<HistogramBin> BuildHistogram(
+        List<double> scores,
+        double binSize = 1.0)
+        {
+            var bins = new List<HistogramBin>();
+
+            if (scores == null || scores.Count == 0)
+                return bins;
+
+            // Tính minimum và maximum làm mốc cho histogram
+            double min = Math.Floor(scores.Min());
+            double max = Math.Ceiling(scores.Max());
+
+            // Tạo các bins
+            for (double start = min; start < max; start += binSize)
+            {
+                double end = start + binSize;
+
+                int count = scores.Count(s => s >= start && s < end);
+
+                bins.Add(new HistogramBin
+                {
+                    RangeStart = start,
+                    RangeEnd = end,
+                    Count = count
+                });
+            }
+
+            return bins;
         }
     }
 }
