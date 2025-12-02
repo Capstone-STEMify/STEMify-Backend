@@ -363,7 +363,7 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
             query = query.Where(ou => ou.IsActive);
 
         return await query
-            .OrderBy(ou => ou.User.FullName ?? ou.User.Email ?? string.Empty)
+            .OrderBy(ou => ou.User.Email)
             .ToListAsync(cancellationToken);
     }
 

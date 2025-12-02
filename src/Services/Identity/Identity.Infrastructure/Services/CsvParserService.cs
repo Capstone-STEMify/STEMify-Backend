@@ -142,6 +142,7 @@ public class CsvParserService : ICsvParserService
         var lastName = csv.GetField<string>("lastName")?.Trim();
         var fullName = csv.GetField<string>("fullName")?.Trim();
         var classId = csv.GetField<string>("classId")?.Trim();
+        var groupCode = csv.GetField<string>("groupCode")?.Trim();
         var externalId = csv.GetField<string>("externalId")?.Trim();
 
         // If FullName is provided but not FirstName/LastName, try to split
@@ -167,6 +168,7 @@ public class CsvParserService : ICsvParserService
             LastName = lastName,
             FullName = fullName,
             ClassId = classId,
+            GroupCode = string.IsNullOrWhiteSpace(groupCode) ? null : groupCode,
             ExternalId = externalId,
             RowNumber = rowNumber
         };
@@ -214,6 +216,16 @@ public class CsvParserService : ICsvParserService
         if (!string.IsNullOrEmpty(row.LastName) && row.LastName.Length > 100)
         {
             errors.Add("LastName exceeds maximum length (100 characters)");
+        }
+
+        if (!string.IsNullOrEmpty(row.ClassId) && row.ClassId.Length > 100)
+        {
+            errors.Add("ClassId exceeds maximum length (100 characters)");
+        }
+
+        if (!string.IsNullOrEmpty(row.GroupCode) && row.GroupCode.Length > 50)
+        {
+            errors.Add("GroupCode exceeds maximum length (50 characters)");
         }
 
         return errors;

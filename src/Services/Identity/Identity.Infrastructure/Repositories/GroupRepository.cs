@@ -76,5 +76,16 @@ public class GroupRepository : EfRepositoryBase<ApplicationDbContext, Group, int
 
         return !await query.AnyAsync(cancellationToken);
     }
+
+    public async Task<Group?> GetByOrganizationAndCodeAsync(
+        int organizationId,
+        string code,
+        CancellationToken cancellationToken = default)
+    {
+        return await DbSet
+            .FirstOrDefaultAsync(
+                g => g.OrganizationId == organizationId && g.Code == code,
+                cancellationToken);
+    }
 }
 
