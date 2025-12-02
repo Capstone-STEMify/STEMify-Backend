@@ -26,5 +26,10 @@ public interface IGroupRepository : IRepositoryBaseAsync<Group, int>
         string code,
         int? excludeGroupId = null,
         CancellationToken cancellationToken = default);
+
+    Task<Group?> GetByOrganizationAndCodeAsync(
+        int organizationId,
+        string code,
+        CancellationToken cancellationToken = default);
 }
 
