@@ -166,7 +166,11 @@ public interface IOrganizationUserRepository : IRepositoryBaseAsync<Organization
         bool activeOnly = true,
         CancellationToken cancellationToken = default);
 
-    
+    Task<Dictionary<int, List<OrganizationUser>>> GetStudentsByGroupIdsAsync(
+        List<int> groupIds,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default);
+
     Task<List<OrganizationUser>> GetByIdsAsync(
         List<Guid> ids,
         CancellationToken cancellationToken = default);

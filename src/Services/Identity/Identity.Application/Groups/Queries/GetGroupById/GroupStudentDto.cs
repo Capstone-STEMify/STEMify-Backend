@@ -1,4 +1,4 @@
-namespace Identity.Application.Groups.Queries.GetGroupById;
+namespace Identity.Application.Groups.Dtos;
 
 public class GroupStudentDto
 {

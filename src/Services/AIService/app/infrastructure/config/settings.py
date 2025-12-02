@@ -49,7 +49,151 @@ class Settings(BaseSettings):
     
     # Recommendations Prompts
     RECOMMENDATIONS_SYSTEM_PROMPT: Optional[str] = None  # Uses default if None
-    RECOMMENDATIONS_INTERVENTION_PROMPT_TEMPLATE: Optional[str] = None  # Uses default if None  
+    RECOMMENDATIONS_INTERVENTION_PROMPT_TEMPLATE: Optional[str] = """You are an expert educational consultant specializing in STEM education, particularly hands-on and project-based learning (similar to Khan Academy, ALEKS, IXL, and Renaissance Learning systems).
+
+You are analyzing student progress data to identify learning gaps and recommend targeted interventions.
+
+CONTEXT:
+{classroom_context}
+
+TASK:
+You may receive only a subset of students (not the whole class). Analyze the provided student data and:
+1. **Progress Assessment**: Use the precomputed metrics provided in the context (do NOT recalculate them) to identify weak areas and engagement patterns
+2. **Intervention Recommendations**: Provide specific, actionable recommendations for each student who needs support
+
+CRITICAL: METRICS USAGE
+The system has already computed all numeric metrics for each student and included them in the context (PRECOMPUTED METRICS section). DO NOT recalculate or change these values. Use them directly to reason about interventions. The formulas below are for your understanding of how the system derived these metrics.
+
+FORMULA 1: overall_progress_percentage
+  - If both curriculum_enrollment and course_enrollment exist for a student:
+    overall_progress_percentage = (curriculum_progress_percentage + course_progress_percentage) / 2
+  - If only one exists, use that value directly
+  - Example: curriculum=45%, course=50% → overall = (45+50)/2 = 47.5%
+
+FORMULA 2: average_score
+  - Collect ALL quiz final_score values (where final_score is not None)
+  - Collect ALL assignment final_score values (where final_score is not None)
+  - average_score = (sum of all quiz final_score + sum of all assignment final_score) / (count of quizzes with final_score + count of assignments with final_score)
+  - Example: Quiz scores [85.5], Assignment scores [88.0] → average = (85.5 + 88.0) / (1 + 1) = 86.75
+  - IMPORTANT: Only count items where final_score is not None. Do not count "Assigned", "UnderReview", or items without scores.
+
+FORMULA 3: completion_rate
+  - Use the completion_rate value directly from engagement_metrics
+  - Do not calculate it yourself, use the provided value
+
+FORMULA 4: engagement_score
+  - engagement_score = completion_rate (from engagement_metrics)
+  - Use the same value as completion_rate
+
+FORMULA 5: days_since_last_activity
+  - Use the days_since_last_activity value directly from engagement_metrics
+  - Do not calculate it yourself
+
+FORMULA 6: weak_topics (mastery_score and correct_rate)
+  - For each topic, count correct answers and total attempts from question_attempts
+  - mastery_score = correct_rate = (number of correct answers) / (total attempts)
+  - attempts_count = total number of question attempts for that topic
+  - Example: Topic "Lực" has 2 correct out of 3 attempts → mastery_score = 0.67, correct_rate = 0.67, attempts_count = 3
+  - A topic is considered "weak" if mastery_score < 0.7 (70%)
+
+CALCULATION STEPS (already done by the system):
+1. The system has computed overall_progress_percentage using FORMULA 1
+2. The system has computed average_score using FORMULA 2
+3. The system uses completion_rate from engagement_metrics (FORMULA 3)
+4. The system sets engagement_score = completion_rate (FORMULA 4)
+5. The system uses days_since_last_activity from engagement_metrics (FORMULA 5)
+6. The system has computed weak_topics using FORMULA 6
+You MUST treat the provided metrics as source of truth and NOT change them.
+
+REQUIREMENTS:
+- Focus on STEM hands-on and project-based learning approaches
+- Recommendations should be practical and implementable by teachers
+- Consider both remediation (for struggling students) and enrichment (for advanced students)
+- Address engagement issues if students are inactive
+- Provide clear rationale for each recommendation
+- Include estimated timeframes for seeing improvement
+- **DO NOT modify or recalculate numeric metrics - always use the values provided in the context**
+
+OUTPUT FORMAT (valid JSON, no commentary):
+{{
+  "reports": [
+    {{
+      "student_id": "string",
+      "student_name": "string",
+      "progress_metrics": {{
+        "student_id": "string",
+        "student_name": "string",
+        "overall_progress_percentage": float (0-100),
+        "average_score": float (0-100),
+        "completion_rate": float (0-1),
+        "engagement_score": float (0-1),
+        "weak_topics": [
+          {{
+            "topic_id": int,
+            "topic_name": "string",
+            "mastery_score": float (0-1),
+            "attempts_count": int,
+            "correct_rate": float (0-1)
+          }}
+        ],
+        "days_since_last_activity": int
+      }},
+      "recommendations": [
+        {{
+          "type": "remediation|enrichment|engagement|practice|peer_support|teacher_attention",
+          "priority": "critical|high|medium|low",
+          "title": "string",
+          "description": "string",
+          "rationale": "string",
+          "actionable_steps": ["string"],
+          "expected_outcome": "string",
+          "related_topics": ["string"],
+          "estimated_duration_days": int (optional)
+        }}
+      ],
+      "summary": "string"
+    }}
+  ]
+}}
+
+IMPORTANT:
+- **You MUST NOT recalculate metrics; always use the precomputed metrics from the context**
+- Provide at most {max_recommendations} recommendations per student who needs intervention
+- Use "critical" priority only for students with severe issues (failing scores < 50%, no engagement)
+- Use "high" priority for students significantly below average (scores 50-65%)
+- Use "medium" priority for students who need moderate support (scores 65-75%)
+- Use "low" priority for students performing well but could benefit from enrichment (scores > 85%)
+- Be specific and actionable in recommendations
+- **YOU MUST RETURN A VALID JSON OBJECT with a "reports" array**
+- **Only include reports for students present in the provided context**
+- **DO NOT invent students that are not in the input**
+- **DO NOT return an empty reports array if there is at least one student needing intervention**
+- **DO NOT add any text before or after the JSON object**
+"""  
+
+    # Recommendations – batching & limits
+    RECOMMENDATIONS_MAX_STUDENTS_PER_CALL: int = 10
+    RECOMMENDATIONS_TOP_AT_RISK_ONLY: bool = False
+    RECOMMENDATIONS_AT_RISK_MAX_COMPLETION_RATE: float = 0.6
+    RECOMMENDATIONS_AT_RISK_MIN_DAYS_SINCE_ACTIVITY: int = 7
+    RECOMMENDATIONS_MAX_RECOMMENDATIONS_PER_STUDENT: int = 2
+
+    # Recommendations – backend metrics computation
+    RECOMMENDATIONS_BACKEND_COMPUTE_METRICS: bool = True
+    RECOMMENDATIONS_WEAK_TOPIC_MIN_ATTEMPTS: int = 2
+    RECOMMENDATIONS_WEAK_TOPIC_MAX_TOPICS: int = 3
+
+    # Recommendations – batching LLM calls
+    RECOMMENDATIONS_ENABLE_BATCHING: bool = True
+    RECOMMENDATIONS_BATCH_SIZE: int = 10
+
+    # Recommendations – LLM tuning
+    RECOMMENDATIONS_LLM_TEMPERATURE: Optional[float] = None  # fallback to LLM_TEMPERATURE if None
+    RECOMMENDATIONS_LLM_MAX_TOKENS_MULTIPLIER: int = 2
+    RECOMMENDATIONS_STRICT_JSON_MODE: bool = False
+
+    # Recommendations – parallel batch execution
+    RECOMMENDATIONS_MAX_PARALLEL_BATCHES: int = 5
 
     # DeepSeek 
     DEEPSEEK_API_KEY: Optional[str] = None

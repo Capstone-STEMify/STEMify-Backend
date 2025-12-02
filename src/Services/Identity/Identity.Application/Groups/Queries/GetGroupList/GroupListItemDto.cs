@@ -1,3 +1,4 @@
+using Identity.Application.Groups.Dtos;
 using Identity.Domain.Enums;
 
 namespace Identity.Application.Groups.Queries.GetGroupList;
@@ -10,8 +11,10 @@ public class GroupListItemDto
     public string? Description { get; set; }
     public string? Code { get; set; }
     public GroupStatus Status { get; set; }
-    public int StudentCount { get; set; } 
+    public int StudentCount { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
+
+    public List<GroupStudentDto> Students { get; set; } = new();
 }
 

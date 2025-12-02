@@ -48,17 +48,35 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
         };
 
         response.Items.AddRange(
-            result.Items.Select(group => new GroupListItem
+            result.Items.Select(group =>
             {
-                Id = group.Id,
-                OrganizationId = group.OrganizationId,
-                Name = group.Name,
-                Description = group.Description,
-                Code = group.Code,
-                Status = (GroupStatus)(int)group.Status,
-                StudentCount = group.StudentCount,
-                CreatedAt = group.CreatedAt.ToString("O"),
-                UpdatedAt = group.UpdatedAt.ToString("O")
+                var item = new GroupListItem
+                {
+                    Id = group.Id,
+                    OrganizationId = group.OrganizationId,
+                    Name = group.Name,
+                    Description = group.Description,
+                    Code = group.Code,
+                    Status = (GroupStatus)(int)group.Status,
+                    StudentCount = group.StudentCount,
+                    CreatedAt = group.CreatedAt.ToString("O"),
+                    UpdatedAt = group.UpdatedAt.ToString("O")
+                };
+
+                item.Students.AddRange(
+                    group.Students.Select(student => new GroupStudent
+                    {
+                        OrganizationUserId = student.OrganizationUserId.ToString(),
+                        UserId = student.UserId.ToString(),
+                        Email = student.Email,
+                        UserName = student.UserName,
+                        FullName = student.FullName,
+                        SubscriptionOrderId = student.SubscriptionOrderId,
+                        JoinedAt = student.JoinedAt.ToString("O"),
+                        IsActive = student.IsActive,
+                    }));
+
+                return item;
             }));
 
         return response;

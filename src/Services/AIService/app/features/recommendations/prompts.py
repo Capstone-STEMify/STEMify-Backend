@@ -23,10 +23,33 @@ def build_classroom_context(classroom_data: Dict[str, Any]) -> str:
     
     # Students overview
     students = classroom_data.get("students", [])
-    lines.append(f"STUDENTS ({len(students)} total):")
+    lines.append(f"STUDENTS ({len(students)} total in this prompt batch):")
     for student in students:
         lines.append(f"  - {student.get('student_name', 'Unknown')} (ID: {student.get('student_id')})")
     lines.append("")
+
+    # Precomputed metrics (if available)
+    precomputed_metrics = classroom_data.get("precomputed_metrics")
+    if precomputed_metrics:
+        lines.append("PRECOMPUTED METRICS PER STUDENT (use these values directly, do not recalculate):")
+        for sid, metrics in precomputed_metrics.items():
+            student_name = next((s.get("student_name") for s in students if s.get("student_id") == sid), "Unknown")
+            lines.append(f"  {student_name} (ID: {sid}):")
+            lines.append(f"    overall_progress_percentage = {metrics.get('overall_progress_percentage', 0.0):.2f}")
+            lines.append(f"    average_score = {metrics.get('average_score', 0.0):.2f}")
+            lines.append(f"    completion_rate = {metrics.get('completion_rate', 0.0):.3f}")
+            lines.append(f"    engagement_score = {metrics.get('engagement_score', 0.0):.3f}")
+            lines.append(f"    days_since_last_activity = {metrics.get('days_since_last_activity', 0)}")
+            weak_topics = metrics.get("weak_topics", [])
+            if weak_topics:
+                lines.append("    weak_topics (precomputed):")
+                for wt in weak_topics:
+                    lines.append(
+                        f"      - {wt.get('topic_name')}: mastery_score={wt.get('mastery_score', 0.0):.3f}, "
+                        f"correct_rate={wt.get('correct_rate', 0.0):.3f}, attempts_count={wt.get('attempts_count', 0)}"
+                    )
+            lines.append("")
+        lines.append("")
     
     # Enrollment progress (for overall_progress_percentage calculation)
     enrollments = classroom_data.get("enrollments", {})
@@ -215,7 +238,7 @@ CONTEXT:
 {classroom_context}
 
 TASK:
-Analyze the student progress data and provide:
+You may receive only a subset of students (not the whole class). Analyze the provided student data and:
 1. **Progress Assessment**: Calculate exact metrics using the formulas below, then identify weak areas and engagement patterns
 2. **Intervention Recommendations**: Provide specific, actionable recommendations for each student who needs support
 
@@ -317,15 +340,16 @@ OUTPUT FORMAT (valid JSON, no commentary):
 
 IMPORTANT:
 - **YOU MUST CALCULATE ALL METRICS USING THE FORMULAS ABOVE - DO NOT ESTIMATE**
-- Provide at least 1-3 recommendations per student who needs intervention
+- Provide at most {max_recommendations} recommendations per student who needs intervention
 - Use "critical" priority only for students with severe issues (failing scores < 50%, no engagement)
 - Use "high" priority for students significantly below average (scores 50-65%)
 - Use "medium" priority for students who need moderate support (scores 65-75%)
 - Use "low" priority for students performing well but could benefit from enrichment (scores > 85%)
 - Be specific and actionable in recommendations
 - **YOU MUST RETURN A VALID JSON OBJECT with a "reports" array**
-- **The "reports" array MUST contain at least one report for each student in the classroom data**
-- **DO NOT return empty reports array**
+- **Only include reports for students present in the provided context**
+- **DO NOT invent students that are not in the input**
+- **DO NOT return an empty reports array if there is at least one student needing intervention**
 - **DO NOT add any text before or after the JSON object**
 """
 
@@ -343,5 +367,8 @@ def build_intervention_prompt(classroom_context: str) -> str:
         or _get_default_intervention_prompt_template()
     )
     
-    # Format template with context
-    return template.format(classroom_context=classroom_context)
+    # Format template with context and configuration
+    return template.format(
+        classroom_context=classroom_context,
+        max_recommendations=settings.RECOMMENDATIONS_MAX_RECOMMENDATIONS_PER_STUDENT,
+    )

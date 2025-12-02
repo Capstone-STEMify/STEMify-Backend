@@ -72,6 +72,7 @@ message GroupListItem {
     int32 student_count = 7;
     string created_at = 8;
     string updated_at = 9;
+    repeated GroupStudent students = 10;
 }
 
 message GetGroupListResponse {

@@ -406,6 +406,34 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
         return counts.ToDictionary(c => c.GroupId, c => c.Count);
     }
 
+    public async Task<Dictionary<int, List<OrganizationUser>>> GetStudentsByGroupIdsAsync(
+        List<int> groupIds,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default)
+    {
+        if (groupIds == null || groupIds.Count == 0)
+            return new Dictionary<int, List<OrganizationUser>>();
+
+        var query = DbSet
+            .Include(ou => ou.User)
+            .Where(ou => ou.GroupId.HasValue
+                      && groupIds.Contains(ou.GroupId.Value)
+                      && ou.OrganizationRole == OrganizationRole.Student);
+
+        if (activeOnly)
+            query = query.Where(ou => ou.IsActive);
+
+        var students = await query.ToListAsync(cancellationToken);
+
+        return students
+            .GroupBy(ou => ou.GroupId!.Value)
+            .ToDictionary(
+                g => g.Key,
+                g => g
+                    .OrderBy(ou => ou.User.Email)
+                    .ToList());
+    }
+
     public async Task<List<OrganizationUser>> GetByIdsAsync(
         List<Guid> ids,
         CancellationToken cancellationToken = default)

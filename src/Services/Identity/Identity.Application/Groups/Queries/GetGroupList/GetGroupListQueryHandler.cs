@@ -1,5 +1,6 @@
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models;
+using Identity.Application.Groups.Dtos;
 using MediatR;
 
 namespace Identity.Application.Groups.Queries.GetGroupList;
@@ -44,29 +45,62 @@ public class GetGroupListQueryHandler : IRequestHandler<GetGroupListQuery, Paged
                 request.PageSize);
         }
 
-        var groupIds = groups.Select(g => g.Id).ToList();
+        var totalCount = groups.Count;
+
+        var pagedGroups = groups
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .ToList();
+
+        var pagedGroupIds = pagedGroups
+            .Select(g => g.Id)
+            .ToList();
+
         var studentCounts = await _organizationUserRepository.CountStudentsByGroupIdsAsync(
-            groupIds,
+            pagedGroupIds,
             activeOnly: false,
             cancellationToken);
 
-        var groupDtos = groups.Select(g => new GroupListItemDto
-        {
-            Id = g.Id,
-            OrganizationId = g.OrganizationId,
-            Name = g.Name,
-            Description = g.Description,
-            Code = g.Code,
-            Status = g.Status,
-            StudentCount = studentCounts.GetValueOrDefault(g.Id, 0),
-            CreatedAt = g.CreatedAt,
-            UpdatedAt = g.UpdatedAt
-        }).ToList();
+        var studentsByGroup = await _organizationUserRepository.GetStudentsByGroupIdsAsync(
+            pagedGroupIds,
+            activeOnly: false,
+            cancellationToken);
 
-        var totalCount = groupDtos.Count;
-        var pagedItems = groupDtos
-            .Skip((request.PageNumber - 1) * request.PageSize)
-            .Take(request.PageSize)
+        var pagedItems = pagedGroups
+            .Select(g =>
+            {
+                var students = studentsByGroup.TryGetValue(g.Id, out var orgUsers)
+                    ? orgUsers
+                        .Select(ou => new GroupStudentDto
+                        {
+                            OrganizationUserId = ou.Id,
+                            UserId = ou.UserId,
+                            Email = ou.User.Email ?? string.Empty,
+                            UserName = ou.User.UserName ?? string.Empty,
+                            FullName = ou.User.FullName ?? string.Empty,
+                            SubscriptionOrderId = ou.SubscriptionOrderId,
+                            JoinedAt = ou.JoinedAt,
+                            IsActive = ou.IsActive
+                        })
+                        .OrderBy(s => s.FullName)
+                        .ThenBy(s => s.Email)
+                        .ToList()
+                    : new List<GroupStudentDto>();
+
+                return new GroupListItemDto
+                {
+                    Id = g.Id,
+                    OrganizationId = g.OrganizationId,
+                    Name = g.Name,
+                    Description = g.Description,
+                    Code = g.Code,
+                    Status = g.Status,
+                    StudentCount = studentCounts.GetValueOrDefault(g.Id, 0),
+                    CreatedAt = g.CreatedAt,
+                    UpdatedAt = g.UpdatedAt,
+                    Students = students
+                };
+            })
             .ToList();
 
         return new PagedResult<GroupListItemDto>(
