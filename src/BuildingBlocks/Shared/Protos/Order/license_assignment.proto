@@ -224,7 +224,7 @@ message AssignLicenseByEmailResponse {
 
 message ReserveLicenseByEmailRequest {
     int32 organization_id = 1;
-    string user_id = 2; 
+    string organization_user_id = 2; 
     string license_type = 3;
     int32 subscription_order_id = 4;
 }

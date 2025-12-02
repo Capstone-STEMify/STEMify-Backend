@@ -1,5 +1,6 @@
 using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Application.Groups.Dtos;
 using Identity.Domain.Enums;
 using MediatR;
 

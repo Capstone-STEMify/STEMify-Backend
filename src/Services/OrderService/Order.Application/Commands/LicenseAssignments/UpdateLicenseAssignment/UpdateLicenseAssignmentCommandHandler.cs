@@ -37,7 +37,7 @@ namespace Order.Application.Commands.LicenseAssignments.UpdateLicenseAssignment
             {
                 Id = licenseAssignment.Id,
                 OrganizationSubscriptionOrderId = licenseAssignment.OrganizationSubscriptionOrderId,
-                UserId = licenseAssignment.UserId,
+                UserId = licenseAssignment.OrganizationUserId,
                 Status = licenseAssignment.Status.ToString(),
                 Type = licenseAssignment.LicenseType.ToString(),
                 AssignedAt = Timestamp.FromDateTimeOffset(new DateTimeOffset(licenseAssignment.AssignedAt)),

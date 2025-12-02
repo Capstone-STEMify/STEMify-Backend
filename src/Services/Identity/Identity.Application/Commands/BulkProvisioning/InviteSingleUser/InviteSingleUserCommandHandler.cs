@@ -171,11 +171,23 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                 $"User {request.Email} already has an invitation/membership for subscription {subscriptionOrderIdToUse} in this organization");
         }
 
-        // 5. Reserve license (Status = Pending)
+        // 5. Determine license type
         var licenseType = string.IsNullOrEmpty(request.LicenseType) ? request.Role.ToString() : request.LicenseType;
+
+        // 6. Create OrganizationUser with Pending status (IsActive = false) but without license assignment yet
+        var orgUser = OrganizationUser.CreatePending(
+            organizationId: request.OrganizationId,
+            userId: user.Id,
+            organizationRole: request.Role,
+            licenseType: licenseType,
+            licenseAssignmentId: null,
+            subscriptionOrderId: subscriptionOrderIdToUse,
+            classId: request.ClassId);
+
+        // 7. Reserve license 
         var licenseResult = await _orderLicenseService.ReserveLicenseAsync(
             request.OrganizationId,
-            user.Id.ToString(),
+            orgUser.Id.ToString(),
             licenseType,
             subscriptionOrderIdToUse,
             cancellationToken);
@@ -188,17 +200,16 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                 licenseResult.ErrorMessage ?? "License reservation failed");
         }
 
-        // 6. Create OrganizationUser with Pending status (IsActive = false)
-        var orgUser = OrganizationUser.CreatePending(
-            organizationId: request.OrganizationId,
-            userId: user.Id,
-            organizationRole: request.Role,
-            licenseType: licenseType,
-            licenseAssignmentId: licenseResult.LicenseAssignmentId?.ToString(),
-            subscriptionOrderId: subscriptionOrderIdToUse,
-            classId: request.ClassId);
+        // 8. Update OrganizationUser with the reserved LicenseAssignmentId and persist
+        if (licenseResult.LicenseAssignmentId.HasValue)
+        {
+            orgUser.UpdateLicenseAssignment(
+                licenseResult.LicenseAssignmentId.Value.ToString(),
+                subscriptionOrderIdToUse);
+        }
 
         await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
+
 
         // 7. Create invitation
         var invitation = Invitation.Create(

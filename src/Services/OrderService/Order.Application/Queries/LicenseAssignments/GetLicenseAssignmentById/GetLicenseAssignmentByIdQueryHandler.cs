@@ -35,7 +35,7 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentById
             }
 
             GrpcUserResponse? user = null;
-            if (Guid.TryParse(licenseAssignment.UserId, out var userGuid))
+            if (Guid.TryParse(licenseAssignment.OrganizationUserId, out var userGuid))
             {
                 user = await _userCacheService.GetByIdAsync(userGuid, cancellationToken);
             }
@@ -44,7 +44,7 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentById
             {
                 Id = licenseAssignment.Id,
                 OrganizationSubscriptionOrderId = licenseAssignment.OrganizationSubscriptionOrderId,
-                UserId = licenseAssignment.UserId,
+                UserId = licenseAssignment.OrganizationUserId,
                 Status = licenseAssignment.Status.ToString(),
                 Type = licenseAssignment.LicenseType.ToString(),
                 AssignedAt = Timestamp.FromDateTimeOffset(new DateTimeOffset(licenseAssignment.AssignedAt)),

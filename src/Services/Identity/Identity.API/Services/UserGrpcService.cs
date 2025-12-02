@@ -9,6 +9,7 @@ using Identity.Application.Users.Queries.GetUserInfo;
 using Identity.Application.Users.Queries.SearchUsers;
 using Identity.Application.Users.Commands.EnsureUsersExist;
 using Identity.Application.Users.Queries.GetOrganizationAdmins;
+using Identity.Application.Users.Queries.GetOrganizationUserById;
 using Identity.Application.Users.Queries.GetOrganizationUsersByOrganizationId;
 using MediatR;
 using Shared.Protos.User;
@@ -51,6 +52,65 @@ namespace Identity.API.Services
             {
                 response.OrganizationId = result.OrganizationId.Value;
             }
+
+            return response;
+        }
+
+        public override async Task<OrganizationUserGroupedResponse> GetOrganizationUserById(
+            GetOrganizationUserByIdRequest request,
+            ServerCallContext context)
+        {
+            if (string.IsNullOrWhiteSpace(request.OrganizationUserId))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "OrganizationUserId must be provided."));
+            }
+
+            if (!Guid.TryParse(request.OrganizationUserId, out var organizationUserId))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "OrganizationUserId must be a valid GUID."));
+            }
+
+            var query = new GetOrganizationUserByIdQuery(organizationUserId);
+            var result = await _mediator.Send(query, context.CancellationToken);
+
+            if (result == null)
+            {
+                throw new RpcException(new Status(StatusCode.NotFound, "Organization user not found."));
+            }
+
+            var response = new OrganizationUserGroupedResponse
+            {
+                UserId = result.UserId.ToString(),
+                Email = result.Email,
+                UserName = result.UserName,
+                FullName = result.FullName,
+                FirstName = result.FirstName,
+                LastName = result.LastName
+            };
+
+            response.Subscriptions.AddRange(
+                result.Subscriptions.Select(sub => new Shared.Protos.User.SubscriptionInfo
+                {
+                    OrganizationUserId = sub.OrganizationUserId.ToString(),
+                    OrganizationId = sub.OrganizationId,
+                    OrganizationRole = sub.OrganizationRole,
+                    LicenseType = sub.LicenseType,
+                    LicenseAssignmentId = sub.LicenseAssignmentId ?? string.Empty,
+                    SubscriptionOrderId = sub.SubscriptionOrderId,
+                    IsActive = sub.IsActive,
+                    JoinedAt = sub.JoinedAt.ToString("O"),
+                    ClassId = sub.ClassId,
+                    Bio = sub.Bio,
+                    StudentDateOfBirth = sub.StudentDateOfBirth.HasValue
+                        ? sub.StudentDateOfBirth.Value.ToString("O")
+                        : string.Empty,
+                    StudentMajor = string.IsNullOrEmpty(sub.StudentMajor)
+                        ? string.Empty
+                        : sub.StudentMajor,
+                    TeacherSpecialization = string.IsNullOrEmpty(sub.TeacherSpecialization)
+                        ? string.Empty
+                        : sub.TeacherSpecialization
+                }));
 
             return response;
         }

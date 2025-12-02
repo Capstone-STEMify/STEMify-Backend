@@ -6,6 +6,23 @@ import uuid
 STUDENT_ID_1 = str(uuid.uuid4())
 STUDENT_ID_2 = str(uuid.uuid4())
 STUDENT_ID_3 = str(uuid.uuid4())
+STUDENT_ID_4 = str(uuid.uuid4())
+STUDENT_ID_5 = str(uuid.uuid4())
+STUDENT_ID_6 = str(uuid.uuid4())
+STUDENT_ID_7 = str(uuid.uuid4())
+STUDENT_ID_8 = str(uuid.uuid4())
+STUDENT_ID_9 = str(uuid.uuid4())
+STUDENT_ID_10 = str(uuid.uuid4())
+STUDENT_ID_11 = str(uuid.uuid4())
+STUDENT_ID_12 = str(uuid.uuid4())
+STUDENT_ID_13 = str(uuid.uuid4())
+STUDENT_ID_14 = str(uuid.uuid4())
+STUDENT_ID_15 = str(uuid.uuid4())
+STUDENT_ID_16 = str(uuid.uuid4())
+STUDENT_ID_17 = str(uuid.uuid4())
+STUDENT_ID_18 = str(uuid.uuid4())
+STUDENT_ID_19 = str(uuid.uuid4())
+STUDENT_ID_20 = str(uuid.uuid4())
 TEACHER_ID = str(uuid.uuid4())
 
 def get_mock_classroom_data() -> Dict[str, Any]:
@@ -37,7 +54,7 @@ def get_mock_classroom_data() -> Dict[str, Any]:
                 "email": "nguyenvana@example.com",
                 "image_url": "https://example.com/avatars/student1.jpg",
                 "joined_at": "2024-01-15T08:00:00Z",
-                "classroom_id": 1
+                "classroom_id": 1,
             },
             {
                 "student_id": STUDENT_ID_2,
@@ -45,7 +62,7 @@ def get_mock_classroom_data() -> Dict[str, Any]:
                 "email": "tranthib@example.com",
                 "image_url": "https://example.com/avatars/student2.jpg",
                 "joined_at": "2024-01-15T08:00:00Z",
-                "classroom_id": 1
+                "classroom_id": 1,
             },
             {
                 "student_id": STUDENT_ID_3,
@@ -53,8 +70,145 @@ def get_mock_classroom_data() -> Dict[str, Any]:
                 "email": "levanc@example.com",
                 "image_url": "https://example.com/avatars/student3.jpg",
                 "joined_at": "2024-01-16T09:00:00Z",
-                "classroom_id": 1
-            }
+                "classroom_id": 1,
+            },
+            # Additional mock students to simulate a larger classroom (performance testing)
+            {
+                "student_id": STUDENT_ID_4,
+                "student_name": "Phạm Thị D",
+                "email": "phamthid@example.com",
+                "image_url": "https://example.com/avatars/student4.jpg",
+                "joined_at": "2024-01-16T09:30:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_5,
+                "student_name": "Vũ Văn E",
+                "email": "vuvane@example.com",
+                "image_url": "https://example.com/avatars/student5.jpg",
+                "joined_at": "2024-01-16T10:00:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_6,
+                "student_name": "Đỗ Thị F",
+                "email": "dothif@example.com",
+                "image_url": "https://example.com/avatars/student6.jpg",
+                "joined_at": "2024-01-16T10:30:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_7,
+                "student_name": "Hoàng Văn G",
+                "email": "hoangvang@example.com",
+                "image_url": "https://example.com/avatars/student7.jpg",
+                "joined_at": "2024-01-16T11:00:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_8,
+                "student_name": "Bùi Thị H",
+                "email": "buithih@example.com",
+                "image_url": "https://example.com/avatars/student8.jpg",
+                "joined_at": "2024-01-16T11:30:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_9,
+                "student_name": "Ngô Văn I",
+                "email": "ngovani@example.com",
+                "image_url": "https://example.com/avatars/student9.jpg",
+                "joined_at": "2024-01-16T12:00:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_10,
+                "student_name": "Lý Thị K",
+                "email": "lythik@example.com",
+                "image_url": "https://example.com/avatars/student10.jpg",
+                "joined_at": "2024-01-16T12:30:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_11,
+                "student_name": "Trịnh Văn L",
+                "email": "trinhvanl@example.com",
+                "image_url": "https://example.com/avatars/student11.jpg",
+                "joined_at": "2024-01-16T13:00:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_12,
+                "student_name": "Phan Thị M",
+                "email": "phanthim@example.com",
+                "image_url": "https://example.com/avatars/student12.jpg",
+                "joined_at": "2024-01-16T13:30:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_13,
+                "student_name": "Tô Văn N",
+                "email": "tovann@example.com",
+                "image_url": "https://example.com/avatars/student13.jpg",
+                "joined_at": "2024-01-16T14:00:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_14,
+                "student_name": "Mai Thị O",
+                "email": "maithio@example.com",
+                "image_url": "https://example.com/avatars/student14.jpg",
+                "joined_at": "2024-01-16T14:30:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_15,
+                "student_name": "Đặng Văn P",
+                "email": "dangvanp@example.com",
+                "image_url": "https://example.com/avatars/student15.jpg",
+                "joined_at": "2024-01-16T15:00:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_16,
+                "student_name": "Lâm Thị Q",
+                "email": "lamthiq@example.com",
+                "image_url": "https://example.com/avatars/student16.jpg",
+                "joined_at": "2024-01-16T15:30:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_17,
+                "student_name": "Đinh Văn R",
+                "email": "dinhvanr@example.com",
+                "image_url": "https://example.com/avatars/student17.jpg",
+                "joined_at": "2024-01-16T16:00:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_18,
+                "student_name": "Cao Thị S",
+                "email": "caothis@example.com",
+                "image_url": "https://example.com/avatars/student18.jpg",
+                "joined_at": "2024-01-16T16:30:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_19,
+                "student_name": "Chu Văn T",
+                "email": "chuvant@example.com",
+                "image_url": "https://example.com/avatars/student19.jpg",
+                "joined_at": "2024-01-16T17:00:00Z",
+                "classroom_id": 1,
+            },
+            {
+                "student_id": STUDENT_ID_20,
+                "student_name": "La Thị U",
+                "email": "lathiu@example.com",
+                "image_url": "https://example.com/avatars/student20.jpg",
+                "joined_at": "2024-01-16T17:30:00Z",
+                "classroom_id": 1,
+            },
         ],
         "enrollments": {
             "curriculum_enrollments": [

@@ -30,6 +30,10 @@ public class GroupConfiguration : IEntityTypeConfiguration<Group>
             .HasMaxLength(50)
             .HasComment("Group code (unique within organization)");
 
+        builder.Property(g => g.Grade)
+            .HasConversion<int?>()
+            .HasComment("Group grade level (1-5)");
+
         builder.Property(g => g.Status)
             .IsRequired()
             .HasConversion<int>()
