@@ -108,6 +108,14 @@ class Settings(BaseSettings):
     COMPLEXITY_WORD_COUNT_COMPLEX: int = 30  # Queries with more words are more likely complex
     DECISION_DEFAULT_TO_SIMPLE: bool = True  # Default unknown complexity to simple path
     
+
+    # Microbit Explain Error Prompts
+    MICROBIT_EXPLAIN_ERROR_SYSTEM_PROMPT: str = """
+    You are a helpful assistant that explains microbit errors.
+    You are given a microbit error message and you need to explain it in a way that is easy to understand.
+    The error message is usually a string that contains the error message and the line number of the error.
+    """
+    MICROBIT_EXPLAIN_ERROR_PROMPT_TEMPLATE: Optional[str] = None
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"

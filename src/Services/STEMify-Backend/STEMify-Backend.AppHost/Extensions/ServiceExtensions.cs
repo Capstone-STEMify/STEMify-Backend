@@ -280,12 +280,13 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
                 .WithEnvironment("PYTHONUNBUFFERED", "1")
                 .WithEnvironment("PYTHONDONTWRITEBYTECODE", "1")
-                // LLM API Keys: get from configuration or environment variables
-                .WithEnvironment("OPENAI_API_KEY", builder.Configuration["OpenAI:ApiKey"] 
-                    ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY") 
+                .WithEnvironment("OPENAI_API_KEY", builder.Configuration["AIService:LLM:OpenAI:ApiKey"]
+                    ?? builder.Configuration["OpenAI:ApiKey"]
+                    ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY")
                     ?? "")
-                .WithEnvironment("DEEPSEEK_API_KEY", builder.Configuration["DeepSeek:ApiKey"] 
-                    ?? Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY") 
+                .WithEnvironment("DEEPSEEK_API_KEY", builder.Configuration["AIService:LLM:DeepSeek:ApiKey"]
+                    ?? builder.Configuration["DeepSeek:ApiKey"]
+                    ?? Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY")
                     ?? "")
                 .WithReference(resourceApiService)
                 .WaitFor(resourceApiService);

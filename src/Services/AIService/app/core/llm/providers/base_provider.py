@@ -48,16 +48,6 @@ class BaseLLMProvider(ABC):
         messages: List[LLMMessage],
         **kwargs
     ) -> LLMResponse:
-        """
-        Generate text completion
-        
-        Args:
-            messages: List of messages (conversation history)
-            **kwargs: Additional provider-specific parameters
-            
-        Returns:
-            LLMResponse with generated content
-        """
         pass
     
     @abstractmethod
@@ -66,23 +56,7 @@ class BaseLLMProvider(ABC):
         messages: List[LLMMessage],
         **kwargs
     ) -> Any:
-        """
-        Generate streaming text completion
-        
-        Args:
-            messages: List of messages
-            **kwargs: Additional parameters
-            
-        Returns:
-            Async generator of response chunks
-        """
         pass
     
     def is_local(self) -> bool:
-        """
-        Check if provider is local (runs on local machine)
-        
-        Returns:
-            True if local, False if remote
-        """
         return False
