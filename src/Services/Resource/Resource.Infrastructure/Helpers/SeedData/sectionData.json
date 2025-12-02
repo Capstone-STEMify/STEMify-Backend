@@ -3,7 +3,7 @@
     "Title": "Overview and Objectives",
     "Description": "Get an introduction to the lesson, its goals, and what students will achieve. Lessons are designed to spark curiosity and align with STEM standards, encouraging creative thinking and problem-solving.",
     "Duration": 10,
-    "OrderIndex": 1,
+    "OrderIndex": 0,
     "Status": "Published",
     "LessonId": 1
   },
@@ -11,7 +11,7 @@
     "Title": "Materials",
     "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
     "Duration": 40,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 1
   },
@@ -19,7 +19,7 @@
     "Title": "Facilitation and Collaboration Work",
     "Description": "Engage students in collaborative activities. Facilitation guides help teachers create opportunities for teamwork and exploration, fostering learning agency and deeper understanding.",
     "Duration": 10,
-    "OrderIndex": 3,
+    "OrderIndex": 2,
     "Status": "Published",
     "LessonId": 1
   },
@@ -27,7 +27,7 @@
     "Title": "Preparation",
     "Description": "Prepare for the lesson with onboarding guides and expert tips. Stemify Classroom provides professional development resources to help teachers get started confidently.",
     "Duration": 10,
-    "OrderIndex": 4,
+    "OrderIndex": 3,
     "Status": "Published",
     "LessonId": 1
   },
@@ -35,7 +35,7 @@
     "Title": "Build",
     "Description": "Students use Stemify building systems to create and experiment. This hands-on approach inspires inventiveness and supports creative confidence in STEM learning.",
     "Duration": 30,
-    "OrderIndex": 5,
+    "OrderIndex": 4,
     "Status": "Published",
     "LessonId": 1
   },
@@ -43,7 +43,7 @@
     "Title": "Overview and Objectives",
     "Description": "Get an introduction to the lesson, its goals, and what students will achieve. Lessons are designed to spark curiosity and align with STEM standards, encouraging creative thinking and problem-solving.",
     "Duration": 10,
-    "OrderIndex": 1,
+    "OrderIndex": 0,
     "Status": "Published",
     "LessonId": 2
   },
@@ -51,7 +51,7 @@
     "Title": "Materials",
     "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
     "Duration": 40,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 2
   },
@@ -59,7 +59,7 @@
     "Title": "Facilitation and Collaboration Work",
     "Description": "Engage students in collaborative activities. Facilitation guides help teachers create opportunities for teamwork and exploration, fostering learning agency and deeper understanding.",
     "Duration": 10,
-    "OrderIndex": 3,
+    "OrderIndex": 2,
     "Status": "Published",
     "LessonId": 2
   },
@@ -67,7 +67,7 @@
     "Title": "Preparation",
     "Description": "Prepare for the lesson with onboarding guides and expert tips. Stemify Classroom provides professional development resources to help teachers get started confidently.",
     "Duration": 10,
-    "OrderIndex": 4,
+    "OrderIndex": 3,
     "Status": "Published",
     "LessonId": 2
   },
@@ -75,7 +75,7 @@
     "Title": "Build",
     "Description": "Students use Stemify building systems to create and experiment. This hands-on approach inspires inventiveness and supports creative confidence in STEM learning.",
     "Duration": 30,
-    "OrderIndex": 5,
+    "OrderIndex": 4,
     "Status": "Published",
     "LessonId": 2
   },
@@ -83,7 +83,7 @@
     "Title": "Test and share your moving creature.",
     "Description": "Students test their creations and share results with peers, promoting communication and reflection on their learning process.",
     "Duration": 10,
-    "OrderIndex": 3,
+    "OrderIndex": 2,
     "Status": "Published",
     "LessonId": 2
   },
@@ -91,7 +91,7 @@
     "Title": "Introduction to micro:bit interface.",
     "Description": "Learn the basics of the micro:bit interface and how it integrates with Stemify projects for coding and electronics activities.",
     "Duration": 20,
-    "OrderIndex": 1,
+    "OrderIndex": 0,
     "Status": "Published",
     "LessonId": 3
   },
@@ -99,7 +99,7 @@
     "Title": "Write your first micro:bit program.",
     "Description": "Students write and test their first program using micro:bit, developing computational thinking and coding skills.",
     "Duration": 40,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 3
   },
@@ -107,7 +107,7 @@
     "Title": "Overview and Objectives",
     "Description": "Get an introduction to the lesson, its goals, and what students will achieve. Lessons are designed to spark curiosity and align with STEM standards, encouraging creative thinking and problem-solving.",
     "Duration": 10,
-    "OrderIndex": 1,
+    "OrderIndex": 0,
     "Status": "Published",
     "LessonId": 4
   },
@@ -115,7 +115,7 @@
     "Title": "Materials",
     "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
     "Duration": 40,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 4
   },
@@ -123,7 +123,7 @@
     "Title": "Plan your city layout.",
     "Description": "Students plan the layout for their city model, applying design thinking and spatial reasoning skills.",
     "Duration": 15,
-    "OrderIndex": 1,
+    "OrderIndex": 0,
     "Status": "Published",
     "LessonId": 5
   },
@@ -131,7 +131,7 @@
     "Title": "Build and decorate the city model.",
     "Description": "Students construct and decorate their city model using Stemify, fostering creativity and teamwork.",
     "Duration": 60,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 5
   },
@@ -139,7 +139,7 @@
     "Title": "Overview and Objectives",
     "Description": "Get an introduction to the lesson, its goals, and what students will achieve. Lessons are designed to spark curiosity and align with STEM standards, encouraging creative thinking and problem-solving.",
     "Duration": 10,
-    "OrderIndex": 1,
+    "OrderIndex": 0,
     "Status": "Published",
     "LessonId": 6
   },
@@ -147,7 +147,7 @@
     "Title": "Materials",
     "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
     "Duration": 40,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 6
   },
@@ -155,7 +155,7 @@
     "Title": "Overview and Objectives",
     "Description": "Get an introduction to the lesson, its goals, and what students will achieve. Lessons are designed to spark curiosity and align with STEM standards, encouraging creative thinking and problem-solving.",
     "Duration": 10,
-    "OrderIndex": 1,
+    "OrderIndex": 0,
     "Status": "Published",
     "LessonId": 13
   },
@@ -163,7 +163,7 @@
     "Title": "Materials",
     "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
     "Duration": 40,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 13
   },
@@ -171,6 +171,14 @@
     "Title": "Overview and Objectives",
     "Description": "Get an introduction to the lesson, its goals, and what students will achieve. Lessons are designed to spark curiosity and align with STEM standards, encouraging creative thinking and problem-solving.",
     "Duration": 10,
+    "OrderIndex": 0,
+    "Status": "Published",
+    "LessonId": 14
+  },
+  {
+    "Title": "Materials",
+    "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
+    "Duration": 40,
     "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 14
@@ -179,15 +187,7 @@
     "Title": "Materials",
     "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
     "Duration": 40,
-    "OrderIndex": 2,
-    "Status": "Published",
-    "LessonId": 14
-  },
-  {
-    "Title": "Materials",
-    "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
-    "Duration": 40,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 15
   },
@@ -195,7 +195,7 @@
     "Title": "Overview and Objectives",
     "Description": "Get an introduction to the lesson, its goals, and what students will achieve. Lessons are designed to spark curiosity and align with STEM standards, encouraging creative thinking and problem-solving.",
     "Duration": 10,
-    "OrderIndex": 1,
+    "OrderIndex": 0,
     "Status": "Published",
     "LessonId": 15
   },
@@ -203,7 +203,7 @@
     "Title": "Materials",
     "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
     "Duration": 40,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 16
   },
@@ -211,7 +211,7 @@
     "Title": "Materials",
     "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
     "Duration": 40,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 16
   },
@@ -219,7 +219,7 @@
     "Title": "Overview and Objectives",
     "Description": "Get an introduction to the lesson, its goals, and what students will achieve. Lessons are designed to spark curiosity and align with STEM standards, encouraging creative thinking and problem-solving.",
     "Duration": 10,
-    "OrderIndex": 1,
+    "OrderIndex": 0,
     "Status": "Published",
     "LessonId": 17
   },
@@ -227,7 +227,7 @@
     "Title": "Materials",
     "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
     "Duration": 40,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 17
   },
@@ -235,7 +235,7 @@
     "Title": "Overview and Objectives",
     "Description": "Get an introduction to the lesson, its goals, and what students will achieve. Lessons are designed to spark curiosity and align with STEM standards, encouraging creative thinking and problem-solving.",
     "Duration": 10,
-    "OrderIndex": 1,
+    "OrderIndex": 0,
     "Status": "Published",
     "LessonId": 18
   },
@@ -243,7 +243,7 @@
     "Title": "Materials",
     "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
     "Duration": 40,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 18
   },
@@ -251,7 +251,7 @@
     "Title": "Overview and Objectives",
     "Description": "Get an introduction to the lesson, its goals, and what students will achieve. Lessons are designed to spark curiosity and align with STEM standards, encouraging creative thinking and problem-solving.",
     "Duration": 10,
-    "OrderIndex": 1,
+    "OrderIndex": 0,
     "Status": "Published",
     "LessonId": 19
   },
@@ -259,7 +259,7 @@
     "Title": "Materials",
     "Description": "Review the hands-on materials needed for the lesson. Stemify kits and other resources make STEM accessible for all students, supporting a proven hands-on methodology.",
     "Duration": 40,
-    "OrderIndex": 2,
+    "OrderIndex": 1,
     "Status": "Published",
     "LessonId": 19
   }
