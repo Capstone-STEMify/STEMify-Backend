@@ -20,19 +20,15 @@ namespace Identity.Domain.Entities;
 /// </summary>
 public class OrganizationUser : BaseEntity<Guid>
 {
-    // Organization reference (from Order Service)
-    public int OrganizationId { get; private set; } // No FK constraint - references Order.Organization
+    public int OrganizationId { get; private set; } 
 
-    // User reference (local to Identity Service)
-    public Guid UserId { get; private set; } // FK to ApplicationUser
+    public Guid UserId { get; private set; } 
 
     public ApplicationUser User { get; private set; } = null!;
 
-    // Role within organization (different from platform UserRole)
     public OrganizationRole OrganizationRole { get; private set; }
 
-    // License assignment reference (from Order Service)
-    public string? LicenseAssignmentId { get; private set; } // References Order.LicenseAssignment.Id
+    public string? LicenseAssignmentId { get; private set; }
 
     // License information (denormalized)
     public string LicenseType { get; private set; } = string.Empty; // "Student", "Teacher", "OrganizationAdmin"
@@ -40,6 +36,10 @@ public class OrganizationUser : BaseEntity<Guid>
 
     // Optional class/group assignment
     public string? ClassId { get; private set; }
+        
+    public int? GroupId { get; private set; } 
+    
+    public Group? Group { get; private set; }
 
     // Role-specific properties (subscription-scoped)
     public string? Bio { get; private set; }
@@ -64,7 +64,8 @@ public class OrganizationUser : BaseEntity<Guid>
         string licenseType,
         string? licenseAssignmentId = null,
         int subscriptionOrderId = 0,
-        string? classId = null)
+        string? classId = null,
+        int? groupId = null)
     {
         var orgUser = new OrganizationUser
         {
@@ -76,6 +77,7 @@ public class OrganizationUser : BaseEntity<Guid>
             LicenseAssignmentId = licenseAssignmentId,
             SubscriptionOrderId = subscriptionOrderId,
             ClassId = classId,
+            GroupId = groupId,
             JoinedAt = DateTime.UtcNow,
             IsActive = true,
             CreatedAt = DateTime.UtcNow,
@@ -101,7 +103,8 @@ public class OrganizationUser : BaseEntity<Guid>
         string licenseType,
         string? licenseAssignmentId = null,
         int? subscriptionOrderId = null,
-        string? classId = null)
+        string? classId = null,
+        int? groupId = null)
     {
         var orgUser = new OrganizationUser
         {
@@ -113,6 +116,7 @@ public class OrganizationUser : BaseEntity<Guid>
             LicenseAssignmentId = licenseAssignmentId,
             SubscriptionOrderId = subscriptionOrderId ?? 0,
             ClassId = classId,
+            GroupId = groupId,
             JoinedAt = DateTime.UtcNow,
             IsActive = false, 
             CreatedAt = DateTime.UtcNow,
@@ -227,6 +231,27 @@ public class OrganizationUser : BaseEntity<Guid>
         UpdatedAt = DateTime.UtcNow;
     }
 
+    public void AssignToGroup(int? groupId)
+    {
+        GroupId = groupId;
+        if (!groupId.HasValue)
+        {
+            Group = null;
+        }
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void AssignToGroup(Group group)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        Group = group;
+        if (group.Id > 0)
+        {
+            GroupId = group.Id;
+        }
+        UpdatedAt = DateTime.UtcNow;
+    }
+
     /// <summary>
     /// Promote user to organization admin
     /// Business rule: Cannot change if already OrganizationAdmin
@@ -326,7 +351,8 @@ public class OrganizationUser : BaseEntity<Guid>
         string? major = null,
         string? bio = null,
         string? classId = null,
-        string? licenseAssignmentId = null)
+        string? licenseAssignmentId = null,
+        int? groupId = null)
     {
         var orgUser = new OrganizationUser
         {
@@ -338,6 +364,7 @@ public class OrganizationUser : BaseEntity<Guid>
             LicenseAssignmentId = licenseAssignmentId,
             SubscriptionOrderId = subscriptionOrderId,
             ClassId = classId,
+            GroupId = groupId,
             // Student-specific properties
             StudentDateOfBirth = dateOfBirth,
             StudentMajor = major,

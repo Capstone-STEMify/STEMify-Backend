@@ -73,6 +73,7 @@
     <Protobuf Include="Protos\Classroom\course_enrollments.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Notification\notification.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\User\user.proto" GrpcServices="Both" />
+    <Protobuf Include="Protos\User\group.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Classroom\student_progress.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Product\educational_product.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Product\plan.proto" GrpcServices="Both" />

@@ -218,7 +218,8 @@ public class OrderLicenseService : IOrderLicenseService
                 Status = response.Status,
                 Description = response.Description,
                 ImageUrl = response.ImageUrl,
-                CreatedDate = response.CreatedDate?.ToDateTime() ?? DateTime.MinValue
+                CreatedDate = response.CreatedDate?.ToDateTime() ?? DateTime.MinValue,
+                Code = response.Code
             };
         }
         catch (RpcException ex) when (ex.StatusCode == StatusCode.NotFound)

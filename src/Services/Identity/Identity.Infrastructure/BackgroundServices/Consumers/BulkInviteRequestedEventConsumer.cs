@@ -12,6 +12,8 @@ using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Identity.Application.Common.Interfaces.Grpc;
+using System.Text.RegularExpressions;
+using GroupEntity = Identity.Domain.Entities.Group;
 
 namespace Identity.Infrastructure.BackgroundServices.Consumers;
 
@@ -31,6 +33,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
     private readonly IIdentityUnitOfWork _unitOfWork;
     private readonly IUserRepository _userRepository;
     private readonly IOrganizationUserRepository _organizationUserRepository;
+    private readonly IGroupRepository _groupRepository;
     private readonly Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> _userManager;
     private static readonly JsonSerializerOptions CsvSerializationOptions = new()
     {
@@ -45,6 +48,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         IIdentityUnitOfWork unitOfWork,
         IUserRepository userRepository,
         IOrganizationUserRepository organizationUserRepository,
+        IGroupRepository groupRepository,
         Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> userManager,
         ILogger<BulkInviteRequestedEventConsumer> logger)
     {
@@ -55,6 +59,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         _unitOfWork = unitOfWork;
         _userRepository = userRepository;
         _organizationUserRepository = organizationUserRepository;
+        _groupRepository = groupRepository;
         _userManager = userManager;
         _logger = logger;
     }
@@ -80,6 +85,21 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             
             IdentityMetrics.RecordBulkInvitationJob("processing");
 
+        var organizationProvisioning =
+            await _orderLicenseService.GetOrganizationForBulkProvisioningAsync(
+                @event.OrganizationId,
+                context.CancellationToken);
+
+        var organizationDetails = await _orderLicenseService.GetOrganizationAsync(
+            @event.OrganizationId,
+            context.CancellationToken);
+
+        var organizationCode = BuildOrganizationCodePrefix(
+            organizationDetails?.Code,
+            @event.OrganizationId);
+
+        var groupCache = new Dictionary<string, GroupEntity>(StringComparer.OrdinalIgnoreCase);
+
             // 3. Deserialize CSV data
             var csvRows = JsonSerializer.Deserialize<List<CsvInvitationRowData>>(job.CsvDataJson, CsvSerializationOptions);
             if (csvRows == null || !csvRows.Any())
@@ -101,7 +121,15 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
 
             foreach (var batch in batches)
             {
-                await ProcessBatchAsync(job, batch.ToList(), @event.OrganizationId, @event.RequestedBy, context.CancellationToken);
+                await ProcessBatchAsync(
+                    job,
+                    batch.ToList(),
+                    organizationProvisioning,
+                    organizationCode,
+                    groupCache,
+                    @event.OrganizationId,
+                    @event.RequestedBy,
+                    context.CancellationToken);
             }
 
             // 5. Job will be marked as completed automatically via CheckCompletion() in RecordSuccess/RecordFailure
@@ -139,14 +167,13 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
     private async Task ProcessBatchAsync(
         BulkImportJob job,
         List<CsvInvitationRowData> batch,
+        OrganizationBulkProvisioningDto organization,
+        string organizationCode,
+        Dictionary<string, GroupEntity> groupCache,
         int organizationId,
         Guid requestedBy,
         CancellationToken cancellationToken = default)
     {
-        // Get organization info and resolve subscription to use
-        var organization = await _orderLicenseService.GetOrganizationForBulkProvisioningAsync(
-            organizationId, cancellationToken);
-
         int subscriptionOrderIdToUse;
         SubscriptionLicenseInfoDto? selectedSubscription = null;
         
@@ -311,6 +338,20 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         licenseAssignmentId: licenseResult.LicenseAssignmentId?.ToString(),
                         subscriptionOrderId: subscriptionOrderIdToUse,
                         classId: row.ClassId);
+
+                    var targetGroup = await GetOrCreateGroupAsync(
+                        row.GroupCode,
+                        row.ClassId,
+                        organizationCode,
+                        organizationId,
+                        requestedBy,
+                        groupCache,
+                        cancellationToken);
+
+                    if (targetGroup != null)
+                    {
+                        orgUser.AssignToGroup(targetGroup);
+                    }
 
                     // Add orgUser to change tracker (will be saved in batch)
                     await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
@@ -490,7 +531,102 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             job.TotalCount,
             job.ProgressPercentage,
             successCount,
-            failureCount);
+        failureCount);
+    }
+
+    private async Task<GroupEntity?> GetOrCreateGroupAsync(
+        string? requestedGroupCode,
+        string? classId,
+        string organizationCode,
+        int organizationId,
+        Guid requestedBy,
+        IDictionary<string, GroupEntity> groupCache,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(requestedGroupCode))
+            return null;
+
+        var finalCode = BuildFullGroupCode(organizationCode, requestedGroupCode);
+        if (groupCache.TryGetValue(finalCode, out var cachedGroup))
+            return cachedGroup;
+
+        var existingGroup = await _groupRepository.GetByOrganizationAndCodeAsync(
+            organizationId,
+            finalCode,
+            cancellationToken);
+
+        if (existingGroup != null)
+        {
+            groupCache[finalCode] = existingGroup;
+            return existingGroup;
+        }
+
+        var groupName = !string.IsNullOrWhiteSpace(classId)
+            ? classId!.Trim()
+            : requestedGroupCode.Trim();
+
+        if (string.IsNullOrWhiteSpace(groupName))
+        {
+            groupName = finalCode;
+        }
+
+        var newGroup = GroupEntity.Create(
+            organizationId,
+            groupName,
+            requestedBy,
+            description: null,
+            code: finalCode);
+
+        await _groupRepository.AddAsync(newGroup, cancellationToken);
+        groupCache[finalCode] = newGroup;
+        return newGroup;
+    }
+
+    private static string BuildOrganizationCodePrefix(string? organizationCode, int organizationId)
+    {
+        var sanitized = SanitizeCodeSegment(organizationCode);
+        if (string.IsNullOrEmpty(sanitized))
+        {
+            sanitized = $"ORG{organizationId}";
+        }
+
+        return sanitized;
+    }
+
+    private static string BuildFullGroupCode(string organizationCode, string groupSegment)
+    {
+        var orgCode = SanitizeCodeSegment(organizationCode);
+        if (string.IsNullOrEmpty(orgCode))
+        {
+            orgCode = "ORG";
+        }
+
+        var groupCode = SanitizeCodeSegment(groupSegment);
+        if (string.IsNullOrEmpty(groupCode))
+        {
+            groupCode = "DEFAULT";
+        }
+
+        const int maxGroupCodeLength = 50;
+        var maxSegmentLength = Math.Max(1, maxGroupCodeLength - orgCode.Length - 1);
+        if (groupCode.Length > maxSegmentLength)
+        {
+            groupCode = groupCode[..maxSegmentLength];
+        }
+
+        return $"{orgCode}_{groupCode}";
+    }
+
+    private static string SanitizeCodeSegment(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return string.Empty;
+        }
+
+        var trimmed = value.Trim();
+        var cleaned = Regex.Replace(trimmed, @"[^A-Za-z0-9_-]", string.Empty);
+        return cleaned.ToUpperInvariant();
     }
 
 }
@@ -508,4 +644,5 @@ public class CsvInvitationRowData
     public string? FullName { get; set; }
     public string? ClassId { get; set; }
     public string? ExternalId { get; set; }
+    public string? GroupCode { get; set; }
 }
