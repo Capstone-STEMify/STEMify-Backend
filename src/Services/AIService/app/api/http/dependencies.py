@@ -17,6 +17,7 @@ from app.core.graph.monitor import GraphMonitor
 from app.core.vector_store.client import VectorStoreClient
 from app.features.content_generation.service import ContentGenerationService
 from app.features.recommendations.service import RecommendationsService
+from app.features.microbit_explain_error.service import MicrobitExplainErrorService
 from app.infrastructure.config.settings import settings
 from app.infrastructure.data.grpc_lesson_repository import GrpcLessonRepository
 from app.infrastructure.data.mock_lesson_repository import MockLessonRepository
@@ -141,4 +142,11 @@ def get_recommendations_service() -> RecommendationsService:
     return RecommendationsService(
         llm_client=get_llm_client(),
         ingestion_pipeline=ingestion_pipeline,
+    )
+
+@lru_cache(maxsize=1)
+def get_microbit_explain_error_service() -> MicrobitExplainErrorService:
+    """Dependency for microbit explain error service."""
+    return MicrobitExplainErrorService(
+        llm_client=get_llm_client(),
     )

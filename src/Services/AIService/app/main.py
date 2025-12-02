@@ -3,6 +3,7 @@ FastAPI application entry point for AI Service
 """
 
 import logging
+from app.api.http.routers import microbit_explain_error
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -37,3 +38,4 @@ async def health_check():
 # HTTP routers
 app.include_router(content_generation.router, prefix="/api/v1")
 app.include_router(recommendations.router, prefix="/api/v1")
+app.include_router(microbit_explain_error.router, prefix="/api/v1")
