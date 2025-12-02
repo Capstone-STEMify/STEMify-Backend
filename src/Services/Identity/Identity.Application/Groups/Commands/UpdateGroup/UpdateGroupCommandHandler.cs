@@ -24,8 +24,6 @@ public class UpdateGroupCommandHandler : IRequestHandler<UpdateGroupCommand, Gro
         CancellationToken cancellationToken)
     {
         var group = await _groupRepository.FindByIdAsync(request.GroupId, cancellationToken);
-        if (group == null)
-            throw new NotFoundException($"Group with ID {request.GroupId} not found");
 
         var isNameUnique = await _groupRepository.IsNameUniqueInOrganizationAsync(
             group.OrganizationId,

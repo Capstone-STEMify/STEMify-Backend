@@ -27,11 +27,11 @@ public class GetGroupByIdQueryHandler : IRequestHandler<GetGroupByIdQuery, Group
             throw new NotFoundException($"Group with ID {request.GroupId} not found");
         var students = await _organizationUserRepository.GetStudentsByGroupIdAsync(
             request.GroupId,
-            activeOnly: true,
+            activeOnly: request.ActiveOnly,
             cancellationToken);
 
         var studentDtos = students
-            .Where(ou => ou.OrganizationRole == OrganizationRole.Student && ou.IsActive)
+            .Where(ou => ou.OrganizationRole == OrganizationRole.Student && (!request.ActiveOnly || ou.IsActive == request.ActiveOnly))
             .Select(ou => new GroupStudentDto
             {
                 OrganizationUserId = ou.Id,
@@ -40,7 +40,8 @@ public class GetGroupByIdQueryHandler : IRequestHandler<GetGroupByIdQuery, Group
                 UserName = ou.User.UserName ?? string.Empty,
                 FullName = ou.User.FullName ?? string.Empty,
                 SubscriptionOrderId = ou.SubscriptionOrderId,
-                JoinedAt = ou.JoinedAt
+                JoinedAt = ou.JoinedAt,
+                IsActive = ou.IsActive
             })
             .OrderBy(s => s.FullName)
             .ThenBy(s => s.Email)

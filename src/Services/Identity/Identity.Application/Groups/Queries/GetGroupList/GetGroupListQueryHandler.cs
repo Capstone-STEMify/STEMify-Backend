@@ -47,7 +47,7 @@ public class GetGroupListQueryHandler : IRequestHandler<GetGroupListQuery, Paged
         var groupIds = groups.Select(g => g.Id).ToList();
         var studentCounts = await _organizationUserRepository.CountStudentsByGroupIdsAsync(
             groupIds,
-            activeOnly: true,
+            activeOnly: false,
             cancellationToken);
 
         var groupDtos = groups.Select(g => new GroupListItemDto

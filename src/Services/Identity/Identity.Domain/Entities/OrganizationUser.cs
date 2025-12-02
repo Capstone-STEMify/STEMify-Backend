@@ -234,6 +234,21 @@ public class OrganizationUser : BaseEntity<Guid>
     public void AssignToGroup(int? groupId)
     {
         GroupId = groupId;
+        if (!groupId.HasValue)
+        {
+            Group = null;
+        }
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void AssignToGroup(Group group)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        Group = group;
+        if (group.Id > 0)
+        {
+            GroupId = group.Id;
+        }
         UpdatedAt = DateTime.UtcNow;
     }
 
