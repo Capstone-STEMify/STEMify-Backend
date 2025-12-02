@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Identity.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251202055654_AddGroupsAndGroupIdToOrganizationUsers")]
+    [Migration("20251202064138_AddGroupsAndGroupIdToOrganizationUsers")]
     partial class AddGroupsAndGroupIdToOrganizationUsers
     {
         /// <inheritdoc />
@@ -342,7 +342,7 @@ namespace Identity.Infrastructure.Migrations
                     b.HasIndex("OrganizationId", "Code")
                         .IsUnique()
                         .HasDatabaseName("IX_Groups_OrganizationId_Code")
-                        .HasFilter("[Code] IS NOT NULL");
+                        .HasFilter("\"Code\" IS NOT NULL");
 
                     b.HasIndex("OrganizationId", "Name")
                         .IsUnique()
@@ -595,7 +595,7 @@ namespace Identity.Infrastructure.Migrations
 
                     b.HasIndex("GroupId", "IsActive")
                         .HasDatabaseName("IX_OrganizationUsers_GroupId_IsActive")
-                        .HasFilter("[GroupId] IS NOT NULL");
+                        .HasFilter("\"GroupId\" IS NOT NULL");
 
                     b.HasIndex("OrganizationId", "IsActive")
                         .HasDatabaseName("IX_OrganizationUsers_Organization_Active");

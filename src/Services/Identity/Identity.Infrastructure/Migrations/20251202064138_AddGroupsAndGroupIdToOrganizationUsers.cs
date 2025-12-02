@@ -48,7 +48,7 @@ namespace Identity.Infrastructure.Migrations
                 name: "IX_OrganizationUsers_GroupId_IsActive",
                 table: "OrganizationUsers",
                 columns: new[] { "GroupId", "IsActive" },
-                filter: "[GroupId] IS NOT NULL");
+                filter: "\"GroupId\" IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Groups_OrganizationId",
@@ -60,7 +60,7 @@ namespace Identity.Infrastructure.Migrations
                 table: "Groups",
                 columns: new[] { "OrganizationId", "Code" },
                 unique: true,
-                filter: "[Code] IS NOT NULL");
+                filter: "\"Code\" IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Groups_OrganizationId_Name",

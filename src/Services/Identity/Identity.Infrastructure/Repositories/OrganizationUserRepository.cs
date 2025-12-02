@@ -391,14 +391,15 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
             return new Dictionary<int, int>();
 
         var query = DbSet
-            .Where(ou => groupIds.Contains(ou.GroupId ?? 0)
+            .Where(ou => ou.GroupId.HasValue
+                      && groupIds.Contains(ou.GroupId.Value)
                       && ou.OrganizationRole == OrganizationRole.Student);
 
         if (activeOnly)
             query = query.Where(ou => ou.IsActive);
 
         var counts = await query
-            .GroupBy(ou => ou.GroupId ?? 0)
+            .GroupBy(ou => ou.GroupId!.Value)
             .Select(g => new { GroupId = g.Key, Count = g.Count() })
             .ToListAsync(cancellationToken);
 

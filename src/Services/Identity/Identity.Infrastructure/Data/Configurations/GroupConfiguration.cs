@@ -62,7 +62,7 @@ public class GroupConfiguration : IEntityTypeConfiguration<Group>
 
         builder.HasIndex(g => new { g.OrganizationId, g.Code })
             .IsUnique()
-            .HasFilter("[Code] IS NOT NULL")
+            .HasFilter("\"Code\" IS NOT NULL")
             .HasDatabaseName("IX_Groups_OrganizationId_Code");
 
         builder.HasIndex(g => new { g.OrganizationId, g.Status })

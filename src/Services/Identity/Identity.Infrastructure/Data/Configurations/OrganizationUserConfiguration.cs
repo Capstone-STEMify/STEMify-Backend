@@ -115,7 +115,7 @@ public class OrganizationUserConfiguration : IEntityTypeConfiguration<Organizati
 
         builder.HasIndex(ou => new { ou.GroupId, ou.IsActive })
             .HasDatabaseName("IX_OrganizationUsers_GroupId_IsActive")
-            .HasFilter("[GroupId] IS NOT NULL");
+            .HasFilter("\"GroupId\" IS NOT NULL");
 
         builder.HasOne(ou => ou.Group)
             .WithMany(g => g.Students)
