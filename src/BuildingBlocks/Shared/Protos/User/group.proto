@@ -84,6 +84,7 @@ message GetGroupListResponse {
 
 message GetGroupByIdRequest {
     int32 group_id = 1;
+    bool active_only = 2;
 }
 
 message GroupStudent {
@@ -94,6 +95,7 @@ message GroupStudent {
     string full_name = 5;
     int32 subscription_order_id = 6;
     string joined_at = 7;
+    bool is_active = 8;
 }
 
 message GetGroupByIdResponse {
