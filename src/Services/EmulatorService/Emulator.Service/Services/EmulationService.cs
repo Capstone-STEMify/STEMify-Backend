@@ -151,17 +151,18 @@ public class EmulationService : IEmulationService
                 Slug = emulation.Slug,
                 Version = emulation.Version,
                 Status = emulation.Status,
-            ThumbnailUrl = emulation.ThumbnailUrl,
+                ThumbnailUrl = emulation.ThumbnailUrl,
                 Statistics = emulation.Statistics,
                 CreatedAt = emulation.CreatedAt,
                 UpdatedAt = emulation.UpdatedAt,
                 Definition = emulation.Definition,
+                Description = emulation.Description,
                 CreatedBy = new UserInfo
-                {
-                    UserId = emulation.CreatedBy,
-                    Name = "Unknown User" // TODO: Fetch from Identity service
-                }
-            };
+                    {
+                        UserId = emulation.CreatedBy,
+                        Name = "Unknown User" // TODO: Fetch from Identity service
+                    }
+                };
 
             // Cache result (Query-side caching)
             if (includeTemplates)
@@ -365,7 +366,7 @@ public class EmulationService : IEmulationService
             }
 
             // Optional thumbnail update via Cloudinary
-            if (!string.IsNullOrWhiteSpace(request.ThumbnailImageBase64) && !string.IsNullOrWhiteSpace(request.ThumbnailFileName))
+            if (!string.IsNullOrWhiteSpace(request.ThumbnailImageBase64))
             {
                 try
                 {
@@ -373,7 +374,7 @@ public class EmulationService : IEmulationService
                     var uploadReq = new Shared.DTOs.Cloudinary.UploadImageBytesRequest
                     {
                         FileBytes = bytes,
-                        FileName = request.ThumbnailFileName
+                        FileName = request.ThumbnailFileName ?? $"emulation_{emulationId}_thumbnail.png"
                     };
                     var uploadRes = await _cloudinaryService.UploadImageAsync(uploadReq);
                     emulation.ThumbnailUrl = uploadRes.AssetUrl;

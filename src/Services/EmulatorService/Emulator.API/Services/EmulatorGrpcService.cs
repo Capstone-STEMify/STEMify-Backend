@@ -128,7 +128,9 @@ namespace Emulator.API.Services
                     DefinitionJson = definitionObject,
                     ThumbnailUrl = result.Data.ThumbnailUrl ?? string.Empty,
                     CreatedAt = result.Data.CreatedAt.ToString("O"),
-                    UpdatedAt = result.Data.UpdatedAt.ToString("O")
+                    UpdatedAt = result.Data.UpdatedAt.ToString("O"),
+                    Description = result.Data.Description,
+                    UserId = result.Data.CreatedBy.UserId,
                 };
             }
             catch (RpcException)
@@ -180,7 +182,8 @@ namespace Emulator.API.Services
                         Difficulty = item.Difficulty,
                         Status = item.Status,
                         CreatedAt = item.CreatedAt.ToString("O"),
-                        ThumbnailUrl = item.ThumbnailUrl ?? string.Empty
+                        ThumbnailUrl = item.ThumbnailUrl ?? string.Empty,
+                        UserId = item.CreatedBy.UserId,
                     });
                 }
 
