@@ -90,7 +90,6 @@ namespace Resource.Application.Handlers.Exporter
                     //.Where(l => l.Status == Domain.Enums.LessonStatus.Published)
                     .Where(l =>
                         l.Status != Domain.Enums.LessonStatus.Archived &&
-                        l.Status != Domain.Enums.LessonStatus.Rejected &&
                         l.Status != Domain.Enums.LessonStatus.Deleted
                     )
                     .OrderBy(l => l.OrderIndex)

@@ -34,7 +34,6 @@ namespace Resource.Application.Handlers.Quiz
                     string.IsNullOrEmpty(request.Search)
                     || c.Title.ToLower().Contains(request.Search)
                 )
-                && (request.Status.HasValue ? c.Content.Status == request.Status.Value : c.Content.Status != Domain.Enums.ContentStatus.Archived)
                 && (!request.SectionId.HasValue || c.Content.SectionId == request.SectionId.Value);
 
             Expression<Func<Domain.Entities.Quiz, object>>? sortExpression =

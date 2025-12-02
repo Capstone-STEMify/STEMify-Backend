@@ -56,25 +56,19 @@ namespace Resource.Application.Handlers.Course
 
                 await UpdateCourseFieldsAsync(course, request, cancellationToken);
 
-                // If the course is being published/reviewed, update all lessons to published/reviewed status
-                if (request.Status.HasValue)
-                {
-                    await UpdateLessonStatusesAsync(course.Id, currentStatus, request.Status.Value, cancellationToken);
-                }
-
-                if (request.Status.HasValue && currentStatus == Domain.Enums.CourseStatus.Pending)
-                {
-                    course.ReviewedAt = DateTime.UtcNow;
-                    // publish event to message queue
-                    var courseUpdated = new CourseUpdatedEvent
-                    {
-                        Id = course.Id,
-                        Title = course.Title,
-                        Status = course.Status.ToString(),
-                        CreatedByUserId = course.CreatedByUserId.ToString(),
-                    };
-                    await _publishEndpoint.Publish(courseUpdated);
-                }
+                //if (request.Status.HasValue && currentStatus == Domain.Enums.CourseStatus.Pending)
+                //{
+                //    course.ReviewedAt = DateTime.UtcNow;
+                //    // publish event to message queue
+                //    var courseUpdated = new CourseUpdatedEvent
+                //    {
+                //        Id = course.Id,
+                //        Title = course.Title,
+                //        Status = course.Status.ToString(),
+                //        CreatedByUserId = course.CreatedByUserId.ToString(),
+                //    };
+                //    await _publishEndpoint.Publish(courseUpdated);
+                //}
 
                 // Save changes to the database
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -123,6 +117,23 @@ namespace Resource.Application.Handlers.Course
             else if (request.KitId.HasValue && request.KitId.Value > 0)
                 course.KitId = request.KitId.Value;
 
+            if (request.Status.HasValue)
+            {
+                course.Status = (Domain.Enums.CourseStatus)request.Status;
+                foreach (var lesson in course.Lessons)
+                {
+                    lesson.Status = (Domain.Enums.LessonStatus)request.Status.Value;
+                    foreach (var section in lesson.Sections)
+                    {
+                        section.Status = (Domain.Enums.SectionStatus)request.Status.Value;
+                        foreach (var content in section.Contents)
+                        {
+                            content.Status = (Domain.Enums.ContentStatus)request.Status.Value;
+                        }
+                    }
+                }
+            }
+
             course.LastModifiedDate = DateTimeOffset.UtcNow;
 
             if (request.CurriculumIds != null && request.CurriculumIds.Any())
@@ -146,40 +157,39 @@ namespace Resource.Application.Handlers.Course
             await _unitOfWork.Courses.UpdateAsync(course, cancellationToken);
         }
 
-        private async Task UpdateLessonStatusesAsync(
-            int courseId,
-            Domain.Enums.CourseStatus currentCourseStatus,
-            CourseStatus newCourseStatus,
-            CancellationToken cancellationToken)
-        {
-            Expression<Func<Domain.Entities.Lesson, bool>> predicate = null;
-            Domain.Enums.LessonStatus newLessonStatus;
+        //private async Task UpdateLessonStatusesAsync(
+        //    int courseId,
+        //    Domain.Enums.CourseStatus currentCourseStatus,
+        //    CourseStatus newCourseStatus,
+        //    CancellationToken cancellationToken)
+        //{
+        //    Expression<Func<Domain.Entities.Lesson, bool>> predicate = null;
+        //    Domain.Enums.LessonStatus newLessonStatus;
 
-            if (newCourseStatus == CourseStatus.Pending)
-            {
-                predicate = l => l.CourseId == courseId && l.Status == Domain.Enums.LessonStatus.Draft;
-                newLessonStatus = Domain.Enums.LessonStatus.Pending;
-            }
-            else if (newCourseStatus == CourseStatus.Published)
-            {
-                predicate = l => l.CourseId == courseId
-                && (l.Status == Domain.Enums.LessonStatus.Pending || l.Status == Domain.Enums.LessonStatus.Draft);
-                newLessonStatus = Domain.Enums.LessonStatus.Published;
-            }
-            else
-            {
-                return; // no need to update lessons
-            }
+        //    if (newCourseStatus == CourseStatus.Pending)
+        //    {
+        //        predicate = l => l.CourseId == courseId && l.Status == Domain.Enums.LessonStatus.Draft;
+        //        newLessonStatus = Domain.Enums.LessonStatus.Pending;
+        //    }
+        //    else if (newCourseStatus == CourseStatus.Published)
+        //    {
+        //        predicate = l => l.CourseId == courseId;
+        //        newLessonStatus = Domain.Enums.LessonStatus.Published;
+        //    }
+        //    else
+        //    {
+        //        return; // no need to update lessons
+        //    }
 
-            var lessons = await _unitOfWork.Lessons.FindAsync(predicate, cancellationToken);
+        //    var lessons = await _unitOfWork.Lessons.FindAsync(predicate, cancellationToken);
 
-            foreach (var lesson in lessons)
-            {
-                lesson.Status = newLessonStatus;
-                lesson.LastModifiedDate = DateTimeOffset.UtcNow;
-                await _unitOfWork.Lessons.UpdateAsync(lesson, cancellationToken);
-            }
-        }
+        //    foreach (var lesson in lessons)
+        //    {
+        //        lesson.Status = newLessonStatus;
+        //        lesson.LastModifiedDate = DateTimeOffset.UtcNow;
+        //        await _unitOfWork.Lessons.UpdateAsync(lesson, cancellationToken);
+        //    }
+        //}
 
         private CourseResponse MapToResponse(Domain.Entities.Course course)
         {
