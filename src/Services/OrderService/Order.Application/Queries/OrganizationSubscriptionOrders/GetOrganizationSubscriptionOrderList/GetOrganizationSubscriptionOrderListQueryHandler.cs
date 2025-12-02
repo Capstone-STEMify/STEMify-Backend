@@ -52,6 +52,7 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
                    {
                        Id = o.Id,
                        ContractId = o.ContractId,
+                       Code = o.Code,
                        OrganizationId = o.OrganizationId,
                        PlanName = o.PlanName,
                        CurriculumCount = o.CurriculumCount,
@@ -105,6 +106,7 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
                 {
                     Id = dto.Id,
                     PlanName = dto.PlanName,
+                    Code = dto.Code,
                     OrganizationId = dto.OrganizationId,
                     PlanBillingCycleId = dto.PlanBillingCycleId,
                     ContractId = dto.ContractId,

@@ -142,7 +142,9 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
                         Id = c.Id,
                         Name = c.Name ?? string.Empty,
                         PassRate = c.PassRate,
-                        AverageScore = c.AverageScore
+                        AverageScore = c.AverageScore,
+                        CourseTitle = c.CourseTitle,
+                        CourseCode = c.CourseCode
                     })
                 );
             }

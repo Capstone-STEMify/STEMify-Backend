@@ -11,6 +11,13 @@ namespace Order.Infrastructure.Configurations
             base.Configure(builder);
             builder.ToTable("OrganizationSubscriptionOrders");
 
+            builder.Property(x => x.Code)
+                .HasMaxLength(50)
+                .IsRequired();
+
+            builder.HasIndex(x => x.Code)
+                .IsUnique();
+
             builder.Property(x => x.PlanName).HasMaxLength(100).IsRequired();
 
             builder

@@ -23,7 +23,7 @@ service GrpcClassroomStudent {
 	}
 	rpc GetClassroomStudentById (GetClassroomStudentByIdRequest) returns (GrpcClassroomStudentResponse) {
 		option (google.api.http) = {
-			get: "/api/classrooms/{classroomId}/classroom-students/{id}"
+			get: "/api/classrooms/{classroomId}/classroom-students/{studentId}"
 		};
 	}
 }

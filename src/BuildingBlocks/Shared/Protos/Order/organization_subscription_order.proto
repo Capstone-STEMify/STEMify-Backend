@@ -126,6 +126,7 @@ message GrpcOrganizationSubscriptionOrderResponse {
     google.protobuf.Timestamp createdDate = 18;
     google.protobuf.Timestamp lastModifiedDate = 19;
     string planBillingCycle = 20;
+    string code = 21;
 }
 
 message GrpcOrganizationSubscriptionOrderDetail {
@@ -153,6 +154,7 @@ message GrpcOrganizationSubscriptionOrderDetail {
     contract.GrpcContractInformation contract = 22;
     string planBillingCycle = 23;
     repeated string licenseAssignmentUserIds = 24;
+    string code = 25;
 }
 
 enum OrganizationSubscriptionOrderStatus {

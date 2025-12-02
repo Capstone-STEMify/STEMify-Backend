@@ -6,7 +6,7 @@ namespace Classroom.Application.Specifications.Classrooms
     {
         public ClassroomStudentSpecification(int classroomId, string studentId)
         {
-            Query.Where(cs => cs.ClassroomId == classroomId && cs.StudentId.ToString() == studentId)
+            Query.Where(cs => cs.ClassroomId == classroomId && cs.StudentId == studentId)
                  .Include(cs => cs.Classroom);
         }
     }

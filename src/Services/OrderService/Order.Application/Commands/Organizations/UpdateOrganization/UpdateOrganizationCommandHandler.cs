@@ -68,7 +68,7 @@ namespace Order.Application.Commands.Organizations.UpdateOrganization
             {
                 Id = organization.Id
             };
-            return await _mediator.Send(query);
+            return await _mediator.Send(query, cancellationToken);
         }
     }
 }

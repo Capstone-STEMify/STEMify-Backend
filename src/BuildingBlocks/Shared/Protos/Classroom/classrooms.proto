@@ -9,7 +9,7 @@ import "google/api/annotations.proto";
 package classroom;
 
 service GrpcClassroom {
-	rpc CreateClassroom (CreateClassroomRequest) returns (GrpcClassroomResponse) {
+	rpc CreateClassroom (CreateClassroomRequest) returns (GrpcCreateClassroomResponse) {
 		option (google.api.http) = {
 			post: "/api/classrooms"
 			body: "*"
@@ -49,17 +49,30 @@ service GrpcClassroom {
 }
 
 message CreateClassroomRequest {
-	string name = 1;
-	string grade = 2;
-	google.protobuf.StringValue description= 3;
-	google.protobuf.Timestamp startDate = 4;
-	google.protobuf.Timestamp endDate = 5;
-	google.protobuf.StringValue coverImageUrl = 6;
-	string teacherId = 7;
-	int32 courseId = 8;
-	int32 organizationSubscriptionOrderId = 9;
-	repeated string studentIds = 10;
-	string classCode = 11;
+	string grade = 1;
+	google.protobuf.StringValue description= 2;
+	google.protobuf.Timestamp startDate = 3;
+	google.protobuf.Timestamp endDate = 4;
+	google.protobuf.StringValue coverImageUrl = 5;
+	int32 courseId = 6;
+	int32 organizationSubscriptionOrderId = 7;
+	repeated StudentGroup studentGroups = 8;
+}
+
+message StudentGroup {
+	string groupCode = 1;
+	repeated string studentIds = 2;
+	string teacherId = 3;
+	string groupName = 4;
+}
+
+message GrpcCreateClassroomResponse {
+	repeated GrpcCreateClassroomModel classrooms = 1;
+}
+message GrpcCreateClassroomModel {
+	int32 id = 1;
+	string classCode = 2;
+	string className = 3;
 }
 
 message UpdateClassroomRequest {
@@ -191,6 +204,7 @@ message GrpcUngradedAssignment {
 	int32 studentAssignmentId = 1;
 	string studentName = 2;
 	string assignmentTitle = 3;
+	int32 assignmentAttemptId = 4;
 }
 
 message GrpcCourseStatistic {

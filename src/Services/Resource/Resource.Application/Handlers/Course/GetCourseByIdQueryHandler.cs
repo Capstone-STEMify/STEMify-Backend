@@ -4,6 +4,7 @@ using Resource.Application.Common.Interfaces.Cache;
 using Resource.Application.Queries.Course;
 using Resource.Application.Specifications.Courses;
 using Resource.Domain.Entities;
+using Shared.Protos.Classroom;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
@@ -107,6 +108,7 @@ namespace Resource.Application.Handlers.Course
                 {
                     Id = l.Id,
                     Title = l.Title,
+                    Duration = l.Duration,
                     SectionIds = { l.Sections.Select(s => s.Id) }
                 }) ?? []
             );

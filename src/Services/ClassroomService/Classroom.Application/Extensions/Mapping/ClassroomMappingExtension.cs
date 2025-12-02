@@ -49,10 +49,7 @@ namespace Classroom.Application.Extensions.Mapping
             }
             return new Domain.Entities.Classroom
             {
-                Name = command.Name,
                 Description = command.Description,
-                ClassCode = command.ClassCode,
-                TeacherId = command.TeacherId,
                 CourseId = command.CourseId,
                 EndDate = command.EndDate,
                 Grade = command.Grade,
@@ -198,22 +195,30 @@ namespace Classroom.Application.Extensions.Mapping
                     "CreateClassroomRequest cannot be null"
                 );
             }
-            return new CreateClassroomCommand
+            var classroomCommand = new CreateClassroomCommand
             {
-                Name = request.Name,
                 Grade = request.Grade,
-                ClassCode = request.ClassCode,
                 Description = request.Description,
                 StartDate = request.StartDate.ToDateOnly(),
                 EndDate = request.EndDate.ToDateOnly(),
-                TeacherId = Guid.TryParse(request.TeacherId, out var teacherId)
-                    ? teacherId
-                    : throw new FormatException("TeacherId is not a valid GUID"),
                 CoverImageUrl = request.CoverImageUrl,
                 CourseId = request.CourseId,
                 OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
-                StudentIds = request.StudentIds.ToList(),
             };
+            foreach (var group in request.StudentGroups)
+            {
+                var studentGroup = new Features.Classrooms.Commands.CreateClassroom.StudentGroup
+                {
+                    GroupCode = group.GroupCode,
+                    GroupName = group.GroupName,
+                    TeacherId = Guid.TryParse(group.TeacherId, out var groupTeacherId)
+                        ? groupTeacherId
+                        : throw new FormatException("TeacherId in StudentGroup is not a valid GUID"),
+                    StudentIds = group.StudentIds.ToList(),
+                };
+                classroomCommand.StudentGroups.Add(studentGroup);
+            }
+            return classroomCommand;
         }
 
         public static UpdateClassroomCommand ToUpdateClassroomCommand(

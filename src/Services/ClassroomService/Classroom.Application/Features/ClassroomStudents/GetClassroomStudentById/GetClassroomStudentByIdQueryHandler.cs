@@ -48,7 +48,7 @@ namespace Classroom.Application.Features.ClassroomStudents.GetClassroomStudentBy
                     StudentId = request.StudentId,
                     StudentEmail = student.Email,
                     StudentName = student.Name,
-                    StudentImageUrl = student.ImageUrl,
+                    StudentImageUrl = student.ImageUrl ?? "",
                     CourseEnrollmentStatus = "NotEnrolled",
                     AverageAssignmentScore = 0.0,
                     AverageQuizScore = 0.0,
@@ -56,23 +56,37 @@ namespace Classroom.Application.Features.ClassroomStudents.GetClassroomStudentBy
                     TotalQuizzesTaken = 0
                 };
             }
-            var assignments = courseEnrollment.LessonProgress
-                                .SelectMany(lp => lp.SectionProgress)               
-                                .Where(sp => sp.StudentAssignment != null)          
-                                .Select(sp => sp.StudentAssignment?.FinalScore);     
+            var submittedAssignments = courseEnrollment.LessonProgress
+                                    .SelectMany(lp => lp.SectionProgress)               
+                                    .Where(sp => sp.StudentAssignment != null && 
+                                           sp.StudentAssignment.Status != Domain.Enums.StudentAssignmentStatus.Assigned &&
+                                           sp.StudentAssignment.Status != Domain.Enums.StudentAssignmentStatus.Expired)          
+                                    .Count();
 
-            double averageAssignmentScore = assignments.Any()
-                                            ? (double) assignments.Average()
-                                            : 0.0;
+            double averageAssignmentScore = courseEnrollment.LessonProgress
+                                        .SelectMany(lp => lp.SectionProgress)
+                                        .Where(sp => sp.StudentAssignment != null &&
+                                               sp.StudentAssignment.Status != Domain.Enums.StudentAssignmentStatus.Assigned)
+                                        .Select(sp => sp.StudentAssignment?.FinalScore ?? 0)  
+                                        .DefaultIfEmpty(0)
+                                        .Average(x => (double)x);
 
-            var quizzes = courseEnrollment.LessonProgress
+            var submittedQuizzes = courseEnrollment.LessonProgress
                                 .SelectMany(lp => lp.SectionProgress)
-                                .Where(sp => sp.StudentQuiz != null)
-                                .Select(sp => sp.StudentQuiz?.FinalScore);
+                                .Where(sp => sp.StudentQuiz != null &&
+                                       sp.StudentQuiz.Status != Domain.Enums.StudentQuizStatus.Assigned &&
+                                       sp.StudentQuiz.Status != Domain.Enums.StudentQuizStatus.Expired &&
+                                       sp.StudentQuiz.Status != Domain.Enums.StudentQuizStatus.InProgress)
+                                .Count();
 
-            double averageQuizScore = quizzes.Any()
-                                            ? (double) quizzes.Average()
-                                            : 0.0;
+            double averageQuizScore = courseEnrollment.LessonProgress
+                                .SelectMany(lp => lp.SectionProgress)
+                                .Where(sp => sp.StudentQuiz != null &&
+                                       sp.StudentQuiz.Status != Domain.Enums.StudentQuizStatus.Assigned &&
+                                       sp.StudentQuiz.Status != Domain.Enums.StudentQuizStatus.InProgress)
+                                .Select(sp => sp.StudentQuiz?.FinalScore ?? 0)
+                                .DefaultIfEmpty(0)
+                                .Average(x => (double)x);
 
             return new GrpcClassroomStudentResponse
             {
@@ -83,8 +97,8 @@ namespace Classroom.Application.Features.ClassroomStudents.GetClassroomStudentBy
                 CourseEnrollmentStatus = courseEnrollment.Status.ToString(),
                 AverageAssignmentScore = averageAssignmentScore,
                 AverageQuizScore = averageQuizScore,
-                TotalAssignmentsSubmitted = assignments != null ? assignments.Count() : 0,
-                TotalQuizzesTaken = quizzes != null ? quizzes.Count() : 0
+                TotalAssignmentsSubmitted = submittedAssignments,
+                TotalQuizzesTaken = submittedQuizzes
             };
         }
     }

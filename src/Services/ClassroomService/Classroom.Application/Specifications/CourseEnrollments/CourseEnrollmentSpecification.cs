@@ -15,6 +15,12 @@ namespace Classroom.Application.Specifications.CourseEnrollments
                          && (curriculumEnrollmentId.HasValue ? e.CurriculumEnrollmentId == curriculumEnrollmentId : e.CurriculumEnrollmentId == null)
                          && (classroomId.HasValue ? e.ClassroomId == classroomId : e.ClassroomId == null)
                          && e.Status != EnrollmentStatus.Unenrolled)
+                .Include(ce => ce.LessonProgress)
+                    .ThenInclude(lp => lp.SectionProgress)
+                        .ThenInclude(sp => sp.StudentAssignment)
+                .Include(ce => ce.LessonProgress)
+                    .ThenInclude(lp => lp.SectionProgress)
+                        .ThenInclude(sp => sp.StudentQuiz)
                 .OrderByDescending(e => e.EnrolledAt);
         }
     }
@@ -27,13 +33,32 @@ namespace Classroom.Application.Specifications.CourseEnrollments
                 .Where(e => e.Id == enrollmentId);
         }
     }
+    public class GetCourseEnrollmentByClassroomIdSpecification : Specification<CourseEnrollment>
+    {
+        public GetCourseEnrollmentByClassroomIdSpecification(int classroomId)
+        {
+            Query
+            .Where(ce => ce.ClassroomId == classroomId)
+            .Include(ce => ce.CurriculumEnrollment!)
+            .Include(ce => ce.LessonProgress)
+                .ThenInclude(lp => lp.SectionProgress)
+                    .ThenInclude(sp => sp.StudentQuiz!)
+                        .ThenInclude(sq => sq.QuizAttempts)
+                            .ThenInclude(qa => qa.QuestionAttempts)
+                                .ThenInclude(qa => qa.AnswerAttempts)
+            .Include(ce => ce.LessonProgress)
+                .ThenInclude(lp => lp.SectionProgress)
+                    .ThenInclude(sp => sp.StudentAssignment!)
+                        .ThenInclude(sq => sq.AssignmentAttempts);
+        }
+    }
+
     public class GetStudentCourseProgressByClassroomIdSpecification : Specification<CourseEnrollment>
     {
         public GetStudentCourseProgressByClassroomIdSpecification(int classroomId, int courseId)
         {
             Query
-            .Where(ce => ce.CourseId == courseId &&
-                         ce.ClassroomId == classroomId)
+            .Where(ce => ce.ClassroomId == classroomId && ce.CourseId == courseId)
             .Include(ce => ce.CurriculumEnrollment!)
             .Include(ce => ce.LessonProgress)
                 .ThenInclude(lp => lp.SectionProgress);
