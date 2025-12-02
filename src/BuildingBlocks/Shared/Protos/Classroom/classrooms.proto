@@ -46,6 +46,7 @@ service GrpcClassroom {
 			get: "/api/classrooms/{id}/statistic"
 		};
 	}
+
 }
 
 message CreateClassroomRequest {
@@ -185,7 +186,7 @@ message GrpcClassroomStatisticResponse {
 	GrpcQuizStatistic quizStatistic = 1;
 	GrpcAssignmentStatistic assignmentStatistic = 2;
 	repeated GrpcUngradedAssignment ungradedAssignments = 3;
-	repeated GrpcCourseStatistic courseStats = 4;
+	GrpcCourseStatistic courseStats = 4;
 }
 
 message GrpcQuizStatistic {
@@ -212,6 +213,7 @@ message GrpcCourseStatistic {
 	string name = 2;
 	GrpcDetailedQuizStatistic quizStats = 3;
 	GrpcDetailedAssignmentStatistic assignmentStats = 4;
+	GrpcStudentScoreHistogramResponse studentScoreHistogram = 5;
 }
 
 message GrpcDetailedQuizStatistic {
@@ -232,4 +234,14 @@ message GrpcDetailedAssignmentStatistic {
 	double q1 = 5;
 	double q3 = 6;
 	repeated double outliers = 7;
+}
+
+message GrpcStudentScoreHistogramResponse {
+  repeated HistogramBin bins = 1;
+  int32 totalStudents = 2;
+}
+message HistogramBin {
+  double rangeStart = 1;
+  double rangeEnd = 2;
+  int32 count = 3;
 }

@@ -39,6 +39,7 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomStatisti
             {
                 throw new KeyNotFoundException($"Classroom with ID {request.ClassroomId} not found.");
             }
+            var course = await _grpcCourseClient.GetCourseByIdAsync(classroom.CourseId);
 
             var spec = new Specifications.CourseEnrollments.GetCourseEnrollmentByClassroomIdSpecification(request.ClassroomId);
             var courseEnrollments = await _unitOfWork.CourseEnrollments
@@ -128,8 +129,9 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomStatisti
 
             var ungradedResults = await Task.WhenAll(ungradedTasks);
 
-            var courseStats = await CalculateCourseStatisticsAsync(
+            var courseStat = await CalculateCourseStatisticsAsync(
                 courseEnrollments,
+                course,
                 cancellationToken);
 
             var response = new GrpcClassroomStatisticResponse
@@ -145,46 +147,36 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomStatisti
                     AverageScore = assignmentAverage,
                     Submissions = assignmentSubmissions,
                     PassRate = assignmentPassRate
-                }
+                },
+                CourseStats = courseStat
             };
 
             response.UngradedAssignments.AddRange(ungradedResults);
-            response.CourseStats.AddRange(courseStats);
 
             return response;
         }
 
-        private async Task<List<GrpcCourseStatistic>> CalculateCourseStatisticsAsync(
+        private async Task<GrpcCourseStatistic> CalculateCourseStatisticsAsync(
             IEnumerable<CourseEnrollment> courseEnrollments,
+            CourseModel courseModel,
             CancellationToken cancellationToken)
         {
-            var courseStatsDict = new Dictionary<int, CourseStatsData>();
-
+            var courseStat = new CourseStatsData
+            {
+                CourseId = courseModel.Id,
+                CourseName = courseModel.Title,
+                QuizScores = new List<double>(),
+                AssignmentScores = new List<double>()
+            };
             foreach (var courseEnrollment in courseEnrollments)
             {
-                int courseId = courseEnrollment.CourseId;
-                var course = await _grpcCourseClient.GetCourseByIdAsync(courseId);
-
-                string courseName = course?.Title ?? "Unknown Course";
-
-                if (!courseStatsDict.ContainsKey(courseId))
-                {
-                    courseStatsDict[courseId] = new CourseStatsData
-                    {
-                        CourseId = courseId,
-                        CourseName = courseName,
-                        QuizScores = new List<double>(),
-                        AssignmentScores = new List<double>()
-                    };
-                }
-
                 var quizScores = courseEnrollment.LessonProgress
                     .SelectMany(lp => lp.SectionProgress)
                     .Select(sp => sp.StudentQuiz)
                     .Where(sq => sq != null && sq.FinalScore.HasValue)
                     .Select(sq => (double)sq!.FinalScore!.Value);
 
-                courseStatsDict[courseId].QuizScores.AddRange(quizScores);
+                courseStat.QuizScores.AddRange(quizScores);
 
                 var assignmentScores = courseEnrollment.LessonProgress
                     .SelectMany(lp => lp.SectionProgress)
@@ -192,49 +184,93 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomStatisti
                     .Where(sa => sa != null && sa.FinalScore.HasValue)
                     .Select(sa => (double)sa!.FinalScore!.Value);
 
-                courseStatsDict[courseId].AssignmentScores.AddRange(assignmentScores);
+                courseStat.AssignmentScores.AddRange(assignmentScores);
             }
 
-            var result = new List<GrpcCourseStatistic>();
-
-            foreach (var kvp in courseStatsDict)
+            var quizStats = StatisticsHelper.CalculateStatistics(courseStat.QuizScores);
+            var grpcQuizStats = new GrpcDetailedQuizStatistic
             {
-                var courseData = kvp.Value;
+                Mean = quizStats.mean,
+                Median = quizStats.median,
+                Min = quizStats.min,
+                Max = quizStats.max,
+                Q1 = quizStats.q1,
+                Q3 = quizStats.q3
+            };
+            grpcQuizStats.Outliers.AddRange(quizStats.outliers);
 
-                var quizStats = StatisticsHelper.CalculateStatistics(courseData.QuizScores);
-                var grpcQuizStats = new GrpcDetailedQuizStatistic
-                {
-                    Mean = quizStats.mean,
-                    Median = quizStats.median,
-                    Min = quizStats.min,
-                    Max = quizStats.max,
-                    Q1 = quizStats.q1,
-                    Q3 = quizStats.q3
-                };
-                grpcQuizStats.Outliers.AddRange(quizStats.outliers);
+            var assignmentStats = StatisticsHelper.CalculateStatistics(courseStat.AssignmentScores);
+            var grpcAssignmentStats = new GrpcDetailedAssignmentStatistic
+            {
+                Mean = assignmentStats.mean,
+                Median = assignmentStats.median,
+                Min = assignmentStats.min,
+                Max = assignmentStats.max,
+                Q1 = assignmentStats.q1,
+                Q3 = assignmentStats.q3
+            };
+            grpcAssignmentStats.Outliers.AddRange(assignmentStats.outliers);
 
-                var assignmentStats = StatisticsHelper.CalculateStatistics(courseData.AssignmentScores);
-                var grpcAssignmentStats = new GrpcDetailedAssignmentStatistic
-                {
-                    Mean = assignmentStats.mean,
-                    Median = assignmentStats.median,
-                    Min = assignmentStats.min,
-                    Max = assignmentStats.max,
-                    Q1 = assignmentStats.q1,
-                    Q3 = assignmentStats.q3
-                };
-                grpcAssignmentStats.Outliers.AddRange(assignmentStats.outliers);
-
-                result.Add(new GrpcCourseStatistic
-                {
-                    Id = courseData.CourseId,
-                    Name = courseData.CourseName,
-                    QuizStats = grpcQuizStats,
-                    AssignmentStats = grpcAssignmentStats
-                });
-            }
+            var averageScores = courseEnrollments
+            .Select(e => CalculateAverageScoreForStudent(e)) 
+            .Where(avg => avg.HasValue)
+            .Select(avg => avg.Value)
+            .ToList();
+            var bins = StatisticsHelper.BuildHistogram(averageScores);
+            var StudentScoreHistogram = new GrpcStudentScoreHistogramResponse
+            {
+                TotalStudents = averageScores.Count,
+                Bins = { bins }
+            };
+            var result = new GrpcCourseStatistic
+            {
+                Id = courseModel.Id,
+                Name = courseModel.Title,
+                QuizStats = grpcQuizStats,
+                AssignmentStats = grpcAssignmentStats
+            };
 
             return result;
         }
+
+        public static double? CalculateAverageScoreForStudent(CourseEnrollment enrollment)
+        {
+            if (enrollment == null)
+                return null;
+
+            // Lấy điểm quiz
+            var quizScores = enrollment.LessonProgress
+                .SelectMany(lp => lp.SectionProgress)
+                .Where(sp => sp.StudentQuiz != null && sp.StudentQuiz.Status != StudentQuizStatus.Assigned)
+                .Select(sp => sp.StudentQuiz?.FinalScore ?? 0)
+                .ToList();
+
+            // Lấy điểm assignment
+            var assignmentScores = enrollment.LessonProgress
+                .SelectMany(lp => lp.SectionProgress)
+                .Where(sp => sp.StudentAssignment != null && sp.StudentAssignment.Status != StudentAssignmentStatus.Assigned)
+                .Select(sp => sp.StudentAssignment?.FinalScore ?? 0)
+                .ToList();
+
+            // Không có điểm => Không tính average
+            if (quizScores.Count == 0 && assignmentScores.Count == 0)
+                return null;
+
+            double? quizAvg = quizScores.Count > 0 ? (double)quizScores.Average() : (double?)null;
+            double? assignmentAvg = assignmentScores.Count > 0 ? (double)assignmentScores.Average() : (double?)null;
+
+            // Nếu có cả quiz & assignment
+            if (quizAvg.HasValue && assignmentAvg.HasValue)
+                return (quizAvg.Value + assignmentAvg.Value) / 2.0;
+
+            // Nếu chỉ có quiz
+            if (quizAvg.HasValue)
+                return quizAvg.Value;
+
+            // Nếu chỉ có assignment
+            return assignmentAvg!.Value;
+        }
+
     }
 }
+ 
