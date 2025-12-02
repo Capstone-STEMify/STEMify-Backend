@@ -596,7 +596,7 @@ services:
       retries: 3
       start_period: 40s
   ai-service:
-    image: rosie/stemify:ai-service
+    image: rosie91/stemify:ai-service
     build:
       context: ./src/Services/AIService
       dockerfile: Dockerfile
