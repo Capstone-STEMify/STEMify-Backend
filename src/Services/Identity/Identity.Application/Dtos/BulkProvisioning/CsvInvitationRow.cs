@@ -15,6 +15,7 @@ public class CsvInvitationRow
     public string? ClassId { get; set; }
     public string? ExternalId { get; set; }
     public int RowNumber { get; set; }
+    public string? GroupCode { get; set; }
 
     /// <summary>
     /// Get license type based on role

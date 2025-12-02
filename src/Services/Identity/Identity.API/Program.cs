@@ -230,6 +230,7 @@ app.MapGrpcService<JobRoleGrpcService>();
 app.MapGrpcService<ContactGrpcService>();
 app.MapGrpcService<BulkProvisioningGrpcService>();
 app.MapGrpcService<InvitationGrpcService>();
+app.MapGrpcService<GroupGrpcService>();
 
 app.UseHttpsRedirection();
 

@@ -27,16 +27,25 @@ namespace Resource.Application.Handlers.Section
 
             await _unitOfWork.Sections.DeleteAsync(section, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            // Update the lesson's total duration after deleting the section
-            var sections = await _unitOfWork.Sections.GetAllAsync(
+
+            var sections = (await _unitOfWork.Sections.GetAllAsync(
                 new PublishedSectionByLessonIdSpecification(section.LessonId),
                 cancellationToken
-            );
-            int duration = 0;
-            foreach (var l in sections)
+            )).OrderBy(s => s.OrderIndex).ToList();
+
+            for (var i = 0; i < sections.Count; i++)
             {
-                duration += l.Duration;
+                var s = sections[i];
+                if (s.OrderIndex != i)
+                {
+                    s.OrderIndex = i;
+                    await _unitOfWork.Sections.UpdateAsync(s);
+                }
             }
+
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var duration = sections.Sum(s => s.Duration);
 
             var updateLessonCommand = new Commands.Lesson.UpdateLessonCommand
             {

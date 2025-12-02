@@ -348,4 +348,85 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
             .OrderByDescending(ou => ou.JoinedAt)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<List<OrganizationUser>> GetStudentsByGroupIdAsync(
+        int groupId,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default)
+    {
+        var query = DbSet
+            .Include(ou => ou.User)
+            .Where(ou => ou.GroupId == groupId 
+                      && ou.OrganizationRole == OrganizationRole.Student);
+
+        if (activeOnly)
+            query = query.Where(ou => ou.IsActive);
+
+        return await query
+            .OrderBy(ou => ou.User.Email)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<int> CountStudentsByGroupIdAsync(
+        int groupId,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default)
+    {
+        var query = DbSet
+            .Where(ou => ou.GroupId == groupId 
+                      && ou.OrganizationRole == OrganizationRole.Student);
+
+        if (activeOnly)
+            query = query.Where(ou => ou.IsActive);
+
+        return await query.CountAsync(cancellationToken);
+    }
+
+    public async Task<Dictionary<int, int>> CountStudentsByGroupIdsAsync(
+        List<int> groupIds,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default)
+    {
+        if (groupIds == null || groupIds.Count == 0)
+            return new Dictionary<int, int>();
+
+        var query = DbSet
+            .Where(ou => ou.GroupId.HasValue
+                      && groupIds.Contains(ou.GroupId.Value)
+                      && ou.OrganizationRole == OrganizationRole.Student);
+
+        if (activeOnly)
+            query = query.Where(ou => ou.IsActive);
+
+        var counts = await query
+            .GroupBy(ou => ou.GroupId!.Value)
+            .Select(g => new { GroupId = g.Key, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+
+        return counts.ToDictionary(c => c.GroupId, c => c.Count);
+    }
+
+    public async Task<List<OrganizationUser>> GetByIdsAsync(
+        List<Guid> ids,
+        CancellationToken cancellationToken = default)
+    {
+        if (ids == null || ids.Count == 0)
+            return new List<OrganizationUser>();
+
+        return await DbSet
+            .Include(ou => ou.User)
+            .Where(ou => ids.Contains(ou.Id))
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task UpdateRangeAsync(
+        List<OrganizationUser> organizationUsers,
+        CancellationToken cancellationToken = default)
+    {
+        if (organizationUsers == null || organizationUsers.Count == 0)
+            return Task.CompletedTask;
+
+        DbSet.UpdateRange(organizationUsers);
+        return Task.CompletedTask;
+    }
 }

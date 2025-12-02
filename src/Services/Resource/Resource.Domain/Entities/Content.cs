@@ -14,7 +14,7 @@ namespace Resource.Domain.Entities
         public string? FileName { get; set; }
         public string? FileUrl { get; set; }
         public DateTimeOffset? UploadDate { get; set; }
-        public ContentStatus Status { get; set; } = ContentStatus.Draft;
+        public ContentStatus Status { get; set; } = ContentStatus.Published;
 
         [ForeignKey("Section")]
         public int SectionId { get; set; }

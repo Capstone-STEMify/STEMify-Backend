@@ -229,6 +229,7 @@ public static class DependencyInjection
         services.AddScoped<IBulkImportJobRepository, BulkImportJobRepository>();
         services.AddScoped<IInvitationRepository, InvitationRepository>();
         services.AddScoped<IOrganizationUserRepository, OrganizationUserRepository>();
+        services.AddScoped<IGroupRepository, GroupRepository>();
 
         // CSV Parser Service
         services.AddScoped<ICsvParserService, CsvParserService>();
