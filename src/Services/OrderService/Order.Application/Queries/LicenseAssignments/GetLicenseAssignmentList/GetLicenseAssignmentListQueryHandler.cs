@@ -31,10 +31,10 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
             var search = request.Search?.ToLower();
 
             Expression<Func<LicenseAssignment, bool>> predicate = c =>
-                (string.IsNullOrEmpty(search) || c.UserId.Contains(search)) &&
+                (string.IsNullOrEmpty(search) || c.OrganizationUserId.Contains(search)) &&
                 (!request.Status.HasValue || c.Status == request.Status.Value) &&
                 (!request.Type.HasValue || c.LicenseType == request.Type.Value) &&
-                (string.IsNullOrEmpty(request.UserId) || c.UserId == request.UserId) &&
+                (string.IsNullOrEmpty(request.UserId) || c.OrganizationUserId == request.UserId) &&
                 (!request.OrganizationSubscriptionOrderId.HasValue || c.OrganizationSubscriptionOrderId == request.OrganizationSubscriptionOrderId.Value);
 
             Expression<Func<LicenseAssignment, object>>? sortExpression =
@@ -73,7 +73,7 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
             foreach (var item in paged.Items)
             {
                 GrpcUserResponse? user = null;
-                if (Guid.TryParse(item.UserId, out var userGuid))
+                if (Guid.TryParse(item.OrganizationUserId, out var userGuid))
                 {
                     user = await _userCacheService.GetByIdAsync(userGuid, cancellationToken);
                 }
@@ -86,7 +86,7 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
                     OrganizationImageUrl = item.OrganizationSubscriptionOrder.Organization.ImageUrl,
                     OrganizationName = item.OrganizationSubscriptionOrder.Organization.Name,
                     PlanName = item.OrganizationSubscriptionOrder.PlanName,
-                    UserId = item.UserId,
+                    UserId = item.OrganizationUserId,
                     Status = item.Status.ToString(),
                     Type = item.LicenseType.ToString(),
                     AssignedAt = Timestamp.FromDateTimeOffset(item.AssignedAt),

@@ -96,7 +96,7 @@ public class ActivateReservedLicenseCommandHandler
                 var licenseAssignment = new Domain.Entities.LicenseAssignment
                 {
                     OrganizationSubscriptionOrderId = request.SubscriptionOrderId,
-                    UserId = userId,
+                    OrganizationUserId = userId,
                     AssignedAt = DateTime.UtcNow,
                     RevokedAt = null,
                     LicenseType = licenseType,

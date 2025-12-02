@@ -15,18 +15,7 @@ from typing import Final
 
 
 def fix(text: str) -> str:
-    """
-    Best-effort JSON repair.
 
-    Strategy:
-    - Trim leading whitespace before the first '{'
-    - Walk the string tracking '{' and '}' depth
-    - When depth returns to 0, cut the string there
-    - If we never reach depth 0 again, return original text
-
-    This mainly fixes cases where the LLM was truncated in the middle of
-    the last object or added extra trailing text after a valid JSON object.
-    """
     if not text:
         return text
 

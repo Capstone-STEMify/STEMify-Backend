@@ -64,7 +64,7 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
                         : null,
             };
             grpcOrganizationSubscriptionOrder.LicenseAssignmentUserIds.AddRange(
-                organization.LicenseAssignments?.Select(la => la.UserId) ?? Enumerable.Empty<string>());
+                organization.LicenseAssignments?.Select(la => la.OrganizationUserId) ?? Enumerable.Empty<string>());
 
             int currentStudentSeats = 0;
             int currentTeacherSeats = 0;

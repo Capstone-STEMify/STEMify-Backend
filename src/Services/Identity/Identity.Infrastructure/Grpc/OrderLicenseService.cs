@@ -307,7 +307,7 @@ public class OrderLicenseService : IOrderLicenseService
             var request = new ReserveLicenseByEmailRequest
             {
                 OrganizationId = organizationId,
-                UserId = userId,
+                OrganizationUserId = userId,
                 LicenseType = licenseType,
                 SubscriptionOrderId = subscriptionOrderId
             };

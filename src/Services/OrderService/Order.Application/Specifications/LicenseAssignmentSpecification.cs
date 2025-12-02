@@ -27,7 +27,7 @@ namespace Order.Application.Specifications
         {
             Query.Where(c =>
                 c.OrganizationSubscriptionOrderId == subscriptionOrderId &&
-                c.UserId == userId &&
+                c.OrganizationUserId == userId &&
                 c.LicenseType == licenseType);
         }
     }
@@ -52,7 +52,7 @@ namespace Order.Application.Specifications
     {
         public LicenseAssignmentsByUserSpecification(string userId, int? subscriptionOrderId = null)
         {
-            Query.Where(c => c.UserId == userId);
+            Query.Where(c => c.OrganizationUserId == userId);
 
             if (subscriptionOrderId.HasValue)
                 Query.Where(c => c.OrganizationSubscriptionOrderId == subscriptionOrderId.Value);

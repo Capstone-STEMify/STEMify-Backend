@@ -187,19 +187,19 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
 
             var totalStudents = licenseAssignments
                 .Where(x => x.LicenseType.ToString() == "Student" && x.Status.ToString() == "Active")
-                .Select(x => x.UserId)
+                .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
 
             var totalTeachers = licenseAssignments
                 .Where(x => x.LicenseType.ToString() == "Teacher" && x.Status.ToString() == "Active")
-                .Select(x => x.UserId)
+                .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
 
             var totalUsers = licenseAssignments
                 .Where(x => x.Status.ToString() == "Active")
-                .Select(x => x.UserId)
+                .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
 

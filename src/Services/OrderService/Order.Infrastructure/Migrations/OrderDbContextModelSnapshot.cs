@@ -79,14 +79,14 @@ namespace Order.Infrastructure.Migrations
                     b.Property<int>("OrganizationSubscriptionOrderId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("OrganizationUserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("RevokedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
 
