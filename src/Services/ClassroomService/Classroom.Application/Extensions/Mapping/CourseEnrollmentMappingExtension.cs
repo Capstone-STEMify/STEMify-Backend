@@ -22,6 +22,7 @@ namespace Classroom.Application.Extensions.Mapping
                 StudentId = command.StudentId,
                 CourseId = command.CourseId,
                 Status = command.Status,
+                ClassroomId = command.ClassroomId,
                 CurriculumEnrollmentId = command.CurriculumEnrollmentId
             };
         }
@@ -38,6 +39,7 @@ namespace Classroom.Application.Extensions.Mapping
             return new CourseEnrollmentModel
             {
                 Id = enrollment.Id,
+                ClassroomId = enrollment.ClassroomId,
                 StudentId = enrollment.StudentId.ToString(),
                 CourseId = enrollment.CourseId,
                 ProgressPercentage = enrollment.ProgressPercentage,
@@ -65,6 +67,7 @@ namespace Classroom.Application.Extensions.Mapping
                 PageSize = request.PageSize,
                 Search = request.Search,
                 OrderBy = request.OrderBy,
+                ClassroomId = request.ClassroomId,
                 StudentId =
                     string.IsNullOrWhiteSpace(request.StudentId) ? null
                     : Guid.TryParse(request.StudentId, out var guid) ? guid
@@ -90,7 +93,8 @@ namespace Classroom.Application.Extensions.Mapping
                 CourseId = request.CourseId,
                 Status = request.Status.ToEnumOrNull<EnrollmentStatus>()
                          ?? EnrollmentStatus.InProgress,
-                CurriculumEnrollmentId = request.CurriculumEnrollmentId
+                CurriculumEnrollmentId = request.CurriculumEnrollmentId,
+                ClassroomId = request.ClassroomId,
             };
         }
 
@@ -117,7 +121,8 @@ namespace Classroom.Application.Extensions.Mapping
                 CertificateUrl = model.CertificateUrl,
                 VerificationCode = model.VerificationCode,
                 ProgressPercentage = model.ProgressPercentage,
-                CertificateId = model.CertificateId
+                CertificateId = model.CertificateId,
+                ClassroomId = model.ClassroomId,
             };
         }
     }

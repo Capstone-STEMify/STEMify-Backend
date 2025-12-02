@@ -9,7 +9,7 @@ namespace Classroom.Application.Models.ClassroomModels
         public string Grade { get; set; } = string.Empty;
         public int OrganizationSubscriptionOrderId { get; set; }
         public int OrganizationId { get; set; }
-        public CurriculumModel Curriculum { get; set; } = new CurriculumModel();
+        public CourseModel Course { get; set; } = new CourseModel();
         public string? Description { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }

@@ -14,8 +14,7 @@ namespace Resource.Infrastructure.Configurations
                 .IsRequired();
 
             builder.Property(x => x.Title)
-                .IsRequired()
-                .HasMaxLength(200);
+                .IsRequired();
 
             builder.Property(x => x.TotalScore)
                 .IsRequired()

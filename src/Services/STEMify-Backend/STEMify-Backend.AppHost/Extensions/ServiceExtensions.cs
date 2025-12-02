@@ -6,7 +6,12 @@ namespace STEMifyBackend.AppHost.Extensions
     {
         public static IDistributedApplicationBuilder AddApplicationServices(this IDistributedApplicationBuilder builder)
         {
+            // Get or create snapshot-based data directory for Postgres persistence
+            var postgresDataPath = GetOrCreatePostgresSnapshotPath(builder.Environment.IsDevelopment());
+
             var postgres = builder.AddPostgres("stemify-postgres");
+            if (builder.Environment.IsDevelopment())
+                postgres.WithBindMount(postgresDataPath, "/var/lib/postgresql/data", isReadOnly: false);
 
             var identityDb = postgres.AddDatabase("stemifyidentity");
 
@@ -319,6 +324,99 @@ namespace STEMifyBackend.AppHost.Extensions
             }
 
             return builder;
+        }
+
+       
+        private static string GetOrCreatePostgresSnapshotPath(bool isDevelopment)
+        {
+            // if (!isDevelopment)
+            // {
+            //     var productionPath = Path.Combine(
+            //         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            //         "STEMify",
+            //         "postgres-data");
+            //     Directory.CreateDirectory(productionPath);
+            //     return productionPath;
+            // }
+
+            var baseSnapshotsPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "STEMify",
+                "postgres-snapshots");
+
+            
+            Directory.CreateDirectory(baseSnapshotsPath);
+
+            var mostRecentSnapshot = FindMostRecentSnapshot(baseSnapshotsPath);
+
+           var timestamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            var newSnapshotPath = Path.Combine(baseSnapshotsPath, $"postgres-data-{timestamp}");
+            
+            if (mostRecentSnapshot != null && Directory.Exists(mostRecentSnapshot))
+            {
+                CopyDirectory(mostRecentSnapshot, newSnapshotPath);
+                }
+            else
+            {
+                
+                Directory.CreateDirectory(newSnapshotPath);
+            }
+
+            return newSnapshotPath;
+        }
+
+        private static void CopyDirectory(string sourceDir, string destinationDir)
+        {
+            var dir = new DirectoryInfo(sourceDir);
+            DirectoryInfo[] dirs = dir.GetDirectories();
+
+            Directory.CreateDirectory(destinationDir);
+
+            foreach (FileInfo file in dir.GetFiles())
+            {
+                string targetFilePath = Path.Combine(destinationDir, file.Name);
+                file.CopyTo(targetFilePath, overwrite: true);
+            }
+
+            foreach (DirectoryInfo subDir in dirs)
+            {
+                string newDestinationDir = Path.Combine(destinationDir, subDir.Name);
+                CopyDirectory(subDir.FullName, newDestinationDir);
+            }
+        }
+
+        private static string? FindMostRecentSnapshot(string snapshotsBasePath)
+        {
+            if (!Directory.Exists(snapshotsBasePath))
+                return null;
+
+            var snapshotDirectories = Directory.GetDirectories(snapshotsBasePath, "postgres-data-*")
+                .Where(dir =>
+                {
+                    var dirName = Path.GetFileName(dir);
+                    if (dirName.Length < 24 || !dirName.StartsWith("postgres-data-"))
+                        return false;
+                    
+                    var timestampPart = dirName.Substring("postgres-data-".Length);
+                    return timestampPart.Length == 15 && // YYYYMMDD-HHmmss = 15 chars
+                           timestampPart[8] == '-' &&
+                           DateTime.TryParseExact(timestampPart, "yyyyMMdd-HHmmss", null, 
+                               System.Globalization.DateTimeStyles.None, out _);
+                })
+                .OrderByDescending(dir =>
+                {
+                    var dirName = Path.GetFileName(dir);
+                    var timestampPart = dirName.Substring("postgres-data-".Length);
+                    if (DateTime.TryParseExact(timestampPart, "yyyyMMdd-HHmmss", null,
+                        System.Globalization.DateTimeStyles.None, out var timestamp))
+                    {
+                        return timestamp;
+                    }
+                    return DateTime.MinValue;
+                })
+                .ToList();
+
+            return snapshotDirectories.FirstOrDefault();
         }
     }
 }

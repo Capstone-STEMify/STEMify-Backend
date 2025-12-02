@@ -42,7 +42,6 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                 sortExpression: e => e.EnrolledAt,
                 projectionFunc: e => e
                     .Include(c => c.Certificate)
-                    .Include(c => c.Classroom)
                     .Include(c => c.CourseEnrollments)
                         .ThenInclude(c => c.Certificate),
                 predicate: e =>
@@ -52,8 +51,8 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Queries.GetCurric
                     (string.IsNullOrEmpty(param.VerificationCode) ||
                         (e.Certificate != null && e.Certificate.VerificationCode == param.VerificationCode)) &&
                     (!param.CurriculumId.HasValue || e.CurriculumId == param.CurriculumId) &&
-                    (!param.OrganizationSubscriptionOrderId.HasValue || (e.Classroom != null && e.Classroom.OrganizationSubscriptionOrderId == param.OrganizationSubscriptionOrderId)) &&
-                    (!param.ClassroomId.HasValue || e.ClassroomId == param.ClassroomId) &&
+                    //(!param.OrganizationSubscriptionOrderId.HasValue || (e.Classroom != null && e.Classroom.OrganizationSubscriptionOrderId == param.OrganizationSubscriptionOrderId)) &&
+                    //(!param.ClassroomId.HasValue || e.ClassroomId == param.ClassroomId) &&
                     (param.Status.HasValue
                         ? e.Status == param.Status.Value
                         : e.Status != EnrollmentStatus.Unenrolled),

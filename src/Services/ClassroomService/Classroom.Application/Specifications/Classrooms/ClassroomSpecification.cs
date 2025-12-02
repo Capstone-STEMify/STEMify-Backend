@@ -13,8 +13,8 @@ namespace Classroom.Application.Specifications.Classrooms
 
             if (classroomParams.TeacherId.HasValue)
                 Query.Where(c => c.TeacherId == classroomParams.TeacherId);
-            if (classroomParams.CurriculumId.HasValue)
-                Query.Where(c => c.CurriculumId == classroomParams.CurriculumId);
+            if (classroomParams.CourseId.HasValue)
+                Query.Where(c => c.CourseId == classroomParams.CourseId);
             if (classroomParams.OrganizationId.HasValue)
                 Query.Where(c => c.OrganizationId == classroomParams.OrganizationId);
             if (classroomParams.OrganizationSubscriptionOrderId.HasValue)

@@ -9,6 +9,7 @@ using Identity.Application.Users.Queries.GetUserInfo;
 using Identity.Application.Users.Queries.SearchUsers;
 using Identity.Application.Users.Commands.EnsureUsersExist;
 using Identity.Application.Users.Queries.GetOrganizationAdmins;
+using Identity.Application.Users.Queries.GetOrganizationUsersByOrganizationId;
 using MediatR;
 using Shared.Protos.User;
 using ServiceStack;
@@ -74,6 +75,76 @@ namespace Identity.API.Services
                 Email = admin.Email,
                 FullName = admin.FullName
             }));
+
+        return response;
+    }
+
+    public override async Task<PagedOrganizationUserList> GetOrganizationUsers(
+        GetOrganizationUsersRequest request,
+        ServerCallContext context)
+    {
+        if (request.OrganizationId <= 0)
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "OrganizationId must be greater than zero."));
+        }
+
+        var query = new GetOrganizationUsersByOrganizationIdQuery
+        {
+            OrganizationId = request.OrganizationId,
+            ActiveOnly = request.ActiveOnly,
+            PageNumber = request.PageNumber > 0 ? request.PageNumber : 1,
+            PageSize = request.PageSize > 0 ? request.PageSize : 100
+        };
+
+        var result = await _mediator.Send(query, context.CancellationToken);
+
+        var response = new PagedOrganizationUserList
+        {
+            PageNumber = result.Page,
+            PageSize = result.PageSize,
+            TotalCount = result.TotalCount,
+            TotalPages = result.TotalPages,
+            Items =
+            {
+                result.Items.Select(user => new OrganizationUserGroupedResponse
+                {
+                    UserId = user.UserId.ToString(),
+                    Email = user.Email,
+                    UserName = user.UserName,
+                    FullName = user.FullName,
+                    FirstName = user.FirstName,
+                    LastName = user.LastName,
+                    // LastLoginAt = user.LastLoginAt.HasValue
+                    //     ? new Google.Protobuf.WellKnownTypes.StringValue { Value = user.LastLoginAt.Value.ToString("O") }
+                    //     : null,
+                    Subscriptions =
+                    {
+                        user.Subscriptions.Select(sub => new Shared.Protos.User.SubscriptionInfo
+                        {
+                            OrganizationUserId = sub.OrganizationUserId.ToString(),
+                            OrganizationId = sub.OrganizationId,
+                            OrganizationRole = sub.OrganizationRole,
+                            LicenseType = sub.LicenseType,
+                            LicenseAssignmentId = sub.LicenseAssignmentId ?? string.Empty,
+                            SubscriptionOrderId = sub.SubscriptionOrderId,
+                            IsActive = sub.IsActive,
+                            JoinedAt = sub.JoinedAt.ToString("O"),
+                            ClassId = sub.ClassId,
+                            Bio = sub.Bio,
+                            StudentDateOfBirth = sub.StudentDateOfBirth.HasValue
+                                ? sub.StudentDateOfBirth.Value.ToString("O")
+                                : string.Empty,
+                            StudentMajor = string.IsNullOrEmpty(sub.StudentMajor)
+                                ? string.Empty
+                                : sub.StudentMajor,
+                            TeacherSpecialization = string.IsNullOrEmpty(sub.TeacherSpecialization)
+                                ? string.Empty
+                                : sub.TeacherSpecialization
+                        })
+                    }
+                })
+            }
+        };
 
         return response;
     }

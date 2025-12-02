@@ -38,9 +38,7 @@ namespace Classroom.Application.Features.ClassroomStudents.GetClassroomStudentBy
             var student = await _grpcUserClient.GetUserByIdAsync(Guid.Parse(request.StudentId));
 
             var courseEnrollmentSpec = new GetLatestActiveCourseEnrollmentSpecification(
-                // TODO: re-enable when CourseEnrollment has ClassroomId
-                //new Guid(request.StudentId.ToString()), classroomStudent.Classroom.CourseId, null, request.ClassroomId);
-                new Guid(request.StudentId.ToString()), 1, null, request.ClassroomId);
+                new Guid(request.StudentId.ToString()), classroomStudent.Classroom.CourseId, null, request.ClassroomId);
             var courseEnrollment = await _unitOfWork.CourseEnrollments
                                 .FirstOrDefaultAsync(courseEnrollmentSpec, cancellationToken);
             if (courseEnrollment == null)

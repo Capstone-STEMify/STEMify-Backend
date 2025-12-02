@@ -14,6 +14,6 @@ namespace Classroom.Application.Features.Classrooms.Commands.UpdateClassroom
         public DateOnly? EndDate { get; set; }
         public string? CoverImageUrl { get; set; }
         public Guid? TeacherId { get; set; }
-        public int? CurriculumId { get; set; }
+        public int? CourseId { get; set; }
     }
 }

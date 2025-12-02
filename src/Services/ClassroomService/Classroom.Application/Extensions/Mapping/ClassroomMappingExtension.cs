@@ -53,7 +53,7 @@ namespace Classroom.Application.Extensions.Mapping
                 Description = command.Description,
                 ClassCode = command.ClassCode,
                 TeacherId = command.TeacherId,
-                CurriculumId = command.CurriculumId,
+                CourseId = command.CourseId,
                 EndDate = command.EndDate,
                 Grade = command.Grade,
                 StartDate = command.StartDate,
@@ -96,8 +96,8 @@ namespace Classroom.Application.Extensions.Mapping
 
             if (command.TeacherId != null && command.TeacherId != Guid.Empty)
                 entity.TeacherId = command.TeacherId.Value;
-            if (command.CurriculumId.HasValue)
-                entity.CurriculumId = command.CurriculumId.Value;
+            if (command.CourseId.HasValue)
+                entity.CourseId = command.CourseId.Value;
             if(!string.IsNullOrEmpty(command.ClassCode))
                 entity.ClassCode = command.ClassCode;
 
@@ -114,7 +114,7 @@ namespace Classroom.Application.Extensions.Mapping
                     "ClassroomModel cannot be null"
                 );
             }
-            return new GrpcClassroomResponse
+            var response = new GrpcClassroomResponse
             {
                 Id = classroomModel.Id,
                 Name = classroomModel.Name,
@@ -136,28 +136,6 @@ namespace Classroom.Application.Extensions.Mapping
                     ImageUrl = classroomModel.Teacher.ImageUrl,
                     Email = classroomModel.Teacher.Email,
                 },
-                Curriculum = new GrpcCurriculumModel
-                {
-                    Id = classroomModel.Curriculum.Id,
-                    Title = classroomModel.Curriculum.Title,
-                    Description = classroomModel.Curriculum.Description,
-                    Code = classroomModel.Curriculum.Code,
-                    ImageUrl = classroomModel.Curriculum.ImageUrl,
-                    CourseCount = classroomModel.Curriculum.Courses.Count,
-                    Courses = 
-                    {
-                        classroomModel.Curriculum.Courses.Select(c => new GrpcCourseModel
-                        {
-                            Id = c.Id,
-                            Title = c.Title,
-                            Description = c.Description,
-                            ImageUrl = c.ImageUrl,
-                            Code = c.Code,
-                            LessonCount = c.Lessons.Count,
-                            TotalDuration = c.Lessons.Sum(l => l.Duration),
-                        }),
-                    },
-                },
                 NumberOfStudents = classroomModel.NumberOfStudents,
                 Students =
                 {
@@ -170,6 +148,20 @@ namespace Classroom.Application.Extensions.Mapping
                     }),
                 },
             };
+            if (classroomModel.Course is not null)
+            {
+                response.Course = new GrpcCourseModel
+                {
+                    Id = classroomModel.Course.Id,
+                    Title = classroomModel.Course.Title ?? string.Empty,
+                    Description = classroomModel.Course.Description ?? string.Empty,
+                    ImageUrl = classroomModel.Course.ImageUrl ?? string.Empty,
+                    Code = classroomModel.Course.Code ?? string.Empty,
+                    TotalDuration = classroomModel.Course.Duration,
+                    LessonCount = classroomModel.Course.Lessons?.Count ?? 0
+                };
+            }
+            return response;
         }
 
         // Map request gRPC → domain params
@@ -181,7 +173,7 @@ namespace Classroom.Application.Extensions.Mapping
                 PageSize = request.PageSize,
                 Search = request.Search,
                 OrderBy = request.OrderBy,
-                CurriculumId = request.CurriculumId,
+                CourseId = request.CourseId,
                 TeacherId =
                     string.IsNullOrWhiteSpace(request.TeacherId) ? null
                     : Guid.TryParse(request.TeacherId, out var guid) ? guid
@@ -218,7 +210,7 @@ namespace Classroom.Application.Extensions.Mapping
                     ? teacherId
                     : throw new FormatException("TeacherId is not a valid GUID"),
                 CoverImageUrl = request.CoverImageUrl,
-                CurriculumId = request.CurriculumId,
+                CourseId = request.CourseId,
                 OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
                 StudentIds = request.StudentIds.ToList(),
             };
@@ -245,7 +237,7 @@ namespace Classroom.Application.Extensions.Mapping
                 StartDate = request.StartDate != null ? request.StartDate.ToDateOnly() : null,
                 EndDate = request.EndDate != null ? request.EndDate.ToDateOnly() : null,
                 CoverImageUrl = request.CoverImageUrl,
-                CurriculumId = request.CurriculumId,
+                CourseId = request.CourseId,
                 TeacherId = request.TeacherId != null
                     ? Guid.TryParse(request.TeacherId, out var teacherId)
                         ? teacherId

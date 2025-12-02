@@ -14,16 +14,16 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly IUserCacheService _userCache;
-        private readonly ICurriculumCacheService _curriculumCache;
+        private readonly ICourseCacheService _courseCache;
         public GetClassroomByIdQueryHandler(
             IClassroomUnitOfWork unitOfWork,
             IUserCacheService userCache,
-            ICurriculumCacheService curriculumCache
+            ICourseCacheService courseCache
         )
         {
             _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
-            _curriculumCache = curriculumCache;
+            _courseCache = courseCache;
         }
 
         public async Task<ClassroomModel> Handle(
@@ -43,7 +43,7 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
 
             // get teacher from cache, if not found in cache, it will call gRPC to identity service
             var teacher = await _userCache.GetByIdAsync(classroom.TeacherId, cancellationToken);
-            var curriculum = await _curriculumCache.GetByIdAsync(classroom.CurriculumId, cancellationToken);
+            var course = await _courseCache.GetByIdAsync(classroom.CourseId, cancellationToken);
             List<UserModel> students = [];
             var tasks = classroom.ClassroomStudents.Select(async cs =>
             {
@@ -54,7 +54,7 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
 
             var classroomResponseModel = classroom.ToClassroomModel();
             classroomResponseModel.Teacher = teacher;
-            classroomResponseModel.Curriculum = curriculum;
+            classroomResponseModel.Course = course;
             classroomResponseModel.NumberOfStudents = classroom.ClassroomStudents.Count;
             classroomResponseModel.Students = students;
 

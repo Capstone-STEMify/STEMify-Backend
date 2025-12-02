@@ -8,11 +8,13 @@ namespace Identity.Application.Common.Interfaces.Repositories;
 public interface IOrganizationUserRepository : IRepositoryBaseAsync<OrganizationUser, Guid>
 {
     /// <summary>
-    /// Get organization user by user ID and organization ID
+    /// Get organization user by user ID, organization ID, and subscription order ID
+    /// Used to check if user already has membership with specific subscription
     /// </summary>
-    Task<OrganizationUser?> GetByUserAndOrganizationAsync(
+    Task<OrganizationUser?> GetByUserAndOrganizationAndSubscriptionAsync(
         Guid userId,
         int organizationId,
+        int subscriptionOrderId,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -124,5 +126,26 @@ public interface IOrganizationUserRepository : IRepositoryBaseAsync<Organization
         string? role,
         int pageNumber = 1,
         int pageSize = 20,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get unique user IDs in organization with pagination (for grouped queries)
+    /// Returns distinct user IDs that can be used to fetch their subscriptions
+    /// </summary>
+    Task<(List<Guid> UserIds, int TotalCount)> GetDistinctUserIdsByOrganizationAsync(
+        int organizationId,
+        bool activeOnly = true,
+        int pageNumber = 1,
+        int pageSize = 100,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get all subscriptions for specific users in an organization
+    /// Used to load subscriptions after paginating users
+    /// </summary>
+    Task<List<OrganizationUser>> GetSubscriptionsForUsersAsync(
+        int organizationId,
+        List<Guid> userIds,
+        bool activeOnly = true,
         CancellationToken cancellationToken = default);
 }
