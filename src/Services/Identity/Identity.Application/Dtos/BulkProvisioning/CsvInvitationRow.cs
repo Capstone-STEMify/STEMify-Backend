@@ -2,9 +2,6 @@ using Identity.Domain.Enums;
 
 namespace Identity.Application.Dtos.BulkProvisioning;
 
-/// <summary>
-/// DTO representing a single row from CSV file
-/// </summary>
 public class CsvInvitationRow
 {
     public string Email { get; set; } = string.Empty;
@@ -14,12 +11,10 @@ public class CsvInvitationRow
     public string? FullName { get; set; }
     public string? ClassId { get; set; }
     public string? ExternalId { get; set; }
+    public GroupGrade? Grade { get; set; }
     public int RowNumber { get; set; }
     public string? GroupCode { get; set; }
 
-    /// <summary>
-    /// Get license type based on role
-    /// </summary>
     public string GetLicenseType()
     {
         return Role switch
@@ -31,3 +26,5 @@ public class CsvInvitationRow
         };
     }
 }
+
+

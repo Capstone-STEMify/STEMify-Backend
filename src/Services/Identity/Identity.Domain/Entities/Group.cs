@@ -26,6 +26,7 @@ public class Group : BaseEntity<int>
     public string Name { get; private set; } = string.Empty;
     public string? Description { get; private set; }
     public string? Code { get; private set; } 
+    public GroupGrade? Grade { get; private set; }
     public GroupStatus Status { get; private set; }
     public Guid CreatedByUserId { get; private set; }
 
@@ -38,7 +39,8 @@ public class Group : BaseEntity<int>
         string name,
         Guid createdByUserId,
         string? description = null,
-        string? code = null)
+        string? code = null,
+        GroupGrade? grade = null)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Group name cannot be empty", nameof(name));
@@ -53,6 +55,7 @@ public class Group : BaseEntity<int>
             Name = name.Trim(),
             Description = !string.IsNullOrWhiteSpace(description) ? description.Trim() : null,
             Code = !string.IsNullOrWhiteSpace(code) ? code.Trim() : null,
+            Grade = grade,
             Status = GroupStatus.Active,
             CreatedByUserId = createdByUserId,
             CreatedAt = DateTime.UtcNow,
@@ -80,7 +83,7 @@ public class Group : BaseEntity<int>
     public void Archive()
     {
         if (Status == GroupStatus.Archived)
-            return; // Already archived
+            return; 
 
         Status = GroupStatus.Archived;
         UpdatedAt = DateTime.UtcNow;
@@ -90,7 +93,7 @@ public class Group : BaseEntity<int>
     public void Activate()
     {
         if (Status == GroupStatus.Active)
-            return; // Already active
+            return; 
 
         Status = GroupStatus.Active;
         UpdatedAt = DateTime.UtcNow;

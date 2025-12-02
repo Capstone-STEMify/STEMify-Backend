@@ -342,6 +342,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                     var targetGroup = await GetOrCreateGroupAsync(
                         row.GroupCode,
                         row.ClassId,
+                        row.Grade,
                         organizationCode,
                         organizationId,
                         requestedBy,
@@ -537,6 +538,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
     private async Task<GroupEntity?> GetOrCreateGroupAsync(
         string? requestedGroupCode,
         string? classId,
+        GroupGrade? grade,
         string organizationCode,
         int organizationId,
         Guid requestedBy,
@@ -575,7 +577,8 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             groupName,
             requestedBy,
             description: null,
-            code: finalCode);
+            code: finalCode,
+            grade: grade);
 
         await _groupRepository.AddAsync(newGroup, cancellationToken);
         groupCache[finalCode] = newGroup;
@@ -645,4 +648,5 @@ public class CsvInvitationRowData
     public string? ClassId { get; set; }
     public string? ExternalId { get; set; }
     public string? GroupCode { get; set; }
+    public GroupGrade? Grade { get; set; }
 }

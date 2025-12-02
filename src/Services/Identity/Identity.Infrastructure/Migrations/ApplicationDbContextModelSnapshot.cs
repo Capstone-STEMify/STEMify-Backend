@@ -311,6 +311,10 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("character varying(500)")
                         .HasComment("Group description");
 
+                    b.Property<int?>("Grade")
+                        .HasColumnType("integer")
+                        .HasComment("Group grade level (1-5)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)

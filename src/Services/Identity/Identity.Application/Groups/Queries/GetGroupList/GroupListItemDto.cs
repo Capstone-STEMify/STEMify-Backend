@@ -1,4 +1,5 @@
 using Identity.Application.Groups.Dtos;
+using Identity.Application.Groups.Queries.GetGroupById;
 using Identity.Domain.Enums;
 
 namespace Identity.Application.Groups.Queries.GetGroupList;

@@ -143,6 +143,7 @@ public class CsvParserService : ICsvParserService
         var fullName = csv.GetField<string>("fullName")?.Trim();
         var classId = csv.GetField<string>("classId")?.Trim();
         var groupCode = csv.GetField<string>("groupCode")?.Trim();
+        var grade = csv.GetField<string>("grade")?.Trim();
         var externalId = csv.GetField<string>("externalId")?.Trim();
 
         // If FullName is provided but not FirstName/LastName, try to split
@@ -160,6 +161,20 @@ public class CsvParserService : ICsvParserService
             }
         }
 
+        GroupGrade? parsedGrade = null;
+        if (!string.IsNullOrWhiteSpace(grade))
+        {
+            if (int.TryParse(grade, out var gradeValue) &&
+                Enum.IsDefined(typeof(GroupGrade), gradeValue))
+            {
+                parsedGrade = (GroupGrade)gradeValue;
+            }
+            else
+            {
+                throw new InvalidOperationException("Grade must be an integer between 1 and 5");
+            }
+        }
+
         return new CsvInvitationRow
         {
             Email = email.ToLowerInvariant(),
@@ -168,6 +183,7 @@ public class CsvParserService : ICsvParserService
             LastName = lastName,
             FullName = fullName,
             ClassId = classId,
+            Grade = parsedGrade,
             GroupCode = string.IsNullOrWhiteSpace(groupCode) ? null : groupCode,
             ExternalId = externalId,
             RowNumber = rowNumber

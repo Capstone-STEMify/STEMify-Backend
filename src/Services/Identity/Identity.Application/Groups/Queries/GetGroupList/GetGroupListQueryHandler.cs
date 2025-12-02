@@ -1,6 +1,7 @@
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models;
 using Identity.Application.Groups.Dtos;
+using Identity.Application.Groups.Queries.GetGroupById;
 using MediatR;
 
 namespace Identity.Application.Groups.Queries.GetGroupList;
