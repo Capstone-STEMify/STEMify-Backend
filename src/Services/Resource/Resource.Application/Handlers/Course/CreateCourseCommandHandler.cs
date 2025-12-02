@@ -80,7 +80,7 @@ namespace Resource.Application.Handlers.Course
                 Description = request.Description,
                 Prerequisites = request.Prerequisites,
                 StudentTasks = request.StudentTasks,
-                Level = (Domain.Enums.CourseLevel)request.Level,
+                Level = request.Level,
                 Status = Domain.Enums.CourseStatus.Draft,
                 CreatedByUserId = request.CreatedByUserId,
                 AgeRangeId = request.AgeRangeId,
@@ -115,22 +115,13 @@ namespace Resource.Application.Handlers.Course
                 Prerequisites = course.Prerequisites,
                 StudentTasks = course.StudentTasks,
                 Duration = course.Duration,
-                Status = (CourseStatus)course.Status,
-                Level = (CourseLevel)course.Level,
-                CreatedByUserId = course.CreatedByUserId.ToString(),
-                ReviewedByUserId = course.ReviewedByUserId?.ToString(),
+                Status = course.Status.ToString(),
+                Level = course.Level.ToString(),
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                     course.CreatedDate
                 ),
                 KitId = course.KitId,
-                ReviewedAt =
-                    course.ReviewedAt != null
-                        ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
-                            course.ReviewedAt.Value
-                        )
-                        : null,
                 AgeRangeId = course.AgeRangeId,
-                CreatedByUserName = user.Name,
             };
 
             return response;

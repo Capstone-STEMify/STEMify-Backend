@@ -46,17 +46,6 @@ service LessonService {
     }
 }
 
-enum LessonStatus {
-    LESSON_STATUS_UNKNOWN = 0;
-    LESSON_STATUS_DRAFT = 1;
-    LESSON_STATUS_PENDING = 2;
-    LESSON_STATUS_APPROVED = 3;
-    LESSON_STATUS_PUBLISHED = 4;
-    LESSON_STATUS_ARCHIVED = 5;
-    LESSON_STATUS_REJECTED = 6;
-    LESSON_STATUS_DELETED = 7;
-}
-
 message Lesson {
     int32 id = 1;
     string title = 2;
@@ -64,7 +53,7 @@ message Lesson {
     string description = 4;
     int32 duration = 5;
     int32 orderIndex = 6;
-    LessonStatus status = 7;
+    string status = 7;
     string createdByUserId = 8;
     int32 courseId = 9;
     google.protobuf.Timestamp createdDate = 10;
@@ -95,7 +84,7 @@ message UpdateLessonRequest {
     repeated int32 topicIds = 8;
     repeated int32 skillIds = 9;
     repeated int32 standardIds = 10;
-    string status = 11;
+    google.protobuf.StringValue status = 11;
 }
 
 message GetLessonRequest {
