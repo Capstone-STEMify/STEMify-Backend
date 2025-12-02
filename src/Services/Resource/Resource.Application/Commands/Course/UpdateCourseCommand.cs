@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using MediatR;
+using Resource.Domain.Enums;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Commands.Course

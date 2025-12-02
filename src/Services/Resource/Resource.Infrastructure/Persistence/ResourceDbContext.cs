@@ -95,11 +95,11 @@ public partial class ResourceDbContext : DbContext
 
             entity
                 .Property(e => e.Status)
-                .HasDefaultValue(Resource.Domain.Enums.CourseStatus.Draft)
+                .HasDefaultValue(CourseStatus.Draft)
                 .HasConversion<string>();
             entity
                 .Property(e => e.Level)
-                .HasDefaultValue(Resource.Domain.Enums.CourseLevel.Beginner)
+                .HasDefaultValue(CourseLevel.Beginner)
                 .HasConversion<string>();
 
             entity
@@ -154,7 +154,7 @@ public partial class ResourceDbContext : DbContext
 
             entity
                 .Property(e => e.Status)
-                .HasDefaultValue(Resource.Domain.Enums.CurriculumStatus.Draft)
+                .HasDefaultValue(CurriculumStatus.Draft)
                 .HasConversion<string>();
 
             entity
@@ -270,6 +270,10 @@ public partial class ResourceDbContext : DbContext
         modelBuilder.Entity<Lesson>(entity =>
         {
             entity.HasKey(e => e.Id);
+            entity
+                .Property(e => e.Status)
+                .HasDefaultValue(LessonStatus.Draft)
+                .HasConversion<string>();
 
             entity.Property(e => e.Id).ValueGeneratedOnAdd();
 
@@ -290,7 +294,7 @@ public partial class ResourceDbContext : DbContext
 
             entity
                 .Property(e => e.Status)
-                .HasDefaultValue(Resource.Domain.Enums.SectionStatus.Draft)
+                .HasDefaultValue(SectionStatus.Draft)
                 .HasConversion<string>();
 
             entity.Property(e => e.IsVisibleToStudent)
@@ -305,7 +309,7 @@ public partial class ResourceDbContext : DbContext
 
             entity
                 .Property(e => e.Status)
-                .HasDefaultValue(Resource.Domain.Enums.ContentStatus.Draft)
+                .HasDefaultValue(ContentStatus.Draft)
                 .HasConversion<string>();
 
             entity

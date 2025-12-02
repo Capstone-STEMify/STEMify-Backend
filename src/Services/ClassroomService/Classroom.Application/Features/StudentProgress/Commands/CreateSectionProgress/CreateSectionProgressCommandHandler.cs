@@ -51,7 +51,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
             var content = await _grpcContentClient.GetContentBySectionIdAsync(request.SectionId);
 
             // if the content is a quiz, create a student quiz
-            if (content != null && content.ContentType == ContentType.Quiz.ToString() && content.QuizId.HasValue)
+            if (content != null && content.ContentType == "Quiz" && content.QuizId.HasValue)
             {
                 var spec = new GetStudentSectionProgressByIdSpec(sectionProgress.Id);
                 sectionProgress = await _unitOfWork.SectionProgress.FirstOrDefaultAsync(spec, cancellationToken);
@@ -69,7 +69,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                     await _mediator.Send(createStudentQuizCommand, cancellationToken);
                 }
             }
-            else if (content != null && content.ContentType == ContentType.Assignment.ToString() && content.AssignmentId.HasValue)
+            else if (content != null && content.ContentType == "Assignment" && content.AssignmentId.HasValue)
             {
                 var spec = new GetStudentSectionProgressByIdSpec(sectionProgress.Id);
                 sectionProgress = await _unitOfWork.SectionProgress.FirstOrDefaultAsync(spec, cancellationToken);
