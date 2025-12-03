@@ -227,7 +227,8 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomStatisti
                 Id = courseModel.Id,
                 Name = courseModel.Title,
                 QuizStats = grpcQuizStats,
-                AssignmentStats = grpcAssignmentStats
+                AssignmentStats = grpcAssignmentStats,
+                StudentScoreHistogram = StudentScoreHistogram
             };
 
             return result;
