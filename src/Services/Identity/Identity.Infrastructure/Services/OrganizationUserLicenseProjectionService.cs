@@ -17,89 +17,70 @@ public class OrganizationUserLicenseProjectionService : IOrganizationUserLicense
 
     public async Task ApplyLicenseCreatedOrUpdatedAsync(
         OrganizationUser organizationUser,
+        int licenseAssignmentId,
         string licenseType,
         int subscriptionOrderId,
         bool isActive,
+        DateTime assignedAt,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var projection = await _dbContext.OrganizationUserLicenseReadModels
-            .SingleOrDefaultAsync(x => x.Id == organizationUser.Id, cancellationToken);
+            .SingleOrDefaultAsync(x => x.LicenseAssignmentId == licenseAssignmentId, cancellationToken);
 
         if (projection == null)
         {
             projection = new OrganizationUserLicenseReadModel
             {
-                Id = organizationUser.Id,
+                LicenseAssignmentId = licenseAssignmentId,
+                OrganizationUserId = organizationUser.Id,
                 OrganizationId = organizationUser.OrganizationId,
                 UserId = organizationUser.UserId,
-                HasActiveStudentLicense = false,
-                HasActiveTeacherLicense = false,
-                HasActiveAdminLicense = false,
+                SubscriptionOrderId = subscriptionOrderId,
+                LicenseType = licenseType,
+                IsActive = isActive,
+                AssignedAt = assignedAt,
                 LastUpdatedAt = DateTime.UtcNow
             };
 
             await _dbContext.OrganizationUserLicenseReadModels.AddAsync(projection, cancellationToken);
         }
-
-        UpdateFlags(projection, licenseType, subscriptionOrderId, isActive);
-        projection.LastUpdatedAt = DateTime.UtcNow;
+        else
+        {
+            projection.IsActive = isActive;
+            projection.SubscriptionOrderId = subscriptionOrderId;
+            projection.LicenseType = licenseType;
+            projection.LastUpdatedAt = DateTime.UtcNow;
+            
+            
+            projection.OrganizationUserId = organizationUser.Id;
+            projection.OrganizationId = organizationUser.OrganizationId;
+            projection.UserId = organizationUser.UserId;
+        }
 
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task ApplyLicenseRevokedAsync(
-        OrganizationUser organizationUser,
-        string licenseType,
-        int subscriptionOrderId,
+        int licenseAssignmentId,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var projection = await _dbContext.OrganizationUserLicenseReadModels
-            .SingleOrDefaultAsync(x => x.Id == organizationUser.Id, cancellationToken);
+            .SingleOrDefaultAsync(x => x.LicenseAssignmentId == licenseAssignmentId, cancellationToken);
 
         if (projection == null)
         {
-            return;
+           return;
         }
 
-        UpdateFlags(projection, licenseType, subscriptionOrderId, isActive: false);
+
+        //projection.IsActive = false;
         projection.LastUpdatedAt = DateTime.UtcNow;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
-    }
-
-    private static void UpdateFlags(
-        OrganizationUserLicenseReadModel projection,
-        string licenseType,
-        int subscriptionOrderId,
-        bool isActive)
-    {
-        switch (licenseType)
-        {
-            case "Student":
-                projection.HasActiveStudentLicense = isActive;
-                projection.ActiveStudentSubscriptionOrderId = isActive
-                    ? subscriptionOrderId
-                    : null;
-                break;
-            case "Teacher":
-                projection.HasActiveTeacherLicense = isActive;
-                projection.ActiveTeacherSubscriptionOrderId = isActive
-                    ? subscriptionOrderId
-                    : null;
-                break;
-            case "OrganizationAdmin":
-                projection.HasActiveAdminLicense = isActive;
-                projection.ActiveAdminSubscriptionOrderId = isActive
-                    ? subscriptionOrderId
-                    : null;
-                break;
-            default:
-                break;
-        }
     }
 }
 

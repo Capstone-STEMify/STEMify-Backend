@@ -36,8 +36,7 @@ public class LicenseAssignmentCreatedEventConsumer : IConsumer<LicenseAssignment
 
         try
         {
-            // In LicenseAssignmentCreatedEvent, UserId contains the OrganizationUser.Id
-            // (see Order.Domain.Entities.LicenseAssignment.OrganizationUserId comment).
+            
             if (!Guid.TryParse(@event.UserId, out var organizationUserId))
             {
                 _logger.LogWarning(
@@ -63,9 +62,11 @@ public class LicenseAssignmentCreatedEventConsumer : IConsumer<LicenseAssignment
 
             await _licenseProjectionService.ApplyLicenseCreatedOrUpdatedAsync(
                 orgUser,
+                @event.LicenseAssignmentId,
                 @event.LicenseType,
                 @event.OrganizationSubscriptionOrderId,
                 isActive: @event.Status == "Active" || @event.Status == "Pending",
+                assignedAt: @event.AssignedAt,
                 context.CancellationToken);
 
             _logger.LogInformation(

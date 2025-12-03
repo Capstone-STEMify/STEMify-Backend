@@ -39,9 +39,14 @@ public sealed class GetOrganizationUserByIdQueryHandler
             ? user.FullName
             : $"{user.FirstName} {user.LastName}".Trim();
 
-        var licenseProjection = await _licenseReadRepository.GetByOrganizationUserIdAsync(
+
+        var licenseAssignments = await _licenseReadRepository.GetByOrganizationUserIdAsync(
             orgUser.Id,
             cancellationToken);
+
+        var matchingLicense = licenseAssignments.FirstOrDefault(l => 
+            l.IsActive && 
+            l.LicenseType.Equals(orgUser.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase));
 
         var dto = new OrganizationUserGroupedDto
         {
@@ -59,9 +64,9 @@ public sealed class GetOrganizationUserByIdQueryHandler
                     OrganizationUserId = orgUser.Id,
                     OrganizationId = orgUser.OrganizationId,
                     OrganizationRole = orgUser.OrganizationRole.ToString(),
-                    LicenseType = ResolveLicenseType(orgUser.OrganizationRole, licenseProjection),
-                    LicenseAssignmentId = null,
-                    SubscriptionOrderId = ResolveSubscriptionId(orgUser.OrganizationRole, licenseProjection),
+                    LicenseType = orgUser.OrganizationRole.ToString(),
+                    LicenseAssignmentId = matchingLicense?.LicenseAssignmentId.ToString(),
+                    SubscriptionOrderId = matchingLicense?.SubscriptionOrderId,
                     IsActive = orgUser.IsActive,
                     JoinedAt = orgUser.JoinedAt,
                     ClassId = orgUser.ClassId,
@@ -76,32 +81,6 @@ public sealed class GetOrganizationUserByIdQueryHandler
         return dto;
     }
 
-    private static string ResolveLicenseType(
-        OrganizationRole role,
-        OrganizationUserLicenseReadModel? projection)
-    {
-        // License type is still aligned with organization role; projection is used
-        // mainly for subscription identifiers and active flags.
-        return role.ToString();
-    }
-
-    private static int? ResolveSubscriptionId(
-        OrganizationRole role,
-        OrganizationUserLicenseReadModel? projection)
-    {
-        if (projection is null)
-        {
-            return null;
-        }
-
-        return role switch
-        {
-            OrganizationRole.Student => projection.ActiveStudentSubscriptionOrderId,
-            OrganizationRole.Teacher => projection.ActiveTeacherSubscriptionOrderId,
-            OrganizationRole.OrganizationAdmin => projection.ActiveAdminSubscriptionOrderId,
-            _ => null
-        };
-    }
 }
 
 

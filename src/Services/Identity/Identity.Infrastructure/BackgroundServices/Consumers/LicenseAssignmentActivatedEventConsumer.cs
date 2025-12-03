@@ -62,9 +62,11 @@ public class LicenseAssignmentActivatedEventConsumer : IConsumer<LicenseAssignme
 
             await _licenseProjectionService.ApplyLicenseCreatedOrUpdatedAsync(
                 orgUser,
+                @event.LicenseAssignmentId,
                 @event.LicenseType,
                 @event.OrganizationSubscriptionOrderId,
                 isActive: true,
+                assignedAt: @event.ActivatedAt,
                 context.CancellationToken);
 
             _logger.LogInformation(

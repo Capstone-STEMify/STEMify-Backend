@@ -24,38 +24,51 @@ namespace Identity.Infrastructure.Migrations
 
             modelBuilder.Entity("Identity.Application.ReadModels.OrganizationUserLicenseReadModel", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("LicenseAssignmentId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int?>("ActiveAdminSubscriptionOrderId")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("ActiveStudentSubscriptionOrderId")
-                        .HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("LicenseAssignmentId"));
 
-                    b.Property<int?>("ActiveTeacherSubscriptionOrderId")
-                        .HasColumnType("integer");
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("HasActiveAdminLicense")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("HasActiveStudentLicense")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("HasActiveTeacherLicense")
+                    b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
                     b.Property<DateTime>("LastUpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("LicenseType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<int>("OrganizationId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("OrganizationUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SubscriptionOrderId")
                         .HasColumnType("integer");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                    b.HasKey("LicenseAssignmentId");
+
+                    b.HasIndex("OrganizationId")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_OrganizationId");
+
+                    b.HasIndex("OrganizationUserId")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_OrganizationUserId");
+
+                    b.HasIndex("SubscriptionOrderId")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_SubscriptionOrderId");
+
+                    b.HasIndex("OrganizationUserId", "IsActive")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_OrgUserId_IsActive");
 
                     b.ToTable("OrganizationUserLicenseReadModels", (string)null);
                 });

@@ -3,23 +3,28 @@ namespace Identity.Application.ReadModels;
 
 public class OrganizationUserLicenseReadModel
 {
-    public Guid Id { get; set; }          
 
-    public int OrganizationId { get; set; }
+    public int LicenseAssignmentId { get; set; }
+
+    public Guid OrganizationUserId { get; set; }
 
     public Guid UserId { get; set; }
 
-    public bool HasActiveStudentLicense { get; set; }
 
-    public bool HasActiveTeacherLicense { get; set; }
+    public int OrganizationId { get; set; }
 
-    public bool HasActiveAdminLicense { get; set; }
 
-   public int? ActiveStudentSubscriptionOrderId { get; set; }
+    public int SubscriptionOrderId { get; set; }
 
-    public int? ActiveTeacherSubscriptionOrderId { get; set; }
+   
+    public string LicenseType { get; set; } = string.Empty;
 
-    public int? ActiveAdminSubscriptionOrderId { get; set; }
+
+    public bool IsActive { get; set; }
+
+
+    public DateTime AssignedAt { get; set; }
+
 
     public DateTime LastUpdatedAt { get; set; }
 }

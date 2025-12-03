@@ -56,13 +56,15 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
             request.ActiveOnly,
             cancellationToken);
 
+        
         var licenseProjections = await _licenseReadRepository.GetByOrganizationIdAsync(
             request.OrganizationId,
             cancellationToken);
 
-        var licenseByOrgUserId = licenseProjections
-            .GroupBy(p => p.Id)
-            .ToDictionary(g => g.Key, g => g.First());
+
+        var licensesByOrgUserId = licenseProjections
+            .GroupBy(p => p.OrganizationUserId)
+            .ToDictionary(g => g.Key, g => g.ToList());
 
         var groupedByUser = organizationUsers
             .Where(ou => ou.User != null)
@@ -84,21 +86,31 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                     FirstName = user.FirstName ?? string.Empty,
                     LastName = user.LastName ?? string.Empty,
                     LastLoginAt = user.LastLoginAt,
-                    Subscriptions = g.Select(ou => new SubscriptionInfoDto
+                    Subscriptions = g.Select(ou => 
                     {
-                        OrganizationUserId = ou.Id,
-                        OrganizationId = ou.OrganizationId,
-                        OrganizationRole = ou.OrganizationRole.ToString(),
-                        LicenseType = ResolveLicenseType(ou.OrganizationRole, licenseByOrgUserId, ou.Id),
-                        LicenseAssignmentId = null,
-                        SubscriptionOrderId = ResolveSubscriptionId(ou.OrganizationRole, licenseByOrgUserId, ou.Id),
-                        IsActive = ou.IsActive,
-                        JoinedAt = ou.JoinedAt,
-                        ClassId = ou.ClassId,
-                        Bio = ou.Bio,
-                        StudentDateOfBirth = ou.StudentDateOfBirth,
-                        StudentMajor = ou.StudentMajor,
-                        TeacherSpecialization = ou.TeacherSpecialization
+                        // Find matching active license for this OrganizationUser and role
+                        var matchingLicense = licensesByOrgUserId.TryGetValue(ou.Id, out var licenses)
+                            ? licenses.FirstOrDefault(l => 
+                                l.IsActive && 
+                                l.LicenseType.Equals(ou.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase))
+                            : null;
+
+                        return new SubscriptionInfoDto
+                        {
+                            OrganizationUserId = ou.Id,
+                            OrganizationId = ou.OrganizationId,
+                            OrganizationRole = ou.OrganizationRole.ToString(),
+                            LicenseType = ou.OrganizationRole.ToString(),
+                            LicenseAssignmentId = matchingLicense?.LicenseAssignmentId.ToString(),
+                            SubscriptionOrderId = matchingLicense?.SubscriptionOrderId,
+                            IsActive = ou.IsActive,
+                            JoinedAt = ou.JoinedAt,
+                            ClassId = ou.ClassId,
+                            Bio = ou.Bio,
+                            StudentDateOfBirth = ou.StudentDateOfBirth,
+                            StudentMajor = ou.StudentMajor,
+                            TeacherSpecialization = ou.TeacherSpecialization
+                        };
                     })
                     .OrderByDescending(s => s.JoinedAt)
                     .ToList()
@@ -115,33 +127,5 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
             request.PageSize);
     }
 
-    private static string ResolveLicenseType(
-        OrganizationRole role,
-        IReadOnlyDictionary<Guid, OrganizationUserLicenseReadModel> licenseByOrgUserId,
-        Guid organizationUserId)
-    {
-        // For now, license type is aligned with organization role; read model is used mainly
-        // to resolve subscription identifiers and active flags.
-        return role.ToString();
-    }
-
-    private static int? ResolveSubscriptionId(
-        OrganizationRole role,
-        IReadOnlyDictionary<Guid, OrganizationUserLicenseReadModel> licenseByOrgUserId,
-        Guid organizationUserId)
-    {
-        if (!licenseByOrgUserId.TryGetValue(organizationUserId, out var projection))
-        {
-            return null;
-        }
-
-        return role switch
-        {
-            OrganizationRole.Student => projection.ActiveStudentSubscriptionOrderId,
-            OrganizationRole.Teacher => projection.ActiveTeacherSubscriptionOrderId,
-            OrganizationRole.OrganizationAdmin => projection.ActiveAdminSubscriptionOrderId,
-            _ => null
-        };
-    }
 }
 

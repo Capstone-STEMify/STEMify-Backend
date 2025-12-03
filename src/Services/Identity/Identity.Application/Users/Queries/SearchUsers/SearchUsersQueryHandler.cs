@@ -40,17 +40,15 @@ public class SearchUsersQueryHandler : IRequestHandler<SearchUsersQuery, PagedRe
                 request.OrganizationId,
                 cancellationToken);
 
-            var orgUserIds = licenseProjections
-                .Where(p =>
-                    (!request.SubscriptionOrderId.HasValue ||
-                     p.ActiveStudentSubscriptionOrderId == request.SubscriptionOrderId ||
-                     p.ActiveTeacherSubscriptionOrderId == request.SubscriptionOrderId ||
-                     p.ActiveAdminSubscriptionOrderId == request.SubscriptionOrderId) &&
-                    (string.IsNullOrWhiteSpace(request.LicenseType) ||
-                     (string.Equals(request.LicenseType, "Student", StringComparison.OrdinalIgnoreCase) && p.HasActiveStudentLicense) ||
-                     (string.Equals(request.LicenseType, "Teacher", StringComparison.OrdinalIgnoreCase) && p.HasActiveTeacherLicense) ||
-                     (string.Equals(request.LicenseType, "OrganizationAdmin", StringComparison.OrdinalIgnoreCase) && p.HasActiveAdminLicense)))
-                .Select(p => p.Id)
+            var matchingLicenses = licenseProjections
+                .Where(p => p.IsActive &&
+                    (!request.SubscriptionOrderId.HasValue || p.SubscriptionOrderId == request.SubscriptionOrderId.Value) &&
+                    (string.IsNullOrWhiteSpace(request.LicenseType) || 
+                     string.Equals(p.LicenseType, request.LicenseType, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+            var orgUserIds = matchingLicenses
+                .Select(p => p.OrganizationUserId)
                 .Distinct()
                 .ToHashSet();
 

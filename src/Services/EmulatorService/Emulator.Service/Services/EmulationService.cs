@@ -440,15 +440,21 @@ public class EmulationService : IEmulationService
             if (emulation == null)
                 return ApiResult<object>.Failed("Emulation not found", 404);
 
-            // Validate before publishing
             var validationResult = await _validationService.ValidateEmulationIntegrityAsync(emulation.Definition);
             if (!validationResult.Valid)
             {
                 return ApiResult<object>.Failed($"Cannot publish emulation with validation errors: {string.Join(", ", validationResult.Errors.Select(e => e.Message))}");
             }
 
+            var existingDescription = emulation.Description;
+
             emulation.Status = "published";
             emulation.PublishedAt = DateTime.UtcNow;
+            if (string.IsNullOrEmpty(emulation.Description) && !string.IsNullOrEmpty(existingDescription))
+            {
+                emulation.Description = existingDescription;
+            }
+
             await _repository.UpdateAsync(emulation);
 
             // Phase 4 CQRS: Invalidate all cache variations (status changed from draft to published)
