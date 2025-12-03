@@ -20,7 +20,7 @@ public class SubscriptionInfoDto
     public string OrganizationRole { get; set; } = string.Empty;
     public string LicenseType { get; set; } = string.Empty;
     public string? LicenseAssignmentId { get; set; }
-    public int SubscriptionOrderId { get; set; }
+    public int? SubscriptionOrderId { get; set; }
     public bool IsActive { get; set; }
     public DateTime JoinedAt { get; set; }
     public string? ClassId { get; set; }

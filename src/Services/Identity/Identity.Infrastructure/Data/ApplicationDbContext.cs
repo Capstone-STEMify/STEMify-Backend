@@ -3,6 +3,7 @@ using Contracts.Domains;
 using Identity.Domain.Common;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Identity;
+using Identity.Application.ReadModels;
 using MassTransit;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +40,8 @@ namespace Identity.Infrastructure.Data
         public DbSet<Invitation> Invitations { get; set; } = null!;
         public DbSet<OrganizationUser> OrganizationUsers { get; set; } = null!;
         public DbSet<Group> Groups { get; set; } = null!;
+
+        public DbSet<OrganizationUserLicenseReadModel> OrganizationUserLicenseReadModels { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

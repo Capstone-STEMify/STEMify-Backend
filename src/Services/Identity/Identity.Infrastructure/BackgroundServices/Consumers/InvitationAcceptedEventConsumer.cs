@@ -37,27 +37,18 @@ public class InvitationAcceptedEventConsumer : IConsumer<InvitationAcceptedEvent
 
         try
         {
-            // Send welcome email to new member
             await SendWelcomeEmailAsync(@event);
 
-            _logger.LogInformation(
+           _logger.LogInformation(
                 "User {UserId} successfully joined organization {OrganizationId} with role {Role}",
                 @event.UserId,
                 @event.OrganizationId,
                 @event.TargetRole);
 
-            // Notify organization admins of new member
             await NotifyOrganizationAdminsAsync(@event);
-            // TODO: Update analytics/metrics
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex,
-                "Error processing InvitationAcceptedEvent for invitation {InvitationId}",
-                @event.InvitationId);
-
-            // Don't throw - we don't want to retry this consumer
-            // Acceptance already happened in the command handler
         }
     }
 
@@ -130,7 +121,6 @@ public class InvitationAcceptedEventConsumer : IConsumer<InvitationAcceptedEvent
             _logger.LogWarning(ex,
                 "Failed to send welcome email to {Email}",
                 @event.UserEmail);
-            // Don't throw - email failure shouldn't fail the consumer
         }
     }
 }

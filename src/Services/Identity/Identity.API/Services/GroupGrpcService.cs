@@ -71,7 +71,7 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
                         Email = student.Email,
                         UserName = student.UserName,
                         FullName = student.FullName,
-                        SubscriptionOrderId = student.SubscriptionOrderId,
+                        SubscriptionOrderId = student.SubscriptionOrderId ?? 0,
                         JoinedAt = student.JoinedAt.ToString("O"),
                         IsActive = student.IsActive,
                     }));
@@ -121,7 +121,7 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
                 Email = student.Email,
                 UserName = student.UserName,
                 FullName = student.FullName,
-                SubscriptionOrderId = student.SubscriptionOrderId,
+                SubscriptionOrderId = student.SubscriptionOrderId ?? 0,
                 JoinedAt = student.JoinedAt.ToString("O"),
                 IsActive = student.IsActive,
             }));

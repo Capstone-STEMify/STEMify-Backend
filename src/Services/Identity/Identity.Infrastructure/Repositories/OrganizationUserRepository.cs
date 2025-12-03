@@ -15,17 +15,15 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
     {
     }
 
-    public async Task<OrganizationUser?> GetByUserAndOrganizationAndSubscriptionAsync(
+    public async Task<OrganizationUser?> GetByUserAndOrganizationAsync(
         Guid userId,
         int organizationId,
-        int subscriptionOrderId,
         CancellationToken cancellationToken = default)
     {
         return await DbSet
             .Include(ou => ou.User)
             .FirstOrDefaultAsync(ou => ou.UserId == userId
-                && ou.OrganizationId == organizationId
-                && ou.SubscriptionOrderId == subscriptionOrderId,
+                && ou.OrganizationId == organizationId,
                 cancellationToken);
     }
 
@@ -146,72 +144,6 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
     }
 
    
-    public async Task<List<OrganizationUser>> GetByLicenseTypeAsync(
-        int organizationId,
-        string licenseType,
-        CancellationToken cancellationToken = default)
-    {
-        return await DbSet
-            .Include(ou => ou.User)
-            .Where(ou => ou.OrganizationId == organizationId
-                && ou.LicenseType == licenseType
-                && ou.IsActive)
-            .ToListAsync(cancellationToken);
-    }
-
-
-    public async Task<OrganizationUser?> GetByLicenseAssignmentIdAsync(
-        string licenseAssignmentId,
-        CancellationToken cancellationToken = default)
-    {
-        return await DbSet
-            .Include(ou => ou.User)
-            .FirstOrDefaultAsync(ou => ou.LicenseAssignmentId == licenseAssignmentId,
-                cancellationToken);
-    }
-
-    public async Task<(List<OrganizationUser> Items, int TotalCount)> SearchBySubscriptionOrderIdAsync(
-        int subscriptionOrderId,
-        int pageNumber = 1,
-        int pageSize = 20,
-        CancellationToken cancellationToken = default)
-    {
-        var query = DbSet
-            .Include(ou => ou.User)
-            .Where(ou => ou.SubscriptionOrderId == subscriptionOrderId && ou.IsActive);
-
-        var totalCount = await query.CountAsync(cancellationToken);
-
-        var items = await query
-            .OrderBy(ou => ou.User.Email)
-            .Skip((pageNumber - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync(cancellationToken);
-
-        return (items, totalCount);
-    }
-
-    public async Task<(List<OrganizationUser> Items, int TotalCount)> SearchByLicenseTypeAsync(
-        string licenseType,
-        int pageNumber = 1,
-        int pageSize = 20,
-        CancellationToken cancellationToken = default)
-    {
-        var query = DbSet
-            .Include(ou => ou.User)
-            .Where(ou => ou.LicenseType == licenseType && ou.IsActive);
-
-        var totalCount = await query.CountAsync(cancellationToken);
-
-        var items = await query
-            .OrderBy(ou => ou.User.Email)
-            .Skip((pageNumber - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync(cancellationToken);
-
-        return (items, totalCount);
-    }
-
     public async Task<(List<OrganizationUser> Items, int TotalCount)> SearchAsync(
         int? subscriptionOrderId,
         string? licenseType,
@@ -226,17 +158,6 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
         var query = DbSet
             .Include(ou => ou.User)
             .Where(ou => ou.IsActive);
-
-        if (subscriptionOrderId.HasValue)
-        {
-            var id = subscriptionOrderId.Value;
-            query = query.Where(ou => ou.SubscriptionOrderId == id);
-        }
-
-        if (!string.IsNullOrWhiteSpace(licenseType))
-        {
-            query = query.Where(ou => ou.LicenseType == licenseType);
-        }
 
         if (!string.IsNullOrWhiteSpace(search))
         {

@@ -1,6 +1,7 @@
 using EventBus.Messages.License;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Application.Common.Interfaces.Services;
 using Identity.Domain.Entities;
 using MassTransit;
 using Microsoft.Extensions.Logging;
@@ -14,15 +15,18 @@ public class LicenseAssignmentCreatedEventConsumer : IConsumer<LicenseAssignment
 {
     private readonly IOrganizationUserRepository _organizationUserRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IOrganizationUserLicenseProjectionService _licenseProjectionService;
     private readonly ILogger<LicenseAssignmentCreatedEventConsumer> _logger;
 
     public LicenseAssignmentCreatedEventConsumer(
         IOrganizationUserRepository organizationUserRepository,
         IIdentityUnitOfWork unitOfWork,
+        IOrganizationUserLicenseProjectionService licenseProjectionService,
         ILogger<LicenseAssignmentCreatedEventConsumer> logger)
     {
         _organizationUserRepository = organizationUserRepository;
         _unitOfWork = unitOfWork;
+        _licenseProjectionService = licenseProjectionService;
         _logger = logger;
     }
 
@@ -40,57 +44,34 @@ public class LicenseAssignmentCreatedEventConsumer : IConsumer<LicenseAssignment
                 return;
             }
 
-            var orgUser = await _organizationUserRepository.GetByLicenseAssignmentIdAsync(
-                @event.LicenseAssignmentId.ToString(),
+            var orgUsers = await _organizationUserRepository.GetByUserIdAsync(
+                userId,
+                activeOnly: false,
                 context.CancellationToken);
+
+            var orgUser = orgUsers.FirstOrDefault();
 
             if (orgUser == null)
             {
-               var orgUsers = await _organizationUserRepository.GetByUserIdAsync(userId, activeOnly: false, context.CancellationToken);
-                orgUser = orgUsers.FirstOrDefault(ou => 
-                    ou.SubscriptionOrderId == @event.OrganizationSubscriptionOrderId);
-
-                if (orgUser != null)
-                {
-                    orgUser.SyncLicenseFromAssignment(
-                        @event.LicenseAssignmentId.ToString(),
-                        @event.OrganizationSubscriptionOrderId,
-                        @event.LicenseType,
-                        isActive: @event.Status == "Active" || @event.Status == "Pending");
-
-                    await _organizationUserRepository.UpdateAsync(orgUser, context.CancellationToken);
-                    await _unitOfWork.SaveChangesAsync(context.CancellationToken);
-
-                    _logger.LogInformation(
-                        "Synced existing OrganizationUser {OrgUserId} from LicenseAssignmentCreatedEvent - " +
-                        "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}",
-                        orgUser.Id, @event.LicenseAssignmentId, @event.UserId);
-                }
-                else
-                {
-                    _logger.LogDebug(
-                        "OrganizationUser not found for LicenseAssignmentCreatedEvent - " +
-                        "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}. " +
-                        "This is expected for bulk provisioning flow where OrganizationUser is created later.",
-                        @event.LicenseAssignmentId, @event.UserId);
-                }
+                _logger.LogDebug(
+                    "OrganizationUser not found for LicenseAssignmentCreatedEvent - " +
+                    "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}. " +
+                    "This is expected for bulk provisioning flow where OrganizationUser is created later.",
+                    @event.LicenseAssignmentId, @event.UserId);
+                return;
             }
-            else
-            {
-               orgUser.SyncLicenseFromAssignment(
-                    @event.LicenseAssignmentId.ToString(),
-                    @event.OrganizationSubscriptionOrderId,
-                    @event.LicenseType,
-                    isActive: @event.Status == "Active" || @event.Status == "Pending");
 
-                await _organizationUserRepository.UpdateAsync(orgUser, context.CancellationToken);
-                await _unitOfWork.SaveChangesAsync(context.CancellationToken);
+            await _licenseProjectionService.ApplyLicenseCreatedOrUpdatedAsync(
+                orgUser,
+                @event.LicenseType,
+                @event.OrganizationSubscriptionOrderId,
+                isActive: @event.Status == "Active" || @event.Status == "Pending",
+                context.CancellationToken);
 
-                _logger.LogInformation(
-                    "Synced OrganizationUser {OrgUserId} from LicenseAssignmentCreatedEvent - " +
-                    "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}, Status: {Status}",
-                    orgUser.Id, @event.LicenseAssignmentId, @event.UserId, @event.Status);
-            }
+            _logger.LogInformation(
+                "Updated license projection for OrganizationUser {OrgUserId} from LicenseAssignmentCreatedEvent - " +
+                "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}, Status: {Status}",
+                orgUser.Id, @event.LicenseAssignmentId, @event.UserId, @event.Status);
         }
         catch (OperationCanceledException)
         {

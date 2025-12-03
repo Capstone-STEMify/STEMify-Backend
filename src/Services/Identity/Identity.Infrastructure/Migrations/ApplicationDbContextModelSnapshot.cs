@@ -22,6 +22,44 @@ namespace Identity.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Identity.Application.ReadModels.OrganizationUserLicenseReadModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("ActiveAdminSubscriptionOrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ActiveStudentSubscriptionOrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ActiveTeacherSubscriptionOrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("HasActiveAdminLicense")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("HasActiveStudentLicense")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("HasActiveTeacherLicense")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("LastUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OrganizationUserLicenseReadModels", (string)null);
+                });
+
             modelBuilder.Entity("Identity.Domain.Entities.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -533,17 +571,6 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasComment("Timestamp when user left organization");
 
-                    b.Property<string>("LicenseAssignmentId")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasComment("License assignment ID from Order Service");
-
-                    b.Property<string>("LicenseType")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasComment("License type assigned to user");
-
                     b.Property<int>("OrganizationId")
                         .HasColumnType("integer")
                         .HasComment("Organization ID from Order Service - no FK constraint");
@@ -563,10 +590,6 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("character varying(100)")
                         .HasComment("Student major (only for Student role)");
 
-                    b.Property<int>("SubscriptionOrderId")
-                        .HasColumnType("integer")
-                        .HasComment("Subscription order ID from Order Service - REQUIRED for multi-subscription support");
-
                     b.Property<string>("TeacherSpecialization")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
@@ -585,9 +608,6 @@ namespace Identity.Infrastructure.Migrations
                     b.HasIndex("GroupId")
                         .HasDatabaseName("IX_OrganizationUsers_GroupId");
 
-                    b.HasIndex("LicenseAssignmentId")
-                        .HasDatabaseName("IX_OrganizationUsers_LicenseAssignmentId");
-
                     b.HasIndex("OrganizationId")
                         .HasDatabaseName("IX_OrganizationUsers_OrganizationId");
 
@@ -604,9 +624,9 @@ namespace Identity.Infrastructure.Migrations
                     b.HasIndex("OrganizationId", "OrganizationRole")
                         .HasDatabaseName("IX_OrganizationUsers_Organization_Role");
 
-                    b.HasIndex("OrganizationId", "UserId", "SubscriptionOrderId")
+                    b.HasIndex("OrganizationId", "UserId")
                         .IsUnique()
-                        .HasDatabaseName("IX_OrganizationUsers_Org_User_Subscription");
+                        .HasDatabaseName("IX_OrganizationUsers_Org_User");
 
                     b.ToTable("OrganizationUsers", (string)null);
                 });

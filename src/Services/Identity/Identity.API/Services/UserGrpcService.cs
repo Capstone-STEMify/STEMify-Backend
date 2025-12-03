@@ -96,7 +96,7 @@ namespace Identity.API.Services
                     OrganizationRole = sub.OrganizationRole,
                     LicenseType = sub.LicenseType,
                     LicenseAssignmentId = sub.LicenseAssignmentId ?? string.Empty,
-                    SubscriptionOrderId = sub.SubscriptionOrderId,
+                    SubscriptionOrderId = sub.SubscriptionOrderId ?? 0,
                     IsActive = sub.IsActive,
                     JoinedAt = sub.JoinedAt.ToString("O"),
                     ClassId = sub.ClassId,
@@ -186,7 +186,7 @@ namespace Identity.API.Services
                             OrganizationRole = sub.OrganizationRole,
                             LicenseType = sub.LicenseType,
                             LicenseAssignmentId = sub.LicenseAssignmentId ?? string.Empty,
-                            SubscriptionOrderId = sub.SubscriptionOrderId,
+                            SubscriptionOrderId = sub.SubscriptionOrderId ?? 0,
                             IsActive = sub.IsActive,
                             JoinedAt = sub.JoinedAt.ToString("O"),
                             ClassId = sub.ClassId,
@@ -253,6 +253,7 @@ namespace Identity.API.Services
         {
             var unifiedQuery = new SearchUsersQuery
             {
+                OrganizationId = 0,
                 SubscriptionOrderId = request.SubscriptionOrderId > 0 ? request.SubscriptionOrderId : null,
                 LicenseType = string.IsNullOrWhiteSpace(request.LicenseType) ? null : request.LicenseType,
                 Search = string.IsNullOrWhiteSpace(request.Search) ? null : request.Search,

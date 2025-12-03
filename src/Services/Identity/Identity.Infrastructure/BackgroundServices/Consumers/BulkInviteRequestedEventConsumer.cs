@@ -297,28 +297,40 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                             user.Id, row.Email, job.Id);
                     }
 
-                    // Check if OrganizationUser already exists for this specific subscription
-                    var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAndSubscriptionAsync(
-                        user.Id, 
-                        organizationId, 
-                        subscriptionOrderIdToUse, 
+                    var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
+                        user.Id,
+                        organizationId,
                         cancellationToken);
-                    
+
+                    var licenseType = string.IsNullOrEmpty(row.LicenseType) ? row.Role.ToString() : row.LicenseType;
+
+                    OrganizationUser orgUser;
                     if (existingOrgUser != null)
                     {
-                        _logger.LogWarning(
-                            "OrganizationUser already exists for UserId {UserId} in Organization {OrganizationId} with SubscriptionOrderId {SubscriptionOrderId}. Skipping.",
-                            user.Id, organizationId, subscriptionOrderIdToUse);
-                        successCount++;
-                        success = true;
-                        continue;
+                        orgUser = existingOrgUser;
+
+                        _logger.LogInformation(
+                            "Reusing existing OrganizationUser {OrgUserId} for UserId {UserId} in Organization {OrganizationId} to reserve license for subscription {SubscriptionOrderId}.",
+                            orgUser.Id, user.Id, organizationId, subscriptionOrderIdToUse);
+                    }
+                    else
+                    {
+                        orgUser = OrganizationUser.CreatePending(
+                            organizationId: organizationId,
+                            userId: user.Id,
+                            organizationRole: row.Role,
+                            licenseType: licenseType,
+                            licenseAssignmentId: null,
+                            subscriptionOrderId: subscriptionOrderIdToUse,
+                            classId: row.ClassId);
+
+                        await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
+                        await _unitOfWork.SaveChangesAsync(cancellationToken);
                     }
 
-                    // Reserve license (Status = Pending)
-                    var licenseType = string.IsNullOrEmpty(row.LicenseType) ? row.Role.ToString() : row.LicenseType;
                     var licenseResult = await _orderLicenseService.ReserveLicenseAsync(
                         organizationId,
-                        user.Id.ToString(),
+                        orgUser.Id.ToString(),
                         licenseType,
                         subscriptionOrderIdToUse,
                         cancellationToken);
@@ -328,16 +340,6 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         throw new InvalidOperationException(
                             $"Failed to reserve license: {licenseResult.ErrorMessage}");
                     }
-
-                    // Create OrganizationUser with Pending status (IsActive = false)
-                    var orgUser = OrganizationUser.CreatePending(
-                        organizationId: organizationId,
-                        userId: user.Id,
-                        organizationRole: row.Role,
-                        licenseType: licenseType,
-                        licenseAssignmentId: licenseResult.LicenseAssignmentId?.ToString(),
-                        subscriptionOrderId: subscriptionOrderIdToUse,
-                        classId: row.ClassId);
 
                     var targetGroup = await GetOrCreateGroupAsync(
                         row.GroupCode,
@@ -354,10 +356,9 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         orgUser.AssignToGroup(targetGroup);
                     }
 
-                    // Add orgUser to change tracker (will be saved in batch)
-                    await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
+                    // orgUser is already persisted before license reservation to ensure
+                    // license events can be correctly projected to the read model.
 
-                    
                     var invitation = Invitation.Create(
                         organizationId: organizationId,
                         email: row.Email,

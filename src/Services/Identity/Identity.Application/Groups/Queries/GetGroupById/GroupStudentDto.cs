@@ -7,7 +7,7 @@ public class GroupStudentDto
     public string Email { get; set; } = string.Empty;
     public string UserName { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;
-    public int SubscriptionOrderId { get; set; }
+    public int? SubscriptionOrderId { get; set; }
     public DateTime JoinedAt { get; set; }
     public bool IsActive { get; set; }
 }

@@ -1,5 +1,7 @@
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models;
+using Identity.Application.ReadModels;
+using Identity.Domain.Enums;
 using MediatR;
 
 namespace Identity.Application.Users.Queries.GetOrganizationUsersByOrganizationId;
@@ -8,10 +10,14 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
     : IRequestHandler<GetOrganizationUsersByOrganizationIdQuery, PagedResult<OrganizationUserGroupedDto>>
 {
     private readonly IOrganizationUserRepository _organizationUserRepository;
+    private readonly IOrganizationUserLicenseReadRepository _licenseReadRepository;
 
-    public GetOrganizationUsersByOrganizationIdQueryHandler(IOrganizationUserRepository organizationUserRepository)
+    public GetOrganizationUsersByOrganizationIdQueryHandler(
+        IOrganizationUserRepository organizationUserRepository,
+        IOrganizationUserLicenseReadRepository licenseReadRepository)
     {
         _organizationUserRepository = organizationUserRepository;
+        _licenseReadRepository = licenseReadRepository;
     }
 
     public async Task<PagedResult<OrganizationUserGroupedDto>> Handle(
@@ -50,6 +56,14 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
             request.ActiveOnly,
             cancellationToken);
 
+        var licenseProjections = await _licenseReadRepository.GetByOrganizationIdAsync(
+            request.OrganizationId,
+            cancellationToken);
+
+        var licenseByOrgUserId = licenseProjections
+            .GroupBy(p => p.Id)
+            .ToDictionary(g => g.Key, g => g.First());
+
         var groupedByUser = organizationUsers
             .Where(ou => ou.User != null)
             .GroupBy(ou => ou.UserId)
@@ -75,9 +89,9 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                         OrganizationUserId = ou.Id,
                         OrganizationId = ou.OrganizationId,
                         OrganizationRole = ou.OrganizationRole.ToString(),
-                        LicenseType = ou.LicenseType ?? string.Empty,
-                        LicenseAssignmentId = ou.LicenseAssignmentId,
-                        SubscriptionOrderId = ou.SubscriptionOrderId,
+                        LicenseType = ResolveLicenseType(ou.OrganizationRole, licenseByOrgUserId, ou.Id),
+                        LicenseAssignmentId = null,
+                        SubscriptionOrderId = ResolveSubscriptionId(ou.OrganizationRole, licenseByOrgUserId, ou.Id),
                         IsActive = ou.IsActive,
                         JoinedAt = ou.JoinedAt,
                         ClassId = ou.ClassId,
@@ -99,6 +113,35 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
             totalUniqueUsers,
             request.PageNumber,
             request.PageSize);
+    }
+
+    private static string ResolveLicenseType(
+        OrganizationRole role,
+        IReadOnlyDictionary<Guid, OrganizationUserLicenseReadModel> licenseByOrgUserId,
+        Guid organizationUserId)
+    {
+        // For now, license type is aligned with organization role; read model is used mainly
+        // to resolve subscription identifiers and active flags.
+        return role.ToString();
+    }
+
+    private static int? ResolveSubscriptionId(
+        OrganizationRole role,
+        IReadOnlyDictionary<Guid, OrganizationUserLicenseReadModel> licenseByOrgUserId,
+        Guid organizationUserId)
+    {
+        if (!licenseByOrgUserId.TryGetValue(organizationUserId, out var projection))
+        {
+            return null;
+        }
+
+        return role switch
+        {
+            OrganizationRole.Student => projection.ActiveStudentSubscriptionOrderId,
+            OrganizationRole.Teacher => projection.ActiveTeacherSubscriptionOrderId,
+            OrganizationRole.OrganizationAdmin => projection.ActiveAdminSubscriptionOrderId,
+            _ => null
+        };
     }
 }
 
