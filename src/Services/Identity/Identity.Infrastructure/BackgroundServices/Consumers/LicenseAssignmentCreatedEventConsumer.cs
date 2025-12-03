@@ -36,27 +36,27 @@ public class LicenseAssignmentCreatedEventConsumer : IConsumer<LicenseAssignment
 
         try
         {
-            if (!Guid.TryParse(@event.UserId, out var userId))
+            // In LicenseAssignmentCreatedEvent, UserId contains the OrganizationUser.Id
+            // (see Order.Domain.Entities.LicenseAssignment.OrganizationUserId comment).
+            if (!Guid.TryParse(@event.UserId, out var organizationUserId))
             {
                 _logger.LogWarning(
-                    "Invalid UserId format in LicenseAssignmentCreatedEvent: {UserId}, LicenseAssignmentId: {LicenseAssignmentId}",
+                    "Invalid OrganizationUserId format in LicenseAssignmentCreatedEvent: {UserId}, LicenseAssignmentId: {LicenseAssignmentId}",
                     @event.UserId, @event.LicenseAssignmentId);
                 return;
             }
 
-            var orgUsers = await _organizationUserRepository.GetByUserIdAsync(
-                userId,
-                activeOnly: false,
+            var orgUsers = await _organizationUserRepository.GetByIdsAsync(
+                new List<Guid> { organizationUserId },
                 context.CancellationToken);
 
             var orgUser = orgUsers.FirstOrDefault();
-
             if (orgUser == null)
             {
                 _logger.LogDebug(
                     "OrganizationUser not found for LicenseAssignmentCreatedEvent - " +
-                    "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}. " +
-                    "This is expected for bulk provisioning flow where OrganizationUser is created later.",
+                    "LicenseAssignmentId: {LicenseAssignmentId}, OrganizationUserId: {OrganizationUserId}. " +
+                    "This may occur if the membership was not yet created or has been removed.",
                     @event.LicenseAssignmentId, @event.UserId);
                 return;
             }
@@ -70,14 +70,14 @@ public class LicenseAssignmentCreatedEventConsumer : IConsumer<LicenseAssignment
 
             _logger.LogInformation(
                 "Updated license projection for OrganizationUser {OrgUserId} from LicenseAssignmentCreatedEvent - " +
-                "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}, Status: {Status}",
+                "LicenseAssignmentId: {LicenseAssignmentId}, OrganizationUserId: {OrganizationUserId}, Status: {Status}",
                 orgUser.Id, @event.LicenseAssignmentId, @event.UserId, @event.Status);
         }
         catch (OperationCanceledException)
         {
             _logger.LogInformation(
                 "Operation cancelled while processing LicenseAssignmentCreatedEvent - " +
-                "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}. " +
+                "LicenseAssignmentId: {LicenseAssignmentId}, OrganizationUserId: {OrganizationUserId}. " +
                 "This may occur during application shutdown.",
                 @event.LicenseAssignmentId, @event.UserId);
             throw;
@@ -86,7 +86,7 @@ public class LicenseAssignmentCreatedEventConsumer : IConsumer<LicenseAssignment
         {
             _logger.LogError(ex,
                 "Error processing LicenseAssignmentCreatedEvent - " +
-                "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}",
+                "LicenseAssignmentId: {LicenseAssignmentId}, OrganizationUserId: {OrganizationUserId}",
                 @event.LicenseAssignmentId, @event.UserId);
             throw;
         }

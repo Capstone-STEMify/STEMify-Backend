@@ -2,6 +2,7 @@ using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models;
 using Identity.Application.Groups.Dtos;
 using Identity.Application.Groups.Queries.GetGroupById;
+using Identity.Domain.Enums;
 using MediatR;
 
 namespace Identity.Application.Groups.Queries.GetGroupList;
@@ -32,9 +33,16 @@ public class GetGroupListQueryHandler : IRequestHandler<GetGroupListQuery, Paged
                 request.PageSize);
         }
 
+        GroupGrade? gradeFilter = null;
+        if (request.Grade.HasValue && Enum.IsDefined(typeof(GroupGrade), request.Grade.Value))
+        {
+            gradeFilter = (GroupGrade)request.Grade.Value;
+        }
+
         var groups = await _groupRepository.GetByOrganizationAsync(
             request.OrganizationId,
             request.IncludeArchived,
+            gradeFilter,
             cancellationToken);
 
         if (!groups.Any())

@@ -18,13 +18,20 @@ public class GroupRepository : EfRepositoryBase<ApplicationDbContext, Group, int
     public async Task<List<Group>> GetByOrganizationAsync(
         int organizationId,
         bool includeArchived = false,
+        GroupGrade? grade = default,
         CancellationToken cancellationToken = default)
     {
         var query = DbSet
+            .AsNoTracking()
             .Where(g => g.OrganizationId == organizationId);
 
         if (!includeArchived)
             query = query.Where(g => g.Status == GroupStatus.Active);
+
+        if (grade.HasValue)
+        {
+            query = query.Where(g => g.Grade == grade);
+        }
 
         return await query
             .OrderBy(g => g.Name)

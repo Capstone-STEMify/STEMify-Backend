@@ -34,7 +34,8 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
             OrganizationId = request.OrganizationId,
             IncludeArchived = request.IncludeArchived,
             PageNumber = request.PageNumber > 0 ? request.PageNumber : 1,
-            PageSize = request.PageSize > 0 ? request.PageSize : 100
+            PageSize = request.PageSize > 0 ? request.PageSize : 100,
+            Grade = request.Grade > 0 ? request.Grade : null
         };
 
         var result = await _mediator.Send(query, context.CancellationToken);
