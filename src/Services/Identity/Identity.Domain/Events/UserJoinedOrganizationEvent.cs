@@ -12,23 +12,17 @@ public record UserJoinedOrganizationEvent : DomainEvent
     public Guid UserId { get; init; }
     public int OrganizationId { get; init; }
     public OrganizationRole OrganizationRole { get; init; }
-    public string LicenseType { get; init; }
-    public string? LicenseAssignmentId { get; init; }
     public DateTime JoinedAt { get; init; }
 
     public UserJoinedOrganizationEvent(
         Guid userId,
         int organizationId,
         OrganizationRole organizationRole,
-        string licenseType,
-        string? licenseAssignmentId,
         DateTime joinedAt)
     {
         UserId = userId;
         OrganizationId = organizationId;
         OrganizationRole = organizationRole;
-        LicenseType = licenseType;
-        LicenseAssignmentId = licenseAssignmentId;
         JoinedAt = joinedAt;
     }
 }

@@ -40,7 +40,7 @@ public class GetGroupByIdQueryHandler : IRequestHandler<GetGroupByIdQuery, Group
                 Email = ou.User.Email ?? string.Empty,
                 UserName = ou.User.UserName ?? string.Empty,
                 FullName = ou.User.FullName ?? string.Empty,
-                SubscriptionOrderId = ou.SubscriptionOrderId,
+                SubscriptionOrderId = null,
                 JoinedAt = ou.JoinedAt,
                 IsActive = ou.IsActive
             })

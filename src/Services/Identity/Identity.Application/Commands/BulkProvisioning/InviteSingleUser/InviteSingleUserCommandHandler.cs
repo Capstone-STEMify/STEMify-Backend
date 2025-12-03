@@ -1,4 +1,5 @@
 using Common.Logging.Metrics;
+using Elastic.CommonSchema;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Grpc;
 using Identity.Application.Common.Interfaces.Repositories;
@@ -118,7 +119,7 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
             var lastName = request.LastName ?? string.Empty;
             var password = $"{Guid.NewGuid():N}aA!1"; // Temporary password
 
-            var newUser = User.Create(
+            var newUser = Identity.Domain.Entities.User.Create(
                 id: Guid.NewGuid(),
                 email: request.Email,
                 userName: request.Email,
@@ -158,24 +159,22 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                 user.Id, request.Email);
         }
 
-        // 4. Check if OrganizationUser already exists for this specific subscription
-        var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAndSubscriptionAsync(
+        // 4. Check if OrganizationUser already exists for this organization
+        var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
             user.Id, 
             request.OrganizationId, 
-            subscriptionOrderIdToUse, 
             cancellationToken);
-        
-        if (existingOrgUser != null)
-        {
-                        throw new InvalidOperationException(
-                $"User {request.Email} already has an invitation/membership for subscription {subscriptionOrderIdToUse} in this organization");
-        }
-
+        OrganizationUser orgUser;
         // 5. Determine license type
         var licenseType = string.IsNullOrEmpty(request.LicenseType) ? request.Role.ToString() : request.LicenseType;
 
-        // 6. Create OrganizationUser with Pending status (IsActive = false) but without license assignment yet
-        var orgUser = OrganizationUser.CreatePending(
+        if (existingOrgUser != null)
+        {
+            orgUser = existingOrgUser;
+        } else
+        {
+        // 6. Create Pending OrganizationUser
+        orgUser = OrganizationUser.CreatePending(
             organizationId: request.OrganizationId,
             userId: user.Id,
             organizationRole: request.Role,
@@ -183,6 +182,12 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
             licenseAssignmentId: null,
             subscriptionOrderId: subscriptionOrderIdToUse,
             classId: request.ClassId);
+
+        await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+       
+        
 
         // 7. Reserve license 
         var licenseResult = await _orderLicenseService.ReserveLicenseAsync(
@@ -198,14 +203,6 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                 request.OrganizationId,
                 licenseType,
                 licenseResult.ErrorMessage ?? "License reservation failed");
-        }
-
-        // 8. Update OrganizationUser with the reserved LicenseAssignmentId and persist
-        if (licenseResult.LicenseAssignmentId.HasValue)
-        {
-            orgUser.UpdateLicenseAssignment(
-                licenseResult.LicenseAssignmentId.Value.ToString(),
-                subscriptionOrderIdToUse);
         }
 
         await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
@@ -268,7 +265,7 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                 request.Email,
                 invitation.Id);
         }
-        catch (Exception emailEx)
+        catch (Exception)
         {
             IdentityMetrics.RecordBulkInvitationProcessed("failed");
             

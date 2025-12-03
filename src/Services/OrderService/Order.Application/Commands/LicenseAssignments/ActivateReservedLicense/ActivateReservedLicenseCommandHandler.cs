@@ -106,7 +106,6 @@ public class ActivateReservedLicenseCommandHandler
                 await _unitOfWork.LicenseAssignments.AddAsync(licenseAssignment, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                // Publish domain event for Identity Service sync
                 var createdEvent = new LicenseAssignmentCreatedEvent(
                     licenseAssignmentId: licenseAssignment.Id,
                     userId: userId,

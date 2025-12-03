@@ -189,6 +189,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthorizationProcessingService, AuthorizationProcessingService>();
         services.AddScoped<ITokenExchangeService, TokenExchangeService>();
         services.AddScoped<IInvitationEmailService,InvitationEmailService>();
+        services.AddScoped<IOrganizationUserLicenseProjectionService, OrganizationUserLicenseProjectionService>();
 
         // External Authentication Services
         services.AddScoped<IExternalAuthenticationService, GoogleAuthenticationService>();
@@ -229,6 +230,7 @@ public static class DependencyInjection
         services.AddScoped<IBulkImportJobRepository, BulkImportJobRepository>();
         services.AddScoped<IInvitationRepository, InvitationRepository>();
         services.AddScoped<IOrganizationUserRepository, OrganizationUserRepository>();
+        services.AddScoped<IOrganizationUserLicenseReadRepository, OrganizationUserLicenseReadRepository>();
         services.AddScoped<IGroupRepository, GroupRepository>();
 
         // CSV Parser Service

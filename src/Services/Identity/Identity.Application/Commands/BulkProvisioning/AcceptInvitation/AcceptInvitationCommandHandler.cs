@@ -127,11 +127,10 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
             }
         }
 
-        // 7. Check if user is already active in organization with this subscription
-        var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAndSubscriptionAsync(
+        // 7. Check if user is already active in organization
+        var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
             user.Id,
             invitation.OrganizationId,
-            subscriptionOrderId,
             cancellationToken);
 
         if (existingOrgUser != null && existingOrgUser.IsActive)
@@ -182,11 +181,7 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         OrganizationUser orgUser;
         if (existingOrgUser != null && !existingOrgUser.IsActive)
         {
-            // Activate existing pending OrganizationUser
-            existingOrgUser.Activate();
-            existingOrgUser.UpdateLicenseAssignment(
-                licenseAssignment.LicenseAssignmentId?.ToString() ?? string.Empty,
-                subscriptionOrderId);
+            existingOrgUser.ActivateMembership();
             if (!string.IsNullOrEmpty(invitation.ClassId))
             {
                 existingOrgUser.UpdateClassAssignment(invitation.ClassId);

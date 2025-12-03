@@ -8,8 +8,6 @@ import logging
 import asyncio
 from typing import Dict, Any, Optional
 
-from jsonfix import fix as json_fix
-
 from app.core.llm.client import LLMClient
 from app.core.llm.providers.base_provider import LLMMessage
 from app.core.rag.ingestion_pipeline import IngestionPipeline
@@ -541,20 +539,11 @@ class RecommendationsService:
             data = json.loads(json_str)
         except json.JSONDecodeError as e:
             logger.warning(
-                f"LLM output is not valid JSON: {e}. Raw response preview: {raw[:500]}",
+                f"LLM output is not valid JSON: {e}. Falling back to default reports. "
+                f"Raw response preview: {raw[:500]}",
                 exc_info=True,
             )
-            # Try to repair malformed JSON using jsonfix before falling back
-            try:
-                repaired = json_fix(raw)
-                data = json.loads(repaired)
-                logger.info("Successfully repaired invalid JSON from LLM output")
-            except Exception as repair_error:  # noqa: BLE001
-                logger.warning(
-                    f"JSON repair failed: {repair_error}. Falling back to default reports.",
-                    exc_info=True,
-                )
-                return self._create_default_reports(classroom_data)
+            return self._create_default_reports(classroom_data)
         
         # Parse reports
         reports = []

@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Application.ReadModels;
 using Identity.Domain.Entities;
+using Identity.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
 namespace Identity.Application.Services;
@@ -12,13 +14,16 @@ namespace Identity.Application.Services;
 public class JwtOrganizationClaimsBuilder
 {
     private readonly IOrganizationUserRepository _organizationUserRepository;
+    private readonly IOrganizationUserLicenseReadRepository _licenseReadRepository;
     private readonly ILogger<JwtOrganizationClaimsBuilder> _logger;
 
     public JwtOrganizationClaimsBuilder(
         IOrganizationUserRepository organizationUserRepository,
+        IOrganizationUserLicenseReadRepository licenseReadRepository,
         ILogger<JwtOrganizationClaimsBuilder> logger)
     {
         _organizationUserRepository = organizationUserRepository;
+        _licenseReadRepository = licenseReadRepository;
         _logger = logger;
     }
 
@@ -48,10 +53,21 @@ public class JwtOrganizationClaimsBuilder
             }
 
             // Group by organization ID to handle multi-subscription scenario
-            var organizationGroups = organizationUsers
-                .GroupBy(ou => ou.OrganizationId)
-                .Select(g => BuildOrganizationClaim(g.Key, g.ToList()))
-                .ToList();
+            var organizationGroups = new List<object>();
+
+            foreach (var group in organizationUsers.GroupBy(ou => ou.OrganizationId))
+            {
+                var licenseProjections = await _licenseReadRepository.GetByOrganizationIdAsync(
+                    group.Key,
+                    CancellationToken.None);
+
+                var licenseByOrgUserId = licenseProjections
+                    .GroupBy(p => p.Id)
+                    .ToDictionary(g => g.Key, g => g.First());
+
+                var orgClaim = BuildOrganizationClaim(group.Key, group.ToList(), licenseByOrgUserId);
+                organizationGroups.Add(orgClaim);
+            }
 
             var json = JsonSerializer.Serialize(organizationGroups, new JsonSerializerOptions
             {
@@ -80,26 +96,39 @@ public class JwtOrganizationClaimsBuilder
     /// <summary>
     /// Build a single organization claim object    
     /// </summary>
-    private object BuildOrganizationClaim(int organizationId, List<OrganizationUser> subscriptions)
+    private object BuildOrganizationClaim(
+        int organizationId,
+        List<OrganizationUser> subscriptions,
+        IReadOnlyDictionary<Guid, OrganizationUserLicenseReadModel> licenseByOrgUserId)
     {
         return new
         {
             id = organizationId,
-            subscriptions = subscriptions.Select(BuildSubscriptionClaim).ToList()
+            subscriptions = subscriptions
+                .Select(ou =>
+                {
+                    licenseByOrgUserId.TryGetValue(ou.Id, out var projection);
+                    return BuildSubscriptionClaim(ou, projection);
+                })
+                .ToList()
         };
     }
 
     /// <summary>
     /// Build a subscription claim object with role-specific properties
     /// </summary>
-    private object BuildSubscriptionClaim(OrganizationUser orgUser)
+    private static object BuildSubscriptionClaim(
+        OrganizationUser orgUser,
+        OrganizationUserLicenseReadModel? projection)
     {
         // Get role-specific properties
         var roleProperties = orgUser.GetRoleProperties();
 
+        var subscriptionId = ResolveSubscriptionId(orgUser.OrganizationRole, projection);
+
         return new
         {
-            id = orgUser.SubscriptionOrderId,
+            id = subscriptionId,
             role = orgUser.OrganizationRole.ToString(),
             properties = roleProperties,
             isActive = orgUser.IsActive
@@ -117,8 +146,39 @@ public class JwtOrganizationClaimsBuilder
             activeOnly: true
         );
 
-        return organizationUsers
-            .Select(ou => (ou.OrganizationId, ou.SubscriptionOrderId))
-            .ToList();
+        var results = new List<(int OrganizationId, int SubscriptionId)>();
+
+        foreach (var orgUser in organizationUsers)
+        {
+            var projection = await _licenseReadRepository.GetByOrganizationUserIdAsync(
+                orgUser.Id,
+                CancellationToken.None);
+
+            var subscriptionId = ResolveSubscriptionId(orgUser.OrganizationRole, projection);
+            if (subscriptionId.HasValue)
+            {
+                results.Add((orgUser.OrganizationId, subscriptionId.Value));
+            }
+        }
+
+        return results;
+    }
+
+    private static int? ResolveSubscriptionId(
+        OrganizationRole role,
+        OrganizationUserLicenseReadModel? projection)
+    {
+        if (projection is null)
+        {
+            return null;
+        }
+
+        return role switch
+        {
+            OrganizationRole.Student => projection.ActiveStudentSubscriptionOrderId,
+            OrganizationRole.Teacher => projection.ActiveTeacherSubscriptionOrderId,
+            OrganizationRole.OrganizationAdmin => projection.ActiveAdminSubscriptionOrderId,
+            _ => null
+        };
     }
 }

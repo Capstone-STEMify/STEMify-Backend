@@ -8,13 +8,12 @@ namespace Identity.Application.Common.Interfaces.Repositories;
 public interface IOrganizationUserRepository : IRepositoryBaseAsync<OrganizationUser, Guid>
 {
     /// <summary>
-    /// Get organization user by user ID, organization ID, and subscription order ID
-    /// Used to check if user already has membership with specific subscription
+    /// Get organization user by user ID and organization ID
+    /// Used to check if user already has membership in an organization
     /// </summary>
-    Task<OrganizationUser?> GetByUserAndOrganizationAndSubscriptionAsync(
+    Task<OrganizationUser?> GetByUserAndOrganizationAsync(
         Guid userId,
         int organizationId,
-        int subscriptionOrderId,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -81,52 +80,8 @@ public interface IOrganizationUserRepository : IRepositoryBaseAsync<Organization
        int organizationId,
        CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Get users by license type
-    /// </summary>
-    Task<List<OrganizationUser>> GetByLicenseTypeAsync(
-        int organizationId,
-        string licenseType,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Get organization user by license assignment ID
-    /// </summary>
-    Task<OrganizationUser?> GetByLicenseAssignmentIdAsync(
-        string licenseAssignmentId,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Search users by subscription order ID with pagination
-    /// </summary>
-    Task<(List<OrganizationUser> Items, int TotalCount)> SearchBySubscriptionOrderIdAsync(
-        int subscriptionOrderId,
-        int pageNumber = 1,
-        int pageSize = 20,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Search users by license type (across all organizations) with pagination
-    /// </summary>
-    Task<(List<OrganizationUser> Items, int TotalCount)> SearchByLicenseTypeAsync(
-        string licenseType,
-        int pageNumber = 1,
-        int pageSize = 20,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Search users by optional subscription order id AND license type with paging
-    /// </summary>
-    Task<(List<OrganizationUser> Items, int TotalCount)> SearchAsync(
-        int? subscriptionOrderId,
-        string? licenseType,
-        string? search,
-        string? orderBy,
-        string? status,
-        string? role,
-        int pageNumber = 1,
-        int pageSize = 20,
-        CancellationToken cancellationToken = default);
+    // NOTE: All queries by license type or subscription have been moved
+    // to the Order/License bounded context and read models.
 
     /// <summary>
     /// Get unique user IDs in organization with pagination (for grouped queries)
