@@ -244,6 +244,30 @@ message OrganizationUserInfo {
     repeated SubscriptionInfo subscriptions = 21;
 }
 
+message SingleOrganizationUserInfo {
+    string user_id = 1;
+    string email = 2;
+    string user_name = 3;
+    string full_name = 4;
+    string first_name = 5;
+    string last_name = 6;
+    string last_login_at = 7;
+
+    string organization_user_id = 8;
+    int32 organization_id = 9;
+    string license_assignment_id = 12;
+    bool is_active = 13;
+    string joined_at = 14;
+    string group_name = 15;
+    string group_code = 16;
+    string bio = 17;
+    string student_date_of_birth = 18;
+    string student_major = 19;
+    string teacher_specialization = 20;
+
+    repeated SubscriptionInfo subscriptions = 21;
+}
+
 message SubscriptionInfo {
     int32 subscription_order_id = 1;
     string license_type = 2;
@@ -253,7 +277,7 @@ message SubscriptionInfo {
 }
 
 message PagedOrganizationUserList {
-    repeated OrganizationUserInfo items = 1;
+    repeated SingleOrganizationUserInfo items = 1;
     int32 total_count = 2;
     int32 page_number = 3;
     int32 page_size = 4;
