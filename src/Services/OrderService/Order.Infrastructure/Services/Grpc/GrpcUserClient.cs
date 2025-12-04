@@ -77,7 +77,7 @@ namespace Order.Infrastructure.Services.Grpc
             }
         }
 
-        public async Task<OrganizationUserGroupedResponse> GetOrganizationUserByIdAsync(
+        public async Task<OrganizationUserInfo> GetOrganizationUserByIdAsync(
             Guid organizationUserId,
             CancellationToken cancellationToken = default)
         {

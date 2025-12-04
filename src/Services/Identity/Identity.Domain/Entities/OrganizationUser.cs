@@ -27,9 +27,6 @@ public class OrganizationUser : BaseEntity<Guid>
     public ApplicationUser User { get; private set; } = null!;
 
     public OrganizationRole OrganizationRole { get; private set; }
-
-    // Optional class/group assignment
-    public string? ClassId { get; private set; }
         
     public int? GroupId { get; private set; } 
     
@@ -63,7 +60,6 @@ public class OrganizationUser : BaseEntity<Guid>
         string licenseType,
         string? licenseAssignmentId = null,
         int subscriptionOrderId = 0,
-        string? classId = null,
         int? groupId = null)
     {
         var orgUser = new OrganizationUser
@@ -72,7 +68,6 @@ public class OrganizationUser : BaseEntity<Guid>
             OrganizationId = organizationId,
             UserId = userId,
             OrganizationRole = organizationRole,
-            ClassId = classId,
             GroupId = groupId,
             JoinedAt = DateTime.UtcNow,
             CreatedAt = DateTime.UtcNow,
@@ -96,7 +91,6 @@ public class OrganizationUser : BaseEntity<Guid>
         string licenseType,
         string? licenseAssignmentId = null,
         int? subscriptionOrderId = null,
-        string? classId = null,
         int? groupId = null)
     {
         var orgUser = new OrganizationUser
@@ -105,7 +99,6 @@ public class OrganizationUser : BaseEntity<Guid>
             OrganizationId = organizationId,
             UserId = userId,
             OrganizationRole = organizationRole,
-            ClassId = classId,
             GroupId = groupId,
             JoinedAt = DateTime.UtcNow,
             CreatedAt = DateTime.UtcNow,
@@ -135,15 +128,6 @@ public class OrganizationUser : BaseEntity<Guid>
     //         joinedAt: JoinedAt
     //     ));
     // }
-
-    /// <summary>
-    /// Update class assignment
-    /// </summary>
-    public void UpdateClassAssignment(string? classId)
-    {
-        ClassId = classId;
-        UpdatedAt = DateTime.UtcNow;
-    }
 
     public void AssignToGroup(int? groupId)
     {
@@ -261,7 +245,6 @@ public class OrganizationUser : BaseEntity<Guid>
         DateTime dateOfBirth,
         string? major = null,
         string? bio = null,
-        string? classId = null,
         string? licenseAssignmentId = null,
         int? groupId = null)
     {
@@ -271,7 +254,6 @@ public class OrganizationUser : BaseEntity<Guid>
             OrganizationId = organizationId,
             UserId = userId,
             OrganizationRole = Enums.OrganizationRole.Student,
-            ClassId = classId,
             GroupId = groupId,
             // Student-specific properties
             StudentDateOfBirth = dateOfBirth,
@@ -369,8 +351,7 @@ public class OrganizationUser : BaseEntity<Guid>
     public void UpdateStudentProfile(
         DateTime? dateOfBirth = null,
         string? major = null,
-        string? bio = null,
-        string? classId = null)
+        string? bio = null)
     {
         if (OrganizationRole != Enums.OrganizationRole.Student)
             throw new InvalidOperationException("Only Student subscriptions can update student profile");
@@ -383,9 +364,6 @@ public class OrganizationUser : BaseEntity<Guid>
 
         if (bio != null)
             Bio = bio;
-
-        if (classId != null)
-            ClassId = classId;
 
         UpdatedAt = DateTime.UtcNow;
     }

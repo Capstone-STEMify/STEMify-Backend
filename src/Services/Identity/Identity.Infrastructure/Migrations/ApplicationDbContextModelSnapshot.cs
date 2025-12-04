@@ -424,11 +424,6 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasComment("User ID who accepted the invitation");
 
-                    b.Property<string>("ClassId")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasComment("Class ID from CSV");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasComment("Invitation creation timestamp");
@@ -454,6 +449,11 @@ namespace Identity.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasComment("Full name from CSV");
+
+                    b.Property<string>("GroupName")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasComment("Class ID from CSV");
 
                     b.Property<DateTime>("InvitedAt")
                         .HasColumnType("timestamp with time zone");
@@ -560,11 +560,6 @@ namespace Identity.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasComment("User bio/description within this subscription");
-
-                    b.Property<string>("ClassId")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasComment("Class ID for students");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")

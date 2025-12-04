@@ -180,8 +180,7 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
             organizationRole: request.Role,
             licenseType: licenseType,
             licenseAssignmentId: null,
-            subscriptionOrderId: subscriptionOrderIdToUse,
-            classId: request.ClassId);
+            subscriptionOrderId: subscriptionOrderIdToUse);
 
         await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -219,7 +218,7 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
             fullName: request.FullName,
             firstName: request.FirstName,
             lastName: request.LastName,
-            classId: request.ClassId,
+            groupName: request.GroupName,
             externalId: request.ExternalId,
             subscriptionOrderId: subscriptionOrderIdToUse,
             expirationDays: request.ExpirationDays

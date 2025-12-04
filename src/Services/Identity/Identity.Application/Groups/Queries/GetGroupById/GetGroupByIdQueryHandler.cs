@@ -45,9 +45,9 @@ public class GetGroupByIdQueryHandler : IRequestHandler<GetGroupByIdQuery, Group
         var licensesByOrgUserId = licenseProjections
             .Where(lp => studentIds.Contains(lp.OrganizationUserId))
             .GroupBy(lp => lp.OrganizationUserId)
-            .ToDictionary(g => g.Key, g => g
-                .OrderByDescending(lp => lp.AssignedAt)
-                .ToList());
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderByDescending(lp => lp.AssignedAt).ToList());
 
         var studentDtos = students
             .Where(ou =>
@@ -68,6 +68,7 @@ public class GetGroupByIdQueryHandler : IRequestHandler<GetGroupByIdQuery, Group
                 // IsActive is determined by license projection
                 var licenses = licensesByOrgUserId.TryGetValue(ou.Id, out var list) ? list : [];
                 var activeLicense = licenses.FirstOrDefault(lp => lp.Status == LicenseAssignmentStatus.Active);
+                var fallbackLicense = licenses.FirstOrDefault();
                 var isActive = activeLicense != null;
                 
                 return new GroupStudentDto
@@ -77,7 +78,7 @@ public class GetGroupByIdQueryHandler : IRequestHandler<GetGroupByIdQuery, Group
                     Email = ou.User.Email ?? string.Empty,
                     UserName = ou.User.UserName ?? string.Empty,
                     FullName = ou.User.FullName ?? string.Empty,
-                    SubscriptionOrderId = activeLicense?.SubscriptionOrderId,
+                    SubscriptionOrderId = activeLicense?.SubscriptionOrderId ?? fallbackLicense?.SubscriptionOrderId,
                     JoinedAt = ou.JoinedAt,
                     IsActive = isActive
                 };

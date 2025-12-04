@@ -329,6 +329,7 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
 
         var query = DbSet
             .Include(ou => ou.User)
+            .Include(ou => ou.Group)
             .Where(ou => ou.OrganizationId == organizationId && userIds.Contains(ou.UserId));
 
         if (activeOnly)

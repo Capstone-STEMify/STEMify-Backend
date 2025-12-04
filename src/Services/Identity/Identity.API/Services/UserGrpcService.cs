@@ -56,7 +56,7 @@ namespace Identity.API.Services
             return response;
         }
 
-        public override async Task<OrganizationUserGroupedResponse> GetOrganizationUserById(
+        public override async Task<OrganizationUserInfo> GetOrganizationUserById(
             GetOrganizationUserByIdRequest request,
             ServerCallContext context)
         {
@@ -78,38 +78,50 @@ namespace Identity.API.Services
                 throw new RpcException(new Status(StatusCode.NotFound, "Organization user not found."));
             }
 
-            var response = new OrganizationUserGroupedResponse
+            // Chọn subscription chính để lấy thông tin OrganizationUser (ưu tiên active)
+            var primarySub = result.Subscriptions
+                .OrderByDescending(s => s.IsActive)
+                .ThenByDescending(s => s.JoinedAt)
+                .FirstOrDefault();
+
+            var response = new OrganizationUserInfo
             {
                 UserId = result.UserId.ToString(),
                 Email = result.Email,
                 UserName = result.UserName,
                 FullName = result.FullName,
                 FirstName = result.FirstName,
-                LastName = result.LastName
+                LastName = result.LastName,
+                LastLoginAt = result.LastLoginAt.HasValue
+                    ? result.LastLoginAt.Value.ToString("O")
+                    : string.Empty,
+
+                OrganizationUserId = primarySub?.OrganizationUserId.ToString() ?? string.Empty,
+                OrganizationId = primarySub?.OrganizationId ?? 0,
+                OrganizationRole = primarySub?.OrganizationRole ?? string.Empty,
+                LicenseType = primarySub?.LicenseType ?? string.Empty,
+                LicenseAssignmentId = primarySub?.LicenseAssignmentId ?? string.Empty,
+                IsActive = primarySub?.IsActive ?? false,
+                JoinedAt = primarySub?.JoinedAt.ToString("O") ?? string.Empty,
+                GroupName = primarySub?.GroupName ?? string.Empty,
+                GroupCode = primarySub?.GroupCode ?? string.Empty,
+                Bio = primarySub?.Bio ?? string.Empty,
+                StudentDateOfBirth = primarySub?.StudentDateOfBirth.HasValue == true
+                    ? primarySub.StudentDateOfBirth.Value.ToString("O")
+                    : string.Empty,
+                StudentMajor = primarySub?.StudentMajor ?? string.Empty,
+                TeacherSpecialization = primarySub?.TeacherSpecialization ?? string.Empty
             };
 
+            // Map danh sách subscription (chỉ thông tin riêng từng subscription)
             response.Subscriptions.AddRange(
                 result.Subscriptions.Select(sub => new Shared.Protos.User.SubscriptionInfo
                 {
-                    OrganizationUserId = sub.OrganizationUserId.ToString(),
-                    OrganizationId = sub.OrganizationId,
-                    OrganizationRole = sub.OrganizationRole,
+                    SubscriptionOrderId = sub.SubscriptionOrderId ?? 0,
                     LicenseType = sub.LicenseType,
                     LicenseAssignmentId = sub.LicenseAssignmentId ?? string.Empty,
-                    SubscriptionOrderId = sub.SubscriptionOrderId ?? 0,
                     IsActive = sub.IsActive,
-                    JoinedAt = sub.JoinedAt.ToString("O"),
-                    ClassId = sub.ClassId,
-                    Bio = sub.Bio,
-                    StudentDateOfBirth = sub.StudentDateOfBirth.HasValue
-                        ? sub.StudentDateOfBirth.Value.ToString("O")
-                        : string.Empty,
-                    StudentMajor = string.IsNullOrEmpty(sub.StudentMajor)
-                        ? string.Empty
-                        : sub.StudentMajor,
-                    TeacherSpecialization = string.IsNullOrEmpty(sub.TeacherSpecialization)
-                        ? string.Empty
-                        : sub.TeacherSpecialization
+                    JoinedAt = sub.JoinedAt.ToString("O")
                 }));
 
             return response;
@@ -166,42 +178,53 @@ namespace Identity.API.Services
             TotalPages = result.TotalPages,
             Items =
             {
-                result.Items.Select(user => new OrganizationUserGroupedResponse
+                result.Items.Select(user =>
+                {
+                    var primarySub = user.Subscriptions
+                        .OrderByDescending(s => s.IsActive)
+                        .ThenByDescending(s => s.JoinedAt)
+                        .FirstOrDefault();
+
+                    return new OrganizationUserInfo
                 {
                     UserId = user.UserId.ToString(),
                     Email = user.Email,
                     UserName = user.UserName,
                     FullName = user.FullName,
                     FirstName = user.FirstName,
-                    LastName = user.LastName,
-                    // LastLoginAt = user.LastLoginAt.HasValue
-                    //     ? new Google.Protobuf.WellKnownTypes.StringValue { Value = user.LastLoginAt.Value.ToString("O") }
-                    //     : null,
-                    Subscriptions =
+                        LastName = user.LastName,
+                        LastLoginAt = user.LastLoginAt.HasValue
+                            ? user.LastLoginAt.Value.ToString("O")
+                            : string.Empty,
+
+                        OrganizationUserId = primarySub?.OrganizationUserId.ToString() ?? string.Empty,
+                        OrganizationId = primarySub?.OrganizationId ?? 0,
+                        OrganizationRole = primarySub?.OrganizationRole ?? string.Empty,
+                        LicenseType = primarySub?.LicenseType ?? string.Empty,
+                        LicenseAssignmentId = primarySub?.LicenseAssignmentId ?? string.Empty,
+                        IsActive = primarySub?.IsActive ?? false,
+                        JoinedAt = primarySub?.JoinedAt.ToString("O") ?? string.Empty,
+                        GroupName = primarySub?.GroupName ?? string.Empty,
+                        GroupCode = primarySub?.GroupCode ?? string.Empty,
+                        Bio = primarySub?.Bio ?? string.Empty,
+                        StudentDateOfBirth = primarySub?.StudentDateOfBirth.HasValue == true
+                            ? primarySub.StudentDateOfBirth.Value.ToString("O")
+                            : string.Empty,
+                        StudentMajor = primarySub?.StudentMajor ?? string.Empty,
+                        TeacherSpecialization = primarySub?.TeacherSpecialization ?? string.Empty,
+
+                        Subscriptions =
                     {
                         user.Subscriptions.Select(sub => new Shared.Protos.User.SubscriptionInfo
                         {
-                            OrganizationUserId = sub.OrganizationUserId.ToString(),
-                            OrganizationId = sub.OrganizationId,
-                            OrganizationRole = sub.OrganizationRole,
-                            LicenseType = sub.LicenseType,
-                            LicenseAssignmentId = sub.LicenseAssignmentId ?? string.Empty,
-                            SubscriptionOrderId = sub.SubscriptionOrderId ?? 0,
-                            IsActive = sub.IsActive,
-                            JoinedAt = sub.JoinedAt.ToString("O"),
-                            ClassId = sub.ClassId,
-                            Bio = sub.Bio,
-                            StudentDateOfBirth = sub.StudentDateOfBirth.HasValue
-                                ? sub.StudentDateOfBirth.Value.ToString("O")
-                                : string.Empty,
-                            StudentMajor = string.IsNullOrEmpty(sub.StudentMajor)
-                                ? string.Empty
-                                : sub.StudentMajor,
-                            TeacherSpecialization = string.IsNullOrEmpty(sub.TeacherSpecialization)
-                                ? string.Empty
-                                : sub.TeacherSpecialization
+                                SubscriptionOrderId = sub.SubscriptionOrderId ?? 0,
+                                LicenseType = sub.LicenseType,
+                                LicenseAssignmentId = sub.LicenseAssignmentId ?? string.Empty,
+                                IsActive = sub.IsActive,
+                                JoinedAt = sub.JoinedAt.ToString("O")
                         })
                     }
+                    };
                 })
             }
         };

@@ -87,35 +87,52 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                     FirstName = user.FirstName ?? string.Empty,
                     LastName = user.LastName ?? string.Empty,
                     LastLoginAt = user.LastLoginAt,
-                    Subscriptions = g.Select(ou => 
+                    Subscriptions = g.SelectMany(ou =>
                     {
-                        // Find matching active license for this OrganizationUser and role
-                        var matchingLicense = licensesByOrgUserId.TryGetValue(ou.Id, out var licenses)
-                            ? licenses.FirstOrDefault(l => 
-                                l.Status == LicenseAssignmentStatus.Active && 
-                                l.LicenseType.Equals(ou.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase))
-                            : null;
+                        if (!licensesByOrgUserId.TryGetValue(ou.Id, out var licenses) || licenses.Count == 0)
+                        {
+                            return new[]
+                            {
+                                new SubscriptionInfoDto
+                                {
+                                    OrganizationUserId = ou.Id,
+                                    OrganizationId = ou.OrganizationId,
+                                    OrganizationRole = ou.OrganizationRole.ToString(),
+                                    LicenseType = ou.OrganizationRole.ToString(),
+                                    LicenseAssignmentId = null,
+                                    SubscriptionOrderId = null,
+                                    IsActive = false,
+                                    JoinedAt = ou.JoinedAt,
+                                    GroupName = ou.Group?.Name,
+                                    GroupCode = ou.Group?.Code,
+                                    Bio = ou.Bio,
+                                    StudentDateOfBirth = ou.StudentDateOfBirth,
+                                    StudentMajor = ou.StudentMajor,
+                                    TeacherSpecialization = ou.TeacherSpecialization
+                                }
+                            };
+                        }
 
-                        var isActive = matchingLicense?.Status == LicenseAssignmentStatus.Active;
-
-                        return new SubscriptionInfoDto
+                        return licenses.Select(license => new SubscriptionInfoDto
                         {
                             OrganizationUserId = ou.Id,
                             OrganizationId = ou.OrganizationId,
                             OrganizationRole = ou.OrganizationRole.ToString(),
-                            LicenseType = ou.OrganizationRole.ToString(),
-                            LicenseAssignmentId = matchingLicense?.LicenseAssignmentId.ToString(),
-                            SubscriptionOrderId = matchingLicense?.SubscriptionOrderId,
-                            IsActive = isActive,
+                            LicenseType = license.LicenseType,
+                            LicenseAssignmentId = license.LicenseAssignmentId.ToString(),
+                            SubscriptionOrderId = license.SubscriptionOrderId,
+                            IsActive = license.Status == LicenseAssignmentStatus.Active,
                             JoinedAt = ou.JoinedAt,
-                            ClassId = ou.ClassId,
+                            GroupName = ou.Group?.Name,
+                            GroupCode = ou.Group?.Code,
                             Bio = ou.Bio,
                             StudentDateOfBirth = ou.StudentDateOfBirth,
                             StudentMajor = ou.StudentMajor,
                             TeacherSpecialization = ou.TeacherSpecialization
-                        };
+                        });
                     })
                     .OrderByDescending(s => s.JoinedAt)
+                    .ThenByDescending(s => s.IsActive)
                     .ToList()
                 };
             })

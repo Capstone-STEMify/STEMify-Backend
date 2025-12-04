@@ -13,7 +13,7 @@ public class InviteSingleUserCommand : IRequest<SingleInvitationDto>
     public string? FirstName { get; set; }
     public string? LastName { get; set; }
     public string? FullName { get; set; }
-    public string? ClassId { get; set; }
+    public string? GroupName { get; set; }
     public string? ExternalId { get; set; }
     public Guid InvitedBy { get; set; }
     

@@ -9,7 +9,7 @@ public class CsvInvitationRow
     public string? FirstName { get; set; }
     public string? LastName { get; set; }
     public string? FullName { get; set; }
-    public string? ClassId { get; set; }
+    public string? GroupName { get; set; }
     public string? ExternalId { get; set; }
     public GroupGrade? Grade { get; set; }
     public int RowNumber { get; set; }

@@ -195,11 +195,6 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         OrganizationUser orgUser;
         if (existingOrgUser != null)
         {
-            // Update existing OrganizationUser if needed
-            if (!string.IsNullOrEmpty(invitation.ClassId))
-            {
-                existingOrgUser.UpdateClassAssignment(invitation.ClassId);
-            }
             orgUser = existingOrgUser;
             _logger.LogInformation(
                 "Using existing OrganizationUser {OrgUserId} for user {UserId}",
@@ -213,7 +208,6 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
                 organizationRole: invitation.TargetRole,
                 licenseType: invitation.LicenseType,
                 licenseAssignmentId: licenseAssignment.LicenseAssignmentId?.ToString(),
-                classId: invitation.ClassId,
                 subscriptionOrderId: subscriptionOrderId);
 
             await _organizationUserRepository.AddAsync(orgUser, cancellationToken);

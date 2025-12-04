@@ -27,12 +27,6 @@ public class OrganizationUserConfiguration : IEntityTypeConfiguration<Organizati
             .HasMaxLength(20)
             .HasComment("User role within the organization");
 
-        
-
-        builder.Property(ou => ou.ClassId)
-            .HasMaxLength(50)
-            .HasComment("Class ID for students");
-
         builder.Property(ou => ou.GroupId)
             .HasComment("Group ID");
 
