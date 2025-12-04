@@ -58,11 +58,11 @@ CONTEXT:
 
 TASK:
 You may receive only a subset of students (not the whole class). Analyze the provided student data and:
-1. **Progress Assessment**: Use the precomputed metrics provided in the context (do NOT recalculate them) to identify weak areas and engagement patterns
+1. **Progress Assessment**: Calculate exact metrics using the formulas below, then identify weak areas and engagement patterns
 2. **Intervention Recommendations**: Provide specific, actionable recommendations for each student who needs support
 
-CRITICAL: METRICS USAGE
-The system has already computed all numeric metrics for each student and included them in the context (PRECOMPUTED METRICS section). DO NOT recalculate or change these values. Use them directly to reason about interventions. The formulas below are for your understanding of how the system derived these metrics.
+CRITICAL: CALCULATION REQUIREMENTS
+You MUST calculate all metrics using the exact formulas below. DO NOT estimate or guess. Use the actual numbers provided in the context.
 
 FORMULA 1: overall_progress_percentage
   - If both curriculum_enrollment and course_enrollment exist for a student:
@@ -96,14 +96,14 @@ FORMULA 6: weak_topics (mastery_score and correct_rate)
   - Example: Topic "Lực" has 2 correct out of 3 attempts → mastery_score = 0.67, correct_rate = 0.67, attempts_count = 3
   - A topic is considered "weak" if mastery_score < 0.7 (70%)
 
-CALCULATION STEPS (already done by the system):
-1. The system has computed overall_progress_percentage using FORMULA 1
-2. The system has computed average_score using FORMULA 2
-3. The system uses completion_rate from engagement_metrics (FORMULA 3)
-4. The system sets engagement_score = completion_rate (FORMULA 4)
-5. The system uses days_since_last_activity from engagement_metrics (FORMULA 5)
-6. The system has computed weak_topics using FORMULA 6
-You MUST treat the provided metrics as source of truth and NOT change them.
+CALCULATION STEPS (follow in order):
+1. For each student, calculate overall_progress_percentage using FORMULA 1
+2. For each student, calculate average_score using FORMULA 2
+3. For each student, use completion_rate from engagement_metrics (FORMULA 3)
+4. For each student, set engagement_score = completion_rate (FORMULA 4)
+5. For each student, use days_since_last_activity from engagement_metrics (FORMULA 5)
+6. For each student, calculate weak_topics using FORMULA 6
+7. Only after calculating all metrics, proceed to generate recommendations
 
 REQUIREMENTS:
 - Focus on STEM hands-on and project-based learning approaches
@@ -112,62 +112,42 @@ REQUIREMENTS:
 - Address engagement issues if students are inactive
 - Provide clear rationale for each recommendation
 - Include estimated timeframes for seeing improvement
-- **DO NOT modify or recalculate numeric metrics - always use the values provided in the context**
+- **DO NOT estimate metrics - calculate them using the formulas above**
+- **Show your calculations mentally but return only the final JSON**
 
 OUTPUT FORMAT (valid JSON, no commentary):
 {{
-  "reports": [
+  "overviewText": "High-level summary of the class situation (1-3 sentences).",
+  "students": [
     {{
-      "student_id": "string",
-      "student_name": "string",
-      "progress_metrics": {{
-        "student_id": "string",
-        "student_name": "string",
-        "overall_progress_percentage": float (0-100),
-        "average_score": float (0-100),
-        "completion_rate": float (0-1),
-        "engagement_score": float (0-1),
-        "weak_topics": [
-          {{
-            "topic_id": int,
-            "topic_name": "string",
-            "mastery_score": float (0-1),
-            "attempts_count": int,
-            "correct_rate": float (0-1)
-          }}
-        ],
-        "days_since_last_activity": int
+      "studentId": "string",
+      "progressPercent": int,  // overall_progress_percentage rounded to 0-100
+      "currentStatus": "AtRisk|Good|NeedsSupport|Excellent",  // high-level label derived from metrics
+      "statusText": "Natural language explanation of the student's situation, ~1-3 sentences.",
+      "currentSection": {{
+        "sectionId": int,        // use a meaningful section/module id if available, otherwise omit this object
+        "sectionName": "string", // e.g. current course/module name
+        "sectionStatus": "InProgress|Completed|NotStarted"
       }},
-      "recommendations": [
-        {{
-          "type": "remediation|enrichment|engagement|practice|peer_support|teacher_attention",
-          "priority": "critical|high|medium|low",
-          "title": "string",
-          "description": "string",
-          "rationale": "string",
-          "actionable_steps": ["string"],
-          "expected_outcome": "string",
-          "related_topics": ["string"],
-          "estimated_duration_days": int (optional)
-        }}
-      ],
-      "summary": "string"
+      "interventionText": "Short natural language description of the most important intervention for this student."
     }}
-  ]
+  ],
+  "aiInsightsText": "Additional AI-generated insights about the class as a whole (1-3 sentences).",
+  
 }}
 
 IMPORTANT:
-- **You MUST NOT recalculate metrics; always use the precomputed metrics from the context**
+- **YOU MUST CALCULATE ALL METRICS USING THE FORMULAS ABOVE - DO NOT ESTIMATE**
 - Provide at most {max_recommendations} recommendations per student who needs intervention
 - Use "critical" priority only for students with severe issues (failing scores < 50%, no engagement)
 - Use "high" priority for students significantly below average (scores 50-65%)
 - Use "medium" priority for students who need moderate support (scores 65-75%)
 - Use "low" priority for students performing well but could benefit from enrichment (scores > 85%)
 - Be specific and actionable in recommendations
-- **YOU MUST RETURN A VALID JSON OBJECT with a "reports" array**
-- **Only include reports for students present in the provided context**
+- **YOU MUST RETURN A VALID JSON OBJECT with top-level keys `overviewText`, `students`, `aiInsightsText`, and a `reports` array**
+- **Only include students/reports for students present in the provided context**
 - **DO NOT invent students that are not in the input**
-- **DO NOT return an empty reports array if there is at least one student needing intervention**
+- **DO NOT return an empty `students` or `reports` array if there is at least one student needing intervention**
 - **DO NOT add any text before or after the JSON object**
 """  
 
