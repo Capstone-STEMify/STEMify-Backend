@@ -6,7 +6,7 @@ Business logic for analyzing student progress and generating intervention recomm
 import json
 import logging
 import asyncio
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 
 from app.core.llm.client import LLMClient
 from app.core.llm.providers.base_provider import LLMMessage
@@ -26,6 +26,7 @@ from app.features.recommendations.models import (
     InterventionType,
     InterventionPriority,
     WeakTopic,
+    StudentOverview,
 )
 from app.features.recommendations.prompts import (
     build_classroom_context,
@@ -109,18 +110,17 @@ class RecommendationsService:
         
         # Filter by student_id if specified
         if request.student_id:
-            reports = [
-                r for r in reports if r.student_id == request.student_id
-            ]
-        
+            reports = [r for r in reports if r.student_id == request.student_id]
+
+        # Map detailed domain reports -> high-level AI overview schema
+        student_overviews = self._build_student_overviews(reports)
+        overview_text = self._build_overview_text(student_overviews, is_fallback)
+        ai_insights_text = self._build_ai_insights_text(student_overviews)
+
         return InterventionResponse(
-            reports=reports,
-            classroom_id=request.classroom_id,
-            analysis_period_days=request.analysis_period_days,
-            total_students_analyzed=len(reports),
-            provider="remote",
-            model=model_name,
-            is_fallback_data=is_fallback,
+            overviewText=overview_text,
+            students=student_overviews,
+            aiInsightsText=ai_insights_text,
         )
 
     async def _load_classroom_data(
@@ -317,6 +317,133 @@ class RecommendationsService:
             }
 
         return metrics_by_student
+
+    def _build_student_overviews(
+        self, reports: List[StudentInterventionReport]
+    ) -> List[StudentOverview]:
+        """
+        Build high-level per-student overview objects from detailed reports.
+
+        This step intentionally keeps the logic simple and explainable:
+        - progressPercent: rounded overall_progress_percentage
+        - currentStatus: derived from highest-priority recommendation or engagement
+        - statusText: uses the report summary
+        - interventionText: uses description of the highest-priority recommendation
+        """
+
+        def _status_from_report(report: StudentInterventionReport) -> str:
+            metrics = report.progress_metrics
+
+            # If there is any CRITICAL/HIGH recommendation, mark as AtRisk
+            priorities = [rec.priority for rec in report.recommendations]
+            if InterventionPriority.CRITICAL in priorities or InterventionPriority.HIGH in priorities:
+                return "AtRisk"
+
+            # If progress or engagement is low, also treat as AtRisk
+            if metrics.overall_progress_percentage < 50 or metrics.engagement_score < 0.3:
+                return "AtRisk"
+
+            # Otherwise consider Good for now
+            return "Good"
+
+        def _pick_top_recommendation(report: StudentInterventionReport) -> Optional[InterventionRecommendation]:
+            if not report.recommendations:
+                return None
+
+            # Sort by priority severity (CRITICAL > HIGH > MEDIUM > LOW)
+            priority_order = {
+                InterventionPriority.CRITICAL: 0,
+                InterventionPriority.HIGH: 1,
+                InterventionPriority.MEDIUM: 2,
+                InterventionPriority.LOW: 3,
+            }
+            sorted_recs = sorted(
+                report.recommendations,
+                key=lambda r: priority_order.get(r.priority, 99),
+            )
+            return sorted_recs[0]
+
+        overviews: List[StudentOverview] = []
+        for report in reports:
+            metrics = report.progress_metrics
+            progress_percent = int(round(metrics.overall_progress_percentage))
+            current_status = _status_from_report(report)
+
+            top_rec = _pick_top_recommendation(report)
+            if top_rec is not None:
+                intervention_text = top_rec.description or top_rec.title
+            else:
+                intervention_text = (
+                    "No specific interventions were generated. Monitor the student's progress and provide support if needed."
+                )
+
+            overview = StudentOverview(
+                studentId=report.student_id,
+                progressPercent=max(0, min(100, progress_percent)),
+                currentStatus=current_status,
+                statusText=report.summary or "No detailed status summary available.",
+                currentSection=None,
+                interventionText=intervention_text,
+            )
+            overviews.append(overview)
+
+        return overviews
+
+    def _build_overview_text(
+        self,
+        students: List[StudentOverview],
+        is_fallback: bool,
+    ) -> str:
+        """Build the top-level overviewText string similar to AI_Analysis.json."""
+        if not students:
+            return "No students were analyzed. Please check the input data or try again later."
+
+        at_risk = [s for s in students if s.currentStatus == "AtRisk"]
+        good = [s for s in students if s.currentStatus == "Good"]
+
+        parts: List[str] = []
+        parts.append(
+            "Overall, the class shows {} students in good standing and {} marked as at risk based on recent activity and performance.".format(
+                len(good),
+                len(at_risk),
+            )
+        )
+
+        if at_risk:
+            parts.append(
+                "Additional support may be required for students flagged as At-Risk, especially those with low progress or engagement."
+            )
+
+        if is_fallback:
+            parts.append(
+                "Note: This overview is based on fallback/mock data because full classroom data was not available."
+            )
+
+        return " ".join(parts)
+
+    def _build_ai_insights_text(
+        self,
+        students: List[StudentOverview],
+    ) -> str:
+        """
+        Build aiInsightsText: a short narrative about the class.
+
+        For now this is derived from aggregated student statuses instead of asking the LLM again.
+        """
+        if not students:
+            return "No AI insights are available because no students were analyzed."
+
+        average_progress = sum(s.progressPercent for s in students) / len(students)
+        at_risk_count = sum(1 for s in students if s.currentStatus == "AtRisk")
+
+        return (
+            "The class demonstrates an average progress of {:.1f}%. "
+            "There are {} students currently flagged as At-Risk who may benefit from targeted interventions. "
+            "Consider reviewing their detailed status and intervention suggestions for more context.".format(
+                average_progress,
+                at_risk_count,
+            )
+        )
 
     def _build_prompt_classroom_data(
         self, classroom_data: Dict[str, Any]

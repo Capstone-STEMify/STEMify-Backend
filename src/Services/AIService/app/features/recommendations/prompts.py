@@ -298,44 +298,23 @@ REQUIREMENTS:
 
 OUTPUT FORMAT (valid JSON, no commentary):
 {{
-  "reports": [
+  "overviewText": "High-level summary of the class situation (1-3 sentences).",
+  "students": [
     {{
-      "student_id": "string",
-      "student_name": "string",
-      "progress_metrics": {{
-        "student_id": "string",
-        "student_name": "string",
-        "overall_progress_percentage": float (0-100),  // CALCULATE using FORMULA 1
-        "average_score": float (0-100),  // CALCULATE using FORMULA 2
-        "completion_rate": float (0-1),  // USE from engagement_metrics
-        "engagement_score": float (0-1),  // USE completion_rate value
-        "weak_topics": [
-          {{
-            "topic_id": int,  // Find from topics list
-            "topic_name": "string",
-            "mastery_score": float (0-1),  // CALCULATE using FORMULA 6
-            "attempts_count": int,  // Count from question_attempts
-            "correct_rate": float (0-1)  // Same as mastery_score
-          }}
-        ],
-        "days_since_last_activity": int  // USE from engagement_metrics
+      "studentId": "string",
+      "progressPercent": int,  // overall_progress_percentage rounded to 0-100
+      "currentStatus": "AtRisk|Good|NeedsSupport|Excellent",  // high-level label derived from metrics
+      "statusText": "Natural language explanation of the student's situation, ~1-3 sentences.",
+      "currentSection": {{
+        "sectionId": int,        // use a meaningful section/module id if available, otherwise omit this object
+        "sectionName": "string", // e.g. current course/module name
+        "sectionStatus": "InProgress|Completed|NotStarted"
       }},
-      "recommendations": [
-        {{
-          "type": "remediation|enrichment|engagement|practice|peer_support|teacher_attention",
-          "priority": "critical|high|medium|low",
-          "title": "string",
-          "description": "string",
-          "rationale": "string",
-          "actionable_steps": ["string"],
-          "expected_outcome": "string",
-          "related_topics": ["string"],
-          "estimated_duration_days": int (optional)
-        }}
-      ],
-      "summary": "string"
+      "interventionText": "Short natural language description of the most important intervention for this student."
     }}
-  ]
+  ],
+  "aiInsightsText": "Additional AI-generated insights about the class as a whole (1-3 sentences).",
+  
 }}
 
 IMPORTANT:
@@ -346,10 +325,10 @@ IMPORTANT:
 - Use "medium" priority for students who need moderate support (scores 65-75%)
 - Use "low" priority for students performing well but could benefit from enrichment (scores > 85%)
 - Be specific and actionable in recommendations
-- **YOU MUST RETURN A VALID JSON OBJECT with a "reports" array**
-- **Only include reports for students present in the provided context**
+- **YOU MUST RETURN A VALID JSON OBJECT with top-level keys `overviewText`, `students`, `aiInsightsText`, and a `reports` array**
+- **Only include students/reports for students present in the provided context**
 - **DO NOT invent students that are not in the input**
-- **DO NOT return an empty reports array if there is at least one student needing intervention**
+- **DO NOT return an empty `students` or `reports` array if there is at least one student needing intervention**
 - **DO NOT add any text before or after the JSON object**
 """
 

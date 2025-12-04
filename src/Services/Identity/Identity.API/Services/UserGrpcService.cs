@@ -186,7 +186,7 @@ namespace Identity.API.Services
                         .ThenByDescending(s => s.JoinedAt)
                         .FirstOrDefault();
 
-                    return new OrganizationUserInfo
+                    return new SingleOrganizationUserInfo
                 {
                     UserId = user.UserId.ToString(),
                     Email = user.Email,
@@ -200,8 +200,8 @@ namespace Identity.API.Services
 
                         OrganizationUserId = primarySub?.OrganizationUserId.ToString() ?? string.Empty,
                         OrganizationId = primarySub?.OrganizationId ?? 0,
-                        OrganizationRole = primarySub?.OrganizationRole ?? string.Empty,
-                        LicenseType = primarySub?.LicenseType ?? string.Empty,
+                        //OrganizationRole = primarySub?.OrganizationRole ?? string.Empty,
+                        //LicenseType = primarySub?.LicenseType ?? string.Empty,
                         LicenseAssignmentId = primarySub?.LicenseAssignmentId ?? string.Empty,
                         IsActive = primarySub?.IsActive ?? false,
                         JoinedAt = primarySub?.JoinedAt.ToString("O") ?? string.Empty,
@@ -269,7 +269,7 @@ namespace Identity.API.Services
         };
 
         response.Items.AddRange(
-            flattenedMemberships.Select(ms => new OrganizationUserInfo
+            flattenedMemberships.Select(ms => new SingleOrganizationUserInfo
             {
                 UserId = ms.user.UserId.ToString(),
                 Email = ms.user.Email,
@@ -283,8 +283,8 @@ namespace Identity.API.Services
 
                 OrganizationUserId = ms.sub.OrganizationUserId.ToString(),
                 OrganizationId = ms.sub.OrganizationId,
-                OrganizationRole = ms.sub.OrganizationRole,
-                LicenseType = ms.sub.LicenseType,
+                //OrganizationRole = ms.sub.OrganizationRole,
+                //LicenseType = ms.sub.LicenseType,
                 LicenseAssignmentId = ms.sub.LicenseAssignmentId ?? string.Empty,
                 IsActive = ms.sub.IsActive,
                 JoinedAt = ms.sub.JoinedAt.ToString("O"),

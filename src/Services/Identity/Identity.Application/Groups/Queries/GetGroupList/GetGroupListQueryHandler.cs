@@ -117,7 +117,7 @@ public class GetGroupListQueryHandler : IRequestHandler<GetGroupListQuery, Paged
                     Name = g.Name,
                     Description = g.Description,
                     Code = g.Code,
-                    Status = g.Status,
+                    Status = g.Status.ToString(),
                     StudentCount = studentCounts.GetValueOrDefault(g.Id, 0),
                     CreatedAt = g.CreatedAt,
                     UpdatedAt = g.UpdatedAt,

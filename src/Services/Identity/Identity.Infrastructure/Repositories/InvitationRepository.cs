@@ -58,8 +58,8 @@ public class InvitationRepository : EfRepositoryBase<ApplicationDbContext, Invit
         return await DbSet
             .AnyAsync(i => i.OrganizationId == organizationId
                 && i.InviteeEmail.Value == email
-                && i.SubscriptionOrderId == subscriptionOrderId
-                && i.Status == InvitationStatus.Pending,
+                && i.SubscriptionOrderId == subscriptionOrderId,
+                //&& i.Status == InvitationStatus.Pending,
                 cancellationToken);
     }
 

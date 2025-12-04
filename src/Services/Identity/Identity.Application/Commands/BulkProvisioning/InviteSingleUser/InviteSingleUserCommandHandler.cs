@@ -204,7 +204,6 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                 licenseResult.ErrorMessage ?? "License reservation failed");
         }
 
-        await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
 
 
         // 7. Create invitation

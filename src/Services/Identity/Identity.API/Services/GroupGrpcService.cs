@@ -58,7 +58,7 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
                     Name = group.Name,
                     Description = group.Description,
                     Code = group.Code,
-                    Status = (GroupStatus)(int)group.Status,
+                    Status = group.Status,
                     StudentCount = group.StudentCount,
                     CreatedAt = group.CreatedAt.ToString("O"),
                     UpdatedAt = group.UpdatedAt.ToString("O")
@@ -108,7 +108,7 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
             Name = result.Name,
             Description = result.Description,
             Code = result.Code,
-            Status = (GroupStatus)(int)result.Status,
+            Status = result.Status.ToString(),
             CreatedByUserId = result.CreatedByUserId.ToString(),
             CreatedAt = result.CreatedAt.ToString("O"),
             UpdatedAt = result.UpdatedAt.ToString("O")
@@ -167,7 +167,7 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
             Name = result.Name,
             Description = result.Description,
             Code = result.Code,
-            Status = (GroupStatus)(int)result.Status,
+            Status = result.Status.ToString(),
             CreatedByUserId = result.CreatedByUserId.ToString(),
             CreatedAt = result.CreatedAt.ToString("O"),
             UpdatedAt = result.UpdatedAt.ToString("O")
@@ -200,7 +200,7 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
             Name = result.Name,
             Description = result.Description,
             Code = result.Code,
-            Status = (GroupStatus)(int)result.Status,
+            Status = result.Status.ToString(),
             CreatedByUserId = result.CreatedByUserId.ToString(),
             CreatedAt = result.CreatedAt.ToString("O"),
             UpdatedAt = result.UpdatedAt.ToString("O")
