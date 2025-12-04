@@ -28,6 +28,7 @@ public class JwtOrganizationClaimsBuilder
     {
         try
         {
+
             // Fetch all active organization memberships for the user
             var organizationUsers = await _organizationUserRepository.GetByUserIdAsync(
                 userId,
@@ -61,7 +62,21 @@ public class JwtOrganizationClaimsBuilder
                 organizationGroups.Add(orgClaim);
             }
 
-            var json = JsonSerializer.Serialize(organizationGroups, new JsonSerializerOptions
+            var aspNetRoles = organizationUsers
+                .Select(ou => ou.User?.Role.ToString())
+                .Where(role => !string.IsNullOrWhiteSpace(role))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .DefaultIfEmpty("Member")
+                .Select(role => role!)
+                .ToArray();
+
+            var claimPayload = new
+            {
+                role = aspNetRoles,
+                organizations = organizationGroups
+            };
+
+            var json = JsonSerializer.Serialize(claimPayload, new JsonSerializerOptions
             {
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase
             });
@@ -96,38 +111,37 @@ public class JwtOrganizationClaimsBuilder
         return new
         {
             id = organizationId,
-            subscriptions = subscriptions
+            roles = subscriptions
                 .Select(ou =>
                 {
                     // Find matching active license for this OrganizationUser and role
                     var matchingLicense = licensesByOrgUserId.TryGetValue(ou.Id, out var licenses)
-                        ? licenses.FirstOrDefault(l => 
-                            l.Status == LicenseAssignmentStatus.Active && 
+                        ? licenses.FirstOrDefault(l =>
+                            l.Status == LicenseAssignmentStatus.Active &&
                             l.LicenseType.Equals(ou.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase))
                         : null;
-                    return BuildSubscriptionClaim(ou, matchingLicense);
+                    return BuildRoleClaim(ou, matchingLicense);
                 })
+                .Where(role => role != null)
                 .ToList()
         };
     }
 
-    private static object BuildSubscriptionClaim(
+    private static object? BuildRoleClaim(
         OrganizationUser orgUser,
         OrganizationUserLicenseReadModel? projection)
     {
-        // Get role-specific properties
-        var roleProperties = orgUser.GetRoleProperties();
-
         var subscriptionId = projection?.SubscriptionOrderId;
 
-        var isActive = projection?.Status == LicenseAssignmentStatus.Active;
+        if (subscriptionId == null)
+        {
+            return null;
+        }
 
         return new
         {
-            id = subscriptionId,
-            role = orgUser.OrganizationRole.ToString(),
-            properties = roleProperties,
-            isActive = isActive
+            type = orgUser.OrganizationRole.ToString(),
+            subscriptionId = subscriptionId.Value
         };
     }
 
