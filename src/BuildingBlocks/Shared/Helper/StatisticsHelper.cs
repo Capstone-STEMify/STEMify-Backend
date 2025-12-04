@@ -64,8 +64,7 @@ namespace Shared.Helper
         }
 
         public static List<HistogramBin> BuildHistogram(
-        List<double> scores,
-        double binSize = 1.0)
+        List<double> scores)
         {
             var bins = new List<HistogramBin>();
 
@@ -73,8 +72,9 @@ namespace Shared.Helper
                 return bins;
 
             // Tính minimum và maximum làm mốc cho histogram
-            double min = Math.Floor(scores.Min());
-            double max = Math.Ceiling(scores.Max());
+            const double binSize = 10.0;
+            const double min = 0.0;
+            const double max = 100.0;
 
             // Tạo các bins
             for (double start = min; start < max; start += binSize)

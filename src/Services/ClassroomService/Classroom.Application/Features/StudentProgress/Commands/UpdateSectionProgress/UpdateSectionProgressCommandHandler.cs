@@ -60,6 +60,11 @@ namespace Classroom.Application.Features.StudentProgress.Commands.UpdateSectionP
                 throw new InvalidOperationException("Section is locked.");
             }
 
+            if (sectionProgress.Status == ProgressStatus.Completed)
+            {
+                throw new InvalidOperationException("Section is Completed.");
+            }
+
             sectionProgress.Status = request.Status;
             if (request.Status == ProgressStatus.Completed)
                 sectionProgress.CompletedAt = DateTime.UtcNow;

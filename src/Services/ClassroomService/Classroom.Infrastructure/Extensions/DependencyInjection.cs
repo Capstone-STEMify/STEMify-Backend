@@ -10,6 +10,7 @@ using Classroom.Infrastructure.Services.Grpc;
 using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.Cloudinary;
 using Infrastructure.Abstractions.Services.File;
+using Infrastructure.Abstractions.Services.IronPdf;
 using Infrastructure.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,6 +38,8 @@ namespace Classroom.Infrastructure.Extensions
             services.AddScoped<IClassroomUnitOfWork, ClassroomUnitOfWork>();
 
             services.AddScoped<ICloudinaryService, CloudinaryService>();
+
+            services.AddScoped<IPdfService, PdfService>();
 
             services.AddScoped<IFileReader, FileReader>();
 

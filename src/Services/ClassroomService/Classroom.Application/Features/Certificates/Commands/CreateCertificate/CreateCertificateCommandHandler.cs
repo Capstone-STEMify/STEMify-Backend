@@ -1,6 +1,10 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
+using Contracts.Abstractions.Services;
+using EventBus.Messages;
+using MassTransit;
 using MediatR;
+using Shared.DTOs.Cloudinary;
 using Shared.Protos.Classroom;
 using System.Security.Cryptography;
 using System.Text;
@@ -13,16 +17,28 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly ICourseCacheService _courseCache;
         private readonly ICurriculumCacheService _curriculumCache;
+        private readonly IUserCacheService _userCache;
+        private readonly IPdfService _pdfService;
+        private readonly ICloudinaryService _cloudinaryService;
+        private readonly IPublishEndpoint _publishEndpoint;
 
         public CreateCertificateCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             ICurriculumCacheService curriculumCache,
+            IUserCacheService userCacheService,
+            IPdfService pdfService,
+            ICloudinaryService cloudinaryService,
+            IPublishEndpoint publishEndpoint,
             ICourseCacheService courseCache
         )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _curriculumCache = curriculumCache ?? throw new ArgumentNullException(nameof(curriculumCache));
             _courseCache = courseCache ?? throw new ArgumentNullException(nameof(courseCache));
+            _userCache = userCacheService ?? throw new ArgumentNullException(nameof(userCacheService));
+            _pdfService = pdfService ?? throw new ArgumentNullException(nameof(pdfService));
+            _cloudinaryService = cloudinaryService ?? throw new ArgumentNullException(nameof(cloudinaryService));
+            _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
         }
 
         public async Task<GrpcCertificateResponse> Handle(
@@ -33,6 +49,11 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             int? enrollmentId = null;
             string certificateName;
             string code;
+            string description;
+
+            var user = await _userCache.GetByIdAsync(Guid.Parse(request.UserId), cancellationToken);
+            if (user == null)
+                throw new ArgumentException("User not found.");
 
             if (request.CertificateType == Domain.Enums.CertificateType.Course)
             {
@@ -47,6 +68,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
                 enrollmentId = enrollment.Id;
                 var course = await _courseCache.GetByIdAsync(enrollment.CourseId, cancellationToken);
                 certificateName = course?.Title ?? "Course Certificate";
+                description = course?.Description ?? "Course Certificate";
                 code = course?.Code ?? "COURSE";
             }
             else if (request.CertificateType == Domain.Enums.CertificateType.Curriculum)
@@ -62,6 +84,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
                 enrollmentId = curriculumEnrollment.Id;
                 var curriculum = await _curriculumCache.GetByIdAsync(curriculumEnrollment.CurriculumId, cancellationToken);
                 certificateName = curriculum?.Title ?? "Curriculum Certificate";
+                description = curriculum?.Description ?? "Curriculum Certificate";
                 code = curriculum?.Code ?? "CURR";
             }
             else
@@ -73,7 +96,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
 
             var verificationCode = GenerateVerificationCode(
                 request.CertificateType,
-                request.User.UserId,
+                request.UserId,
                 code,
                 issuedAt
             );
@@ -81,10 +104,14 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             // Create certificate entity
             var certificate = new Domain.Entities.Certificate
             {
-                UserId = Guid.Parse(request.User.UserId),
+                UserId = Guid.Parse(request.UserId),
+                UserName = user.Name,
+                Title = certificateName,
                 VerificationCode = verificationCode,
-                CertificateType = request.CertificateType
+                CertificateType = request.CertificateType,
+                IssueDate = issuedAt
             };
+
             if (request.CertificateType == Domain.Enums.CertificateType.Course)
             {
                 certificate.CourseEnrollmentId = enrollmentId;
@@ -93,13 +120,53 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             {
                 certificate.CurriculumEnrollmentId = enrollmentId;
             }
-            else
+
+            var templatePath = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "wwwroot",
+                "courseCer.html"
+            );
+            var htmlContent = await System.IO.File.ReadAllTextAsync(templatePath);
+
+            // Replace placeholders with actual data
+            htmlContent = htmlContent
+                .Replace("{{recipientName}}", certificate.UserName)
+                .Replace("{{courseTitle}}", certificate.Title)
+                .Replace("{{courseDescription}}", description)
+                .Replace("{{issueDate}}", certificate.IssueDate.ToString("dd-MM-yyyy"))
+                .Replace("{{verificationCode}}", certificate.VerificationCode);
+
+            // Generate PDF and upload to Cloudinary
+            var pdfBytes = await _pdfService.GeneratePdfAsync(htmlContent);
+
+            var uploadDocumentBytesRequest = new UploadDocumentBytesRequest()
             {
-                throw new ArgumentException("Invalid certificate type.");
-            }
+                FileBytes = pdfBytes,
+                FileName = $"certificate_{certificate.VerificationCode}.pdf"
+            };
+
+            var uploadResponse = await _cloudinaryService.UploadDocumentAsync(
+                uploadDocumentBytesRequest
+            );
+
+            certificate.CertificateUrl = uploadResponse.AssetUrl;
 
             await _unitOfWork.Certificates.AddAsync(certificate, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            await _publishEndpoint.Publish(
+                new CertificateCreatedEvent
+                {
+                    StudentId = user.UserId,
+                    Name = user?.Name ?? "Unknown Student",
+                    Email = user?.Email ?? string.Empty,
+                    CertificateTitile = certificate.Title,
+                    CertificateUrl = certificate.CertificateUrl,
+                    CertificateType = request.CertificateType.ToString(),
+                    Code = certificate.VerificationCode
+                },
+                    cancellationToken
+                );
 
             return new GrpcCertificateResponse
             {
@@ -113,7 +180,10 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
                     IssueDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                         certificate.IssueDate
                     ),
-                    VerificationCode = certificate.VerificationCode
+                    VerificationCode = certificate.VerificationCode,
+                    CertificateUrl = certificate.CertificateUrl,
+                    UserName = certificate.UserName,
+                    Title = certificate.Title
                 }
             };
         }
