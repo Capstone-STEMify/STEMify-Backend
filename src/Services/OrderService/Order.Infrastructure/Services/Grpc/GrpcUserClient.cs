@@ -103,6 +103,24 @@ namespace Order.Infrastructure.Services.Grpc
             }
         }
 
+        public async Task<PagedOrganizationUserList> GetOrganizationUsersByUserIdAsync(
+            Guid userId,
+            CancellationToken cancellationToken = default)
+        {
+            var request = new GetOrganizationUsersByUserIdRequest
+            {
+                UserId = userId.ToString(),
+                PageNumber = 1,
+                PageSize = 100
+            };
+
+            var response = await _client.GetOrganizationUsersByUserIdAsync(
+                request,
+                cancellationToken: cancellationToken);
+
+            return response;
+        }
+
         public async Task<IReadOnlyList<OrganizationAdminInfo>> GetOrganizationAdminsAsync(
             int organizationId,
             CancellationToken cancellationToken = default)

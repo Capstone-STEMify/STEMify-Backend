@@ -11,6 +11,7 @@ using Identity.Application.Users.Commands.EnsureUsersExist;
 using Identity.Application.Users.Queries.GetOrganizationAdmins;
 using Identity.Application.Users.Queries.GetOrganizationUserById;
 using Identity.Application.Users.Queries.GetOrganizationUsersByOrganizationId;
+using Identity.Application.Users.Queries.GetOrganizationUsersByUserId;
 using MediatR;
 using Shared.Protos.User;
 using ServiceStack;
@@ -228,6 +229,86 @@ namespace Identity.API.Services
                 })
             }
         };
+
+        return response;
+    }
+
+    public override async Task<PagedOrganizationUserList> GetOrganizationUsersByUserId(
+        GetOrganizationUsersByUserIdRequest request,
+        ServerCallContext context)
+    {
+        if (string.IsNullOrWhiteSpace(request.UserId))
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "UserId must be provided."));
+        }
+
+        if (!Guid.TryParse(request.UserId, out var userId))
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "UserId must be a valid GUID."));
+        }
+
+        var query = new GetOrganizationUsersByUserIdQuery(userId)
+        {
+            ActiveOnly = false,
+            PageNumber = request.PageNumber > 0 ? request.PageNumber : 1,
+            PageSize = request.PageSize > 0 ? request.PageSize : 100
+        };
+
+        var result = await _mediator.Send(query, context.CancellationToken);
+
+        var flattenedMemberships = result.Items
+            .SelectMany(user => user.Subscriptions.Select(sub => new { user, sub }))
+            .ToList();
+
+        var response = new PagedOrganizationUserList
+        {
+            PageNumber = result.Page,
+            PageSize = result.PageSize,
+            TotalCount = flattenedMemberships.Count,
+            TotalPages = result.TotalPages,
+        };
+
+        response.Items.AddRange(
+            flattenedMemberships.Select(ms => new OrganizationUserInfo
+            {
+                UserId = ms.user.UserId.ToString(),
+                Email = ms.user.Email,
+                UserName = ms.user.UserName,
+                FullName = ms.user.FullName,
+                FirstName = ms.user.FirstName,
+                LastName = ms.user.LastName,
+                LastLoginAt = ms.user.LastLoginAt.HasValue
+                    ? ms.user.LastLoginAt.Value.ToString("O")
+                    : string.Empty,
+
+                OrganizationUserId = ms.sub.OrganizationUserId.ToString(),
+                OrganizationId = ms.sub.OrganizationId,
+                OrganizationRole = ms.sub.OrganizationRole,
+                LicenseType = ms.sub.LicenseType,
+                LicenseAssignmentId = ms.sub.LicenseAssignmentId ?? string.Empty,
+                IsActive = ms.sub.IsActive,
+                JoinedAt = ms.sub.JoinedAt.ToString("O"),
+                GroupName = ms.sub.GroupName ?? string.Empty,
+                GroupCode = ms.sub.GroupCode ?? string.Empty,
+                Bio = ms.sub.Bio ?? string.Empty,
+                StudentDateOfBirth = ms.sub.StudentDateOfBirth.HasValue
+                    ? ms.sub.StudentDateOfBirth.Value.ToString("O")
+                    : string.Empty,
+                StudentMajor = ms.sub.StudentMajor ?? string.Empty,
+                TeacherSpecialization = ms.sub.TeacherSpecialization ?? string.Empty,
+
+                Subscriptions =
+                {
+                    new Shared.Protos.User.SubscriptionInfo
+                    {
+                        SubscriptionOrderId = ms.sub.SubscriptionOrderId ?? 0,
+                        LicenseType = ms.sub.LicenseType,
+                        LicenseAssignmentId = ms.sub.LicenseAssignmentId ?? string.Empty,
+                        IsActive = ms.sub.IsActive,
+                        JoinedAt = ms.sub.JoinedAt.ToString("O")
+                    }
+                }
+            }));
 
         return response;
     }
