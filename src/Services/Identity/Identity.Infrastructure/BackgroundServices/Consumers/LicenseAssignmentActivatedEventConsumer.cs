@@ -5,6 +5,7 @@ using Identity.Application.Common.Interfaces.Services;
 using Identity.Domain.Entities;
 using MassTransit;
 using Microsoft.Extensions.Logging;
+using Shared.Enums;
 
 namespace Identity.Infrastructure.BackgroundServices.Consumers;
 
@@ -102,7 +103,7 @@ public class LicenseAssignmentActivatedEventConsumer : IConsumer<LicenseAssignme
                 @event.LicenseAssignmentId,
                 @event.LicenseType,
                 @event.OrganizationSubscriptionOrderId,
-                isActive: true,
+                status: LicenseAssignmentStatus.Active,
                 assignedAt: @event.ActivatedAt,
                 context.CancellationToken);
 

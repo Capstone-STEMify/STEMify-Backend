@@ -1,4 +1,5 @@
 using Identity.Domain.Entities;
+using Shared.Enums;
 
 namespace Identity.Application.Common.Interfaces.Services;
 
@@ -9,7 +10,7 @@ public interface IOrganizationUserLicenseProjectionService
         int licenseAssignmentId,
         string licenseType,
         int subscriptionOrderId,
-        bool isActive,
+        LicenseAssignmentStatus status,
         DateTime assignedAt,
         CancellationToken cancellationToken = default);
 

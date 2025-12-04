@@ -4,6 +4,7 @@ using Identity.Application.ReadModels;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
 using Microsoft.Extensions.Logging;
+using Shared.Enums;
 
 namespace Identity.Application.Services;
 
@@ -101,7 +102,7 @@ public class JwtOrganizationClaimsBuilder
                     // Find matching active license for this OrganizationUser and role
                     var matchingLicense = licensesByOrgUserId.TryGetValue(ou.Id, out var licenses)
                         ? licenses.FirstOrDefault(l => 
-                            l.IsActive && 
+                            l.Status == LicenseAssignmentStatus.Active && 
                             l.LicenseType.Equals(ou.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase))
                         : null;
                     return BuildSubscriptionClaim(ou, matchingLicense);
@@ -119,12 +120,14 @@ public class JwtOrganizationClaimsBuilder
 
         var subscriptionId = projection?.SubscriptionOrderId;
 
+        var isActive = projection?.Status == LicenseAssignmentStatus.Active;
+
         return new
         {
             id = subscriptionId,
             role = orgUser.OrganizationRole.ToString(),
             properties = roleProperties,
-            isActive = orgUser.IsActive
+            isActive = isActive
         };
     }
 
@@ -146,7 +149,7 @@ public class JwtOrganizationClaimsBuilder
 
             // Find matching active license for this OrganizationUser and role
             var matchingLicense = licenseAssignments.FirstOrDefault(l => 
-                l.IsActive && 
+                l.Status == LicenseAssignmentStatus.Active && 
                 l.LicenseType.Equals(orgUser.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase));
 
             if (matchingLicense != null)

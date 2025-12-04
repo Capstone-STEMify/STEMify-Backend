@@ -3,6 +3,7 @@ using Identity.Application.Common.Models;
 using Identity.Application.ReadModels;
 using Identity.Domain.Enums;
 using MediatR;
+using Shared.Enums;
 
 namespace Identity.Application.Users.Queries.GetOrganizationUsersByOrganizationId;
 
@@ -91,9 +92,11 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                         // Find matching active license for this OrganizationUser and role
                         var matchingLicense = licensesByOrgUserId.TryGetValue(ou.Id, out var licenses)
                             ? licenses.FirstOrDefault(l => 
-                                l.IsActive && 
+                                l.Status == LicenseAssignmentStatus.Active && 
                                 l.LicenseType.Equals(ou.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase))
                             : null;
+
+                        var isActive = matchingLicense?.Status == LicenseAssignmentStatus.Active;
 
                         return new SubscriptionInfoDto
                         {
@@ -103,7 +106,7 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                             LicenseType = ou.OrganizationRole.ToString(),
                             LicenseAssignmentId = matchingLicense?.LicenseAssignmentId.ToString(),
                             SubscriptionOrderId = matchingLicense?.SubscriptionOrderId,
-                            IsActive = ou.IsActive,
+                            IsActive = isActive,
                             JoinedAt = ou.JoinedAt,
                             ClassId = ou.ClassId,
                             Bio = ou.Bio,

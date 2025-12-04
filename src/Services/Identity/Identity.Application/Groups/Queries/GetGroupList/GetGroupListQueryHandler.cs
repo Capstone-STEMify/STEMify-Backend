@@ -11,13 +11,16 @@ public class GetGroupListQueryHandler : IRequestHandler<GetGroupListQuery, Paged
 {
     private readonly IGroupRepository _groupRepository;
     private readonly IOrganizationUserRepository _organizationUserRepository;
+    private readonly IOrganizationUserLicenseReadRepository _licenseReadRepository;
 
     public GetGroupListQueryHandler(
         IGroupRepository groupRepository,
-        IOrganizationUserRepository organizationUserRepository)
+        IOrganizationUserRepository organizationUserRepository,
+        IOrganizationUserLicenseReadRepository licenseReadRepository)
     {
         _groupRepository = groupRepository;
         _organizationUserRepository = organizationUserRepository;
+        _licenseReadRepository = licenseReadRepository;
     }
 
     public async Task<PagedResult<GroupListItemDto>> Handle(
@@ -75,21 +78,32 @@ public class GetGroupListQueryHandler : IRequestHandler<GetGroupListQuery, Paged
             activeOnly: false,
             cancellationToken);
 
+        var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+            organizationId: null,
+            subscriptionOrderId: null,
+            cancellationToken);
+
         var pagedItems = pagedGroups
             .Select(g =>
             {
                 var students = studentsByGroup.TryGetValue(g.Id, out var orgUsers)
                     ? orgUsers
-                        .Select(ou => new GroupStudentDto
+                        .Select(ou =>
                         {
-                            OrganizationUserId = ou.Id,
-                            UserId = ou.UserId,
-                            Email = ou.User.Email ?? string.Empty,
-                            UserName = ou.User.UserName ?? string.Empty,
-                            FullName = ou.User.FullName ?? string.Empty,
-                            SubscriptionOrderId = null,
-                            JoinedAt = ou.JoinedAt,
-                            IsActive = ou.IsActive
+                            // IsActive is determined by license projection
+                            var isActive = activeOrgUserIds.Contains(ou.Id);
+                            
+                            return new GroupStudentDto
+                            {
+                                OrganizationUserId = ou.Id,
+                                UserId = ou.UserId,
+                                Email = ou.User.Email ?? string.Empty,
+                                UserName = ou.User.UserName ?? string.Empty,
+                                FullName = ou.User.FullName ?? string.Empty,
+                                SubscriptionOrderId = null,
+                                JoinedAt = ou.JoinedAt,
+                                IsActive = isActive
+                            };
                         })
                         .OrderBy(s => s.FullName)
                         .ThenBy(s => s.Email)

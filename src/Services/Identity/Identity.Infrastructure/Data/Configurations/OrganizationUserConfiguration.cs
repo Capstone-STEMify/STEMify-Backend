@@ -52,10 +52,7 @@ public class OrganizationUserConfiguration : IEntityTypeConfiguration<Organizati
             .HasMaxLength(100)
             .HasComment("Teacher specialization (only for Teacher role)");
 
-        builder.Property(ou => ou.IsActive)
-            .IsRequired()
-            .HasDefaultValue(true)
-            .HasComment("Whether the user is active in the organization");
+
 
         builder.Property(ou => ou.JoinedAt)
             .IsRequired()
@@ -91,15 +88,10 @@ public class OrganizationUserConfiguration : IEntityTypeConfiguration<Organizati
         builder.HasIndex(ou => new { ou.OrganizationId, ou.OrganizationRole })
             .HasDatabaseName("IX_OrganizationUsers_Organization_Role");
 
-        builder.HasIndex(ou => new { ou.OrganizationId, ou.IsActive })
-            .HasDatabaseName("IX_OrganizationUsers_Organization_Active");
+
 
         builder.HasIndex(ou => ou.GroupId)
             .HasDatabaseName("IX_OrganizationUsers_GroupId");
-
-        builder.HasIndex(ou => new { ou.GroupId, ou.IsActive })
-            .HasDatabaseName("IX_OrganizationUsers_GroupId_IsActive")
-            .HasFilter("\"GroupId\" IS NOT NULL");
 
         builder.HasOne(ou => ou.Group)
             .WithMany(g => g.Students)

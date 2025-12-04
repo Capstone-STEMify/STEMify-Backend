@@ -5,6 +5,7 @@ using Identity.Application.Common.Interfaces.Services;
 using Identity.Domain.Entities;
 using MassTransit;
 using Microsoft.Extensions.Logging;
+using Shared.Enums;
 
 namespace Identity.Infrastructure.BackgroundServices.Consumers;
 
@@ -60,12 +61,30 @@ public class LicenseAssignmentCreatedEventConsumer : IConsumer<LicenseAssignment
                 return;
             }
 
+            var status = LicenseAssignmentStatus.Pending;
+            if (Enum.TryParse<LicenseAssignmentStatus>(@event.Status, true, out var parsedStatus))
+            {
+                status = parsedStatus;
+            }
+            else if (@event.Status == "Active")
+            {
+                status = LicenseAssignmentStatus.Active;
+            }
+            else if (@event.Status == "Revoked")
+            {
+                status = LicenseAssignmentStatus.Revoked;
+            }
+            else if (@event.Status == "Expired")
+            {
+                status = LicenseAssignmentStatus.Expired;
+            }
+
             await _licenseProjectionService.ApplyLicenseCreatedOrUpdatedAsync(
                 orgUser,
                 @event.LicenseAssignmentId,
                 @event.LicenseType,
                 @event.OrganizationSubscriptionOrderId,
-                isActive: @event.Status == "Active" || @event.Status == "Pending",
+                status: status,
                 assignedAt: @event.AssignedAt,
                 context.CancellationToken);
 

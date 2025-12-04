@@ -22,6 +22,7 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
     private readonly IInvitationRepository _invitationRepository;
     private readonly IUserRepository _userRepository;
     private readonly IOrganizationUserRepository _organizationUserRepository;
+    private readonly IOrganizationUserLicenseReadRepository _licenseReadRepository;
     private readonly IOrderLicenseService _orderLicenseService;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IIdentityUnitOfWork _unitOfWork;
@@ -31,6 +32,7 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         IInvitationRepository invitationRepository,
         IUserRepository userRepository,
         IOrganizationUserRepository organizationUserRepository,
+        IOrganizationUserLicenseReadRepository licenseReadRepository,
         IOrderLicenseService orderLicenseService,
         UserManager<ApplicationUser> userManager,
         IIdentityUnitOfWork unitOfWork,
@@ -39,6 +41,7 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         _invitationRepository = invitationRepository;
         _userRepository = userRepository;
         _organizationUserRepository = organizationUserRepository;
+        _licenseReadRepository = licenseReadRepository;
         _orderLicenseService = orderLicenseService;
         _userManager = userManager;
         _unitOfWork = unitOfWork;
@@ -127,21 +130,32 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
             }
         }
 
-        // 7. Check if user is already active in organization
+        // 7. Check if user is already active in organization 
         var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
             user.Id,
             invitation.OrganizationId,
             cancellationToken);
 
-        if (existingOrgUser != null && existingOrgUser.IsActive)
+        if (existingOrgUser != null)
         {
-            throw new DuplicateOrganizationUserException(user.Id, invitation.OrganizationId);
+            // Check if OrganizationUser is already active in this specific subscription
+            var isActiveInSubscription = await _licenseReadRepository.IsOrganizationUserActiveInSubscriptionAsync(
+                existingOrgUser.Id,
+                subscriptionOrderId,
+                cancellationToken);
+
+            if (isActiveInSubscription)
+            {
+                throw new DuplicateOrganizationUserException(user.Id, invitation.OrganizationId);
+            }
         }
 
         // 8. Activate reserved license (Pending -> Active) or create new if not reserved
+        var organizationUserId = existingOrgUser?.Id.ToString() ?? string.Empty;
+        
         var licenseAssignment = await _orderLicenseService.ActivateReservedLicenseAsync(
             invitation.OrganizationId,
-            existingOrgUser.Id.ToString(),
+            organizationUserId,
             invitation.LicenseType,
             subscriptionOrderId,
             cancellationToken);
@@ -177,18 +191,18 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
             invitation.OrganizationId,
             licenseAssignment.LicenseAssignmentId);
 
-        // 9. Activate existing OrganizationUser (Pending -> Active) or create new if not exists
+        // 9. Create or update OrganizationUser
         OrganizationUser orgUser;
-        if (existingOrgUser != null && !existingOrgUser.IsActive)
+        if (existingOrgUser != null)
         {
-            existingOrgUser.ActivateMembership();
+            // Update existing OrganizationUser if needed
             if (!string.IsNullOrEmpty(invitation.ClassId))
             {
                 existingOrgUser.UpdateClassAssignment(invitation.ClassId);
             }
             orgUser = existingOrgUser;
             _logger.LogInformation(
-                "Activated existing OrganizationUser {OrgUserId} for user {UserId}",
+                "Using existing OrganizationUser {OrgUserId} for user {UserId}",
                 orgUser.Id, user.Id);
         }
         else

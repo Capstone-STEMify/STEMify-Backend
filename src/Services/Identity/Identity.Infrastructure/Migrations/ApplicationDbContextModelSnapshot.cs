@@ -33,9 +33,6 @@ namespace Identity.Infrastructure.Migrations
                     b.Property<DateTime>("AssignedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
                     b.Property<DateTime>("LastUpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -49,6 +46,13 @@ namespace Identity.Infrastructure.Migrations
 
                     b.Property<Guid>("OrganizationUserId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Pending");
 
                     b.Property<int>("SubscriptionOrderId")
                         .HasColumnType("integer");
@@ -67,8 +71,8 @@ namespace Identity.Infrastructure.Migrations
                     b.HasIndex("SubscriptionOrderId")
                         .HasDatabaseName("IX_OrganizationUserLicenseReadModels_SubscriptionOrderId");
 
-                    b.HasIndex("OrganizationUserId", "IsActive")
-                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_OrgUserId_IsActive");
+                    b.HasIndex("OrganizationUserId", "Status")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_OrgUserId_Status");
 
                     b.ToTable("OrganizationUserLicenseReadModels", (string)null);
                 });
@@ -570,12 +574,6 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasComment("Group ID");
 
-                    b.Property<bool>("IsActive")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true)
-                        .HasComment("Whether the user is active in the organization");
-
                     b.Property<DateTime>("JoinedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasComment("Timestamp when user joined organization");
@@ -626,13 +624,6 @@ namespace Identity.Infrastructure.Migrations
 
                     b.HasIndex("UserId")
                         .HasDatabaseName("IX_OrganizationUsers_UserId");
-
-                    b.HasIndex("GroupId", "IsActive")
-                        .HasDatabaseName("IX_OrganizationUsers_GroupId_IsActive")
-                        .HasFilter("\"GroupId\" IS NOT NULL");
-
-                    b.HasIndex("OrganizationId", "IsActive")
-                        .HasDatabaseName("IX_OrganizationUsers_Organization_Active");
 
                     b.HasIndex("OrganizationId", "OrganizationRole")
                         .HasDatabaseName("IX_OrganizationUsers_Organization_Role");

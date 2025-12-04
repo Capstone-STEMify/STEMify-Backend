@@ -3,6 +3,7 @@ using Identity.Application.ReadModels;
 using Identity.Domain.Entities;
 using Identity.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Shared.Enums;
 
 namespace Identity.Infrastructure.Services;
 
@@ -20,7 +21,7 @@ public class OrganizationUserLicenseProjectionService : IOrganizationUserLicense
         int licenseAssignmentId,
         string licenseType,
         int subscriptionOrderId,
-        bool isActive,
+        LicenseAssignmentStatus status,
         DateTime assignedAt,
         CancellationToken cancellationToken = default)
     {
@@ -39,7 +40,7 @@ public class OrganizationUserLicenseProjectionService : IOrganizationUserLicense
                 UserId = organizationUser.UserId,
                 SubscriptionOrderId = subscriptionOrderId,
                 LicenseType = licenseType,
-                IsActive = isActive,
+                Status = status,
                 AssignedAt = assignedAt,
                 LastUpdatedAt = DateTime.UtcNow
             };
@@ -48,7 +49,7 @@ public class OrganizationUserLicenseProjectionService : IOrganizationUserLicense
         }
         else
         {
-            projection.IsActive = isActive;
+            projection.Status = status;
             projection.SubscriptionOrderId = subscriptionOrderId;
             projection.LicenseType = licenseType;
             projection.LastUpdatedAt = DateTime.UtcNow;
@@ -76,8 +77,7 @@ public class OrganizationUserLicenseProjectionService : IOrganizationUserLicense
            return;
         }
 
-
-        //projection.IsActive = false;
+        projection.Status = LicenseAssignmentStatus.Revoked;
         projection.LastUpdatedAt = DateTime.UtcNow;
 
         await _dbContext.SaveChangesAsync(cancellationToken);

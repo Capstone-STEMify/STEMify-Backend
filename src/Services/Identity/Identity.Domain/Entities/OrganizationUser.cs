@@ -44,16 +44,10 @@ public class OrganizationUser : BaseEntity<Guid>
     // Metadata
     public DateTime JoinedAt { get; private set; }
     public DateTime? LeftAt { get; private set; }
-    public bool IsActive { get; private set; }
 
     public void ActivateMembership()
     {
-        if (IsActive)
-        {
-            return;
-        }
 
-        IsActive = true;
         UpdatedAt = DateTime.UtcNow;
     }
 
@@ -81,7 +75,6 @@ public class OrganizationUser : BaseEntity<Guid>
             ClassId = classId,
             GroupId = groupId,
             JoinedAt = DateTime.UtcNow,
-            IsActive = true,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -115,7 +108,6 @@ public class OrganizationUser : BaseEntity<Guid>
             ClassId = classId,
             GroupId = groupId,
             JoinedAt = DateTime.UtcNow,
-            IsActive = false, 
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -212,7 +204,7 @@ public class OrganizationUser : BaseEntity<Guid>
         if (OrganizationRole == Enums.OrganizationRole.OrganizationAdmin)
             throw new InvalidOperationException("Cannot remove organization admin");
 
-        IsActive = false;
+
         LeftAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
 
@@ -225,10 +217,7 @@ public class OrganizationUser : BaseEntity<Guid>
     /// </summary>
     public void Reactivate()
     {
-        if (IsActive)
-            throw new InvalidOperationException("User is already active in organization");
 
-        IsActive = true;
         LeftAt = null;
         UpdatedAt = DateTime.UtcNow;
     }
@@ -289,7 +278,6 @@ public class OrganizationUser : BaseEntity<Guid>
             StudentMajor = major,
             Bio = bio,
             JoinedAt = DateTime.UtcNow,
-            IsActive = true,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -325,7 +313,6 @@ public class OrganizationUser : BaseEntity<Guid>
             TeacherSpecialization = specialization,
             Bio = bio,
             JoinedAt = DateTime.UtcNow,
-            IsActive = true,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -358,7 +345,6 @@ public class OrganizationUser : BaseEntity<Guid>
             OrganizationRole = Enums.OrganizationRole.OrganizationAdmin,
             Bio = bio,
             JoinedAt = DateTime.UtcNow,
-            IsActive = true,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -443,13 +429,8 @@ public class OrganizationUser : BaseEntity<Guid>
     /// </summary>
     public void Deactivate()
     {
-        if (!IsActive)
-            return; // Already deactivated
-
-        IsActive = false;
         LeftAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
-
     }
 
     /// <summary>

@@ -3,6 +3,7 @@ using Identity.Application.ReadModels;
 using Identity.Domain.Enums;
 using Identity.Application.Users.Queries.GetOrganizationUsersByOrganizationId;
 using MediatR;
+using Shared.Enums;
 
 namespace Identity.Application.Users.Queries.GetOrganizationUserById;
 
@@ -45,8 +46,10 @@ public sealed class GetOrganizationUserByIdQueryHandler
             cancellationToken);
 
         var matchingLicense = licenseAssignments.FirstOrDefault(l => 
-            l.IsActive && 
+            l.Status == LicenseAssignmentStatus.Active && 
             l.LicenseType.Equals(orgUser.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase));
+
+        var isActive = matchingLicense?.Status == LicenseAssignmentStatus.Active;
 
         var dto = new OrganizationUserGroupedDto
         {
@@ -67,7 +70,7 @@ public sealed class GetOrganizationUserByIdQueryHandler
                     LicenseType = orgUser.OrganizationRole.ToString(),
                     LicenseAssignmentId = matchingLicense?.LicenseAssignmentId.ToString(),
                     SubscriptionOrderId = matchingLicense?.SubscriptionOrderId,
-                    IsActive = orgUser.IsActive,
+                    IsActive = isActive,
                     JoinedAt = orgUser.JoinedAt,
                     ClassId = orgUser.ClassId,
                     Bio = orgUser.Bio,

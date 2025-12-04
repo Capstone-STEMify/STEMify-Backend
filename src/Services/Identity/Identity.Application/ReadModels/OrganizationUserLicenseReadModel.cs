@@ -1,3 +1,5 @@
+using Shared.Enums;
+
 namespace Identity.Application.ReadModels;
 
 
@@ -20,7 +22,7 @@ public class OrganizationUserLicenseReadModel
     public string LicenseType { get; set; } = string.Empty;
 
 
-    public bool IsActive { get; set; }
+    public LicenseAssignmentStatus Status { get; set; } = LicenseAssignmentStatus.Pending;
 
 
     public DateTime AssignedAt { get; set; }

@@ -11,17 +11,20 @@ public class AddStudentsToGroupCommandHandler : IRequestHandler<AddStudentsToGro
 {
     private readonly IGroupRepository _groupRepository;
     private readonly IOrganizationUserRepository _organizationUserRepository;
+    private readonly IOrganizationUserLicenseReadRepository _licenseReadRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
     private readonly ILogger<AddStudentsToGroupCommandHandler> _logger;
 
     public AddStudentsToGroupCommandHandler(
         IGroupRepository groupRepository,
         IOrganizationUserRepository organizationUserRepository,
+        IOrganizationUserLicenseReadRepository licenseReadRepository,
         IIdentityUnitOfWork unitOfWork,
         ILogger<AddStudentsToGroupCommandHandler> logger)
     {
         _groupRepository = groupRepository;
         _organizationUserRepository = organizationUserRepository;
+        _licenseReadRepository = licenseReadRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -45,10 +48,19 @@ public class AddStudentsToGroupCommandHandler : IRequestHandler<AddStudentsToGro
             throw new NotFoundException($"Some student IDs are invalid: {string.Join(", ", missingIds)}");
         }
 
+        var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+            organizationId: group.OrganizationId,
+            subscriptionOrderId: null,
+            cancellationToken);
+
         var invalidUsers = orgUsers
-            .Where(ou => ou.OrganizationId != group.OrganizationId
-                         || ou.OrganizationRole != OrganizationRole.Student
-                         || !ou.IsActive)
+            .Where(ou =>
+            {
+                var isActive = activeOrgUserIds.Contains(ou.Id);
+                return ou.OrganizationId != group.OrganizationId
+                       || ou.OrganizationRole != OrganizationRole.Student
+                       || !isActive;
+            })
             .ToList();
 
         if (invalidUsers.Any())
