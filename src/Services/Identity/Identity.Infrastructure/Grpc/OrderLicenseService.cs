@@ -348,7 +348,7 @@ public class OrderLicenseService : IOrderLicenseService
 
     public async Task<LicenseAssignmentResultDto> ActivateReservedLicenseAsync(
         int organizationId,
-        string userEmail,
+        string organizationUserId,
         string licenseType,
         int subscriptionOrderId,
         CancellationToken cancellationToken = default)
@@ -357,12 +357,12 @@ public class OrderLicenseService : IOrderLicenseService
         {
             _logger.LogInformation(
                 "Activating reserved {LicenseType} license for {UserEmail} in organization {OrganizationId}, subscription {SubscriptionOrderId}",
-                licenseType, userEmail, organizationId, subscriptionOrderId);
+                licenseType, organizationUserId, organizationId, subscriptionOrderId);
 
             var request = new ActivateReservedLicenseRequest
             {
                 OrganizationId = organizationId,
-                UserEmail = userEmail,
+                OrganizationUserId = organizationUserId,
                 LicenseType = licenseType,
                 SubscriptionOrderId = subscriptionOrderId
             };
@@ -374,23 +374,23 @@ public class OrderLicenseService : IOrderLicenseService
             if (response.Success)
             {
                 _logger.LogInformation(
-                    "Successfully activated reserved license {LicenseAssignmentId} for {UserEmail}",
-                    response.LicenseAssignmentId, userEmail);
+                    "Successfully activated reserved license {LicenseAssignmentId} for {organizationUserId}",
+                    response.LicenseAssignmentId, organizationUserId);
 
                 return LicenseAssignmentResultDto.CreateSuccess(response.LicenseAssignmentId);
             }
             else
             {
                 _logger.LogWarning(
-                    "Failed to activate reserved license for {UserEmail}: {ErrorMessage}",
-                    userEmail, response.ErrorMessage);
+                    "Failed to activate reserved license for {organizationUserId}: {ErrorMessage}",
+                    organizationUserId, response.ErrorMessage);
 
                 return LicenseAssignmentResultDto.CreateFailure(response.ErrorMessage);
             }
         }
         catch (RpcException ex)
         {
-            _logger.LogError(ex, "gRPC error activating reserved license for {UserEmail}", userEmail);
+            _logger.LogError(ex, "gRPC error activating reserved license for {organizationUserId}", organizationUserId);
             return LicenseAssignmentResultDto.CreateFailure($"Failed to activate reserved license: {ex.Status.Detail}");
         }
     }

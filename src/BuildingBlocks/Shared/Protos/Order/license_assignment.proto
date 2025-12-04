@@ -148,7 +148,7 @@ message GrpcLicenseAssignmentDetail {
     int32 organizationId = 4;
     string organizationName = 5;
     google.protobuf.StringValue organizationImageUrl = 6;
-    string userId = 7;
+    string organization_user_id = 7;
     google.protobuf.Timestamp assignedAt = 8;
     google.protobuf.Timestamp revokedAt = 9;
     string status = 10;
@@ -237,7 +237,7 @@ message ReserveLicenseByEmailResponse {
 
 message ActivateReservedLicenseRequest {
     int32 organization_id = 1;
-    string user_email = 2;
+    string organization_user_id = 2;
     string license_type = 3;
     int32 subscription_order_id = 4;
 }

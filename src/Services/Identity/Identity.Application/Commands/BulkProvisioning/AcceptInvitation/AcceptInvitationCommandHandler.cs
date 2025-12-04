@@ -141,7 +141,7 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
         // 8. Activate reserved license (Pending -> Active) or create new if not reserved
         var licenseAssignment = await _orderLicenseService.ActivateReservedLicenseAsync(
             invitation.OrganizationId,
-            user.Email!,
+            existingOrgUser.Id.ToString(),
             invitation.LicenseType,
             subscriptionOrderId,
             cancellationToken);
