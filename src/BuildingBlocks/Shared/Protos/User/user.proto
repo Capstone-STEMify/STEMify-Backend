@@ -67,6 +67,11 @@ service GrpcUser{
             get: "/api/organization-users/{organization_user_id}"
         };
     }
+    rpc GetOrganizationUsersByUserId (GetOrganizationUsersByUserIdRequest) returns (PagedOrganizationUserList) {
+        option (google.api.http) = {
+            get: "/api/users/{user_id}/organizations"
+        };
+    }
 }
 
 message GrpcUserResponse {
@@ -205,6 +210,12 @@ message GetOrganizationUsersRequest {
 
 message GetOrganizationUserByIdRequest {
     string organization_user_id = 1;
+}
+
+message GetOrganizationUsersByUserIdRequest {
+    string user_id = 1;
+    int32 page_number = 2;
+    int32 page_size = 3;
 }
 
 message OrganizationUserInfo {

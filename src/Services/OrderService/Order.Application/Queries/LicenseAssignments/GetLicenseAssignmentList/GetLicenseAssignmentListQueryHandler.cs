@@ -36,11 +36,27 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
         {
             var search = request.Search?.ToLower();
 
+            List<string>? organizationUserIdsForUser = null;
+            if (!string.IsNullOrWhiteSpace(request.UserId) &&
+                Guid.TryParse(request.UserId, out var userId))
+            {
+                var orgUsers = await _grpcUserClient.GetOrganizationUsersByUserIdAsync(
+                    userId,
+                    cancellationToken);
+
+                organizationUserIdsForUser = orgUsers.Items
+                    .Select(u => u.OrganizationUserId)
+                    .Where(id => !string.IsNullOrWhiteSpace(id))
+                    .Distinct()
+                    .ToList();
+            }
+
             Expression<Func<LicenseAssignment, bool>> predicate = c =>
                 (string.IsNullOrEmpty(search) || c.OrganizationUserId.Contains(search)) &&
                 (!request.Status.HasValue || c.Status == request.Status.Value) &&
                 (!request.Type.HasValue || c.LicenseType == request.Type.Value) &&
-                (string.IsNullOrEmpty(request.UserId) || c.OrganizationUserId == request.UserId) &&
+                (organizationUserIdsForUser == null ||
+                 organizationUserIdsForUser.Contains(c.OrganizationUserId)) &&
                 (!request.OrganizationSubscriptionOrderId.HasValue || c.OrganizationSubscriptionOrderId == request.OrganizationSubscriptionOrderId.Value);
 
             Expression<Func<LicenseAssignment, object>>? sortExpression =
@@ -89,9 +105,9 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
                         
                         if (orgUserResponse != null && !string.IsNullOrWhiteSpace(orgUserResponse.UserId))
                         {
-                            if (Guid.TryParse(orgUserResponse.UserId, out var userId))
+                            if (Guid.TryParse(orgUserResponse.UserId, out var userIds))
                             {
-                                user = await _userCacheService.GetByIdAsync(userId, cancellationToken);
+                                user = await _userCacheService.GetByIdAsync(userIds, cancellationToken);
                             }
                         }
                     }

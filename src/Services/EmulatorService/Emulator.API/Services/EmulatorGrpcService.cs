@@ -93,7 +93,6 @@ namespace Emulator.API.Services
         {
             try
             {
-                // Phase 4 CQRS: Query with template resolution support
                 var result = await _emulationService.GetEmulationByIdAsync(
                     request.EmulationId,
                     request.IncludeTemplates,
