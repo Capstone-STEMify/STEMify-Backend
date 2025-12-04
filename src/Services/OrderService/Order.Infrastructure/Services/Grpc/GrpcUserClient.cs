@@ -77,6 +77,32 @@ namespace Order.Infrastructure.Services.Grpc
             }
         }
 
+        public async Task<OrganizationUserInfo> GetOrganizationUserByIdAsync(
+            Guid organizationUserId,
+            CancellationToken cancellationToken = default)
+        {
+           try
+            {
+                var request = new GetOrganizationUserByIdRequest 
+                { 
+                    OrganizationUserId = organizationUserId.ToString() 
+                };
+                
+                var response = await _client.GetOrganizationUserByIdAsync(request, cancellationToken: cancellationToken);
+
+                if (response == null)
+                {
+                   throw new NotFoundException("Organization user not found");
+                }
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
+        }
+
         public async Task<IReadOnlyList<OrganizationAdminInfo>> GetOrganizationAdminsAsync(
             int organizationId,
             CancellationToken cancellationToken = default)

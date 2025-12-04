@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
+using Order.Application.Common.Interfaces.Grpc;
 using Order.Domain.Entities;
 using Shared.Protos.Order;
 using Shared.Protos.User;
@@ -16,11 +17,16 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
     {
         private readonly IOrderUnitOfWork _unitOfWork;
         private readonly IUserCacheService _userCacheService;
+        private readonly IGrpcUserClient _grpcUserClient;
 
-        public GetLicenseAssignmentListQueryHandler(IOrderUnitOfWork unitOfWork, IUserCacheService userCacheService)
+        public GetLicenseAssignmentListQueryHandler(
+            IOrderUnitOfWork unitOfWork, 
+            IUserCacheService userCacheService,
+            IGrpcUserClient grpcUserClient)
         {
             _unitOfWork = unitOfWork;
             _userCacheService = userCacheService;
+            _grpcUserClient = grpcUserClient;
         }
 
         public async Task<GrpcPagedLicenseAssignmentResponse> Handle(
@@ -73,9 +79,25 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
             foreach (var item in paged.Items)
             {
                 GrpcUserResponse? user = null;
-                if (Guid.TryParse(item.OrganizationUserId, out var userGuid))
+                if (Guid.TryParse(item.OrganizationUserId, out var organizationUserId))
                 {
-                    user = await _userCacheService.GetByIdAsync(userGuid, cancellationToken);
+                    try
+                    {
+                        var orgUserResponse = await _grpcUserClient.GetOrganizationUserByIdAsync(
+                            organizationUserId, 
+                            cancellationToken);
+                        
+                        if (orgUserResponse != null && !string.IsNullOrWhiteSpace(orgUserResponse.UserId))
+                        {
+                            if (Guid.TryParse(orgUserResponse.UserId, out var userId))
+                            {
+                                user = await _userCacheService.GetByIdAsync(userId, cancellationToken);
+                            }
+                        }
+                    }
+                    catch
+                    {
+                    }
                 }
 
                 var licenseAssignment = new GrpcLicenseAssignmentDetail
@@ -86,7 +108,7 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
                     OrganizationImageUrl = item.OrganizationSubscriptionOrder.Organization.ImageUrl,
                     OrganizationName = item.OrganizationSubscriptionOrder.Organization.Name,
                     PlanName = item.OrganizationSubscriptionOrder.PlanName,
-                    UserId = item.OrganizationUserId,
+                    OrganizationUserId = item.OrganizationUserId,
                     Status = item.Status.ToString(),
                     Type = item.LicenseType.ToString(),
                     AssignedAt = Timestamp.FromDateTimeOffset(item.AssignedAt),

@@ -177,7 +177,7 @@ namespace Order.API.Services
             var command = new ActivateReservedLicenseCommand
             {
                 OrganizationId = request.OrganizationId,
-                UserEmail = request.UserEmail,
+                OrganizationUserId = request.OrganizationUserId,
                 LicenseType = request.LicenseType,
                 SubscriptionOrderId = request.SubscriptionOrderId
             };

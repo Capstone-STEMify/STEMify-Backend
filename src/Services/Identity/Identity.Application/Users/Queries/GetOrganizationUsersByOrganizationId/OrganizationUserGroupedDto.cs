@@ -23,7 +23,8 @@ public class SubscriptionInfoDto
     public int? SubscriptionOrderId { get; set; }
     public bool IsActive { get; set; }
     public DateTime JoinedAt { get; set; }
-    public string? ClassId { get; set; }
+    public string? GroupName { get; set; }
+    public string? GroupCode { get; set; }
     
     public string? Bio { get; set; }
     public DateTime? StudentDateOfBirth { get; set; }

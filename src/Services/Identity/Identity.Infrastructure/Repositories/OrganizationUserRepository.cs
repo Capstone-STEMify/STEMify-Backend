@@ -10,9 +10,17 @@ namespace Identity.Infrastructure.Repositories;
 
 public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext, OrganizationUser, Guid>, IOrganizationUserRepository
 {
-    public OrganizationUserRepository(ApplicationDbContext dbContext, ISieveProcessor sieveProcessor)
+    private readonly ApplicationDbContext _dbContext;
+    private readonly IOrganizationUserLicenseReadRepository _licenseReadRepository;
+
+    public OrganizationUserRepository(
+        ApplicationDbContext dbContext, 
+        ISieveProcessor sieveProcessor,
+        IOrganizationUserLicenseReadRepository licenseReadRepository)
         : base(dbContext, sieveProcessor)
     {
+        _dbContext = dbContext;
+        _licenseReadRepository = licenseReadRepository;
     }
 
     public async Task<OrganizationUser?> GetByUserAndOrganizationAsync(
@@ -33,11 +41,13 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
         int organizationId,
         CancellationToken cancellationToken = default)
     {
-        return await DbSet
-            .AnyAsync(ou => ou.UserId == userId
-                && ou.OrganizationId == organizationId
-                && ou.IsActive,
-                cancellationToken);
+        var orgUser = await GetByUserAndOrganizationAsync(userId, organizationId, cancellationToken);
+        if (orgUser == null)
+            return false;
+
+        return await _licenseReadRepository.IsOrganizationUserActiveAsync(
+            orgUser.Id,
+            cancellationToken);
     }
 
    
@@ -51,7 +61,15 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
             .Where(ou => ou.UserId == userId);
 
         if (activeOnly)
-            query = query.Where(ou => ou.IsActive);
+        {
+            // Get active OrganizationUserIds from license projections
+            var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+                organizationId: null,
+                subscriptionOrderId: null,
+                cancellationToken);
+            
+            query = query.Where(ou => activeOrgUserIds.Contains(ou.Id));
+        }
 
         return await query
             .OrderByDescending(ou => ou.JoinedAt)
@@ -71,7 +89,15 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
             .Where(ou => ou.OrganizationId == organizationId);
 
         if (activeOnly)
-            query = query.Where(ou => ou.IsActive);
+        {
+            // Get active OrganizationUserIds from license projections for this organization
+            var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+                organizationId: organizationId,
+                subscriptionOrderId: null,
+                cancellationToken);
+            
+            query = query.Where(ou => activeOrgUserIds.Contains(ou.Id));
+        }
 
         return await query
             .OrderByDescending(ou => ou.JoinedAt)
@@ -86,12 +112,14 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
         int organizationId,
         CancellationToken cancellationToken = default)
     {
-        return await DbSet
-            .AnyAsync(ou => ou.UserId == userId
-                && ou.OrganizationId == organizationId
-                && ou.OrganizationRole == OrganizationRole.OrganizationAdmin
-                && ou.IsActive,
-                cancellationToken);
+        var orgUser = await GetByUserAndOrganizationAsync(userId, organizationId, cancellationToken);
+        if (orgUser == null || orgUser.OrganizationRole != OrganizationRole.OrganizationAdmin)
+            return false;
+
+        // Check if OrganizationUser has any active license
+        return await _licenseReadRepository.IsOrganizationUserActiveAsync(
+            orgUser.Id,
+            cancellationToken);
     }
 
    
@@ -103,7 +131,15 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
         var query = DbSet.Where(ou => ou.OrganizationId == organizationId);
 
         if (activeOnly)
-            query = query.Where(ou => ou.IsActive);
+        {
+            // Get active OrganizationUserIds from license projections for this organization
+            var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+                organizationId: organizationId,
+                subscriptionOrderId: null,
+                cancellationToken);
+            
+            query = query.Where(ou => activeOrgUserIds.Contains(ou.Id));
+        }
 
         return await query.CountAsync(cancellationToken);
     }
@@ -113,11 +149,17 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
         OrganizationRole role,
         CancellationToken cancellationToken = default)
     {
+        // Get active OrganizationUserIds from license projections for this organization
+        var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+            organizationId: organizationId,
+            subscriptionOrderId: null,
+            cancellationToken);
+
         return await DbSet
             .Include(ou => ou.User)
             .Where(ou => ou.OrganizationId == organizationId
                 && ou.OrganizationRole == role
-                && ou.IsActive)
+                && activeOrgUserIds.Contains(ou.Id))
             .ToListAsync(cancellationToken);
     }
 
@@ -125,11 +167,17 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
         int organizationId,
         CancellationToken cancellationToken = default)
     {
+        // Get active OrganizationUserIds from license projections for this organization
+        var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+            organizationId: organizationId,
+            subscriptionOrderId: null,
+            cancellationToken);
+
         return await DbSet
             .Include(ou => ou.User)
             .Where(ou => ou.OrganizationId == organizationId
                 && ou.OrganizationRole == OrganizationRole.OrganizationAdmin
-                && ou.IsActive)
+                && activeOrgUserIds.Contains(ou.Id))
             .ToListAsync(cancellationToken);
     }
 
@@ -138,8 +186,15 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
         int organizationId,
         CancellationToken cancellationToken = default)
     {
+        // Get active OrganizationUserIds from license projections for this organization
+        var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+            organizationId: organizationId,
+            subscriptionOrderId: null,
+            cancellationToken);
+
         return await DbSet
-            .CountAsync(ou => ou.OrganizationId == organizationId && ou.IsActive,
+            .CountAsync(ou => ou.OrganizationId == organizationId 
+                           && activeOrgUserIds.Contains(ou.Id),
                 cancellationToken);
     }
 
@@ -155,9 +210,15 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
         int pageSize = 20,
         CancellationToken cancellationToken = default)
     {
+        // Get active OrganizationUserIds from license projections
+        var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+            organizationId: null,
+            subscriptionOrderId: subscriptionOrderId,
+            cancellationToken);
+
         var query = DbSet
             .Include(ou => ou.User)
-            .Where(ou => ou.IsActive);
+            .Where(ou => activeOrgUserIds.Contains(ou.Id));
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -231,7 +292,15 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
             .Where(ou => ou.OrganizationId == organizationId);
 
         if (activeOnly)
-            query = query.Where(ou => ou.IsActive);
+        {
+            // Get active OrganizationUserIds from license projections for this organization
+            var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+                organizationId: organizationId,
+                subscriptionOrderId: null,
+                cancellationToken);
+            
+            query = query.Where(ou => activeOrgUserIds.Contains(ou.Id));
+        }
 
         var totalCount = await query
             .Select(ou => ou.UserId)
@@ -260,10 +329,19 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
 
         var query = DbSet
             .Include(ou => ou.User)
+            .Include(ou => ou.Group)
             .Where(ou => ou.OrganizationId == organizationId && userIds.Contains(ou.UserId));
 
         if (activeOnly)
-            query = query.Where(ou => ou.IsActive);
+        {
+            // Get active OrganizationUserIds from license projections for this organization
+            var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+                organizationId: organizationId,
+                subscriptionOrderId: null,
+                cancellationToken);
+            
+            query = query.Where(ou => activeOrgUserIds.Contains(ou.Id));
+        }
 
         return await query
             .OrderByDescending(ou => ou.JoinedAt)
@@ -281,7 +359,15 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
                       && ou.OrganizationRole == OrganizationRole.Student);
 
         if (activeOnly)
-            query = query.Where(ou => ou.IsActive);
+        {
+            // Get active OrganizationUserIds from license projections
+            var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+                organizationId: null,
+                subscriptionOrderId: null,
+                cancellationToken);
+            
+            query = query.Where(ou => activeOrgUserIds.Contains(ou.Id));
+        }
 
         return await query
             .OrderBy(ou => ou.User.Email)
@@ -298,7 +384,15 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
                       && ou.OrganizationRole == OrganizationRole.Student);
 
         if (activeOnly)
-            query = query.Where(ou => ou.IsActive);
+        {
+            // Get active OrganizationUserIds from license projections
+            var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+                organizationId: null,
+                subscriptionOrderId: null,
+                cancellationToken);
+            
+            query = query.Where(ou => activeOrgUserIds.Contains(ou.Id));
+        }
 
         return await query.CountAsync(cancellationToken);
     }
@@ -317,7 +411,15 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
                       && ou.OrganizationRole == OrganizationRole.Student);
 
         if (activeOnly)
-            query = query.Where(ou => ou.IsActive);
+        {
+            // Get active OrganizationUserIds from license projections
+            var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+                organizationId: null,
+                subscriptionOrderId: null,
+                cancellationToken);
+            
+            query = query.Where(ou => activeOrgUserIds.Contains(ou.Id));
+        }
 
         var counts = await query
             .GroupBy(ou => ou.GroupId!.Value)
@@ -342,7 +444,15 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
                       && ou.OrganizationRole == OrganizationRole.Student);
 
         if (activeOnly)
-            query = query.Where(ou => ou.IsActive);
+        {
+            // Get active OrganizationUserIds from license projections
+            var activeOrgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+                organizationId: null,
+                subscriptionOrderId: null,
+                cancellationToken);
+            
+            query = query.Where(ou => activeOrgUserIds.Contains(ou.Id));
+        }
 
         var students = await query.ToListAsync(cancellationToken);
 
@@ -365,6 +475,46 @@ public class OrganizationUserRepository : EfRepositoryBase<ApplicationDbContext,
         return await DbSet
             .Include(ou => ou.User)
             .Where(ou => ids.Contains(ou.Id))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<OrganizationUser>> GetBySubscriptionOrderIdAsync(
+        int subscriptionOrderId,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default)
+    {
+        HashSet<Guid> orgUserIds;
+        
+        if (activeOnly)
+        {
+            // Get active OrganizationUserIds from license projections for this subscription
+            orgUserIds = await _licenseReadRepository.GetActiveOrganizationUserIdsAsync(
+                organizationId: null,
+                subscriptionOrderId: subscriptionOrderId,
+                cancellationToken);
+        }
+        else
+        {
+            // If not activeOnly, get all OrganizationUsers that have any license in this subscription
+            var allOrgUserIds = await _dbContext.OrganizationUserLicenseReadModels
+                .AsNoTracking()
+                .Where(p => p.SubscriptionOrderId == subscriptionOrderId)
+                .Select(p => p.OrganizationUserId)
+                .Distinct()
+                .ToListAsync(cancellationToken);
+            
+            orgUserIds = allOrgUserIds.ToHashSet();
+        }
+
+        if (orgUserIds.Count == 0)
+            return new List<OrganizationUser>();
+
+        var query = DbSet
+            .Include(ou => ou.User)
+            .Where(ou => orgUserIds.Contains(ou.Id));
+
+        return await query
+            .OrderByDescending(ou => ou.JoinedAt)
             .ToListAsync(cancellationToken);
     }
 

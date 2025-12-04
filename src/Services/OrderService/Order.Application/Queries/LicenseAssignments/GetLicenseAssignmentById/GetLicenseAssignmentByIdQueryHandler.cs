@@ -44,7 +44,7 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentById
             {
                 Id = licenseAssignment.Id,
                 OrganizationSubscriptionOrderId = licenseAssignment.OrganizationSubscriptionOrderId,
-                UserId = licenseAssignment.OrganizationUserId,
+                OrganizationUserId = licenseAssignment.OrganizationUserId,
                 Status = licenseAssignment.Status.ToString(),
                 Type = licenseAssignment.LicenseType.ToString(),
                 AssignedAt = Timestamp.FromDateTimeOffset(new DateTimeOffset(licenseAssignment.AssignedAt)),

@@ -321,8 +321,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                             organizationRole: row.Role,
                             licenseType: licenseType,
                             licenseAssignmentId: null,
-                            subscriptionOrderId: subscriptionOrderIdToUse,
-                            classId: row.ClassId);
+                            subscriptionOrderId: subscriptionOrderIdToUse);
 
                         await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
                         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -343,7 +342,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
 
                     var targetGroup = await GetOrCreateGroupAsync(
                         row.GroupCode,
-                        row.ClassId,
+                        row.GroupName,
                         row.Grade,
                         organizationCode,
                         organizationId,
@@ -369,7 +368,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                         fullName: row.FullName,
                         firstName: row.FirstName,
                         lastName: row.LastName,
-                        classId: row.ClassId,
+                        groupName: row.GroupName,
                         externalId: row.ExternalId,
                         subscriptionOrderId: subscriptionOrderIdToUse,
                         expirationDays: 30,
@@ -538,7 +537,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
 
     private async Task<GroupEntity?> GetOrCreateGroupAsync(
         string? requestedGroupCode,
-        string? classId,
+        string? groupName,
         GroupGrade? grade,
         string organizationCode,
         int organizationId,
@@ -560,22 +559,27 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
 
         if (existingGroup != null)
         {
+            if (!string.IsNullOrWhiteSpace(groupName) &&
+                !string.Equals(existingGroup.Name, groupName.Trim(), StringComparison.Ordinal))
+            {
+                existingGroup.UpdateInfo(groupName.Trim(), existingGroup.Description);
+            }
             groupCache[finalCode] = existingGroup;
             return existingGroup;
         }
 
-        var groupName = !string.IsNullOrWhiteSpace(classId)
-            ? classId!.Trim()
+        var finalName = !string.IsNullOrWhiteSpace(groupName)
+            ? groupName!.Trim()
             : requestedGroupCode.Trim();
 
-        if (string.IsNullOrWhiteSpace(groupName))
+        if (string.IsNullOrWhiteSpace(finalName))
         {
-            groupName = finalCode;
+            finalName = finalCode;
         }
 
         var newGroup = GroupEntity.Create(
             organizationId,
-            groupName,
+            finalName,
             requestedBy,
             description: null,
             code: finalCode,
@@ -646,7 +650,7 @@ public class CsvInvitationRowData
     public string? FirstName { get; set; }
     public string? LastName { get; set; }
     public string? FullName { get; set; }
-    public string? ClassId { get; set; }
+    public string? GroupName { get; set; }
     public string? ExternalId { get; set; }
     public string? GroupCode { get; set; }
     public GroupGrade? Grade { get; set; }

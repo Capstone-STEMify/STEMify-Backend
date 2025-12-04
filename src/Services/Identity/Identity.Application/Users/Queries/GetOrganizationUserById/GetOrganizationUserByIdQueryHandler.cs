@@ -3,6 +3,7 @@ using Identity.Application.ReadModels;
 using Identity.Domain.Enums;
 using Identity.Application.Users.Queries.GetOrganizationUsersByOrganizationId;
 using MediatR;
+using Shared.Enums;
 
 namespace Identity.Application.Users.Queries.GetOrganizationUserById;
 
@@ -39,9 +40,16 @@ public sealed class GetOrganizationUserByIdQueryHandler
             ? user.FullName
             : $"{user.FirstName} {user.LastName}".Trim();
 
-        var licenseProjection = await _licenseReadRepository.GetByOrganizationUserIdAsync(
+
+        var licenseAssignments = await _licenseReadRepository.GetByOrganizationUserIdAsync(
             orgUser.Id,
             cancellationToken);
+
+        var matchingLicense = licenseAssignments.FirstOrDefault(l => 
+            l.Status == LicenseAssignmentStatus.Active && 
+            l.LicenseType.Equals(orgUser.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase));
+
+        var isActive = matchingLicense?.Status == LicenseAssignmentStatus.Active;
 
         var dto = new OrganizationUserGroupedDto
         {
@@ -59,12 +67,13 @@ public sealed class GetOrganizationUserByIdQueryHandler
                     OrganizationUserId = orgUser.Id,
                     OrganizationId = orgUser.OrganizationId,
                     OrganizationRole = orgUser.OrganizationRole.ToString(),
-                    LicenseType = ResolveLicenseType(orgUser.OrganizationRole, licenseProjection),
-                    LicenseAssignmentId = null,
-                    SubscriptionOrderId = ResolveSubscriptionId(orgUser.OrganizationRole, licenseProjection),
-                    IsActive = orgUser.IsActive,
+                    LicenseType = orgUser.OrganizationRole.ToString(),
+                    LicenseAssignmentId = matchingLicense?.LicenseAssignmentId.ToString(),
+                    SubscriptionOrderId = matchingLicense?.SubscriptionOrderId,
+                    IsActive = isActive,
                     JoinedAt = orgUser.JoinedAt,
-                    ClassId = orgUser.ClassId,
+                    GroupName = orgUser.Group != null ? orgUser.Group.Name : null,
+                    GroupCode = orgUser.Group != null ? orgUser.Group.Code : null,
                     Bio = orgUser.Bio,
                     StudentDateOfBirth = orgUser.StudentDateOfBirth,
                     StudentMajor = orgUser.StudentMajor,
@@ -76,32 +85,6 @@ public sealed class GetOrganizationUserByIdQueryHandler
         return dto;
     }
 
-    private static string ResolveLicenseType(
-        OrganizationRole role,
-        OrganizationUserLicenseReadModel? projection)
-    {
-        // License type is still aligned with organization role; projection is used
-        // mainly for subscription identifiers and active flags.
-        return role.ToString();
-    }
-
-    private static int? ResolveSubscriptionId(
-        OrganizationRole role,
-        OrganizationUserLicenseReadModel? projection)
-    {
-        if (projection is null)
-        {
-            return null;
-        }
-
-        return role switch
-        {
-            OrganizationRole.Student => projection.ActiveStudentSubscriptionOrderId,
-            OrganizationRole.Teacher => projection.ActiveTeacherSubscriptionOrderId,
-            OrganizationRole.OrganizationAdmin => projection.ActiveAdminSubscriptionOrderId,
-            _ => null
-        };
-    }
 }
 
 

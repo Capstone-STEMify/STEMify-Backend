@@ -114,6 +114,7 @@ public class EmulationRepository : IEmulationRepository
     public async Task<bool> UpdateAsync(Emulation emulation)
     {
         emulation.UpdatedAt = DateTime.UtcNow;
+        
         var result = await _emulations.ReplaceOneAsync(
             e => e.EmulationId == emulation.EmulationId,
             emulation

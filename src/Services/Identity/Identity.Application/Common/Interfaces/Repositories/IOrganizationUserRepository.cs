@@ -131,6 +131,15 @@ public interface IOrganizationUserRepository : IRepositoryBaseAsync<Organization
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Get organization users by subscription order ID
+    /// Uses license read model to find matching OrganizationUserIds, then fetches OrganizationUsers
+    /// </summary>
+    Task<List<OrganizationUser>> GetBySubscriptionOrderIdAsync(
+        int subscriptionOrderId,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Update multiple organization users (for batch operations)
     /// </summary>
     Task UpdateRangeAsync(

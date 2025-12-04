@@ -402,7 +402,6 @@ public class AuthorizationController : ControllerBase
                 Claims.Role
             );
 
-            // Override the user claims present in the principal in case they changed since the authorization code was issued
             identity
                 .SetClaim(Claims.Subject, await _userManager.GetUserIdAsync(user))
                 .SetClaim(Claims.Email, await _userManager.GetEmailAsync(user))
@@ -411,9 +410,7 @@ public class AuthorizationController : ControllerBase
                 .SetClaim(Claims.GivenName, user.FirstName)
                 .SetClaim(Claims.FamilyName, user.LastName)
                 .SetClaim("user_type", user.Role.ToString().ToLowerInvariant())
-                .SetClaim("platform_role", user.Role.ToString()); // NEW: Platform-level role (Admin/Staff/Member)
-
-            // NEW: Add organizations claim with all subscriptions
+                .SetClaim("platform_role", user.Role.ToString()); 
             var organizationsJson = await _organizationClaimsBuilder.BuildOrganizationsClaimAsync(user.Id);
             identity.SetClaim("organizations", organizationsJson);
 
@@ -590,9 +587,8 @@ public class AuthorizationController : ControllerBase
                 .SetClaim(Claims.GivenName, user.FirstName)
                 .SetClaim(Claims.FamilyName, user.LastName)
                 .SetClaim("user_type", user.Role.ToString().ToLowerInvariant())
-                .SetClaim("platform_role", user.Role.ToString()); // NEW: Platform-level role
+                .SetClaim("platform_role", user.Role.ToString()); 
 
-            // NEW: Add organizations claim
             var organizationsJson = await _organizationClaimsBuilder.BuildOrganizationsClaimAsync(user.Id);
             identity.SetClaim("organizations", organizationsJson);
 

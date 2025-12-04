@@ -60,6 +60,7 @@ message GetGroupListRequest {
     bool include_archived = 2;
     int32 page_number = 3;
     int32 page_size = 4;
+    int32 grade = 5;
 }
 
 message GroupListItem {

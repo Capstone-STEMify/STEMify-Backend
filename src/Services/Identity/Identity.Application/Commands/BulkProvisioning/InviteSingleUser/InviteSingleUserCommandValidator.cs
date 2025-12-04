@@ -48,10 +48,10 @@ public class InviteSingleUserCommandValidator : AbstractValidator<InviteSingleUs
             .WithMessage("Full name must not exceed 200 characters")
             .When(x => !string.IsNullOrEmpty(x.FullName));
 
-        RuleFor(x => x.ClassId)
+        RuleFor(x => x.GroupName)
             .MaximumLength(100)
-            .WithMessage("Class ID must not exceed 100 characters")
-            .When(x => !string.IsNullOrEmpty(x.ClassId));
+            .WithMessage("GroupName must not exceed 100 characters")
+            .When(x => !string.IsNullOrEmpty(x.GroupName));
 
         RuleFor(x => x.ExternalId)
             .MaximumLength(100)

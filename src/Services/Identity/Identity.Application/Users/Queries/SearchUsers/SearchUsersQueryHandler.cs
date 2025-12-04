@@ -3,6 +3,7 @@ using Identity.Application.Common.Models;
 using Identity.Application.Common.Models.Users;
 using Identity.Domain.Entities;
 using MediatR;
+using Shared.Enums;
 
 namespace Identity.Application.Users.Queries.SearchUsers;
 
@@ -24,33 +25,42 @@ public class SearchUsersQueryHandler : IRequestHandler<SearchUsersQuery, PagedRe
         var page = request.PageNumber <= 0 ? 1 : request.PageNumber;
         var size = request.PageSize <= 0 ? 20 : request.PageSize;
 
-        var baseQuery = await _organizationUserRepository.GetByOrganizationAsync(
-            request.OrganizationId,
-            activeOnly: true,
-            pageNumber: page,
-            pageSize: size,
-            cancellationToken);
-
-        // Optional filters by license/subscription are now applied via read model
-        IEnumerable<OrganizationUser> filtered = baseQuery;
-
-        if (request.SubscriptionOrderId.HasValue || !string.IsNullOrWhiteSpace(request.LicenseType))
+        List<OrganizationUser> baseQuery;
+        if (request.SubscriptionOrderId.HasValue)
         {
-            var licenseProjections = await _licenseReadRepository.GetByOrganizationIdAsync(
+            baseQuery = await _organizationUserRepository.GetBySubscriptionOrderIdAsync(
+                request.SubscriptionOrderId.Value,
+                activeOnly: true,
+                cancellationToken);
+        }
+        else
+        {
+            baseQuery = await _organizationUserRepository.GetByOrganizationAsync(
                 request.OrganizationId,
+                activeOnly: true,
+                pageNumber: 1,
+                pageSize: 10000,
+                cancellationToken);
+        }
+
+
+        IEnumerable<OrganizationUser> filtered = baseQuery;
+        var licenseByOrgUserId = new Dictionary<Guid, ReadModels.OrganizationUserLicenseReadModel>();
+        if (!string.IsNullOrWhiteSpace(request.LicenseType) && request.SubscriptionOrderId.HasValue)
+        {
+            var licenseProjections = await _licenseReadRepository.GetBySubscriptionOrderIdAsync(
+                request.SubscriptionOrderId.Value,
                 cancellationToken);
 
-            var orgUserIds = licenseProjections
-                .Where(p =>
-                    (!request.SubscriptionOrderId.HasValue ||
-                     p.ActiveStudentSubscriptionOrderId == request.SubscriptionOrderId ||
-                     p.ActiveTeacherSubscriptionOrderId == request.SubscriptionOrderId ||
-                     p.ActiveAdminSubscriptionOrderId == request.SubscriptionOrderId) &&
-                    (string.IsNullOrWhiteSpace(request.LicenseType) ||
-                     (string.Equals(request.LicenseType, "Student", StringComparison.OrdinalIgnoreCase) && p.HasActiveStudentLicense) ||
-                     (string.Equals(request.LicenseType, "Teacher", StringComparison.OrdinalIgnoreCase) && p.HasActiveTeacherLicense) ||
-                     (string.Equals(request.LicenseType, "OrganizationAdmin", StringComparison.OrdinalIgnoreCase) && p.HasActiveAdminLicense)))
-                .Select(p => p.Id)
+            var matchingLicenses = licenseProjections
+                .Where(p => p.Status == LicenseAssignmentStatus.Active &&
+                            string.Equals(p.LicenseType, request.LicenseType, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            licenseByOrgUserId = matchingLicenses
+    .GroupBy(l => l.OrganizationUserId)
+    .ToDictionary(g => g.Key, g => g.First());
+            var orgUserIds = matchingLicenses
+                .Select(p => p.OrganizationUserId)
                 .Distinct()
                 .ToHashSet();
 
@@ -68,11 +78,22 @@ public class SearchUsersQueryHandler : IRequestHandler<SearchUsersQuery, PagedRe
                 (ou.User.LastName != null && ou.User.LastName.ToLower().Contains(term)));
         }
 
-        var items = filtered.ToList();
-        var totalCount = items.Count;
 
-        var userSummaries = items.Select(ou => new UserSummaryDto
+        var filteredList = filtered.ToList();
+        var totalCount = filteredList.Count;
+
+        var items = filteredList
+            .Skip((page - 1) * size)
+            .Take(size)
+            .ToList();
+
+        var userSummaries = items.Select(ou => 
+        
         {
+            licenseByOrgUserId.TryGetValue(ou.Id, out var license);
+            return new UserSummaryDto
+        {
+             
             Id = ou.User.Id,
             Email = ou.User.Email ?? string.Empty,
             UserName = ou.User.UserName ?? string.Empty,
@@ -80,10 +101,11 @@ public class SearchUsersQueryHandler : IRequestHandler<SearchUsersQuery, PagedRe
             FirstName = ou.User.FirstName ?? string.Empty,
             LastName = ou.User.LastName ?? string.Empty,
             UserType = ou.User.Role.ToString(),
-            Status = ou.User.Status.ToString(),
+            Status = license?.Status.ToString() ?? ou.User.Status.ToString(),
             CreatedAt = ou.User.CreatedAt,
             LastLoginAt = ou.User.LastLoginAt,
-        });
+        };
+    });
 
         return new PagedResult<UserSummaryDto>(userSummaries, totalCount, page, size);
     }

@@ -24,38 +24,55 @@ namespace Identity.Infrastructure.Migrations
 
             modelBuilder.Entity("Identity.Application.ReadModels.OrganizationUserLicenseReadModel", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("LicenseAssignmentId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int?>("ActiveAdminSubscriptionOrderId")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("ActiveStudentSubscriptionOrderId")
-                        .HasColumnType("integer");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("LicenseAssignmentId"));
 
-                    b.Property<int?>("ActiveTeacherSubscriptionOrderId")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("HasActiveAdminLicense")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("HasActiveStudentLicense")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("HasActiveTeacherLicense")
-                        .HasColumnType("boolean");
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("LastUpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("LicenseType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<int>("OrganizationId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("OrganizationUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Pending");
+
+                    b.Property<int>("SubscriptionOrderId")
                         .HasColumnType("integer");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                    b.HasKey("LicenseAssignmentId");
+
+                    b.HasIndex("OrganizationId")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_OrganizationId");
+
+                    b.HasIndex("OrganizationUserId")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_OrganizationUserId");
+
+                    b.HasIndex("SubscriptionOrderId")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_SubscriptionOrderId");
+
+                    b.HasIndex("OrganizationUserId", "Status")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_OrgUserId_Status");
 
                     b.ToTable("OrganizationUserLicenseReadModels", (string)null);
                 });
@@ -407,11 +424,6 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasComment("User ID who accepted the invitation");
 
-                    b.Property<string>("ClassId")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasComment("Class ID from CSV");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasComment("Invitation creation timestamp");
@@ -437,6 +449,11 @@ namespace Identity.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasComment("Full name from CSV");
+
+                    b.Property<string>("GroupName")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasComment("Class ID from CSV");
 
                     b.Property<DateTime>("InvitedAt")
                         .HasColumnType("timestamp with time zone");
@@ -544,11 +561,6 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("character varying(500)")
                         .HasComment("User bio/description within this subscription");
 
-                    b.Property<string>("ClassId")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasComment("Class ID for students");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasComment("Record creation timestamp");
@@ -556,12 +568,6 @@ namespace Identity.Infrastructure.Migrations
                     b.Property<int?>("GroupId")
                         .HasColumnType("integer")
                         .HasComment("Group ID");
-
-                    b.Property<bool>("IsActive")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true)
-                        .HasComment("Whether the user is active in the organization");
 
                     b.Property<DateTime>("JoinedAt")
                         .HasColumnType("timestamp with time zone")
@@ -613,13 +619,6 @@ namespace Identity.Infrastructure.Migrations
 
                     b.HasIndex("UserId")
                         .HasDatabaseName("IX_OrganizationUsers_UserId");
-
-                    b.HasIndex("GroupId", "IsActive")
-                        .HasDatabaseName("IX_OrganizationUsers_GroupId_IsActive")
-                        .HasFilter("\"GroupId\" IS NOT NULL");
-
-                    b.HasIndex("OrganizationId", "IsActive")
-                        .HasDatabaseName("IX_OrganizationUsers_Organization_Active");
 
                     b.HasIndex("OrganizationId", "OrganizationRole")
                         .HasDatabaseName("IX_OrganizationUsers_Organization_Role");

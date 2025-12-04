@@ -457,7 +457,7 @@ public class InvitationGrpcService : GrpcInvitation.GrpcInvitationBase
                         FirstName = string.IsNullOrWhiteSpace(item.FirstName) ? null : item.FirstName,
                         LastName = string.IsNullOrWhiteSpace(item.LastName) ? null : item.LastName,
                         FullName = string.IsNullOrWhiteSpace(item.FullName) ? null : item.FullName,
-                        ClassId = string.IsNullOrWhiteSpace(item.ClassId) ? null : item.ClassId,
+                        GroupName = string.IsNullOrWhiteSpace(item.GroupName) ? null : item.GroupName,
                         ExternalId = string.IsNullOrWhiteSpace(item.ExternalId) ? null : item.ExternalId,
                         InvitedBy = requesterId,
                         SubscriptionOrderId = subscriptionOrderId,

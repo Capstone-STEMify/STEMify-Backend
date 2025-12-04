@@ -1,4 +1,5 @@
 using Identity.Domain.Entities;
+using Shared.Enums;
 
 namespace Identity.Application.Common.Interfaces.Services;
 
@@ -6,15 +7,15 @@ public interface IOrganizationUserLicenseProjectionService
 {
     Task ApplyLicenseCreatedOrUpdatedAsync(
         OrganizationUser organizationUser,
+        int licenseAssignmentId,
         string licenseType,
         int subscriptionOrderId,
-        bool isActive,
+        LicenseAssignmentStatus status,
+        DateTime assignedAt,
         CancellationToken cancellationToken = default);
 
     Task ApplyLicenseRevokedAsync(
-        OrganizationUser organizationUser,
-        string licenseType,
-        int subscriptionOrderId,
+        int licenseAssignmentId,
         CancellationToken cancellationToken = default);
 }
 

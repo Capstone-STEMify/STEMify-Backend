@@ -61,9 +61,7 @@ public class LicenseAssignmentRevokedEventConsumer : IConsumer<LicenseAssignment
             }
 
             await _licenseProjectionService.ApplyLicenseRevokedAsync(
-                orgUser,
-                @event.LicenseType,
-                @event.OrganizationSubscriptionOrderId,
+                @event.LicenseAssignmentId,
                 context.CancellationToken);
 
             _logger.LogInformation(
