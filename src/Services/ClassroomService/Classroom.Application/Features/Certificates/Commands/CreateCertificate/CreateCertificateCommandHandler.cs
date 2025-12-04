@@ -1,6 +1,8 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
 using Contracts.Abstractions.Services;
+using EventBus.Messages;
+using MassTransit;
 using MediatR;
 using Shared.DTOs.Cloudinary;
 using Shared.Protos.Classroom;
@@ -18,6 +20,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
         private readonly IUserCacheService _userCache;
         private readonly IPdfService _pdfService;
         private readonly ICloudinaryService _cloudinaryService;
+        private readonly IPublishEndpoint _publishEndpoint;
 
         public CreateCertificateCommandHandler(
             IClassroomUnitOfWork unitOfWork,
@@ -25,6 +28,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             IUserCacheService userCacheService,
             IPdfService pdfService,
             ICloudinaryService cloudinaryService,
+            IPublishEndpoint publishEndpoint,
             ICourseCacheService courseCache
         )
         {
@@ -34,6 +38,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             _userCache = userCacheService ?? throw new ArgumentNullException(nameof(userCacheService));
             _pdfService = pdfService ?? throw new ArgumentNullException(nameof(pdfService));
             _cloudinaryService = cloudinaryService ?? throw new ArgumentNullException(nameof(cloudinaryService));
+            _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
         }
 
         public async Task<GrpcCertificateResponse> Handle(
@@ -46,7 +51,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             string code;
             string description;
 
-            var user = await _userCache.GetByIdAsync(Guid.Parse(request.User.UserId), cancellationToken);
+            var user = await _userCache.GetByIdAsync(Guid.Parse(request.UserId), cancellationToken);
             if (user == null)
                 throw new ArgumentException("User not found.");
 
@@ -91,7 +96,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
 
             var verificationCode = GenerateVerificationCode(
                 request.CertificateType,
-                request.User.UserId,
+                request.UserId,
                 code,
                 issuedAt
             );
@@ -99,7 +104,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             // Create certificate entity
             var certificate = new Domain.Entities.Certificate
             {
-                UserId = Guid.Parse(request.User.UserId),
+                UserId = Guid.Parse(request.UserId),
                 UserName = user.Name,
                 Title = certificateName,
                 VerificationCode = verificationCode,
@@ -148,6 +153,20 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
 
             await _unitOfWork.Certificates.AddAsync(certificate, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            await _publishEndpoint.Publish(
+                new CertificateCreatedEvent
+                {
+                    StudentId = user.UserId,
+                    Name = user?.Name ?? "Unknown Student",
+                    Email = user?.Email ?? string.Empty,
+                    CertificateTitile = certificate.Title,
+                    CertificateUrl = certificate.CertificateUrl,
+                    CertificateType = request.CertificateType.ToString(),
+                    Code = certificate.VerificationCode
+                },
+                    cancellationToken
+                );
 
             return new GrpcCertificateResponse
             {
