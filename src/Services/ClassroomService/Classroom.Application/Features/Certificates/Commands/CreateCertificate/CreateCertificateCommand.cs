@@ -7,7 +7,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
 {
     public class CreateCertificateCommand : IRequest<GrpcCertificateResponse>
     {
-        public UserModel User { get; set; } = new UserModel();
+        public string UserId { get; set; } = string.Empty;
         public int? CourseEnrollmentId { get; set; }
         public int? CurriculumEnrollmentId { get; set; }
         public Domain.Enums.CertificateType CertificateType { get; set; }
