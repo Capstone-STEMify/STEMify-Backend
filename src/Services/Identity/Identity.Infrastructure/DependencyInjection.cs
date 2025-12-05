@@ -189,6 +189,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthorizationProcessingService, AuthorizationProcessingService>();
         services.AddScoped<ITokenExchangeService, TokenExchangeService>();
         services.AddScoped<IInvitationEmailService,InvitationEmailService>();
+        services.AddScoped<IOrganizationUserLicenseProjectionService, OrganizationUserLicenseProjectionService>();
 
         // External Authentication Services
         services.AddScoped<IExternalAuthenticationService, GoogleAuthenticationService>();
@@ -229,6 +230,7 @@ public static class DependencyInjection
         services.AddScoped<IBulkImportJobRepository, BulkImportJobRepository>();
         services.AddScoped<IInvitationRepository, InvitationRepository>();
         services.AddScoped<IOrganizationUserRepository, OrganizationUserRepository>();
+        services.AddScoped<IOrganizationUserLicenseReadRepository, OrganizationUserLicenseReadRepository>();
         services.AddScoped<IGroupRepository, GroupRepository>();
 
         // CSV Parser Service
@@ -272,6 +274,7 @@ public static class DependencyInjection
                 x.AddConsumer<LicenseAssignmentActivatedEventConsumer>();
                 x.AddConsumer<LicenseAssignmentRevokedEventConsumer>();
                 x.AddConsumer<LicenseAssignmentCreatedEventConsumer>();
+                x.AddConsumer<LicenseAssignmentDeletedEventConsumer>();
             }
 
             x.AddEntityFrameworkOutbox<ApplicationDbContext>(o =>
@@ -386,6 +389,20 @@ public static class DependencyInjection
                     cfg.ReceiveEndpoint("license-assignment-created", e =>
                     {
                         e.ConfigureConsumer<LicenseAssignmentCreatedEventConsumer>(context);
+
+                        e.UseMessageRetry(r => r.Exponential(
+                            retryLimit: 3,
+                            minInterval: TimeSpan.FromSeconds(1),
+                            maxInterval: TimeSpan.FromSeconds(10),
+                            intervalDelta: TimeSpan.FromSeconds(1)));
+
+                        e.PrefetchCount = 20;
+                        e.ConcurrentMessageLimit = 10;
+                    });
+
+                    cfg.ReceiveEndpoint("license-assignment-deleted", e =>
+                    {
+                        e.ConfigureConsumer<LicenseAssignmentDeletedEventConsumer>(context);
 
                         e.UseMessageRetry(r => r.Exponential(
                             retryLimit: 3,

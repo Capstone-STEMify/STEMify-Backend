@@ -9,6 +9,7 @@ public interface IGroupRepository : IRepositoryBaseAsync<Group, int>
     Task<List<Group>> GetByOrganizationAsync(
         int organizationId,
         bool includeArchived = false,
+        GroupGrade? grade = default,
         CancellationToken cancellationToken = default);
 
     Task<Group?> GetByIdWithStudentsAsync(

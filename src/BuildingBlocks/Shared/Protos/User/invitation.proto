@@ -109,7 +109,7 @@ message InviteUserItem {
     string first_name = 4; // Optional
     string last_name = 5; // Optional
     string full_name = 6; // Optional
-    string class_id = 7; // Optional
+    string group_name = 7; // Optional
     string external_id = 8; // Optional
     string subscription_order_id = 9; // Optional, int as string
     int32 expiration_days = 10; // Optional, default 30

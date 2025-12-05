@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
+using Order.Application.Common.Interfaces.Grpc;
 using Order.Domain.Entities;
 using Shared.Protos.Order;
 using Shared.Protos.User;
@@ -16,11 +17,16 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
     {
         private readonly IOrderUnitOfWork _unitOfWork;
         private readonly IUserCacheService _userCacheService;
+        private readonly IGrpcUserClient _grpcUserClient;
 
-        public GetLicenseAssignmentListQueryHandler(IOrderUnitOfWork unitOfWork, IUserCacheService userCacheService)
+        public GetLicenseAssignmentListQueryHandler(
+            IOrderUnitOfWork unitOfWork, 
+            IUserCacheService userCacheService,
+            IGrpcUserClient grpcUserClient)
         {
             _unitOfWork = unitOfWork;
             _userCacheService = userCacheService;
+            _grpcUserClient = grpcUserClient;
         }
 
         public async Task<GrpcPagedLicenseAssignmentResponse> Handle(
@@ -30,11 +36,27 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
         {
             var search = request.Search?.ToLower();
 
+            List<string>? organizationUserIdsForUser = null;
+            if (!string.IsNullOrWhiteSpace(request.UserId) &&
+                Guid.TryParse(request.UserId, out var userId))
+            {
+                var orgUsers = await _grpcUserClient.GetOrganizationUsersByUserIdAsync(
+                    userId,
+                    cancellationToken);
+
+                organizationUserIdsForUser = orgUsers.Items
+                    .Select(u => u.OrganizationUserId)
+                    .Where(id => !string.IsNullOrWhiteSpace(id))
+                    .Distinct()
+                    .ToList();
+            }
+
             Expression<Func<LicenseAssignment, bool>> predicate = c =>
                 (string.IsNullOrEmpty(search) || c.OrganizationUserId.Contains(search)) &&
                 (!request.Status.HasValue || c.Status == request.Status.Value) &&
                 (!request.Type.HasValue || c.LicenseType == request.Type.Value) &&
-                (string.IsNullOrEmpty(request.UserId) || c.OrganizationUserId == request.UserId) &&
+                (organizationUserIdsForUser == null ||
+                 organizationUserIdsForUser.Contains(c.OrganizationUserId)) &&
                 (!request.OrganizationSubscriptionOrderId.HasValue || c.OrganizationSubscriptionOrderId == request.OrganizationSubscriptionOrderId.Value);
 
             Expression<Func<LicenseAssignment, object>>? sortExpression =
@@ -73,9 +95,25 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
             foreach (var item in paged.Items)
             {
                 GrpcUserResponse? user = null;
-                if (Guid.TryParse(item.OrganizationUserId, out var userGuid))
+                if (Guid.TryParse(item.OrganizationUserId, out var organizationUserId))
                 {
-                    user = await _userCacheService.GetByIdAsync(userGuid, cancellationToken);
+                    try
+                    {
+                        var orgUserResponse = await _grpcUserClient.GetOrganizationUserByIdAsync(
+                            organizationUserId, 
+                            cancellationToken);
+                        
+                        if (orgUserResponse != null && !string.IsNullOrWhiteSpace(orgUserResponse.UserId))
+                        {
+                            if (Guid.TryParse(orgUserResponse.UserId, out var userIds))
+                            {
+                                user = await _userCacheService.GetByIdAsync(userIds, cancellationToken);
+                            }
+                        }
+                    }
+                    catch
+                    {
+                    }
                 }
 
                 var licenseAssignment = new GrpcLicenseAssignmentDetail
@@ -86,7 +124,7 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
                     OrganizationImageUrl = item.OrganizationSubscriptionOrder.Organization.ImageUrl,
                     OrganizationName = item.OrganizationSubscriptionOrder.Organization.Name,
                     PlanName = item.OrganizationSubscriptionOrder.PlanName,
-                    UserId = item.OrganizationUserId,
+                    OrganizationUserId = item.OrganizationUserId,
                     Status = item.Status.ToString(),
                     Type = item.LicenseType.ToString(),
                     AssignedAt = Timestamp.FromDateTimeOffset(item.AssignedAt),

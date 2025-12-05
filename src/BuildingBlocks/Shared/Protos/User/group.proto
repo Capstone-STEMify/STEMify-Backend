@@ -60,6 +60,7 @@ message GetGroupListRequest {
     bool include_archived = 2;
     int32 page_number = 3;
     int32 page_size = 4;
+    int32 grade = 5;
 }
 
 message GroupListItem {
@@ -68,7 +69,7 @@ message GroupListItem {
     string name = 3;
     google.protobuf.StringValue description = 4;
     google.protobuf.StringValue code = 5;
-    GroupStatus status = 6;
+    string status = 6;
     int32 student_count = 7;
     string created_at = 8;
     string updated_at = 9;
@@ -105,7 +106,7 @@ message GetGroupByIdResponse {
     string name = 3;
     google.protobuf.StringValue description = 4;
     google.protobuf.StringValue code = 5;
-    GroupStatus status = 6;
+    string status = 6;
     string created_by_user_id = 7;
     string created_at = 8;
     string updated_at = 9;
@@ -132,7 +133,7 @@ message GroupResponse {
     string name = 3;
     google.protobuf.StringValue description = 4;
     google.protobuf.StringValue code = 5;
-    GroupStatus status = 6;
+    string status = 6;
     string created_by_user_id = 7;
     string created_at = 8;
     string updated_at = 9;

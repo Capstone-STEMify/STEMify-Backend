@@ -72,7 +72,7 @@ public class InvitationConfiguration : IEntityTypeConfiguration<Invitation>
             .HasMaxLength(100)
             .HasComment("Last name from CSV");
 
-        builder.Property(i => i.ClassId)
+        builder.Property(i => i.GroupName)
             .HasMaxLength(50)
             .HasComment("Class ID from CSV");
 

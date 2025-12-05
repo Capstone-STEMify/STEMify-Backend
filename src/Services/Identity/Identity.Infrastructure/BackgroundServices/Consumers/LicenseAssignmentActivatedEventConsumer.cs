@@ -1,9 +1,11 @@
 using EventBus.Messages.License;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Application.Common.Interfaces.Services;
 using Identity.Domain.Entities;
 using MassTransit;
 using Microsoft.Extensions.Logging;
+using Shared.Enums;
 
 namespace Identity.Infrastructure.BackgroundServices.Consumers;
 
@@ -14,15 +16,21 @@ public class LicenseAssignmentActivatedEventConsumer : IConsumer<LicenseAssignme
 {
     private readonly IOrganizationUserRepository _organizationUserRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IOrganizationUserLicenseProjectionService _licenseProjectionService;
+    private readonly IOrganizationUserLicenseReadRepository _licenseReadRepository;
     private readonly ILogger<LicenseAssignmentActivatedEventConsumer> _logger;
 
     public LicenseAssignmentActivatedEventConsumer(
         IOrganizationUserRepository organizationUserRepository,
         IIdentityUnitOfWork unitOfWork,
+        IOrganizationUserLicenseProjectionService licenseProjectionService,
+        IOrganizationUserLicenseReadRepository licenseReadRepository,
         ILogger<LicenseAssignmentActivatedEventConsumer> logger)
     {
         _organizationUserRepository = organizationUserRepository;
         _unitOfWork = unitOfWork;
+        _licenseProjectionService = licenseProjectionService;
+        _licenseReadRepository = licenseReadRepository;
         _logger = logger;
     }
 
@@ -32,7 +40,9 @@ public class LicenseAssignmentActivatedEventConsumer : IConsumer<LicenseAssignme
 
         try
         {
-           if (!Guid.TryParse(@event.UserId, out var userId))
+            // Note: @event.UserId is actually ApplicationUser.Id, not OrganizationUserId
+            // We need to find the correct OrganizationUser by matching subscriptionOrderId
+            if (!Guid.TryParse(@event.UserId, out var userId))
             {
                 _logger.LogWarning(
                     "Invalid UserId format in LicenseAssignmentActivatedEvent: {UserId}, LicenseAssignmentId: {LicenseAssignmentId}",
@@ -40,39 +50,67 @@ public class LicenseAssignmentActivatedEventConsumer : IConsumer<LicenseAssignme
                 return;
             }
 
-           var orgUser = await _organizationUserRepository.GetByLicenseAssignmentIdAsync(
-                @event.LicenseAssignmentId.ToString(),
+            OrganizationUser? orgUser = null;
+            var existingProjection = await _licenseReadRepository.GetByLicenseAssignmentIdAsync(
+                @event.LicenseAssignmentId,
                 context.CancellationToken);
+
+            if (existingProjection != null)
+            {
+                var orgUsers = await _organizationUserRepository.GetByIdsAsync(
+                    new List<Guid> { existingProjection.OrganizationUserId },
+                    context.CancellationToken);
+                orgUser = orgUsers.FirstOrDefault();
+            }
 
             if (orgUser == null)
             {
-                var orgUsers = await _organizationUserRepository.GetByUserIdAsync(userId, activeOnly: false, context.CancellationToken);
-                orgUser = orgUsers.FirstOrDefault(ou => 
-                    ou.SubscriptionOrderId == @event.OrganizationSubscriptionOrderId &&
-                    ou.LicenseAssignmentId == @event.LicenseAssignmentId.ToString());
+                var orgUsers = await _organizationUserRepository.GetByUserIdAsync(
+                    userId,
+                    activeOnly: false,
+                    context.CancellationToken);
+
+                foreach (var ou in orgUsers)
+                {
+                    var projections = await _licenseReadRepository.GetByOrganizationUserIdAsync(
+                        ou.Id,
+                        context.CancellationToken);
+                    
+                    if (projections.Any(p => p.SubscriptionOrderId == @event.OrganizationSubscriptionOrderId))
+                    {
+                        orgUser = ou;
+                        break;
+                    }
+                }
 
                 if (orgUser == null)
                 {
-                    _logger.LogWarning(
-                        "OrganizationUser not found for LicenseAssignmentActivatedEvent - " +
-                        "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}, SubscriptionOrderId: {SubscriptionOrderId}",
-                        @event.LicenseAssignmentId, @event.UserId, @event.OrganizationSubscriptionOrderId);
-                    return;
+                    orgUser = orgUsers.FirstOrDefault();
                 }
             }
 
-            orgUser.SyncLicenseActivated(
-                @event.LicenseAssignmentId.ToString(),
-                @event.OrganizationSubscriptionOrderId,
-                @event.LicenseType);
+            if (orgUser == null)
+            {
+                _logger.LogWarning(
+                    "OrganizationUser not found for LicenseAssignmentActivatedEvent - " +
+                    "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}, SubscriptionOrderId: {SubscriptionOrderId}",
+                    @event.LicenseAssignmentId, @event.UserId, @event.OrganizationSubscriptionOrderId);
+                return;
+            }
 
-            await _organizationUserRepository.UpdateAsync(orgUser, context.CancellationToken);
-            await _unitOfWork.SaveChangesAsync(context.CancellationToken);
+            await _licenseProjectionService.ApplyLicenseCreatedOrUpdatedAsync(
+                orgUser,
+                @event.LicenseAssignmentId,
+                @event.LicenseType,
+                @event.OrganizationSubscriptionOrderId,
+                status: LicenseAssignmentStatus.Active,
+                assignedAt: @event.ActivatedAt,
+                context.CancellationToken);
 
             _logger.LogInformation(
-                "Synced OrganizationUser {OrgUserId} from LicenseAssignmentActivatedEvent - " +
-                "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}, IsActive: {IsActive}",
-                orgUser.Id, @event.LicenseAssignmentId, @event.UserId, orgUser.IsActive);
+                "Updated license projection for OrganizationUser {OrgUserId} from LicenseAssignmentActivatedEvent - " +
+                "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}",
+                orgUser.Id, @event.LicenseAssignmentId, @event.UserId);
         }
         catch (OperationCanceledException)
         {

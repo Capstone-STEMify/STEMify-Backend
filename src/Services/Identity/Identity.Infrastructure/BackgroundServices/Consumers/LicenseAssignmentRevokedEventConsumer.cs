@@ -1,6 +1,7 @@
 using EventBus.Messages.License;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Application.Common.Interfaces.Services;
 using Identity.Domain.Entities;
 using MassTransit;
 using Microsoft.Extensions.Logging;  
@@ -14,15 +15,18 @@ public class LicenseAssignmentRevokedEventConsumer : IConsumer<LicenseAssignment
 {
     private readonly IOrganizationUserRepository _organizationUserRepository;
     private readonly IIdentityUnitOfWork _unitOfWork;
+    private readonly IOrganizationUserLicenseProjectionService _licenseProjectionService;
     private readonly ILogger<LicenseAssignmentRevokedEventConsumer> _logger;
 
     public LicenseAssignmentRevokedEventConsumer(
         IOrganizationUserRepository organizationUserRepository,
         IIdentityUnitOfWork unitOfWork,
+        IOrganizationUserLicenseProjectionService licenseProjectionService,
         ILogger<LicenseAssignmentRevokedEventConsumer> logger)
     {
         _organizationUserRepository = organizationUserRepository;
         _unitOfWork = unitOfWork;
+        _licenseProjectionService = licenseProjectionService;
         _logger = logger;
     }
 
@@ -40,41 +44,30 @@ public class LicenseAssignmentRevokedEventConsumer : IConsumer<LicenseAssignment
                 return;
             }
 
-            // Find OrganizationUser by LicenseAssignmentId
-            var orgUser = await _organizationUserRepository.GetByLicenseAssignmentIdAsync(
-                @event.LicenseAssignmentId.ToString(),
+            var orgUsers = await _organizationUserRepository.GetByUserIdAsync(
+                userId,
+                activeOnly: false,
                 context.CancellationToken);
+
+            var orgUser = orgUsers.FirstOrDefault();
 
             if (orgUser == null)
             {
-                var orgUsers = await _organizationUserRepository.GetByUserIdAsync(userId, activeOnly: false, context.CancellationToken);
-                orgUser = orgUsers.FirstOrDefault(ou => 
-                    ou.SubscriptionOrderId == @event.OrganizationSubscriptionOrderId &&
-                    ou.LicenseAssignmentId == @event.LicenseAssignmentId.ToString());
-
-                if (orgUser == null)
-                {
-                    _logger.LogWarning(
-                        "OrganizationUser not found for LicenseAssignmentRevokedEvent - " +
-                        "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}, SubscriptionOrderId: {SubscriptionOrderId}",
-                        @event.LicenseAssignmentId, @event.UserId, @event.OrganizationSubscriptionOrderId);
-                    return;
-                }
+                _logger.LogWarning(
+                    "OrganizationUser not found for LicenseAssignmentRevokedEvent - " +
+                    "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}, SubscriptionOrderId: {SubscriptionOrderId}",
+                    @event.LicenseAssignmentId, @event.UserId, @event.OrganizationSubscriptionOrderId);
+                return;
             }
 
-            // Sync license revocation
-            orgUser.SyncLicenseRevoked(
-                @event.LicenseAssignmentId.ToString(),
-                @event.OrganizationSubscriptionOrderId,
-                @event.LicenseType);
-
-            await _organizationUserRepository.UpdateAsync(orgUser, context.CancellationToken);
-            await _unitOfWork.SaveChangesAsync(context.CancellationToken);
+            await _licenseProjectionService.ApplyLicenseRevokedAsync(
+                @event.LicenseAssignmentId,
+                context.CancellationToken);
 
             _logger.LogInformation(
-                "Synced OrganizationUser {OrgUserId} from LicenseAssignmentRevokedEvent - " +
-                "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}, IsActive: {IsActive}, Reason: {Reason}",
-                orgUser.Id, @event.LicenseAssignmentId, @event.UserId, orgUser.IsActive, @event.Reason);
+                "Updated license projection for OrganizationUser {OrgUserId} from LicenseAssignmentRevokedEvent - " +
+                "LicenseAssignmentId: {LicenseAssignmentId}, UserId: {UserId}, Reason: {Reason}",
+                orgUser.Id, @event.LicenseAssignmentId, @event.UserId, @event.Reason);
         }
         catch (OperationCanceledException)
         {

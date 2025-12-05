@@ -1,6 +1,9 @@
 using Identity.Application.Common.Interfaces.Repositories;
+using Identity.Application.ReadModels;
+using Identity.Domain.Enums;
 using Identity.Application.Users.Queries.GetOrganizationUsersByOrganizationId;
 using MediatR;
+using Shared.Enums;
 
 namespace Identity.Application.Users.Queries.GetOrganizationUserById;
 
@@ -8,10 +11,14 @@ public sealed class GetOrganizationUserByIdQueryHandler
     : IRequestHandler<GetOrganizationUserByIdQuery, OrganizationUserGroupedDto?>
 {
     private readonly IOrganizationUserRepository _organizationUserRepository;
+    private readonly IOrganizationUserLicenseReadRepository _licenseReadRepository;
 
-    public GetOrganizationUserByIdQueryHandler(IOrganizationUserRepository organizationUserRepository)
+    public GetOrganizationUserByIdQueryHandler(
+        IOrganizationUserRepository organizationUserRepository,
+        IOrganizationUserLicenseReadRepository licenseReadRepository)
     {
         _organizationUserRepository = organizationUserRepository;
+        _licenseReadRepository = licenseReadRepository;
     }
 
     public async Task<OrganizationUserGroupedDto?> Handle(
@@ -33,6 +40,17 @@ public sealed class GetOrganizationUserByIdQueryHandler
             ? user.FullName
             : $"{user.FirstName} {user.LastName}".Trim();
 
+
+        var licenseAssignments = await _licenseReadRepository.GetByOrganizationUserIdAsync(
+            orgUser.Id,
+            cancellationToken);
+
+        var matchingLicense = licenseAssignments.FirstOrDefault(l => 
+            l.Status == LicenseAssignmentStatus.Active && 
+            l.LicenseType.Equals(orgUser.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase));
+
+        var isActive = matchingLicense?.Status == LicenseAssignmentStatus.Active;
+
         var dto = new OrganizationUserGroupedDto
         {
             UserId = user.Id,
@@ -49,12 +67,13 @@ public sealed class GetOrganizationUserByIdQueryHandler
                     OrganizationUserId = orgUser.Id,
                     OrganizationId = orgUser.OrganizationId,
                     OrganizationRole = orgUser.OrganizationRole.ToString(),
-                    LicenseType = orgUser.LicenseType ?? string.Empty,
-                    LicenseAssignmentId = orgUser.LicenseAssignmentId,
-                    SubscriptionOrderId = orgUser.SubscriptionOrderId,
-                    IsActive = orgUser.IsActive,
+                    LicenseType = orgUser.OrganizationRole.ToString(),
+                    LicenseAssignmentId = matchingLicense?.LicenseAssignmentId.ToString(),
+                    SubscriptionOrderId = matchingLicense?.SubscriptionOrderId,
+                    IsActive = isActive,
                     JoinedAt = orgUser.JoinedAt,
-                    ClassId = orgUser.ClassId,
+                    GroupName = orgUser.Group != null ? orgUser.Group.Name : null,
+                    GroupCode = orgUser.Group != null ? orgUser.Group.Code : null,
                     Bio = orgUser.Bio,
                     StudentDateOfBirth = orgUser.StudentDateOfBirth,
                     StudentMajor = orgUser.StudentMajor,
@@ -65,6 +84,7 @@ public sealed class GetOrganizationUserByIdQueryHandler
 
         return dto;
     }
+
 }
 
 

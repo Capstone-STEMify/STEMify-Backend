@@ -3,7 +3,7 @@ Recommendations Models
 Domain models for student progress analysis and intervention recommendations
 """
 
-from typing import List, Optional, Dict, Any
+from typing import List, Optional
 from datetime import datetime
 from enum import Enum
 
@@ -109,16 +109,37 @@ class StudentInterventionReport(BaseModel):
     summary: str = Field(..., description="Executive summary of student's situation")
 
 
-class InterventionResponse(BaseModel):
-    """API response wrapper for intervention recommendations"""
-    
-    reports: List[StudentInterventionReport] = Field(..., description="Reports for each analyzed student")
-    classroom_id: Optional[int] = Field(default=None, description="Classroom ID analyzed")
-    analysis_period_days: int = Field(..., description="Analysis period used")
-    total_students_analyzed: int = Field(..., description="Number of students analyzed")
-    provider: str = Field(default="llm-remote", description="LLM provider used")
-    model: str = Field(default="gpt-4o-mini", description="Model name used")
-    is_fallback_data: bool = Field(
-        default=False,
-        description="True if fallback mock data was used instead of real data",
+class StudentCurrentSection(BaseModel):
+    """Current learning section/module of the student (for high-level insight UI)."""
+
+    sectionId: int = Field(..., description="Section identifier")
+    sectionName: str = Field(..., description="Section name")
+    sectionStatus: str = Field(..., description="Section status (e.g., InProgress, Completed)")
+
+
+class StudentOverview(BaseModel):
+    """
+    High-level AI overview for a single student.
+
+    This model is shaped to match the AI_Analysis.json contract used by the frontend.
+    """
+
+    studentId: str = Field(..., description="Student identifier")
+    progressPercent: int = Field(..., ge=0, le=100, description="Overall progress percentage (0-100)")
+    currentStatus: str = Field(..., description="High-level status label (e.g., AtRisk, Good)")
+    statusText: str = Field(..., description="Natural language explanation of the student's status")
+    currentSection: Optional[StudentCurrentSection] = Field(
+        default=None,
+        description="Optional current section/module the student is working on",
     )
+    interventionText: str = Field(
+        ...,
+        description="Short natural language recommendation / intervention summary for the student",
+    )
+
+
+class InterventionResponse(BaseModel):
+
+    overviewText: str = Field(..., description="Global classroom-level overview text")
+    students: List[StudentOverview] = Field(..., description="Per-student AI insights")
+    aiInsightsText: str = Field(..., description="Additional AI-generated insights for the class")

@@ -34,7 +34,8 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
             OrganizationId = request.OrganizationId,
             IncludeArchived = request.IncludeArchived,
             PageNumber = request.PageNumber > 0 ? request.PageNumber : 1,
-            PageSize = request.PageSize > 0 ? request.PageSize : 100
+            PageSize = request.PageSize > 0 ? request.PageSize : 100,
+            Grade = request.Grade > 0 ? request.Grade : null
         };
 
         var result = await _mediator.Send(query, context.CancellationToken);
@@ -57,7 +58,7 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
                     Name = group.Name,
                     Description = group.Description,
                     Code = group.Code,
-                    Status = (GroupStatus)(int)group.Status,
+                    Status = group.Status,
                     StudentCount = group.StudentCount,
                     CreatedAt = group.CreatedAt.ToString("O"),
                     UpdatedAt = group.UpdatedAt.ToString("O")
@@ -71,7 +72,7 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
                         Email = student.Email,
                         UserName = student.UserName,
                         FullName = student.FullName,
-                        SubscriptionOrderId = student.SubscriptionOrderId,
+                        SubscriptionOrderId = student.SubscriptionOrderId ?? 0,
                         JoinedAt = student.JoinedAt.ToString("O"),
                         IsActive = student.IsActive,
                     }));
@@ -107,7 +108,7 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
             Name = result.Name,
             Description = result.Description,
             Code = result.Code,
-            Status = (GroupStatus)(int)result.Status,
+            Status = result.Status.ToString(),
             CreatedByUserId = result.CreatedByUserId.ToString(),
             CreatedAt = result.CreatedAt.ToString("O"),
             UpdatedAt = result.UpdatedAt.ToString("O")
@@ -121,7 +122,7 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
                 Email = student.Email,
                 UserName = student.UserName,
                 FullName = student.FullName,
-                SubscriptionOrderId = student.SubscriptionOrderId,
+                SubscriptionOrderId = student.SubscriptionOrderId ?? 0,
                 JoinedAt = student.JoinedAt.ToString("O"),
                 IsActive = student.IsActive,
             }));
@@ -166,7 +167,7 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
             Name = result.Name,
             Description = result.Description,
             Code = result.Code,
-            Status = (GroupStatus)(int)result.Status,
+            Status = result.Status.ToString(),
             CreatedByUserId = result.CreatedByUserId.ToString(),
             CreatedAt = result.CreatedAt.ToString("O"),
             UpdatedAt = result.UpdatedAt.ToString("O")
@@ -199,7 +200,7 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
             Name = result.Name,
             Description = result.Description,
             Code = result.Code,
-            Status = (GroupStatus)(int)result.Status,
+            Status = result.Status.ToString(),
             CreatedByUserId = result.CreatedByUserId.ToString(),
             CreatedAt = result.CreatedAt.ToString("O"),
             UpdatedAt = result.UpdatedAt.ToString("O")

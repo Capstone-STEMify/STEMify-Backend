@@ -1,4 +1,5 @@
-﻿using Infrastructure.Middlewares;
+﻿using Classroom.API.Consumers;
+using Infrastructure.Middlewares;
 using MassTransit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -54,6 +55,7 @@ namespace Classroom.API.Extensions
                 //    o.UsePostgres();
                 //    o.UseBusOutbox();
                 //});
+                x.AddConsumer<CertificateGenerationRequestedConsumer>();
 
                 x.UsingRabbitMq(
                     (context, cfg) =>

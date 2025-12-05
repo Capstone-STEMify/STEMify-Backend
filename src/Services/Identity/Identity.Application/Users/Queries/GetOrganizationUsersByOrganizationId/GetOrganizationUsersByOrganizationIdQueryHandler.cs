@@ -1,6 +1,9 @@
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Models;
+using Identity.Application.ReadModels;
+using Identity.Domain.Enums;
 using MediatR;
+using Shared.Enums;
 
 namespace Identity.Application.Users.Queries.GetOrganizationUsersByOrganizationId;
 
@@ -8,10 +11,14 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
     : IRequestHandler<GetOrganizationUsersByOrganizationIdQuery, PagedResult<OrganizationUserGroupedDto>>
 {
     private readonly IOrganizationUserRepository _organizationUserRepository;
+    private readonly IOrganizationUserLicenseReadRepository _licenseReadRepository;
 
-    public GetOrganizationUsersByOrganizationIdQueryHandler(IOrganizationUserRepository organizationUserRepository)
+    public GetOrganizationUsersByOrganizationIdQueryHandler(
+        IOrganizationUserRepository organizationUserRepository,
+        IOrganizationUserLicenseReadRepository licenseReadRepository)
     {
         _organizationUserRepository = organizationUserRepository;
+        _licenseReadRepository = licenseReadRepository;
     }
 
     public async Task<PagedResult<OrganizationUserGroupedDto>> Handle(
@@ -50,6 +57,16 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
             request.ActiveOnly,
             cancellationToken);
 
+        
+        var licenseProjections = await _licenseReadRepository.GetByOrganizationIdAsync(
+            request.OrganizationId,
+            cancellationToken);
+
+
+        var licensesByOrgUserId = licenseProjections
+            .GroupBy(p => p.OrganizationUserId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
         var groupedByUser = organizationUsers
             .Where(ou => ou.User != null)
             .GroupBy(ou => ou.UserId)
@@ -70,23 +87,52 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                     FirstName = user.FirstName ?? string.Empty,
                     LastName = user.LastName ?? string.Empty,
                     LastLoginAt = user.LastLoginAt,
-                    Subscriptions = g.Select(ou => new SubscriptionInfoDto
+                    Subscriptions = g.SelectMany(ou =>
                     {
-                        OrganizationUserId = ou.Id,
-                        OrganizationId = ou.OrganizationId,
-                        OrganizationRole = ou.OrganizationRole.ToString(),
-                        LicenseType = ou.LicenseType ?? string.Empty,
-                        LicenseAssignmentId = ou.LicenseAssignmentId,
-                        SubscriptionOrderId = ou.SubscriptionOrderId,
-                        IsActive = ou.IsActive,
-                        JoinedAt = ou.JoinedAt,
-                        ClassId = ou.ClassId,
-                        Bio = ou.Bio,
-                        StudentDateOfBirth = ou.StudentDateOfBirth,
-                        StudentMajor = ou.StudentMajor,
-                        TeacherSpecialization = ou.TeacherSpecialization
+                        if (!licensesByOrgUserId.TryGetValue(ou.Id, out var licenses) || licenses.Count == 0)
+                        {
+                            return new[]
+                            {
+                                new SubscriptionInfoDto
+                                {
+                                    OrganizationUserId = ou.Id,
+                                    OrganizationId = ou.OrganizationId,
+                                    OrganizationRole = ou.OrganizationRole.ToString(),
+                                    LicenseType = ou.OrganizationRole.ToString(),
+                                    LicenseAssignmentId = null,
+                                    SubscriptionOrderId = null,
+                                    IsActive = false,
+                                    JoinedAt = ou.JoinedAt,
+                                    GroupName = ou.Group?.Name,
+                                    GroupCode = ou.Group?.Code,
+                                    Bio = ou.Bio,
+                                    StudentDateOfBirth = ou.StudentDateOfBirth,
+                                    StudentMajor = ou.StudentMajor,
+                                    TeacherSpecialization = ou.TeacherSpecialization
+                                }
+                            };
+                        }
+
+                        return licenses.Select(license => new SubscriptionInfoDto
+                        {
+                            OrganizationUserId = ou.Id,
+                            OrganizationId = ou.OrganizationId,
+                            OrganizationRole = ou.OrganizationRole.ToString(),
+                            LicenseType = license.LicenseType,
+                            LicenseAssignmentId = license.LicenseAssignmentId.ToString(),
+                            SubscriptionOrderId = license.SubscriptionOrderId,
+                            IsActive = license.Status == LicenseAssignmentStatus.Active,
+                            JoinedAt = ou.JoinedAt,
+                            GroupName = ou.Group?.Name,
+                            GroupCode = ou.Group?.Code,
+                            Bio = ou.Bio,
+                            StudentDateOfBirth = ou.StudentDateOfBirth,
+                            StudentMajor = ou.StudentMajor,
+                            TeacherSpecialization = ou.TeacherSpecialization
+                        });
                     })
                     .OrderByDescending(s => s.JoinedAt)
+                    .ThenByDescending(s => s.IsActive)
                     .ToList()
                 };
             })
@@ -100,5 +146,6 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
             request.PageNumber,
             request.PageSize);
     }
+
 }
 

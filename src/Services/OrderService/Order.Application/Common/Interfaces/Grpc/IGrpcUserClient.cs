@@ -7,6 +7,10 @@ namespace Order.Application.Common.Interfaces.Grpc
     {
         Task<GrpcUserResponse> GetUserByIdAsync(Guid id);
         Task<CheckUserExistsResponse> CheckUserExists(List<string> email);
+        Task<OrganizationUserInfo> GetOrganizationUserByIdAsync(Guid organizationUserId, CancellationToken cancellationToken = default);
+        Task<PagedOrganizationUserList> GetOrganizationUsersByUserIdAsync(
+            Guid userId,
+            CancellationToken cancellationToken = default);
         Task<IReadOnlyList<OrganizationAdminInfo>> GetOrganizationAdminsAsync(
             int organizationId,
             CancellationToken cancellationToken = default);

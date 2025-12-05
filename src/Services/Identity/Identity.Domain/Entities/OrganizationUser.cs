@@ -10,7 +10,7 @@ namespace Identity.Domain.Entities;
 /// BUSINESS RULES:
 /// - A user can have multiple subscriptions (roles) within the same organization
 /// - Each subscription has its own role-specific properties (StudentDateOfBirth, TeacherSpecialization, etc.)
-/// - Unique constraint: (OrganizationId, UserId, SubscriptionOrderId) ensures no duplicate subscriptions
+/// - Unique constraint: (OrganizationId, UserId) ensures no duplicate subscriptions per organization
 /// - Subscriptions can be deactivated (soft delete) for audit purposes, but data is never hard deleted
 /// - Profile properties are subscription-scoped, not user-scoped
 /// 
@@ -27,15 +27,6 @@ public class OrganizationUser : BaseEntity<Guid>
     public ApplicationUser User { get; private set; } = null!;
 
     public OrganizationRole OrganizationRole { get; private set; }
-
-    public string? LicenseAssignmentId { get; private set; }
-
-    // License information (denormalized)
-    public string LicenseType { get; private set; } = string.Empty; // "Student", "Teacher", "OrganizationAdmin"
-    public int SubscriptionOrderId { get; private set; } // References Order.OrganizationSubscriptionOrder.Id (REQUIRED for multi-subscription)
-
-    // Optional class/group assignment
-    public string? ClassId { get; private set; }
         
     public int? GroupId { get; private set; } 
     
@@ -50,7 +41,12 @@ public class OrganizationUser : BaseEntity<Guid>
     // Metadata
     public DateTime JoinedAt { get; private set; }
     public DateTime? LeftAt { get; private set; }
-    public bool IsActive { get; private set; }
+
+    public void ActivateMembership()
+    {
+
+        UpdatedAt = DateTime.UtcNow;
+    }
 
     private OrganizationUser() { }
 
@@ -64,7 +60,6 @@ public class OrganizationUser : BaseEntity<Guid>
         string licenseType,
         string? licenseAssignmentId = null,
         int subscriptionOrderId = 0,
-        string? classId = null,
         int? groupId = null)
     {
         var orgUser = new OrganizationUser
@@ -73,13 +68,8 @@ public class OrganizationUser : BaseEntity<Guid>
             OrganizationId = organizationId,
             UserId = userId,
             OrganizationRole = organizationRole,
-            LicenseType = licenseType,
-            LicenseAssignmentId = licenseAssignmentId,
-            SubscriptionOrderId = subscriptionOrderId,
-            ClassId = classId,
             GroupId = groupId,
             JoinedAt = DateTime.UtcNow,
-            IsActive = true,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -88,8 +78,6 @@ public class OrganizationUser : BaseEntity<Guid>
             userId: userId,
             organizationId: organizationId,
             organizationRole: organizationRole,
-            licenseType: licenseType,
-            licenseAssignmentId: licenseAssignmentId,
             joinedAt: orgUser.JoinedAt
         ));
 
@@ -103,7 +91,6 @@ public class OrganizationUser : BaseEntity<Guid>
         string licenseType,
         string? licenseAssignmentId = null,
         int? subscriptionOrderId = null,
-        string? classId = null,
         int? groupId = null)
     {
         var orgUser = new OrganizationUser
@@ -112,13 +99,8 @@ public class OrganizationUser : BaseEntity<Guid>
             OrganizationId = organizationId,
             UserId = userId,
             OrganizationRole = organizationRole,
-            LicenseType = licenseType,
-            LicenseAssignmentId = licenseAssignmentId,
-            SubscriptionOrderId = subscriptionOrderId ?? 0,
-            ClassId = classId,
             GroupId = groupId,
             JoinedAt = DateTime.UtcNow,
-            IsActive = false, 
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -126,110 +108,26 @@ public class OrganizationUser : BaseEntity<Guid>
         return orgUser;
     }
 
-    /// <summary>
-    /// Activate pending organization user 
-    /// </summary>
-    public void Activate()
-    {
-        if (IsActive)
-            return;
+    // /// <summary>
+    // /// Activate pending organization user 
+    // /// </summary>
+    // public void Activate()
+    // {
+    //     if (IsActive)
+    //         return;
 
-        IsActive = true;
-        UpdatedAt = DateTime.UtcNow;
+    //     IsActive = true;
+    //     UpdatedAt = DateTime.UtcNow;
 
-        AddDomainEvent(new UserJoinedOrganizationEvent(
-            userId: UserId,
-            organizationId: OrganizationId,
-            organizationRole: OrganizationRole,
-            licenseType: LicenseType,
-            licenseAssignmentId: LicenseAssignmentId,
-            joinedAt: JoinedAt
-        ));
-    }
-
-    /// <summary>
-    /// Update license assignment information
-    /// Called when license is assigned from Order Service
-    /// </summary>
-    public void UpdateLicenseAssignment(string licenseAssignmentId, int subscriptionOrderId)
-    {
-        if (string.IsNullOrWhiteSpace(licenseAssignmentId))
-            throw new ArgumentException("License assignment ID cannot be empty", nameof(licenseAssignmentId));
-
-        LicenseAssignmentId = licenseAssignmentId;
-        SubscriptionOrderId = subscriptionOrderId;
-        UpdatedAt = DateTime.UtcNow;
-    }
-
-    /// <summary>
-    /// Sync license information from LicenseAssignment event (from Order Service)
-    /// Called when LicenseAssignment is created/activated/revoked
-    /// </summary>
-    public void SyncLicenseFromAssignment(
-        string licenseAssignmentId,
-        int subscriptionOrderId,
-        string licenseType,
-        bool isActive)
-    {
-        if (string.IsNullOrWhiteSpace(licenseAssignmentId))
-            throw new ArgumentException("License assignment ID cannot be empty", nameof(licenseAssignmentId));
-
-        LicenseAssignmentId = licenseAssignmentId;
-        SubscriptionOrderId = subscriptionOrderId;
-        LicenseType = licenseType; // Sync denormalized data
-        UpdatedAt = DateTime.UtcNow;
-
-        // Sync IsActive status with LicenseAssignment status
-        if (isActive && !IsActive)
-        {
-            // License is active, activate OrganizationUser if not already active
-            IsActive = true;
-            if (LeftAt.HasValue)
-            {
-                LeftAt = null; // Clear left date if reactivating
-            }
-        }
-        else if (!isActive && IsActive)
-        {
-            // License is revoked, deactivate OrganizationUser
-            IsActive = false;
-            if (!LeftAt.HasValue)
-            {
-                LeftAt = DateTime.UtcNow; // Set left date if not already set
-            }
-        }
-    }
-
-    /// <summary>
-    /// Sync when license is activated (from LicenseAssignmentActivatedEvent)
-    /// </summary>
-    public void SyncLicenseActivated(
-        string licenseAssignmentId,
-        int subscriptionOrderId,
-        string licenseType)
-    {
-        SyncLicenseFromAssignment(licenseAssignmentId, subscriptionOrderId, licenseType, isActive: true);
-    }
-
-    /// <summary>
-    /// Sync when license is revoked (from LicenseAssignmentRevokedEvent)
-    /// </summary>
-    public void SyncLicenseRevoked(
-        string licenseAssignmentId,
-        int subscriptionOrderId,
-        string licenseType)
-    {
-        SyncLicenseFromAssignment(licenseAssignmentId, subscriptionOrderId, licenseType, isActive: false);
-    }
-
-    /// <summary>
-    /// Update class assignment
-    /// </summary>
-    public void UpdateClassAssignment(string? classId)
-    {
-        ClassId = classId;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    //     AddDomainEvent(new UserJoinedOrganizationEvent(
+    //         userId: UserId,
+    //         organizationId: OrganizationId,
+    //         organizationRole: OrganizationRole,
+    //         licenseType: string.Empty,
+    //         licenseAssignmentId: null,
+    //         joinedAt: JoinedAt
+    //     ));
+    // }
 
     public void AssignToGroup(int? groupId)
     {
@@ -290,7 +188,7 @@ public class OrganizationUser : BaseEntity<Guid>
         if (OrganizationRole == Enums.OrganizationRole.OrganizationAdmin)
             throw new InvalidOperationException("Cannot remove organization admin");
 
-        IsActive = false;
+
         LeftAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
 
@@ -303,10 +201,7 @@ public class OrganizationUser : BaseEntity<Guid>
     /// </summary>
     public void Reactivate()
     {
-        if (IsActive)
-            throw new InvalidOperationException("User is already active in organization");
 
-        IsActive = true;
         LeftAt = null;
         UpdatedAt = DateTime.UtcNow;
     }
@@ -350,7 +245,6 @@ public class OrganizationUser : BaseEntity<Guid>
         DateTime dateOfBirth,
         string? major = null,
         string? bio = null,
-        string? classId = null,
         string? licenseAssignmentId = null,
         int? groupId = null)
     {
@@ -360,17 +254,12 @@ public class OrganizationUser : BaseEntity<Guid>
             OrganizationId = organizationId,
             UserId = userId,
             OrganizationRole = Enums.OrganizationRole.Student,
-            LicenseType = "Student",
-            LicenseAssignmentId = licenseAssignmentId,
-            SubscriptionOrderId = subscriptionOrderId,
-            ClassId = classId,
             GroupId = groupId,
             // Student-specific properties
             StudentDateOfBirth = dateOfBirth,
             StudentMajor = major,
             Bio = bio,
             JoinedAt = DateTime.UtcNow,
-            IsActive = true,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -379,8 +268,6 @@ public class OrganizationUser : BaseEntity<Guid>
             userId: userId,
             organizationId: organizationId,
             organizationRole: Enums.OrganizationRole.Student,
-            licenseType: "Student",
-            licenseAssignmentId: licenseAssignmentId,
             joinedAt: orgUser.JoinedAt
         ));
 
@@ -404,14 +291,10 @@ public class OrganizationUser : BaseEntity<Guid>
             OrganizationId = organizationId,
             UserId = userId,
             OrganizationRole = Enums.OrganizationRole.Teacher,
-            LicenseType = "Teacher",
-            LicenseAssignmentId = licenseAssignmentId,
-            SubscriptionOrderId = subscriptionOrderId,
             // Teacher-specific properties
             TeacherSpecialization = specialization,
             Bio = bio,
             JoinedAt = DateTime.UtcNow,
-            IsActive = true,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -420,8 +303,6 @@ public class OrganizationUser : BaseEntity<Guid>
             userId: userId,
             organizationId: organizationId,
             organizationRole: Enums.OrganizationRole.Teacher,
-            licenseType: "Teacher",
-            licenseAssignmentId: licenseAssignmentId,
             joinedAt: orgUser.JoinedAt
         ));
 
@@ -444,12 +325,8 @@ public class OrganizationUser : BaseEntity<Guid>
             OrganizationId = organizationId,
             UserId = userId,
             OrganizationRole = Enums.OrganizationRole.OrganizationAdmin,
-            LicenseType = "OrganizationAdmin",
-            LicenseAssignmentId = licenseAssignmentId,
-            SubscriptionOrderId = subscriptionOrderId,
             Bio = bio,
             JoinedAt = DateTime.UtcNow,
-            IsActive = true,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -458,8 +335,6 @@ public class OrganizationUser : BaseEntity<Guid>
             userId: userId,
             organizationId: organizationId,
             organizationRole: Enums.OrganizationRole.OrganizationAdmin,
-            licenseType: "OrganizationAdmin",
-            licenseAssignmentId: licenseAssignmentId,
             joinedAt: orgUser.JoinedAt
         ));
 
@@ -476,8 +351,7 @@ public class OrganizationUser : BaseEntity<Guid>
     public void UpdateStudentProfile(
         DateTime? dateOfBirth = null,
         string? major = null,
-        string? bio = null,
-        string? classId = null)
+        string? bio = null)
     {
         if (OrganizationRole != Enums.OrganizationRole.Student)
             throw new InvalidOperationException("Only Student subscriptions can update student profile");
@@ -490,9 +364,6 @@ public class OrganizationUser : BaseEntity<Guid>
 
         if (bio != null)
             Bio = bio;
-
-        if (classId != null)
-            ClassId = classId;
 
         UpdatedAt = DateTime.UtcNow;
     }
@@ -536,13 +407,8 @@ public class OrganizationUser : BaseEntity<Guid>
     /// </summary>
     public void Deactivate()
     {
-        if (!IsActive)
-            return; // Already deactivated
-
-        IsActive = false;
         LeftAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
-
     }
 
     /// <summary>
