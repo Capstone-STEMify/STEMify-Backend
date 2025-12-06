@@ -26,7 +26,7 @@ properties:
         name: apigateway
         env:
           - name: AZURE_CLIENT_ID
-            value: {{ .Env.MANAGED_IDENTITY_CLIENT_ID }}
+            value: {{ if .Env.MANAGED_IDENTITY_CLIENT_ID }}{{ .Env.MANAGED_IDENTITY_CLIENT_ID }}{{ else }}{{ end }}
           - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
             value: "true"
           # - name: HTTP_PORTS

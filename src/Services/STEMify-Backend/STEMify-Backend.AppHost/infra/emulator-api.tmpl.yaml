@@ -36,7 +36,7 @@ properties:
           - name: Kestrel__Endpoints__Grpc__Url
             value: http://+:5009
           - name: RabbitMq__Url
-            value: {{ .Env.RABBITMQ_URL }}
+            value: {{ if .Env.RABBITMQ_URL }}{{ .Env.RABBITMQ_URL }}{{ else }}{{ end }}
           - name: ConnectionStrings__emulator-mongodb
             value: {{ if .Env.MONGODB_CONNECTION_STRING }}{{ .Env.MONGODB_CONNECTION_STRING }}{{ else }}mongodb://root:mongopw@mongo{{ end }}
           - name: MongoDb__DatabaseName
@@ -54,11 +54,11 @@ properties:
           - name: GrpcResourceUrl
             value: http://resource-api:5082
           - name: Cloudinary__CloudName
-            value: {{ .Env.CLOUDINARY_CLOUDNAME }}
+            value: {{ if .Env.CLOUDINARY_CLOUDNAME }}{{ .Env.CLOUDINARY_CLOUDNAME }}{{ else }}{{ end }}
           - name: Cloudinary__ApiKey
-            value: {{ .Env.CLOUDINARY_APIKEY }}
+            value: {{ if .Env.CLOUDINARY_APIKEY }}{{ .Env.CLOUDINARY_APIKEY }}{{ else }}{{ end }}
           - name: Cloudinary__ApiSecret
-            value: {{ .Env.CLOUDINARY_APISECRET }}
+            value: {{ if .Env.CLOUDINARY_APISECRET }}{{ .Env.CLOUDINARY_APISECRET }}{{ else }}{{ end }}
           # - name: OTEL_EXPORTER_OTLP_ENDPOINT
           #   value: {{ if .Env.OTEL_EXPORTER_OTLP_ENDPOINT }}{{ .Env.OTEL_EXPORTER_OTLP_ENDPOINT }}{{ else }}http://otelcollector:4317{{ end }}
           - name: OTEL_EXPORTER_OTLP_PROTOCOL

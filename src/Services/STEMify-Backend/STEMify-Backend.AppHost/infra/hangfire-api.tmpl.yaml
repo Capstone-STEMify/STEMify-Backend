@@ -33,7 +33,7 @@ properties:
         name: hangfire-api
         env:
           - name: AZURE_CLIENT_ID
-            value: {{ .Env.MANAGED_IDENTITY_CLIENT_ID }}
+            value: {{ if .Env.MANAGED_IDENTITY_CLIENT_ID }}{{ .Env.MANAGED_IDENTITY_CLIENT_ID }}{{ else }}{{ end }}
           - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
             value: "true"
           - name: OTEL_DOTNET_EXPERIMENTAL_OTLP_EMIT_EVENT_LOG_ATTRIBUTES
@@ -49,7 +49,7 @@ properties:
           - name: ConnectionStrings__stemifyorder
             secretRef: connectionstrings--stemifyorder
           - name: RabbitMq__Url
-            value: {{ .Env.RABBITMQ_URL }}
+            value: {{ if .Env.RABBITMQ_URL }}{{ .Env.RABBITMQ_URL }}{{ else }}{{ end }}
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: ASPNETCORE_URLS

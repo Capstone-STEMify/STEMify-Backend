@@ -254,7 +254,7 @@ jobs:
           set_secret "EMBEDDING_DEVICE" "${EMBEDDING_DEVICE:-cpu}"
           set_secret "EMBEDDING_BATCH_SIZE" "${EMBEDDING_BATCH_SIZE:-32}"
           set_secret "CONTENT_GENERATION_SYSTEM_PROMPT" "${CONTENT_GENERATION_SYSTEM_PROMPT:-You are a helpful educational designer.}"
-          set_secret "CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE" "${CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE}"
+          set_secret "CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE" "${CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE:-}" true
           set_secret "ENVIRONMENT" "${ENVIRONMENT:-Production}"
           set_secret "LOG_LEVEL" "${LOG_LEVEL:-INFO}"
           set_secret "MONGODB_CONNECTION_STRING" "${MONGODB_CONNECTION_STRING:-mongodb://root:mongopw@mongo}"
