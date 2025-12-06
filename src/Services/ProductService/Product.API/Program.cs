@@ -128,11 +128,8 @@ public class Program
                 logger.LogInformation("Product API - Database migrations completed");
 
                 // Seed the database with data
-                if (app.Environment.IsDevelopment())
-                {
-                    logger.LogInformation("Product API - Development environment detected, seeding sample data...");
-                    await productDbSeed.SeedAsync();
-                }
+                logger.LogInformation("Product API - Development environment detected, seeding sample data...");
+                await productDbSeed.SeedAsync();
                 logger.LogInformation("Product API - Database seeding completed");
 
                 logger.LogInformation("Product API - Database initialization successful!");
