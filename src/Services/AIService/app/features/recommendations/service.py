@@ -639,10 +639,7 @@ class RecommendationsService:
     def _parse_recommendations_from_answer(
         self, answer: str, classroom_data: Dict[str, Any]
     ) -> list[StudentInterventionReport]:
-        """
-        Parse LLM answer into structured StudentInterventionReport objects.
-        Tries to be robust to code fences or extra text.
-        """
+        
         raw = answer.strip()
         
         # Strip Markdown code fences if present
@@ -672,7 +669,14 @@ class RecommendationsService:
             )
             return self._create_default_reports(classroom_data)
         
-        # Parse reports
+        if not isinstance(data, dict):
+            logger.warning(
+                "LLM output JSON is not an object (got %s). Falling back to default reports.",
+                type(data).__name__,
+            )
+            return self._create_default_reports(classroom_data)
+        
+        # Parse reports (primary internal contract)
         reports = []
         reports_data = data.get("reports", [])
         
@@ -682,7 +686,8 @@ class RecommendationsService:
         
         if not isinstance(reports_data, list):
             logger.warning(
-                f"Reports is not a list, got {type(reports_data).__name__}. Using default reports."
+                "Reports is not a list, got %s. Using default reports.",
+                type(reports_data).__name__,
             )
             return self._create_default_reports(classroom_data)
         

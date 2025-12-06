@@ -24,6 +24,12 @@ namespace ApiGateway.Extensions
                             .WithOrigins(config["ClientApp"]!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
                     }
                 );
+                options.AddPolicy("aiPublic", b =>
+                {
+                    b.AllowAnyHeader()
+                     .AllowAnyMethod()
+                     .SetIsOriginAllowed(_ => true);
+                });
             });
 
             // Add service for authentication

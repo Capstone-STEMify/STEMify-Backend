@@ -1,16 +1,14 @@
 using ApiGateway.Extensions;
 using ApiGateway.Middleware;
 using BuildingBlocks.Authorization.Extensions;
-using BuildingBlocks.Authorization.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using System.Security.Claims;
+using System.Text.Json;
 using System.Threading.RateLimiting;
 using Yarp.ReverseProxy.Transforms;
-using System.Text.Json;
-using System.Text;
 
 namespace ApiGateway
 {
@@ -58,16 +56,16 @@ namespace ApiGateway
                     policy => policy.RequireRole("Admin", "Staff", "Member")
                 );
 
-                
+
                 options.AddPolicy("Management", policy => policy.RequireRole("Admin", "Staff"));
 
-                
+
                 // OBSOLETE: Use AdminOnly, StaffOnly, or MemberOnly instead
                 options.AddPolicy("TeacherOnly", policy => policy.RequireRole("Admin", "Staff", "Member"));
-                
+
                 // OBSOLETE: Use AdminOnly, StaffOnly, or MemberOnly instead
                 options.AddPolicy("StudentOnly", policy => policy.RequireRole("Admin", "Staff", "Member"));
-                
+
                 // OBSOLETE: Use AdminOnly, StaffOnly, or MemberOnly instead
                 options.AddPolicy("OrganizationAdminOnly", policy => policy.RequireRole("Admin", "Staff", "Member"));
 
@@ -95,7 +93,7 @@ namespace ApiGateway
                 options.AddPolicy("AdminOrTeacherOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
                 options.AddPolicy("AdminOrStaffOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
                 options.AddPolicy("TeacherOrStaffOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
-                
+
                 // OBSOLETE: Use AdminOrStaffOrMember instead
                 options.AddPolicy("EducationalStaff", policy => policy.RequireRole("Admin", "Staff", "Member"));
 
@@ -288,8 +286,15 @@ namespace ApiGateway
 
             var app = builder.Build();
 
-            app.UseCors("customPolicy");
 
+            app.UseWhen(
+                ctx => ctx.Request.Path.StartsWithSegments("/api/ai"),
+                branch =>
+                {
+                    branch.UseCors("aiPublic");
+                });
+            
+            app.UseCors("customPolicy");
             // Observability
             app.UseHttpLogging();
 

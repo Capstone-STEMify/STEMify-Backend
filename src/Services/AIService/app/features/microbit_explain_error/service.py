@@ -38,7 +38,10 @@ class MicrobitExplainErrorService:
                     ),
                     LLMMessage(
                         role="user",
-                        content=build_microbit_explain_error_prompt(error_message=request.error_message)
+                        content=build_microbit_explain_error_prompt(
+                            error_message=request.error_message,
+                            language=request.language
+                        )
                     )
                 ]
             )
