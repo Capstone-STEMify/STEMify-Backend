@@ -154,7 +154,7 @@ public class OrganizationUserSeeder : IOrganizationUserSeeder
                 );
             }
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             throw;
         }

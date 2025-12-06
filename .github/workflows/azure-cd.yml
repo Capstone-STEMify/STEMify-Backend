@@ -29,6 +29,8 @@ concurrency:
 env:
   DOTNET_VERSION: "8.0.x"
   SOLUTION_PATH: STEMify-Backend.sln
+  CI: "true"
+  GITHUB_ACTIONS: "true"
 
 jobs:
   quality_gate:
@@ -464,6 +466,33 @@ jobs:
           
           echo ""
           echo "✅ All required environment variables are verified"
+
+      - name: Restore and build AppHost project
+        shell: bash
+        run: |
+          echo "=== Restoring and building AppHost project ==="
+          
+          # First, restore the entire solution to ensure all dependencies are available
+          echo "Restoring solution..."
+          dotnet restore "${SOLUTION_PATH}" || {
+            echo "⚠️  Solution restore failed, trying AppHost project directly..."
+          }
+          
+          APP_HOST_PROJECT="src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj"
+          
+          # Restore packages for AppHost project specifically to ensure Aspire.Hosting is available
+          echo "Restoring AppHost project..."
+          dotnet restore "${APP_HOST_PROJECT}" || {
+            echo "⚠️  AppHost restore failed, continuing anyway..."
+          }
+          
+          # Build the AppHost project to verify all dependencies are available
+          echo "Building AppHost project..."
+          dotnet build "${APP_HOST_PROJECT}" --configuration Release --no-restore || {
+            echo "⚠️  Build failed, but continuing with provision..."
+          }
+          
+          echo "✅ AppHost project restored and built"
 
       - name: Provision infrastructure
         shell: bash

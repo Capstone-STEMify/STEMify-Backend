@@ -84,7 +84,7 @@ public class ExpiredInvitationCleanupService : BackgroundService
             await dbInitService.WaitUntilInitializedAsync(cancellationToken);
             }
         
-        catch (Exception ex)
+        catch (Exception)
         {
             }
     }

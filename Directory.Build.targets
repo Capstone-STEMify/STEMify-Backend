@@ -1,0 +1,23 @@
+<Project>
+  <!-- Disable IronPdf native file copying in CI to save disk space -->
+  <PropertyGroup Condition="'$(CI)' == 'true' OR '$(GITHUB_ACTIONS)' == 'true'">
+    <CopyIronPdfNativeFiles>false</CopyIronPdfNativeFiles>
+    <DisableIronPdfNativeFiles>true</DisableIronPdfNativeFiles>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <_IronPdfCopyEnabled>false</_IronPdfCopyEnabled>
+  </PropertyGroup>
+  
+  <!-- Remove IronPdf native files immediately after they are copied (if any) -->
+  <Target Name="RemoveIronPdfNativeFiles" 
+          AfterTargets="CopyIronPdfNativeFiles;CopyPdfModelLinuxFiles;Build"
+          Condition="'$(CI)' == 'true' OR '$(GITHUB_ACTIONS)' == 'true'">
+    <ItemGroup>
+      <IronPdfFilesToDelete Include="$(OutputPath)runtimes\**\libcef.so" />
+      <IronPdfFilesToDelete Include="$(OutputPath)runtimes\**\*.so" />
+      <IronPdfFilesToDelete Include="$(OutputPath)runtimes\**\*.pak" />
+    </ItemGroup>
+    <Delete Files="@(IronPdfFilesToDelete)" ContinueOnError="true" />
+    <RemoveDir Directories="$(OutputPath)runtimes" ContinueOnError="true" Condition="Exists('$(OutputPath)runtimes')" />
+  </Target>
+</Project>
+
