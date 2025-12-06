@@ -9,6 +9,7 @@ public interface IOrganizationUserRepository : IRepositoryBaseAsync<Organization
 {
     /// <summary>
     /// Get organization user by user ID and organization ID
+    /// Used to check if user already has membership in an organization
     /// </summary>
     Task<OrganizationUser?> GetByUserAndOrganizationAsync(
         Guid userId,
@@ -79,50 +80,69 @@ public interface IOrganizationUserRepository : IRepositoryBaseAsync<Organization
        int organizationId,
        CancellationToken cancellationToken = default);
 
+    // NOTE: All queries by license type or subscription have been moved
+    // to the Order/License bounded context and read models.
+
     /// <summary>
-    /// Get users by license type
+    /// Get unique user IDs in organization with pagination (for grouped queries)
+    /// Returns distinct user IDs that can be used to fetch their subscriptions
     /// </summary>
-    Task<List<OrganizationUser>> GetByLicenseTypeAsync(
+    Task<(List<Guid> UserIds, int TotalCount)> GetDistinctUserIdsByOrganizationAsync(
         int organizationId,
-        string licenseType,
+        bool activeOnly = true,
+        int pageNumber = 1,
+        int pageSize = 100,
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Get organization user by license assignment ID
+    /// Get all subscriptions for specific users in an organization
+    /// Used to load subscriptions after paginating users
     /// </summary>
-    Task<OrganizationUser?> GetByLicenseAssignmentIdAsync(
-        string licenseAssignmentId,
+    Task<List<OrganizationUser>> GetSubscriptionsForUsersAsync(
+        int organizationId,
+        List<Guid> userIds,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default);
+
+    Task<List<OrganizationUser>> GetStudentsByGroupIdAsync(
+        int groupId,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default);
+
+   
+    Task<int> CountStudentsByGroupIdAsync(
+        int groupId,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default);
+
+   
+    Task<Dictionary<int, int>> CountStudentsByGroupIdsAsync(
+        List<int> groupIds,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default);
+
+    Task<Dictionary<int, List<OrganizationUser>>> GetStudentsByGroupIdsAsync(
+        List<int> groupIds,
+        bool activeOnly = true,
+        CancellationToken cancellationToken = default);
+
+    Task<List<OrganizationUser>> GetByIdsAsync(
+        List<Guid> ids,
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Search users by subscription order ID with pagination
+    /// Get organization users by subscription order ID
+    /// Uses license read model to find matching OrganizationUserIds, then fetches OrganizationUsers
     /// </summary>
-    Task<(List<OrganizationUser> Items, int TotalCount)> SearchBySubscriptionOrderIdAsync(
+    Task<List<OrganizationUser>> GetBySubscriptionOrderIdAsync(
         int subscriptionOrderId,
-        int pageNumber = 1,
-        int pageSize = 20,
+        bool activeOnly = true,
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Search users by license type (across all organizations) with pagination
+    /// Update multiple organization users (for batch operations)
     /// </summary>
-    Task<(List<OrganizationUser> Items, int TotalCount)> SearchByLicenseTypeAsync(
-        string licenseType,
-        int pageNumber = 1,
-        int pageSize = 20,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Search users by optional subscription order id AND license type with paging
-    /// </summary>
-    Task<(List<OrganizationUser> Items, int TotalCount)> SearchAsync(
-        int? subscriptionOrderId,
-        string? licenseType,
-        string? search,
-        string? orderBy,
-        string? status,
-        string? role,
-        int pageNumber = 1,
-        int pageSize = 20,
+    Task UpdateRangeAsync(
+        List<OrganizationUser> organizationUsers,
         CancellationToken cancellationToken = default);
 }

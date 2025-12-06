@@ -146,7 +146,7 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
             {
                 Id = request.Id
             };
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, cancellationToken);
 
             return result;
         }

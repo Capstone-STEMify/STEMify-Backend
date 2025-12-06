@@ -6,6 +6,7 @@ namespace Identity.Application.Users.Queries.SearchUsers;
 
 public class SearchUsersQuery : IRequest<PagedResult<UserSummaryDto>>
 {
+    public int OrganizationId { get; set; }
     public int? SubscriptionOrderId { get; set; }
     public string? LicenseType { get; set; }
     public string? Search { get; set; }

@@ -59,17 +59,6 @@ class LLMClient:
         use_remote: bool = False,
         **kwargs
     ) -> LLMResponse:
-        """
-        Generate text completion
-        
-        Args:
-            messages: List of messages
-            use_remote: If True, use remote provider; if False, use local
-            **kwargs: Additional parameters
-            
-        Returns:
-            LLMResponse with generated content
-        """
         provider = self.remote_provider if use_remote else self.local_provider
         
         if provider is None:

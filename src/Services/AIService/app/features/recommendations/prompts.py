@@ -23,10 +23,33 @@ def build_classroom_context(classroom_data: Dict[str, Any]) -> str:
     
     # Students overview
     students = classroom_data.get("students", [])
-    lines.append(f"STUDENTS ({len(students)} total):")
+    lines.append(f"STUDENTS ({len(students)} total in this prompt batch):")
     for student in students:
         lines.append(f"  - {student.get('student_name', 'Unknown')} (ID: {student.get('student_id')})")
     lines.append("")
+
+    # Precomputed metrics (if available)
+    precomputed_metrics = classroom_data.get("precomputed_metrics")
+    if precomputed_metrics:
+        lines.append("PRECOMPUTED METRICS PER STUDENT (use these values directly, do not recalculate):")
+        for sid, metrics in precomputed_metrics.items():
+            student_name = next((s.get("student_name") for s in students if s.get("student_id") == sid), "Unknown")
+            lines.append(f"  {student_name} (ID: {sid}):")
+            lines.append(f"    overall_progress_percentage = {metrics.get('overall_progress_percentage', 0.0):.2f}")
+            lines.append(f"    average_score = {metrics.get('average_score', 0.0):.2f}")
+            lines.append(f"    completion_rate = {metrics.get('completion_rate', 0.0):.3f}")
+            lines.append(f"    engagement_score = {metrics.get('engagement_score', 0.0):.3f}")
+            lines.append(f"    days_since_last_activity = {metrics.get('days_since_last_activity', 0)}")
+            weak_topics = metrics.get("weak_topics", [])
+            if weak_topics:
+                lines.append("    weak_topics (precomputed):")
+                for wt in weak_topics:
+                    lines.append(
+                        f"      - {wt.get('topic_name')}: mastery_score={wt.get('mastery_score', 0.0):.3f}, "
+                        f"correct_rate={wt.get('correct_rate', 0.0):.3f}, attempts_count={wt.get('attempts_count', 0)}"
+                    )
+            lines.append("")
+        lines.append("")
     
     # Enrollment progress (for overall_progress_percentage calculation)
     enrollments = classroom_data.get("enrollments", {})
@@ -215,7 +238,7 @@ CONTEXT:
 {classroom_context}
 
 TASK:
-Analyze the student progress data and provide:
+You may receive only a subset of students (not the whole class). Analyze the provided student data and:
 1. **Progress Assessment**: Calculate exact metrics using the formulas below, then identify weak areas and engagement patterns
 2. **Intervention Recommendations**: Provide specific, actionable recommendations for each student who needs support
 
@@ -263,7 +286,54 @@ CALCULATION STEPS (follow in order):
 6. For each student, calculate weak_topics using FORMULA 6
 7. Only after calculating all metrics, proceed to generate recommendations
 
-REQUIREMENTS:
+SCHEMA YOU MUST FOLLOW (INTERNAL REPORTS):
+You MUST build an internal array called "reports". Each element in "reports" MUST follow this structure:
+
+- reports[i].student_id: string (must match a student_id from the context)
+- reports[i].student_name: string
+- reports[i].summary: string (1-3 sentence executive summary for that student)
+- reports[i].progress_metrics: object with:
+  - student_id: string
+  - student_name: string
+  - overall_progress_percentage: number (0-100)
+  - average_score: number (0-100)
+  - completion_rate: number (0-1)
+  - engagement_score: number (0-1)
+  - days_since_last_activity: integer (>= 0)
+  - weak_topics: array of objects, each with:
+    - topic_id: integer (or null if not available)
+    - topic_name: string
+    - mastery_score: number (0-1)
+    - attempts_count: integer (>= 0)
+    - correct_rate: number (0-1)
+- reports[i].recommendations: array of objects. Each recommendation MUST have:
+  - type: one of ["remediation", "enrichment", "engagement", "practice", "peer_support", "teacher_attention"]
+  - priority: one of ["critical", "high", "medium", "low"]
+  - title: string
+  - description: string
+  - rationale: string
+  - actionable_steps: array of strings
+  - expected_outcome: string
+  - related_topics: array of strings
+  - estimated_duration_days: integer or null
+
+TOP-LEVEL CLASS INSIGHTS SCHEMA (WHAT THE API EXPECTS):
+In addition to "reports", you MUST also return a high-level overview for the UI:
+
+- overviewText: string
+- students: array of objects. Each student object MUST have:
+  - studentId: string (must match a student_id from the context)
+  - progressPercent: integer (0-100), derived from overall_progress_percentage
+  - currentStatus: one of ["AtRisk", "Good", "NeedsSupport", "Excellent"]
+  - statusText: string (1-3 sentences)
+  - currentSection: object or null. If present, it MUST have:
+    - sectionId: integer
+    - sectionName: string
+    - sectionStatus: one of ["InProgress", "Completed", "NotStarted"]
+  - interventionText: string (short natural language description of the most important intervention)
+- aiInsightsText: string (1-3 sentences about the class as a whole)
+
+REQUIREMENTS (QUALITY & SAFETY):
 - Focus on STEM hands-on and project-based learning approaches
 - Recommendations should be practical and implementable by teachers
 - Consider both remediation (for struggling students) and enrichment (for advanced students)
@@ -273,59 +343,79 @@ REQUIREMENTS:
 - **DO NOT estimate metrics - calculate them using the formulas above**
 - **Show your calculations mentally but return only the final JSON**
 
-OUTPUT FORMAT (valid JSON, no commentary):
+OUTPUT FORMAT (STRICT, SINGLE JSON OBJECT, NO COMMENTARY BEFORE OR AFTER):
 {{
+  "overviewText": "High-level summary of the class situation (1-3 sentences).",
+  "students": [
+    {{
+      "studentId": "string",
+      "progressPercent": 75,
+      "currentStatus": "AtRisk",
+      "statusText": "Natural language explanation of the student's situation, ~1-3 sentences.",
+      "currentSection": {{
+        "sectionId": 123,
+        "sectionName": "Forces and Motion",
+        "sectionStatus": "InProgress"
+      }},
+      "interventionText": "Short natural language description of the most important intervention for this student."
+    }}
+  ],
+  "aiInsightsText": "Additional AI-generated insights about the class as a whole (1-3 sentences).",
   "reports": [
     {{
       "student_id": "string",
       "student_name": "string",
+      "summary": "1-3 sentence executive summary for this student.",
       "progress_metrics": {{
         "student_id": "string",
         "student_name": "string",
-        "overall_progress_percentage": float (0-100),  // CALCULATE using FORMULA 1
-        "average_score": float (0-100),  // CALCULATE using FORMULA 2
-        "completion_rate": float (0-1),  // USE from engagement_metrics
-        "engagement_score": float (0-1),  // USE completion_rate value
+        "overall_progress_percentage": 72.5,
+        "average_score": 68.0,
+        "completion_rate": 0.45,
+        "engagement_score": 0.45,
+        "days_since_last_activity": 5,
         "weak_topics": [
           {{
-            "topic_id": int,  // Find from topics list
-            "topic_name": "string",
-            "mastery_score": float (0-1),  // CALCULATE using FORMULA 6
-            "attempts_count": int,  // Count from question_attempts
-            "correct_rate": float (0-1)  // Same as mastery_score
+            "topic_id": 1,
+            "topic_name": "Forces",
+            "mastery_score": 0.6,
+            "attempts_count": 5,
+            "correct_rate": 0.6
           }}
-        ],
-        "days_since_last_activity": int  // USE from engagement_metrics
+        ]
       }},
       "recommendations": [
         {{
-          "type": "remediation|enrichment|engagement|practice|peer_support|teacher_attention",
-          "priority": "critical|high|medium|low",
-          "title": "string",
-          "description": "string",
-          "rationale": "string",
-          "actionable_steps": ["string"],
-          "expected_outcome": "string",
-          "related_topics": ["string"],
-          "estimated_duration_days": int (optional)
+          "type": "remediation",
+          "priority": "high",
+          "title": "Targeted practice on forces and motion",
+          "description": "Detailed description of what the teacher should do.",
+          "rationale": "Why this matters based on the metrics.",
+          "actionable_steps": [
+            "Step 1 ...",
+            "Step 2 ..."
+          ],
+          "expected_outcome": "What improvement we expect to see.",
+          "related_topics": ["Forces"],
+          "estimated_duration_days": 7
         }}
-      ],
-      "summary": "string"
+      ]
     }}
   ]
 }}
 
 IMPORTANT:
 - **YOU MUST CALCULATE ALL METRICS USING THE FORMULAS ABOVE - DO NOT ESTIMATE**
-- Provide at least 1-3 recommendations per student who needs intervention
+- Provide at most {max_recommendations} recommendations per student who needs intervention
 - Use "critical" priority only for students with severe issues (failing scores < 50%, no engagement)
 - Use "high" priority for students significantly below average (scores 50-65%)
 - Use "medium" priority for students who need moderate support (scores 65-75%)
 - Use "low" priority for students performing well but could benefit from enrichment (scores > 85%)
 - Be specific and actionable in recommendations
-- **YOU MUST RETURN A VALID JSON OBJECT with a "reports" array**
-- **The "reports" array MUST contain at least one report for each student in the classroom data**
-- **DO NOT return empty reports array**
+- **YOU MUST RETURN A VALID JSON OBJECT with top-level keys `overviewText`, `students`, `aiInsightsText`, and a `reports` array**
+- **Only include students/reports for students present in the provided context**
+- **DO NOT invent students that are not in the input**
+- **DO NOT return an empty `students` or `reports` array if there is at least one student needing intervention**
 - **DO NOT add any text before or after the JSON object**
 """
 
@@ -343,5 +433,8 @@ def build_intervention_prompt(classroom_context: str) -> str:
         or _get_default_intervention_prompt_template()
     )
     
-    # Format template with context
-    return template.format(classroom_context=classroom_context)
+    # Format template with context and configuration
+    return template.format(
+        classroom_context=classroom_context,
+        max_recommendations=settings.RECOMMENDATIONS_MAX_RECOMMENDATIONS_PER_STUDENT,
+    )

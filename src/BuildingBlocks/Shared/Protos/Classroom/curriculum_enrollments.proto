@@ -75,7 +75,6 @@ message GetCurriculumEnrollmentsRequest {
   google.protobuf.Int32Value curriculumId = 7;
   google.protobuf.Int32Value certificateId = 8;
   google.protobuf.StringValue verificationCode = 9;
-  google.protobuf.Int32Value classroomId = 10;
   google.protobuf.Int32Value organizationSubscriptionOrderId = 11;
 }
 
@@ -124,7 +123,6 @@ message GrpcCurriculumEnrollmentDetail {
   repeated courseEnrollment.GrpcCourseEnrollmentModel courseEnrollments = 13;
   string studentName = 14;
   int32 progressPercentage = 15;
-  google.protobuf.Int32Value classroomId = 16;
 }
 
 enum CurriculumEnrollmentStatus {

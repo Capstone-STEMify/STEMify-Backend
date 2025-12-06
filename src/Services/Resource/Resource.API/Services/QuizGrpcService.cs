@@ -110,28 +110,12 @@ namespace Resource.API.Services
             ServerCallContext context
         )
         {
-            Domain.Enums.QuizStatus? status = null;
-            if (!string.IsNullOrWhiteSpace(request.Status))
-            {
-                if (
-                    System.Enum.TryParse<Domain.Enums.QuizStatus>(
-                        request.Status,
-                        true,
-                        out var parsedStatus
-                    )
-                )
-                {
-                    status = parsedStatus;
-                }
-            }
-
             var query = new QueryQuizzesQuery
             {
                 Search = request.Search,
                 PageNumber = request.PageNumber,
                 PageSize = request.PageSize,
                 OrderBy = request.OrderBy,
-                Status = request.Status.ToEnumOrNull<Domain.Enums.ContentStatus>(),
             };
             var result = await _mediator.Send(query);
             return result;

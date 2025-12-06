@@ -203,6 +203,10 @@ public class Instance
 
     [BsonElement("transform")]
     public Transform Transform { get; set; } = new();
+
+    [BsonElement("arms")]
+    [BsonIgnoreIfNull]
+    public Dictionary<string, Vector3>? Arms { get; set; }
 }
 
 // ==================== Connection ====================

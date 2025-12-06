@@ -1,4 +1,6 @@
-﻿namespace Shared.Helper
+﻿using Shared.Protos.Classroom;
+
+namespace Shared.Helper
 {
     public static class StatisticsHelper
     {
@@ -60,5 +62,44 @@
                 return sortedValues[n / 2];
             }
         }
+
+        public static List<HistogramBin> BuildHistogram(List<double> scores)
+        {
+            var bins = new List<HistogramBin>();
+
+            if (scores == null || scores.Count == 0)
+                return bins;
+
+            const double binSize = 10.0;
+            const double min = 0.0;
+            const double max = 100.0;
+
+            int totalBins = (int)((max - min) / binSize); // 10 bins: 0-10 ... 90-100
+
+            for (int i = 0; i < totalBins; i++)
+            {
+                double start = min + i * binSize;
+                double end = start + binSize;
+
+                bool isLastBin = (i == totalBins - 1);
+
+                // Bin cuối inclusive end (<=)
+                int count = scores.Count(s =>
+                    isLastBin
+                        ? (s >= start && s <= end)
+                        : (s >= start && s < end)
+                );
+
+                bins.Add(new HistogramBin
+                {
+                    RangeStart = start,
+                    RangeEnd = end,
+                    Count = count
+                });
+            }
+
+            return bins;
+        }
+
     }
 }

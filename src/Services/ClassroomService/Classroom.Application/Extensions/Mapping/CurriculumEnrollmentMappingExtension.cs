@@ -17,7 +17,7 @@ namespace Classroom.Application.Extensions.Mapping
         {
             if (command == null)
                 throw new ArgumentNullException(nameof(command));
-            return new CurriculumEnrollment { StudentId = command.StudentId, CurriculumId = command.CurriculumId, ClassroomId = command.ClassroomId };
+            return new CurriculumEnrollment { StudentId = command.StudentId, CurriculumId = command.CurriculumId};
         }
 
         // Mapping extension to convert CurriculumEnrollment entity to CurriculumEnrollmentModel
@@ -32,7 +32,6 @@ namespace Classroom.Application.Extensions.Mapping
             {
                 Id = enrollment.Id,
                 StudentId = enrollment.StudentId.ToString(),
-                ClassroomId = enrollment.ClassroomId,
                 CurriculumId = enrollment.CurriculumId,
                 EnrolledAt = enrollment.EnrolledAt,
                 CompletedAt = enrollment.CompletedAt,
@@ -59,7 +58,6 @@ namespace Classroom.Application.Extensions.Mapping
                     : throw new FormatException("StudentId is not a valid GUID"),
                 CurriculumId = request.CurriculumId,
                 CertificateId = request.CertificateId,
-                ClassroomId = request.OrganizationSubscriptionOrderId,
                 OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
                 VerificationCode = request.VerificationCode,
                 Status = !string.IsNullOrWhiteSpace(request.Status)
@@ -80,7 +78,7 @@ namespace Classroom.Application.Extensions.Mapping
                 StudentId = Guid.Parse(request.StudentId),
                 CurriculumId = request.CurriculumId,
                 Status = request.Status.ToEnumOrNull<EnrollmentStatus>() ?? EnrollmentStatus.InProgress,
-                ClassroomId = request.ClassroomId
+                ClassroomId = request.ClassroomId,
             };
         }
 
@@ -125,7 +123,6 @@ namespace Classroom.Application.Extensions.Mapping
                 VerificationCode = model.VerificationCode,
                 CertificateId = model.CertificateId,
                 CourseEnrollments = { model.CourseEnrollments.Select(ce => ce.ToGrpcEnrollmentModel()) },
-                ClassroomId = model.ClassroomId
             };
         }
     }

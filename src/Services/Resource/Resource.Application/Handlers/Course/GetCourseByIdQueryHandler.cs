@@ -4,6 +4,7 @@ using Resource.Application.Common.Interfaces.Cache;
 using Resource.Application.Queries.Course;
 using Resource.Application.Specifications.Courses;
 using Resource.Domain.Entities;
+using Shared.Protos.Classroom;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Course
@@ -49,9 +50,9 @@ namespace Resource.Application.Handlers.Course
                 Code = course.Code,
                 Prerequisites = course.Prerequisites,
                 StudentTasks = course.StudentTasks,
-                Level = (CourseLevel)course.Level,
+                Level = course.Level.ToString(),
                 Duration = course.Duration,
-                Status = (CourseStatus)course.Status,
+                Status = course.Status.ToString(),
                 CreatedByUserId = course.CreatedByUserId.ToString(),
                 AgeRangeId = course.AgeRangeId,
                 CreatedDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
@@ -107,6 +108,7 @@ namespace Resource.Application.Handlers.Course
                 {
                     Id = l.Id,
                     Title = l.Title,
+                    Duration = l.Duration,
                     SectionIds = { l.Sections.Select(s => s.Id) }
                 }) ?? []
             );

@@ -5,8 +5,8 @@ using Order.Application.Common.Interfaces.Cache;
 using Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizationSubscriptionOrderById;
 using Order.Domain.Entities;
 using Shared.DTOs.Cloudinary;
+using Shared.Helper;
 using Shared.Protos.Order;
-using System.Diagnostics.Contracts;
 
 namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrganizationSubscriptionOrder
 {
@@ -19,9 +19,9 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
         private readonly ICloudinaryService _cloudinaryService;
 
         public CreateOrganizationSubscriptionOrderCommandHandler(
-            IOrderUnitOfWork unitOfWork, 
-            ICurriculumCacheService curriculumCacheService, 
-            IPlanBillingCycleCacheService planBillingCycleCacheService, 
+            IOrderUnitOfWork unitOfWork,
+            ICurriculumCacheService curriculumCacheService,
+            IPlanBillingCycleCacheService planBillingCycleCacheService,
             IMediator mediator,
             ICloudinaryService cloudinaryService)
         {
@@ -34,6 +34,10 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
 
         public async Task<GrpcOrganizationSubscriptionOrderDetail> Handle(CreateOrganizationSubscriptionOrderCommand request, CancellationToken cancellationToken)
         {
+            var organization = await _unitOfWork.Organizations.FindByIdAsync(request.OrganizationId, cancellationToken);
+            if (organization == null)
+                throw new KeyNotFoundException($"Organization with ID {request.OrganizationId} not found.");
+
             if (request.CurriculumIds != null && request.CurriculumIds.Count > 0)
             {
                 foreach (var curriculumId in request.CurriculumIds)
@@ -65,12 +69,15 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
             if (months <= 0)
                 months = 12;
 
+            var code = CodeGeneratorHelper.GenerateSubscriptionCode(organization.Code, request.StartDate);
+
             var oso = new OrganizationSubscriptionOrder
             {
                 OrganizationId = request.OrganizationId,
                 PlanBillingCycleId = request.PlanBillingCycleId,
                 ContractId = contractId,
                 ParentSubscriptionId = request.ParentSubscriptionId,
+                Code = code,
                 PlanName = planBillingCycle.Name,
                 GrossAmount = grossAmount,
                 NetAmount = netAmount,
@@ -96,7 +103,7 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
             {
                 Id = oso.Id
             };
-            var result = await _mediator.Send(query);
+            var result = await _mediator.Send(query, cancellationToken);
 
             return result;
         }

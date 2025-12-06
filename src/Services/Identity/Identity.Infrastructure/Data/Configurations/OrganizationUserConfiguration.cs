@@ -27,22 +27,8 @@ public class OrganizationUserConfiguration : IEntityTypeConfiguration<Organizati
             .HasMaxLength(20)
             .HasComment("User role within the organization");
 
-        builder.Property(ou => ou.LicenseType)
-            .IsRequired()
-            .HasMaxLength(50)
-            .HasComment("License type assigned to user");
-
-        builder.Property(ou => ou.LicenseAssignmentId)
-            .HasMaxLength(50)
-            .HasComment("License assignment ID from Order Service");
-
-        builder.Property(ou => ou.SubscriptionOrderId)
-            .IsRequired()
-            .HasComment("Subscription order ID from Order Service - REQUIRED for multi-subscription support");
-
-        builder.Property(ou => ou.ClassId)
-            .HasMaxLength(50)
-            .HasComment("Class ID for students");
+        builder.Property(ou => ou.GroupId)
+            .HasComment("Group ID");
 
         // Role-specific properties (subscription-scoped)
         builder.Property(ou => ou.Bio)
@@ -60,10 +46,7 @@ public class OrganizationUserConfiguration : IEntityTypeConfiguration<Organizati
             .HasMaxLength(100)
             .HasComment("Teacher specialization (only for Teacher role)");
 
-        builder.Property(ou => ou.IsActive)
-            .IsRequired()
-            .HasDefaultValue(true)
-            .HasComment("Whether the user is active in the organization");
+
 
         builder.Property(ou => ou.JoinedAt)
             .IsRequired()
@@ -85,11 +68,9 @@ public class OrganizationUserConfiguration : IEntityTypeConfiguration<Organizati
             .HasForeignKey(ou => ou.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Multi-subscription support: Unique constraint allows multiple subscriptions per user per organization
-        // Key: (OrganizationId, UserId, SubscriptionOrderId)
-        builder.HasIndex(ou => new { ou.OrganizationId, ou.UserId, ou.SubscriptionOrderId })
+        builder.HasIndex(ou => new { ou.OrganizationId, ou.UserId })
             .IsUnique()
-            .HasDatabaseName("IX_OrganizationUsers_Org_User_Subscription");
+            .HasDatabaseName("IX_OrganizationUsers_Org_User");
 
         
         builder.HasIndex(ou => ou.OrganizationId)
@@ -101,10 +82,14 @@ public class OrganizationUserConfiguration : IEntityTypeConfiguration<Organizati
         builder.HasIndex(ou => new { ou.OrganizationId, ou.OrganizationRole })
             .HasDatabaseName("IX_OrganizationUsers_Organization_Role");
 
-        builder.HasIndex(ou => ou.LicenseAssignmentId)
-            .HasDatabaseName("IX_OrganizationUsers_LicenseAssignmentId");
 
-        builder.HasIndex(ou => new { ou.OrganizationId, ou.IsActive })
-            .HasDatabaseName("IX_OrganizationUsers_Organization_Active");
+
+        builder.HasIndex(ou => ou.GroupId)
+            .HasDatabaseName("IX_OrganizationUsers_GroupId");
+
+        builder.HasOne(ou => ou.Group)
+            .WithMany(g => g.Students)
+            .HasForeignKey(ou => ou.GroupId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

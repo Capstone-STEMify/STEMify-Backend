@@ -111,7 +111,6 @@ message QueryQuizzesRequest {
     int32 pageSize = 3;
     string orderBy = 4;
     google.protobuf.Int32Value contentId = 5;
-    string status = 6;
 }
 
 message QuizList {

@@ -23,7 +23,7 @@ public class Invitation : BaseEntity<Guid>
     public string? FullName { get; private set; }
     public string? FirstName { get; private set; }
     public string? LastName { get; private set; }
-    public string? ClassId { get; private set; }
+    public string? GroupName { get; private set; }
     public string? ExternalId { get; private set; }
 
     // Subscription reference 
@@ -60,7 +60,7 @@ public class Invitation : BaseEntity<Guid>
         string? fullName = null,
         string? firstName = null,
         string? lastName = null,
-        string? classId = null,
+        string? groupName = null,
         string? externalId = null,
         int? subscriptionOrderId = null,
         int expirationDays = 7,
@@ -78,7 +78,7 @@ public class Invitation : BaseEntity<Guid>
             FullName = fullName,
             FirstName = firstName,
             LastName = lastName,
-            ClassId = classId,
+            GroupName = groupName,
             ExternalId = externalId,
             SubscriptionOrderId = subscriptionOrderId,
             InvitedBy = invitedBy,
@@ -145,8 +145,7 @@ public class Invitation : BaseEntity<Guid>
             userId: userId,
             userEmail: InviteeEmail.Value,
             targetRole: TargetRole,
-            licenseType: LicenseType,
-            classId: ClassId
+            licenseType: LicenseType
         ));
     }
 

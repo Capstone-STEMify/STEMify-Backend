@@ -29,7 +29,7 @@ properties:
         name: identity
         env:
           - name: AZURE_CLIENT_ID
-            value: {{ .Env.MANAGED_IDENTITY_CLIENT_ID }}
+            value: {{ if .Env.MANAGED_IDENTITY_CLIENT_ID }}{{ .Env.MANAGED_IDENTITY_CLIENT_ID }}{{ else }}{{ end }}
           - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
             value: "true"
           # - name: HTTP_PORTS
@@ -43,7 +43,7 @@ properties:
           - name: ConnectionStrings__stemifyidentity
             secretRef: connectionstrings--stemifyidentity
           - name: RabbitMq__Url
-            value: {{ .Env.RABBITMQ_URL }}
+            value: {{ if .Env.RABBITMQ_URL }}{{ .Env.RABBITMQ_URL }}{{ else }}{{ end }}
           - name: OpenIddict__Issuer
             value: http://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: OpenIddict__Authority

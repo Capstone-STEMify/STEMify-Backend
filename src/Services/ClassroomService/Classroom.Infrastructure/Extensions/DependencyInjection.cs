@@ -10,6 +10,7 @@ using Classroom.Infrastructure.Services.Grpc;
 using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.Cloudinary;
 using Infrastructure.Abstractions.Services.File;
+using Infrastructure.Abstractions.Services.IronPdf;
 using Infrastructure.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,6 +38,8 @@ namespace Classroom.Infrastructure.Extensions
             services.AddScoped<IClassroomUnitOfWork, ClassroomUnitOfWork>();
 
             services.AddScoped<ICloudinaryService, CloudinaryService>();
+
+            services.AddScoped<IPdfService, PdfService>();
 
             services.AddScoped<IFileReader, FileReader>();
 
@@ -102,7 +105,9 @@ namespace Classroom.Infrastructure.Extensions
             services.AddConfiguredGrpcClient<GrpcOrganizationSubscriptionOrderService.GrpcOrganizationSubscriptionOrderServiceClient>(grpcOrderUrl);
             services.AddConfiguredGrpcClient<GrpcAssignmentService.GrpcAssignmentServiceClient>(grpcResourceUrl);
             services.AddConfiguredGrpcClient<RubricCriterionService.RubricCriterionServiceClient>(grpcResourceUrl);
+            services.AddConfiguredGrpcClient<SectionService.SectionServiceClient>(grpcResourceUrl);
 
+            services.AddScoped<IGrpcSectionClient, GrpcSectionClient>();
             services.AddScoped<IGrpcAssignmentClient, GrpcAssignmentClient>();
             services.AddScoped<IGrpcRubricCriterionClient, GrpcRubricCriterionClient>();
             services.AddScoped<IGrpcCourseClient, GrpcCourseClient>();

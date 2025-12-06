@@ -1,28 +1,42 @@
-﻿using MediatR;
+﻿using EventBus.Messages.License;
+using MassTransit;
+using MediatR;
 using Order.Application.Common.Interfaces;
+using Microsoft.Extensions.Logging;
 
-namespace Order.Application.Commands.LicenseAssignments.DeleteLicenseAssignment
+namespace Order.Application.Commands.LicenseAssignments.DeleteLicenseAssignment;
+
+public class DeleteLicenseAssignmentCommandHandler : IRequestHandler<DeleteLicenseAssignmentCommand>
 {
-    public class DeleteLicenseAssignmentCommandHandler : IRequestHandler<DeleteLicenseAssignmentCommand>
+    private readonly IOrderUnitOfWork _unitOfWork;
+    private readonly IPublishEndpoint _publishEndpoint;
+    private readonly ILogger<DeleteLicenseAssignmentCommandHandler> _logger;
+
+    public DeleteLicenseAssignmentCommandHandler(
+        IOrderUnitOfWork unitOfWork,
+        IPublishEndpoint publishEndpoint,
+        ILogger<DeleteLicenseAssignmentCommandHandler> logger)
     {
-        private readonly IOrderUnitOfWork _unitOfWork;
+        _unitOfWork = unitOfWork;
+        _publishEndpoint = publishEndpoint;
+        _logger = logger;
+    }
 
-        public DeleteLicenseAssignmentCommandHandler(IOrderUnitOfWork unitOfWork)
+    public async Task Handle(DeleteLicenseAssignmentCommand request, CancellationToken cancellationToken)
+    {
+        var licenseAssignment = await _unitOfWork.LicenseAssignments.FindByIdAsync(request.Id, cancellationToken);
+
+        if (licenseAssignment == null)
         {
-            _unitOfWork = unitOfWork;
+            throw new KeyNotFoundException($"LicenseAssignment with Id {request.Id} not found.");
         }
 
-        public async Task Handle(DeleteLicenseAssignmentCommand request, CancellationToken cancellationToken)
-        {
-            var licenseAssignment = await _unitOfWork.LicenseAssignments.FindByIdAsync(request.Id, cancellationToken);
+        await _unitOfWork.LicenseAssignments.DeleteAsync(licenseAssignment, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            if (licenseAssignment == null)
-            {
-                throw new KeyNotFoundException($"LicenseAssignment with Id {request.Id} not found.");
-            }
+        var deletedEvent = new LicenseAssignmentDeletedEvent(licenseAssignment.Id);
 
-            await _unitOfWork.LicenseAssignments.DeleteAsync(licenseAssignment, cancellationToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-        }
+        await _publishEndpoint.Publish(deletedEvent, cancellationToken);
+
     }
 }

@@ -55,7 +55,7 @@ message UpdateCurriculumRequest {
     google.protobuf.StringValue code = 3;
     google.protobuf.BytesValue image = 4;
     google.protobuf.StringValue description = 5;
-    string status = 6;
+    google.protobuf.StringValue status = 6;
 }
 
 message GetCurriculumRequest {

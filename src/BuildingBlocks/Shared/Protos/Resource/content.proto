@@ -40,26 +40,13 @@ service ContentService {
     }
 }
 
-enum ContentStatus {
-    DRAFT = 0;
-    PUBLISHED = 1;
-    ARCHIVED = 2;
-    DELETED = 3;
-}
-
-enum ContentType {
-    TEXT = 0;
-    QUIZ = 1;
-    ASSIGNMENT = 2;
-}
-
 message Content {
     int32 id = 1;
-    ContentType contentType = 2;
+    string contentType = 2;
     string contentBody = 3;
     string fileName = 4;
     string fileUrl = 5;
-    ContentStatus status = 6;
+    string status = 6;
     int32 sectionId = 7;
     google.protobuf.Timestamp uploadDate = 8;
 }

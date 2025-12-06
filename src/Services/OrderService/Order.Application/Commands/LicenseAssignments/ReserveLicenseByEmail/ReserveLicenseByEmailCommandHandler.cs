@@ -36,7 +36,7 @@ public class ReserveLicenseByEmailCommandHandler
     {
         _logger.LogInformation(
             "Reserving {LicenseType} license for UserId {UserId} in organization {OrganizationId}, subscription {SubscriptionOrderId}",
-            request.LicenseType, request.UserId, request.OrganizationId, request.SubscriptionOrderId);
+            request.LicenseType, request.OrganizationUserId, request.OrganizationId, request.SubscriptionOrderId);
 
         try
         {
@@ -88,7 +88,7 @@ public class ReserveLicenseByEmailCommandHandler
 
             // Step 3: Check if license already assigned (idempotent check)
             var existsSpec = new LicenseAssignmentBySubscriptionUserAndTypeSpecification(
-                request.SubscriptionOrderId, request.UserId, licenseType);
+                request.SubscriptionOrderId, request.OrganizationUserId, licenseType);
             var existingAssignment = await _unitOfWork.LicenseAssignments.FirstOrDefaultAsync(existsSpec, cancellationToken);
 
             if (existingAssignment != null)
@@ -99,7 +99,7 @@ public class ReserveLicenseByEmailCommandHandler
                 {
                     _logger.LogInformation(
                         "License already reserved/assigned - UserId: {UserId}, SubId: {SubId}, Type: {Type}, Status: {Status}, AssignmentId: {AssignmentId}",
-                        request.UserId, request.SubscriptionOrderId, request.LicenseType, existingAssignment.Status, existingAssignment.Id);
+                        request.OrganizationUserId, request.SubscriptionOrderId, request.LicenseType, existingAssignment.Status, existingAssignment.Id);
 
                     return new ReserveLicenseByEmailResponse
                     {
@@ -137,7 +137,7 @@ public class ReserveLicenseByEmailCommandHandler
             var licenseAssignment = new LicenseAssignment
             {
                 OrganizationSubscriptionOrderId = request.SubscriptionOrderId,
-                UserId = request.UserId,
+                OrganizationUserId = request.OrganizationUserId,
                 AssignedAt = DateTime.UtcNow,
                 RevokedAt = null,
                 LicenseType = licenseType,
@@ -150,7 +150,7 @@ public class ReserveLicenseByEmailCommandHandler
             // Publish domain event for Identity Service sync
             var createdEvent = new LicenseAssignmentCreatedEvent(
                 licenseAssignmentId: licenseAssignment.Id,
-                userId: request.UserId,
+                userId: request.OrganizationUserId,
                 organizationSubscriptionOrderId: request.SubscriptionOrderId,
                 licenseType: request.LicenseType,
                 status: "Pending",
@@ -160,7 +160,7 @@ public class ReserveLicenseByEmailCommandHandler
 
             _logger.LogInformation(
                 "Successfully reserved license {LicenseAssignmentId} (Pending) - UserId: {UserId}, Type: {Type}, SubscriptionId: {SubId}",
-                licenseAssignment.Id, request.UserId, request.LicenseType, request.SubscriptionOrderId);
+                licenseAssignment.Id, request.OrganizationUserId, request.LicenseType, request.SubscriptionOrderId);
 
             return new ReserveLicenseByEmailResponse
             {
@@ -171,7 +171,7 @@ public class ReserveLicenseByEmailCommandHandler
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error reserving license for UserId {UserId}", request.UserId);
+            _logger.LogError(ex, "Error reserving license for UserId {OrganizationUserId}", request.OrganizationUserId);
             return new ReserveLicenseByEmailResponse
             {
                 Success = false,

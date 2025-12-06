@@ -17,10 +17,65 @@ namespace Identity.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.20")
+                .HasAnnotation("ProductVersion", "8.0.22")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("Identity.Application.ReadModels.OrganizationUserLicenseReadModel", b =>
+                {
+                    b.Property<int>("LicenseAssignmentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("LicenseAssignmentId"));
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("LastUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LicenseType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("OrganizationUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Pending");
+
+                    b.Property<int>("SubscriptionOrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("LicenseAssignmentId");
+
+                    b.HasIndex("OrganizationId")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_OrganizationId");
+
+                    b.HasIndex("OrganizationUserId")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_OrganizationUserId");
+
+                    b.HasIndex("SubscriptionOrderId")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_SubscriptionOrderId");
+
+                    b.HasIndex("OrganizationUserId", "Status")
+                        .HasDatabaseName("IX_OrganizationUserLicenseReadModels_OrgUserId_Status");
+
+                    b.ToTable("OrganizationUserLicenseReadModels", (string)null);
+                });
 
             modelBuilder.Entity("Identity.Domain.Entities.ApplicationUser", b =>
                 {
@@ -285,6 +340,76 @@ namespace Identity.Infrastructure.Migrations
                     b.ToTable("Contacts", (string)null);
                 });
 
+            modelBuilder.Entity("Identity.Domain.Entities.Group", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasComment("Group code (unique within organization)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Record creation timestamp");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasComment("User ID who created the group");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasComment("Group description");
+
+                    b.Property<int?>("Grade")
+                        .HasColumnType("integer")
+                        .HasComment("Group grade level (1-5)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasComment("Group name");
+
+                    b.Property<int>("OrganizationId")
+                        .HasColumnType("integer")
+                        .HasComment("Organization ID");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasComment("Group status: Active or Archived");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasComment("Last update timestamp");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganizationId")
+                        .HasDatabaseName("IX_Groups_OrganizationId");
+
+                    b.HasIndex("OrganizationId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Groups_OrganizationId_Code")
+                        .HasFilter("\"Code\" IS NOT NULL");
+
+                    b.HasIndex("OrganizationId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Groups_OrganizationId_Name");
+
+                    b.HasIndex("OrganizationId", "Status")
+                        .HasDatabaseName("IX_Groups_OrganizationId_Status");
+
+                    b.ToTable("Groups", (string)null);
+                });
+
             modelBuilder.Entity("Identity.Domain.Entities.Invitation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -298,11 +423,6 @@ namespace Identity.Infrastructure.Migrations
                     b.Property<Guid?>("AcceptedUserId")
                         .HasColumnType("uuid")
                         .HasComment("User ID who accepted the invitation");
-
-                    b.Property<string>("ClassId")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasComment("Class ID from CSV");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -329,6 +449,11 @@ namespace Identity.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasComment("Full name from CSV");
+
+                    b.Property<string>("GroupName")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasComment("Class ID from CSV");
 
                     b.Property<DateTime>("InvitedAt")
                         .HasColumnType("timestamp with time zone");
@@ -436,20 +561,13 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("character varying(500)")
                         .HasComment("User bio/description within this subscription");
 
-                    b.Property<string>("ClassId")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasComment("Class ID for students");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasComment("Record creation timestamp");
 
-                    b.Property<bool>("IsActive")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true)
-                        .HasComment("Whether the user is active in the organization");
+                    b.Property<int?>("GroupId")
+                        .HasColumnType("integer")
+                        .HasComment("Group ID");
 
                     b.Property<DateTime>("JoinedAt")
                         .HasColumnType("timestamp with time zone")
@@ -458,17 +576,6 @@ namespace Identity.Infrastructure.Migrations
                     b.Property<DateTime?>("LeftAt")
                         .HasColumnType("timestamp with time zone")
                         .HasComment("Timestamp when user left organization");
-
-                    b.Property<string>("LicenseAssignmentId")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasComment("License assignment ID from Order Service");
-
-                    b.Property<string>("LicenseType")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasComment("License type assigned to user");
 
                     b.Property<int>("OrganizationId")
                         .HasColumnType("integer")
@@ -489,10 +596,6 @@ namespace Identity.Infrastructure.Migrations
                         .HasColumnType("character varying(100)")
                         .HasComment("Student major (only for Student role)");
 
-                    b.Property<int>("SubscriptionOrderId")
-                        .HasColumnType("integer")
-                        .HasComment("Subscription order ID from Order Service - REQUIRED for multi-subscription support");
-
                     b.Property<string>("TeacherSpecialization")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
@@ -508,8 +611,8 @@ namespace Identity.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("LicenseAssignmentId")
-                        .HasDatabaseName("IX_OrganizationUsers_LicenseAssignmentId");
+                    b.HasIndex("GroupId")
+                        .HasDatabaseName("IX_OrganizationUsers_GroupId");
 
                     b.HasIndex("OrganizationId")
                         .HasDatabaseName("IX_OrganizationUsers_OrganizationId");
@@ -517,15 +620,12 @@ namespace Identity.Infrastructure.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("IX_OrganizationUsers_UserId");
 
-                    b.HasIndex("OrganizationId", "IsActive")
-                        .HasDatabaseName("IX_OrganizationUsers_Organization_Active");
-
                     b.HasIndex("OrganizationId", "OrganizationRole")
                         .HasDatabaseName("IX_OrganizationUsers_Organization_Role");
 
-                    b.HasIndex("OrganizationId", "UserId", "SubscriptionOrderId")
+                    b.HasIndex("OrganizationId", "UserId")
                         .IsUnique()
-                        .HasDatabaseName("IX_OrganizationUsers_Org_User_Subscription");
+                        .HasDatabaseName("IX_OrganizationUsers_Org_User");
 
                     b.ToTable("OrganizationUsers", (string)null);
                 });
@@ -1157,11 +1257,18 @@ namespace Identity.Infrastructure.Migrations
 
             modelBuilder.Entity("Identity.Domain.Entities.OrganizationUser", b =>
                 {
+                    b.HasOne("Identity.Domain.Entities.Group", "Group")
+                        .WithMany("Students")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Identity.Domain.Entities.ApplicationUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Group");
 
                     b.Navigation("User");
                 });
@@ -1260,6 +1367,11 @@ namespace Identity.Infrastructure.Migrations
                         .HasForeignKey("Identity.Domain.Entities.User", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Identity.Domain.Entities.Group", b =>
+                {
+                    b.Navigation("Students");
                 });
 
             modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication<System.Guid>", b =>

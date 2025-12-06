@@ -2,6 +2,7 @@
 using Resource.Application.Commands.Section;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Specifications.Lessons;
+using Resource.Application.Specifications.Sections;
 using Shared.Protos.Resource;
 
 namespace Resource.Application.Handlers.Section
@@ -30,6 +31,15 @@ namespace Resource.Application.Handlers.Section
                 );
             }
 
+            var existingSections = await _unitOfWork.Sections.GetAllAsync(
+                new PublishedSectionByLessonIdSpecification(request.LessonId),
+                cancellationToken
+            );
+
+            var nextOrderIndex = existingSections.Any()
+                ? existingSections.Max(s => s.OrderIndex) + 1
+                : 0;
+
             var section = new Domain.Entities.Section
             {
                 Title = request.Title,
@@ -37,18 +47,22 @@ namespace Resource.Application.Handlers.Section
                 Duration = request.Duration,
                 Status = Domain.Enums.SectionStatus.Published,
                 LessonId = request.LessonId,
-                OrderIndex = lesson.Sections.Count,
+                OrderIndex = nextOrderIndex,
                 IsVisibleToStudent = request.IsVisibleToStudent,
             };
 
             await _unitOfWork.Sections.AddAsync(section, cancellationToken);
-            // Update the lesson's total duration after adding the section
 
-            if (lesson != null)
-            {
-                lesson.Duration = lesson.Sections?.Sum(s => s.Duration) ?? 0;
-                await _unitOfWork.Lessons.UpdateAsync(lesson);
-            }
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var sectionsAfterInsert = await _unitOfWork.Sections.GetAllAsync(
+                new PublishedSectionByLessonIdSpecification(request.LessonId),
+                cancellationToken
+            );
+
+            lesson.Duration = sectionsAfterInsert.Sum(s => s.Duration);
+
+            await _unitOfWork.Lessons.UpdateAsync(lesson);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             var response = new SectionResponse

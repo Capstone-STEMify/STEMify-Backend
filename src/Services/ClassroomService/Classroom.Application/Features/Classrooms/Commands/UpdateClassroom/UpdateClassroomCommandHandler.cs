@@ -43,10 +43,10 @@ namespace Classroom.Application.Features.Classrooms.Commands.UpdateClassroom
                 // Validate teacher exists
                 await _userCache.GetByIdAsync(request.TeacherId.Value, cancellationToken);
             }
-            if (request.CurriculumId != null)
+            if (request.CourseId != null)
             {
                 // Validate curriculum exists
-                await _curriculumCache.GetByIdAsync(request.CurriculumId.Value, cancellationToken);
+                await _curriculumCache.GetByIdAsync(request.CourseId.Value, cancellationToken);
             }
 
             classroomEntity.PatchFromCommand(request);

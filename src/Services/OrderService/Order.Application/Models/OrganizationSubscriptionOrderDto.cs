@@ -11,6 +11,7 @@ namespace Order.Application.Models
         public int ContractId { get; set; }
         public int? ParentSubscriptionId { get; set; }
         public string PlanName { get; set; } = String.Empty;
+        public string Code { get; set; } = String.Empty;
         public decimal GrossAmount { get; set; }
         public decimal NetAmount { get; set; }
         public decimal DiscountPercent { get; set; }
@@ -31,6 +32,7 @@ namespace Order.Application.Models
         public int Id { get; set; }
         public int PlanBillingCycleId { get; set; }
         public string PlanName { get; set; } = String.Empty;
+        public string Code { get; set; } = String.Empty;
         public string PlanBillingCycle { get; set; } = String.Empty;
         public decimal GrossAmount { get; set; }
         public decimal NetAmount { get; set; }

@@ -2,7 +2,6 @@
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
-using Classroom.Application.Features.Certificates.Commands.CreateCertificate;
 using Classroom.Application.Features.CurriculumEnrollments.Commands.UpdateCurriculumEnrollment;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Domain.Entities;
@@ -58,6 +57,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourse
 
             await _unitOfWork.CourseEnrollments.UpdateAsync(courseEnrollment, cancellationToken);
 
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             // Publish event if enrollment is completed and create course certificate
             if (courseEnrollment.Status == EnrollmentStatus.Completed)
             {
@@ -66,13 +66,20 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourse
                 var course = await _grpcCourseClient.GetCourseByIdAsync(courseEnrollment.CourseId);
 
                 // Create course completion certificate
-                var createCertificateCommand = new CreateCertificateCommand
+                //var createCertificateCommand = new CreateCertificateCommand
+                //{
+                //    User = student,
+                //    CertificateType = CertificateType.Course,
+                //    CourseEnrollmentId = courseEnrollment.Id
+                //};
+                //await _mediator.Send(createCertificateCommand, cancellationToken);
+                await _publishEndpoint.Publish(new CertificateGenerationRequestedEvent
                 {
-                    User = student,
-                    CertificateType = CertificateType.Course,
+                    UserId = student.UserId,
+                    CertificateType = CertificateType.Course.ToString(),
                     CourseEnrollmentId = courseEnrollment.Id
-                };
-                await _mediator.Send(createCertificateCommand, cancellationToken);
+                }, cancellationToken);
+
 
                 // Publish CourseCompletedEvent
                 await _publishEndpoint.Publish(
@@ -91,8 +98,6 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourse
 
                 await CheckAndCreateCurriculumCertificateAsync(courseEnrollment, student, cancellationToken);
             }
-
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             var enrollmentModel = courseEnrollment.ToEnrollmentModel();
 

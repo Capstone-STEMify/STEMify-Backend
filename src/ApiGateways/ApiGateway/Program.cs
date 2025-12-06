@@ -1,16 +1,14 @@
 using ApiGateway.Extensions;
 using ApiGateway.Middleware;
 using BuildingBlocks.Authorization.Extensions;
-using BuildingBlocks.Authorization.Permissions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 using System.Security.Claims;
+using System.Text.Json;
 using System.Threading.RateLimiting;
 using Yarp.ReverseProxy.Transforms;
-using System.Text.Json;
-using System.Text;
 
 namespace ApiGateway
 {
@@ -30,13 +28,10 @@ namespace ApiGateway
                 .WithMetrics(m => m.AddAspNetCoreInstrumentation().AddRuntimeInstrumentation())
                 .WithTracing(t => t.AddAspNetCoreInstrumentation());
 
-            // Memory caching
-            builder.Services.AddMemoryCache();
-
             builder.Services.AddApiServices(builder.Configuration);
 
             builder.Services.AddOrganizationPermissions();
-            
+
             builder.Services.AddScoped<IAuthorizationHandler, Handlers.GatewayOrganizationPermissionHandler>();
 
             builder.Services.AddAuthorization(options =>
@@ -61,16 +56,16 @@ namespace ApiGateway
                     policy => policy.RequireRole("Admin", "Staff", "Member")
                 );
 
-                
+
                 options.AddPolicy("Management", policy => policy.RequireRole("Admin", "Staff"));
 
-                
+
                 // OBSOLETE: Use AdminOnly, StaffOnly, or MemberOnly instead
                 options.AddPolicy("TeacherOnly", policy => policy.RequireRole("Admin", "Staff", "Member"));
-                
+
                 // OBSOLETE: Use AdminOnly, StaffOnly, or MemberOnly instead
                 options.AddPolicy("StudentOnly", policy => policy.RequireRole("Admin", "Staff", "Member"));
-                
+
                 // OBSOLETE: Use AdminOnly, StaffOnly, or MemberOnly instead
                 options.AddPolicy("OrganizationAdminOnly", policy => policy.RequireRole("Admin", "Staff", "Member"));
 
@@ -98,12 +93,113 @@ namespace ApiGateway
                 options.AddPolicy("AdminOrTeacherOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
                 options.AddPolicy("AdminOrStaffOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
                 options.AddPolicy("TeacherOrStaffOrStudentOrOrganizationAdmin", policy => policy.RequireRole("Admin", "Staff", "Member"));
-                
+
                 // OBSOLETE: Use AdminOrStaffOrMember instead
                 options.AddPolicy("EducationalStaff", policy => policy.RequireRole("Admin", "Staff", "Member"));
-                
+
                 // OBSOLETE: Use AdminOrStaff instead
                 options.AddPolicy("Academic", policy => policy.RequireRole("Admin", "Staff", "Member"));
+            });
+
+            // Output Caching Configuration
+            builder.Services.AddOutputCache(options =>
+            {
+                // Short cache: 30 seconds - for frequently changing data (skills, categories, questions)
+                options.AddPolicy("short", builder => builder
+                    .Expire(TimeSpan.FromSeconds(30))
+                    .SetVaryByQuery("*")
+                    .Tag("short-cache"));
+
+                // Medium cache: 5 minutes - for moderately stable data (courses, lessons, kits)
+                options.AddPolicy("medium", builder => builder
+                    .Expire(TimeSpan.FromMinutes(5))
+                    .SetVaryByQuery("*")
+                    .Tag("medium-cache"));
+
+                // Long cache: 15 minutes - for stable data (standards, tags, plans)
+                options.AddPolicy("long", builder => builder
+                    .Expire(TimeSpan.FromMinutes(15))
+                    .SetVaryByQuery("*")
+                    .Tag("long-cache"));
+
+                // User-specific cache: 2 minutes - for user-related data
+                options.AddPolicy("user-cache", builder => builder
+                    .Expire(TimeSpan.FromMinutes(2))
+                    .SetVaryByQuery("*")
+                    .SetVaryByHeader("X-User-Id", "X-Active-Organization")
+                    .Tag("user-cache"));
+
+                // No cache for write operations and real-time data
+                options.AddPolicy("no-cache", builder => builder
+                    .NoCache());
+            });
+
+            // Rate Limiting Configuration
+            builder.Services.AddRateLimiter(options =>
+            {
+                // Global rate limiter: 200 requests per minute per IP
+                options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                {
+                    var userIdentifier = context.User.Identity?.IsAuthenticated == true
+                        ? context.User.FindFirst("sub")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous"
+                        : context.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
+
+                    return RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey: userIdentifier,
+                        factory: _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 200,
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueLimit = 10,
+                            QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+                        });
+                });
+
+                // Standard API rate limit: 100 requests per minute
+                options.AddFixedWindowLimiter("standard", opt =>
+                {
+                    opt.PermitLimit = 100;
+                    opt.Window = TimeSpan.FromMinutes(1);
+                    opt.QueueLimit = 5;
+                    opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+                });
+
+                // Read-heavy rate limit: 150 requests per minute
+                options.AddFixedWindowLimiter("read-heavy", opt =>
+                {
+                    opt.PermitLimit = 150;
+                    opt.Window = TimeSpan.FromMinutes(1);
+                    opt.QueueLimit = 10;
+                    opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+                });
+
+                // Write operations rate limit: 50 requests per minute
+                options.AddFixedWindowLimiter("write-limited", opt =>
+                {
+                    opt.PermitLimit = 50;
+                    opt.Window = TimeSpan.FromMinutes(1);
+                    opt.QueueLimit = 2;
+                    opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+                });
+
+                // AI operations rate limit: 20 requests per minute (expensive operations)
+                options.AddFixedWindowLimiter("ai-limited", opt =>
+                {
+                    opt.PermitLimit = 20;
+                    opt.Window = TimeSpan.FromMinutes(1);
+                    opt.QueueLimit = 0;
+                });
+
+                // Authentication/Invitation rate limit: 30 requests per minute
+                options.AddFixedWindowLimiter("auth-limited", opt =>
+                {
+                    opt.PermitLimit = 30;
+                    opt.Window = TimeSpan.FromMinutes(1);
+                    opt.QueueLimit = 2;
+                    opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+                });
+
+                options.RejectionStatusCode = 429;
             });
 
             // YARP with caching, retries, failover
@@ -159,7 +255,7 @@ namespace ApiGateway
                                 transformContext.ProxyRequest.Headers.Add("X-User-Name", userName);
                         }
 
-                       if (transformContext.HttpContext.Request.Headers.ContainsKey("X-Active-Organization"))
+                        if (transformContext.HttpContext.Request.Headers.ContainsKey("X-Active-Organization"))
                         {
                             var activeOrg = transformContext.HttpContext.Request.Headers["X-Active-Organization"].ToString();
                             if (!string.IsNullOrEmpty(activeOrg))
@@ -185,27 +281,20 @@ namespace ApiGateway
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
-            // Rate limiting
-            builder.Services.AddRateLimiter(options =>
-            {
-                options.AddFixedWindowLimiter(
-                    "fixed",
-                    opt =>
-                    {
-                        opt.PermitLimit = 100;
-                        opt.Window = TimeSpan.FromMinutes(1);
-                        opt.QueueLimit = 0;
-                    }
-                );
-            });
-
             // Health checks
             builder.Services.AddHealthChecks();
 
             var app = builder.Build();
 
-            app.UseCors("customPolicy");
 
+            app.UseWhen(
+                ctx => ctx.Request.Path.StartsWithSegments("/api/ai"),
+                branch =>
+                {
+                    branch.UseCors("aiPublic");
+                });
+            
+            app.UseCors("customPolicy");
             // Observability
             app.UseHttpLogging();
 
@@ -214,26 +303,12 @@ namespace ApiGateway
 
             app.UseHttpsRedirection();
 
+            app.UseRateLimiter();
+            app.UseOutputCache();
+
             app.UseAuthentication();
             app.UseAuthorization();
 
-            app.UseRateLimiter(
-                new RateLimiterOptions
-                {
-                    GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                        RateLimitPartition.GetFixedWindowLimiter(
-                            partitionKey: "global",
-                            factory: _ => new FixedWindowRateLimiterOptions
-                            {
-                                PermitLimit = 100,
-                                Window = TimeSpan.FromMinutes(1),
-                                QueueLimit = 0,
-                            }
-                        )
-                    ),
-                    RejectionStatusCode = 429,
-                }
-            );
 
             // API Gateway
             app.MapReverseProxy(proxyPipeline =>

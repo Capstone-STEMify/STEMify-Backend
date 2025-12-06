@@ -39,7 +39,13 @@ namespace Resource.Application.Handlers.Section
             if (request.IsVisibleToStudent.HasValue)
                 section.IsVisibleToStudent = request.IsVisibleToStudent.Value;
             if (request.Status.HasValue)
+            {
                 section.Status = request.Status.Value;
+                foreach (var content in section.Contents)
+                {
+                    content.Status = (Domain.Enums.ContentStatus)request.Status.Value;
+                }
+            }
 
             await _unitOfWork.Sections.UpdateAsync(section, cancellationToken);
             // Update the lesson's total duration after updating the section

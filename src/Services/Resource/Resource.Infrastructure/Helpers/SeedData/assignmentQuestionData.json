@@ -1,0 +1,32 @@
+[
+  {
+    "AssignmentId": 1,
+    "Type": "Text",
+    "Content": "Hãy mô tả chi tiết cách cầu nâng hoạt động dựa trên nguyên lý đòn bẩy. Giải thích các bộ phận chính của cầu nâng và vai trò của chúng trong việc nâng và hạ cầu.",
+    "OrderIndex": 1,
+    "Points": 25
+  },
+  {
+    "AssignmentId": 1,
+    "Type": "FileUpload",
+    "Content": "Hãy nộp hình ảnh hoặc video mô hình cầu nâng mà bạn đã xây dựng. Đảm bảo hình ảnh/video rõ ràng, thể hiện được cấu trúc và cách hoạt động của mô hình.",
+    "OrderIndex": 2,
+    "Points": 30
+  },
+  {
+    "AssignmentId": 1,
+    "Type": "FileUpload",
+    "Content": "Nộp file mã lập trình micro:bit mà bạn đã viết để điều khiển cầu nâng. File có thể là .hex hoặc screenshot của mã lập trình.",
+    "OrderIndex": 3,
+    "Points": 25
+  },
+  {
+    "AssignmentId": 1,
+    "Type": "Text",
+    "Content": "Phân tích và tự đánh giá quá trình học tập của bạn: Những khó khăn bạn gặp phải là gì? Bạn đã giải quyết chúng như thế nào? Điều gì bạn học được từ dự án này?",
+    "OrderIndex": 4,
+    "Points": 20
+  }
+]
+
+

@@ -6,6 +6,7 @@ namespace Order.Domain.Entities
     public class Organization : EntityAuditBase<int>
     {
         public int OrganizationTypeId { get; set; }
+        public string Code { get; set; } = null!;
         public string Name { get; set; } = null!;
         public string? ImageUrl { get; set; }
         public string? Description { get; set; }

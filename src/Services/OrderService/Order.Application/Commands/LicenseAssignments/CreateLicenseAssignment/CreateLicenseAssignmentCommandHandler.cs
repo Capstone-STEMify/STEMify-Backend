@@ -205,7 +205,7 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
                 var licenseAssignment = new LicenseAssignment
                 {
                     OrganizationSubscriptionOrderId = model.OrganizationSubscriptionOrderId,
-                    UserId = userId,
+                    OrganizationUserId = userId,
                     AssignedAt = DateTime.UtcNow,
                     RevokedAt = null,
                     LicenseType = model.Type,
@@ -231,7 +231,7 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
                 {
                     Id = la.Id,
                     OrganizationSubscriptionOrderId = la.OrganizationSubscriptionOrderId,
-                    UserId = la.UserId,
+                    UserId = la.OrganizationUserId,
                     AssignedAt = Timestamp.FromDateTime(la.AssignedAt.ToUniversalTime()),
                     RevokedAt = la.RevokedAt.HasValue ? Timestamp.FromDateTime(la.RevokedAt.Value.ToUniversalTime()) : null,
                     Status = la.Status.ToString(),

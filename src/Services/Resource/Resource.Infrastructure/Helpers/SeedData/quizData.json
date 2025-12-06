@@ -1,92 +1,58 @@
 [
   {
-    "Title": "Vehicle Types Quiz",
+    "Title": "Bài kiểm tra trắc nghiệm số 1",
     "TotalMarks": 100,
     "PassingMarks": 80,
-    "Duration": 5,
-    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "Status": "Draft",
-    "SectionId": 1
+    "DurationDays": 30,
+    "ContentId": 2
   },
   {
-    "Title": "Creature Movement Quiz",
+    "Title": "Bài kiểm tra trắc nghiệm số 2",
     "TotalMarks": 100,
     "PassingMarks": 80,
-    "Duration": 5,
-    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "Status": "Draft",
-    "SectionId": 5
+    "DurationDays": 30,
+    "ContentId": 7
   },
   {
-    "Title": "micro:bit Basics Quiz",
-    "TotalMarks": 100,
-    "PassingMarks": 70,
-    "Duration": 5,
-    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "Status": "Draft",
-    "SectionId": 7
-  },
-  {
-    "Title": "City Planning Quiz",
-    "TotalMarks": 100,
-    "PassingMarks": 75,
-    "Duration": 5,
-    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "Status": "Draft",
-    "SectionId": 9
-  },
-  {
-    "Title": "Biome Types Quiz",
+    "Title": "Bài kiểm tra trắc nghiệm số 3",
     "TotalMarks": 100,
     "PassingMarks": 80,
-    "Duration": 5,
-    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "Status": "Draft",
-    "SectionId": 7
+    "DurationDays": 30,
+    "ContentId": 8
   },
   {
-    "Title": "Plant Needs Quiz",
+    "Title": "Bài kiểm tra trắc nghiệm số 4",
     "TotalMarks": 100,
     "PassingMarks": 80,
-    "Duration": 5,
-    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "Status": "Published",
-    "SectionId": 10
+    "DurationDays": 30,
+    "ContentId": 9
   },
   {
-    "Title": "Animal Behaviors Quiz",
+    "Title": "Bài kiểm tra trắc nghiệm số 5",
     "TotalMarks": 100,
     "PassingMarks": 80,
-    "Duration": 5,
-    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "Status": "Archived",
-    "SectionId": 8
+    "DurationDays": 30,
+    "ContentId": 10
   },
   {
-    "Title": "Desert Survival Quiz",
+    "Title": "Bài kiểm tra trắc nghiệm số 6",
     "TotalMarks": 100,
     "PassingMarks": 80,
-    "Duration": 5,
-    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "Status": "Archived",
-    "SectionId": 8
+    "DurationDays": 30,
+    "ContentId": 11
   },
   {
-    "Title": "Traffic Simulation Quiz",
+    "Title": "Bài kiểm tra trắc nghiệm số 1",
     "TotalMarks": 100,
-    "PassingMarks": 75,
-    "Duration": 5,
-    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "Status": "Archived",
-    "SectionId": 10
+    "PassingMarks": 80,
+    "DurationDays": 30,
+    "ContentId": 12
   },
   {
-    "Title": "Presentation Skills Quiz",
+    "Title": "Bài kiểm tra trắc nghiệm số 2",
     "TotalMarks": 100,
-    "PassingMarks": 85,
-    "Duration": 5,
-    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "Status": "Deleted",
-    "SectionId": 3
+    "PassingMarks": 80,
+    "DurationDays": 30,
+    "ContentId": 13
   }
 ]

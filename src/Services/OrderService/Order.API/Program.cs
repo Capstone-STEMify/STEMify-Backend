@@ -132,11 +132,8 @@ public class Program
                 logger.LogInformation("Order API - Database migrations completed");
 
                 // Seed the database with data
-                if (app.Environment.IsDevelopment())
-                {
-                    logger.LogInformation("Order API - Development environment detected, seeding sample data...");
-                    await orderDbSeed.SeedAsync();
-                }
+                logger.LogInformation("Order API - Development environment detected, seeding sample data...");
+                await orderDbSeed.SeedAsync();
                 logger.LogInformation("Order API - Database seeding completed");
 
                 logger.LogInformation("Order API - Database initialization successful!");

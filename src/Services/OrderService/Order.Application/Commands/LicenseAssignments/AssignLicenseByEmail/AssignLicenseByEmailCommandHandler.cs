@@ -166,7 +166,7 @@ public class AssignLicenseByEmailCommandHandler
             var licenseAssignment = new LicenseAssignment
             {
                 OrganizationSubscriptionOrderId = request.SubscriptionOrderId,
-                UserId = userId,
+                OrganizationUserId = userId,
                 AssignedAt = DateTime.UtcNow,
                 RevokedAt = null,
                 LicenseType = licenseType,

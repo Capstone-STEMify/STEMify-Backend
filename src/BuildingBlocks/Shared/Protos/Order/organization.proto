@@ -6,6 +6,7 @@ import "google/protobuf/timestamp.proto";
 import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
+import "Protos/Resource/curriculum.proto";
 
 package organization;
 
@@ -52,6 +53,12 @@ service GrpcOrganizationService {
     rpc GetOrganizationForBulkProvisioning (GetOrganizationRequest) returns (GrpcOrganizationBulkProvisioningInfo) {
         option (google.api.http) = {
             get: "/api/organizations/{id}/bulk-provisioning-info"
+        };
+    }
+
+    rpc GetOrganizationCurriculumByOrgId (GetOrganizationRequest) returns (GrpcOrganizationCurriculumList) {
+        option (google.api.http) = {
+            get: "/api/organizations/{id}/curriculums"
         };
     }
 }
@@ -105,8 +112,8 @@ message ClassroomStatisticModel {
     string name = 2;
     double passRate = 3;
     double averageScore = 4;
-    string curriculumCode = 5;
-    string curriculumTitle = 6;
+    string courseCode = 5;
+    string courseTitle = 6;
 }
 
 message CreateOrganizationRequest {
@@ -176,13 +183,7 @@ message GrpcOrganizationDetail {
     google.protobuf.Timestamp createdDate = 7;
     google.protobuf.Timestamp lastModifiedDate = 8;
     repeated GrpcSubscriptionModel subscriptions = 9;
-}
-
-enum OrganizationStatus {
-    ORGANIZATION_STATUS_UNSPECIFIED = 0;
-    ACTIVE = 1;
-    INACTIVE = 2;
-    ARCHIVED = 3;
+    string code = 10;
 }
 
 message GrpcOrganizationInformation {
@@ -190,6 +191,7 @@ message GrpcOrganizationInformation {
     string organizationType = 2;
     string name = 3;
     google.protobuf.StringValue imageUrl = 4;
+    string code = 5;
 }
 
 message GrpcSubscriptionModel {
@@ -205,6 +207,7 @@ message GrpcSubscriptionModel {
     int32 maxTeacherSeats = 10;
     int32 currentStudentSeats = 11;
     int32 currentTeacherSeats = 12;
+    string code = 13;
 }
 
 // Message for bulk provisioning (Identity Service integration)
@@ -231,4 +234,21 @@ message GrpcSubscriptionLicenseInfo {
     int32 availableStudentSeats = 10;
     int32 availableTeacherSeats = 11;
     int32 availableOrganizationAdminSeats = 12;
+}
+
+message GrpcOrganizationCurriculumList {
+    repeated OrganizationCurriculumModel curriculums = 1;
+}
+
+message OrganizationCurriculumModel {
+    int32 id = 1;
+    string title = 2;
+    google.protobuf.StringValue imageUrl = 3;
+    int32 courseCount = 4;
+    string startDate = 5;
+    string endDate = 6;
+    string code = 7;
+    string status = 8;
+    repeated resource.CourseDetails courses = 9;
+    google.protobuf.StringValue description = 10;
 }

@@ -9,7 +9,7 @@ import "google/api/annotations.proto";
 package classroom;
 
 service GrpcClassroom {
-	rpc CreateClassroom (CreateClassroomRequest) returns (GrpcClassroomResponse) {
+	rpc CreateClassroom (CreateClassroomRequest) returns (GrpcCreateClassroomResponse) {
 		option (google.api.http) = {
 			post: "/api/classrooms"
 			body: "*"
@@ -46,20 +46,34 @@ service GrpcClassroom {
 			get: "/api/classrooms/{id}/statistic"
 		};
 	}
+
 }
 
 message CreateClassroomRequest {
-	string name = 1;
-	string grade = 2;
-	google.protobuf.StringValue description= 3;
-	google.protobuf.Timestamp startDate = 4;
-	google.protobuf.Timestamp endDate = 5;
-	google.protobuf.StringValue coverImageUrl = 6;
-	string teacherId = 7;
-	int32 curriculumId = 8;
-	int32 organizationSubscriptionOrderId = 9;
-	repeated string studentIds = 10;
-	string classCode = 11;
+	string grade = 1;
+	google.protobuf.StringValue description= 2;
+	google.protobuf.Timestamp startDate = 3;
+	google.protobuf.Timestamp endDate = 4;
+	google.protobuf.StringValue coverImageUrl = 5;
+	int32 courseId = 6;
+	int32 organizationSubscriptionOrderId = 7;
+	repeated StudentGroup studentGroups = 8;
+}
+
+message StudentGroup {
+	string groupCode = 1;
+	repeated string studentIds = 2;
+	string teacherId = 3;
+	string groupName = 4;
+}
+
+message GrpcCreateClassroomResponse {
+	repeated GrpcCreateClassroomModel classrooms = 1;
+}
+message GrpcCreateClassroomModel {
+	int32 id = 1;
+	string classCode = 2;
+	string className = 3;
 }
 
 message UpdateClassroomRequest {
@@ -71,7 +85,7 @@ message UpdateClassroomRequest {
 	optional google.protobuf.Timestamp endDate = 6;
 	google.protobuf.StringValue coverImageUrl = 7;
 	google.protobuf.StringValue teacherId = 8;
-	google.protobuf.Int32Value curriculumId = 9;
+	google.protobuf.Int32Value courseId = 9;
 	google.protobuf.StringValue classCode = 10;
 }
 
@@ -89,7 +103,7 @@ message GetClassroomsRequest {
 	google.protobuf.StringValue search = 3;
 	google.protobuf.StringValue orderBy = 4;
 	google.protobuf.StringValue teacherId = 5;
-	google.protobuf.Int32Value curriculumId = 6;
+	google.protobuf.Int32Value courseId = 6;
 	google.protobuf.StringValue status = 7;
 	google.protobuf.Int32Value organizationId = 8;
 	google.protobuf.Timestamp fromDate = 9;
@@ -113,7 +127,7 @@ message GrpcClassroomResponse {
 	string status = 12;
 	int32 numberOfStudents = 13;
 	repeated GrpcUserModel students = 14;
-	GrpcCurriculumModel curriculum = 15;
+	GrpcCourseModel course = 15;
 	int32 organizationSubscriptionOrderId = 16;
 	int32 organizationId = 17;
 }
@@ -135,16 +149,6 @@ message GrpcUserModel {
 	string name = 2;
 	string email = 3;
 	google.protobuf.StringValue imageUrl = 4;
-}
-
-message GrpcCurriculumModel {
-	int32 id = 1;
-	string title = 2;
-	string description = 3;
-	google.protobuf.StringValue imageUrl = 4;
-	int32 courseCount = 5;
-	string code = 6;
-	repeated GrpcCourseModel courses = 7;
 }
 
 message GrpcCourseModel {
@@ -182,7 +186,7 @@ message GrpcClassroomStatisticResponse {
 	GrpcQuizStatistic quizStatistic = 1;
 	GrpcAssignmentStatistic assignmentStatistic = 2;
 	repeated GrpcUngradedAssignment ungradedAssignments = 3;
-	repeated GrpcCourseStatistic courseStats = 4;
+	GrpcCourseStatistic courseStats = 4;
 }
 
 message GrpcQuizStatistic {
@@ -201,6 +205,7 @@ message GrpcUngradedAssignment {
 	int32 studentAssignmentId = 1;
 	string studentName = 2;
 	string assignmentTitle = 3;
+	int32 assignmentAttemptId = 4;
 }
 
 message GrpcCourseStatistic {
@@ -208,6 +213,7 @@ message GrpcCourseStatistic {
 	string name = 2;
 	GrpcDetailedQuizStatistic quizStats = 3;
 	GrpcDetailedAssignmentStatistic assignmentStats = 4;
+	GrpcStudentScoreHistogramResponse studentScoreHistogram = 5;
 }
 
 message GrpcDetailedQuizStatistic {
@@ -228,4 +234,14 @@ message GrpcDetailedAssignmentStatistic {
 	double q1 = 5;
 	double q3 = 6;
 	repeated double outliers = 7;
+}
+
+message GrpcStudentScoreHistogramResponse {
+  repeated HistogramBin bins = 1;
+  int32 totalStudents = 2;
+}
+message HistogramBin {
+  double rangeStart = 1;
+  double rangeEnd = 2;
+  int32 count = 3;
 }

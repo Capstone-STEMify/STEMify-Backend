@@ -5,5 +5,6 @@
         InProgress,
         Completed,
         Failed,
+        Locked,
     }
 }

@@ -1,4 +1,5 @@
 using Common.Logging.Metrics;
+using Elastic.CommonSchema;
 using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Grpc;
 using Identity.Application.Common.Interfaces.Repositories;
@@ -118,7 +119,7 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
             var lastName = request.LastName ?? string.Empty;
             var password = $"{Guid.NewGuid():N}aA!1"; // Temporary password
 
-            var newUser = User.Create(
+            var newUser = Identity.Domain.Entities.User.Create(
                 id: Guid.NewGuid(),
                 email: request.Email,
                 userName: request.Email,
@@ -158,24 +159,39 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                 user.Id, request.Email);
         }
 
-        // 4. Check if OrganizationUser already exists
+        // 4. Check if OrganizationUser already exists for this organization
         var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
-            user.Id, request.OrganizationId, cancellationToken);
-        
+            user.Id, 
+            request.OrganizationId, 
+            cancellationToken);
+        OrganizationUser orgUser;
+        // 5. Determine license type
+        var licenseType = string.IsNullOrEmpty(request.LicenseType) ? request.Role.ToString() : request.LicenseType;
+
         if (existingOrgUser != null)
         {
-            _logger.LogWarning(
-                "OrganizationUser already exists for UserId {UserId} in Organization {OrganizationId}",
-                user.Id, request.OrganizationId);
-            throw new InvalidOperationException(
-                $"User {request.Email} is already a member of this organization");
-        }
+            orgUser = existingOrgUser;
+        } else
+        {
+        // 6. Create Pending OrganizationUser
+        orgUser = OrganizationUser.CreatePending(
+            organizationId: request.OrganizationId,
+            userId: user.Id,
+            organizationRole: request.Role,
+            licenseType: licenseType,
+            licenseAssignmentId: null,
+            subscriptionOrderId: subscriptionOrderIdToUse);
 
-        // 5. Reserve license (Status = Pending)
-        var licenseType = string.IsNullOrEmpty(request.LicenseType) ? request.Role.ToString() : request.LicenseType;
+        await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+       
+        
+
+        // 7. Reserve license 
         var licenseResult = await _orderLicenseService.ReserveLicenseAsync(
             request.OrganizationId,
-            user.Id.ToString(),
+            orgUser.Id.ToString(),
             licenseType,
             subscriptionOrderIdToUse,
             cancellationToken);
@@ -188,17 +204,7 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                 licenseResult.ErrorMessage ?? "License reservation failed");
         }
 
-        // 6. Create OrganizationUser with Pending status (IsActive = false)
-        var orgUser = OrganizationUser.CreatePending(
-            organizationId: request.OrganizationId,
-            userId: user.Id,
-            organizationRole: request.Role,
-            licenseType: licenseType,
-            licenseAssignmentId: licenseResult.LicenseAssignmentId?.ToString(),
-            subscriptionOrderId: subscriptionOrderIdToUse,
-            classId: request.ClassId);
 
-        await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
 
         // 7. Create invitation
         var invitation = Invitation.Create(
@@ -211,7 +217,7 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
             fullName: request.FullName,
             firstName: request.FirstName,
             lastName: request.LastName,
-            classId: request.ClassId,
+            groupName: request.GroupName,
             externalId: request.ExternalId,
             subscriptionOrderId: subscriptionOrderIdToUse,
             expirationDays: request.ExpirationDays
@@ -257,7 +263,7 @@ public class InviteSingleUserCommandHandler : IRequestHandler<InviteSingleUserCo
                 request.Email,
                 invitation.Id);
         }
-        catch (Exception emailEx)
+        catch (Exception)
         {
             IdentityMetrics.RecordBulkInvitationProcessed("failed");
             

@@ -10,7 +10,6 @@ namespace Classroom.Application.Specifications.StudentAssignment
                  .Include(qa => qa.StudentSectionProgress)
                      .ThenInclude(sq => sq.LessonProgress)
                         .ThenInclude(qqa => qqa.CourseEnrollment)
-                            .ThenInclude(qqa => qqa.CurriculumEnrollment)
                                 .ThenInclude(qqa => qqa.Classroom)
                  .Include(qa => qa.AssignmentAttempts)
                      .ThenInclude(sq => sq.AssignmentQuestionAttempts)
@@ -23,13 +22,11 @@ namespace Classroom.Application.Specifications.StudentAssignment
         public GetStudentAssignmentsByAssignmentIdSpecification(int assignmentId, int classroomId)
         {
             Query.Where(a => a.AssignmentId == assignmentId &&
-            a.StudentSectionProgress.LessonProgress.CourseEnrollment.CurriculumEnrollment != null &&
-            a.StudentSectionProgress.LessonProgress.CourseEnrollment.CurriculumEnrollment.ClassroomId == classroomId)
+            a.StudentSectionProgress.LessonProgress.CourseEnrollment.ClassroomId == classroomId)
                 .Include(a => a.AssignmentAttempts)
                 .Include(a => a.StudentSectionProgress)
                     .ThenInclude(sp => sp.LessonProgress)
-                        .ThenInclude(lp => lp.CourseEnrollment)
-                            .ThenInclude(ce => ce.CurriculumEnrollment);
+                        .ThenInclude(lp => lp.CourseEnrollment);
         }
     }
 }

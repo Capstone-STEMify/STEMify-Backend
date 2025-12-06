@@ -10,6 +10,7 @@ SERVICES=(
   ["classroom"]="src/Services/ClassroomService/Classroom.API classroom-service"
   ["resource"]="src/Services/Resource/Resource.API resource-service"
   ["gateway"]="src/ApiGateways/ApiGateway gateway-service"
+  ["ai-service"]="src/Services/AIService ai-service"
   ["identity-api"]="src/Services/Identity/Identity.API identity-api-service"
   ["identity-web"]="src/Services/Identity/Identity.Web identity-service"
   ["notification"]="src/Services/Notification/Notification.API notification-service"
@@ -58,7 +59,8 @@ elif [ -n "$1" ]; then
 else
   echo "Usage:"
   echo "./build_and_push.sh all         (build & push tất cả)"
-  echo "./build_and_push.sh classroom   (build 1 service)"
+  echo "./build_and_push.sh classroom   (build 1 service - classroom)"
+  echo "./build_and_push.sh ai-service  (build 1 service - AI Service)"
   echo "./build_and_push.sh emulator    (build emulator service)"
   echo ""
   echo "Available services:"

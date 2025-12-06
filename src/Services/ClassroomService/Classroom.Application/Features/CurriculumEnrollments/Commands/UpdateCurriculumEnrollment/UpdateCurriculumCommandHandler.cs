@@ -1,7 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Extensions.Mapping;
-using Classroom.Application.Features.Certificates.Commands.CreateCertificate;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Domain.Enums;
 using EventBus.Messages;
@@ -98,13 +97,20 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.UpdateCu
                 );
 
                 // Create curriculum completion certificate
-                var createCertificateCommand = new CreateCertificateCommand
+                //var createCertificateCommand = new CreateCertificateCommand
+                //{
+                //    UserId = student.UserId,
+                //    CertificateType = CertificateType.Curriculum,
+                //    CurriculumEnrollmentId = enrollment.Id
+                //};
+                //await _mediator.Send(createCertificateCommand, cancellationToken);
+                await _publishEndpoint.Publish(new CertificateGenerationRequestedEvent
                 {
-                    User = student,
-                    CertificateType = CertificateType.Curriculum,
+                    UserId = student.UserId,
+                    CertificateType = CertificateType.Course.ToString(),
                     CurriculumEnrollmentId = enrollment.Id
-                };
-                await _mediator.Send(createCertificateCommand, cancellationToken);
+                }, cancellationToken);
+
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);

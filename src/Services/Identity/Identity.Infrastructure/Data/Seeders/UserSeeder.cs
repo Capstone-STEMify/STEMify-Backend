@@ -147,10 +147,12 @@ public class UserSeeder : IUserSeeder
     {
         try
         {
-            // Check if user exists with retry logic
-            var existingUser = await FindUserWithRetry(userData.Email, cancellationToken);
+            var userId = Guid.Parse(userData.Id);
+            
+            var existingUserById = await _userManager.FindByIdAsync(userId.ToString());
+            var existingUserByEmail = existingUserById ?? await FindUserWithRetry(userData.Email, cancellationToken);
 
-            if (existingUser == null)
+            if (existingUserById == null && existingUserByEmail == null)
             {
                 var user = CreateApplicationUserV2(userData);
 
@@ -182,14 +184,14 @@ public class UserSeeder : IUserSeeder
             }
             else
             {
+                var existingUser = existingUserById ?? existingUserByEmail;
                 // Ensure EmailConfirmed is true for existing seed users
-                if (!existingUser.EmailConfirmed)
+                if (!existingUser!.EmailConfirmed)
                 {
                     existingUser.EmailConfirmed = true;
                     await _userManager.UpdateAsync(existingUser);
                     
                 }
-                _logger.LogInformation("User {Email} already exists, skipping", userData.Email);
             }
         }
         catch (Exception ex) when (!(ex is InvalidOperationException))

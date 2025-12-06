@@ -1,3 +1,4 @@
+using Elastic.CommonSchema;
 using EventBus.Messages.License;
 using MassTransit;
 using MediatR;
@@ -37,39 +38,34 @@ public class ActivateReservedLicenseCommandHandler
         ActivateReservedLicenseCommand request,
         CancellationToken cancellationToken)
     {
-        _logger.LogInformation(
-            "Activating reserved license for {UserEmail}, type {LicenseType}, subscription {SubscriptionOrderId}",
-            request.UserEmail, request.LicenseType, request.SubscriptionOrderId);
-
+        
         try
         {
-            // Step 1: Get user ID from Identity Service
-            var checkResp = await _grpcUserClient.CheckUserExists(new List<string> { request.UserEmail });
-
-            if (checkResp?.Results == null || !checkResp.Results.Any())
+            // Step 1: Get OrganizationUser by ID from Identity Service
+            if (!Guid.TryParse(request.OrganizationUserId, out var organizationUserId))
             {
                 return new ActivateReservedLicenseResponse
                 {
                     Success = false,
                     LicenseAssignmentId = 0,
-                    ErrorMessage = $"User with email {request.UserEmail} not found in identity service."
+                    ErrorMessage = $"Invalid OrganizationUserId format: {request.OrganizationUserId}"
                 };
             }
 
-            var userResult = checkResp.Results.FirstOrDefault(r =>
-                r.Email.Equals(request.UserEmail, StringComparison.OrdinalIgnoreCase));
+            var orgUserResponse = await _grpcUserClient.GetOrganizationUserByIdAsync(organizationUserId, cancellationToken);
 
-            if (userResult == null || string.IsNullOrWhiteSpace(userResult.UserId))
+            if (orgUserResponse == null || string.IsNullOrWhiteSpace(orgUserResponse.UserId))
             {
                 return new ActivateReservedLicenseResponse
                 {
                     Success = false,
                     LicenseAssignmentId = 0,
-                    ErrorMessage = $"User with email {request.UserEmail} not found in identity service."
+                    ErrorMessage = $"OrganizationUser with id {request.OrganizationUserId} not found in identity service."
                 };
             }
 
-            var userId = userResult.UserId;
+            var userId = Guid.Parse(orgUserResponse.UserId);
+            var organizationUserIdString = organizationUserId.ToString();
 
             // Step 2: Parse and validate license type
             if (!Enum.TryParse<Domain.Enums.LicenseType>(request.LicenseType, true, out var licenseType))
@@ -84,19 +80,19 @@ public class ActivateReservedLicenseCommandHandler
 
             // Step 3: Find existing Pending license assignment 
             var existsSpec = new LicenseAssignmentBySubscriptionUserAndTypeSpecification(
-                request.SubscriptionOrderId, userId, licenseType);
+                request.SubscriptionOrderId, organizationUserIdString, licenseType);
             var existingAssignment = await _unitOfWork.LicenseAssignments.FirstOrDefaultAsync(existsSpec, cancellationToken);
 
             if (existingAssignment == null)
             {
                 _logger.LogWarning(
-                    "No Pending license found for UserId {UserId}, creating new Active assignment",
-                    userId);
+                    "No Pending license found for OrganizationUserId {OrganizationUserId}, creating new Active assignment",
+                    organizationUserId);
 
                 var licenseAssignment = new Domain.Entities.LicenseAssignment
                 {
                     OrganizationSubscriptionOrderId = request.SubscriptionOrderId,
-                    UserId = userId,
+                    OrganizationUserId = organizationUserIdString,
                     AssignedAt = DateTime.UtcNow,
                     RevokedAt = null,
                     LicenseType = licenseType,
@@ -106,10 +102,9 @@ public class ActivateReservedLicenseCommandHandler
                 await _unitOfWork.LicenseAssignments.AddAsync(licenseAssignment, cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                // Publish domain event for Identity Service sync
                 var createdEvent = new LicenseAssignmentCreatedEvent(
                     licenseAssignmentId: licenseAssignment.Id,
-                    userId: userId,
+                    userId: userId.ToString(),
                     organizationSubscriptionOrderId: request.SubscriptionOrderId,
                     licenseType: request.LicenseType,
                     status: "Active",
@@ -120,7 +115,7 @@ public class ActivateReservedLicenseCommandHandler
                 // Also publish activated event since it's created as Active
                 var activatedEventForNew = new LicenseAssignmentActivatedEvent(
                     licenseAssignmentId: licenseAssignment.Id,
-                    userId: userId,
+                    userId: userId.ToString(),
                     organizationSubscriptionOrderId: request.SubscriptionOrderId,
                     licenseType: request.LicenseType,
                     activatedAt: licenseAssignment.AssignedAt);
@@ -168,7 +163,7 @@ public class ActivateReservedLicenseCommandHandler
             // Publish domain event for Identity Service sync
             var activatedEvent = new LicenseAssignmentActivatedEvent(
                 licenseAssignmentId: existingAssignment.Id,
-                userId: userId,
+                userId: userId.ToString(),
                 organizationSubscriptionOrderId: existingAssignment.OrganizationSubscriptionOrderId,
                 licenseType: existingAssignment.LicenseType.ToString(),
                 activatedAt: DateTime.UtcNow);
@@ -176,8 +171,8 @@ public class ActivateReservedLicenseCommandHandler
             await _publishEndpoint.Publish(activatedEvent, cancellationToken);
 
             _logger.LogInformation(
-                "Successfully activated reserved license {LicenseAssignmentId} - UserId: {UserId}, Type: {Type}",
-                existingAssignment.Id, userId, request.LicenseType);
+                "Successfully activated reserved license {LicenseAssignmentId} - OrganizationUserId: {OrganizationUserId}, UserId: {UserId}, Type: {Type}",
+                existingAssignment.Id, organizationUserId, userId, request.LicenseType);
 
             return new ActivateReservedLicenseResponse
             {
@@ -188,7 +183,7 @@ public class ActivateReservedLicenseCommandHandler
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error activating reserved license for {UserEmail}", request.UserEmail);
+            _logger.LogError(ex, "Error activating reserved license for OrganizationUserId {OrganizationUserId}", request.OrganizationUserId);
             return new ActivateReservedLicenseResponse
             {
                 Success = false,

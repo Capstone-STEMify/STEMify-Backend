@@ -53,7 +53,7 @@ namespace Classroom.API.Services
             return response;
         }
 
-        public override async Task<GrpcClassroomResponse> CreateClassroom(
+        public override async Task<GrpcCreateClassroomResponse> CreateClassroom(
             CreateClassroomRequest request,
             ServerCallContext context
         )
@@ -61,9 +61,7 @@ namespace Classroom.API.Services
             // Map request gRPC → domain model
             var command = request.ToCreateClassroomCommand();
             var result = await _mediator.Send(command);
-            // Map result domain → gRPC
-            var response = result.ToGrpcClassroomModel();
-            return response;
+            return result;
         }
 
         public override async Task<GrpcClassroomResponse> UpdateClassroom(

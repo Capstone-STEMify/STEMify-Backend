@@ -1,6 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Grpc;
-using Classroom.Application.Specifications.CurriculumEnrollments;
+using Classroom.Application.Specifications.CourseEnrollments;
 using Classroom.Domain.Entities;
 using Classroom.Domain.Enums;
 using MediatR;
@@ -30,8 +30,8 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
         }
         public async Task<GrpcPagedStudentQuizzesResponse> Handle(GetStudentQuizByClassroomQuery request, CancellationToken cancellationToken)
         {
-            var spec = new GetCurriculumEnrollmentByClassroomIdSpecification(request.ClassroomId);
-            var curriculumEnrollments = await _unitOfWork.CurriculumEnrollments
+            var spec = new GetCourseEnrollmentByClassroomIdSpecification(request.ClassroomId);
+            var curriculumEnrollments = await _unitOfWork.CourseEnrollments
                 .GetAllAsync(spec, cancellationToken);
 
             if (curriculumEnrollments == null || !curriculumEnrollments.Any())
@@ -48,7 +48,6 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
 
             // Flatten StudentQuiz
             var studentQuizzes = curriculumEnrollments
-                .SelectMany(ce => ce.CourseEnrollments)
                 .SelectMany(co => co.LessonProgress)
                 .SelectMany(lp => lp.SectionProgress)
                 .Select(sp => sp.StudentQuiz)
@@ -177,6 +176,7 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
                     StudentId = sq.StudentId,
                     StudentName = student?.Name ?? "Unknown",
                     ImageUrl = student?.ImageUrl ?? "",
+                    CompletedAt = latestAttempt?.CompletedAt?.ToString("o") ?? "",
                     TotalScore = (long?)sq.FinalScore,
                     Status = sq.Status.ToString(),
                     TotalCorrectAnswers = totalCorrect,
