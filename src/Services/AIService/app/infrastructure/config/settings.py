@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     RESOURCE_GRPC_USE_TLS: bool = True
     RESOURCE_GRPC_CERT_PATH: Optional[str] = None
     RESOURCE_GRPC_OVERRIDE_AUTHORITY: Optional[str] = "localhost"
+    
+    CLASSROOM_GRPC_ENDPOINT: Optional[str] = "localhost:7005"
+    CLASSROOM_GRPC_USE_TLS: bool = True
+    CLASSROOM_GRPC_CERT_PATH: Optional[str] = None
+    CLASSROOM_GRPC_OVERRIDE_AUTHORITY: Optional[str] = "localhost"
 
     # Embeddings
     EMBEDDING_MODEL: str = "paraphrase-multilingual-MiniLM-L12-v2"
