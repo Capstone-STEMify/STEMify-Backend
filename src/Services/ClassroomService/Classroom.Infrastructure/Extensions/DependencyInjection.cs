@@ -10,7 +10,7 @@ using Classroom.Infrastructure.Services.Grpc;
 using Contracts.Abstractions.Services;
 using Infrastructure.Abstractions.Services.Cloudinary;
 using Infrastructure.Abstractions.Services.File;
-using Infrastructure.Abstractions.Services.IronPdf;
+using Infrastructure.Abstractions.Services.PdfLayer;
 using Infrastructure.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

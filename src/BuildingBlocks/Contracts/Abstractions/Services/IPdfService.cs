@@ -2,6 +2,6 @@
 {
     public interface IPdfService
     {
-        Task<byte[]> GeneratePdfAsync(string htmlContent);
+        Task<byte[]> ConvertHtmlToPdfAsync(string htmlContent);
     }
 }
