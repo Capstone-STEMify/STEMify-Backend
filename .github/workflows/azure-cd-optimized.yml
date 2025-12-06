@@ -49,6 +49,7 @@ jobs:
           echo "=== Cleaning up disk space ==="
           df -h
           
+          sudo du -sh /* | sort -rh | head -20
           # Clean up system packages
           sudo apt-get clean || true
           sudo rm -rf /var/lib/apt/lists/* || true
