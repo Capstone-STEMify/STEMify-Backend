@@ -403,11 +403,8 @@ public class Program
                     logger.LogInformation(" Resource API - Database migrations completed");
 
                     // Seed the database with data
-                    if (app.Environment.IsDevelopment())
-                    {
-                        logger.LogInformation("Resource API - Development environment detected, seeding sample data...");
-                        await resourceDbSeed.SeedAsync();
-                    }
+                    logger.LogInformation("Resource API - Development environment detected, seeding sample data...");
+                    await resourceDbSeed.SeedAsync();
                     logger.LogInformation("Resource API - Database seeding completed");
 
                     logger.LogInformation("Resource API - Database initialization successful!");

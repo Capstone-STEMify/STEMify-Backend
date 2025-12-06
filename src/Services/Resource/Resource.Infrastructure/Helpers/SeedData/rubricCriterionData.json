@@ -1,0 +1,52 @@
+[
+  {
+    "AssignmentQuestionId": 1,
+    "CriterionName": "Hiểu biết về nguyên lý đòn bẩy",
+    "Description": "Đánh giá mức độ hiểu biết về nguyên lý đòn bẩy và cách áp dụng vào cầu nâng. Giải thích rõ ràng, chính xác về các bộ phận và vai trò của chúng.",
+    "MaxPoints": 15
+  },
+  {
+    "AssignmentQuestionId": 1,
+    "CriterionName": "Mô tả chi tiết và logic",
+    "Description": "Câu trả lời có cấu trúc rõ ràng, logic, dễ hiểu. Sử dụng thuật ngữ kỹ thuật phù hợp.",
+    "MaxPoints": 10
+  },
+  {
+    "AssignmentQuestionId": 2,
+    "CriterionName": "Chất lượng mô hình",
+    "Description": "Mô hình được xây dựng chắc chắn, đúng cấu trúc, thể hiện được các bộ phận chính của cầu nâng. Mô hình có thể hoạt động hoặc mô phỏng được chức năng.",
+    "MaxPoints": 20
+  },
+  {
+    "AssignmentQuestionId": 2,
+    "CriterionName": "Chất lượng hình ảnh/video",
+    "Description": "Hình ảnh/video rõ ràng, đủ ánh sáng, thể hiện được toàn bộ mô hình và các chi tiết quan trọng.",
+    "MaxPoints": 10
+  },
+  {
+    "AssignmentQuestionId": 3,
+    "CriterionName": "Tính đúng đắn của mã lập trình",
+    "Description": "Mã lập trình đúng logic, có thể điều khiển được cầu nâng hoặc mô phỏng được chức năng. Sử dụng các khối lệnh phù hợp.",
+    "MaxPoints": 15
+  },
+  {
+    "AssignmentQuestionId": 3,
+    "CriterionName": "Tính sáng tạo và tối ưu hóa",
+    "Description": "Mã lập trình có tính sáng tạo, được tối ưu hóa, có thể có thêm các tính năng nâng cao hoặc xử lý lỗi.",
+    "MaxPoints": 10
+  },
+  {
+    "AssignmentQuestionId": 4,
+    "CriterionName": "Phân tích khó khăn và giải pháp",
+    "Description": "Nhận diện được các khó khăn trong quá trình thực hiện và đưa ra giải pháp cụ thể, hợp lý để giải quyết.",
+    "MaxPoints": 10
+  },
+  {
+    "AssignmentQuestionId": 4,
+    "CriterionName": "Tự đánh giá và rút kinh nghiệm",
+    "Description": "Đánh giá được những gì đã học được, rút ra được bài học kinh nghiệm, thể hiện sự phản tư và tư duy phát triển.",
+    "MaxPoints": 10
+  }
+]
+
+

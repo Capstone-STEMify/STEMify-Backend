@@ -18,7 +18,7 @@ services:
       - RABBITMQ_DEFAULT_USER=guest
       - RABBITMQ_DEFAULT_PASS=guest
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      test: ['CMD', 'rabbitmq-diagnostics', 'ping']
       interval: 30s
       timeout: 10s
       retries: 5
@@ -30,14 +30,14 @@ services:
       - MONGO_INITDB_ROOT_USERNAME=root
       - MONGO_INITDB_ROOT_PASSWORD=mongopw
     ports:
-      - 27017:27017
+      - 27018:27017
     volumes:
       - mongodata:/var/lib/mongodb/data
   redis:
     image: redis:latest
     ports:
       - 6379:6379
-    command: [ 'redis-server', '--appendonly', 'yes' ]
+    command: ['redis-server', '--appendonly', 'yes']
     volumes:
       - redis-data:/data
   redis-commander:
@@ -243,7 +243,8 @@ services:
       - ASPNETCORE_URLS=http://+:80
       - IdentityServiceUrl=http://identity-service
       - Issuer=http://localhost:5000/
-      - ClientApp=https://localhost:3000
+      - ClientApp__0=http://localhost:3232
+      - ClientApp__1=https://localhost:3000
       # OpenTelemetry Configuration
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otelcollector:4317
       - OTEL_EXPORTER_OTLP_PROTOCOL=grpc
@@ -453,7 +454,7 @@ services:
       - Kestrel__Endpoints__Grpc__Protocols=Http2
       - Kestrel__Endpoints__Grpc__Url=http://+:5009
       # MongoDB configuration
-      - MongoDb__ConnectionString=mongodb://root:mongopw@mongo
+      - ConnectionStrings__emulator-mongodb=mongodb://root:mongopw@mongo
       - MongoDb__DatabaseName=stemify_emulator
       # Redis configuration
       - RedisConfig__Host=redis
@@ -551,7 +552,7 @@ services:
       - ./config/otelcollector:/etc/otelcol-contrib:ro
     environment:
       - PROMETHEUS_ENDPOINT=http://prometheus:9090/api/v1/write
-    command: [ '--config=/etc/otelcol-contrib/config.yaml' ]
+    command: ['--config=/etc/otelcol-contrib/config.yaml']
     restart: unless-stopped
     depends_on:
       - prometheus
@@ -577,8 +578,8 @@ services:
     image: neo4j:5.20
     container_name: stemify-neo4j
     ports:
-      - "7474:7474" # HTTP
-      - "7687:7687" # Bolt
+      - '7474:7474' # HTTP
+      - '7687:7687' # Bolt
     environment:
       - NEO4J_AUTH=neo4j/password
       - NEO4J_PLUGINS=["apoc"]
@@ -589,7 +590,7 @@ services:
       - neo4j_logs:/logs
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "cypher-shell", "-u", "neo4j", "-p", "password", "RETURN 1" ]
+      test: ['CMD', 'cypher-shell', '-u', 'neo4j', '-p', 'password', 'RETURN 1']
       interval: 30s
       timeout: 10s
       retries: 3
@@ -599,21 +600,20 @@ services:
     build:
       context: ./src/Services/AIService
       dockerfile: Dockerfile
-    container_name: stemify-ai-service
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.openai.com/v1}
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
       - RESOURCE_GRPC_CERT_PATH=${RESOURCE_GRPC_CERT_PATH}
     ports:
-      - '7010:80' # HTTP API (FastAPI)
+      - '7010:8080' # HTTP API (FastAPI)
       - '5010:5010' # gRPC
     # depends_on:
     #   - qdrant
     #   - neo4j
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:80/health" ]
+      test: ['CMD', 'curl', '-f', 'http://localhost:8080/health']
       interval: 30s
       timeout: 10s
       retries: 3

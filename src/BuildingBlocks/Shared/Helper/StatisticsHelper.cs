@@ -63,25 +63,32 @@ namespace Shared.Helper
             }
         }
 
-        public static List<HistogramBin> BuildHistogram(
-        List<double> scores)
+        public static List<HistogramBin> BuildHistogram(List<double> scores)
         {
             var bins = new List<HistogramBin>();
 
             if (scores == null || scores.Count == 0)
                 return bins;
 
-            // Tính minimum và maximum làm mốc cho histogram
             const double binSize = 10.0;
             const double min = 0.0;
             const double max = 100.0;
 
-            // Tạo các bins
-            for (double start = min; start < max; start += binSize)
+            int totalBins = (int)((max - min) / binSize); // 10 bins: 0-10 ... 90-100
+
+            for (int i = 0; i < totalBins; i++)
             {
+                double start = min + i * binSize;
                 double end = start + binSize;
 
-                int count = scores.Count(s => s >= start && s < end);
+                bool isLastBin = (i == totalBins - 1);
+
+                // Bin cuối inclusive end (<=)
+                int count = scores.Count(s =>
+                    isLastBin
+                        ? (s >= start && s <= end)
+                        : (s >= start && s < end)
+                );
 
                 bins.Add(new HistogramBin
                 {
@@ -93,5 +100,6 @@ namespace Shared.Helper
 
             return bins;
         }
+
     }
 }

@@ -1,62 +1,242 @@
 [
   {
-    "QuestionType": "MultipleChoice",
-    "Content": "Which of these is NOT a vehicle?",
+    "QuestionType": "SingleChoice",
+    "Content": "Chức năng chính của cầu nâng là gì?",
     "OrderIndex": 1,
     "QuizId": 1
   },
   {
-    "QuestionType": "MultipleChoice",
-    "Content": "Which part helps a creature to move?",
+    "QuestionType": "SingleChoice",
+    "Content": "Nguyên lý cơ học nào giúp cầu nâng có thể nâng lên dù rất nặng?",
+    "OrderIndex": 2,
+    "QuizId": 1
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Trong dự án cầu nâng sử dụng micro:bit, servo motor có nhiệm vụ gì?",
+    "OrderIndex": 3,
+    "QuizId": 1
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "STEM là viết tắt của những lĩnh vực nào?",
+    "OrderIndex": 4,
+    "QuizId": 1
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Vì sao cần thu thập hình ảnh cho cả hai trường hợp “boat” và “no boat” khi huấn luyện mô hình AI cho cầu nâng?",
+    "OrderIndex": 5,
+    "QuizId": 1
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Chức năng chính của cầu nâng là gì?",
     "OrderIndex": 1,
     "QuizId": 2
   },
   {
-    "QuestionType": "TrueFalse",
-    "Content": "You can program LEDs on micro:bit.",
+    "QuestionType": "SingleChoice",
+    "Content": "Nguyên lý cơ học nào giúp cầu nâng có thể nâng lên dù rất nặng?",
+    "OrderIndex": 2,
+    "QuizId": 2
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Trong dự án cầu nâng sử dụng micro:bit, servo motor có nhiệm vụ gì?",
+    "OrderIndex": 3,
+    "QuizId": 2
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "STEM là viết tắt của những lĩnh vực nào?",
+    "OrderIndex": 4,
+    "QuizId": 2
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Vì sao cần thu thập hình ảnh cho cả hai trường hợp “boat” và “no boat” khi huấn luyện mô hình AI cho cầu nâng?",
+    "OrderIndex": 5,
+    "QuizId": 2
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Chức năng chính của cầu nâng là gì?",
     "OrderIndex": 1,
     "QuizId": 3
   },
   {
-    "QuestionType": "MultipleChoice",
-    "Content": "Which is not needed for a city?",
+    "QuestionType": "SingleChoice",
+    "Content": "Nguyên lý cơ học nào giúp cầu nâng có thể nâng lên dù rất nặng?",
+    "OrderIndex": 2,
+    "QuizId": 3
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Trong dự án cầu nâng sử dụng micro:bit, servo motor có nhiệm vụ gì?",
+    "OrderIndex": 3,
+    "QuizId": 3
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "STEM là viết tắt của những lĩnh vực nào?",
+    "OrderIndex": 4,
+    "QuizId": 3
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Vì sao cần thu thập hình ảnh cho cả hai trường hợp “boat” và “no boat” khi huấn luyện mô hình AI cho cầu nâng?",
+    "OrderIndex": 5,
+    "QuizId": 3
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Chức năng chính của cầu nâng là gì?",
     "OrderIndex": 1,
     "QuizId": 4
   },
   {
-    "QuestionType": "MultipleChoice",
-    "Content": "Which is a rainforest biome animal?",
+    "QuestionType": "SingleChoice",
+    "Content": "Nguyên lý cơ học nào giúp cầu nâng có thể nâng lên dù rất nặng?",
+    "OrderIndex": 2,
+    "QuizId": 4
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Trong dự án cầu nâng sử dụng micro:bit, servo motor có nhiệm vụ gì?",
+    "OrderIndex": 3,
+    "QuizId": 4
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "STEM là viết tắt của những lĩnh vực nào?",
+    "OrderIndex": 4,
+    "QuizId": 4
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Vì sao cần thu thập hình ảnh cho cả hai trường hợp “boat” và “no boat” khi huấn luyện mô hình AI cho cầu nâng?",
+    "OrderIndex": 5,
+    "QuizId": 4
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Chức năng chính của cầu nâng là gì?",
     "OrderIndex": 1,
     "QuizId": 5
   },
   {
-    "QuestionType": "MultipleChoice",
-    "Content": "What do plants need to grow?",
+    "QuestionType": "SingleChoice",
+    "Content": "Nguyên lý cơ học nào giúp cầu nâng có thể nâng lên dù rất nặng?",
+    "OrderIndex": 2,
+    "QuizId": 5
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Trong dự án cầu nâng sử dụng micro:bit, servo motor có nhiệm vụ gì?",
+    "OrderIndex": 3,
+    "QuizId": 5
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "STEM là viết tắt của những lĩnh vực nào?",
+    "OrderIndex": 4,
+    "QuizId": 5
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Vì sao cần thu thập hình ảnh cho cả hai trường hợp “boat” và “no boat” khi huấn luyện mô hình AI cho cầu nâng?",
+    "OrderIndex": 5,
+    "QuizId": 5
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Chức năng chính của cầu nâng là gì?",
     "OrderIndex": 1,
     "QuizId": 6
   },
   {
-    "QuestionType": "MultipleChoice",
-    "Content": "Which is an animal behavior?",
+    "QuestionType": "SingleChoice",
+    "Content": "Nguyên lý cơ học nào giúp cầu nâng có thể nâng lên dù rất nặng?",
+    "OrderIndex": 2,
+    "QuizId": 6
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Trong dự án cầu nâng sử dụng micro:bit, servo motor có nhiệm vụ gì?",
+    "OrderIndex": 3,
+    "QuizId": 6
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "STEM là viết tắt của những lĩnh vực nào?",
+    "OrderIndex": 4,
+    "QuizId": 6
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Vì sao cần thu thập hình ảnh cho cả hai trường hợp “boat” và “no boat” khi huấn luyện mô hình AI cho cầu nâng?",
+    "OrderIndex": 5,
+    "QuizId": 6
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Chức năng chính của cầu nâng là gì?",
     "OrderIndex": 1,
     "QuizId": 7
   },
   {
-    "QuestionType": "TrueFalse",
-    "Content": "Cacti store water to survive.",
+    "QuestionType": "SingleChoice",
+    "Content": "Nguyên lý cơ học nào giúp cầu nâng có thể nâng lên dù rất nặng?",
+    "OrderIndex": 2,
+    "QuizId": 7
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Trong dự án cầu nâng sử dụng micro:bit, servo motor có nhiệm vụ gì?",
+    "OrderIndex": 3,
+    "QuizId": 7
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "STEM là viết tắt của những lĩnh vực nào?",
+    "OrderIndex": 4,
+    "QuizId": 7
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Vì sao cần thu thập hình ảnh cho cả hai trường hợp “boat” và “no boat” khi huấn luyện mô hình AI cho cầu nâng?",
+    "OrderIndex": 5,
+    "QuizId": 7
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Chức năng chính của cầu nâng là gì?",
     "OrderIndex": 1,
     "QuizId": 8
   },
   {
-    "QuestionType": "MultipleChoice",
-    "Content": "What does a traffic light do?",
-    "OrderIndex": 1,
-    "QuizId": 9
+    "QuestionType": "SingleChoice",
+    "Content": "Nguyên lý cơ học nào giúp cầu nâng có thể nâng lên dù rất nặng?",
+    "OrderIndex": 2,
+    "QuizId": 8
   },
   {
-    "QuestionType": "MultipleChoice",
-    "Content": "What is a good way to present?",
-    "OrderIndex": 1,
-    "QuizId": 10
+    "QuestionType": "SingleChoice",
+    "Content": "Trong dự án cầu nâng sử dụng micro:bit, servo motor có nhiệm vụ gì?",
+    "OrderIndex": 3,
+    "QuizId": 8
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "STEM là viết tắt của những lĩnh vực nào?",
+    "OrderIndex": 4,
+    "QuizId": 8
+  },
+  {
+    "QuestionType": "SingleChoice",
+    "Content": "Vì sao cần thu thập hình ảnh cho cả hai trường hợp “boat” và “no boat” khi huấn luyện mô hình AI cho cầu nâng?",
+    "OrderIndex": 5,
+    "QuizId": 8
   }
 ]

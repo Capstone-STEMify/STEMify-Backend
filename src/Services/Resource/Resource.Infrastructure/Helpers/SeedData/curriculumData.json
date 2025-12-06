@@ -1,19 +1,25 @@
 [
   {
-    "Title": "STEM Foundations",
-    "Code": "STEM-101",
-    "ImageUrl": "",
-    "Description": "An introductory curriculum combining science, technology, engineering, and math courses for ages 8-10.",
+    "Title": "Thiết Kế & Kiến Tạo Công Trình",
+    "Code": "STEM-DESIGN-101",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_urban-planning_cover.jpg&w=1920&q=75",
+    "Description": "Khung chương trình khám phá thiết kế kiến trúc, cấu trúc và mô hình kỹ thuật thông qua các hoạt động xây dựng sáng tạo.\n- **Beginner:** Làm quen với các dạng hình học, khối cơ bản và cách chúng tạo nên độ vững chắc. Học sinh xây mô hình nhỏ như cầu, tháp hoặc mái vòm.\n- **Intermediate:** Thiết kế bản phác thảo, thử nghiệm độ bền, điều chỉnh cấu trúc và khám phá lực – tải trọng. Học sinh xây các mô hình công trình có chức năng.\n- **Advanced:** Thực hiện dự án hoàn chỉnh: thiết kế – mô phỏng – xây dựng công trình phức hợp (nhà cao tầng, cây cầu đa nhịp, công trình cơ khí), thử nghiệm và tối ưu hóa.",
     "Status": "Published",
-    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "ApprovedByUserId": "0576cb54-72b7-487d-83de-74e3e78c1050",
-    "ApprovedAt": "2024-06-01T10:00:00Z"
+    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5"
   },
   {
-    "Title": "Sustainable Engineering",
-    "Code": "ENG-202",
-    "ImageUrl": "",
-    "Description": "Curriculum focusing on renewable energy and sustainable city design for ages 11-14.",
+    "Title": "Năng Lượng & Động Lực Học",
+    "Code": "STEM-ENERGY-202",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_harnessing-wind-energy_cover.jpg&w=1920&q=75",
+    "Description": "Khung chương trình tập trung vào năng lượng tái tạo, truyền động và cơ chế chuyển đổi năng lượng thông qua các mô hình tương tác.\n- **Beginner:** Tìm hiểu các dạng năng lượng (gió, nước, mặt trời) và tạo mô hình đơn giản như quạt gió, tua-bin nước mini.\n- **Intermediate:** Khám phá cơ chế chuyển động, tạo máy móc đơn giản (đòn bẩy, ròng rọc, bánh xe – trục) và ứng dụng trong mô hình sản xuất năng lượng.\n- **Advanced:** Thiết kế hệ thống năng lượng hoàn chỉnh: tua-bin, cối xay, mô hình thành phố năng lượng sạch. Phân tích hiệu suất và đề xuất cải tiến.",
+    "Status": "Published",
+    "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5"
+  },
+  {
+    "Title": "Hệ Sinh Thái & Tự Động Hóa",
+    "Code": "STEM-BIOME-303",
+    "ImageUrl": "https://classroom.strawbees.com/_next/image?url=%2Fmedia%2Fres_les_intro-savanna-biome_cover.jpg&w=1920&q=75",
+    "Description": "Khung chương trình giúp học sinh khám phá hành vi sinh vật, môi trường sống và tự động hóa mô phỏng bằng cơ khí hoặc micro:bit.\n- **Beginner:** Tìm hiểu các hệ sinh thái (nhiệt đới, sa mạc, biển) và tạo mô hình đơn giản mô phỏng sinh vật hoặc môi trường.\n- **Intermediate:** Xây dựng mô hình có chuyển động, mô phỏng hành vi sinh vật (tropism, săn mồi – con mồi) bằng cơ chế cơ khí.\n- **Advanced:** Tích hợp cảm biến – lập trình micro:bit để mô phỏng mô hình tương tác (hoa mở theo ánh sáng, động vật tránh vật cản, chuỗi thức ăn động). Thực hiện dự án phân tích môi trường hoặc hành vi sinh thái.",
     "Status": "Draft",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5"
   }

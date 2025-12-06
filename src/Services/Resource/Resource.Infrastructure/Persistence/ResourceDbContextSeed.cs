@@ -82,6 +82,28 @@ namespace Resource.Infrastructure.Persistence
             await new JsonDataSeeder<CurriculumCourse, ResourceDbContext>(_fileReader, _dbContext)
                 .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.CurriculumCoursePath)
                 .SeedAsync();
+
+            await new JsonDataSeeder<Quiz, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.QuizPath)
+                .SeedAsync();
+            await new JsonDataSeeder<Question, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.QuestionPath)
+                .SeedAsync();
+            await new JsonDataSeeder<Answer, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.AnswerPath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<Assignment, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.AssignmentPath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<AssignmentQuestion, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.AssignmentQuestionPath)
+                .SeedAsync();
+
+            await new JsonDataSeeder<RubricCriterion, ResourceDbContext>(_fileReader, _dbContext)
+                .AddRelativeFilePath(rootPath, AppCts.SeederRelativePath.RubricCriterionPath)
+                .SeedAsync();
         }
     }
 }
