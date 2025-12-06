@@ -46,23 +46,39 @@ jobs:
       - name: Clean up disk space
         shell: bash
         run: |
-          echo "=== Cleaning up disk space ==="
+          echo "=== Initial disk space ==="
           df -h
           
-          sudo du -sh /* | sort -rh | head -20
-          # Clean up system packages
+          echo "=== Top 20 largest directories ==="
+          sudo du -sh /* 2>/dev/null | sort -rh | head -20 || true
+          
+          echo "=== Top 20 largest directories in home ==="
+          du -sh ~/* 2>/dev/null | sort -rh | head -20 || true
+          
+          echo "=== Cleaning up system packages ==="
           sudo apt-get clean || true
           sudo rm -rf /var/lib/apt/lists/* || true
+          sudo rm -rf /var/cache/apt/archives/* || true
           
-          # Clean up Docker if present
-          sudo docker system prune -af --volumes || true
+          echo "=== Cleaning up Docker if present ==="
+          sudo docker system prune -af --volumes 2>/dev/null || true
           
-          # Clean up old build artifacts
-          find . -type d -name "bin" -o -name "obj" | head -20 | xargs rm -rf || true
+          echo "=== Cleaning up old build artifacts ==="
+          find . -type d \( -name "bin" -o -name "obj" \) -exec rm -rf {} + 2>/dev/null || true
           
-          # Clean up NuGet temp files
-          rm -rf ~/.nuget/packages/.tmp/* || true
-          rm -rf /tmp/* || true
+          echo "=== Cleaning up NuGet packages (keeping cache structure) ==="
+          # Remove IronPdf native packages specifically (they're huge)
+          rm -rf ~/.nuget/packages/ironpdf* 2>/dev/null || true
+          rm -rf ~/.nuget/packages/ironsoftware* 2>/dev/null || true
+          rm -rf ~/.nuget/packages/.tmp/* 2>/dev/null || true
+          
+          # Clean up NuGet temp and cache
+          rm -rf ~/.nuget/packages/.store/* 2>/dev/null || true
+          rm -rf /tmp/NuGet* 2>/dev/null || true
+          rm -rf /tmp/*.tmp 2>/dev/null || true
+          
+          echo "=== Cleaning up .NET SDK artifacts ==="
+          dotnet nuget locals all --clear 2>/dev/null || true
           
           echo "=== Disk space after cleanup ==="
           df -h
@@ -76,7 +92,20 @@ jobs:
             ${{ runner.os }}-nuget-
 
       - name: Restore
-        run: dotnet restore ${{ env.SOLUTION_PATH }}
+        run: dotnet restore ${{ env.SOLUTION_PATH }} --verbosity minimal
+
+      - name: Clean IronPdf native files after restore
+        shell: bash
+        run: |
+          echo "=== Removing IronPdf native files after restore ==="
+          # IronPdf native files are copied during restore, remove them to save space
+          find ~/.nuget/packages -name "libcef.so" -delete 2>/dev/null || true
+          find ~/.nuget/packages -name "*.so" -path "*/runtimes/linux-x64/native/*" -delete 2>/dev/null || true
+          find . -name "libcef.so" -delete 2>/dev/null || true
+          find . -name "*.so" -path "*/runtimes/linux-x64/native/*" -delete 2>/dev/null || true
+          
+          echo "=== Disk space after IronPdf cleanup ==="
+          df -h
 
       - name: Build
         run: dotnet build ${{ env.SOLUTION_PATH }} --configuration Release --no-restore
@@ -88,14 +117,28 @@ jobs:
           echo "=== Cleaning up build artifacts ==="
           
           # Remove intermediate build files but keep final outputs
-          find . -type d -name "obj" -exec rm -rf {} + || true
+          find . -type d -name "obj" -exec rm -rf {} + 2>/dev/null || true
           
-          # Clean up IronPdf native files from build outputs (they're large)
-          find . -type f -name "libcef.so" -delete || true
-          find . -type f -name "*.so" -path "*/runtimes/*" -delete || true
+          # Clean up IronPdf native files from build outputs (they're large ~100-200MB each)
+          echo "Removing IronPdf native files..."
+          find . -type f -name "libcef.so" -delete 2>/dev/null || true
+          find . -type f -name "*.so" -path "*/runtimes/linux-x64/native/*" -delete 2>/dev/null || true
+          find . -type f -name "*.pak" -path "*/runtimes/*" -delete 2>/dev/null || true
           
-          # Clean up NuGet temp files
-          rm -rf ~/.nuget/packages/.tmp/* || true
+          # Clean up NuGet packages again (IronPdf gets restored during build)
+          rm -rf ~/.nuget/packages/ironpdf* 2>/dev/null || true
+          rm -rf ~/.nuget/packages/ironsoftware* 2>/dev/null || true
+          rm -rf ~/.nuget/packages/.tmp/* 2>/dev/null || true
+          
+          # Clean up .NET build cache
+          dotnet nuget locals all --clear 2>/dev/null || true
+          
+          # Remove large intermediate files
+          find . -type f -name "*.pdb" -path "*/bin/*" -delete 2>/dev/null || true
+          find . -type f -name "*.xml" -path "*/bin/*" -delete 2>/dev/null || true
+          
+          echo "=== Top 10 largest directories after cleanup ==="
+          du -sh ./* 2>/dev/null | sort -rh | head -10 || true
           
           echo "=== Disk space after build cleanup ==="
           df -h
