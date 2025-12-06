@@ -54,7 +54,9 @@ namespace STEMifyBackend.AppHost.Extensions
     {
         public static IDistributedApplicationBuilder AddOpenTelemetryCollectorInfrastructure(this IDistributedApplicationBuilder builder)
         {
+            #pragma warning disable CS0618 // Type or member is obsolete
             builder.Services.TryAddLifecycleHook<OpenTelemetryCollectorLifecycleHook>();
+            #pragma warning restore CS0618
 
             return builder;
         }

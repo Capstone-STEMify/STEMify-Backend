@@ -47,7 +47,7 @@ public class InvitationAcceptedEventConsumer : IConsumer<InvitationAcceptedEvent
 
             await NotifyOrganizationAdminsAsync(@event);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
         }
     }

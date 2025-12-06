@@ -8,7 +8,9 @@ using System.Threading.Tasks;
 
 namespace STEMifyBackend.AppHost.Extensions
 {
+    #pragma warning disable CS0618 // Type or member is obsolete
     internal sealed class OpenTelemetryCollectorLifecycleHook : IDistributedApplicationLifecycleHook
+    #pragma warning restore CS0618
     {
         private const string OtelExporterOtlpEndpoint = "OTEL_EXPORTER_OTLP_ENDPOINT";
 
