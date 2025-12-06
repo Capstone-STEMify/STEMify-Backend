@@ -47,8 +47,8 @@ namespace Classroom.Application.Features.StudentProgress.Queries.GetStudentProgr
             var allStudentIds = classroomStudents.Select(cs => cs.StudentId).Distinct().ToList();
             var userTasks = allStudentIds.Select(async studentId =>
             {
-                var user = await _grpcUserClient.GetUserByIdAsync(Guid.Parse(studentId));
-                return new { studentId, fullName = user?.Name ?? string.Empty };
+                var user = await _grpcUserClient.GetOrganizationUserByIdAsync(Guid.Parse(studentId), cancellationToken);
+                return new { studentId, fullName = user?.FullName ?? string.Empty };
             }).ToList();
 
             var userResults = await Task.WhenAll(userTasks);
