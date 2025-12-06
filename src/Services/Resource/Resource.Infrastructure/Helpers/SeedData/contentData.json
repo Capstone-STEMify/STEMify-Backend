@@ -76,5 +76,53 @@
     "ContentBody": "",
     "Status": "Published",
     "SectionId": 36
+  },
+  {
+    "ContentType": "Assignment",
+    "ContentBody": "",
+    "Status": "Published",
+    "SectionId": 13
+  },
+  {
+    "ContentType": "Assignment",
+    "ContentBody": "",
+    "Status": "Published",
+    "SectionId": 20
+  },
+  {
+    "ContentType": "Assignment",
+    "ContentBody": "",
+    "Status": "Published",
+    "SectionId": 33
+  },
+  {
+    "ContentType": "Assignment",
+    "ContentBody": "",
+    "Status": "Published",
+    "SectionId": 40
+  },
+  {
+    "ContentType": "Assignment",
+    "ContentBody": "",
+    "Status": "Published",
+    "SectionId": 44
+  },
+  {
+    "ContentType": "Assignment",
+    "ContentBody": "",
+    "Status": "Published",
+    "SectionId": 45
+  },
+  {
+    "ContentType": "Assignment",
+    "ContentBody": "",
+    "Status": "Published",
+    "SectionId": 46
+  },
+  {
+    "ContentType": "Assignment",
+    "ContentBody": "",
+    "Status": "Published",
+    "SectionId": 47
   }
 ]
