@@ -53,6 +53,8 @@ public static class DependencyInjection
         services.AddScoped<IRoleSeeder, RoleSeeder>();
         services.AddScoped<IUserSeeder, UserSeeder>();
         services.AddScoped<IOAuthSeeder, OAuthSeeder>();
+        services.AddScoped<IGroupSeeder, GroupSeeder>();
+        services.AddScoped<IOrganizationUserSeeder, OrganizationUserSeeder>();
 
         // Register all seeding strategies
         services.AddScoped<ISeedingStrategy>(provider =>
@@ -63,6 +65,12 @@ public static class DependencyInjection
         );
         services.AddScoped<ISeedingStrategy>(provider =>
             provider.GetRequiredService<IOAuthSeeder>()
+        );
+        services.AddScoped<ISeedingStrategy>(provider =>
+            provider.GetRequiredService<IGroupSeeder>()
+        );
+        services.AddScoped<ISeedingStrategy>(provider =>
+            provider.GetRequiredService<IOrganizationUserSeeder>()
         );
 
         // Register the main data seeder service
