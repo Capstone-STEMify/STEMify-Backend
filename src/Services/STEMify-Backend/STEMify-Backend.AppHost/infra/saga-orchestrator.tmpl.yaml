@@ -26,7 +26,7 @@ properties:
         name: saga-orchestrator
         env:
           - name: AZURE_CLIENT_ID
-            value: {{ .Env.MANAGED_IDENTITY_CLIENT_ID }}
+            value: {{ if .Env.MANAGED_IDENTITY_CLIENT_ID }}{{ .Env.MANAGED_IDENTITY_CLIENT_ID }}{{ else }}{{ end }}
           - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
             value: "true"
           # - name: HTTP_PORTS
@@ -42,7 +42,7 @@ properties:
           - name: services__identity__https__0
             value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: RabbitMq__Url
-            value: {{ .Env.RABBITMQ_URL }}
+            value: {{ if .Env.RABBITMQ_URL }}{{ .Env.RABBITMQ_URL }}{{ else }}{{ end }}
           - name: ASPNETCORE_HTTP_PORTS
             value: '{{ targetPortOrDefault 8080 }}'
           - name: ASPNETCORE_HTTPS_PORTS

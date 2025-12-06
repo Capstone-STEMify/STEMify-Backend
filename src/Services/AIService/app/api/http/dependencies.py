@@ -21,7 +21,10 @@ from app.features.microbit_explain_error.service import MicrobitExplainErrorServ
 from app.infrastructure.config.settings import settings
 from app.infrastructure.data.grpc_lesson_repository import GrpcLessonRepository
 from app.infrastructure.data.mock_lesson_repository import MockLessonRepository
+from app.infrastructure.data.grpc_classroom_repository import GrpcClassroomRepository
+from app.infrastructure.data.mock_classroom_repository import MockClassroomRepository
 from app.core.data.lesson_repository import LessonRepository
+from app.core.data.classroom_repository import ClassroomRepository
 
 
 @lru_cache(maxsize=1)
@@ -136,11 +139,29 @@ def get_ingestion_pipeline() -> Optional[IngestionPipeline]:
 
 
 @lru_cache(maxsize=1)
+def get_classroom_repository() -> ClassroomRepository:
+    """Provide classroom repository implementation."""
+    if settings.CLASSROOM_GRPC_ENDPOINT:
+        # GrpcClassroomRepository uses fallback internally, so we pass None
+        # The repository will use its own fallback mechanism
+        return GrpcClassroomRepository(
+            endpoint=settings.CLASSROOM_GRPC_ENDPOINT,
+            fallback=None,  # Will use internal fallback to mock data
+            use_tls=settings.CLASSROOM_GRPC_USE_TLS,
+            cert_path=settings.CLASSROOM_GRPC_CERT_PATH,
+            authority_override=settings.CLASSROOM_GRPC_OVERRIDE_AUTHORITY,
+        )
+    return MockClassroomRepository()
+
+
+@lru_cache(maxsize=1)
 def get_recommendations_service() -> RecommendationsService:
     """Dependency for recommendations service."""
     ingestion_pipeline = get_ingestion_pipeline()
+    classroom_repository = get_classroom_repository()
     return RecommendationsService(
         llm_client=get_llm_client(),
+        classroom_repository=classroom_repository,
         ingestion_pipeline=ingestion_pipeline,
     )
 

@@ -36,7 +36,7 @@ properties:
             mountPath: /var/lib/postgresql/data
         env:
           - name: AZURE_CLIENT_ID
-            value: {{ .Env.MANAGED_IDENTITY_CLIENT_ID }}
+            value: {{ if .Env.MANAGED_IDENTITY_CLIENT_ID }}{{ .Env.MANAGED_IDENTITY_CLIENT_ID }}{{ else }}{{ end }}
           - name: POSTGRES_HOST_AUTH_METHOD
             value: scram-sha-256
           - name: POSTGRES_INITDB_ARGS

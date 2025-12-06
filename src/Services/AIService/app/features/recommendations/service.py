@@ -17,6 +17,7 @@ from app.core.graph.builder import GraphBuilder
 from app.core.graph.client import GraphClient
 from app.core.graph.monitor import GraphMonitor
 from app.core.vector_store.client import VectorStoreClient
+from app.core.data.classroom_repository import ClassroomRepository
 from app.features.recommendations.models import (
     StudentProgressRequest,
     InterventionResponse,
@@ -45,16 +46,11 @@ class RecommendationsService:
     def __init__(
         self,
         llm_client: LLMClient,
+        classroom_repository: ClassroomRepository,
         ingestion_pipeline: Optional[IngestionPipeline] = None,
     ):
-        """
-        Initialize recommendations service.
-        
-        Args:
-            llm_client: LLM client for generating recommendations
-            ingestion_pipeline: Optional ingestion pipeline for RAG-based analysis
-        """
         self.llm_client = llm_client
+        self.classroom_repository = classroom_repository
         self.ingestion_pipeline = ingestion_pipeline
 
     async def analyze_student_progress(
@@ -70,11 +66,23 @@ class RecommendationsService:
         4. Generate recommendations via LLM
         5. Parse and return structured response
         """
-        # Step 1: Load classroom data
-        classroom_data = await self._load_classroom_data(request)
+        # Step 1: Load classroom data from repository
+        if request.force_mock or request.classroom_id is None:
+            classroom_id = None
+        else:
+            classroom_id = request.classroom_id
         
-        # Check if fallback was used
-        is_fallback = request.force_mock or request.classroom_id is None
+        classroom_data = await self.classroom_repository.get_classroom_data(
+            classroom_id=classroom_id,
+            student_id=request.student_id,
+            analysis_period_days=request.analysis_period_days
+        )
+        
+        is_fallback = False
+        if hasattr(self.classroom_repository, 'was_fallback_used'):
+            is_fallback = self.classroom_repository.was_fallback_used()
+        elif request.force_mock or request.classroom_id is None:
+            is_fallback = True
         
         # Step 2: Optionally ingest data for RAG-based analysis
         if self.ingestion_pipeline:
@@ -123,38 +131,6 @@ class RecommendationsService:
             aiInsightsText=ai_insights_text,
         )
 
-    async def _load_classroom_data(
-        self, request: StudentProgressRequest
-    ) -> Dict[str, Any]:
-        if request.force_mock or request.classroom_id is None:
-            logger.info("Using mock classroom data")
-            from app.infrastructure.data.fixtures.mock_classroom_data import get_mock_classroom_data
-            
-            data = get_mock_classroom_data()
-            
-            # Adjust analysis period if specified
-            if request.analysis_period_days:
-                from datetime import datetime, timedelta
-                
-                to_date = datetime.utcnow()
-                from_date = to_date - timedelta(days=request.analysis_period_days)
-                
-                data["analysis_period"] = {
-                    "from_date": from_date.isoformat() + "Z",
-                    "to_date": to_date.isoformat() + "Z",
-                    "days_back": request.analysis_period_days,
-                }
-            
-            return data
-        
-        # TODO: Implement real classroom repository
-        # For now, fall back to mock
-        logger.warning(
-            f"Classroom repository not implemented, using mock data for classroom_id={request.classroom_id}"
-        )
-        from app.infrastructure.data.fixtures.mock_classroom_data import get_mock_classroom_data
-        
-        return get_mock_classroom_data()
 
     def _compute_student_metrics(
         self, classroom_data: Dict[str, Any]
@@ -639,10 +615,7 @@ class RecommendationsService:
     def _parse_recommendations_from_answer(
         self, answer: str, classroom_data: Dict[str, Any]
     ) -> list[StudentInterventionReport]:
-        """
-        Parse LLM answer into structured StudentInterventionReport objects.
-        Tries to be robust to code fences or extra text.
-        """
+        
         raw = answer.strip()
         
         # Strip Markdown code fences if present
@@ -672,7 +645,14 @@ class RecommendationsService:
             )
             return self._create_default_reports(classroom_data)
         
-        # Parse reports
+        if not isinstance(data, dict):
+            logger.warning(
+                "LLM output JSON is not an object (got %s). Falling back to default reports.",
+                type(data).__name__,
+            )
+            return self._create_default_reports(classroom_data)
+        
+        # Parse reports (primary internal contract)
         reports = []
         reports_data = data.get("reports", [])
         
@@ -682,7 +662,8 @@ class RecommendationsService:
         
         if not isinstance(reports_data, list):
             logger.warning(
-                f"Reports is not a list, got {type(reports_data).__name__}. Using default reports."
+                "Reports is not a list, got %s. Using default reports.",
+                type(reports_data).__name__,
             )
             return self._create_default_reports(classroom_data)
         

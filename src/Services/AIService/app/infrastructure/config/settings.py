@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     RESOURCE_GRPC_USE_TLS: bool = True
     RESOURCE_GRPC_CERT_PATH: Optional[str] = None
     RESOURCE_GRPC_OVERRIDE_AUTHORITY: Optional[str] = "localhost"
+    
+    CLASSROOM_GRPC_ENDPOINT: Optional[str] = "localhost:7005"
+    CLASSROOM_GRPC_USE_TLS: bool = True
+    CLASSROOM_GRPC_CERT_PATH: Optional[str] = None
+    CLASSROOM_GRPC_OVERRIDE_AUTHORITY: Optional[str] = "localhost"
 
     # Embeddings
     EMBEDDING_MODEL: str = "paraphrase-multilingual-MiniLM-L12-v2"
@@ -105,7 +110,54 @@ CALCULATION STEPS (follow in order):
 6. For each student, calculate weak_topics using FORMULA 6
 7. Only after calculating all metrics, proceed to generate recommendations
 
-REQUIREMENTS:
+SCHEMA YOU MUST FOLLOW (INTERNAL REPORTS):
+You MUST build an internal array called "reports". Each element in "reports" MUST follow this structure:
+
+- reports[i].student_id: string (must match a student_id from the context)
+- reports[i].student_name: string
+- reports[i].summary: string (1-3 sentence executive summary for that student)
+- reports[i].progress_metrics: object with:
+  - student_id: string
+  - student_name: string
+  - overall_progress_percentage: number (0-100)
+  - average_score: number (0-100)
+  - completion_rate: number (0-1)
+  - engagement_score: number (0-1)
+  - days_since_last_activity: integer (>= 0)
+  - weak_topics: array of objects, each with:
+    - topic_id: integer (or null if not available)
+    - topic_name: string
+    - mastery_score: number (0-1)
+    - attempts_count: integer (>= 0)
+    - correct_rate: number (0-1)
+- reports[i].recommendations: array of objects. Each recommendation MUST have:
+  - type: one of ["remediation", "enrichment", "engagement", "practice", "peer_support", "teacher_attention"]
+  - priority: one of ["critical", "high", "medium", "low"]
+  - title: string
+  - description: string
+  - rationale: string
+  - actionable_steps: array of strings
+  - expected_outcome: string
+  - related_topics: array of strings
+  - estimated_duration_days: integer or null
+
+TOP-LEVEL CLASS INSIGHTS SCHEMA (WHAT THE API EXPECTS):
+In addition to "reports", you MUST also return a high-level overview for the UI:
+
+- overviewText: string
+- students: array of objects. Each student object MUST have:
+  - studentId: string (must match a student_id from the context)
+  - progressPercent: integer (0-100), derived from overall_progress_percentage
+  - currentStatus: one of ["AtRisk", "Good", "NeedsSupport", "Excellent"]
+  - statusText: string (1-3 sentences)
+  - currentSection: object or null. If present, it MUST have:
+    - sectionId: integer
+    - sectionName: string
+    - sectionStatus: one of ["InProgress", "Completed", "NotStarted"]
+  - interventionText: string (short natural language description of the most important intervention)
+- aiInsightsText: string (1-3 sentences about the class as a whole)
+
+REQUIREMENTS (QUALITY & SAFETY):
 - Focus on STEM hands-on and project-based learning approaches
 - Recommendations should be practical and implementable by teachers
 - Consider both remediation (for struggling students) and enrichment (for advanced students)
@@ -115,25 +167,65 @@ REQUIREMENTS:
 - **DO NOT estimate metrics - calculate them using the formulas above**
 - **Show your calculations mentally but return only the final JSON**
 
-OUTPUT FORMAT (valid JSON, no commentary):
+OUTPUT FORMAT (STRICT, SINGLE JSON OBJECT, NO COMMENTARY BEFORE OR AFTER):
 {{
   "overviewText": "High-level summary of the class situation (1-3 sentences).",
   "students": [
     {{
       "studentId": "string",
-      "progressPercent": int,  // overall_progress_percentage rounded to 0-100
-      "currentStatus": "AtRisk|Good|NeedsSupport|Excellent",  // high-level label derived from metrics
+      "progressPercent": 75,
+      "currentStatus": "AtRisk",
       "statusText": "Natural language explanation of the student's situation, ~1-3 sentences.",
       "currentSection": {{
-        "sectionId": int,        // use a meaningful section/module id if available, otherwise omit this object
-        "sectionName": "string", // e.g. current course/module name
-        "sectionStatus": "InProgress|Completed|NotStarted"
+        "sectionId": 123,
+        "sectionName": "Forces and Motion",
+        "sectionStatus": "InProgress"
       }},
       "interventionText": "Short natural language description of the most important intervention for this student."
     }}
   ],
   "aiInsightsText": "Additional AI-generated insights about the class as a whole (1-3 sentences).",
-  
+  "reports": [
+    {{
+      "student_id": "string",
+      "student_name": "string",
+      "summary": "1-3 sentence executive summary for this student.",
+      "progress_metrics": {{
+        "student_id": "string",
+        "student_name": "string",
+        "overall_progress_percentage": 72.5,
+        "average_score": 68.0,
+        "completion_rate": 0.45,
+        "engagement_score": 0.45,
+        "days_since_last_activity": 5,
+        "weak_topics": [
+          {{
+            "topic_id": 1,
+            "topic_name": "Forces",
+            "mastery_score": 0.6,
+            "attempts_count": 5,
+            "correct_rate": 0.6
+          }}
+        ]
+      }},
+      "recommendations": [
+        {{
+          "type": "remediation",
+          "priority": "high",
+          "title": "Targeted practice on forces and motion",
+          "description": "Detailed description of what the teacher should do.",
+          "rationale": "Why this matters based on the metrics.",
+          "actionable_steps": [
+            "Step 1 ...",
+            "Step 2 ..."
+          ],
+          "expected_outcome": "What improvement we expect to see.",
+          "related_topics": ["Forces"],
+          "estimated_duration_days": 7
+        }}
+      ]
+    }}
+  ]
 }}
 
 IMPORTANT:
