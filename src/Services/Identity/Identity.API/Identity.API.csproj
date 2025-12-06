@@ -7,6 +7,10 @@
     <DockerfileContext>..\..\..\..</DockerfileContext>
     <UserSecretsId>44779bd0-2289-47b4-acc7-794e6ac3cb08</UserSecretsId>
   </PropertyGroup>
+  
+  <PropertyGroup Condition="'$(CI)' == 'true' OR '$(GITHUB_ACTIONS)' == 'true'">
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore.Web" Version="2.71.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.10" />
