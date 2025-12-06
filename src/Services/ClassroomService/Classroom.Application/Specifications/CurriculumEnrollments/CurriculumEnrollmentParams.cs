@@ -17,7 +17,6 @@ namespace Classroom.Application.Specifications.CurriculumEnrollments
         public int? CertificateId { get; set; }
         public string? VerificationCode { get; set; }
         public EnrollmentStatus? Status { get; set; }
-        public int? ClassroomId { get; set; }
         public int? OrganizationSubscriptionOrderId { get; set; }
     }
 }
