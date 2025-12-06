@@ -107,8 +107,64 @@ jobs:
           echo "=== Disk space after IronPdf cleanup ==="
           df -h
 
-      - name: Build
-        run: dotnet build ${{ env.SOLUTION_PATH }} --configuration Release --no-restore
+      - name: Build with continuous cleanup
+        shell: bash
+        run: |
+          echo "=== Building solution with continuous cleanup ==="
+          
+          # Function to cleanup IronPdf files aggressively
+          cleanup_ironpdf() {
+            echo "Cleaning up IronPdf native files..."
+            # Remove IronPdf native files from all locations
+            find . -type f -name "libcef.so" -delete 2>/dev/null || true
+            find . -type f -name "*.so" -path "*/runtimes/linux-x64/native/*" -delete 2>/dev/null || true
+            find . -type f -name "*.pak" -path "*/runtimes/*" -delete 2>/dev/null || true
+            # Remove entire runtimes directories from bin folders (they're huge)
+            find . -type d -path "*/bin/*/runtimes" -exec rm -rf {} + 2>/dev/null || true
+            find . -type d -path "*/bin/Release/net8.0/runtimes" -exec rm -rf {} + 2>/dev/null || true
+            # Also remove from NuGet cache
+            find ~/.nuget/packages -name "libcef.so" -delete 2>/dev/null || true
+          }
+          
+          # Start build in background with cleanup monitoring
+          echo "Starting build..."
+          (
+            dotnet build ${{ env.SOLUTION_PATH }} \
+              --configuration Release \
+              --no-restore \
+              --verbosity minimal 2>&1 | tee /tmp/build.log
+          ) &
+          BUILD_PID=$!
+          
+          # Monitor build and cleanup periodically
+          while kill -0 $BUILD_PID 2>/dev/null; do
+            sleep 10
+            # Check disk space
+            DISK_USAGE=$(df -h / | awk 'NR==2 {print $5}' | sed 's/%//')
+            if [ "$DISK_USAGE" -gt 85 ]; then
+              echo "Disk usage at ${DISK_USAGE}%, cleaning up..."
+              cleanup_ironpdf
+              # Also cleanup obj directories
+              find . -type d -name "obj" -exec rm -rf {} + 2>/dev/null || true
+            fi
+          done
+          
+          # Wait for build to complete
+          wait $BUILD_PID
+          BUILD_EXIT=$?
+          
+          # Final aggressive cleanup regardless of build result
+          echo "=== Final cleanup after build ==="
+          cleanup_ironpdf
+          
+          # Remove all obj directories
+          find . -type d -name "obj" -exec rm -rf {} + 2>/dev/null || true
+          
+          echo "=== Final disk space ==="
+          df -h
+          
+          # Exit with build result
+          exit $BUILD_EXIT
 
       - name: Clean up build artifacts to free space
         shell: bash
