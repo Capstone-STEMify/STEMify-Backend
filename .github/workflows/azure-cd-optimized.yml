@@ -45,29 +45,6 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Clean up disk space
-        shell: bash
-        run: |
-          echo "=== Cleaning up disk space ==="
-          df -h
-          
-          sudo du -sh /* | sort -rh | head -20
-          # Clean up system packages
-          sudo apt-get clean || true
-          sudo rm -rf /var/lib/apt/lists/* || true
-          
-          # Clean up Docker if present
-          sudo docker system prune -af --volumes || true
-          
-          # Clean up old build artifacts
-          find . -type d -name "bin" -o -name "obj" | head -20 | xargs rm -rf || true
-          
-          # Clean up NuGet temp files
-          rm -rf ~/.nuget/packages/.tmp/* || true
-          rm -rf /tmp/* || true
-          
-          echo "=== Disk space after cleanup ==="
-          df -h
 
       - name: Cache NuGet packages
         uses: actions/cache@v4
