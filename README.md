@@ -1,6 +1,6 @@
 # STEMify Backend - Comprehensive STEM Education Platform
 
-[![Dynamic CI for Services](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/ci-script.yml/badge.svg)](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/ci-script.yml)
+[![Build and Push Docker Images](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/docker-publish.yml)
 [![Azure Deployment](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/azure-pro.yml/badge.svg)](https://github.com/Capstone-STEMify/STEMify-Backend/actions/workflows/azure-pro.yml)
 ![MIT License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
