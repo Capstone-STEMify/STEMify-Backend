@@ -25,7 +25,9 @@ namespace Resource.Application.Extensions.Mapping
             if (question.Answers != null)
             {
                 grpcQuestion.Answers.AddRange(
-                    question.Answers.Select(a => new AnswerDTO
+                    question.Answers
+                    .OrderBy(q => q.Id)
+                    .Select(a => new AnswerDTO
                     {
                         Id = a.Id,
                         Content = a.Content,

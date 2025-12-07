@@ -12,7 +12,7 @@ namespace Classroom.Application.Specifications.CourseEnrollments
             Query
                 .Where(e => e.StudentId == studentId
                          && e.CourseId == courseId
-                         && (curriculumEnrollmentId.HasValue ? e.CurriculumEnrollmentId == curriculumEnrollmentId : e.CurriculumEnrollmentId == null)
+                         //&& (curriculumEnrollmentId.HasValue ? e.CurriculumEnrollmentId == curriculumEnrollmentId : !e.CurriculumEnrollmentId.HasValue)
                          && (classroomId.HasValue ? e.ClassroomId == classroomId : e.ClassroomId == null)
                          && e.Status != EnrollmentStatus.Unenrolled)
                 .Include(ce => ce.LessonProgress)

@@ -57,7 +57,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
             var course = await _courseCache.GetByIdAsync(request.CourseId, cancellationToken);
 
             var courseEnrollmentSpec = new GetLatestActiveCourseEnrollmentSpecification
-                            (request.StudentId, request.CourseId, request.CurriculumEnrollmentId);
+                            (request.StudentId, request.CourseId, request.CurriculumEnrollmentId, request.ClassroomId);
             var existingCourseEnrollment = await _unitOfWork.CourseEnrollments
                 .FirstOrDefaultAsync(courseEnrollmentSpec, cancellationToken);
 
@@ -118,7 +118,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
             {
                 CourseId = course.Id,
                 PageNumber = 1,
-                PageSize = 1000,
+                PageSize = 100,
                 Status = "Published"
             };
             var response = await _grpcLessonClient.GetLessonsAsync(queryLessonRequest);
