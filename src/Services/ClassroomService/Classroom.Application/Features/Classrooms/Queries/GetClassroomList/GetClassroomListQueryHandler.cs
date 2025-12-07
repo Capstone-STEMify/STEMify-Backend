@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
+using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Queries.Classrooms;
@@ -13,16 +14,16 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomList
         : IRequestHandler<GetClassroomListQuery, PageList<ClassroomModel>>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly IUserCacheService _userCache;
+        private readonly IGrpcUserClient _userClient;
         private readonly ICourseCacheService _courseCache;
 
         public GetClassroomListQueryHandler(
             IClassroomUnitOfWork unitOfWork,
-            IUserCacheService userCache,
+            IGrpcUserClient userClient,
             ICourseCacheService courseCache)
         {
             _unitOfWork = unitOfWork;
-            _userCache = userCache;
+            _userClient = userClient;
             _courseCache = courseCache;
         }
         public async Task<PageList<ClassroomModel>> Handle(
@@ -43,7 +44,13 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomList
                 var entity = classrooms.FirstOrDefault(e => e.Id == classroom.Id);
                 if (entity != null)
                 {
-                    classroom.Teacher = await _userCache.GetByIdAsync(entity.TeacherId, cancellationToken);
+                    var orgUserInfo = await _userClient.GetOrganizationUserByIdAsync(entity.TeacherId, cancellationToken);
+                    classroom.Teacher = new Models.EnrollmentModels.UserModel
+                    {
+                        UserId = orgUserInfo.UserId,
+                        Email = orgUserInfo.Email,
+                        Name = orgUserInfo.FullName
+                    };
                     classroom.Course = await _courseCache.GetByIdAsync(entity.CourseId, cancellationToken);
                     classroom.NumberOfStudents = entity.ClassroomStudents.Count;
                 }
