@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
+using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Models.EnrollmentModels;
@@ -13,15 +14,15 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
         : IRequestHandler<GetClassroomByIdQuery, ClassroomModel>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly IUserCacheService _userCache;
+        private readonly IGrpcUserClient _userClient;
         private readonly ICourseCacheService _courseCache;
         public GetClassroomByIdQueryHandler(
             IClassroomUnitOfWork unitOfWork,
-            IUserCacheService userCache,
+            IGrpcUserClient userClient,
             ICourseCacheService courseCache
         )
         {
-            _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
+            _userClient = userClient ?? throw new ArgumentNullException(nameof(userClient));
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _courseCache = courseCache;
         }
@@ -42,18 +43,29 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
             }
 
             // get teacher from cache, if not found in cache, it will call gRPC to identity service
-            var teacher = await _userCache.GetByIdAsync(classroom.TeacherId, cancellationToken);
+            var teacher = await _userClient.GetOrganizationUserByIdAsync(classroom.TeacherId, cancellationToken);
             var course = await _courseCache.GetByIdAsync(classroom.CourseId, cancellationToken);
             List<UserModel> students = [];
             var tasks = classroom.ClassroomStudents.Select(async cs =>
             {
-                var student = await _userCache.GetByIdAsync(Guid.Parse(cs.StudentId), cancellationToken);
+                var organizationUserInfo = await _userClient.GetOrganizationUserByIdAsync(Guid.Parse(cs.StudentId), cancellationToken);
+                var student = new UserModel
+                {
+                    UserId = organizationUserInfo.UserId,
+                    Email = organizationUserInfo.Email,
+                    Name = organizationUserInfo.FullName
+                };
                 students.Add(student);
             });
             await Task.WhenAll(tasks);
 
             var classroomResponseModel = classroom.ToClassroomModel();
-            classroomResponseModel.Teacher = teacher;
+            classroomResponseModel.Teacher = new UserModel
+            {
+                UserId = teacher.UserId,
+                Email = teacher.Email,
+                Name = teacher.FullName
+            };
             classroomResponseModel.Course = course;
             classroomResponseModel.NumberOfStudents = classroom.ClassroomStudents.Count;
             classroomResponseModel.Students = students;
