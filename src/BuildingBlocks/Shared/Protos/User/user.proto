@@ -206,6 +206,8 @@ message GetOrganizationUsersRequest {
     bool active_only = 2;
     int32 page_number = 3;
     int32 page_size = 4;
+    string role = 5;
+    string subscription_order_id = 6;
 }
 
 message GetOrganizationUserByIdRequest {

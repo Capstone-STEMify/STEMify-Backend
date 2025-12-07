@@ -273,11 +273,20 @@ static async Task ApplyMigrationsBeforeBuildAsync(WebApplicationBuilder builder)
         });
         optionsBuilder.UseOpenIddict<Guid>();
         
-        var tempServiceProvider = new ServiceCollection()
-            .AddLogging()
-            .BuildServiceProvider();
+        // Create a minimal service provider for the DbContext
+        // This is necessary because we need to run migrations before the app is built
+        // Suppress the warning as this is a legitimate use case for a temporary service provider
+        var services = new ServiceCollection();
+        services.AddLogging(logging => logging.AddConsole());
+        services.AddSingleton(loggerFactory);
         
-        using var context = new ApplicationDbContext(optionsBuilder.Options, tempServiceProvider);
+#pragma warning disable ASP0000 // Calling 'BuildServiceProvider' from application code results in an additional copy of singleton services being created
+        using var serviceProvider = services.BuildServiceProvider();
+#pragma warning restore ASP0000
+        using var scope = serviceProvider.CreateScope();
+        var scopedServiceProvider = scope.ServiceProvider;
+        
+        using var context = new ApplicationDbContext(optionsBuilder.Options, scopedServiceProvider);
         
         // Check for pending migrations first
         var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
