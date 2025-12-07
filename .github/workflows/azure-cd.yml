@@ -29,8 +29,6 @@ concurrency:
 env:
   DOTNET_VERSION: "8.0.x"
   SOLUTION_PATH: STEMify-Backend.sln
-  CI: "true"
-  GITHUB_ACTIONS: "true"
 
 jobs:
   quality_gate:
