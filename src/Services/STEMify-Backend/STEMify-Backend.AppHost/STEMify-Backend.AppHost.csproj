@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <IsAspireHost>true</IsAspireHost>
     <UserSecretsId>e0de6214-e76f-4fdb-8ddf-7bb5d75b3bd9</UserSecretsId>
-
+    <!-- Aspire AppHost is NOT compatible with trimming -->
     <IsTrimmable>false</IsTrimmable>
     <PublishTrimmed>false</PublishTrimmed>
   </PropertyGroup>
