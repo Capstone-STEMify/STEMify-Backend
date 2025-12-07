@@ -15,7 +15,6 @@
     <None Remove="Domain\**" />
   </ItemGroup>
   <ItemGroup>
-	<PackageReference Include="IronPdf.Linux" Version="2025.10.8" />
 	<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.11" />
     <PackageReference Include="CloudinaryDotNet" Version="1.27.6" />
     <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.0" />
