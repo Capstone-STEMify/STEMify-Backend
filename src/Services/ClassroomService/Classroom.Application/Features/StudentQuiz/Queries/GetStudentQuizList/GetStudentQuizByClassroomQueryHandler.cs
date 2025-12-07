@@ -112,7 +112,7 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
                 : (double)group.Count(sq => sq.Status == StudentQuizStatus.Passed) / submissions * 100;
 
             // Build chi tiết
-            var studentStats = await BuildStudentStatisticsAsync(group, quiz.Questions?.ToList() ?? []);
+            var studentStats = await BuildStudentStatisticsAsync(group, quiz.Questions?.ToList() ?? [], cancellationToken);
             var questionStats = BuildQuestionStatistics(latestAttempts, quiz.Questions?.ToList() ?? []);
 
             var quizStat = new GrpcQuizStatisticResponse
@@ -133,11 +133,11 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
         }
 
         private async Task<List<GrpcStudentStatisticResponse>> BuildStudentStatisticsAsync(
-            IGrouping<int, Domain.Entities.StudentQuiz> group, List<QuestionResponse> questions)
+            IGrouping<int, Domain.Entities.StudentQuiz> group, List<QuestionResponse> questions, CancellationToken cancellationToken)
         {
             var tasks = group.Select(async sq =>
             {
-                var student = await _grpcUserClient.GetUserByIdAsync(Guid.Parse(sq.StudentId));
+                var student = await _grpcUserClient.GetOrganizationUserByIdAsync(Guid.Parse(sq.StudentId), cancellationToken);
                 var latestAttempt = sq.QuizAttempts?
                     .OrderByDescending(qa => qa.CompletedAt)
                     .FirstOrDefault();
@@ -174,8 +174,8 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
                 return new GrpcStudentStatisticResponse
                 {
                     StudentId = sq.StudentId,
-                    StudentName = student?.Name ?? "Unknown",
-                    ImageUrl = student?.ImageUrl ?? "",
+                    StudentName = student?.FullName ?? "Unknown",
+                    ImageUrl = "",
                     CompletedAt = latestAttempt?.CompletedAt?.ToString("o") ?? "",
                     TotalScore = (long?)sq.FinalScore,
                     Status = sq.Status.ToString(),

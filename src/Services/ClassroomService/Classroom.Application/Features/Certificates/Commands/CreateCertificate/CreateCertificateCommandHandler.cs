@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
+using Classroom.Application.Common.Interfaces.Grpc;
 using Contracts.Abstractions.Services;
 using EventBus.Messages;
 using MassTransit;
@@ -17,7 +18,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly ICourseCacheService _courseCache;
         private readonly ICurriculumCacheService _curriculumCache;
-        private readonly IUserCacheService _userCache;
+        private readonly IGrpcUserClient _userClient;
         private readonly IPdfService _pdfService;
         private readonly ICloudinaryService _cloudinaryService;
         private readonly IPublishEndpoint _publishEndpoint;
@@ -25,7 +26,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
         public CreateCertificateCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             ICurriculumCacheService curriculumCache,
-            IUserCacheService userCacheService,
+            IGrpcUserClient userClient,
             IPdfService pdfService,
             ICloudinaryService cloudinaryService,
             IPublishEndpoint publishEndpoint,
@@ -35,7 +36,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _curriculumCache = curriculumCache ?? throw new ArgumentNullException(nameof(curriculumCache));
             _courseCache = courseCache ?? throw new ArgumentNullException(nameof(courseCache));
-            _userCache = userCacheService ?? throw new ArgumentNullException(nameof(userCacheService));
+            _userClient = userClient ?? throw new ArgumentNullException(nameof(userClient));
             _pdfService = pdfService ?? throw new ArgumentNullException(nameof(pdfService));
             _cloudinaryService = cloudinaryService ?? throw new ArgumentNullException(nameof(cloudinaryService));
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
@@ -51,7 +52,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             string code;
             string description;
 
-            var user = await _userCache.GetByIdAsync(Guid.Parse(request.UserId), cancellationToken);
+            var user = await _userClient.GetOrganizationUserByIdAsync(Guid.Parse(request.UserId), cancellationToken);
             if (user == null)
                 throw new ArgumentException("User not found.");
 
@@ -105,7 +106,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             var certificate = new Domain.Entities.Certificate
             {
                 UserId = Guid.Parse(request.UserId),
-                UserName = user.Name,
+                UserName = user.FullName,
                 Title = certificateName,
                 VerificationCode = verificationCode,
                 CertificateType = request.CertificateType,
@@ -158,7 +159,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
                 new CertificateCreatedEvent
                 {
                     StudentId = user.UserId,
-                    Name = user?.Name ?? "Unknown Student",
+                    Name = user?.FullName ?? "Unknown Student",
                     Email = user?.Email ?? string.Empty,
                     CertificateTitile = certificate.Title,
                     CertificateUrl = certificate.CertificateUrl,

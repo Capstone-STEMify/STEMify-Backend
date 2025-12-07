@@ -76,7 +76,7 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
                 : (double)studentAssignments.Count(sa => sa.Status == StudentAssignmentStatus.Passed) / submissions * 100;
 
             // Build chi tiết học sinh
-            var studentStats = await BuildStudentStatisticsAsync(studentAssignments.ToList(), assignment.Questions?.ToList() ?? []);
+            var studentStats = await BuildStudentStatisticsAsync(studentAssignments.ToList(), assignment.Questions?.ToList() ?? [], cancellationToken);
 
             return new GrpcAssignmentStatisticResponse
             {
@@ -91,11 +91,11 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
         }
 
         private async Task<List<GrpcStudentAssignmentStatisticResponse>> BuildStudentStatisticsAsync(
-           List<Domain.Entities.StudentAssignment> assignments, List<GrpcAssignmentQuestionModel> questions)
+           List<Domain.Entities.StudentAssignment> assignments, List<GrpcAssignmentQuestionModel> questions, CancellationToken cancellationToken)
         {
             var tasks = assignments.Select(async sa =>
             {
-                var student = await _grpcUserClient.GetUserByIdAsync(Guid.Parse(sa.StudentId));
+                var student = await _grpcUserClient.GetOrganizationUserByIdAsync(Guid.Parse(sa.StudentId), cancellationToken);
                 var attempts = sa.AssignmentAttempts ?? [];
                 var latestAttempt = attempts
                     .OrderByDescending(attempt => attempt.SubmittedAt)
@@ -104,8 +104,8 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
                 return new GrpcStudentAssignmentStatisticResponse
                 {
                     StudentId = sa.StudentId,
-                    StudentName = student?.Name ?? "Unknown",
-                    ImageUrl = student?.ImageUrl ?? "",
+                    StudentName = student?.FullName ?? "Unknown",
+                    ImageUrl = "",
                     TotalScore = (long?)sa.FinalScore,
                     Status = sa.Status.ToString(),
                     LastSubmittedAt = latestAttempt?.SubmittedAt.ToString("o"),

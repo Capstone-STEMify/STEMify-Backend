@@ -35,7 +35,7 @@ namespace Classroom.Application.Features.ClassroomStudents.GetClassroomStudentBy
                 throw new KeyNotFoundException("Classroom student not found.");
             }
 
-            var student = await _grpcUserClient.GetUserByIdAsync(Guid.Parse(request.StudentId));
+            var student = await _grpcUserClient.GetOrganizationUserByIdAsync(Guid.Parse(request.StudentId), cancellationToken);
 
             var courseEnrollmentSpec = new GetLatestActiveCourseEnrollmentSpecification(
                 new Guid(request.StudentId.ToString()), classroomStudent.Classroom.CourseId, null, request.ClassroomId);
@@ -47,8 +47,9 @@ namespace Classroom.Application.Features.ClassroomStudents.GetClassroomStudentBy
                 {
                     StudentId = request.StudentId,
                     StudentEmail = student.Email,
-                    StudentName = student.Name,
-                    StudentImageUrl = student.ImageUrl ?? "",
+                    StudentName = student.FullName,
+                    // ImageUrl might be null, so we provide an empty string if it is
+                    StudentImageUrl = "",
                     CourseEnrollmentStatus = "NotEnrolled",
                     AverageAssignmentScore = 0.0,
                     AverageQuizScore = 0.0,
@@ -92,8 +93,9 @@ namespace Classroom.Application.Features.ClassroomStudents.GetClassroomStudentBy
             {
                 StudentId = request.StudentId,
                 StudentEmail = student.Email,
-                StudentName = student.Name,
-                StudentImageUrl = student.ImageUrl,
+                StudentName = student.FullName,
+                // ImageUrl might be null, so we provide an empty string if it is
+                StudentImageUrl = "",
                 CourseEnrollmentStatus = courseEnrollment.Status.ToString(),
                 AverageAssignmentScore = averageAssignmentScore,
                 AverageQuizScore = averageQuizScore,

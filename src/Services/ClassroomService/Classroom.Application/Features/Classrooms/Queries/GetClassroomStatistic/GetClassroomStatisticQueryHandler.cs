@@ -93,8 +93,8 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomStatisti
                 {
                     if (!string.IsNullOrWhiteSpace(sa!.StudentId))
                     {
-                        var user = await _grpcUserClient.GetUserByIdAsync(Guid.Parse(sa.StudentId));
-                        studentName = user?.Name ?? "Unknown";
+                        var user = await _grpcUserClient.GetOrganizationUserByIdAsync(Guid.Parse(sa.StudentId), cancellationToken);
+                        studentName = user?.FullName ?? "Unknown";
                     }
                 }
                 catch

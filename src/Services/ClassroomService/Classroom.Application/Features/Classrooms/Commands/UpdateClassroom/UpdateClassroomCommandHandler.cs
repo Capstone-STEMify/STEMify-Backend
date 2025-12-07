@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
+using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.ClassroomModels;
 using Classroom.Application.Specifications.Classrooms;
@@ -12,16 +13,16 @@ namespace Classroom.Application.Features.Classrooms.Commands.UpdateClassroom
         : IRequestHandler<UpdateClassroomCommand, ClassroomModel>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly IUserCacheService _userCache;
+        private readonly IGrpcUserClient _userClient;
         private readonly ICurriculumCacheService _curriculumCache;
 
         public UpdateClassroomCommandHandler(
             IClassroomUnitOfWork unitOfWork,
-            IUserCacheService userCache,
+            IGrpcUserClient userClient,
             ICurriculumCacheService curriculumCache)
         {
             _unitOfWork = unitOfWork;
-            _userCache = userCache;
+            _userClient = userClient;
             _curriculumCache = curriculumCache;
         }
 
@@ -38,10 +39,11 @@ namespace Classroom.Application.Features.Classrooms.Commands.UpdateClassroom
             {
                 throw new NotFoundException($"Classroom with ID {request.Id} not found.");
             }
+            // OrganizationUser validation
             if (request.TeacherId != null)
             {
                 // Validate teacher exists
-                await _userCache.GetByIdAsync(request.TeacherId.Value, cancellationToken);
+                await _userClient.GetOrganizationUserByIdAsync(request.TeacherId.Value, cancellationToken);
             }
             if (request.CourseId != null)
             {
