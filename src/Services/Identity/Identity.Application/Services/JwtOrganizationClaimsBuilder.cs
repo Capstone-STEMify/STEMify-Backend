@@ -111,6 +111,7 @@ public class JwtOrganizationClaimsBuilder
         return new
         {
             id = organizationId,
+            organizationUserId = subscriptions.Where(ou => ou.OrganizationId == organizationId).Select(ou => ou.Id).ToList(),
             roles = subscriptions
                 .Select(ou =>
                 {

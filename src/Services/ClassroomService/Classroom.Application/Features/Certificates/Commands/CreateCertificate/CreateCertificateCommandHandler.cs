@@ -137,7 +137,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
                 .Replace("{{verificationCode}}", certificate.VerificationCode);
 
             // Generate PDF and upload to Cloudinary
-            var pdfBytes = await _pdfService.GeneratePdfAsync(htmlContent);
+            var pdfBytes = await _pdfService.ConvertHtmlToPdfAsync(htmlContent);
 
             var uploadDocumentBytesRequest = new UploadDocumentBytesRequest()
             {
