@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
+using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Models.EnrollmentModels;
 using Classroom.Domain.Enums;
@@ -14,11 +15,10 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.UpdateCu
         : IRequestHandler<UpdateCurriculumEnrollmentCommand, CurriculumEnrollmentModel>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly ICourseCacheService _courseCache;
-        private readonly IUserCacheService _userCache;
         private readonly ICurriculumCacheService _curriculumCache;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly IMediator _mediator;
+        private readonly IGrpcUserClient _userClient;
 
         public UpdateCurriculumEnrollmentCommandHandler(
             IClassroomUnitOfWork unitOfWork,
@@ -26,13 +26,13 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.UpdateCu
             ICurriculumCacheService curriculumCache,
             IMediator mediator,
             IUserCacheService userCache,
-            IPublishEndpoint publishEndpoint
+            IPublishEndpoint publishEndpoint,
+            IGrpcUserClient userClient
             )
         {
             _unitOfWork = unitOfWork;
-            _courseCache = courseCache;
             _curriculumCache = curriculumCache;
-            _userCache = userCache;
+            _userClient = userClient;
             _publishEndpoint = publishEndpoint;
             _mediator = mediator;
         }
@@ -80,14 +80,14 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.UpdateCu
 
             if (request.Status == EnrollmentStatus.Completed)
             {
-                var student = await _userCache.GetByIdAsync(enrollment.StudentId, cancellationToken);
+                var student = await _userClient.GetOrganizationUserByIdAsync(enrollment.StudentId, cancellationToken);
                 // Publish event curriculum completed
                 await _publishEndpoint.Publish(
                     new CurricullumCompletedEvent
                     {
                         Id = enrollment.Id,
                         StudentId = enrollment.StudentId.ToString(),
-                        StudentName = student?.Name ?? "Unknown Student",
+                        StudentName = student?.FullName ?? "Unknown Student",
                         StudentEmail = student?.Email ?? string.Empty,
                         CurriculumId = enrollment.CurriculumId,
                         CurriculumTitle = curriculum.Title,

@@ -3,7 +3,6 @@ using Infrastructure.Common.Paging;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Order.Application.Common.Interfaces;
-using Order.Application.Common.Interfaces.Cache;
 using Order.Application.Common.Interfaces.Grpc;
 using Order.Domain.Entities;
 using Shared.Protos.Order;
@@ -16,16 +15,13 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
         : IRequestHandler<GetLicenseAssignmentListQuery, GrpcPagedLicenseAssignmentResponse>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
-        private readonly IUserCacheService _userCacheService;
         private readonly IGrpcUserClient _grpcUserClient;
 
         public GetLicenseAssignmentListQueryHandler(
             IOrderUnitOfWork unitOfWork, 
-            IUserCacheService userCacheService,
             IGrpcUserClient grpcUserClient)
         {
             _unitOfWork = unitOfWork;
-            _userCacheService = userCacheService;
             _grpcUserClient = grpcUserClient;
         }
 
@@ -97,23 +93,17 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentList
                 GrpcUserResponse? user = null;
                 if (Guid.TryParse(item.OrganizationUserId, out var organizationUserId))
                 {
-                    try
+
+                    var orgUserResponse = await _grpcUserClient.GetOrganizationUserByIdAsync(
+                        organizationUserId, 
+                        cancellationToken);
+                    user = new GrpcUserResponse
                     {
-                        var orgUserResponse = await _grpcUserClient.GetOrganizationUserByIdAsync(
-                            organizationUserId, 
-                            cancellationToken);
-                        
-                        if (orgUserResponse != null && !string.IsNullOrWhiteSpace(orgUserResponse.UserId))
-                        {
-                            if (Guid.TryParse(orgUserResponse.UserId, out var userIds))
-                            {
-                                user = await _userCacheService.GetByIdAsync(userIds, cancellationToken);
-                            }
-                        }
-                    }
-                    catch
-                    {
-                    }
+                        UserId = orgUserResponse.UserId,
+                        Name = orgUserResponse.FullName,
+                        Email = orgUserResponse.Email,
+                        ImageUrl = "",
+                    };
                 }
 
                 var licenseAssignment = new GrpcLicenseAssignmentDetail
