@@ -78,10 +78,7 @@ jobs:
             ${{ runner.os }}-nuget-
 
       - name: Restore
-        run: dotnet restore ${{ env.SOLUTION_PATH }} --verbosity minimal
-
-      - name: Restore AppHost project specifically
-        run: dotnet restore src/Services/STEMify-Backend/STEMify-Backend.AppHost/STEMify-Backend.AppHost.csproj --verbosity minimal || true
+        run: dotnet restore ${{ env.SOLUTION_PATH }}
 
       - name: Build
         run: dotnet build ${{ env.SOLUTION_PATH }} --configuration Release --no-restore
