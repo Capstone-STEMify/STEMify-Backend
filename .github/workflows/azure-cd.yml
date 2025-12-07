@@ -3,7 +3,7 @@ name: Azure Continuous Deployment (Aspire)
 on:
   push:
     branches:
-      - "main"
+      - "dev"
     paths-ignore:
       - "docs/**"
       - "*.md"
