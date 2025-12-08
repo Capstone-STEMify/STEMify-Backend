@@ -29,7 +29,7 @@ namespace Classroom.Application.Extensions.Mapping
                 EndDate = classroom.EndDate,
                 Grade = classroom.Grade,
                 StartDate = classroom.StartDate,
-                Status = classroom.Status.ToString(),
+                Status = classroom.Status.ToString() == "Pending" ? "Upcoming" : classroom.Status.ToString(),
                 OrganizationSubscriptionOrderId = classroom.OrganizationSubscriptionOrderId,
                 OrganizationId = classroom.OrganizationId,
             };
@@ -123,7 +123,7 @@ namespace Classroom.Application.Extensions.Mapping
                 EndDate = classroomModel.EndDate.ToString(),
                 ClassCode = classroomModel.ClassCode,
                 CoverImageUrl = classroomModel.CoverImageUrl,
-                Status = classroomModel.Status,
+                Status = classroomModel.Status == "Pending" ? "Upcoming" : classroomModel.Status,
                 OrganizationId = classroomModel.OrganizationId,
                 OrganizationSubscriptionOrderId = classroomModel.OrganizationSubscriptionOrderId,
                 Teacher = new GrpcUserModel
