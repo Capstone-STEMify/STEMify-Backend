@@ -9,7 +9,8 @@
     "Duration": 360,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 1
+    "AgeRangeId": 1,
+    "KitId":  3
   },
   {
     "Title": "Nhà Kiến Tạo Hệ Sinh Thái",
@@ -21,7 +22,8 @@
     "Duration": 985,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2
+    "AgeRangeId": 2,
+    "KitId": 3
   },
   {
     "Title": "Năng Lượng Tái Tạo",
@@ -33,7 +35,8 @@
     "Duration": 1385,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2
+    "AgeRangeId": 2,
+    "KitId": 3
   },
   {
     "Title": "Từ Hình Học Đến Thiết Kế Kỹ Thuật",
@@ -45,7 +48,8 @@
     "Duration": 1355,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2
+    "AgeRangeId": 2,
+    "KitId": 1
   },
   {
     "Title": "Hành Vi Thực Vật Và Động Vật",
@@ -57,7 +61,8 @@
     "Duration": 1355,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2
+    "AgeRangeId": 2,
+    "KitId": 1
   },
   {
     "Title": "Lực Tác Động Tuyệt Vời",
@@ -69,7 +74,8 @@
     "Duration": 1150,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2
+    "AgeRangeId": 2,
+    "KitId": 1
   },
   {
     "Title": "Trí Tưởng Tượng Nhà Phát Minh",
@@ -81,7 +87,8 @@
     "Duration": 185,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 1
+    "AgeRangeId": 1,
+    "KitId": 1
   },
   {
     "Title": "Siêu Máy Móc Đơn Giản",
@@ -93,7 +100,8 @@
     "Duration": 600,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2
+    "AgeRangeId": 2,
+    "KitId": 1
   },
   {
     "Title": "Lực Động Học Tuyệt Vời",
@@ -105,7 +113,8 @@
     "Duration": 600,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2
+    "AgeRangeId": 2,
+    "KitId": 1
   },
   {
     "Title": "Hình Học Trong Kỹ Thuật",
@@ -117,7 +126,8 @@
     "Duration": 600,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2
+    "AgeRangeId": 2,
+    "KitId": 1
   },
   {
     "Title": "Thành Phố Tương Lai",
@@ -129,7 +139,8 @@
     "Duration": 600,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2
+    "AgeRangeId": 2,
+    "KitId": 1
   },
   {
     "Title": "Hệ Sinh Thái & Thích Nghi",
@@ -141,7 +152,8 @@
     "Duration": 600,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2
+    "AgeRangeId": 2,
+    "KitId": 1
   },
   {
     "Title": "Sức Mạnh Của Gió & Nước",
@@ -153,7 +165,8 @@
     "Duration": 600,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2
+    "AgeRangeId": 2,
+    "KitId": 1
   },
   {
     "Title": "Tự Động Hóa & Robot Cơ Bản",
@@ -165,6 +178,7 @@
     "Duration": 600,
     "Status": "Published",
     "CreatedByUserId": "0874973b-6fe5-427f-83e1-703780aa0bd5",
-    "AgeRangeId": 2
+    "AgeRangeId": 2,
+    "KitId": 2
   }
 ]

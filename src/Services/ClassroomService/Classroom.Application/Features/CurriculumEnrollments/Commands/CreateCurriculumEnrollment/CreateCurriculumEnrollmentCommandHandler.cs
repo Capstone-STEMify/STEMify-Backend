@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Cache;
+using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Features.CourseEnrollments.Commands.CreateCourseEnrollment;
 using Classroom.Application.Models.ClassroomModels;
@@ -11,6 +12,7 @@ using EventBus.Messages;
 using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Shared.Protos.User;
 
 namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCurriculumEnrollment
 {
@@ -18,16 +20,15 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
         : IRequestHandler<CreateCurriculumEnrollmentCommand, CurriculumEnrollmentModel>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly IUserCacheService _userCache;
+        private readonly IGrpcUserClient _userClient;
         private readonly ICurriculumCacheService _curriculumCache;
         private readonly IPublishEndpoint _publishEndpoint;
-        private readonly ICourseCacheService _courseCache;
         private readonly IMediator _mediator;
         private readonly ILogger<CreateCurriculumEnrollmentCommandHandler> _logger;
 
         public CreateCurriculumEnrollmentCommandHandler(
             IClassroomUnitOfWork unitOfWork,
-            IUserCacheService userCache,
+            IGrpcUserClient userClient,
             IPublishEndpoint publishEndpoint,
             ICourseCacheService courseCache,
             ICurriculumCacheService curriculumCache,
@@ -35,10 +36,9 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             ILogger<CreateCurriculumEnrollmentCommandHandler> logger)
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
-            _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
+            _userClient = userClient ?? throw new ArgumentNullException(nameof(userClient));
             _curriculumCache = curriculumCache ?? throw new ArgumentNullException(nameof(curriculumCache));
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
-            _courseCache = courseCache ?? throw new ArgumentNullException(nameof(courseCache));
             _mediator = mediator;
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
@@ -48,7 +48,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             CancellationToken cancellationToken)
         {
 
-            var student = await _userCache.GetByIdAsync(request.StudentId, cancellationToken)
+            var student = await _userClient.GetOrganizationUserByIdAsync(request.StudentId, cancellationToken)
                 ?? throw new InvalidOperationException("Student not found.");
 
             var curriculum = await _curriculumCache.GetByIdAsync(request.CurriculumId, cancellationToken)
@@ -160,7 +160,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
 
         private async Task PublishCurriculumEnrollmentCreatedEventAsync(
             CurriculumEnrollment enrollment,
-            UserModel student,
+            OrganizationUserInfo student,
             CurriculumModel curriculum,
             CancellationToken cancellationToken)
         {
@@ -168,7 +168,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.CreateCu
             {
                 Id = enrollment.Id,
                 StudentId = enrollment.StudentId.ToString(),
-                StudentName = student?.Name ?? string.Empty,
+                StudentName = student?.FullName ?? string.Empty,
                 StudentEmail = student?.Email ?? string.Empty,
                 CurriculumId = enrollment.CurriculumId,
                 CurriculumTitle = curriculum.Title,

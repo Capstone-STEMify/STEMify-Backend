@@ -10,6 +10,7 @@ using EventBus.Messages;
 using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Shared.Protos.User;
 
 namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourseEnrollment
 {
@@ -18,7 +19,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourse
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly IGrpcCourseClient _grpcCourseClient;
-        private readonly IUserCacheService _userCache;
+        private readonly IGrpcUserClient _userClient;
         private readonly IMediator _mediator;
         private readonly ICurriculumCacheService _curriculumCache;
         private readonly ILogger<UpdateCourseEnrollmentCommandHandler> _logger;
@@ -26,7 +27,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourse
             IClassroomUnitOfWork unitOfWork,
             IPublishEndpoint publishEndpoint,
             IGrpcCourseClient grpcCourseClient,
-            IUserCacheService userCache,
+            IGrpcUserClient userClient,
             IMediator mediator,
             ICurriculumCacheService curriculumCache,
             ILogger<UpdateCourseEnrollmentCommandHandler> logger
@@ -35,7 +36,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourse
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _publishEndpoint = publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
             _grpcCourseClient = grpcCourseClient ?? throw new ArgumentNullException(nameof(grpcCourseClient));
-            _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
+            _userClient = userClient ?? throw new ArgumentNullException(nameof(userClient));
             _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
             _curriculumCache = curriculumCache ?? throw new ArgumentNullException(nameof(curriculumCache));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -62,7 +63,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourse
             if (courseEnrollment.Status == EnrollmentStatus.Completed)
             {
 
-                var student = await _userCache.GetByIdAsync(courseEnrollment.StudentId, cancellationToken);
+                var student = await _userClient.GetOrganizationUserByIdAsync(courseEnrollment.StudentId, cancellationToken);
                 var course = await _grpcCourseClient.GetCourseByIdAsync(courseEnrollment.CourseId);
 
                 // Create course completion certificate
@@ -87,7 +88,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourse
                 {
                     Id = courseEnrollment.Id,
                     StudentId = courseEnrollment.StudentId.ToString(),
-                    StudentName = student?.Name ?? "Unknown Student",
+                    StudentName = student?.FullName ?? "Unknown Student",
                     StudentEmail = student?.Email ?? string.Empty,
                     CourseId = courseEnrollment.CourseId,
                     CourseTitle = course.Title,
@@ -96,7 +97,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourse
                     cancellationToken
                 );
 
-                await CheckAndCreateCurriculumCertificateAsync(courseEnrollment, student, cancellationToken);
+                await CheckAndCreateCurriculumCertificateAsync(courseEnrollment, cancellationToken);
             }
 
             var enrollmentModel = courseEnrollment.ToEnrollmentModel();
@@ -106,7 +107,6 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourse
 
         private async Task CheckAndCreateCurriculumCertificateAsync(
             CourseEnrollment enrollment,
-            UserModel student,
             CancellationToken cancellationToken)
         {
             // Find all curriculum enrollments for this user that are in progress
