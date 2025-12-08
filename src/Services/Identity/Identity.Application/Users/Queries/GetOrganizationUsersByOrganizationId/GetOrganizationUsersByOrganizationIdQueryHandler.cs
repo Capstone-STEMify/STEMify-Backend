@@ -57,11 +57,38 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
             request.ActiveOnly,
             cancellationToken);
 
+  if (!string.IsNullOrWhiteSpace(request.Role))
+        {
+            if (Enum.TryParse<OrganizationRole>(request.Role, ignoreCase: true, out var roleFilter))
+            {
+                organizationUsers = organizationUsers
+                    .Where(ou => ou.OrganizationRole == roleFilter)
+                    .ToList();
+            }
+        }
         
         var licenseProjections = await _licenseReadRepository.GetByOrganizationIdAsync(
             request.OrganizationId,
             cancellationToken);
 
+   if (!string.IsNullOrWhiteSpace(request.SubscriptionOrderId))
+        {
+            if (int.TryParse(request.SubscriptionOrderId, out var subscriptionOrderId))
+            {
+                licenseProjections = licenseProjections
+                    .Where(l => l.SubscriptionOrderId == subscriptionOrderId)
+                    .ToList();
+                
+                var matchingOrgUserIds = licenseProjections
+                    .Select(l => l.OrganizationUserId)
+                    .Distinct()
+                    .ToHashSet();
+                
+                organizationUsers = organizationUsers
+                    .Where(ou => matchingOrgUserIds.Contains(ou.Id))
+                    .ToList();
+            }
+        }
 
         var licensesByOrgUserId = licenseProjections
             .GroupBy(p => p.OrganizationUserId)

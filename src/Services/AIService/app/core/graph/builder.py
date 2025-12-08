@@ -195,7 +195,7 @@ class GraphBuilder:
         properties = {
             "id": node_id,
             "name": classroom["name"],
-            "grade": classroom["grade"],
+            "grade": classroom.get("grade", ""),
             "status": classroom.get("status", "Active"),
             "teacher_id": classroom.get("teacher_id", ""),
             "curriculum_id": classroom.get("curriculum_id", ""),
@@ -229,7 +229,11 @@ class GraphBuilder:
         seen_quizzes = set()
         
         for sq in student_quizzes:
-            quiz_id = str(sq["quiz_id"])
+            # Some payloads use "quiz_id", others only expose "id"
+            raw_id = sq.get("quiz_id", sq.get("id"))
+            if raw_id is None:
+                continue
+            quiz_id = str(raw_id)
             if quiz_id in seen_quizzes:
                 continue
             seen_quizzes.add(quiz_id)
@@ -439,11 +443,20 @@ class GraphBuilder:
         enrollments = data.get("enrollments", {}).get("curriculum_enrollments", [])
         
         for enrollment in enrollments:
-            node_id = str(enrollment["id"])
-            
+            student_id = enrollment.get("student_id")
+            if not student_id:
+                logger.warning("Skip curriculum_enrollment with missing student_id: %s", enrollment)
+                continue
+
+            node_id = enrollment.get("id")
+            if not node_id:
+                node_id = f"curr-enr-{student_id}-{enrollment.get('curriculum_id', 'unknown')}"
+                enrollment["id"] = node_id  # persist synthesized id for downstream relationships
+                logger.info("Synthesized curriculum_enrollment id=%s for student_id=%s", node_id, student_id)
+            node_id = str(node_id)
             properties = {
                 "id": node_id,
-                "student_id": enrollment["student_id"],
+                "student_id": student_id,
                 "curriculum_id": str(enrollment.get("curriculum_id", "")),
                 "status": enrollment.get("status", "InProgress"),
                 "classroom_id": str(enrollment.get("classroom_id", "")),
@@ -461,11 +474,21 @@ class GraphBuilder:
         enrollments = data.get("enrollments", {}).get("course_enrollments", [])
         
         for enrollment in enrollments:
-            node_id = str(enrollment["id"])
+            student_id = enrollment.get("student_id")
+            if not student_id:
+                logger.warning("Skipping course_enrollment with missing student_id: %s", enrollment)
+                continue
+
+            node_id = enrollment.get("id")
+            if not node_id:
+                node_id = f"course-enr-{student_id}-{enrollment.get('course_id', 'unknown')}"
+                enrollment["id"] = node_id
+                logger.info("Synthesized course_enrollment id=%s for student_id=%s", node_id, student_id)
+            node_id = str(node_id)
             
             properties = {
                 "id": node_id,
-                "student_id": enrollment["student_id"],
+                "student_id": student_id,
                 "course_id": str(enrollment.get("course_id", "")),
                 "status": enrollment.get("status", "InProgress"),
                 "curriculum_enrollment_id": str(enrollment.get("curriculum_enrollment_id", "")),
@@ -483,7 +506,12 @@ class GraphBuilder:
         progress = data.get("progress", {}).get("lesson_progress", [])
         
         for lp in progress:
-            node_id = str(lp["id"])
+            node_id = lp.get("id")
+            if not node_id:
+                node_id = f"lesprog-{lp.get('student_id', 'unknown')}-{lp.get('lesson_id', 'unknown')}"
+                lp["id"] = node_id
+                logger.info("Synthesized lesson_progress id=%s", node_id)
+            node_id = str(node_id)
             
             properties = {
                 "id": node_id,
@@ -503,7 +531,14 @@ class GraphBuilder:
         progress = data.get("progress", {}).get("section_progress", [])
         
         for sp in progress:
-            node_id = str(sp["id"])
+            node_id = sp.get("id")
+            if not node_id:
+                student_id = sp.get("student_id", "unknown")
+                section_id = sp.get("section_id", "unknown")
+                node_id = f"secprog-{student_id}-{section_id}"
+                sp["id"] = node_id
+                logger.info("Synthesized section_progress id=%s", node_id)
+            node_id = str(node_id)
             
             properties = {
                 "id": node_id,
@@ -523,12 +558,21 @@ class GraphBuilder:
         student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
         
         for sq in student_quizzes:
-            node_id = str(sq["id"])
+            node_id = sq.get("id")
+            student_id = sq.get("student_id", "")
+            if not student_id:
+                logger.warning("Skipping student_quiz with missing student_id: %s", sq)
+                continue
+            if not node_id:
+                node_id = f"sq-{student_id}-{sq.get('quiz_id', 'unknown')}"
+                sq["id"] = node_id
+                logger.info("Synthesized student_quiz id=%s for student_id=%s", node_id, student_id)
+            node_id = str(node_id)
             
             properties = {
                 "id": node_id,
                 "quiz_id": str(sq.get("quiz_id", "")),
-                "student_id": sq.get("student_id", ""),
+                "student_id": student_id,
                 "status": sq.get("status", "Assigned"),
                 "final_score": sq.get("final_score"),
                 "attempt_count": sq.get("attempt_count", 0),
@@ -547,12 +591,21 @@ class GraphBuilder:
         student_assignments = data.get("assignments", {}).get("student_assignments", [])
         
         for sa in student_assignments:
-            node_id = str(sa["id"])
+            node_id = sa.get("id")
+            student_id = sa.get("student_id", "")
+            if not student_id:
+                logger.warning("Skipping student_assignment with missing student_id: %s", sa)
+                continue
+            if not node_id:
+                node_id = f"sa-{student_id}-{sa.get('assignment_id', 'unknown')}"
+                sa["id"] = node_id
+                logger.info("Synthesized student_assignment id=%s for student_id=%s", node_id, student_id)
+            node_id = str(node_id)
             
             properties = {
                 "id": node_id,
                 "assignment_id": str(sa.get("assignment_id", "")),
-                "student_id": sa.get("student_id", ""),
+                "student_id": student_id,
                 "status": sa.get("status", "Assigned"),
                 "final_score": sa.get("final_score"),
                 "attempt_count": sa.get("attempt_count", 0),
@@ -576,9 +629,17 @@ class GraphBuilder:
         curriculum_courses = {}
         for ce in course_enrollments:
             curriculum_enrollment_id = str(ce.get("curriculum_enrollment_id", ""))
+            ce_id = ce.get("id")
+            if not ce_id:
+                logger.warning("Skipping course_enrollment in relationships with missing id: %s", ce)
+                continue
             if curriculum_enrollment_id:
                 for cur_enr in curriculum_enrollments:
-                    if str(cur_enr["id"]) == curriculum_enrollment_id:
+                    cur_enr_id = cur_enr.get("id")
+                    if not cur_enr_id:
+                        logger.warning("Skipping curriculum_enrollment in relationships with missing id: %s", cur_enr)
+                        continue
+                    if str(cur_enr_id) == curriculum_enrollment_id:
                         curriculum_id = str(cur_enr.get("curriculum_id", ""))
                         if curriculum_id not in curriculum_courses:
                             curriculum_courses[curriculum_id] = set()
@@ -602,7 +663,11 @@ class GraphBuilder:
         
         # Course -> Lesson (from progress data)
         lesson_progress = data.get("progress", {}).get("lesson_progress", [])
-        course_enrollments_map = {str(ce["id"]): str(ce.get("course_id", "")) for ce in course_enrollments}
+        course_enrollments_map = {
+            str(ce["id"]): str(ce.get("course_id", ""))
+            for ce in course_enrollments
+            if ce.get("id")
+        }
         
         for lp in lesson_progress:
             lesson_id = str(lp.get("lesson_id", ""))
@@ -628,7 +693,11 @@ class GraphBuilder:
         
         # Lesson -> Section
         section_progress = data.get("progress", {}).get("section_progress", [])
-        lesson_progress_map = {str(lp["id"]): str(lp.get("lesson_id", "")) for lp in lesson_progress}
+        lesson_progress_map = {
+            str(lp["id"]): str(lp.get("lesson_id", ""))
+            for lp in lesson_progress
+            if lp.get("id")
+        }
         
         for sp in section_progress:
             section_id = str(sp.get("section_id", ""))

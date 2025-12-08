@@ -75,6 +75,7 @@ jobs:
       ENABLE_DOCKER_ENV: "false"
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
       PGADMIN_PASSWORD: ${{ secrets.PGADMIN_PASSWORD }}
+      MICROBIT_APP: ${{ secrets.MICROBIT_APP || 'http://localhost:3001' }}
       RABBITMQ_URL: ${{ secrets.RABBITMQ_URL }}
       CLIENT_APP_URL: ${{ secrets.CLIENT_APP_URL }}
       CLOUDINARY_CLOUDNAME: ${{ secrets.CLOUDINARY_CLOUDNAME }}
@@ -83,6 +84,7 @@ jobs:
       SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
       SENDGRID_FROM_EMAIL: ${{ secrets.SENDGRID_FROM_EMAIL }}
       SENDGRID_FROM_NAME: ${{ secrets.SENDGRID_FROM_NAME }}
+      PDFLAYER_API_KEY: ${{ secrets.PDFLAYER_API_KEY }}
       REDIS_HOST: ${{ secrets.REDIS_HOST }}
       REDIS_PORT: ${{ secrets.REDIS_PORT }}
       REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
@@ -323,10 +325,12 @@ jobs:
           echo ""
           echo "Setting optional environment variables (with defaults)..."
           set_secret "CLIENT_APP_URL" "${CLIENT_APP_URL:-https://localhost:3000}" false true
+          set_secret "MICROBIT_APP" "${MICROBIT_APP:-http://localhost:3001}" false true
           set_secret "RABBITMQ_HOST" "${RABBITMQ_HOST:-localhost}" false true
           set_secret "SENDGRID_APIKEY" "${SENDGRID_API_KEY:-}" false false
           set_secret "SENDGRID_FROMEMAIL" "${SENDGRID_FROM_EMAIL:-}" false false
           set_secret "SENDGRID_FROMNAME" "${SENDGRID_FROM_NAME:-}" false false
+          set_secret "PDFLAYER_API_KEY" "${PDFLAYER_API_KEY:-}" false false
           set_secret "REDIS_HOST" "${REDIS_HOST:-localhost}" false true
           set_secret "REDIS_PORT" "${REDIS_PORT:-6379}" false true
           set_secret "REDIS_PASSWORD" "${REDIS_PASSWORD:-}" false false

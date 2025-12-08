@@ -105,7 +105,7 @@ public class UserSeeder : IUserSeeder
                     existingUser.EmailConfirmed = true;
                     await _userManager.UpdateAsync(existingUser);
                 }
-                _logger.LogInformation("⏭️ User {Email} already exists, skipping", userData.Email);
+                _logger.LogInformation("User {Email} already exists, skipping", userData.Email);
             }
         }
         catch (Exception ex) when (!(ex is InvalidOperationException))

@@ -23,361 +23,213 @@ STUDENT_ID_17 = str(uuid.uuid4())
 STUDENT_ID_18 = str(uuid.uuid4())
 STUDENT_ID_19 = str(uuid.uuid4())
 STUDENT_ID_20 = str(uuid.uuid4())
-TEACHER_ID = str(uuid.uuid4())
+
 
 def get_mock_classroom_data() -> Dict[str, Any]:
     """
-    Generate complete mock classroom data with all required fields
+    Generate optimized mock classroom data with only required fields for student analysis.
+    Based on DATA_ANALYSIS.md requirements.
     """
     return {
         "classroom": {
             "id": 1,
-            "name": "Lớp 7A - Vật Lý",
-            "grade": "7",
-            "description": "Lớp học Vật Lý cơ bản cho học sinh lớp 7",
-            "teacher_id": TEACHER_ID,
-            "curriculum_id": 1,
-            "organization_id": 1,
-            "organization_subscription_order_id": 1,
-            "class_code": "PHY7A2024",
-            "cover_image_url": "https://example.com/images/classroom.jpg",
-            "status": "Active",
-            "start_date": "2024-01-15",
-            "end_date": "2024-06-30",
-            "created_at": "2024-01-01T00:00:00Z",
-            "updated_at": "2024-01-15T00:00:00Z"
+            "name": "Lớp 7A - Vật Lý"
         },
         "students": [
             {
                 "student_id": STUDENT_ID_1,
                 "student_name": "Nguyễn Văn A",
-                "email": "nguyenvana@example.com",
-                "image_url": "https://example.com/avatars/student1.jpg",
-                "joined_at": "2024-01-15T08:00:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-15T08:00:00Z"
             },
             {
                 "student_id": STUDENT_ID_2,
                 "student_name": "Trần Thị B",
-                "email": "tranthib@example.com",
-                "image_url": "https://example.com/avatars/student2.jpg",
-                "joined_at": "2024-01-15T08:00:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-15T08:00:00Z"
             },
             {
                 "student_id": STUDENT_ID_3,
                 "student_name": "Lê Văn C",
-                "email": "levanc@example.com",
-                "image_url": "https://example.com/avatars/student3.jpg",
-                "joined_at": "2024-01-16T09:00:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T09:00:00Z"
             },
-            # Additional mock students to simulate a larger classroom (performance testing)
             {
                 "student_id": STUDENT_ID_4,
                 "student_name": "Phạm Thị D",
-                "email": "phamthid@example.com",
-                "image_url": "https://example.com/avatars/student4.jpg",
-                "joined_at": "2024-01-16T09:30:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T09:30:00Z"
             },
             {
                 "student_id": STUDENT_ID_5,
                 "student_name": "Vũ Văn E",
-                "email": "vuvane@example.com",
-                "image_url": "https://example.com/avatars/student5.jpg",
-                "joined_at": "2024-01-16T10:00:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T10:00:00Z"
             },
             {
                 "student_id": STUDENT_ID_6,
                 "student_name": "Đỗ Thị F",
-                "email": "dothif@example.com",
-                "image_url": "https://example.com/avatars/student6.jpg",
-                "joined_at": "2024-01-16T10:30:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T10:30:00Z"
             },
             {
                 "student_id": STUDENT_ID_7,
                 "student_name": "Hoàng Văn G",
-                "email": "hoangvang@example.com",
-                "image_url": "https://example.com/avatars/student7.jpg",
-                "joined_at": "2024-01-16T11:00:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T11:00:00Z"
             },
             {
                 "student_id": STUDENT_ID_8,
                 "student_name": "Bùi Thị H",
-                "email": "buithih@example.com",
-                "image_url": "https://example.com/avatars/student8.jpg",
-                "joined_at": "2024-01-16T11:30:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T11:30:00Z"
             },
             {
                 "student_id": STUDENT_ID_9,
                 "student_name": "Ngô Văn I",
-                "email": "ngovani@example.com",
-                "image_url": "https://example.com/avatars/student9.jpg",
-                "joined_at": "2024-01-16T12:00:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T12:00:00Z"
             },
             {
                 "student_id": STUDENT_ID_10,
                 "student_name": "Lý Thị K",
-                "email": "lythik@example.com",
-                "image_url": "https://example.com/avatars/student10.jpg",
-                "joined_at": "2024-01-16T12:30:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T12:30:00Z"
             },
             {
                 "student_id": STUDENT_ID_11,
                 "student_name": "Trịnh Văn L",
-                "email": "trinhvanl@example.com",
-                "image_url": "https://example.com/avatars/student11.jpg",
-                "joined_at": "2024-01-16T13:00:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T13:00:00Z"
             },
             {
                 "student_id": STUDENT_ID_12,
                 "student_name": "Phan Thị M",
-                "email": "phanthim@example.com",
-                "image_url": "https://example.com/avatars/student12.jpg",
-                "joined_at": "2024-01-16T13:30:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T13:30:00Z"
             },
             {
                 "student_id": STUDENT_ID_13,
                 "student_name": "Tô Văn N",
-                "email": "tovann@example.com",
-                "image_url": "https://example.com/avatars/student13.jpg",
-                "joined_at": "2024-01-16T14:00:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T14:00:00Z"
             },
             {
                 "student_id": STUDENT_ID_14,
                 "student_name": "Mai Thị O",
-                "email": "maithio@example.com",
-                "image_url": "https://example.com/avatars/student14.jpg",
-                "joined_at": "2024-01-16T14:30:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T14:30:00Z"
             },
             {
                 "student_id": STUDENT_ID_15,
                 "student_name": "Đặng Văn P",
-                "email": "dangvanp@example.com",
-                "image_url": "https://example.com/avatars/student15.jpg",
-                "joined_at": "2024-01-16T15:00:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T15:00:00Z"
             },
             {
                 "student_id": STUDENT_ID_16,
                 "student_name": "Lâm Thị Q",
-                "email": "lamthiq@example.com",
-                "image_url": "https://example.com/avatars/student16.jpg",
-                "joined_at": "2024-01-16T15:30:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T15:30:00Z"
             },
             {
                 "student_id": STUDENT_ID_17,
                 "student_name": "Đinh Văn R",
-                "email": "dinhvanr@example.com",
-                "image_url": "https://example.com/avatars/student17.jpg",
-                "joined_at": "2024-01-16T16:00:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T16:00:00Z"
             },
             {
                 "student_id": STUDENT_ID_18,
                 "student_name": "Cao Thị S",
-                "email": "caothis@example.com",
-                "image_url": "https://example.com/avatars/student18.jpg",
-                "joined_at": "2024-01-16T16:30:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T16:30:00Z"
             },
             {
                 "student_id": STUDENT_ID_19,
                 "student_name": "Chu Văn T",
-                "email": "chuvant@example.com",
-                "image_url": "https://example.com/avatars/student19.jpg",
-                "joined_at": "2024-01-16T17:00:00Z",
-                "classroom_id": 1,
+                "joined_at": "2024-01-16T17:00:00Z"
             },
             {
                 "student_id": STUDENT_ID_20,
                 "student_name": "La Thị U",
-                "email": "lathiu@example.com",
-                "image_url": "https://example.com/avatars/student20.jpg",
-                "joined_at": "2024-01-16T17:30:00Z",
-                "classroom_id": 1,
-            },
+                "joined_at": "2024-01-16T17:30:00Z"
+            }
         ],
         "enrollments": {
             "curriculum_enrollments": [
                 {
-                    "id": 1,
                     "student_id": STUDENT_ID_1,
-                    "curriculum_id": 1,
-                    "curriculum_name": "Chương trình Vật Lý lớp 7",
-                    "classroom_id": 1,
-                    "enrolled_at": "2024-01-15T08:00:00Z",
-                    "status": "InProgress",
                     "progress_percentage": 45,
-                    "completed_at": None
+                    "curriculum_name": "Chương trình Vật Lý lớp 7"
                 },
                 {
-                    "id": 2,
                     "student_id": STUDENT_ID_2,
-                    "curriculum_id": 1,
-                    "curriculum_name": "Chương trình Vật Lý lớp 7",
-                    "classroom_id": 1,
-                    "enrolled_at": "2024-01-15T08:00:00Z",
-                    "status": "InProgress",
                     "progress_percentage": 60,
-                    "completed_at": None
+                    "curriculum_name": "Chương trình Vật Lý lớp 7"
                 },
                 {
-                    "id": 3,
                     "student_id": STUDENT_ID_3,
-                    "curriculum_id": 1,
-                    "curriculum_name": "Chương trình Vật Lý lớp 7",
-                    "classroom_id": 1,
-                    "enrolled_at": "2024-01-16T09:00:00Z",
-                    "status": "InProgress",
                     "progress_percentage": 30,
-                    "completed_at": None
+                    "curriculum_name": "Chương trình Vật Lý lớp 7"
+                },
+                {
+                    "student_id": STUDENT_ID_4,
+                    "progress_percentage": 55,
+                    "curriculum_name": "Chương trình Vật Lý lớp 7"
+                },
+                {
+                    "student_id": STUDENT_ID_5,
+                    "progress_percentage": 70,
+                    "curriculum_name": "Chương trình Vật Lý lớp 7"
+                },
+                {
+                    "student_id": STUDENT_ID_6,
+                    "progress_percentage": 40,
+                    "curriculum_name": "Chương trình Vật Lý lớp 7"
+                },
+                {
+                    "student_id": STUDENT_ID_7,
+                    "progress_percentage": 65,
+                    "curriculum_name": "Chương trình Vật Lý lớp 7"
+                },
+                {
+                    "student_id": STUDENT_ID_8,
+                    "progress_percentage": 50,
+                    "curriculum_name": "Chương trình Vật Lý lớp 7"
+                },
+                {
+                    "student_id": STUDENT_ID_9,
+                    "progress_percentage": 35,
+                    "curriculum_name": "Chương trình Vật Lý lớp 7"
+                },
+                {
+                    "student_id": STUDENT_ID_10,
+                    "progress_percentage": 75,
+                    "curriculum_name": "Chương trình Vật Lý lớp 7"
                 }
             ],
             "course_enrollments": [
                 {
-                    "id": 1,
                     "student_id": STUDENT_ID_1,
-                    "course_id": 1,
-                    "course_name": "Vật Lý Cơ Bản",
-                    "curriculum_enrollment_id": 1,
-                    "enrolled_at": "2024-01-15T08:00:00Z",
-                    "status": "InProgress",
-                    "progress_percentage": 50,
-                    "final_score": None,
-                    "completed_at": None
+                    "progress_percentage": 50
                 },
                 {
-                    "id": 2,
                     "student_id": STUDENT_ID_2,
-                    "course_id": 1,
-                    "course_name": "Vật Lý Cơ Bản",
-                    "curriculum_enrollment_id": 2,
-                    "enrolled_at": "2024-01-15T08:00:00Z",
-                    "status": "InProgress",
-                    "progress_percentage": 65,
-                    "final_score": None,
-                    "completed_at": None
+                    "progress_percentage": 65
                 },
                 {
-                    "id": 3,
                     "student_id": STUDENT_ID_3,
-                    "course_id": 1,
-                    "course_name": "Vật Lý Cơ Bản",
-                    "curriculum_enrollment_id": 3,
-                    "enrolled_at": "2024-01-16T09:00:00Z",
-                    "status": "InProgress",
-                    "progress_percentage": 35,
-                    "final_score": None,
-                    "completed_at": None
-                }
-            ]
-        },
-        "progress": {
-            "lesson_progress": [
-                {
-                    "id": 1,
-                    "enrollment_id": 1,
-                    "lesson_id": 10,
-                    "lesson_title": "Lực và Chuyển động",
-                    "lesson_description": "Bài học về các loại lực và chuyển động",
-                    "status": "Completed",
-                    "completed_at": "2024-01-20T10:30:00Z"
+                    "progress_percentage": 35
                 },
                 {
-                    "id": 2,
-                    "enrollment_id": 1,
-                    "lesson_id": 11,
-                    "lesson_title": "Mạch điện",
-                    "lesson_description": "Bài học về mạch điện đơn giản",
-                    "status": "InProgress",
-                    "completed_at": None
+                    "student_id": STUDENT_ID_4,
+                    "progress_percentage": 58
                 },
                 {
-                    "id": 3,
-                    "enrollment_id": 2,
-                    "lesson_id": 10,
-                    "lesson_title": "Lực và Chuyển động",
-                    "lesson_description": "Bài học về các loại lực và chuyển động",
-                    "status": "Completed",
-                    "completed_at": "2024-01-19T14:20:00Z"
+                    "student_id": STUDENT_ID_5,
+                    "progress_percentage": 72
                 },
                 {
-                    "id": 4,
-                    "enrollment_id": 2,
-                    "lesson_id": 11,
-                    "lesson_title": "Mạch điện",
-                    "lesson_description": "Bài học về mạch điện đơn giản",
-                    "status": "Completed",
-                    "completed_at": "2024-01-22T16:00:00Z"
+                    "student_id": STUDENT_ID_6,
+                    "progress_percentage": 42
                 },
                 {
-                    "id": 5,
-                    "enrollment_id": 3,
-                    "lesson_id": 10,
-                    "lesson_title": "Lực và Chuyển động",
-                    "lesson_description": "Bài học về các loại lực và chuyển động",
-                    "status": "InProgress",
-                    "completed_at": None
-                }
-            ],
-            "section_progress": [
-                {
-                    "id": 1,
-                    "student_lesson_progress_id": 1,
-                    "section_id": 25,
-                    "section_title": "Khái niệm về Lực",
-                    "section_description": "Giới thiệu về lực và các loại lực",
-                    "status": "Completed",
-                    "completed_at": "2024-01-18T14:20:00Z"
+                    "student_id": STUDENT_ID_7,
+                    "progress_percentage": 68
                 },
                 {
-                    "id": 2,
-                    "student_lesson_progress_id": 1,
-                    "section_id": 26,
-                    "section_title": "Ứng dụng của Lực",
-                    "section_description": "Các ứng dụng thực tế của lực",
-                    "status": "Completed",
-                    "completed_at": "2024-01-19T10:00:00Z"
+                    "student_id": STUDENT_ID_8,
+                    "progress_percentage": 52
                 },
                 {
-                    "id": 3,
-                    "student_lesson_progress_id": 2,
-                    "section_id": 27,
-                    "section_title": "Mạch điện đơn giản",
-                    "section_description": "Các thành phần của mạch điện",
-                    "status": "InProgress",
-                    "completed_at": None
+                    "student_id": STUDENT_ID_9,
+                    "progress_percentage": 38
                 },
                 {
-                    "id": 4,
-                    "student_lesson_progress_id": 3,
-                    "section_id": 25,
-                    "section_title": "Khái niệm về Lực",
-                    "section_description": "Giới thiệu về lực và các loại lực",
-                    "status": "Completed",
-                    "completed_at": "2024-01-18T12:00:00Z"
-                },
-                {
-                    "id": 5,
-                    "student_lesson_progress_id": 4,
-                    "section_id": 27,
-                    "section_title": "Mạch điện đơn giản",
-                    "section_description": "Các thành phần của mạch điện",
-                    "status": "Completed",
-                    "completed_at": "2024-01-22T15:30:00Z"
+                    "student_id": STUDENT_ID_10,
+                    "progress_percentage": 78
                 }
             ]
         },
@@ -385,356 +237,185 @@ def get_mock_classroom_data() -> Dict[str, Any]:
             "student_quizzes": [
                 {
                     "id": 1,
-                    "quiz_id": 5,
+                    "student_id": STUDENT_ID_1,
+                    "final_score": 85.5,
                     "quiz_title": "Quiz: Lực và Chuyển động",
                     "quiz_description": "Kiểm tra kiến thức về lực và chuyển động",
-                    "student_id": STUDENT_ID_1,
-                    "student_section_progress_id": 1,
-                    "status": "Passed",
-                    "final_score": 85.5,
-                    "assigned_at": "2024-01-18T00:00:00Z",
-                    "due_date": "2024-01-25T23:59:59Z",
-                    "max_attempt_allowed": 3,
-                    "attempt_count": 2,
-                    "time_limit_minutes": 30
+                    "attempt_count": 2
                 },
                 {
                     "id": 2,
-                    "quiz_id": 5,
+                    "student_id": STUDENT_ID_2,
+                    "final_score": 92.0,
                     "quiz_title": "Quiz: Lực và Chuyển động",
                     "quiz_description": "Kiểm tra kiến thức về lực và chuyển động",
-                    "student_id": STUDENT_ID_2,
-                    "student_section_progress_id": 4,
-                    "status": "Passed",
-                    "final_score": 92.0,
-                    "assigned_at": "2024-01-18T00:00:00Z",
-                    "due_date": "2024-01-25T23:59:59Z",
-                    "max_attempt_allowed": 3,
-                    "attempt_count": 1,
-                    "time_limit_minutes": 30
+                    "attempt_count": 1
                 },
                 {
                     "id": 3,
-                    "quiz_id": 5,
+                    "student_id": STUDENT_ID_3,
+                    "final_score": 55.0,
                     "quiz_title": "Quiz: Lực và Chuyển động",
                     "quiz_description": "Kiểm tra kiến thức về lực và chuyển động",
-                    "student_id": STUDENT_ID_3,
-                    "student_section_progress_id": 5,
-                    "status": "Failed",
-                    "final_score": 55.0,
-                    "assigned_at": "2024-01-18T00:00:00Z",
-                    "due_date": "2024-01-25T23:59:59Z",
-                    "max_attempt_allowed": 3,
-                    "attempt_count": 3,
-                    "time_limit_minutes": 30
+                    "attempt_count": 3
                 },
                 {
                     "id": 4,
-                    "quiz_id": 6,
+                    "student_id": STUDENT_ID_1,
+                    "final_score": None,
                     "quiz_title": "Quiz: Mạch điện",
                     "quiz_description": "Kiểm tra kiến thức về mạch điện",
-                    "student_id": STUDENT_ID_1,
-                    "student_section_progress_id": 3,
-                    "status": "Assigned",
-                    "final_score": None,
-                    "assigned_at": "2024-01-22T00:00:00Z",
-                    "due_date": "2024-01-29T23:59:59Z",
-                    "max_attempt_allowed": 3,
-                    "attempt_count": 0,
-                    "time_limit_minutes": 30
+                    "attempt_count": 0
                 },
                 {
                     "id": 5,
-                    "quiz_id": 6,
+                    "student_id": STUDENT_ID_2,
+                    "final_score": 88.0,
                     "quiz_title": "Quiz: Mạch điện",
                     "quiz_description": "Kiểm tra kiến thức về mạch điện",
-                    "student_id": STUDENT_ID_2,
-                    "student_section_progress_id": 5,
-                    "status": "Passed",
-                    "final_score": 88.0,
-                    "assigned_at": "2024-01-22T00:00:00Z",
-                    "due_date": "2024-01-29T23:59:59Z",
-                    "max_attempt_allowed": 3,
-                    "attempt_count": 1,
-                    "time_limit_minutes": 30
+                    "attempt_count": 1
                 }
             ],
             "quiz_attempts": [
                 {
-                    "id": 1,
                     "student_quiz_id": 1,
                     "attempt_number": 1,
-                    "status": "Failed",
+                    "time_spent_minutes": 25.0,
                     "total_score": 65.0,
-                    "started_at": "2024-01-19T09:00:00Z",
-                    "completed_at": "2024-01-19T09:25:00Z",
-                    "time_spent_minutes": 25,
+                    "status": "Failed",
                     "question_attempts": [
                         {
-                            "id": 1,
-                            "question_id": 20,
+                            "is_correct": True,
+                            "topics": ["Lực", "Chuyển động"],
                             "question_content": "Lực là gì?",
                             "question_type": "MultipleChoice",
-                            "question_points": 10,
-                            "is_correct": True,
-                            "score": 10,
-                            "answer_attempts": [
-                                {
-                                    "id": 1,
-                                    "answer_id": 50,
-                                    "answer_content": "Lực là tác dụng làm thay đổi chuyển động",
-                                    "is_correct": True,
-                                    "is_selected": True
-                                },
-                                {
-                                    "id": 2,
-                                    "answer_id": 51,
-                                    "answer_content": "Lực là khối lượng của vật",
-                                    "is_correct": False,
-                                    "is_selected": False
-                                }
-                            ],
-                            "topics": ["Lực", "Chuyển động"]
+                            "answer_content": "Lực là tác dụng làm thay đổi chuyển động",
+                            "is_selected": True
                         },
                         {
-                            "id": 2,
-                            "question_id": 21,
+                            "is_correct": False,
+                            "topics": ["Lực", "Đơn vị đo"],
                             "question_content": "Đơn vị đo lực là gì?",
                             "question_type": "MultipleChoice",
-                            "question_points": 10,
-                            "is_correct": False,
-                            "score": 0,
-                            "answer_attempts": [
-                                {
-                                    "id": 3,
-                                    "answer_id": 52,
-                                    "answer_content": "Newton (N)",
-                                    "is_correct": True,
-                                    "is_selected": False
-                                },
-                                {
-                                    "id": 4,
-                                    "answer_id": 53,
-                                    "answer_content": "Kilogram (kg)",
-                                    "is_correct": False,
-                                    "is_selected": True
-                                }
-                            ],
-                            "topics": ["Lực", "Đơn vị đo"]
+                            "answer_content": "Kilogram (kg)",
+                            "is_selected": True
                         },
                         {
-                            "id": 3,
-                            "question_id": 22,
+                            "is_correct": True,
+                            "topics": ["Chuyển động"],
                             "question_content": "Khi nào vật chuyển động đều?",
                             "question_type": "MultipleChoice",
-                            "question_points": 10,
-                            "is_correct": True,
-                            "score": 10,
-                            "answer_attempts": [
-                                {
-                                    "id": 5,
-                                    "answer_id": 54,
-                                    "answer_content": "Khi vận tốc không đổi",
-                                    "is_correct": True,
-                                    "is_selected": True
-                                }
-                            ],
-                            "topics": ["Chuyển động"]
+                            "answer_content": "Khi vận tốc không đổi",
+                            "is_selected": True
                         }
                     ]
                 },
                 {
-                    "id": 2,
                     "student_quiz_id": 1,
                     "attempt_number": 2,
-                    "status": "Passed",
+                    "time_spent_minutes": 22.0,
                     "total_score": 85.5,
-                    "started_at": "2024-01-20T10:00:00Z",
-                    "completed_at": "2024-01-20T10:22:00Z",
-                    "time_spent_minutes": 22,
+                    "status": "Passed",
                     "question_attempts": [
                         {
-                            "id": 4,
-                            "question_id": 20,
+                            "is_correct": True,
+                            "topics": ["Lực", "Chuyển động"],
                             "question_content": "Lực là gì?",
                             "question_type": "MultipleChoice",
-                            "question_points": 10,
-                            "is_correct": True,
-                            "score": 10,
-                            "answer_attempts": [
-                                {
-                                    "id": 6,
-                                    "answer_id": 50,
-                                    "answer_content": "Lực là tác dụng làm thay đổi chuyển động",
-                                    "is_correct": True,
-                                    "is_selected": True
-                                }
-                            ],
-                            "topics": ["Lực", "Chuyển động"]
+                            "answer_content": "Lực là tác dụng làm thay đổi chuyển động",
+                            "is_selected": True
                         },
                         {
-                            "id": 5,
-                            "question_id": 21,
+                            "is_correct": True,
+                            "topics": ["Lực", "Đơn vị đo"],
                             "question_content": "Đơn vị đo lực là gì?",
                             "question_type": "MultipleChoice",
-                            "question_points": 10,
-                            "is_correct": True,
-                            "score": 10,
-                            "answer_attempts": [
-                                {
-                                    "id": 7,
-                                    "answer_id": 52,
-                                    "answer_content": "Newton (N)",
-                                    "is_correct": True,
-                                    "is_selected": True
-                                }
-                            ],
-                            "topics": ["Lực", "Đơn vị đo"]
+                            "answer_content": "Newton (N)",
+                            "is_selected": True
                         }
                     ]
                 },
                 {
-                    "id": 3,
                     "student_quiz_id": 2,
                     "attempt_number": 1,
-                    "status": "Passed",
+                    "time_spent_minutes": 18.0,
                     "total_score": 92.0,
-                    "started_at": "2024-01-19T14:00:00Z",
-                    "completed_at": "2024-01-19T14:18:00Z",
-                    "time_spent_minutes": 18,
+                    "status": "Passed",
                     "question_attempts": [
                         {
-                            "id": 6,
-                            "question_id": 20,
+                            "is_correct": True,
+                            "topics": ["Lực", "Chuyển động"],
                             "question_content": "Lực là gì?",
                             "question_type": "MultipleChoice",
-                            "question_points": 10,
-                            "is_correct": True,
-                            "score": 10,
-                            "answer_attempts": [
-                                {
-                                    "id": 8,
-                                    "answer_id": 50,
-                                    "answer_content": "Lực là tác dụng làm thay đổi chuyển động",
-                                    "is_correct": True,
-                                    "is_selected": True
-                                }
-                            ],
-                            "topics": ["Lực", "Chuyển động"]
+                            "answer_content": "Lực là tác dụng làm thay đổi chuyển động",
+                            "is_selected": True
                         }
                     ]
                 },
                 {
-                    "id": 4,
                     "student_quiz_id": 3,
                     "attempt_number": 1,
-                    "status": "Failed",
+                    "time_spent_minutes": 10.0,
                     "total_score": 45.0,
-                    "started_at": "2024-01-19T15:00:00Z",
-                    "completed_at": "2024-01-19T15:10:00Z",
-                    "time_spent_minutes": 10,
+                    "status": "Failed",
                     "question_attempts": []
                 },
                 {
-                    "id": 5,
                     "student_quiz_id": 3,
                     "attempt_number": 2,
-                    "status": "Failed",
+                    "time_spent_minutes": 15.0,
                     "total_score": 50.0,
-                    "started_at": "2024-01-21T10:00:00Z",
-                    "completed_at": "2024-01-21T10:15:00Z",
-                    "time_spent_minutes": 15,
+                    "status": "Failed",
                     "question_attempts": []
                 },
                 {
-                    "id": 6,
                     "student_quiz_id": 3,
                     "attempt_number": 3,
-                    "status": "Failed",
+                    "time_spent_minutes": 20.0,
                     "total_score": 55.0,
-                    "started_at": "2024-01-23T11:00:00Z",
-                    "completed_at": "2024-01-23T11:20:00Z",
-                    "time_spent_minutes": 20,
+                    "status": "Failed",
                     "question_attempts": []
                 },
                 {
-                    "id": 7,
                     "student_quiz_id": 5,
                     "attempt_number": 1,
-                    "status": "Passed",
+                    "time_spent_minutes": 25.0,
                     "total_score": 88.0,
-                    "started_at": "2024-01-23T09:00:00Z",
-                    "completed_at": "2024-01-23T09:25:00Z",
-                    "time_spent_minutes": 25,
-                    "question_attempts": []
+                    "status": "Passed",
+                    "question_attempts": [
+                        {
+                            "is_correct": True,
+                            "topics": ["Mạch điện", "Điện học"],
+                            "question_content": "Các thành phần của mạch điện?",
+                            "question_type": "MultipleChoice",
+                            "answer_content": "Nguồn điện, dây dẫn, bóng đèn",
+                            "is_selected": True
+                        },
+                        {
+                            "is_correct": True,
+                            "topics": ["Dòng điện", "Mạch điện"],
+                            "question_content": "Dòng điện chạy như thế nào?",
+                            "question_type": "MultipleChoice",
+                            "answer_content": "Từ cực dương sang cực âm",
+                            "is_selected": True
+                        }
+                    ]
                 }
             ]
         },
         "assignments": {
             "student_assignments": [
                 {
-                    "id": 1,
-                    "assignment_id": 3,
-                    "assignment_title": "Bài tập: Thiết kế mạch điện",
-                    "assignment_description": "Thiết kế và vẽ sơ đồ mạch điện đơn giản",
                     "student_id": STUDENT_ID_1,
-                    "student_section_progress_id": 3,
-                    "status": "Passed",
                     "final_score": 88.0,
-                    "assigned_at": "2024-01-20T00:00:00Z",
-                    "due_date": "2024-01-27T23:59:59Z",
-                    "max_attempt_allowed": 2,
-                    "attempt_count": 1
-                },
-                {
-                    "id": 2,
-                    "assignment_id": 3,
-                    "assignment_title": "Bài tập: Thiết kế mạch điện",
-                    "assignment_description": "Thiết kế và vẽ sơ đồ mạch điện đơn giản",
-                    "student_id": STUDENT_ID_2,
-                    "student_section_progress_id": 5,
-                    "status": "Passed",
-                    "final_score": 95.0,
-                    "assigned_at": "2024-01-20T00:00:00Z",
-                    "due_date": "2024-01-27T23:59:59Z",
-                    "max_attempt_allowed": 2,
-                    "attempt_count": 1
-                },
-                {
-                    "id": 3,
-                    "assignment_id": 3,
-                    "assignment_title": "Bài tập: Thiết kế mạch điện",
-                    "assignment_description": "Thiết kế và vẽ sơ đồ mạch điện đơn giản",
-                    "student_id": STUDENT_ID_3,
-                    "student_section_progress_id": 6,
-                    "status": "UnderReview",
-                    "final_score": None,
-                    "assigned_at": "2024-01-20T00:00:00Z",
-                    "due_date": "2024-01-27T23:59:59Z",
-                    "max_attempt_allowed": 2,
-                    "attempt_count": 1
-                }
-            ],
-            "assignment_attempts": [
-                {
-                    "id": 1,
-                    "student_assignment_id": 1,
-                    "attempt_number": 1,
-                    "teacher_id": TEACHER_ID,
-                    "status": "Passed",
-                    "total_score": 88.0,
+                    "submission_count": 1,
                     "submitted_at": "2024-01-25T15:30:00Z",
-                    "feedback": "Tốt, nhưng cần cải thiện phần giải thích. Sơ đồ mạch điện rõ ràng.",
+                    "due_date": "2024-01-27T23:59:59Z",
                     "question_attempts": [
                         {
-                            "id": 1,
-                            "assignment_question_id": 15,
-                            "question_content": "Vẽ sơ đồ mạch điện đơn giản gồm nguồn điện, dây dẫn và bóng đèn",
-                            "question_type": "OpenEnded",
-                            "question_points": 30,
                             "answer_text": "Sơ đồ gồm nguồn điện (pin), dây dẫn nối từ cực dương qua bóng đèn đến cực âm",
-                            "answer_file_url": "https://storage.example.com/assignments/student1_q15.pdf",
                             "points": 28,
+                            "feedback": "Tốt, nhưng cần cải thiện phần giải thích. Sơ đồ mạch điện rõ ràng.",
                             "rubric_scores": [
                                 {
                                     "id": 1,
@@ -752,62 +433,24 @@ def get_mock_classroom_data() -> Dict[str, Any]:
                                     "max_points": 15,
                                     "points": 14
                                 }
-                            ],
-                            "topics": ["Mạch điện", "Điện học"]
-                        },
-                        {
-                            "id": 2,
-                            "assignment_question_id": 16,
-                            "question_content": "Giải thích tại sao bóng đèn sáng khi đóng mạch",
-                            "question_type": "OpenEnded",
-                            "question_points": 20,
-                            "answer_text": "Khi đóng mạch, dòng điện chạy qua dây dẫn và bóng đèn, làm cho dây tóc nóng lên và phát sáng",
-                            "answer_file_url": None,
-                            "points": 18,
-                            "rubric_scores": [
-                                {
-                                    "id": 3,
-                                    "rubric_criterion_id": 7,
-                                    "criterion_name": "Hiểu biết về dòng điện",
-                                    "criterion_description": "Giải thích đúng về dòng điện",
-                                    "max_points": 10,
-                                    "points": 9
-                                },
-                                {
-                                    "id": 4,
-                                    "rubric_criterion_id": 8,
-                                    "criterion_name": "Giải thích logic",
-                                    "criterion_description": "Giải thích có logic và dễ hiểu",
-                                    "max_points": 10,
-                                    "points": 9
-                                }
-                            ],
-                            "topics": ["Dòng điện", "Mạch điện"]
+                            ]
                         }
                     ]
                 },
                 {
-                    "id": 2,
-                    "student_assignment_id": 2,
-                    "attempt_number": 1,
-                    "teacher_id": TEACHER_ID,
-                    "status": "Passed",
-                    "total_score": 95.0,
+                    "student_id": STUDENT_ID_2,
+                    "final_score": 95.0,
+                    "submission_count": 1,
                     "submitted_at": "2024-01-24T16:00:00Z",
-                    "feedback": "Xuất sắc! Sơ đồ rõ ràng và giải thích chi tiết.",
+                    "due_date": "2024-01-27T23:59:59Z",
                     "question_attempts": [
                         {
-                            "id": 3,
-                            "assignment_question_id": 15,
-                            "question_content": "Vẽ sơ đồ mạch điện đơn giản gồm nguồn điện, dây dẫn và bóng đèn",
-                            "question_type": "OpenEnded",
-                            "question_points": 30,
                             "answer_text": "Sơ đồ chi tiết với ký hiệu chuẩn...",
-                            "answer_file_url": "https://storage.example.com/assignments/student2_q15.pdf",
                             "points": 29,
+                            "feedback": "Xuất sắc! Sơ đồ rõ ràng và giải thích chi tiết.",
                             "rubric_scores": [
                                 {
-                                    "id": 5,
+                                    "id": 3,
                                     "rubric_criterion_id": 5,
                                     "criterion_name": "Độ chính xác",
                                     "criterion_description": "Sơ đồ mạch điện chính xác",
@@ -815,245 +458,303 @@ def get_mock_classroom_data() -> Dict[str, Any]:
                                     "points": 15
                                 },
                                 {
-                                    "id": 6,
+                                    "id": 4,
                                     "rubric_criterion_id": 6,
                                     "criterion_name": "Giải thích rõ ràng",
                                     "criterion_description": "Giải thích cách mạch hoạt động",
                                     "max_points": 15,
                                     "points": 14
                                 }
-                            ],
-                            "topics": ["Mạch điện", "Điện học"]
+                            ]
                         }
                     ]
                 },
                 {
-                    "id": 3,
-                    "student_assignment_id": 3,
-                    "attempt_number": 1,
-                    "teacher_id": TEACHER_ID,
-                    "status": "UnderReview",
-                    "total_score": 0.0,
+                    "student_id": STUDENT_ID_3,
+                    "final_score": None,
+                    "submission_count": 1,
                     "submitted_at": "2024-01-26T10:00:00Z",
-                    "feedback": None,
+                    "due_date": "2024-01-27T23:59:59Z",
                     "question_attempts": [
                         {
-                            "id": 4,
-                            "assignment_question_id": 15,
-                            "question_content": "Vẽ sơ đồ mạch điện đơn giản gồm nguồn điện, dây dẫn và bóng đèn",
-                            "question_type": "OpenEnded",
-                            "question_points": 30,
                             "answer_text": "Sơ đồ cơ bản...",
-                            "answer_file_url": "https://storage.example.com/assignments/student3_q15.pdf",
                             "points": 0,
-                            "rubric_scores": [],
-                            "topics": ["Mạch điện", "Điện học"]
+                            "feedback": None,
+                            "rubric_scores": []
                         }
                     ]
+                },
+                {
+                    "student_id": STUDENT_ID_4,
+                    "final_score": 75.0,
+                    "submission_count": 2,
+                    "submitted_at": "2024-01-28T12:00:00Z",
+                    "due_date": "2024-01-27T23:59:59Z",
+                    "question_attempts": []
+                },
+                {
+                    "student_id": STUDENT_ID_5,
+                    "final_score": 90.0,
+                    "submission_count": 1,
+                    "submitted_at": "2024-01-26T14:00:00Z",
+                    "due_date": "2024-01-27T23:59:59Z",
+                    "question_attempts": []
                 }
             ]
         },
-        "topics": [
+        "time_metrics": {
+            "engagement_metrics": [
+                {
+                    "student_id": STUDENT_ID_1,
+                    "completion_rate": 0.75,
+                    "days_since_last_activity": 0,
+                    "active_days_last_7_days": 5,
+                    "avg_session_duration_minutes": 25.0
+                },
+                {
+                    "student_id": STUDENT_ID_2,
+                    "completion_rate": 1.0,
+                    "days_since_last_activity": 1,
+                    "active_days_last_7_days": 6,
+                    "avg_session_duration_minutes": 30.0
+                },
+                {
+                    "student_id": STUDENT_ID_3,
+                    "completion_rate": 0.5,
+                    "days_since_last_activity": 2,
+                    "active_days_last_7_days": 3,
+                    "avg_session_duration_minutes": 15.0
+                },
+                {
+                    "student_id": STUDENT_ID_4,
+                    "completion_rate": 0.65,
+                    "days_since_last_activity": 1,
+                    "active_days_last_7_days": 4,
+                    "avg_session_duration_minutes": 20.0
+                },
+                {
+                    "student_id": STUDENT_ID_5,
+                    "completion_rate": 0.85,
+                    "days_since_last_activity": 0,
+                    "active_days_last_7_days": 5,
+                    "avg_session_duration_minutes": 28.0
+                },
+                {
+                    "student_id": STUDENT_ID_6,
+                    "completion_rate": 0.45,
+                    "days_since_last_activity": 3,
+                    "active_days_last_7_days": 2,
+                    "avg_session_duration_minutes": 12.0
+                },
+                {
+                    "student_id": STUDENT_ID_7,
+                    "completion_rate": 0.80,
+                    "days_since_last_activity": 1,
+                    "active_days_last_7_days": 5,
+                    "avg_session_duration_minutes": 22.0
+                },
+                {
+                    "student_id": STUDENT_ID_8,
+                    "completion_rate": 0.60,
+                    "days_since_last_activity": 2,
+                    "active_days_last_7_days": 4,
+                    "avg_session_duration_minutes": 18.0
+                },
+                {
+                    "student_id": STUDENT_ID_9,
+                    "completion_rate": 0.40,
+                    "days_since_last_activity": 4,
+                    "active_days_last_7_days": 2,
+                    "avg_session_duration_minutes": 10.0
+                },
+                {
+                    "student_id": STUDENT_ID_10,
+                    "completion_rate": 0.90,
+                    "days_since_last_activity": 0,
+                    "active_days_last_7_days": 6,
+                    "avg_session_duration_minutes": 35.0
+                }
+            ]
+        },
+        "progress": {
+            "section_progress": [
+                {
+                    "student_id": STUDENT_ID_1,
+                    "section_id": 25,
+                    "section_name": "Khái niệm về Lực",
+                    "status": "Completed",
+                    "last_activity_at": "2024-01-20T10:30:00Z"
+                },
+                {
+                    "student_id": STUDENT_ID_1,
+                    "section_id": 27,
+                    "section_name": "Mạch điện đơn giản",
+                    "status": "InProgress",
+                    "last_activity_at": "2024-01-22T15:00:00Z"
+                },
+                {
+                    "student_id": STUDENT_ID_2,
+                    "section_id": 25,
+                    "section_name": "Khái niệm về Lực",
+                    "status": "Completed",
+                    "last_activity_at": "2024-01-19T14:20:00Z"
+                },
+                {
+                    "student_id": STUDENT_ID_2,
+                    "section_id": 27,
+                    "section_name": "Mạch điện đơn giản",
+                    "status": "Completed",
+                    "last_activity_at": "2024-01-22T16:00:00Z"
+                },
+                {
+                    "student_id": STUDENT_ID_3,
+                    "section_id": 25,
+                    "section_name": "Khái niệm về Lực",
+                    "status": "InProgress",
+                    "last_activity_at": "2024-01-19T15:00:00Z"
+                }
+            ]
+        },
+        "topics_catalog": [
             {
                 "topic_id": 1,
                 "topic_name": "Lực",
-                "lessons": [
+                "parent_topic_id": None,
+                "sections": [
                     {
-                        "lesson_id": 10,
-                        "lesson_title": "Lực và Chuyển động",
-                        "sections": [
+                        "section_title": "Khái niệm về Lực",
+                        "contents": [
                             {
-                                "section_id": 25,
-                                "section_title": "Khái niệm về Lực",
-                                "contents": [
-                                    {
-                                        "content_id": 50,
-                                        "content_type": "Quiz",
-                                        "content_title": "Quiz: Lực và Chuyển động"
-                                    }
-                                ]
+                                "content_type": "Quiz",
+                                "content_title": "Quiz: Lực và Chuyển động"
                             }
                         ]
+                    }
+                ],
+                "lessons": [
+                    {
+                        "lesson_title": "Lực và Chuyển động",
+                        "lesson_description": "Bài học về các loại lực và chuyển động"
                     }
                 ]
             },
             {
                 "topic_id": 2,
-                "topic_name": "Chuyển động",
-                "lessons": [
-                    {
-                        "lesson_id": 10,
-                        "lesson_title": "Lực và Chuyển động",
-                        "sections": [
-                            {
-                                "section_id": 25,
-                                "section_title": "Khái niệm về Lực",
-                                "contents": [
-                                    {
-                                        "content_id": 50,
-                                        "content_type": "Quiz",
-                                        "content_title": "Quiz: Lực và Chuyển động"
-                                    }
-                                ]
-                            }
-                        ]
-                    }
-                ]
+                "topic_name": "Newton's Second Law",
+                "parent_topic_id": 1,
+                "sections": [],
+                "lessons": []
             },
             {
                 "topic_id": 3,
-                "topic_name": "Mạch điện",
-                "lessons": [
+                "topic_name": "Chuyển động",
+                "parent_topic_id": None,
+                "sections": [
                     {
-                        "lesson_id": 11,
-                        "lesson_title": "Mạch điện",
-                        "sections": [
+                        "section_title": "Khái niệm về Lực",
+                        "contents": [
                             {
-                                "section_id": 27,
-                                "section_title": "Mạch điện đơn giản",
-                                "contents": [
-                                    {
-                                        "content_id": 51,
-                                        "content_type": "Quiz",
-                                        "content_title": "Quiz: Mạch điện"
-                                    },
-                                    {
-                                        "content_id": 52,
-                                        "content_type": "Assignment",
-                                        "content_title": "Bài tập: Thiết kế mạch điện"
-                                    }
-                                ]
+                                "content_type": "Quiz",
+                                "content_title": "Quiz: Lực và Chuyển động"
                             }
                         ]
+                    }
+                ],
+                "lessons": [
+                    {
+                        "lesson_title": "Lực và Chuyển động",
+                        "lesson_description": "Bài học về các loại lực và chuyển động"
                     }
                 ]
             },
             {
                 "topic_id": 4,
-                "topic_name": "Điện học",
-                "lessons": [
+                "topic_name": "Mạch điện",
+                "parent_topic_id": None,
+                "sections": [
                     {
-                        "lesson_id": 11,
-                        "lesson_title": "Mạch điện",
-                        "sections": [
+                        "section_title": "Mạch điện đơn giản",
+                        "contents": [
                             {
-                                "section_id": 27,
-                                "section_title": "Mạch điện đơn giản",
-                                "contents": [
-                                    {
-                                        "content_id": 52,
-                                        "content_type": "Assignment",
-                                        "content_title": "Bài tập: Thiết kế mạch điện"
-                                    }
-                                ]
+                                "content_type": "Quiz",
+                                "content_title": "Quiz: Mạch điện"
+                            },
+                            {
+                                "content_type": "Assignment",
+                                "content_title": "Bài tập: Thiết kế mạch điện"
                             }
                         ]
+                    }
+                ],
+                "lessons": [
+                    {
+                        "lesson_title": "Mạch điện",
+                        "lesson_description": "Bài học về mạch điện đơn giản"
                     }
                 ]
             },
             {
                 "topic_id": 5,
-                "topic_name": "Dòng điện",
-                "lessons": [
+                "topic_name": "Điện học",
+                "parent_topic_id": None,
+                "sections": [
                     {
-                        "lesson_id": 11,
-                        "lesson_title": "Mạch điện",
-                        "sections": [
+                        "section_title": "Mạch điện đơn giản",
+                        "contents": [
                             {
-                                "section_id": 27,
-                                "section_title": "Mạch điện đơn giản",
-                                "contents": [
-                                    {
-                                        "content_id": 52,
-                                        "content_type": "Assignment",
-                                        "content_title": "Bài tập: Thiết kế mạch điện"
-                                    }
-                                ]
+                                "content_type": "Assignment",
+                                "content_title": "Bài tập: Thiết kế mạch điện"
                             }
                         ]
+                    }
+                ],
+                "lessons": [
+                    {
+                        "lesson_title": "Mạch điện",
+                        "lesson_description": "Bài học về mạch điện đơn giản"
                     }
                 ]
             },
             {
                 "topic_id": 6,
-                "topic_name": "Đơn vị đo",
-                "lessons": [
+                "topic_name": "Dòng điện",
+                "parent_topic_id": 5,
+                "sections": [
                     {
-                        "lesson_id": 10,
-                        "lesson_title": "Lực và Chuyển động",
-                        "sections": [
+                        "section_title": "Mạch điện đơn giản",
+                        "contents": [
                             {
-                                "section_id": 25,
-                                "section_title": "Khái niệm về Lực",
-                                "contents": []
+                                "content_type": "Assignment",
+                                "content_title": "Bài tập: Thiết kế mạch điện"
                             }
                         ]
+                    }
+                ],
+                "lessons": [
+                    {
+                        "lesson_title": "Mạch điện",
+                        "lesson_description": "Bài học về mạch điện đơn giản"
+                    }
+                ]
+            },
+            {
+                "topic_id": 7,
+                "topic_name": "Đơn vị đo",
+                "parent_topic_id": None,
+                "sections": [
+                    {
+                        "section_title": "Khái niệm về Lực",
+                        "contents": []
+                    }
+                ],
+                "lessons": [
+                    {
+                        "lesson_title": "Lực và Chuyển động",
+                        "lesson_description": "Bài học về các loại lực và chuyển động"
                     }
                 ]
             }
         ],
-        "time_metrics": {
-            "quiz_metrics": [
-                {
-                    "student_id": STUDENT_ID_1,
-                    "average_time_per_quiz_minutes": 23.5,
-                    "average_time_per_question_minutes": 2.3,
-                    "total_quizzes_completed": 2,
-                    "total_time_spent_minutes": 47
-                },
-                {
-                    "student_id": STUDENT_ID_2,
-                    "average_time_per_quiz_minutes": 21.5,
-                    "average_time_per_question_minutes": 2.1,
-                    "total_quizzes_completed": 2,
-                    "total_time_spent_minutes": 43
-                },
-                {
-                    "student_id": STUDENT_ID_3,
-                    "average_time_per_quiz_minutes": 15.0,
-                    "average_time_per_question_minutes": 1.5,
-                    "total_quizzes_completed": 3,
-                    "total_time_spent_minutes": 45
-                }
-            ],
-            "assignment_metrics": [
-                {
-                    "student_id": STUDENT_ID_1,
-                    "average_time_per_assignment_minutes": 120,
-                    "total_assignments_completed": 1,
-                    "total_time_spent_minutes": 120
-                },
-                {
-                    "student_id": STUDENT_ID_2,
-                    "average_time_per_assignment_minutes": 90,
-                    "total_assignments_completed": 1,
-                    "total_time_spent_minutes": 90
-                }
-            ],
-            "engagement_metrics": [
-                {
-                    "student_id": STUDENT_ID_1,
-                    "last_activity_date": "2024-01-25T15:30:00Z",
-                    "days_since_last_activity": 0,
-                    "total_activities_last_7_days": 5,
-                    "completion_rate": 0.75
-                },
-                {
-                    "student_id": STUDENT_ID_2,
-                    "last_activity_date": "2024-01-24T16:00:00Z",
-                    "days_since_last_activity": 1,
-                    "total_activities_last_7_days": 6,
-                    "completion_rate": 1.0
-                },
-                {
-                    "student_id": STUDENT_ID_3,
-                    "last_activity_date": "2024-01-23T11:20:00Z",
-                    "days_since_last_activity": 2,
-                    "total_activities_last_7_days": 3,
-                    "completion_rate": 0.5
-                }
-            ]
-        },
         "analysis_period": {
             "from_date": "2024-01-15T00:00:00Z",
             "to_date": "2024-01-25T23:59:59Z",
