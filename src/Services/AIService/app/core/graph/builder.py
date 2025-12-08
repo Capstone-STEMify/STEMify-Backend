@@ -195,7 +195,7 @@ class GraphBuilder:
         properties = {
             "id": node_id,
             "name": classroom["name"],
-            "grade": classroom["grade"],
+            "grade": classroom.get("grade", ""),
             "status": classroom.get("status", "Active"),
             "teacher_id": classroom.get("teacher_id", ""),
             "curriculum_id": classroom.get("curriculum_id", ""),
@@ -443,11 +443,15 @@ class GraphBuilder:
         enrollments = data.get("enrollments", {}).get("curriculum_enrollments", [])
         
         for enrollment in enrollments:
-            node_id = str(enrollment["id"])
-            
+            node_id = enrollment.get("id")
+            student_id = enrollment.get("student_id")
+            if not node_id or not student_id:
+                logger.warning("Skip curriculum_enrollment with missing id/student_id: %s", enrollment)
+                continue
+            node_id = str(node_id)
             properties = {
                 "id": node_id,
-                "student_id": enrollment["student_id"],
+                "student_id": student_id,
                 "curriculum_id": str(enrollment.get("curriculum_id", "")),
                 "status": enrollment.get("status", "InProgress"),
                 "classroom_id": str(enrollment.get("classroom_id", "")),
@@ -465,11 +469,19 @@ class GraphBuilder:
         enrollments = data.get("enrollments", {}).get("course_enrollments", [])
         
         for enrollment in enrollments:
-            node_id = str(enrollment["id"])
+            node_id = enrollment.get("id")
+            student_id = enrollment.get("student_id")
+            if not node_id or not student_id:
+                logger.warning(
+                    "Skipping course_enrollment with missing id/student_id: %s",
+                    enrollment,
+                )
+                continue
+            node_id = str(node_id)
             
             properties = {
                 "id": node_id,
-                "student_id": enrollment["student_id"],
+                "student_id": student_id,
                 "course_id": str(enrollment.get("course_id", "")),
                 "status": enrollment.get("status", "InProgress"),
                 "curriculum_enrollment_id": str(enrollment.get("curriculum_enrollment_id", "")),
@@ -487,7 +499,11 @@ class GraphBuilder:
         progress = data.get("progress", {}).get("lesson_progress", [])
         
         for lp in progress:
-            node_id = str(lp["id"])
+            node_id = lp.get("id")
+            if not node_id:
+                logger.warning("Skipping lesson_progress with missing id: %s", lp)
+                continue
+            node_id = str(node_id)
             
             properties = {
                 "id": node_id,
@@ -507,7 +523,11 @@ class GraphBuilder:
         progress = data.get("progress", {}).get("section_progress", [])
         
         for sp in progress:
-            node_id = str(sp["id"])
+            node_id = sp.get("id")
+            if not node_id:
+                logger.warning("Skipping section_progress with missing id: %s", sp)
+                continue
+            node_id = str(node_id)
             
             properties = {
                 "id": node_id,
@@ -527,12 +547,17 @@ class GraphBuilder:
         student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
         
         for sq in student_quizzes:
-            node_id = str(sq["id"])
+            node_id = sq.get("id")
+            student_id = sq.get("student_id", "")
+            if not node_id or not student_id:
+                logger.warning("Skipping student_quiz with missing id/student_id: %s", sq)
+                continue
+            node_id = str(node_id)
             
             properties = {
                 "id": node_id,
                 "quiz_id": str(sq.get("quiz_id", "")),
-                "student_id": sq.get("student_id", ""),
+                "student_id": student_id,
                 "status": sq.get("status", "Assigned"),
                 "final_score": sq.get("final_score"),
                 "attempt_count": sq.get("attempt_count", 0),
@@ -551,12 +576,20 @@ class GraphBuilder:
         student_assignments = data.get("assignments", {}).get("student_assignments", [])
         
         for sa in student_assignments:
-            node_id = str(sa["id"])
+            node_id = sa.get("id")
+            student_id = sa.get("student_id", "")
+            if not node_id or not student_id:
+                logger.warning(
+                    "Skipping student_assignment with missing id/student_id: %s",
+                    sa,
+                )
+                continue
+            node_id = str(node_id)
             
             properties = {
                 "id": node_id,
                 "assignment_id": str(sa.get("assignment_id", "")),
-                "student_id": sa.get("student_id", ""),
+                "student_id": student_id,
                 "status": sa.get("status", "Assigned"),
                 "final_score": sa.get("final_score"),
                 "attempt_count": sa.get("attempt_count", 0),
