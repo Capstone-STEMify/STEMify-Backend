@@ -7,7 +7,6 @@ from functools import lru_cache
 from typing import Optional
 
 from app.core.llm.client import LLMClient
-from app.core.llm.providers.openai_provider import OpenAIProvider
 from app.core.rag.ingestion_pipeline import IngestionPipeline
 from app.core.rag.document_processor import DocumentProcessor
 from app.core.embedding.pipeline import EmbeddingPipeline
@@ -43,58 +42,7 @@ def get_lesson_repository() -> LessonRepository:
 
 @lru_cache(maxsize=1)
 def get_llm_client() -> LLMClient:
-    """
-    Priority: DeepSeek 
-    """
-    import logging
-    logger = logging.getLogger(__name__)
-    
-    # Check DeepSeek
-    use_deepseek = (
-        settings.DEEPSEEK_API_KEY is not None 
-        and settings.DEEPSEEK_API_KEY.strip() != ""
-    )
-    
-    if use_deepseek:
-        api_key = settings.DEEPSEEK_API_KEY
-        base_url = settings.DEEPSEEK_BASE_URL
-        model = settings.DEEPSEEK_MODEL
-        logger.info(
-            "Using DeepSeek provider",
-            extra={"base_url": base_url, "model": model}
-        )
-    else:
-        # Fallback to OpenAI
-        use_openai = (
-            settings.OPENAI_API_KEY is not None 
-            and settings.OPENAI_API_KEY.strip() != ""
-        )
-        
-        if use_openai:
-            api_key = settings.OPENAI_API_KEY
-            base_url = settings.OPENAI_BASE_URL
-            model = settings.LLM_MODEL
-            logger.info(
-                "Using OpenAI provider",
-                extra={"base_url": base_url, "model": model}
-            )
-        else:
-            logger.warning("No LLM API key configured. LLM features will be unavailable.")
-            api_key = None
-            base_url = None
-            model = None
-
-    remote_provider = None
-    if api_key:
-        remote_provider = OpenAIProvider(
-            model=model,
-            api_key=api_key,
-            base_url=base_url,
-            temperature=settings.LLM_TEMPERATURE,
-            max_tokens=settings.LLM_MAX_TOKENS,
-        )
-
-    return LLMClient(remote_provider=remote_provider)
+    return LLMClient()
 
 
 @lru_cache(maxsize=1)
