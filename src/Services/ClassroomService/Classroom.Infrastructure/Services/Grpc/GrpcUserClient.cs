@@ -57,5 +57,24 @@ namespace Classroom.Infrastructure.Services.Grpc
             }).ToList();
             return userModels;
         }
+
+        public async Task<OrganizationUserInfo> GetOrganizationUserByIdAsync(
+            Guid organizationUserId,
+            CancellationToken cancellationToken = default)
+        {
+            var request = new GetOrganizationUserByIdRequest
+            {
+                OrganizationUserId = organizationUserId.ToString()
+            };
+
+            var response = await _client.GetOrganizationUserByIdAsync(request, cancellationToken: cancellationToken);
+
+            if (response == null)
+            {
+                throw new NotFoundException("Organization user not found");
+            }
+
+            return response;
+        }
     }
 }

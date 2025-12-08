@@ -145,7 +145,7 @@ public class TokenExchangeService : ITokenExchangeService
             Success = true,
             AccessToken = "handled_by_openiddict_middleware",
             TokenType = "Bearer",
-            ExpiresIn = 3600,
+            ExpiresIn = 864000,
             Scope = command.Scope,
         };
     }
@@ -172,7 +172,7 @@ public class TokenExchangeService : ITokenExchangeService
             Success = true,
             AccessToken = "handled_by_openiddict_middleware",
             TokenType = "Bearer",
-            ExpiresIn = 3600,
+            ExpiresIn = 864000,
             Scope = command.Scope,
         };
     }

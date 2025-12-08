@@ -114,7 +114,7 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
                 : (double)group.Count(sq => sq.Status == StudentAssignmentStatus.Passed) / submissions * 100;
 
             // Build chi tiết
-            var studentStats = await BuildStudentStatisticsAsync(group, assignment.Questions?.ToList() ?? []);
+            var studentStats = await BuildStudentStatisticsAsync(group, assignment.Questions?.ToList() ?? [], cancellationToken);
 
             var assignmentStat = new GrpcAssignmentStatisticResponse
             {
@@ -132,11 +132,11 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
         }
 
         private async Task<List<GrpcStudentAssignmentStatisticResponse>> BuildStudentStatisticsAsync(
-           IGrouping<int, Domain.Entities.StudentAssignment> group, List<GrpcAssignmentQuestionModel> questions)
+           IGrouping<int, Domain.Entities.StudentAssignment> group, List<GrpcAssignmentQuestionModel> questions, CancellationToken cancellationToken)
         {
             var tasks = group.Select(async sq =>
             {
-                var student = await _grpcUserClient.GetUserByIdAsync(Guid.Parse(sq.StudentId));
+                var student = await _grpcUserClient.GetOrganizationUserByIdAsync(Guid.Parse(sq.StudentId), cancellationToken);
                 var attempts = sq.AssignmentAttempts ?? [];
                 var latestAttempt = sq.AssignmentAttempts?
                     .OrderByDescending(qa => qa.SubmittedAt)
@@ -145,8 +145,8 @@ namespace Classroom.Application.Features.StudentAssignment.Queries.GetStudentAss
                 return new GrpcStudentAssignmentStatisticResponse
                 {
                     StudentId = sq.StudentId,
-                    StudentName = student?.Name ?? "Unknown",
-                    ImageUrl = student?.ImageUrl ?? "",
+                    StudentName = student?.FullName ?? "Unknown",
+                    ImageUrl = "",
                     TotalScore = (long?)sq.FinalScore,
                     Status = sq.Status.ToString(),
                     LastSubmittedAt = latestAttempt?.SubmittedAt.ToString("o"),

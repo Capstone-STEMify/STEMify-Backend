@@ -2,6 +2,7 @@
 using MediatR;
 using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
+using Order.Application.Common.Interfaces.Grpc;
 using Order.Application.Specifications;
 using Shared.Protos.Order;
 using Shared.Protos.User;
@@ -12,12 +13,12 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentById
         : IRequestHandler<GetLicenseAssignmentByIdQuery, GrpcLicenseAssignmentDetail>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
-        private readonly IUserCacheService _userCacheService;
+        private readonly IGrpcUserClient _grpcUserClient;
 
-        public GetLicenseAssignmentByIdQueryHandler(IOrderUnitOfWork unitOfWork, IUserCacheService userCacheService)
+        public GetLicenseAssignmentByIdQueryHandler(IOrderUnitOfWork unitOfWork, IGrpcUserClient grpcUserClient)
         {
             _unitOfWork = unitOfWork;
-            _userCacheService = userCacheService;
+            _grpcUserClient = grpcUserClient;
         }
 
         public async Task<GrpcLicenseAssignmentDetail> Handle(
@@ -34,11 +35,26 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentById
                 throw new KeyNotFoundException($"LicenseAssignment with ID {request.Id} not found.");
             }
 
-            GrpcUserResponse? user = null;
+            OrganizationUserInfo? user = null;
             if (Guid.TryParse(licenseAssignment.OrganizationUserId, out var userGuid))
             {
-                user = await _userCacheService.GetByIdAsync(userGuid, cancellationToken);
+                user = await _grpcUserClient.GetOrganizationUserByIdAsync(userGuid, cancellationToken);
             }
+            GrpcUserResponse grpcUserResponse = user != null
+                ? new GrpcUserResponse
+                {
+                    UserId = user.OrganizationUserId,
+                    UserName = user.FullName,
+                    Email = user.Email,
+                    ImageUrl = ""
+                }
+                : new GrpcUserResponse
+                {
+                    UserId = licenseAssignment.OrganizationUserId,
+                    UserName = "Unknown",
+                    Email = "Unknown",
+                    ImageUrl = ""
+                };
 
             var grpcLicenseAssignment = new GrpcLicenseAssignmentDetail
             {
@@ -51,7 +67,7 @@ namespace Order.Application.Queries.LicenseAssignments.GetLicenseAssignmentById
                 RevokedAt = licenseAssignment.RevokedAt.HasValue
                         ? Timestamp.FromDateTimeOffset(new DateTimeOffset(licenseAssignment.RevokedAt.Value))
                         : null,
-                User = user
+                User = grpcUserResponse
             };
 
             return grpcLicenseAssignment;

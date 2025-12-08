@@ -56,7 +56,7 @@ properties:
           - name: CONTENT_GENERATION_SYSTEM_PROMPT
             value: {{ if .Env.CONTENT_GENERATION_SYSTEM_PROMPT }}{{ .Env.CONTENT_GENERATION_SYSTEM_PROMPT }}{{ else }}You are a helpful educational designer.{{ end }}
           - name: CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE
-            value: {{ if .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}{{ .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}{{ else }}{{ end }}
+            value: {{ if .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}{{ .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}{{ else }} {{ end }}
           # Vector Store (Qdrant)
           - name: QDRANT_URL
             value: {{ if .Env.QDRANT_URL }}{{ .Env.QDRANT_URL }}{{ else }}http://localhost:6333{{ end }}

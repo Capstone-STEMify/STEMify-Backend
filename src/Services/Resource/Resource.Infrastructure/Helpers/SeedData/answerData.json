@@ -6,12 +6,12 @@
   },
   {
     "Content": "Giúp tàu thuyền đi qua bằng cách nâng mặt cầu lên",
-    "IsCorrect": false,
+    "IsCorrect": true,
     "QuestionId": 1
   },
   {
     "Content": "Ngăn nước sông chảy",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 1
   },
   {
@@ -22,7 +22,7 @@
 
   {
     "Content": "Lực gió",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 2
   },
   {

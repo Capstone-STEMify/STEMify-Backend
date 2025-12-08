@@ -32,7 +32,6 @@ def build_lesson_context(lesson: LessonDto) -> str:
 
 
 def _get_default_section_prompt_template() -> str:
-    """Return the default prompt template for section generation."""
     return """You are an educational content designer.
 
 You are given a STEM lesson and its existing sections.
@@ -68,10 +67,12 @@ def build_section_prompt(context_text: str) -> str:
     The template should contain {context_text} placeholder.
     """
     # Get template from settings or use default
-    template = (
-        settings.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE
-        or _get_default_section_prompt_template()
-    )
+    template_str = settings.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE
+    if template_str:
+        template_str = template_str.strip()
+        if not template_str:  # Empty after stripping
+            template_str = None
+    template = template_str or _get_default_section_prompt_template()
     
     # Format template with context
     return template.format(context_text=context_text)

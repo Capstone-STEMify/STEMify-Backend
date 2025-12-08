@@ -287,12 +287,12 @@ namespace ApiGateway
             var app = builder.Build();
 
 
-            app.UseWhen(
-                ctx => ctx.Request.Path.StartsWithSegments("/api/ai"),
-                branch =>
-                {
-                    branch.UseCors("aiPublic");
-                });
+            //app.UseWhen(
+            //    ctx => ctx.Request.Path.StartsWithSegments("/api/ai"),
+            //    branch =>
+            //    {
+            //        branch.UseCors("aiPublic");
+            //    });
             
             app.UseCors("customPolicy");
             // Observability

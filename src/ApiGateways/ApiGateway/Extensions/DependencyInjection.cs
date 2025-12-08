@@ -13,25 +13,45 @@ namespace ApiGateway.Extensions
         {
             // Change routing urls to lowercase
             services.AddRouting(opt => opt.LowercaseUrls = true);
+            var clientApps = config["ClientApp"]?
+          .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+          ?? Array.Empty<string>();
 
-            services.AddCors(options =>
+            var microbitApp = config["MicrobitApp"];
+
+            var origins = clientApps
+                .Concat(string.IsNullOrWhiteSpace(microbitApp)
+                    ? Array.Empty<string>()
+                    : new[] { microbitApp });
+           services.AddCors(options =>
             {
                 options.AddPolicy(
                     "customPolicy",
                     b =>
                     {
+                         var clientApps = config["ClientApp"]?
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            ?? Array.Empty<string>();
+
+        var microbitApp = config["MicrobitApp"];
+
+        var origins = clientApps
+            .Concat(string.IsNullOrWhiteSpace(microbitApp) 
+                ? Array.Empty<string>() 
+                : new[] { microbitApp })
+            .ToArray();
                         b.AllowAnyHeader()
                             .AllowAnyMethod()
                             .AllowCredentials()
-                            .WithOrigins(config["ClientApp"]!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+                            .WithOrigins(origins);
                     }
                 );
-                options.AddPolicy("aiPublic", b =>
-                {
-                    b.AllowAnyHeader()
-                     .AllowAnyMethod()
-                     .SetIsOriginAllowed(_ => true);
-                });
+                // options.AddPolicy("aiPublic", b =>
+                // {
+                //     b.AllowAnyHeader()
+                //      .AllowAnyMethod()
+                //      .SetIsOriginAllowed(_ => true);
+                // });
             });
 
             // Add service for authentication
@@ -41,7 +61,10 @@ namespace ApiGateway.Extensions
                 {
                     options.Authority = config["IdentityServiceUrl"];
                     options.RequireHttpsMetadata = false;
-                    
+                    options.TokenValidationParameters.ValidateAudience = false;
+                    options.TokenValidationParameters.NameClaimType = "username";
+                    options.TokenValidationParameters.RoleClaimType = "platform_role";
+                    options.TokenValidationParameters.ValidIssuer = config["Issuer"];
                     options.Events = new JwtBearerEvents
                     {
                         OnAuthenticationFailed = context =>

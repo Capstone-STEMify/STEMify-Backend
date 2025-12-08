@@ -78,6 +78,8 @@ properties:
             value: {{ if .Env.CLOUDINARY_APIKEY }}{{ .Env.CLOUDINARY_APIKEY }}{{ else }}{{ end }}
           - name: Cloudinary__ApiSecret
             value: {{ if .Env.CLOUDINARY_APISECRET }}{{ .Env.CLOUDINARY_APISECRET }}{{ else }}{{ end }}
+          - name: PdfLayer__ApiKey
+            value: {{ if .Env.PDFLAYER_API_KEY }}{{ .Env.PDFLAYER_API_KEY }}{{ else }}{{ end }}
           # - name: Kestrel__Endpoints__Http__Protocols
           #   value: Http1AndHttp2
           # - name: Kestrel__Endpoints__Http__Url

@@ -2,5 +2,9 @@
 AI Exceptions
 Custom exceptions for AI Service
 """
-# TODO: Define custom exceptions
+
+
+class LLMResponseParseError(Exception):
+    """Raised when LLM response cannot be parsed into expected format"""
+    pass
 
