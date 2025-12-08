@@ -191,36 +191,61 @@ jobs:
           echo ""
           echo "✅ AI Service environment secrets configured"
 
-      - name: Verify infrastructure is provisioned
+      - name: Provision and verify infrastructure
         shell: bash
         run: |
-          echo "=== Verifying infrastructure ==="
+          echo "=== Provisioning and verifying infrastructure ==="
           
+          # Check if infrastructure is already provisioned
           REGISTRY_ENDPOINT=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
           REGISTRY_NAME=$(azd env get-value AZURE_CONTAINER_REGISTRY_NAME --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
-          MI_ID=$(azd env get-value AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
           
-          if [ -z "$REGISTRY_ENDPOINT" ] && [ -n "$REGISTRY_NAME" ]; then
-            echo "Setting registry endpoint from registry name..."
-            azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "${REGISTRY_NAME}.azurecr.io" --environment "${AZURE_ENV_NAME}"
-            REGISTRY_ENDPOINT="${REGISTRY_NAME}.azurecr.io"
+          if [ -z "$REGISTRY_ENDPOINT" ] && [ -z "$REGISTRY_NAME" ]; then
+            echo "Infrastructure not provisioned. Running azd provision..."
+            azd provision --environment "${AZURE_ENV_NAME}" --no-prompt
+            
+            # Wait a bit for values to be set
+            sleep 5
+            
+            # Try to get values again
+            REGISTRY_ENDPOINT=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+            REGISTRY_NAME=$(azd env get-value AZURE_CONTAINER_REGISTRY_NAME --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
           fi
           
+          # If still not found, try to discover from Azure
+          if [ -z "$REGISTRY_ENDPOINT" ] && [ -z "$REGISTRY_NAME" ]; then
+            echo "Registry values not in environment. Discovering from Azure..."
+            REGISTRY_NAME=$(az acr list --resource-group "rg-${AZURE_ENV_NAME}" --query "[0].name" -o tsv 2>/dev/null || echo "")
+            if [ -n "$REGISTRY_NAME" ]; then
+              REGISTRY_ENDPOINT="${REGISTRY_NAME}.azurecr.io"
+              echo "Found registry: $REGISTRY_NAME"
+              azd env set AZURE_CONTAINER_REGISTRY_NAME "$REGISTRY_NAME" --environment "${AZURE_ENV_NAME}" || true
+              azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "$REGISTRY_ENDPOINT" --environment "${AZURE_ENV_NAME}" || true
+            fi
+          elif [ -z "$REGISTRY_ENDPOINT" ] && [ -n "$REGISTRY_NAME" ]; then
+            echo "Setting registry endpoint from registry name..."
+            REGISTRY_ENDPOINT="${REGISTRY_NAME}.azurecr.io"
+            azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "$REGISTRY_ENDPOINT" --environment "${AZURE_ENV_NAME}" || true
+          fi
+          
+          # Get or discover Managed Identity ID
+          MI_ID=$(azd env get-value AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
           if [ -z "$MI_ID" ]; then
             echo "Discovering Managed Identity ID..."
             MI_ID=$(az identity list --resource-group "rg-${AZURE_ENV_NAME}" --query "[0].id" -o tsv 2>/dev/null || echo "")
             if [ -n "$MI_ID" ]; then
-              azd env set AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID "$MI_ID" --environment "${AZURE_ENV_NAME}"
+              azd env set AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID "$MI_ID" --environment "${AZURE_ENV_NAME}" || true
             fi
           fi
           
+          # Verify we have registry endpoint (required for deployment)
           if [ -z "$REGISTRY_ENDPOINT" ]; then
-            echo "⚠️  Registry endpoint not found. Running provision..."
-            azd provision --environment "${AZURE_ENV_NAME}" --no-prompt
-            REGISTRY_ENDPOINT=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+            echo "❌ Registry endpoint is not set. Cannot proceed with deployment."
+            echo "Please ensure infrastructure is provisioned or set AZURE_CONTAINER_REGISTRY_ENDPOINT manually."
+            exit 1
           fi
           
-          echo "✅ Registry Endpoint: ${REGISTRY_ENDPOINT:-not set}"
+          echo "✅ Registry Endpoint: ${REGISTRY_ENDPOINT}"
           echo "✅ Registry Name: ${REGISTRY_NAME:-not set}"
           echo "✅ Managed Identity ID: ${MI_ID:-not set}"
 
