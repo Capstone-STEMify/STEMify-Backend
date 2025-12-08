@@ -18,7 +18,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
         : IRequestHandler<CreateCourseEnrollmentCommand, CourseEnrollmentModel>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly IUserCacheService _userCache;
+        private readonly IGrpcUserClient _userClient;
         private readonly ICourseCacheService _courseCache;
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly IMediator _mediator;
@@ -27,7 +27,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
 
         public CreateCourseEnrollmentCommandHandler(
             IClassroomUnitOfWork unitOfWork,
-            IUserCacheService userCache,
+            IGrpcUserClient userClient,
             IPublishEndpoint publishEndpoint,
             ICourseCacheService courseCache,
             IMediator mediator,
@@ -36,7 +36,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
         )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
-            _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
+            _userClient = userClient ?? throw new ArgumentNullException(nameof(userClient));
             _courseCache = courseCache ?? throw new ArgumentNullException(nameof(courseCache));
             _publishEndpoint =
                 publishEndpoint ?? throw new ArgumentNullException(nameof(publishEndpoint));
@@ -52,12 +52,12 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
         )
         {
             // Validate the student exists
-            var student = await _userCache.GetByIdAsync(request.StudentId, cancellationToken);
+            var student = await _userClient.GetOrganizationUserByIdAsync(request.StudentId, cancellationToken);
             // Validate the course exists
             var course = await _courseCache.GetByIdAsync(request.CourseId, cancellationToken);
 
             var courseEnrollmentSpec = new GetLatestActiveCourseEnrollmentSpecification
-                            (request.StudentId, request.CourseId, request.CurriculumEnrollmentId);
+                            (request.StudentId, request.CourseId, request.CurriculumEnrollmentId, request.ClassroomId);
             var existingCourseEnrollment = await _unitOfWork.CourseEnrollments
                 .FirstOrDefaultAsync(courseEnrollmentSpec, cancellationToken);
 
@@ -118,7 +118,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
             {
                 CourseId = course.Id,
                 PageNumber = 1,
-                PageSize = 1000,
+                PageSize = 100,
                 Status = "Published"
             };
             var response = await _grpcLessonClient.GetLessonsAsync(queryLessonRequest);
@@ -147,7 +147,7 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.CreateCourse
             {
                 Id = courseEnrollment.Id,
                 StudentId = courseEnrollment.StudentId.ToString(),
-                StudentName = student?.Name ?? string.Empty,
+                StudentName = student?.FullName ?? string.Empty,
                 StudentEmail = student?.Email ?? string.Empty,
                 CourseId = courseEnrollment.CourseId,
                 CourseTitle = course.Title,

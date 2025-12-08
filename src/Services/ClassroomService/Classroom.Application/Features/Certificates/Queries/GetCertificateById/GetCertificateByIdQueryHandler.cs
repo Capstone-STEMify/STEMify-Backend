@@ -1,5 +1,5 @@
 ﻿using Classroom.Application.Common.Interfaces;
-using Classroom.Application.Common.Interfaces.Cache;
+using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Specifications.Certificates;
 using Classroom.Application.Specifications.CourseEnrollments;
 using Classroom.Application.Specifications.CurriculumEnrollments;
@@ -13,14 +13,14 @@ namespace Classroom.Application.Features.Certificates.Queries.GetCertificateById
         : IRequestHandler<GetCertificateByIdQuery, GrpcCertificateResponse>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly IUserCacheService _userCache;
+        private readonly IGrpcUserClient _userClient;
 
         public GetCertificateByIdQueryHandler(
             IClassroomUnitOfWork unitOfWork,
-            IUserCacheService userCache
+            IGrpcUserClient userClient
         )
         {
-            _userCache = userCache ?? throw new ArgumentNullException(nameof(userCache));
+            _userClient = userClient ?? throw new ArgumentNullException(nameof(userClient));
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         }
 
@@ -39,7 +39,7 @@ namespace Classroom.Application.Features.Certificates.Queries.GetCertificateById
                 throw new NotFoundException($"Certificate with ID {request.Id} not found.");
             }
 
-            var student = await _userCache.GetByIdAsync(certificate.UserId, cancellationToken);
+            var student = await _userClient.GetOrganizationUserByIdAsync(certificate.UserId, cancellationToken);
             if (student == null)
                 throw new ArgumentException("Student not found.");
 
@@ -83,16 +83,6 @@ namespace Classroom.Application.Features.Certificates.Queries.GetCertificateById
                         ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(completedAt.Value)
                         : null,
                 }
-            };
-        }
-
-        private Shared.Protos.Classroom.CertificateType MapToProtoCertificateType(Classroom.Domain.Enums.CertificateType type)
-        {
-            return type switch
-            {
-                Classroom.Domain.Enums.CertificateType.Course => Shared.Protos.Classroom.CertificateType.Course,
-                Classroom.Domain.Enums.CertificateType.Curriculum => Shared.Protos.Classroom.CertificateType.Curriculum,
-                _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
             };
         }
     }
