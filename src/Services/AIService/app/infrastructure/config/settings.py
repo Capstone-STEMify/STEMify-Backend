@@ -61,7 +61,7 @@ class Settings(BaseSettings):
 You analyze student learning data and identify progress, risk level, and the most important intervention needed.
 
 INPUT CONTEXT:
-{{classroom_context}}
+{classroom_context}
 
 CRITICAL CALCULATION RULES:
 You MUST calculate metrics exactly using the rules below. DO NOT estimate or guess.

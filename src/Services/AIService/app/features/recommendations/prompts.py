@@ -235,7 +235,7 @@ def _get_default_intervention_prompt_template() -> str:
 You are analyzing student progress data to identify learning gaps and recommend targeted interventions.
 
 CONTEXT:
-{{classroom_context}}
+{classroom_context}
 
 TASK:
 You may receive only a subset of students (not the whole class). Analyze the provided student data and:
