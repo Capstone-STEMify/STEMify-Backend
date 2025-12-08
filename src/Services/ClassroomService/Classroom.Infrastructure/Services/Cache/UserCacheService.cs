@@ -64,5 +64,10 @@ namespace Classroom.Infrastructure.Services.Cache
 
             return user;
         }
+
+        public async Task<UserModel> GetOrganizationUserByIdAsync(Guid id, CancellationToken cancellationToken)
+        {
+            return await GetByIdAsync(id, cancellationToken);
+        }
     }
 }

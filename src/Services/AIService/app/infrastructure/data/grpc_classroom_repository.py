@@ -1,12 +1,21 @@
 
 
 import logging
+import sys
 from pathlib import Path
 from typing import Dict, Any, Optional
 from datetime import datetime, timedelta
 
 import grpc  # type: ignore
 from google.protobuf import wrappers_pb2  # type: ignore
+
+_CURRENT_DIR = Path(__file__).resolve()
+_APP_DIR = _CURRENT_DIR.parent.parent.parent
+_GENERATED_DIR = _APP_DIR / "grpc" / "generated"
+_CLASSROOM_GEN_DIR = _GENERATED_DIR / "Classroom"
+for _p in (str(_GENERATED_DIR), str(_CLASSROOM_GEN_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from app.core.data.classroom_repository import ClassroomRepository
 from app.infrastructure.data.fixtures.mock_classroom_data import get_mock_classroom_data

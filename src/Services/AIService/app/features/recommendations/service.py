@@ -741,6 +741,58 @@ class RecommendationsService:
                 continue
         
         if not reports:
+            # Fallback: handle alternate schema with top-level "students"
+            students_fallback = data.get("students")
+            if isinstance(students_fallback, list) and students_fallback:
+                logger.warning("Reports empty; attempting fallback parse from 'students' array")
+                for stu in students_fallback:
+                    try:
+                        sid = stu.get("studentId", "")
+                        sname = stu.get("studentName", "")
+                        progress_pct = stu.get("progressPercent", 0)
+                        status_text = stu.get("statusText", "")
+                        intervention_text = stu.get("interventionText", "")
+                        
+                        progress_metrics = StudentProgressMetrics(
+                            student_id=sid,
+                            student_name=sname,
+                            overall_progress_percentage=progress_pct,
+                            average_score=0.0,
+                            completion_rate=0.0,
+                            engagement_score=0.0,
+                            weak_topics=[],
+                            days_since_last_activity=0,
+                        )
+                        
+                        recommendations = []
+                        if intervention_text:
+                            recommendations.append(
+                                InterventionRecommendation(
+                                    type=InterventionType("practice"),
+                                    priority=InterventionPriority("medium"),
+                                    title="Intervention",
+                                    description=intervention_text,
+                                    rationale="Provided by LLM fallback schema",
+                                    actionable_steps=[],
+                                    expected_outcome="",
+                                    related_topics=[],
+                                    estimated_duration_days=None,
+                                )
+                            )
+                        
+                        report = StudentInterventionReport(
+                            student_id=sid,
+                            student_name=sname,
+                            progress_metrics=progress_metrics,
+                            recommendations=recommendations,
+                            summary=status_text,
+                        )
+                        reports.append(report)
+                    except Exception as e:  # noqa: BLE001
+                        logger.warning("Fallback parse failed for student: %s", e, exc_info=True)
+                        continue
+            
+        if not reports:
             logger.error("No valid reports parsed from LLM response")
             raise LLMResponseParseError(
                 "No valid student reports could be parsed from LLM response. "

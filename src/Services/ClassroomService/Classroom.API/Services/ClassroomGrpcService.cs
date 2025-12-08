@@ -1,6 +1,7 @@
 ﻿using Classroom.Application.Extensions.Mapping;
 using Classroom.Application.Features.Classrooms.Commands.DeleteClassroom;
 using Classroom.Application.Features.Classrooms.Queries.GetClassroomById;
+using Classroom.Application.Features.Classrooms.Queries.GetClassroomLearningSnapshot;
 using Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule;
 using Classroom.Application.Features.Classrooms.Queries.GetClassroomStatistic;
 using Classroom.Application.Queries.Classrooms;
@@ -104,6 +105,19 @@ namespace Classroom.API.Services
             var query = new GetClassroomStatisticQuery
             {
                 ClassroomId = request.Id
+            };
+            return await _mediator.Send(query);
+        }
+
+        public async override Task<GrpcClassroomLearningSnapshotResponse> GetClassroomLearningSnapshot(
+            GetClassroomLearningSnapshotRequest request,
+            ServerCallContext context)
+        {
+            var query = new GetClassroomLearningSnapshotQuery
+            {
+                ClassroomId = request.ClassroomId,
+                StudentId = request.StudentId,
+                DaysBack = request.DaysBack
             };
             return await _mediator.Send(query);
         }
