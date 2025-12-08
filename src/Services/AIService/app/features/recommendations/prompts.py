@@ -432,9 +432,11 @@ def build_intervention_prompt(classroom_context: str) -> str:
         settings.RECOMMENDATIONS_INTERVENTION_PROMPT_TEMPLATE
         or _get_default_intervention_prompt_template()
     )
-    
-    # Format template with context and configuration
-    return template.format(
-        classroom_context=classroom_context,
-        max_recommendations=settings.RECOMMENDATIONS_MAX_RECOMMENDATIONS_PER_STUDENT,
-    )
+    try:
+        return template.format(
+            classroom_context=classroom_context,
+            max_recommendations=settings.RECOMMENDATIONS_MAX_RECOMMENDATIONS_PER_STUDENT,
+        )
+    except KeyError:
+        # Template doesn't have max_recommendations placeholder, only format classroom_context
+        return template.format(classroom_context=classroom_context)

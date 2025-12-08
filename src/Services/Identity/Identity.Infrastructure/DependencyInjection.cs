@@ -28,6 +28,7 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 using IdentityIEmailService = Identity.Application.Common.Interfaces.Services.IEmailService;
 using Infrastructure.Extensions;
 using Shared.Protos.Order;
+using System.Threading.Tasks.Sources;
 
 namespace Identity.Infrastructure;
 
@@ -129,7 +130,7 @@ public static class DependencyInjection
                     .AllowRefreshTokenFlow()
                     .AllowPasswordFlow();
 
-                options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles);
+                options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles, Scopes.OfflineAccess );
                 options.IgnoreScopePermissions();
                 options.RequireProofKeyForCodeExchange();
 

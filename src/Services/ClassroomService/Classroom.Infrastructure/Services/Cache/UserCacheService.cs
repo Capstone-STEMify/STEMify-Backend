@@ -2,6 +2,7 @@
 using Classroom.Application.Common.Interfaces.Cache;
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Models.EnrollmentModels;
+using MassTransit.Initializers;
 using Microsoft.Extensions.Logging;
 
 namespace Classroom.Infrastructure.Services.Cache
@@ -56,6 +57,32 @@ namespace Classroom.Infrastructure.Services.Cache
             {
                 await _cache.SetAsync(key, user, _defaultTtl);
                 _logger.LogInformation("User {UserId} cached successfully", id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to cache user {UserId}. Continuing without caching.", id);
+            }
+
+            return user;
+        }
+
+        public async Task<UserModel> GetOrganizationUserByIdAsync(Guid id, CancellationToken cancellationToken)
+        {
+            var user = await _grpcUserClient.GetOrganizationUserByIdAsync(id).Select(user => new UserModel
+            {
+                UserId = user.UserId,
+                Name = $"{user.FirstName} {user.LastName}",
+                Email = user.Email
+            });
+            if (user == null)
+            {
+                _logger.LogWarning("User {UserId} not found via gRPC", id);
+                throw new InvalidOperationException($"User {id} not found from gRPC");
+            }
+
+            try
+            {
+                //await _cache.SetAsync(key, user, _defaultTtl);
             }
             catch (Exception ex)
             {
