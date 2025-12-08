@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from openai import AuthenticationError as OpenAIAuthenticationError
 
 from app.api.http.dependencies import get_recommendations_service
+from app.common.exceptions.ai_exceptions import LLMResponseParseError
 from app.features.recommendations.models import (
     StudentProgressRequest,
     InterventionResponse,
@@ -53,6 +54,12 @@ async def analyze_student_progress(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error),
+        ) from error
+    except LLMResponseParseError as error:
+        logger.error("Failed to parse LLM response", exc_info=error)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to parse LLM response: {str(error)}",
         ) from error
     except OpenAIAuthenticationError as error:
         logger.error(

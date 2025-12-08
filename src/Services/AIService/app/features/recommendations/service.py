@@ -18,6 +18,7 @@ from app.core.graph.client import GraphClient
 from app.core.graph.monitor import GraphMonitor
 from app.core.vector_store.client import VectorStoreClient
 from app.core.data.classroom_repository import ClassroomRepository
+from app.common.exceptions.ai_exceptions import LLMResponseParseError
 from app.features.recommendations.models import (
     StudentProgressRequest,
     InterventionResponse,
@@ -591,13 +592,12 @@ class RecommendationsService:
                     )
                     return batch_reports, response.model
                 except Exception as e:  # noqa: BLE001
-                    logger.warning(
-                        "LLM batch call failed, using default reports for this batch: %s",
+                    logger.error(
+                        "LLM batch call failed: %s",
                         e,
                         exc_info=True,
                     )
-                    batch_reports = self._create_default_reports(batch_data)
-                    return batch_reports, None
+                    raise
 
         # Run batches in parallel with bounded concurrency
         results = await asyncio.gather(
@@ -638,19 +638,24 @@ class RecommendationsService:
         try:
             data = json.loads(json_str)
         except json.JSONDecodeError as e:
-            logger.warning(
-                f"LLM output is not valid JSON: {e}. Falling back to default reports. "
+            logger.error(
+                f"LLM output is not valid JSON: {e}. "
                 f"Raw response preview: {raw[:500]}",
                 exc_info=True,
             )
-            return self._create_default_reports(classroom_data)
+            raise LLMResponseParseError(
+                f"LLM response is not valid JSON: {e}. "
+                f"Response preview: {raw[:200]}"
+            ) from e
         
         if not isinstance(data, dict):
-            logger.warning(
-                "LLM output JSON is not an object (got %s). Falling back to default reports.",
+            logger.error(
+                "LLM output JSON is not an object (got %s).",
                 type(data).__name__,
             )
-            return self._create_default_reports(classroom_data)
+            raise LLMResponseParseError(
+                f"LLM response is not a JSON object (got {type(data).__name__})"
+            )
         
         # Parse reports (primary internal contract)
         reports = []
@@ -661,11 +666,13 @@ class RecommendationsService:
         )
         
         if not isinstance(reports_data, list):
-            logger.warning(
-                "Reports is not a list, got %s. Using default reports.",
+            logger.error(
+                "Reports is not a list, got %s.",
                 type(reports_data).__name__,
             )
-            return self._create_default_reports(classroom_data)
+            raise LLMResponseParseError(
+                f"LLM response 'reports' field is not a list (got {type(reports_data).__name__})"
+            )
         
         for report_data in reports_data:
             try:
@@ -734,38 +741,10 @@ class RecommendationsService:
                 continue
         
         if not reports:
-            logger.warning("No valid reports parsed, using default reports")
-            return self._create_default_reports(classroom_data)
-        
-        return reports
-
-    def _create_default_reports(
-        self, classroom_data: Dict[str, Any]
-    ) -> list[StudentInterventionReport]:
-        """
-        Create default reports when LLM parsing fails.
-        Provides basic structure for each student.
-        """
-        students = classroom_data.get("students", [])
-        reports = []
-        
-        for student in students:
-            report = StudentInterventionReport(
-                student_id=student.get("student_id", ""),
-                student_name=student.get("student_name", "Unknown"),
-                progress_metrics=StudentProgressMetrics(
-                    student_id=student.get("student_id", ""),
-                    student_name=student.get("student_name", "Unknown"),
-                    overall_progress_percentage=0.0,
-                    average_score=0.0,
-                    completion_rate=0.0,
-                    engagement_score=0.0,
-                    weak_topics=[],
-                    days_since_last_activity=0,
-                ),
-                recommendations=[],
-                summary="Analysis incomplete. Please try again or contact support.",
+            logger.error("No valid reports parsed from LLM response")
+            raise LLMResponseParseError(
+                "No valid student reports could be parsed from LLM response. "
+                "All reports failed to parse or reports array was empty."
             )
-            reports.append(report)
         
         return reports
