@@ -13,8 +13,7 @@ namespace ApiGateway.Extensions
         {
             // Change routing urls to lowercase
             services.AddRouting(opt => opt.LowercaseUrls = true);
-
-            services.AddCors(options =>
+           services.AddCors(options =>
             {
                 options.AddPolicy(
                     "customPolicy",
