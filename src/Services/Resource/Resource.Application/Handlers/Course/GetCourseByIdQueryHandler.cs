@@ -51,7 +51,7 @@ namespace Resource.Application.Handlers.Course
                 Prerequisites = course.Prerequisites,
                 StudentTasks = course.StudentTasks,
                 Level = course.Level.ToString(),
-                Duration = course.Duration,
+                Duration = course.Lessons.Sum(l => l.Duration),
                 Status = course.Status.ToString(),
                 CreatedByUserId = course.CreatedByUserId.ToString(),
                 AgeRangeId = course.AgeRangeId,

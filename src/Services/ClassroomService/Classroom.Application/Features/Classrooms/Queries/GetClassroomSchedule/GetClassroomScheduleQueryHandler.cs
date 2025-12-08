@@ -1,5 +1,6 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Grpc;
+using MassTransit;
 using MediatR;
 using Shared.Exceptions;
 using Shared.Protos.Classroom;
@@ -55,12 +56,14 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
             var (distributed, lastUsedWeek) = DistributeLessonsByWeek(lessons, minutesPerWeek, currentWeek);
             currentWeek = lastUsedWeek + 1;
 
-            courseSchedules.Add(new GrpcCourseSchedule
+            var schedule = new GrpcCourseSchedule
             {
                 CourseId = course.Id,
-                CourseTitle = course.Title,
-                ScheduleItems = { distributed }
-            });
+                CourseTitle = course.Title
+            };
+
+            schedule.ScheduleItems.AddRange(distributed);
+            courseSchedules.Add(schedule);
 
             return new GrpcClassroomScheduleResponse
             {
