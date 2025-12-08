@@ -26,100 +26,56 @@ properties:
             value: "1"
           - name: PYTHONDONTWRITEBYTECODE
             value: "1"
-          {{- if .Env.RESOURCE_GRPC_ENDPOINT }}
           - name: RESOURCE_GRPC_ENDPOINT
-            value: "{{ .Env.RESOURCE_GRPC_ENDPOINT }}"
-          {{- end }}
-          {{- if .Env.RESOURCE_GRPC_USE_TLS }}
+            value: {{ if .Env.RESOURCE_GRPC_ENDPOINT }}{{ .Env.RESOURCE_GRPC_ENDPOINT }}{{ else }}{{ end }}
           - name: RESOURCE_GRPC_USE_TLS
-            value: "{{ .Env.RESOURCE_GRPC_USE_TLS }}"
-          {{- end }}
-          {{- if .Env.RESOURCE_GRPC_CERT_PATH }}
+            value: {{ if .Env.RESOURCE_GRPC_USE_TLS }}{{ .Env.RESOURCE_GRPC_USE_TLS }}{{ else }}{{ end }}
           - name: RESOURCE_GRPC_CERT_PATH
-            value: "{{ .Env.RESOURCE_GRPC_CERT_PATH }}"
-          {{- end }}
-          {{- if .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}
+            value: {{ if .Env.RESOURCE_GRPC_CERT_PATH }}{{ .Env.RESOURCE_GRPC_CERT_PATH }}{{ else }}{{ end }}
           - name: RESOURCE_GRPC_OVERRIDE_AUTHORITY
-            value: "{{ .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}"
-          {{- end }}
+            value: {{ if .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ else }}{{ end }}
           # LLM Configuration
-          {{- if .Env.OPENAI_API_KEY }}
           - name: OPENAI_API_KEY
-            value: "{{ .Env.OPENAI_API_KEY }}"
-          {{- end }}
-          {{- if .Env.OPENAI_BASE_URL }}
+            value: {{ if .Env.OPENAI_API_KEY }}{{ .Env.OPENAI_API_KEY }}{{ else }}{{ end }}
           - name: OPENAI_BASE_URL
-            value: "{{ .Env.OPENAI_BASE_URL }}"
-          {{- end }}
-          {{- if .Env.LLM_MODEL }}
+            value: {{ if .Env.OPENAI_BASE_URL }}{{ .Env.OPENAI_BASE_URL }}{{ else }}{{ end }}
           - name: LLM_MODEL
-            value: "{{ .Env.LLM_MODEL }}"
-          {{- end }}
-          {{- if .Env.LLM_TEMPERATURE }}
+            value: {{ if .Env.LLM_MODEL }}{{ .Env.LLM_MODEL }}{{ else }}{{ end }}
           - name: LLM_TEMPERATURE
-            value: "{{ .Env.LLM_TEMPERATURE }}"
-          {{- end }}
-          {{- if .Env.LLM_MAX_TOKENS }}
+            value: {{ if .Env.LLM_TEMPERATURE }}{{ .Env.LLM_TEMPERATURE }}{{ else }}{{ end }}
           - name: LLM_MAX_TOKENS
-            value: "{{ .Env.LLM_MAX_TOKENS }}"
-          {{- end }}
+            value: {{ if .Env.LLM_MAX_TOKENS }}{{ .Env.LLM_MAX_TOKENS }}{{ else }}{{ end }}
           # DeepSeek Configuration (optional, alternative to OpenAI)
-          {{- if .Env.DEEPSEEK_API_KEY }}
           - name: DEEPSEEK_API_KEY
-            value: "{{ .Env.DEEPSEEK_API_KEY }}"
-          {{- end }}
-          {{- if .Env.DEEPSEEK_BASE_URL }}
+            value: {{ if .Env.DEEPSEEK_API_KEY }}{{ .Env.DEEPSEEK_API_KEY }}{{ else }}{{ end }}
           - name: DEEPSEEK_BASE_URL
-            value: "{{ .Env.DEEPSEEK_BASE_URL }}"
-          {{- end }}
-          {{- if .Env.DEEPSEEK_MODEL }}
+            value: {{ if .Env.DEEPSEEK_BASE_URL }}{{ .Env.DEEPSEEK_BASE_URL }}{{ else }}{{ end }}
           - name: DEEPSEEK_MODEL
-            value: "{{ .Env.DEEPSEEK_MODEL }}"
-          {{- end }}
+            value: {{ if .Env.DEEPSEEK_MODEL }}{{ .Env.DEEPSEEK_MODEL }}{{ else }}{{ end }}
           # Content Generation Prompts
-          {{- if .Env.CONTENT_GENERATION_SYSTEM_PROMPT }}
           - name: CONTENT_GENERATION_SYSTEM_PROMPT
-            value: "{{ .Env.CONTENT_GENERATION_SYSTEM_PROMPT }}"
-          {{- end }}
-          {{- if .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}
+            value: {{ if .Env.CONTENT_GENERATION_SYSTEM_PROMPT }}{{ .Env.CONTENT_GENERATION_SYSTEM_PROMPT }}{{ else }}{{ end }}
           - name: CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE
-            value: "{{ .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}"
-          {{- end }}
+            value: {{ if .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}{{ .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}{{ else }}{{ end }}
           # Vector Store (Qdrant)
-          {{- if .Env.QDRANT_URL }}
           - name: QDRANT_URL
-            value: "{{ .Env.QDRANT_URL }}"
-          {{- end }}
-          {{- if .Env.QDRANT_GRPC_URL }}
+            value: {{ if .Env.QDRANT_URL }}{{ .Env.QDRANT_URL }}{{ else }}{{ end }}
           - name: QDRANT_GRPC_URL
-            value: "{{ .Env.QDRANT_GRPC_URL }}"
-          {{- end }}
-          {{- if .Env.QDRANT_COLLECTION }}
+            value: {{ if .Env.QDRANT_GRPC_URL }}{{ .Env.QDRANT_GRPC_URL }}{{ else }}{{ end }}
           - name: QDRANT_COLLECTION
-            value: "{{ .Env.QDRANT_COLLECTION }}"
-          {{- end }}
+            value: {{ if .Env.QDRANT_COLLECTION }}{{ .Env.QDRANT_COLLECTION }}{{ else }}{{ end }}
           # Embeddings
-          {{- if .Env.EMBEDDING_MODEL }}
           - name: EMBEDDING_MODEL
-            value: "{{ .Env.EMBEDDING_MODEL }}"
-          {{- end }}
-          {{- if .Env.EMBEDDING_DEVICE }}
+            value: {{ if .Env.EMBEDDING_MODEL }}{{ .Env.EMBEDDING_MODEL }}{{ else }}{{ end }}
           - name: EMBEDDING_DEVICE
-            value: "{{ .Env.EMBEDDING_DEVICE }}"
-          {{- end }}
-          {{- if .Env.EMBEDDING_BATCH_SIZE }}
+            value: {{ if .Env.EMBEDDING_DEVICE }}{{ .Env.EMBEDDING_DEVICE }}{{ else }}{{ end }}
           - name: EMBEDDING_BATCH_SIZE
-            value: "{{ .Env.EMBEDDING_BATCH_SIZE }}"
-          {{- end }}
+            value: {{ if .Env.EMBEDDING_BATCH_SIZE }}{{ .Env.EMBEDDING_BATCH_SIZE }}{{ else }}{{ end }}
           # Environment
-          {{- if .Env.ENVIRONMENT }}
           - name: ENVIRONMENT
-            value: "{{ .Env.ENVIRONMENT }}"
-          {{- end }}
-          {{- if .Env.LOG_LEVEL }}
+            value: {{ if .Env.ENVIRONMENT }}{{ .Env.ENVIRONMENT }}{{ else }}{{ end }}
           - name: LOG_LEVEL
-            value: "{{ .Env.LOG_LEVEL }}"
-          {{- end }}
+            value: {{ if .Env.LOG_LEVEL }}{{ .Env.LOG_LEVEL }}{{ else }}{{ end }}
         probes:
           - type: Liveness
             httpGet:
