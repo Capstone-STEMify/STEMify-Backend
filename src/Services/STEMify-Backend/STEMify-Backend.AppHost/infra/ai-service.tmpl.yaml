@@ -27,55 +27,55 @@ properties:
           - name: PYTHONDONTWRITEBYTECODE
             value: "1"
           - name: RESOURCE_GRPC_ENDPOINT
-            value: {{ if .Env.RESOURCE_GRPC_ENDPOINT }}{{ .Env.RESOURCE_GRPC_ENDPOINT }}{{ else }}resource-api:5082{{ end }}
+            value: "{{ if .Env.RESOURCE_GRPC_ENDPOINT }}{{ .Env.RESOURCE_GRPC_ENDPOINT }}{{ else }}resource-api:5082{{ end }}"
           - name: RESOURCE_GRPC_USE_TLS
-            value: {{ if .Env.RESOURCE_GRPC_USE_TLS }}{{ .Env.RESOURCE_GRPC_USE_TLS }}{{ else }}false{{ end }}
+            value: "{{ if .Env.RESOURCE_GRPC_USE_TLS }}{{ .Env.RESOURCE_GRPC_USE_TLS }}{{ else }}false{{ end }}"
           - name: RESOURCE_GRPC_CERT_PATH
-            value: {{ if .Env.RESOURCE_GRPC_CERT_PATH }}{{ .Env.RESOURCE_GRPC_CERT_PATH }}{{ else }}{{ end }}
+            value: "{{ if .Env.RESOURCE_GRPC_CERT_PATH }}{{ .Env.RESOURCE_GRPC_CERT_PATH }}{{ else }}\"\"{{ end }}"
           - name: RESOURCE_GRPC_OVERRIDE_AUTHORITY
-            value: {{ if .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ else }}localhost{{ end }}
+            value: "{{ if .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}{{ else }}localhost{{ end }}"
           # LLM Configuration
           - name: OPENAI_API_KEY
-            value: {{ if .Env.OPENAI_API_KEY }}{{ .Env.OPENAI_API_KEY }}{{ else }}{{ end }}
+            value: "{{ if .Env.OPENAI_API_KEY }}{{ .Env.OPENAI_API_KEY }}{{ else }}\"\"{{ end }}"
           - name: OPENAI_BASE_URL
-            value: {{ if .Env.OPENAI_BASE_URL }}{{ .Env.OPENAI_BASE_URL }}{{ else }}https://api.openai.com/v1{{ end }}
+            value: "{{ if .Env.OPENAI_BASE_URL }}{{ .Env.OPENAI_BASE_URL }}{{ else }}https://api.openai.com/v1{{ end }}"
           - name: LLM_MODEL
-            value: {{ if .Env.LLM_MODEL }}{{ .Env.LLM_MODEL }}{{ else }}gpt-4o-mini{{ end }}
+            value: "{{ if .Env.LLM_MODEL }}{{ .Env.LLM_MODEL }}{{ else }}gpt-4o-mini{{ end }}"
           - name: LLM_TEMPERATURE
-            value: {{ if .Env.LLM_TEMPERATURE }}{{ .Env.LLM_TEMPERATURE }}{{ else }}0.7{{ end }}
+            value: "{{ if .Env.LLM_TEMPERATURE }}{{ .Env.LLM_TEMPERATURE }}{{ else }}0.7{{ end }}"
           - name: LLM_MAX_TOKENS
-            value: {{ if .Env.LLM_MAX_TOKENS }}{{ .Env.LLM_MAX_TOKENS }}{{ else }}2000{{ end }}
+            value: "{{ if .Env.LLM_MAX_TOKENS }}{{ .Env.LLM_MAX_TOKENS }}{{ else }}2000{{ end }}"
           # DeepSeek Configuration (optional, alternative to OpenAI)
           - name: DEEPSEEK_API_KEY
-            value: {{ if .Env.DEEPSEEK_API_KEY }}{{ .Env.DEEPSEEK_API_KEY }}{{ else }}{{ end }}
+            value: "{{ if .Env.DEEPSEEK_API_KEY }}{{ .Env.DEEPSEEK_API_KEY }}{{ else }}\"\"{{ end }}"
           - name: DEEPSEEK_BASE_URL
-            value: {{ if .Env.DEEPSEEK_BASE_URL }}{{ .Env.DEEPSEEK_BASE_URL }}{{ else }}https://api.deepseek.com/v1{{ end }}
+            value: "{{ if .Env.DEEPSEEK_BASE_URL }}{{ .Env.DEEPSEEK_BASE_URL }}{{ else }}https://api.deepseek.com/v1{{ end }}"
           - name: DEEPSEEK_MODEL
-            value: {{ if .Env.DEEPSEEK_MODEL }}{{ .Env.DEEPSEEK_MODEL }}{{ else }}deepseek-chat{{ end }}
+            value: "{{ if .Env.DEEPSEEK_MODEL }}{{ .Env.DEEPSEEK_MODEL }}{{ else }}deepseek-chat{{ end }}"
           # Content Generation Prompts
           - name: CONTENT_GENERATION_SYSTEM_PROMPT
-            value: {{ if .Env.CONTENT_GENERATION_SYSTEM_PROMPT }}{{ .Env.CONTENT_GENERATION_SYSTEM_PROMPT }}{{ else }}You are a helpful educational designer.{{ end }}
+            value: "{{ if .Env.CONTENT_GENERATION_SYSTEM_PROMPT }}{{ .Env.CONTENT_GENERATION_SYSTEM_PROMPT }}{{ else }}You are a helpful educational designer.{{ end }}"
           - name: CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE
-            value: {{ if .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}{{ .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}{{ else }} {{ end }}
+            value: "{{ if .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}{{ .Env.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}{{ else }}\"\"{{ end }}"
           # Vector Store (Qdrant)
           - name: QDRANT_URL
-            value: {{ if .Env.QDRANT_URL }}{{ .Env.QDRANT_URL }}{{ else }}http://localhost:6333{{ end }}
+            value: "{{ if .Env.QDRANT_URL }}{{ .Env.QDRANT_URL }}{{ else }}http://localhost:6333{{ end }}"
           - name: QDRANT_GRPC_URL
-            value: {{ if .Env.QDRANT_GRPC_URL }}{{ .Env.QDRANT_GRPC_URL }}{{ else }}http://localhost:6334{{ end }}
+            value: "{{ if .Env.QDRANT_GRPC_URL }}{{ .Env.QDRANT_GRPC_URL }}{{ else }}http://localhost:6334{{ end }}"
           - name: QDRANT_COLLECTION
-            value: {{ if .Env.QDRANT_COLLECTION }}{{ .Env.QDRANT_COLLECTION }}{{ else }}classroom_insights{{ end }}
+            value: "{{ if .Env.QDRANT_COLLECTION }}{{ .Env.QDRANT_COLLECTION }}{{ else }}classroom_insights{{ end }}"
           # Embeddings
           - name: EMBEDDING_MODEL
-            value: {{ if .Env.EMBEDDING_MODEL }}{{ .Env.EMBEDDING_MODEL }}{{ else }}paraphrase-multilingual-MiniLM-L12-v2{{ end }}
+            value: "{{ if .Env.EMBEDDING_MODEL }}{{ .Env.EMBEDDING_MODEL }}{{ else }}paraphrase-multilingual-MiniLM-L12-v2{{ end }}"
           - name: EMBEDDING_DEVICE
-            value: {{ if .Env.EMBEDDING_DEVICE }}{{ .Env.EMBEDDING_DEVICE }}{{ else }}cpu{{ end }}
+            value: "{{ if .Env.EMBEDDING_DEVICE }}{{ .Env.EMBEDDING_DEVICE }}{{ else }}cpu{{ end }}"
           - name: EMBEDDING_BATCH_SIZE
-            value: {{ if .Env.EMBEDDING_BATCH_SIZE }}{{ .Env.EMBEDDING_BATCH_SIZE }}{{ else }}32{{ end }}
+            value: "{{ if .Env.EMBEDDING_BATCH_SIZE }}{{ .Env.EMBEDDING_BATCH_SIZE }}{{ else }}32{{ end }}"
           # Environment
           - name: ENVIRONMENT
-            value: {{ if .Env.ENVIRONMENT }}{{ .Env.ENVIRONMENT }}{{ else }}Production{{ end }}
+            value: "{{ if .Env.ENVIRONMENT }}{{ .Env.ENVIRONMENT }}{{ else }}Production{{ end }}"
           - name: LOG_LEVEL
-            value: {{ if .Env.LOG_LEVEL }}{{ .Env.LOG_LEVEL }}{{ else }}INFO{{ end }}
+            value: "{{ if .Env.LOG_LEVEL }}{{ .Env.LOG_LEVEL }}{{ else }}INFO{{ end }}"
         probes:
           - type: Liveness
             httpGet:
