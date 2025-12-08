@@ -229,7 +229,11 @@ class GraphBuilder:
         seen_quizzes = set()
         
         for sq in student_quizzes:
-            quiz_id = str(sq["quiz_id"])
+            # Some payloads use "quiz_id", others only expose "id"
+            raw_id = sq.get("quiz_id", sq.get("id"))
+            if raw_id is None:
+                continue
+            quiz_id = str(raw_id)
             if quiz_id in seen_quizzes:
                 continue
             seen_quizzes.add(quiz_id)

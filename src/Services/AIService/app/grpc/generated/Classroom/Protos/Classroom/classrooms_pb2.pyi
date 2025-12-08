@@ -414,32 +414,48 @@ class GrpcStudentLearningData(_message.Message):
     def __init__(self, student_id: _Optional[str] = ..., student_name: _Optional[str] = ..., joined_at: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., enrollments: _Optional[_Iterable[_Union[GrpcEnrollmentData, _Mapping]]] = ...) -> None: ...
 
 class GrpcEnrollmentData(_message.Message):
-    __slots__ = ("student_id", "curriculum_name", "progress_percentage", "enrollment_type")
+    __slots__ = ("student_id", "curriculum_name", "progress_percentage", "enrollment_type", "course_id", "course_name", "curriculum_id", "status")
     STUDENT_ID_FIELD_NUMBER: _ClassVar[int]
     CURRICULUM_NAME_FIELD_NUMBER: _ClassVar[int]
     PROGRESS_PERCENTAGE_FIELD_NUMBER: _ClassVar[int]
     ENROLLMENT_TYPE_FIELD_NUMBER: _ClassVar[int]
+    COURSE_ID_FIELD_NUMBER: _ClassVar[int]
+    COURSE_NAME_FIELD_NUMBER: _ClassVar[int]
+    CURRICULUM_ID_FIELD_NUMBER: _ClassVar[int]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
     student_id: str
     curriculum_name: _wrappers_pb2.StringValue
     progress_percentage: float
     enrollment_type: _wrappers_pb2.StringValue
-    def __init__(self, student_id: _Optional[str] = ..., curriculum_name: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., progress_percentage: _Optional[float] = ..., enrollment_type: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ...) -> None: ...
+    course_id: int
+    course_name: _wrappers_pb2.StringValue
+    curriculum_id: int
+    status: _wrappers_pb2.StringValue
+    def __init__(self, student_id: _Optional[str] = ..., curriculum_name: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., progress_percentage: _Optional[float] = ..., enrollment_type: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., course_id: _Optional[int] = ..., course_name: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., curriculum_id: _Optional[int] = ..., status: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ...) -> None: ...
 
 class GrpcStudentQuizData(_message.Message):
-    __slots__ = ("id", "student_id", "quiz_title", "quiz_description", "attempt_count", "final_score")
+    __slots__ = ("id", "student_id", "quiz_title", "quiz_description", "attempt_count", "final_score", "status", "assigned_at", "completed_at", "max_attempt_allowed")
     ID_FIELD_NUMBER: _ClassVar[int]
     STUDENT_ID_FIELD_NUMBER: _ClassVar[int]
     QUIZ_TITLE_FIELD_NUMBER: _ClassVar[int]
     QUIZ_DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
     ATTEMPT_COUNT_FIELD_NUMBER: _ClassVar[int]
     FINAL_SCORE_FIELD_NUMBER: _ClassVar[int]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    ASSIGNED_AT_FIELD_NUMBER: _ClassVar[int]
+    COMPLETED_AT_FIELD_NUMBER: _ClassVar[int]
+    MAX_ATTEMPT_ALLOWED_FIELD_NUMBER: _ClassVar[int]
     id: int
     student_id: str
     quiz_title: str
     quiz_description: _wrappers_pb2.StringValue
     attempt_count: int
     final_score: float
-    def __init__(self, id: _Optional[int] = ..., student_id: _Optional[str] = ..., quiz_title: _Optional[str] = ..., quiz_description: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., attempt_count: _Optional[int] = ..., final_score: _Optional[float] = ...) -> None: ...
+    status: _wrappers_pb2.StringValue
+    assigned_at: _wrappers_pb2.StringValue
+    completed_at: _wrappers_pb2.StringValue
+    max_attempt_allowed: _wrappers_pb2.Int32Value
+    def __init__(self, id: _Optional[int] = ..., student_id: _Optional[str] = ..., quiz_title: _Optional[str] = ..., quiz_description: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., attempt_count: _Optional[int] = ..., final_score: _Optional[float] = ..., status: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., assigned_at: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., completed_at: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., max_attempt_allowed: _Optional[_Union[_wrappers_pb2.Int32Value, _Mapping]] = ...) -> None: ...
 
 class GrpcQuizAttemptData(_message.Message):
     __slots__ = ("student_quiz_id", "attempt_number", "total_score", "status", "time_spent_minutes", "started_at", "completed_at", "question_attempts")
@@ -580,12 +596,14 @@ class GrpcLessonData(_message.Message):
     def __init__(self, lesson_title: _Optional[str] = ..., lesson_description: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ...) -> None: ...
 
 class GrpcSectionCatalogData(_message.Message):
-    __slots__ = ("section_title", "contents")
+    __slots__ = ("section_id", "section_title", "contents")
+    SECTION_ID_FIELD_NUMBER: _ClassVar[int]
     SECTION_TITLE_FIELD_NUMBER: _ClassVar[int]
     CONTENTS_FIELD_NUMBER: _ClassVar[int]
+    section_id: int
     section_title: str
     contents: _containers.RepeatedCompositeFieldContainer[GrpcContentItem]
-    def __init__(self, section_title: _Optional[str] = ..., contents: _Optional[_Iterable[_Union[GrpcContentItem, _Mapping]]] = ...) -> None: ...
+    def __init__(self, section_id: _Optional[int] = ..., section_title: _Optional[str] = ..., contents: _Optional[_Iterable[_Union[GrpcContentItem, _Mapping]]] = ...) -> None: ...
 
 class GrpcContentItem(_message.Message):
     __slots__ = ("content_type", "content_title")

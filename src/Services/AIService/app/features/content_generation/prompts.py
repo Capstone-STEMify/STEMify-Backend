@@ -32,7 +32,6 @@ def build_lesson_context(lesson: LessonDto) -> str:
 
 
 def _get_default_section_prompt_template() -> str:
-    """Return the default prompt template for section generation."""
     return """You are an educational content designer.
 
 You are given a STEM lesson and its existing sections.

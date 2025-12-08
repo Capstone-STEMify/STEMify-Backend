@@ -286,6 +286,10 @@ message GrpcEnrollmentData {
 	google.protobuf.StringValue curriculum_name = 2;
 	double progress_percentage = 3;
 	google.protobuf.StringValue enrollment_type = 4; 
+	int32 course_id = 5;
+	google.protobuf.StringValue course_name = 6;
+	int32 curriculum_id = 7;
+	google.protobuf.StringValue status = 8;
 }
 
 message GrpcStudentQuizData {
@@ -295,6 +299,10 @@ message GrpcStudentQuizData {
 	google.protobuf.StringValue quiz_description = 4;
 	int32 attempt_count = 5;
 	double final_score = 6;
+	google.protobuf.StringValue status = 7;
+	google.protobuf.StringValue assigned_at = 8;
+	google.protobuf.StringValue completed_at = 9;
+	google.protobuf.Int32Value max_attempt_allowed = 10;
 }
 
 message GrpcQuizAttemptData {
@@ -376,8 +384,9 @@ message GrpcLessonData {
 }
 
 message GrpcSectionCatalogData {
-	string section_title = 1;
-	repeated GrpcContentItem contents = 2;
+	int32 section_id = 1;
+	string section_title = 2;
+	repeated GrpcContentItem contents = 3;
 }
 
 message GrpcContentItem {

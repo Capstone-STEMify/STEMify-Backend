@@ -22,6 +22,9 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
         private readonly IGrpcQuizClient _grpcQuizClient;
         private readonly IGrpcAssignmentClient _grpcAssignmentClient;
         private readonly IGrpcRubricCriterionClient _grpcRubricCriterionClient;
+        private readonly IGrpcSectionClient _grpcSectionClient;
+        private readonly IGrpcCurriculumClient _grpcCurriculumClient;
+        private readonly IGrpcCourseClient _grpcCourseClient;
 
         public GetClassroomLearningSnapshotQueryHandler(
             IClassroomUnitOfWork unitOfWork,
@@ -29,6 +32,9 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
             IGrpcQuizClient grpcQuizClient,
             IGrpcAssignmentClient grpcAssignmentClient,
             IGrpcRubricCriterionClient grpcRubricCriterionClient,
+            IGrpcSectionClient grpcSectionClient,
+            IGrpcCurriculumClient grpcCurriculumClient,
+            IGrpcCourseClient grpcCourseClient,
             ILogger<GetClassroomLearningSnapshotQueryHandler> logger)
         {
             _unitOfWork = unitOfWork;
@@ -36,6 +42,9 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
             _grpcQuizClient = grpcQuizClient;
             _grpcAssignmentClient = grpcAssignmentClient;
             _grpcRubricCriterionClient = grpcRubricCriterionClient;
+            _grpcSectionClient = grpcSectionClient;
+            _grpcCurriculumClient = grpcCurriculumClient;
+            _grpcCourseClient = grpcCourseClient;
             _logger = logger;
         }
 
@@ -110,6 +119,8 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
             response.Students.AddRange(students);
 
             // Map enrollments
+            var curriculumCache = new Dictionary<int, string>();
+            var courseCache = new Dictionary<int, string>();
             foreach (var student in students)
             {
                 var studentGuid = Guid.Parse(student.StudentId);
@@ -117,24 +128,44 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
                 if (courseEnrollment != null)
                 {
                     // Course enrollment
+                    if (!courseCache.ContainsKey(courseEnrollment.CourseId))
+                    {
+                        var course = await _grpcCourseClient.GetCourseByIdAsync(courseEnrollment.CourseId);
+                        courseCache[courseEnrollment.CourseId] = course?.Title ?? string.Empty;
+                    }
                     student.Enrollments.Add(new GrpcEnrollmentData
                     {
                         StudentId = student.StudentId,
                         ProgressPercentage = courseEnrollment.ProgressPercentage,
-                        EnrollmentType =  "course"
+                        EnrollmentType =  "course",
+                        CourseId = courseEnrollment.CourseId,
+                        CourseName = courseCache[courseEnrollment.CourseId],
+                        Status = courseEnrollment.Status.ToString()
                     });
 
                     // Curriculum enrollment
                     if (courseEnrollment.CurriculumEnrollmentId.HasValue && courseEnrollment.CurriculumEnrollment != null)
                     {
+                        var curriculumId = courseEnrollment.CurriculumEnrollment.CurriculumId;
+                        if (!curriculumCache.ContainsKey(curriculumId))
+                        {
+                            var curriculum = await _grpcCurriculumClient.GetCurriculumByIdAsync(curriculumId);
+                            curriculumCache[curriculumId] = curriculum?.Title ?? string.Empty;
+                        }
+
                         var enrollmentData = new GrpcEnrollmentData
                         {
                             StudentId = student.StudentId,
                             ProgressPercentage = courseEnrollment.CurriculumEnrollment.ProgressPercentage,
-                            EnrollmentType = "curriculum"
+                            EnrollmentType = "curriculum",
+                            CurriculumId = curriculumId,
+                            Status = courseEnrollment.CurriculumEnrollment.Status.ToString()
                         };
-                        // TODO: Get curriculum name from Curriculum service
-                        // enrollmentData.CurriculumName = new Google.Protobuf.WellKnownTypes.StringValue { Value = curriculumName };
+                        var curriculumName = curriculumCache[curriculumId];
+                        if (!string.IsNullOrWhiteSpace(curriculumName))
+                        {
+                            enrollmentData.CurriculumName = curriculumName;
+                        }
                         student.Enrollments.Add(enrollmentData);
                     }
                 }
@@ -163,14 +194,27 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
                 }
 
                 var quizDetail = quizDetailsCache[studentQuiz.QuizId];
+                var questionLookup = quizDetail?.Questions?.ToDictionary(q => q.Id) ?? new Dictionary<int, QuestionResponse>();
                 var studentQuizData = new GrpcStudentQuizData
                 {
                     Id = studentQuiz.Id,
                     StudentId = studentQuiz.StudentId,
                     QuizTitle = quizDetail?.Title ?? "Unknown Quiz",
                     AttemptCount = studentQuiz.AttemptCount,
-                    FinalScore = (double)(studentQuiz.FinalScore ?? 0)
+                    FinalScore = (double)(studentQuiz.FinalScore ?? 0),
+                    Status = studentQuiz.Status.ToString(),
+                    AssignedAt = studentQuiz.AssignedAt.ToString("o"),
+                    MaxAttemptAllowed = studentQuiz.MaxAttemptAllowed.HasValue
+                        ? studentQuiz.MaxAttemptAllowed.Value
+                        : (int?)null
                 };
+                var completedAt = studentQuiz.QuizAttempts
+                    .OrderByDescending(qa => qa.CompletedAt)
+                    .FirstOrDefault()?.CompletedAt;
+                if (completedAt.HasValue)
+                {
+                    studentQuizData.CompletedAt = completedAt.Value.ToString("o");
+                }
                 if (!string.IsNullOrEmpty(quizDetail?.Description))
                 {
                     studentQuizData.QuizDescription =  quizDetail.Description;
@@ -206,18 +250,33 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
                     // Map question attempts
                     foreach (var questionAttempt in attempt.QuestionAttempts)
                     {
+                        questionLookup.TryGetValue(questionAttempt.QuestionId, out var questionDetail);
+                        var selectedAnswerContents = new List<string>();
+                        if (questionDetail != null)
+                        {
+                            foreach (var answerAttempt in questionAttempt.AnswerAttempts)
+                            {
+                                var answerDetail = questionDetail.Answers.FirstOrDefault(a => a.Id == answerAttempt.AnswerId);
+                                if (answerAttempt.IsSelected && answerDetail != null && !string.IsNullOrWhiteSpace(answerDetail.Content))
+                                {
+                                    selectedAnswerContents.Add(answerDetail.Content);
+                                }
+                            }
+                        }
+
                         var questionData = new GrpcQuestionAttemptData
                         {
                             QuestionId = questionAttempt.QuestionId,
                             IsCorrect = questionAttempt.IsCorrect,
-                           // Topics = new List<string>() // TODO: Get topics from Resource service
+                            QuestionType = questionDetail?.QuestionType ?? "Unknown",
+                            QuestionContent = questionDetail?.Content ?? string.Empty,
                         };
                         questionData.Topics.AddRange(new List<string>());
-
-                        // Get question content from Resource service if needed
-                        // For now, we'll leave it empty or use a placeholder
-                        questionData.QuestionType = "Unknown"; // TODO: Get from Resource service
-                        questionData.QuestionContent = string.Empty; // TODO: Get from Resource service
+                        if (selectedAnswerContents.Any())
+                        {
+                            questionData.AnswerContent = string.Join("; ", selectedAnswerContents);
+                            questionData.IsSelected = true;
+                        }
 
                         // Map answer attempts
                         foreach (var answerAttempt in questionAttempt.AnswerAttempts)
@@ -225,7 +284,15 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
                             if (answerAttempt.IsSelected)
                             {
                                 questionData.IsSelected = true;
-                                questionData.AnswerContent = string.Empty; // TODO: Get from Resource service
+                                if (string.IsNullOrEmpty(questionData.AnswerContent))
+                                {
+                                    var ansContent = questionDetail?.Answers
+                                        .FirstOrDefault(a => a.Id == answerAttempt.AnswerId)?.Content;
+                                    if (!string.IsNullOrWhiteSpace(ansContent))
+                                    {
+                                        questionData.AnswerContent = ansContent;
+                                    }
+                                }
                             }
                         }
 
@@ -294,7 +361,6 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
                             QuestionId = questionAttempt.AssignmentQuestionId,
                             AnswerText = questionAttempt.AnswerText ?? string.Empty,
                             Points = (double)questionAttempt.Points,
-                           // Topics =  // TODO: Get topics from Resource service
                         };
                         questionData.Topics.AddRange(new List<string>());
                         if (!string.IsNullOrEmpty(attempt.Feedback))
@@ -302,8 +368,7 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
                             questionData.Feedback =  attempt.Feedback ;
                         }
 
-                        // Get question content from Resource service if needed
-                        questionData.QuestionContent = string.Empty; // TODO: Get from Resource service
+                        questionData.QuestionContent = string.Empty;
 
                         // Map rubric scores
                         foreach (var rubricScore in questionAttempt.RubricScores)
@@ -385,30 +450,56 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
                     .Distinct()
                     .Count(d => d >= fromDate.Date && d <= toDate.Date);
 
+                var attemptDurations = filteredStudentQuizzes
+                    .Where(sq => sq.StudentId == studentGuid.ToString())
+                    .SelectMany(sq => sq.QuizAttempts)
+                    .Select(qa =>
+                    {
+                        if (qa.CompletedAt.HasValue)
+                        {
+                            return (qa.CompletedAt.Value - qa.StartedAt).TotalMinutes;
+                        }
+                        return 0d;
+                    })
+                    .Where(d => d > 0)
+                    .ToList();
+                var avgSessionDuration = attemptDurations.Any()
+                    ? attemptDurations.Average()
+                    : 0d;
+
                 var engagementMetric = new GrpcEngagementMetricData
                 {
                     StudentId = student.StudentId,
                     CompletionRate = completionRate,
                     DaysSinceLastActivity = daysSinceLastActivity,
                     ActiveDaysLast7Days = activeDays,
-                    AvgSessionDurationMinutes = 25.0 // TODO: Calculate from actual session data
+                    AvgSessionDurationMinutes = avgSessionDuration
                 };
 
                 response.EngagementMetrics.Add(engagementMetric);
             }
 
             // Map section progress
+            var sectionCache = new Dictionary<int, SectionResponse?>();
+
             foreach (var courseEnrollment in courseEnrollments)
             {
                 foreach (var lessonProgress in courseEnrollment.LessonProgress)
                 {
                     foreach (var sectionProgress in lessonProgress.SectionProgress)
                     {
+                        SectionResponse? sectionDetail = null;
+                        if (!sectionCache.TryGetValue(sectionProgress.SectionId, out sectionDetail))
+                        {
+                            sectionDetail = await _grpcSectionClient.GetSectionByIdAsync(sectionProgress.SectionId);
+                            sectionCache[sectionProgress.SectionId] = sectionDetail;
+                        }
+
                         var progressData = new GrpcSectionProgressData
                         {
                             StudentId = courseEnrollment.StudentId.ToString(),
                             SectionId = sectionProgress.SectionId,
-                            SectionName = string.Empty, // TODO: Get from Resource service
+                            SectionName = sectionDetail?.Title ?? string.Empty,
                             Status = sectionProgress.Status.ToString()
                         };
                         // Use CompletedAt as last activity, or calculate from quiz/assignment attempts
@@ -437,8 +528,53 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
                 }
             }
 
-            // Topics catalog (simplified - empty for now, can be populated from Resource service)
-            // TODO: Get topics catalog from Resource service
+            // Build a minimal topics catalog from section metadata and quiz titles
+            var topicCatalog = new List<GrpcTopicCatalogItem>();
+            foreach (var sectionEntry in sectionCache)
+            {
+                var sectionDetail = sectionEntry.Value;
+                if (sectionDetail == null)
+                {
+                    continue;
+                }
+
+                var contentItems = new List<GrpcContentItem>();
+                foreach (var quizId in sectionDetail.QuizIds)
+                {
+                    if (!quizDetailsCache.ContainsKey(quizId))
+                    {
+                        quizDetailsCache[quizId] = await _grpcQuizClient.GetQuizByIdAsync(quizId);
+                    }
+
+                    var quizDetail = quizDetailsCache[quizId];
+                    if (quizDetail != null)
+                    {
+                        contentItems.Add(new GrpcContentItem
+                        {
+                            ContentType = "Quiz",
+                            ContentTitle = quizDetail.Title
+                        });
+                    }
+                }
+
+                var sectionCatalog = new GrpcSectionCatalogData
+                {
+                SectionId = sectionDetail.Id,
+                SectionTitle = sectionDetail.Title
+                };
+                sectionCatalog.Contents.AddRange(contentItems);
+
+                var topicItem = new GrpcTopicCatalogItem
+                {
+                    TopicId = sectionEntry.Key,
+                    TopicName = sectionDetail.Title
+                };
+                topicItem.Sections.Add(sectionCatalog);
+
+                topicCatalog.Add(topicItem);
+            }
+
+            response.TopicsCatalog.AddRange(topicCatalog);
 
             _logger.LogInformation(
                 "Generated learning snapshot for classroom {ClassroomId} with {StudentCount} students, {QuizCount} quizzes, {AssignmentCount} assignments",

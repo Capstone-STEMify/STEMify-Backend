@@ -83,6 +83,7 @@ jobs:
       SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
       SENDGRID_FROM_EMAIL: ${{ secrets.SENDGRID_FROM_EMAIL }}
       SENDGRID_FROM_NAME: ${{ secrets.SENDGRID_FROM_NAME }}
+      PDFLAYER_API_KEY: ${{ secrets.PDFLAYER_API_KEY }}
       REDIS_HOST: ${{ secrets.REDIS_HOST }}
       REDIS_PORT: ${{ secrets.REDIS_PORT }}
       REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
@@ -327,6 +328,7 @@ jobs:
           set_secret "SENDGRID_APIKEY" "${SENDGRID_API_KEY:-}" false false
           set_secret "SENDGRID_FROMEMAIL" "${SENDGRID_FROM_EMAIL:-}" false false
           set_secret "SENDGRID_FROMNAME" "${SENDGRID_FROM_NAME:-}" false false
+          set_secret "PDFLAYER_API_KEY" "${PDFLAYER_API_KEY:-}" false false
           set_secret "REDIS_HOST" "${REDIS_HOST:-localhost}" false true
           set_secret "REDIS_PORT" "${REDIS_PORT:-6379}" false true
           set_secret "REDIS_PASSWORD" "${REDIS_PASSWORD:-}" false false
