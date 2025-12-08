@@ -157,25 +157,34 @@ builder.Services.AddCors(options =>
     });
 });
 
-var dataProtectionKeysPath = Environment.GetEnvironmentVariable("ASPNETCORE_DATA_PROTECTION_KEYS_PATH") 
-    ?? "/tmp/keys";
-var keysDirectory = new DirectoryInfo(dataProtectionKeysPath);
-
-if (!keysDirectory.Exists)
-{
-    try
-    {
-        keysDirectory.Create();
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"Warning: Could not create Data Protection keys directory at {dataProtectionKeysPath}: {ex.Message}");
-    }
-}
-
-builder.Services.AddDataProtection()
-    .PersistKeysToFileSystem(keysDirectory)
+var isDevelopment = builder.Environment.IsDevelopment();
+var dataProtectionBuilder = builder.Services.AddDataProtection()
     .SetApplicationName("Stemify.Identity");
+
+if (!isDevelopment)
+{
+    dataProtectionBuilder.PersistKeysToDbContext<ApplicationDbContext>();
+}
+else
+{
+    var dataProtectionKeysPath = Environment.GetEnvironmentVariable("ASPNETCORE_DATA_PROTECTION_KEYS_PATH") 
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Stemify", "DataProtectionKeys");
+    var keysDirectory = new DirectoryInfo(dataProtectionKeysPath);
+
+    if (!keysDirectory.Exists)
+    {
+        try
+        {
+            keysDirectory.Create();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Warning: Could not create Data Protection keys directory at {dataProtectionKeysPath}: {ex.Message}");
+        }
+    }
+
+    dataProtectionBuilder.PersistKeysToFileSystem(keysDirectory);
+}
 
 builder
     .Services.AddGrpc(options =>
@@ -195,7 +204,7 @@ app.Use(async (context, next) =>
     var logger = context.RequestServices.GetRequiredService<ILoggerFactory>()
                                       .CreateLogger("RequestLogger");
 
-    logger.LogInformation("➡ Incoming request: {method} {path}, Protocol={protocol}, Scheme={scheme}, Host={host}",
+    logger.LogInformation("Incoming request: {method} {path}, Protocol={protocol}, Scheme={scheme}, Host={host}",
         context.Request.Method,
         context.Request.Path,
         context.Request.Protocol,

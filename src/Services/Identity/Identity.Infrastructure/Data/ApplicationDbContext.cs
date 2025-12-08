@@ -5,6 +5,7 @@ using Identity.Domain.Entities;
 using Identity.Infrastructure.Identity;
 using Identity.Application.ReadModels;
 using MassTransit;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,7 +19,7 @@ namespace Identity.Infrastructure.Data
     /// Application database context supporting TPT inheritance pattern
     /// Uses domain entities directly with ASP.NET Identity integration via TPT strategy
     /// </summary>
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>, IDataProtectionKeyContext
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<ApplicationDbContext>? _logger;
@@ -42,6 +43,9 @@ namespace Identity.Infrastructure.Data
         public DbSet<Group> Groups { get; set; } = null!;
 
         public DbSet<OrganizationUserLicenseReadModel> OrganizationUserLicenseReadModels { get; set; } = null!;
+
+
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

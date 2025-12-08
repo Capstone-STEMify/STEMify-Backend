@@ -6,6 +6,7 @@ using Identity.Infrastructure;
 using Identity.Infrastructure.Data;
 using Identity.Web.Middlewares;
 using Identity.Web.Services;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
@@ -42,6 +43,8 @@ public static class ProgramExtensions
         });
             // Configure application services
         builder.Services.AddApplicationServices().AddInfrastructureServices(builder.Configuration, enableConsumers: false);
+
+        builder.ConfigureDataProtection();
 
         // Configure web services
         builder.ConfigureWebServices();
@@ -88,6 +91,38 @@ public static class ProgramExtensions
                 }
             }
         );
+    }
+
+    private static void ConfigureDataProtection(this WebApplicationBuilder builder)
+    {
+        var isDevelopment = builder.Environment.IsDevelopment();
+        var dataProtectionBuilder = builder.Services.AddDataProtection()
+            .SetApplicationName("Stemify.Identity");
+
+        if (!isDevelopment)
+        {
+            dataProtectionBuilder.PersistKeysToDbContext<ApplicationDbContext>();
+        }
+        else
+        {
+            var dataProtectionKeysPath = Environment.GetEnvironmentVariable("ASPNETCORE_DATA_PROTECTION_KEYS_PATH") 
+                ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Stemify", "DataProtectionKeys");
+            var keysDirectory = new DirectoryInfo(dataProtectionKeysPath);
+
+            if (!keysDirectory.Exists)
+            {
+                try
+                {
+                    keysDirectory.Create();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Warning: Could not create Data Protection keys directory at {dataProtectionKeysPath}: {ex.Message}");
+                }
+            }
+
+            dataProtectionBuilder.PersistKeysToFileSystem(keysDirectory);
+        }
     }
 
     /// <summary>

@@ -65,6 +65,10 @@ namespace ApiGateway.Extensions
                     options.TokenValidationParameters.NameClaimType = "username";
                     options.TokenValidationParameters.RoleClaimType = "platform_role";
                     options.TokenValidationParameters.ValidIssuer = config["Issuer"];
+                    
+                    options.RefreshInterval = TimeSpan.FromHours(1);
+                    options.AutomaticRefreshInterval = TimeSpan.FromHours(1);
+                    
                     options.Events = new JwtBearerEvents
                     {
                         OnAuthenticationFailed = context =>

@@ -134,8 +134,10 @@ public static class DependencyInjection
                 options.IgnoreScopePermissions();
                 options.RequireProofKeyForCodeExchange();
 
-                options.AddDevelopmentEncryptionCertificate().AddDevelopmentSigningCertificate();
+                options.SetAccessTokenLifetime(TimeSpan.FromDays(10));
 
+                options.AddDevelopmentEncryptionCertificate().AddDevelopmentSigningCertificate();
+               
                 options
                     .UseAspNetCore()
                     .DisableTransportSecurityRequirement()
