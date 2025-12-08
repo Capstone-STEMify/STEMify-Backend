@@ -119,31 +119,21 @@ class RecommendationsService:
 
         # Step 4: Generate recommendations via LLM (batched or single-call)
         if settings.RECOMMENDATIONS_ENABLE_BATCHING:
-            reports, model_name, raw_content = await self._generate_reports_batched(
+            model_name, raw_content = await self._generate_reports_batched(
                 classroom_data, request
             )
         else:
-            reports, model_name, raw_content = await self._generate_reports_single(
+            model_name, raw_content = await self._generate_reports_single(
                 classroom_data, request
             )
 
         direct_llm_response = self._try_parse_llm_response(raw_content)
         if direct_llm_response:
             return direct_llm_response
-        
-        # Filter by student_id if specified
-        if request.student_id:
-            reports = [r for r in reports if r.student_id == request.student_id]
 
-        # Map detailed domain reports -> high-level AI overview schema
-        student_overviews = self._build_student_overviews(reports)
-        overview_text = self._build_overview_text(student_overviews, is_fallback)
-        ai_insights_text = self._build_ai_insights_text(student_overviews)
-
-        return InterventionResponse(
-            overviewText=overview_text,
-            students=student_overviews,
-            aiInsightsText=ai_insights_text,
+        raise LLMResponseParseError(
+            "LLM response is not valid InterventionResponse JSON. "
+            "Please ensure the LLM returns the expected schema."
         )
 
 
@@ -466,9 +456,10 @@ class RecommendationsService:
         self,
         classroom_data: Dict[str, Any],
         request: StudentProgressRequest,
-    ) -> tuple[list[StudentInterventionReport], str, str]:
+    ) -> tuple[str, str]:
         """
         Single-call path: one LLM call for the (possibly trimmed) classroom data.
+        Returns (model_name, raw_content).
         """
         prompt_classroom_data = self._build_prompt_classroom_data(classroom_data)
         context_text = build_classroom_context(prompt_classroom_data)
@@ -509,28 +500,25 @@ class RecommendationsService:
 
         logger.info("LLM response received %s", response.content)
 
-        reports = self._parse_recommendations_from_answer(
-            response.content, prompt_classroom_data
-        )
-        return reports, response.model, response.content
+        return response.model, response.content
 
     async def _generate_reports_batched(
         self,
         classroom_data: Dict[str, Any],
         request: StudentProgressRequest,
-    ) -> tuple[list[StudentInterventionReport], str, str]:
+    ) -> tuple[str, str]:
         """
         Batched path: multiple LLM calls, each handling a subset of students.
+        Returns (last_model_name, last_raw_content).
         """
         students = classroom_data.get("students", [])
         if not students:
-            return [], settings.LLM_MODEL
+            return settings.LLM_MODEL, ""
 
         batch_size = max(1, settings.RECOMMENDATIONS_BATCH_SIZE)
         # Also respect the per-call cap to avoid exceeding prompt limits
         batch_size = min(batch_size, settings.RECOMMENDATIONS_MAX_STUDENTS_PER_CALL)
 
-        all_reports: list[StudentInterventionReport] = []
         last_model_name = settings.LLM_MODEL
         last_raw_content: str = ""
 
@@ -562,7 +550,7 @@ class RecommendationsService:
         max_parallel = max(1, settings.RECOMMENDATIONS_MAX_PARALLEL_BATCHES)
         semaphore = asyncio.Semaphore(max_parallel)
 
-        async def _run_one_batch(batch: dict[str, Any]) -> tuple[list[StudentInterventionReport], Optional[str]]:
+        async def _run_one_batch(batch: dict[str, Any]) -> tuple[Optional[str], Optional[str]]:
             async with semaphore:
                 idx = batch["index"]
                 batch_data = batch["data"]
@@ -610,10 +598,7 @@ class RecommendationsService:
                     )
                     logger.info("LLM batch response received %s", response.content)
 
-                    batch_reports = self._parse_recommendations_from_answer(
-                        response.content, batch_data
-                    )
-                    return batch_reports, response.model, response.content
+                    return response.model, response.content
                 except Exception as e:  # noqa: BLE001
                     logger.error(
                         "LLM batch call failed: %s",
@@ -628,14 +613,13 @@ class RecommendationsService:
             return_exceptions=False,
         )
 
-        for batch_reports, model_name, raw_content in results:
-            all_reports.extend(batch_reports)
+        for model_name, raw_content in results:
             if model_name:
                 last_model_name = model_name
             if raw_content:
                 last_raw_content = raw_content
 
-        return all_reports, last_model_name, last_raw_content
+        return last_model_name, last_raw_content
 
     def _try_parse_llm_response(
         self, content: str
@@ -649,158 +633,9 @@ class RecommendationsService:
     def _parse_recommendations_from_answer(
         self, answer: str, classroom_data: Dict[str, Any]
     ) -> list[StudentInterventionReport]:
-        
-        raw = answer.strip()
-        
-        # Strip Markdown code fences if present
-        if raw.startswith("```"):
-            raw = raw.strip("`")
-            if "\n" in raw:
-                first_line, rest = raw.split("\n", 1)
-                if first_line.strip().startswith("{"):
-                    raw = first_line + "\n" + rest
-                else:
-                    raw = rest
-        
-        # Find first JSON object in the text
-        json_str = raw
-        start = raw.find("{")
-        end = raw.rfind("}")
-        if start != -1 and end != -1 and end > start:
-            json_str = raw[start : end + 1]
-        
-        try:
-            data = json.loads(json_str)
-        except json.JSONDecodeError as e:
-            logger.error(
-                f"LLM output is not valid JSON: {e}. "
-                f"Raw response preview: {raw[:500]}",
-                exc_info=True,
-            )
-            raise LLMResponseParseError(
-                f"LLM response is not valid JSON: {e}. "
-                f"Response preview: {raw[:200]}"
-            ) from e
-        
-        if not isinstance(data, dict):
-            logger.error(
-                "LLM output JSON is not an object (got %s).",
-                type(data).__name__,
-            )
-            raise LLMResponseParseError(
-                f"LLM response is not a JSON object (got {type(data).__name__})"
-            )
-        
-        reports: list[StudentInterventionReport] = []
-        reports_data = data.get("reports")
-        if reports_data is not None:
-            if not isinstance(reports_data, list):
-                raise LLMResponseParseError(
-                    f"LLM response 'reports' field is not a list (got {type(reports_data).__name__})"
-                )
-            for report_data in reports_data:
-                try:
-                    metrics_data = report_data.get("progress_metrics", {})
-                    weak_topics = [
-                        WeakTopic(**topic_data)
-                        for topic_data in metrics_data.get("weak_topics", [])
-                    ]
-                    progress_metrics = StudentProgressMetrics(
-                        student_id=metrics_data.get("student_id", ""),
-                        student_name=metrics_data.get("student_name", ""),
-                        overall_progress_percentage=metrics_data.get(
-                            "overall_progress_percentage", 0.0
-                        ),
-                        average_score=metrics_data.get("average_score", 0.0),
-                        completion_rate=metrics_data.get("completion_rate", 0.0),
-                        engagement_score=metrics_data.get("engagement_score", 0.0),
-                        weak_topics=weak_topics,
-                        days_since_last_activity=metrics_data.get(
-                            "days_since_last_activity", 0
-                        ),
-                    )
-                    recommendations = []
-                    for rec_data in report_data.get("recommendations", []):
-                        try:
-                            recommendation = InterventionRecommendation(
-                                type=InterventionType(rec_data.get("type", "practice")),
-                                priority=InterventionPriority(
-                                    rec_data.get("priority", "medium")
-                                ),
-                                title=rec_data.get("title", ""),
-                                description=rec_data.get("description", ""),
-                                rationale=rec_data.get("rationale", ""),
-                                actionable_steps=rec_data.get("actionable_steps", []),
-                                expected_outcome=rec_data.get("expected_outcome", ""),
-                                related_topics=rec_data.get("related_topics", []),
-                                estimated_duration_days=rec_data.get(
-                                    "estimated_duration_days"
-                                ),
-                            )
-                            recommendations.append(recommendation)
-                        except (ValueError, KeyError):
-                            continue
-                    report = StudentInterventionReport(
-                        student_id=report_data.get("student_id", ""),
-                        student_name=report_data.get("student_name", ""),
-                        progress_metrics=progress_metrics,
-                        recommendations=recommendations,
-                        summary=report_data.get("summary", ""),
-                    )
-                    reports.append(report)
-                except (ValueError, KeyError):
-                    continue
-        
-        if not reports:
-            students_data = data.get("students") or []
-            if not isinstance(students_data, list):
-                raise LLMResponseParseError(
-                    f"LLM response has neither 'reports' nor valid 'students' list (got {type(students_data).__name__})"
-                )
-            for stu in students_data:
-                sid = stu.get("studentId", "")
-                sname = stu.get("studentName", "")
-                progress_pct = stu.get("progressPercent", 0)
-                status_text = stu.get("statusText", "")
-                intervention_text = stu.get("interventionText", "")
-                progress_metrics = StudentProgressMetrics(
-                    student_id=sid,
-                    student_name=sname,
-                    overall_progress_percentage=progress_pct,
-                    average_score=0.0,
-                    completion_rate=0.0,
-                    engagement_score=0.0,
-                    weak_topics=[],
-                    days_since_last_activity=0,
-                )
-                recommendations = []
-                if intervention_text:
-                    recommendations.append(
-                        InterventionRecommendation(
-                            type=InterventionType("practice"),
-                            priority=InterventionPriority("medium"),
-                            title="Intervention",
-                            description=intervention_text,
-                            rationale="Provided by LLM simplified schema",
-                            actionable_steps=[],
-                            expected_outcome="",
-                            related_topics=[],
-                            estimated_duration_days=None,
-                        )
-                    )
-                report = StudentInterventionReport(
-                    student_id=sid,
-                    student_name=sname,
-                    progress_metrics=progress_metrics,
-                    recommendations=recommendations,
-                    summary=status_text,
-                )
-                reports.append(report)
-        
-        if not reports:
-            raise LLMResponseParseError(
-                "No valid student reports could be parsed from LLM response. "
-                "All reports failed to parse or reports array was empty."
-            )
-        
-        return reports
+        """
+        Deprecated: the service now expects the LLM to return the final InterventionResponse schema directly.
+        """
+        raise LLMResponseParseError(
+            "Custom parsing is disabled. Ensure the LLM returns InterventionResponse JSON."
+        )
