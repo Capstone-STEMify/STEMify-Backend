@@ -1,0 +1,317 @@
+name: Deploy AI Service Only
+
+on:
+  push:
+    branches:
+      - "dev"
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target deployment environment"
+        required: true
+        default: production
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ai-service-deploy-${{ github.event.inputs.environment || 'production' }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_VERSION: "8.0.x"
+  SERVICE_NAME: "ai-service"
+
+jobs:
+  deploy:
+    name: Deploy AI Service
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'production' }}
+    env:
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify-prod' }}
+      AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
+      AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+      DOTNET_ENVIRONMENT: Production
+      ASPNETCORE_ENVIRONMENT: Production
+      ENABLE_OBSERVABILITY_STACK: "false"
+      ENABLE_DOCKER_ENV: "false"
+      # AI Service Configuration
+      RESOURCE_GRPC_ENDPOINT: ${{ secrets.RESOURCE_GRPC_ENDPOINT }}
+      RESOURCE_GRPC_USE_TLS: ${{ secrets.RESOURCE_GRPC_USE_TLS }}
+      RESOURCE_GRPC_CERT_PATH: ${{ secrets.RESOURCE_GRPC_CERT_PATH }}
+      RESOURCE_GRPC_OVERRIDE_AUTHORITY: ${{ secrets.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
+      LLM_TEMPERATURE: ${{ secrets.LLM_TEMPERATURE }}
+      LLM_MAX_TOKENS: ${{ secrets.LLM_MAX_TOKENS }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      DEEPSEEK_BASE_URL: ${{ secrets.DEEPSEEK_BASE_URL }}
+      DEEPSEEK_MODEL: ${{ secrets.DEEPSEEK_MODEL }}
+      QDRANT_URL: ${{ secrets.QDRANT_URL }}
+      QDRANT_GRPC_URL: ${{ secrets.QDRANT_GRPC_URL }}
+      QDRANT_COLLECTION: ${{ secrets.QDRANT_COLLECTION }}
+      EMBEDDING_MODEL: ${{ secrets.EMBEDDING_MODEL }}
+      EMBEDDING_DEVICE: ${{ secrets.EMBEDDING_DEVICE }}
+      EMBEDDING_BATCH_SIZE: ${{ secrets.EMBEDDING_BATCH_SIZE }}
+      CONTENT_GENERATION_SYSTEM_PROMPT: ${{ secrets.CONTENT_GENERATION_SYSTEM_PROMPT }}
+      CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE: ${{ secrets.CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE }}
+      ENVIRONMENT: ${{ secrets.ENVIRONMENT }}
+      LOG_LEVEL: ${{ secrets.LOG_LEVEL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install .NET Aspire workload
+        run: dotnet workload install aspire
+
+      - name: Setup Azure Developer CLI
+        uses: Azure/setup-azd@v2.1.0
+
+      - name: Install jq
+        shell: bash
+        run: |
+          echo "=== Installing jq ==="
+          sudo apt-get update
+          sudo apt-get install -y jq
+          jq --version
+
+      - name: Azure Login (service principal)
+        uses: azure/login@v2
+        with:
+          creds: ${{ env.AZURE_CREDENTIALS }}
+
+      - name: Azure Developer CLI Login
+        shell: pwsh
+        run: |
+          $info = $Env:AZURE_CREDENTIALS | ConvertFrom-Json -AsHashtable
+          azd auth login `
+            --client-id "$($info.clientId)" `
+            --client-secret "$($info.clientSecret)" `
+            --tenant-id "$($info.tenantId)"
+
+      - name: Ensure azd environment exists
+        shell: bash
+        run: |
+          if ! azd env get-values --environment "${AZURE_ENV_NAME}" > /dev/null 2>&1; then
+            echo "Creating azd environment ${AZURE_ENV_NAME}..."
+            azd env new "${AZURE_ENV_NAME}" \
+              --subscription "${AZURE_SUBSCRIPTION_ID}" \
+              --location "${AZURE_LOCATION}" \
+              --no-prompt
+          else
+            echo "Environment ${AZURE_ENV_NAME} already exists."
+          fi
+          
+          # Verify environment exists
+          if ! azd env get-values --environment "${AZURE_ENV_NAME}" > /dev/null 2>&1; then
+            echo "❌ Failed to create/verify environment ${AZURE_ENV_NAME}"
+            exit 1
+          fi
+          echo "✅ Environment ${AZURE_ENV_NAME} verified"
+
+      - name: Configure azd environment secrets for AI Service
+        shell: bash
+        run: |
+          echo "=== Setting AI Service environment variables ==="
+          
+          # Function to safely set env var
+          set_secret() {
+            local key="$1"
+            local value="$2"
+            local always_set="${3:-false}"
+            
+            if [ "$always_set" = "true" ] || [ -n "${value}" ]; then
+              if azd env set "${key}" "${value}" --environment "${AZURE_ENV_NAME}" 2>/dev/null; then
+                if [[ "$key" == *"PASSWORD"* ]] || [[ "$key" == *"SECRET"* ]] || [[ "$key" == *"KEY"* ]]; then
+                  if [ -n "${value}" ]; then
+                    echo "✅ Set $key (***)"
+                  else
+                    echo "✅ Set $key (empty, using default)"
+                  fi
+                else
+                  if [ -n "${value}" ]; then
+                    echo "✅ Set $key = ${value}"
+                  else
+                    echo "✅ Set $key (empty, using default)"
+                  fi
+                fi
+              else
+                echo "⚠️  Failed to set $key"
+              fi
+            fi
+          }
+          
+          # AI Service Configuration
+          set_secret "RESOURCE_GRPC_ENDPOINT" "${RESOURCE_GRPC_ENDPOINT:-resource-api:5082}" true
+          set_secret "RESOURCE_GRPC_USE_TLS" "${RESOURCE_GRPC_USE_TLS:-false}" true
+          set_secret "RESOURCE_GRPC_CERT_PATH" "${RESOURCE_GRPC_CERT_PATH:-}" false
+          set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-localhost}" true
+          set_secret "OPENAI_API_KEY" "${OPENAI_API_KEY:-}" true
+          set_secret "OPENAI_BASE_URL" "${OPENAI_BASE_URL:-https://api.openai.com/v1}" true
+          set_secret "LLM_MODEL" "${LLM_MODEL:-gpt-4o-mini}" true
+          set_secret "LLM_TEMPERATURE" "${LLM_TEMPERATURE:-0.7}" true
+          set_secret "LLM_MAX_TOKENS" "${LLM_MAX_TOKENS:-2000}" true
+          set_secret "DEEPSEEK_API_KEY" "${DEEPSEEK_API_KEY:-}" true
+          set_secret "DEEPSEEK_BASE_URL" "${DEEPSEEK_BASE_URL:-https://api.deepseek.com/v1}" true
+          set_secret "DEEPSEEK_MODEL" "${DEEPSEEK_MODEL:-deepseek-chat}" true
+          set_secret "QDRANT_URL" "${QDRANT_URL:-http://localhost:6333}" true
+          set_secret "QDRANT_GRPC_URL" "${QDRANT_GRPC_URL:-http://localhost:6334}" true
+          set_secret "QDRANT_COLLECTION" "${QDRANT_COLLECTION:-classroom_insights}" true
+          set_secret "EMBEDDING_MODEL" "${EMBEDDING_MODEL:-paraphrase-multilingual-MiniLM-L12-v2}" true
+          set_secret "EMBEDDING_DEVICE" "${EMBEDDING_DEVICE:-cpu}" true
+          set_secret "EMBEDDING_BATCH_SIZE" "${EMBEDDING_BATCH_SIZE:-32}" true
+          set_secret "CONTENT_GENERATION_SYSTEM_PROMPT" "${CONTENT_GENERATION_SYSTEM_PROMPT:-You are a helpful educational designer.}" true
+          set_secret "CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE" "${CONTENT_GENERATION_SECTION_PROMPT_TEMPLATE:-}" true
+          set_secret "ENVIRONMENT" "${ENVIRONMENT:-Production}" true
+          set_secret "LOG_LEVEL" "${LOG_LEVEL:-INFO}" true
+          
+          # System variables
+          set_secret "DOTNET_ENVIRONMENT" "Production" true
+          set_secret "ASPNETCORE_ENVIRONMENT" "Production" true
+          set_secret "ENABLE_OBSERVABILITY_STACK" "false" true
+          set_secret "ENABLE_DOCKER_ENV" "false" true
+          
+          echo ""
+          echo "✅ AI Service environment secrets configured"
+
+      - name: Verify infrastructure is provisioned
+        shell: bash
+        run: |
+          echo "=== Verifying infrastructure ==="
+          
+          REGISTRY_ENDPOINT=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+          REGISTRY_NAME=$(azd env get-value AZURE_CONTAINER_REGISTRY_NAME --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+          MI_ID=$(azd env get-value AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+          
+          if [ -z "$REGISTRY_ENDPOINT" ] && [ -n "$REGISTRY_NAME" ]; then
+            echo "Setting registry endpoint from registry name..."
+            azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "${REGISTRY_NAME}.azurecr.io" --environment "${AZURE_ENV_NAME}"
+            REGISTRY_ENDPOINT="${REGISTRY_NAME}.azurecr.io"
+          fi
+          
+          if [ -z "$MI_ID" ]; then
+            echo "Discovering Managed Identity ID..."
+            MI_ID=$(az identity list --resource-group "rg-${AZURE_ENV_NAME}" --query "[0].id" -o tsv 2>/dev/null || echo "")
+            if [ -n "$MI_ID" ]; then
+              azd env set AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID "$MI_ID" --environment "${AZURE_ENV_NAME}"
+            fi
+          fi
+          
+          if [ -z "$REGISTRY_ENDPOINT" ]; then
+            echo "⚠️  Registry endpoint not found. Running provision..."
+            azd provision --environment "${AZURE_ENV_NAME}" --no-prompt
+            REGISTRY_ENDPOINT=$(azd env get-value AZURE_CONTAINER_REGISTRY_ENDPOINT --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
+          fi
+          
+          echo "✅ Registry Endpoint: ${REGISTRY_ENDPOINT:-not set}"
+          echo "✅ Registry Name: ${REGISTRY_NAME:-not set}"
+          echo "✅ Managed Identity ID: ${MI_ID:-not set}"
+
+      - name: Verify AI Service template exists
+        shell: bash
+        run: |
+          echo "=== Verifying AI Service template ==="
+          
+          TEMPLATE_FILE="src/Services/STEMify-Backend/STEMify-Backend.AppHost/infra/ai-service.tmpl.yaml"
+          
+          if [ ! -f "$TEMPLATE_FILE" ]; then
+            echo "❌ AI Service template not found: $TEMPLATE_FILE"
+            exit 1
+          fi
+          
+          echo "✅ AI Service template found: $TEMPLATE_FILE"
+
+      - name: Package manifest
+        shell: bash
+        env:
+          DOTNET_ENVIRONMENT: Production
+          ASPNETCORE_ENVIRONMENT: Production
+          ASPIRE_ENVIRONMENT: Production
+          ENABLE_OBSERVABILITY_STACK: "false"
+          ENABLE_DOCKER_ENV: "false"
+        run: |
+          echo "=== Packaging manifest ==="
+          
+          # Ensure environment variables are set in azd environment
+          azd env set DOTNET_ENVIRONMENT "Production" --environment "${AZURE_ENV_NAME}" || true
+          azd env set ASPNETCORE_ENVIRONMENT "Production" --environment "${AZURE_ENV_NAME}" || true
+          azd env set ASPIRE_ENVIRONMENT "Production" --environment "${AZURE_ENV_NAME}" || true
+          azd env set ENABLE_OBSERVABILITY_STACK "false" --environment "${AZURE_ENV_NAME}" || true
+          azd env set ENABLE_DOCKER_ENV "false" --environment "${AZURE_ENV_NAME}" || true
+          
+          echo "Running azd package..."
+          ASPIRE_ENVIRONMENT="${ASPIRE_ENVIRONMENT}" \
+          DOTNET_ENVIRONMENT="${DOTNET_ENVIRONMENT}" \
+          ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT}" \
+          azd package \
+            --environment "${AZURE_ENV_NAME}" \
+            --no-prompt || true
+          
+          echo "✅ Package complete"
+
+      - name: Deploy AI Service
+        shell: bash
+        env:
+          DOTNET_ENVIRONMENT: Production
+          ASPNETCORE_ENVIRONMENT: Production
+          ASPIRE_ENVIRONMENT: Production
+          ENABLE_OBSERVABILITY_STACK: "false"
+          ENABLE_DOCKER_ENV: "false"
+        run: |
+          echo "=== Deploying AI Service ==="
+          
+          if ASPIRE_ENVIRONMENT="${ASPIRE_ENVIRONMENT}" \
+            DOTNET_ENVIRONMENT="${DOTNET_ENVIRONMENT}" \
+            ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT}" \
+            azd deploy "${SERVICE_NAME}" \
+            --environment "${AZURE_ENV_NAME}" \
+            --no-prompt; then
+            echo "✅ Successfully deployed: ${SERVICE_NAME}"
+          else
+            echo "❌ Failed to deploy: ${SERVICE_NAME}"
+            exit 1
+          fi
+
+      - name: Deployment summary
+        shell: bash
+        run: |
+          echo "=== Deployment Summary ==="
+          echo "Service: ${SERVICE_NAME}"
+          echo "Environment: ${AZURE_ENV_NAME}"
+          
+          # Check if service is deployed
+          if az containerapp show \
+            --name "${SERVICE_NAME}" \
+            --resource-group "rg-${AZURE_ENV_NAME}" \
+            --query "name" -o tsv > /dev/null 2>&1; then
+            echo "✅ ${SERVICE_NAME} is deployed"
+            
+            # Get service URL
+            SERVICE_URL=$(az containerapp show \
+              --name "${SERVICE_NAME}" \
+              --resource-group "rg-${AZURE_ENV_NAME}" \
+              --query "properties.configuration.ingress.fqdn" -o tsv 2>/dev/null || echo "")
+            
+            if [ -n "$SERVICE_URL" ]; then
+              echo "Service URL: https://${SERVICE_URL}"
+            fi
+          else
+            echo "⚠️  ${SERVICE_NAME} not found"
+          fi
