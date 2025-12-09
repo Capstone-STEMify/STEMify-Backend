@@ -274,12 +274,13 @@ namespace STEMifyBackend.AppHost.Extensions
             
             var aiService = builder
                 .AddUvicornApp("ai-service", "../../AIService", "app.main:app")
-                .WithHttpEndpoint(port: 8000, targetPort: 8000)
+                .WithExternalHttpEndpoints()
                 .WithHttpHealthCheck("/health")
                 .WithEnvironment("RESOURCE_GRPC_ENDPOINT", resourceGrpcEndpoint)
                 .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
                 .WithEnvironment("PYTHONUNBUFFERED", "1")
                 .WithEnvironment("PYTHONDONTWRITEBYTECODE", "1")
+                .WithEnvironment("PORT", "8000")
                 .WithEnvironment("OPENAI_API_KEY", builder.Configuration["AIService:LLM:OpenAI:ApiKey"]
                     ?? builder.Configuration["OpenAI:ApiKey"]
                     ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY")
