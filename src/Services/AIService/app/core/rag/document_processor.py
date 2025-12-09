@@ -259,7 +259,7 @@ class DocumentProcessor:
                     "attempt_id": attempt_id,
                     "student_id": student_quiz["student_id"],
                     "student_name": student["student_name"],
-                    "quiz_id": student_quiz["quiz_id"],
+                    "quiz_id": student_quiz.get("quiz_id") or student_quiz.get("id"),
                     "quiz_title": student_quiz.get("quiz_title"),
                     "attempt_number": attempt["attempt_number"],
                     "score": attempt["total_score"],
@@ -276,7 +276,7 @@ class DocumentProcessor:
                     "extraction_method": "rule_based",
                     "related_entities": {
                         "student_quiz_id": student_quiz["id"],
-                        "quiz_id": student_quiz["quiz_id"]
+                        "quiz_id": student_quiz.get("quiz_id") or student_quiz.get("id")
                     }
                 },
                 "confidence_score": 0.9,  # High confidence
@@ -402,7 +402,7 @@ class DocumentProcessor:
                         "question_content": qa.get("question_content"),
                         "student_id": student_quiz["student_id"],
                         "student_name": student["student_name"],
-                        "quiz_id": student_quiz["quiz_id"],
+                        "quiz_id": student_quiz.get("quiz_id") or student_quiz.get("id"),
                         "attempt_id": attempt_id,
                         "is_correct": qa.get("is_correct", False),
                         "score": qa.get("score", 0),
