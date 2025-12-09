@@ -42,6 +42,10 @@ properties:
           - name: RESOURCE_GRPC_OVERRIDE_AUTHORITY
             value: "{{ .Env.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}"
 {{- end }}
+{{- if .Env.CLASSROOM_GRPC_ENDPOINT }}
+          - name: CLASSROOM_GRPC_ENDPOINT
+            value: "{{ .Env.CLASSROOM_GRPC_ENDPOINT }}"
+{{- end }}
           # LLM Configuration
 {{- if .Env.OPENAI_API_KEY }}
           - name: OPENAI_API_KEY
