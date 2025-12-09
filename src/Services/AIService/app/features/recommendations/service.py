@@ -5,6 +5,7 @@ Business logic for analyzing student progress and generating intervention recomm
 
 import json
 import logging
+import re
 import asyncio
 from typing import Dict, Any, Optional, List
 
@@ -463,7 +464,7 @@ class RecommendationsService:
         """
         prompt_classroom_data = self._build_prompt_classroom_data(classroom_data)
         context_text = build_classroom_context(prompt_classroom_data)
-        prompt = build_intervention_prompt(context_text)
+        prompt = build_intervention_prompt(context_text, lang=request.lang or "vi")
 
         logger.info(
             "Generating intervention recommendations via LLM (single call)",
@@ -556,7 +557,7 @@ class RecommendationsService:
                 batch_data = batch["data"]
 
                 context_text = build_classroom_context(batch_data)
-                prompt = build_intervention_prompt(context_text)
+                prompt = build_intervention_prompt(context_text, lang=request.lang or "vi")
 
                 logger.info(
                     "Generating intervention recommendations via LLM (batch)",
@@ -624,10 +625,65 @@ class RecommendationsService:
     def _try_parse_llm_response(
         self, content: str
     ) -> Optional[InterventionResponse]:
+        content = content.strip()
+        
+        markdown_start = re.search(r'```(?:json)?\s*', content)
+        if markdown_start:
+            start_pos = markdown_start.end()
+            markdown_end = content.find('```', start_pos)
+            if markdown_end != -1:
+                # Extract content between markdown markers
+                json_content = content[start_pos:markdown_end].strip()
+                # Find balanced braces in the extracted content
+                brace_start = json_content.find('{')
+                if brace_start != -1:
+                    brace_count = 0
+                    brace_end = brace_start
+                    for i in range(brace_start, len(json_content)):
+                        if json_content[i] == '{':
+                            brace_count += 1
+                        elif json_content[i] == '}':
+                            brace_count -= 1
+                            if brace_count == 0:
+                                brace_end = i
+                                json_str = json_content[brace_start:brace_end + 1]
+                                break
+                    else:
+                        json_str = None
+                else:
+                    json_str = None
+            else:
+                json_str = None
+        else:
+            json_str = None
+        
+        # If not found in markdown, try to find JSON object directly (match balanced braces)
+        if not json_str:
+            brace_start = content.find('{')
+            if brace_start != -1:
+                brace_count = 0
+                brace_end = brace_start
+                for i in range(brace_start, len(content)):
+                    if content[i] == '{':
+                        brace_count += 1
+                    elif content[i] == '}':
+                        brace_count -= 1
+                        if brace_count == 0:
+                            brace_end = i
+                            break
+                if brace_count == 0:
+                    json_str = content[brace_start:brace_end + 1]
+                else:
+                    json_str = content
+            else:
+                json_str = content
+        
         try:
-            data = json.loads(content)
+            data = json.loads(json_str)
             return InterventionResponse.model_validate(data)
-        except Exception:
+        except Exception as e:
+            logger.warning(f"Failed to parse LLM response: {e}")
+            logger.debug(f"Response content: {content[:500]}")
             return None
 
     def _parse_recommendations_from_answer(

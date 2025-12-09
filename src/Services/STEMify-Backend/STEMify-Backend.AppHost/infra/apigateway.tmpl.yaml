@@ -58,7 +58,7 @@ properties:
           - name: ReverseProxy__Clusters__resourceCluster__Destinations__d1__Address
             value: https://resource-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ReverseProxy__Clusters__aiCluster__Destinations__d1__Address
-            value: https://ai-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: https://ai-service.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ReverseProxy__Clusters__emulatorCluster__Destinations__d1__Address
             value: https://emulator-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: RedisConfig__Host

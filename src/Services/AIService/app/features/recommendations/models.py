@@ -51,6 +51,9 @@ class StudentProgressRequest(BaseModel):
         le=90,
         description="Number of days to look back for analysis (default: 7 days).",
     )
+    lang: Optional[str] = Field(
+        default="vi",
+        )
 
 
 class WeakTopic(BaseModel):
@@ -125,7 +128,7 @@ class StudentOverview(BaseModel):
     """
 
     studentId: str = Field(..., description="Student identifier")
-    progressPercent: int = Field(..., ge=0, le=100, description="Overall progress percentage (0-100)")
+    progressPercent: float = Field(..., ge=0.0, le=100.0, description="Overall progress percentage (0-100)")
     currentStatus: str = Field(..., description="High-level status label (e.g., AtRisk, Good)")
     statusText: str = Field(..., description="Natural language explanation of the student's status")
     currentSection: Optional[StudentCurrentSection] = Field(

@@ -128,7 +128,7 @@ properties:
           - type: Liveness
             httpGet:
               path: /health
-              port: {{ targetPortOrDefault 8080 }}
+              port: {{ targetPortOrDefault 8000 }}
             initialDelaySeconds: 30
             periodSeconds: 10
             timeoutSeconds: 5
@@ -136,7 +136,7 @@ properties:
           - type: Readiness
             httpGet:
               path: /health
-              port: {{ targetPortOrDefault 8080 }}
+              port: {{ targetPortOrDefault 8000 }}
             initialDelaySeconds: 10
             periodSeconds: 5
             timeoutSeconds: 3
