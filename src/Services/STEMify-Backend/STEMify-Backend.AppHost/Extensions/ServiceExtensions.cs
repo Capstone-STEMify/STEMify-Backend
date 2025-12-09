@@ -274,8 +274,7 @@ namespace STEMifyBackend.AppHost.Extensions
             
             var aiService = builder
                 .AddUvicornApp("ai-service", "../../AIService", "app.main:app")
-                .WithHttpEndpoint(port: 8000, targetPort: 8000, name: "http")
-                .WithExternalHttpEndpoints()
+                .WithHttpEndpoint(port: 8000, targetPort: 8000)
                 .WithHttpHealthCheck("/health")
                 .WithEnvironment("RESOURCE_GRPC_ENDPOINT", resourceGrpcEndpoint)
                 .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
