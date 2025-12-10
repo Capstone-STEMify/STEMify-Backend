@@ -39,12 +39,12 @@ jobs:
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG8 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH8 }}
             check_path: src/Services/OrderService
-          - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG9 }}
-            path: ${{ vars.DOCKERHUB_DOCKERFILEPATH9 }}
-            check_path: src/Services/CartService
-          - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG10 }}
-            path: ${{ vars.DOCKERHUB_DOCKERFILEPATH10 }}
-            check_path: src/Services/PaymentService
+          # - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG9 }}
+          #   path: ${{ vars.DOCKERHUB_DOCKERFILEPATH9 }}
+          #   check_path: src/Services/CartService
+          # - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG10 }}
+          #   path: ${{ vars.DOCKERHUB_DOCKERFILEPATH10 }}
+          #   check_path: src/Services/PaymentService
           - name: ${{ vars.DOCKERHUB_USERNAME }}/${{ vars.DOCKERHUB_REPONAME }}:${{ vars.DOCKERHUB_REPOTAG11 }}
             path: ${{ vars.DOCKERHUB_DOCKERFILEPATH11 }}
             check_path: src/Services/EmulatorService

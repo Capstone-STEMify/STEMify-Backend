@@ -86,7 +86,7 @@ COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/pytho
 COPY --from=builder /usr/local/bin /usr/local/bin
 
 # Copy application code
-COPY app ./app
+COPY src/Services/AIService/app ./app
 # COPY proto ./proto
 
 # Create non-root user
