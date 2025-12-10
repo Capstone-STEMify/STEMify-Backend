@@ -3,7 +3,7 @@ name: Azure Continuous Deployment (Aspire) - Optimized
 on:
   push:
     branches:
-      - "main"
+      - "dev"
     paths-ignore:
       - "docs/**"
       - "*.md"
@@ -75,6 +75,7 @@ jobs:
       ENABLE_DOCKER_ENV: "false"
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
       PGADMIN_PASSWORD: ${{ secrets.PGADMIN_PASSWORD }}
+      MICROBIT_APP: ${{ secrets.MICROBIT_APP || 'http://localhost:3001' }}
       RABBITMQ_URL: ${{ secrets.RABBITMQ_URL }}
       CLIENT_APP_URL: ${{ secrets.CLIENT_APP_URL }}
       CLOUDINARY_CLOUDNAME: ${{ secrets.CLOUDINARY_CLOUDNAME }}
@@ -83,6 +84,7 @@ jobs:
       SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
       SENDGRID_FROM_EMAIL: ${{ secrets.SENDGRID_FROM_EMAIL }}
       SENDGRID_FROM_NAME: ${{ secrets.SENDGRID_FROM_NAME }}
+      PDFLAYER_API_KEY: ${{ secrets.PDFLAYER_API_KEY }}
       REDIS_HOST: ${{ secrets.REDIS_HOST }}
       REDIS_PORT: ${{ secrets.REDIS_PORT }}
       REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
@@ -97,6 +99,9 @@ jobs:
       OPENIDDICT_API_CLIENT_SECRET: ${{ secrets.OPENIDDICT_API_CLIENT_SECRET }}
       OPENIDDICT_FORCE_RECREATE_CLIENTS: ${{ secrets.OPENIDDICT_FORCE_RECREATE_CLIENTS }}
       OPENIDDICT_DISABLE_HTTPS: ${{ secrets.OPENIDDICT_DISABLE_HTTPS }}
+      KEYVAULT_URL: ${{ secrets.KEYVAULT_URL }}
+      KEYVAULT_CERT_NAME: ${{ secrets.KEYVAULT_CERT_NAME }}
+      IDENTITY_CLIENT_ID: ${{ secrets.IDENTITY_CLIENT_ID }}
       IDENTITY_EMAIL_SMTP_SERVER: ${{ secrets.IDENTITY_EMAIL_SMTP_SERVER }}
       IDENTITY_EMAIL_PORT: ${{ secrets.IDENTITY_EMAIL_PORT }}
       IDENTITY_EMAIL_USERNAME: ${{ secrets.IDENTITY_EMAIL_USERNAME }}
@@ -120,6 +125,7 @@ jobs:
       RESOURCE_GRPC_USE_TLS: ${{ secrets.RESOURCE_GRPC_USE_TLS }}
       RESOURCE_GRPC_CERT_PATH: ${{ secrets.RESOURCE_GRPC_CERT_PATH }}
       RESOURCE_GRPC_OVERRIDE_AUTHORITY: ${{ secrets.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}
+      CLASSROOM_GRPC_ENDPOINT: ${{ secrets.CLASSROOM_GRPC_ENDPOINT }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
       LLM_MODEL: ${{ secrets.LLM_MODEL }}
@@ -193,6 +199,7 @@ jobs:
           
           set_secret "POSTGRES_PASSWORD" "${POSTGRES_PASSWORD}"
           set_secret "PGADMIN_PASSWORD" "${PGADMIN_PASSWORD}"
+          set_secret "MICROBIT_APP" "${MICROBIT_APP:-http://localhost:3001}"
           set_secret "RABBITMQ_URL" "${RABBITMQ_URL}"
           set_secret "CLOUDINARY_CLOUDNAME" "${CLOUDINARY_CLOUDNAME}"
           set_secret "CLOUDINARY_APIKEY" "${CLOUDINARY_APIKEY}"
@@ -202,6 +209,7 @@ jobs:
           set_secret "SENDGRID_APIKEY" "${SENDGRID_API_KEY}"
           set_secret "SENDGRID_FROMEMAIL" "${SENDGRID_FROM_EMAIL}"
           set_secret "SENDGRID_FROMNAME" "${SENDGRID_FROM_NAME}"
+          set_secret "PDFLAYER_API_KEY" "${PDFLAYER_API_KEY}"
           set_secret "REDIS_HOST" "${REDIS_HOST:-localhost}"
           set_secret "REDIS_PORT" "${REDIS_PORT:-6379}"
           set_secret "REDIS_PASSWORD" "${REDIS_PASSWORD}"
@@ -217,6 +225,9 @@ jobs:
           set_secret "OPENIDDICT_API_CLIENT_SECRET" "${OPENIDDICT_API_CLIENT_SECRET}"
           set_secret "OPENIDDICT_FORCE_RECREATE_CLIENTS" "${OPENIDDICT_FORCE_RECREATE_CLIENTS:-true}"
           set_secret "OPENIDDICT_DISABLE_HTTPS" "${OPENIDDICT_DISABLE_HTTPS:-true}"
+          set_secret "KEYVAULT_URL" "${KEYVAULT_URL}"
+          set_secret "KEYVAULT_CERT_NAME" "${KEYVAULT_CERT_NAME}"
+          set_secret "IDENTITY_CLIENT_ID" "${IDENTITY_CLIENT_ID}"
           set_secret "IDENTITY_EMAIL_SMTP_SERVER" "${IDENTITY_EMAIL_SMTP_SERVER}"
           set_secret "IDENTITY_EMAIL_PORT" "${IDENTITY_EMAIL_PORT}"
           set_secret "IDENTITY_EMAIL_USERNAME" "${IDENTITY_EMAIL_USERNAME}"
@@ -239,6 +250,7 @@ jobs:
           set_secret "RESOURCE_GRPC_USE_TLS" "${RESOURCE_GRPC_USE_TLS:-false}"
           set_secret "RESOURCE_GRPC_CERT_PATH" "${RESOURCE_GRPC_CERT_PATH:-}" true
           set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-localhost}" true
+          set_secret "CLASSROOM_GRPC_ENDPOINT" "${CLASSROOM_GRPC_ENDPOINT:-classroom-api.${AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN}}"
           set_secret "OPENAI_API_KEY" "${OPENAI_API_KEY}"
           set_secret "OPENAI_BASE_URL" "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
           set_secret "LLM_MODEL" "${LLM_MODEL:-gpt-4o-mini}"
