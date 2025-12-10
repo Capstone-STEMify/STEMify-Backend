@@ -51,7 +51,7 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
                 var organizationUserInfo = await _userClient.GetOrganizationUserByIdAsync(Guid.Parse(cs.StudentId), cancellationToken);
                 var student = new UserModel
                 {
-                    UserId = organizationUserInfo.UserId,
+                    UserId = organizationUserInfo.OrganizationUserId,
                     Email = organizationUserInfo.Email,
                     Name = organizationUserInfo.FullName
                 };
@@ -62,7 +62,7 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
             var classroomResponseModel = classroom.ToClassroomModel();
             classroomResponseModel.Teacher = new UserModel
             {
-                UserId = teacher.UserId,
+                UserId = teacher.OrganizationUserId,
                 Email = teacher.Email,
                 Name = teacher.FullName
             };
