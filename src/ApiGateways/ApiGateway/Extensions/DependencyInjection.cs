@@ -2,10 +2,30 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 
+using System.IdentityModel.Tokens.Jwt;
+
 namespace ApiGateway.Extensions
 {
     public static class DependencyInjection
     {
+        private static bool TryGetKidFromToken(string token, out string? kid)
+        {
+            kid = null;
+            try
+            {
+                var handler = new JwtSecurityTokenHandler();
+                if (handler.CanReadToken(token))
+                {
+                    var jwt = handler.ReadJwtToken(token);
+                    kid = jwt.Header.Kid;
+                    return !string.IsNullOrEmpty(kid);
+                }
+            }
+            catch
+            {
+            }
+            return false;
+        }
         public static IServiceCollection AddApiServices(
             this IServiceCollection services,
             IConfiguration config
@@ -65,6 +85,8 @@ namespace ApiGateway.Extensions
                     options.TokenValidationParameters.NameClaimType = "username";
                     options.TokenValidationParameters.RoleClaimType = "platform_role";
                     options.TokenValidationParameters.ValidIssuer = config["Issuer"];
+                    options.RefreshOnIssuerKeyNotFound = true;
+                    options.MetadataAddress = $"{config["IdentityServiceUrl"]}/.well-known/openid-configuration";
                     
                     options.RefreshInterval = TimeSpan.FromHours(1);
                     options.AutomaticRefreshInterval = TimeSpan.FromHours(1);
@@ -75,10 +97,28 @@ namespace ApiGateway.Extensions
                         {
                             var logger = context.HttpContext.RequestServices
                                 .GetService<ILogger<JwtBearerEvents>>();
+                            
+                            var exception = context.Exception;
+                            var token = context.Request.Headers["Authorization"].ToString()
+                                .Replace("Bearer ", "", StringComparison.OrdinalIgnoreCase);
+                            
                             logger?.LogWarning(
-                                "JWT Authentication failed: {Error}",
-                                context.Exception.Message
+                                "JWT Authentication failed: {Error}. Token has kid: {HasKid}, TokenValidationParameters keys: {KeyCount}",
+                                exception.Message,
+                                !string.IsNullOrEmpty(token) && TryGetKidFromToken(token, out _),
+                                context.Options.TokenValidationParameters?.IssuerSigningKeys?.Count() ?? 0
                             );
+                            
+
+                            if (exception is SecurityTokenSignatureKeyNotFoundException sigEx)
+                            {
+                                logger?.LogError(
+                                    "Signature key not found. Token kid: {Kid}, Available keys: {KeyCount}",
+                                    TryGetKidFromToken(token, out var kid) ? kid : "NONE",
+                                    context.Options.TokenValidationParameters?.IssuerSigningKeys?.Count() ?? 0
+                                );
+                            }
+                            
                             return Task.CompletedTask;
                         },
                         OnTokenValidated = context =>

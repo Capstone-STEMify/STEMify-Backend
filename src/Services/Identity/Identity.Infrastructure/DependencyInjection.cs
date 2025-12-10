@@ -1,18 +1,21 @@
-﻿using Identity.Application.Common.Interfaces;
+﻿using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
+using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Grpc;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Interfaces.Services;
 using Identity.Application.Extensions;
 using Identity.Application.Services;
 using Identity.Domain.Entities;
+using Identity.Infrastructure.BackgroundServices;
+using Identity.Infrastructure.BackgroundServices.Consumers;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Data.Seeders;
 using Identity.Infrastructure.Grpc;
 using Identity.Infrastructure.Identity;
 using Identity.Infrastructure.Repositories;
 using Identity.Infrastructure.Services;
-using Identity.Infrastructure.BackgroundServices;
-using Identity.Infrastructure.BackgroundServices.Consumers;
+using Infrastructure.Extensions;
 using MassTransit;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
@@ -20,15 +23,13 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Shared.Protos.Order;
 using Sieve.Services;
+using System.Security.Cryptography.X509Certificates;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 using IdentityIEmailService = Identity.Application.Common.Interfaces.Services.IEmailService;
-using Infrastructure.Extensions;
-using Shared.Protos.Order;
-using System.Threading.Tasks.Sources;
 
 namespace Identity.Infrastructure;
 
@@ -43,6 +44,13 @@ public static class DependencyInjection
         bool enableConsumers = true
     )
     {
+        var isProduction = string.Equals(
+            configuration["DOTNET_ENVIRONMENT"]
+            ?? configuration["ASPNETCORE_ENVIRONMENT"],
+            "Production",
+            StringComparison.OrdinalIgnoreCase
+        );
+
         // Ensure DbContext is registered before Infrastructure services
         // This is critical for IdentityUnitOfWork dependency injection
         EnsureDbContextRegistered(services, configuration);
@@ -102,6 +110,7 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
+
         // OpenIddict Configuration
         services
             .AddOpenIddict()
@@ -122,7 +131,8 @@ public static class DependencyInjection
                     .SetTokenEndpointUris("/connect/token")
                     .SetUserInfoEndpointUris("/connect/userinfo")
                     .SetEndSessionEndpointUris("/connect/logout")
-                    .SetIntrospectionEndpointUris("/connect/introspect");
+                    .SetIntrospectionEndpointUris("/connect/introspect")
+                    .SetConfigurationEndpointUris("/.well-known/openid-configuration");
 
                 options
                     .AllowAuthorizationCodeFlow()
@@ -130,14 +140,53 @@ public static class DependencyInjection
                     .AllowRefreshTokenFlow()
                     .AllowPasswordFlow();
 
-                options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles, Scopes.OfflineAccess );
+                options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles, Scopes.OfflineAccess);
                 options.IgnoreScopePermissions();
                 options.RequireProofKeyForCodeExchange();
 
                 options.SetAccessTokenLifetime(TimeSpan.FromDays(10));
 
-                options.AddDevelopmentEncryptionCertificate().AddDevelopmentSigningCertificate();
-               
+                if (isProduction)
+                {
+                    var signingCertificate = LoadCertificateFromKeyVault(configuration);
+                    signingCertificate ??= LoadCertificateFromBase64(
+                        configuration,
+                        "OpenIddict:SigningCertificate:Base64",
+                        "OpenIddict:SigningCertificate:Password",
+                        isProduction
+                    );
+
+                    var encryptionCertificate = LoadCertificateFromBase64(
+                        configuration,
+                        "OpenIddict:EncryptionCertificate:Base64",
+                        "OpenIddict:EncryptionCertificate:Password",
+                        isProduction
+                    );
+
+                    if (signingCertificate is not null)
+                    {
+                        options.AddSigningCertificate(signingCertificate);
+                    }
+                    else
+                    {
+                        options.AddDevelopmentSigningCertificate();
+                    }
+
+                    if (encryptionCertificate is not null)
+                    {
+                        options.AddEncryptionCertificate(encryptionCertificate);
+                    }
+                    else
+                    {
+                        options.AddDevelopmentEncryptionCertificate();
+                    }
+                }
+                else
+                {
+                    options.AddDevelopmentSigningCertificate();
+                    options.AddDevelopmentEncryptionCertificate();
+                }
+
                 options
                     .UseAspNetCore()
                     .DisableTransportSecurityRequirement()
@@ -199,7 +248,7 @@ public static class DependencyInjection
         services.AddScoped<IOpenIddictService, OpenIddictService>();
         services.AddScoped<IAuthorizationProcessingService, AuthorizationProcessingService>();
         services.AddScoped<ITokenExchangeService, TokenExchangeService>();
-        services.AddScoped<IInvitationEmailService,InvitationEmailService>();
+        services.AddScoped<IInvitationEmailService, InvitationEmailService>();
         services.AddScoped<IOrganizationUserLicenseProjectionService, OrganizationUserLicenseProjectionService>();
 
         // External Authentication Services
@@ -248,20 +297,20 @@ public static class DependencyInjection
         services.AddScoped<ICsvParserService, CsvParserService>();
 
         // MassTransit Configuration for Event-Driven Architecture
-       if (enableConsumers)
+        if (enableConsumers)
         {
             AddMassTransitConfiguration(services, configuration, enableConsumers);
         }
 
         // Background Services
-       if (enableConsumers)
+        if (enableConsumers)
         {
             services.AddHostedService<ExpiredInvitationCleanupService>();
         }
-        
+
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
         services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
-       services.AddPollyResilience(configuration);
+        services.AddPollyResilience(configuration);
 
         // gRPC Clients
         AddGrpcClients(services, configuration);
@@ -275,13 +324,13 @@ public static class DependencyInjection
     {
         services.AddMassTransit(x =>
         {
-         
+
             if (enableConsumers)
             {
                 x.AddConsumer<BulkInviteRequestedEventConsumer>();
                 x.AddConsumer<InvitationAcceptedEventConsumer>();
                 x.AddConsumer<BulkImportJobCompletedEventConsumer>();
-                
+
                 x.AddConsumer<LicenseAssignmentActivatedEventConsumer>();
                 x.AddConsumer<LicenseAssignmentRevokedEventConsumer>();
                 x.AddConsumer<LicenseAssignmentCreatedEventConsumer>();
@@ -435,6 +484,84 @@ public static class DependencyInjection
         });
     }
 
+    private static X509Certificate2? LoadCertificateFromBase64(
+        IConfiguration configuration,
+        string base64Key,
+        string? passwordKey,
+        bool requireProduction
+    )
+    {
+        if (requireProduction)
+        {
+            var env = configuration["DOTNET_ENVIRONMENT"] ?? configuration["ASPNETCORE_ENVIRONMENT"];
+            if (!string.Equals(env, "Production", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+        }
+
+        var base64 = configuration[base64Key];
+        if (string.IsNullOrWhiteSpace(base64))
+        {
+            return null;
+        }
+
+        try
+        {
+            var rawData = Convert.FromBase64String(base64);
+            var password = string.IsNullOrWhiteSpace(passwordKey) ? null : configuration[passwordKey];
+
+            return new X509Certificate2(
+                rawData,
+                password,
+                X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.EphemeralKeySet
+            );
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static X509Certificate2? LoadCertificateFromKeyVault(IConfiguration configuration)
+    {
+        var kvUrl = configuration["KeyVaultUrl"];
+        var kvCertName = configuration["KeyVaultCertName"];
+
+        if (string.IsNullOrWhiteSpace(kvUrl) || string.IsNullOrWhiteSpace(kvCertName))
+        {
+            return null;
+        }
+
+        try
+        {
+            var credential = new DefaultAzureCredential(
+    new DefaultAzureCredentialOptions
+    {
+        ManagedIdentityClientId = configuration["IdentityClientId"]
+    });
+            var secretClient = new SecretClient(new Uri(kvUrl), credential);
+
+            using var loggerFactory = LoggerFactory.Create(builder => builder.AddSimpleConsole());
+            var logger = loggerFactory.CreateLogger("Identity.Infrastructure.DependencyInjection");
+            logger.LogWarning("Fetching signing certificate from Key Vault secret {SecretName}", kvCertName);
+
+            var secret = secretClient.GetSecretAsync(kvCertName).GetAwaiter().GetResult();
+
+            var pfxBytes = Convert.FromBase64String(secret.Value.Value);
+            logger.LogWarning("Loaded signing certificate from Key Vault secret {SecretName}", kvCertName);
+
+            return new X509Certificate2(
+                pfxBytes,
+                (string?)null,
+                X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.EphemeralKeySet
+            );
+        }
+        catch
+        {
+            return null;
+        }
+    }
     private static void AddGrpcClients(IServiceCollection services, IConfiguration configuration)
     {
         var orderServiceAddress = configuration["GrpcServices:OrderService:Address"]

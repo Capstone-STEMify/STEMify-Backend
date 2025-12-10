@@ -112,16 +112,15 @@ builder
     .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.Authority = builder.Configuration["OpenIddict:Authority"]; // URL của Identity.Web
-        options.Audience = "stemify-api"; // Match với scope trong OpenIddict
-        options.RequireHttpsMetadata = false; // Set true trong production
+        options.Authority = builder.Configuration["OpenIddict:Authority"]; 
+        options.Audience = "stemify-api"; 
 
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateIssuer = true,
+            ValidateIssuer = false,
             ValidateAudience = false, 
             ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
+            ValidateIssuerSigningKey = false,
             ClockSkew = TimeSpan.FromMinutes(5),
             NameClaimType = "name",
             RoleClaimType = "role",

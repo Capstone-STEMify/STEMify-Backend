@@ -431,7 +431,7 @@ public class Program
                     {
                         logger.LogError(
                             ex,
-                            "🔥 Resource API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.",
+                            "Resource API - Database initialization failed after {MaxRetries} attempts. Service will start but data may not be available.",
                             maxRetries
                         );
                     }
@@ -443,7 +443,7 @@ public class Program
         {
             try
             {
-                logger.LogInformation("🔌 Testing PostgreSQL server and Resource database...");
+                logger.LogInformation("Testing PostgreSQL server and Resource database...");
 
                 // Get connection string and parse it
                 var connectionString = context.Database.GetConnectionString();
