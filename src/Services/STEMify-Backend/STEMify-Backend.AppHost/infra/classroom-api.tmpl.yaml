@@ -47,9 +47,9 @@ properties:
           - name: ConnectionStrings__stemifyclassroom
             secretRef: connectionstrings--stemifyclassroom
           - name: GrpcResourceUrl
+            value: http://resource-api:5082
           - name: IdentityServiceUrl
             value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
-            value: http://resource-api:5082
           - name: GrpcIdentityUrl
             value: http://identity-api:5083
           - name: GrpcOrderUrl
