@@ -357,6 +357,11 @@ jobs:
           set_secret "OPENIDDICT_FORCE_RECREATE_CLIENTS" "${OPENIDDICT_FORCE_RECREATE_CLIENTS:-true}" false true
           set_secret "OPENIDDICT_DISABLE_HTTPS" "${OPENIDDICT_DISABLE_HTTPS:-true}" false true
           
+          # Key Vault & Identity Client
+          set_secret "KEYVAULT_URL" "${KEYVAULT_URL:-}" false false
+          set_secret "KEYVAULT_CERT_NAME" "${KEYVAULT_CERT_NAME:-}" false false
+          set_secret "IDENTITY_CLIENT_ID" "${IDENTITY_CLIENT_ID:-}" false false
+          
           # Identity Email Settings (optional, for identity services)
           set_secret "IDENTITY_EMAIL_SMTP_SERVER" "${IDENTITY_EMAIL_SMTP_SERVER:-}" false false
           set_secret "IDENTITY_EMAIL_PORT" "${IDENTITY_EMAIL_PORT:-}" false false
