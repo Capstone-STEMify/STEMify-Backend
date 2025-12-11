@@ -184,42 +184,58 @@ jobs:
             --location "${AZURE_LOCATION}" \
             --no-prompt || true
 
-      - name: Clean azd deployment state and remove observability stack env vars
+      - name: List and inspect template files
         shell: bash
         run: |
-          echo "=== Cleaning azd deployment state and removing observability stack references ==="
+          echo "=== Listing and inspecting template files ==="
           
-          # Remove deployment state files
-          if [ -d ".azure/${AZURE_ENV_NAME}/.state" ]; then
-            echo "Removing .azure/${AZURE_ENV_NAME}/.state directory..."
-            rm -rf ".azure/${AZURE_ENV_NAME}/.state" || true
+          TEMPLATE_DIR="src/Services/STEMify-Backend/STEMify-Backend.AppHost/infra"
+          
+          if [ ! -d "$TEMPLATE_DIR" ]; then
+            echo "❌ Template directory not found: $TEMPLATE_DIR"
+            exit 1
           fi
           
-          # Remove old manifest files
-          if [ -d ".azure/${AZURE_ENV_NAME}" ]; then
-            echo "Removing old manifest files..."
-            find ".azure/${AZURE_ENV_NAME}" -name "*.json" -type f -delete 2>/dev/null || true
-          fi
-          
-          # Remove observability stack env vars
-          echo "Removing observability stack environment variables..."
-          OBSERVABILITY_VARS=(
-            "SERVICE_ALERTMANAGER_VOLUME_BM0_NAME"
-            "SERVICE_PROMETHEUS_VOLUME_BM0_NAME"
-            "SERVICE_GRAFANA_VOLUME_BM0_NAME"
-            "SERVICE_OTELCOLLECTOR_VOLUME_BM0_NAME"
-            "SERVICE_ALERTMANAGER_IMAGE_NAME"
-            "SERVICE_PROMETHEUS_IMAGE_NAME"
-            "SERVICE_GRAFANA_IMAGE_NAME"
-            "SERVICE_OTELCOLLECTOR_IMAGE_NAME"
-          )
-          
-          for var in "${OBSERVABILITY_VARS[@]}"; do
-            echo "Removing: $var"
-            azd env unset "$var" --environment "${AZURE_ENV_NAME}" 2>/dev/null || true
+          echo ""
+          echo "Template files found:"
+          find "$TEMPLATE_DIR" -name "*.tmpl.yaml" -type f | while read -r template; do
+            echo "  - $(basename "$template")"
           done
           
-          echo "✅ Cleanup complete"
+          echo ""
+          echo "=== Checking for observability stack references ==="
+          OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
+          
+          for service in "${OBSERVABILITY_SERVICES[@]}"; do
+            echo ""
+            echo "Checking for references to: $service"
+            if grep -r -i "$service" "$TEMPLATE_DIR" --include="*.tmpl.yaml" 2>/dev/null; then
+              echo "  ⚠️  Found references to $service in templates"
+            else
+              echo "  ✅ No references to $service found"
+            fi
+          done
+          
+          echo ""
+          echo "=== Sample template content (first 50 lines of each) ==="
+          find "$TEMPLATE_DIR" -name "*.tmpl.yaml" -type f | while read -r template; do
+            echo ""
+            echo "--- $(basename "$template") ---"
+            head -50 "$template" || true
+            echo "..."
+          done
+          
+          echo ""
+          echo "=== Checking .azure state directory ==="
+          if [ -d ".azure/${AZURE_ENV_NAME}/.state" ]; then
+            echo "State directory exists. Contents:"
+            find ".azure/${AZURE_ENV_NAME}/.state" -type f | head -20
+          else
+            echo "No state directory found"
+          fi
+          
+          echo ""
+          echo "✅ Template inspection complete"
 
       - name: Configure azd environment secrets
         shell: bash
@@ -320,6 +336,75 @@ jobs:
           azd provision \
             --environment "${AZURE_ENV_NAME}" \
             --no-prompt
+
+      - name: Generate manifest before deployment
+        shell: bash
+        env:
+          DOTNET_ENVIRONMENT: Production
+          ASPNETCORE_ENVIRONMENT: Production
+          ASPIRE_ENVIRONMENT: Production
+          ENABLE_OBSERVABILITY_STACK: "false"
+          ENABLE_DOCKER_ENV: "false"
+        run: |
+          echo "=== Generating manifest before deployment ==="
+          
+          MANIFEST_PROJECT_DIR="src/Services/STEMify-Backend/STEMify-Backend.AppHost"
+          MANIFEST_OUTPUT_DIR="${MANIFEST_PROJECT_DIR}/.azure/${AZURE_ENV_NAME}"
+          MANIFEST_OUTPUT_PATH="${MANIFEST_OUTPUT_DIR}/manifest.json"
+          AZD_MANIFEST_DIR=".azure/${AZURE_ENV_NAME}"
+          
+          mkdir -p "${MANIFEST_OUTPUT_DIR}"
+          mkdir -p "${AZD_MANIFEST_DIR}"
+          
+          pushd "${MANIFEST_PROJECT_DIR}" > /dev/null
+          dotnet run \
+            --project STEMify-Backend.AppHost.csproj \
+            --publisher manifest \
+            --output-path ".azure/${AZURE_ENV_NAME}/manifest.json" \
+            -- \
+            --environment Production
+          popd > /dev/null
+          
+          if [ ! -f "${MANIFEST_OUTPUT_PATH}" ]; then
+            echo "❌ Manifest generation failed"
+            exit 1
+          fi
+          
+          # Copy to standard azd location
+          cp "${MANIFEST_OUTPUT_PATH}" "${AZD_MANIFEST_DIR}/manifest.json"
+          echo "✅ Manifest generated at ${AZD_MANIFEST_DIR}/manifest.json"
+          
+          # Inspect manifest
+          if command -v jq &> /dev/null && [ -f "${AZD_MANIFEST_DIR}/manifest.json" ]; then
+            echo ""
+            echo "=== Manifest contents ==="
+            RESOURCE_COUNT=$(jq '.resources | length' "${AZD_MANIFEST_DIR}/manifest.json" 2>/dev/null || echo "0")
+            echo "Total resources: $RESOURCE_COUNT"
+            
+            echo ""
+            echo "Resources in manifest:"
+            jq -r '.resources | to_entries[] | "  - \(.key) (\(.value.type))"' "${AZD_MANIFEST_DIR}/manifest.json" 2>/dev/null || true
+            
+            # Check for observability services and remove them
+            echo ""
+            echo "=== Checking for observability services in manifest ==="
+            OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
+            MANIFEST_MODIFIED=false
+            for service in "${OBSERVABILITY_SERVICES[@]}"; do
+              if jq -e ".resources.${service}" "${AZD_MANIFEST_DIR}/manifest.json" > /dev/null 2>&1; then
+                echo "  ⚠️  Found $service in manifest - removing..."
+                jq "del(.resources.${service})" "${AZD_MANIFEST_DIR}/manifest.json" > "${AZD_MANIFEST_DIR}/manifest.json.tmp" && \
+                mv "${AZD_MANIFEST_DIR}/manifest.json.tmp" "${AZD_MANIFEST_DIR}/manifest.json"
+                MANIFEST_MODIFIED=true
+              else
+                echo "  ✅ $service not in manifest"
+              fi
+            done
+            
+            if [ "$MANIFEST_MODIFIED" = true ]; then
+              echo "✅ Manifest updated (observability services removed)"
+            fi
+          fi
 
       - name: Deploy application
         shell: bash
