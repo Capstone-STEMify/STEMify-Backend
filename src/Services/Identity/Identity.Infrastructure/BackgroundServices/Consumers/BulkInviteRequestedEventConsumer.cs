@@ -7,13 +7,13 @@ using Identity.Application.Dtos.Grpc;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
 using Identity.Domain.Events;
+using Identity.Domain.Services;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Identity.Application.Common.Interfaces.Grpc;
-using System.Text.RegularExpressions;
 using GroupEntity = Identity.Domain.Entities.Group;
 
 namespace Identity.Infrastructure.BackgroundServices.Consumers;
@@ -95,7 +95,8 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             @event.OrganizationId,
             context.CancellationToken);
 
-        var organizationCode = BuildOrganizationCodePrefix(
+        // Use domain service to build organization code prefix
+        var organizationCode = GroupCodeBuilder.BuildOrganizationCodePrefix(
             organizationDetails?.Code,
             @event.OrganizationId);
 
@@ -553,7 +554,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         if (string.IsNullOrWhiteSpace(requestedGroupCode))
             return null;
 
-        var finalCode = BuildFullGroupCode(organizationCode, requestedGroupCode);
+        var finalCode = GroupCodeBuilder.BuildFullGroupCode(organizationCode, requestedGroupCode, organizationId);
         if (groupCache.TryGetValue(finalCode, out var cachedGroup))
             return cachedGroup;
 
@@ -582,12 +583,14 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             finalName = finalCode;
         }
 
-        var newGroup = GroupEntity.Create(
+        // Use domain factory method that applies code building rules
+        var newGroup = GroupEntity.CreateWithCode(
             organizationId,
             finalName,
             requestedBy,
+            organizationCode,
+            requestedGroupCode,
             description: null,
-            code: finalCode,
             grade: grade);
 
         await _groupRepository.AddAsync(newGroup, cancellationToken);
@@ -595,52 +598,6 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         return newGroup;
     }
 
-    private static string BuildOrganizationCodePrefix(string? organizationCode, int organizationId)
-    {
-        var sanitized = SanitizeCodeSegment(organizationCode);
-        if (string.IsNullOrEmpty(sanitized))
-        {
-            sanitized = $"ORG{organizationId}";
-        }
-
-        return sanitized;
-    }
-
-    private static string BuildFullGroupCode(string organizationCode, string groupSegment)
-    {
-        var orgCode = SanitizeCodeSegment(organizationCode);
-        if (string.IsNullOrEmpty(orgCode))
-        {
-            orgCode = "ORG";
-        }
-
-        var groupCode = SanitizeCodeSegment(groupSegment);
-        if (string.IsNullOrEmpty(groupCode))
-        {
-            groupCode = "DEFAULT";
-        }
-
-        const int maxGroupCodeLength = 50;
-        var maxSegmentLength = Math.Max(1, maxGroupCodeLength - orgCode.Length - 1);
-        if (groupCode.Length > maxSegmentLength)
-        {
-            groupCode = groupCode[..maxSegmentLength];
-        }
-
-        return $"{orgCode}_{groupCode}";
-    }
-
-    private static string SanitizeCodeSegment(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return string.Empty;
-        }
-
-        var trimmed = value.Trim();
-        var cleaned = Regex.Replace(trimmed, @"[^A-Za-z0-9_-]", string.Empty);
-        return cleaned.ToUpperInvariant();
-    }
 
 }
 

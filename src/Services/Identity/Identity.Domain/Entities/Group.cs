@@ -1,6 +1,7 @@
 using Identity.Domain.Common;
 using Identity.Domain.Enums;
 using Identity.Domain.Events;
+using Identity.Domain.Services;
 
 namespace Identity.Domain.Entities;
 
@@ -34,6 +35,7 @@ public class Group : BaseEntity<int>
 
     private Group() { } 
 
+
     public static Group Create(
         int organizationId,
         string name,
@@ -55,6 +57,43 @@ public class Group : BaseEntity<int>
             Name = name.Trim(),
             Description = !string.IsNullOrWhiteSpace(description) ? description.Trim() : null,
             Code = !string.IsNullOrWhiteSpace(code) ? code.Trim() : null,
+            Grade = grade,
+            Status = GroupStatus.Active,
+            CreatedByUserId = createdByUserId,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+
+        // group.AddDomainEvent(new GroupCreatedEvent(...));
+
+        return group;
+    }
+
+
+    public static Group CreateWithCode(
+        int organizationId,
+        string name,
+        Guid createdByUserId,
+        string? organizationCode,
+        string? groupSegment,
+        string? description = null,
+        GroupGrade? grade = null)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Group name cannot be empty", nameof(name));
+
+        if (organizationId <= 0)
+            throw new ArgumentException("Organization ID must be greater than zero", nameof(organizationId));
+
+        var fullCode = GroupCodeBuilder.BuildFullGroupCode(organizationCode, groupSegment, organizationId);
+
+        var group = new Group
+        {
+            Id = 0, 
+            OrganizationId = organizationId,
+            Name = name.Trim(),
+            Description = !string.IsNullOrWhiteSpace(description) ? description.Trim() : null,
+            Code = fullCode,
             Grade = grade,
             Status = GroupStatus.Active,
             CreatedByUserId = createdByUserId,
