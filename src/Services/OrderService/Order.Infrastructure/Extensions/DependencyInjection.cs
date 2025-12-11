@@ -80,6 +80,7 @@ namespace Order.Infrastructure.Extensions
             services.AddConfiguredGrpcClient<GrpcClassroom.GrpcClassroomClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcCertificate.GrpcCertificateClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcQuizAttempt.GrpcQuizAttemptClient>(grpcClassroomUrl);
+            services.AddConfiguredGrpcClient<GrpcAssignmentAttempt.GrpcAssignmentAttemptClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcCurriculumEnrollment.GrpcCurriculumEnrollmentClient>(grpcClassroomUrl);
             services.AddConfiguredGrpcClient<GrpcCourseEnrollment.GrpcCourseEnrollmentClient>(grpcClassroomUrl);
 
@@ -99,6 +100,7 @@ namespace Order.Infrastructure.Extensions
             services.AddScoped<IGrpcCourseEnrollmentClient, GrpcCourseEnrollmentClient>();
             services.AddScoped<IGrpcCertificateClient, GrpcCertificateClient>();
             services.AddScoped<IGrpcQuizAttemptClient, GrpcQuizAttemptClient>();
+            services.AddScoped<IGrpcAssignmentAttemptClient, GrpcAssignmentAttemptClient>();
             // Register repositories
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IContractRepository, ContractRepository>();
