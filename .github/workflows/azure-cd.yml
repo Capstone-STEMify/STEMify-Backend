@@ -134,6 +134,7 @@ jobs:
       RESOURCE_GRPC_CERT_PATH: ${{ secrets.RESOURCE_GRPC_CERT_PATH }}
       RESOURCE_GRPC_OVERRIDE_AUTHORITY: ${{ secrets.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}
       CLASSROOM_GRPC_ENDPOINT: ${{ secrets.CLASSROOM_GRPC_ENDPOINT }}
+      CLASSROOM_GRPC_USE_TLS: ${{ secrets.CLASSROOM_GRPC_USE_TLS }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
       LLM_MODEL: ${{ secrets.LLM_MODEL }}
@@ -392,6 +393,7 @@ jobs:
           set_secret "RESOURCE_GRPC_CERT_PATH" "${RESOURCE_GRPC_CERT_PATH:-}" false false
           set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-}" false true
           set_secret "CLASSROOM_GRPC_ENDPOINT" "${CLASSROOM_GRPC_ENDPOINT:-classroom-api.${AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN}}" false true
+          set_secret "CLASSROOM_GRPC_USE_TLS" "${CLASSROOM_GRPC_USE_TLS:-false}" false true
           set_secret "OPENAI_API_KEY" "${OPENAI_API_KEY:-}" false true
           set_secret "OPENAI_BASE_URL" "${OPENAI_BASE_URL:-https://api.openai.com/v1}" false true
           set_secret "LLM_MODEL" "${LLM_MODEL:-gpt-4o-mini}" false true

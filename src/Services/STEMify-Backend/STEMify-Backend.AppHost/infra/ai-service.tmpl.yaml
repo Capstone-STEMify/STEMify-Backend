@@ -26,6 +26,10 @@ properties:
             value: "1"
           - name: PYTHONDONTWRITEBYTECODE
             value: "1"
+{{- if .Env.CLASSROOM_GRPC_USE_TLS }}
+          - name: CLASSROOM_GRPC_USE_TLS
+            value: "{{ .Env.CLASSROOM_GRPC_USE_TLS }}"
+{{- end }}
 {{- if .Env.RESOURCE_GRPC_ENDPOINT }}
           - name: RESOURCE_GRPC_ENDPOINT
             value: "{{ .Env.RESOURCE_GRPC_ENDPOINT }}"
