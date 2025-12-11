@@ -24,6 +24,6 @@ namespace Order.Application.Models
         public int TotalEnrollments { get; set; }
         public int CompletedEnrollments { get; set; }
         public double TotalScore { get; set; }
-        public int QuizAttemptCount { get; set; }
+        public int TotalAttemptCount { get; set; }
     }
 }

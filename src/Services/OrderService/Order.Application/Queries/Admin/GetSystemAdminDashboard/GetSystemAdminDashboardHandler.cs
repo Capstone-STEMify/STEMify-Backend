@@ -114,7 +114,7 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
             // Get all subscription orders in period
             var subscriptionOrders = await _unitOfWork.OrganizationSubscriptionOrders
                 .FindAsync(
-                    predicate: x => x.CreatedDate >= startOffset && x.CreatedDate < endOffset,
+                    predicate: x => x.StartDate >= startOffset && x.StartDate < endOffset,
                     cancellationToken: cancellationToken);
 
             var subscriptionOrderIds = subscriptionOrders.Select(x => x.Id).ToList();
@@ -239,13 +239,17 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                 })
                 .ToList();
 
-            return new SystemAdminSubscriptionStats
+            var response = new SystemAdminSubscriptionStats
             {
                 TotalSubscriptions = subscriptionOrders.Count(),
                 ActiveSubscriptions = activeSubscriptions.Count,
                 ExpiredSubscriptions = expiredSubscriptions.Count,
                 TotalRevenue = subscriptionOrders.Sum(x => (double)x.NetAmount)
             };
+
+            response.ByPlan.AddRange(byPlan);
+
+            return response;
         }
 
         private SystemAdminEnrollmentStats CalculateEnrollmentStats(
@@ -330,7 +334,7 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                         TotalEnrollments = 0,
                         CompletedEnrollments = 0,
                         TotalScore = 0,
-                        QuizAttemptCount = 0
+                        TotalAttemptCount = 0
                     };
                 }
 
@@ -349,10 +353,11 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                 courseStats[courseId].CompletedEnrollments += enrollmentsResponse.Items
                     .Count(x => x.Status == "Completed");
 
-                // Get quiz attempts for average score
+                // Get quiz and assignment attempts for all students in this classroom
                 var studentIds = classroomDetail.Students.Select(s => s.Id).ToList();
                 foreach (var studentId in studentIds)
                 {
+                    // Get quiz attempts
                     var quizAttemptsRequest = new GetQuizAttemptParams
                     {
                         PageNumber = 1,
@@ -364,7 +369,23 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
 
                     var quizAttemptsResponse = await _quizAttemptClient.GetPagedQuizAttempts(quizAttemptsRequest);
                     courseStats[courseId].TotalScore += quizAttemptsResponse.Items.Sum(x => x.TotalScore);
-                    courseStats[courseId].QuizAttemptCount += quizAttemptsResponse.Items.Count;
+                    courseStats[courseId].TotalAttemptCount += quizAttemptsResponse.Items.Count;
+
+                    // Get assignment attempts
+                    var assignmentAttemptsRequest = new GetAssignmentAttemptParams
+                    {
+                        PageNumber = 1,
+                        PageSize = 1000,
+                        StudentId = studentId,
+                        FromDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(periodStart.ToUniversalTime()),
+                        ToDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(periodEnd.ToUniversalTime()),
+                        ClassroomId = classroom.Id
+                    };
+
+                    var assignmentAttemptsResponse = await _assignmentAttemptClient.GetPagedAssignmentAttempts(assignmentAttemptsRequest);
+
+                    courseStats[courseId].TotalScore += assignmentAttemptsResponse.Items.Sum(x => x.TotalScore);
+                    courseStats[courseId].TotalAttemptCount += assignmentAttemptsResponse.Items.Count;
                 }
             }
 
@@ -379,8 +400,8 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                     CompletionRate = stats.TotalEnrollments > 0
                         ? (double)stats.CompletedEnrollments / stats.TotalEnrollments * 100
                         : 0,
-                    AverageScore = stats.QuizAttemptCount > 0
-                        ? stats.TotalScore / stats.QuizAttemptCount
+                    AverageScore = stats.TotalAttemptCount > 0
+                        ? stats.TotalScore / stats.TotalAttemptCount
                         : 0,
                     TotalClassrooms = stats.TotalClassrooms
                 })
