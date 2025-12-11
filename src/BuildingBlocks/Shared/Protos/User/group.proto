@@ -47,6 +47,12 @@ service GrpcGroup {
             body: "*"
         };
     }
+    rpc CreateGroupWithStudents (CreateGroupWithStudentsRequest) returns (GroupResponse) {
+        option (google.api.http) = {
+            post: "/api/organizations/{organization_id}/groups/with-students"
+            body: "*"
+        };
+    }
 }
 
 enum GroupStatus {
@@ -163,5 +169,15 @@ message RemoveStudentsFromGroupRequest {
 
 message RemoveStudentsFromGroupResponse {
     bool is_success = 1;
+}
+
+message CreateGroupWithStudentsRequest {
+    int32 organization_id = 1;
+    string name = 2;
+    string code = 3;
+    int32 grade = 4;
+    google.protobuf.StringValue description = 5;
+    string created_by_user_id = 6;
+    repeated string student_ids = 7; 
 }
 

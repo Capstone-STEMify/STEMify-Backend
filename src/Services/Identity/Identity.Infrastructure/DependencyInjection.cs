@@ -634,7 +634,7 @@ public static class DependencyInjection
 
             try
             {
-                var secret = secretClient.GetSecretAsync(kvCertName).GetAwaiter().GetResult();
+                var secret = secretClient.GetSecret(kvCertName);
 
                 var pfxBytes = Convert.FromBase64String(secret.Value.Value);
                 logger.LogWarning("Loaded signing certificate from Key Vault secret {SecretName}", kvCertName);
@@ -649,7 +649,6 @@ public static class DependencyInjection
             {
                 logger.LogError(
                     ex,
-                    "Access denied (403) to Key Vault. This usually means:\n" +
                     "1. The Managed Identity Client ID '{ClientId}' is incorrect, OR\n" +
                     "2. The Managed Identity doesn't have 'Key Vault Secrets User' role on the Key Vault.\n" +
                     "Error details: {ErrorCode} - {Message}\n" +

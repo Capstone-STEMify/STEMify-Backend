@@ -13,5 +13,8 @@ public class GetOrganizationUsersByOrganizationIdQuery : IRequest<PagedResult<Or
     public bool GroupByUser { get; set; } = true; 
     public string Role { get; set; } = string.Empty;
     public string SubscriptionOrderId { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public string Search { get; set; } = string.Empty;
+    public int? GroupId { get; set; }
 }
 

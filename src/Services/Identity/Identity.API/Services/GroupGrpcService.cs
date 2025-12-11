@@ -1,6 +1,7 @@
 using Grpc.Core;
 using Identity.Application.Groups.Commands.AddStudentsToGroup;
 using Identity.Application.Groups.Commands.CreateGroup;
+using Identity.Application.Groups.Commands.CreateGroupWithStudents;
 using Identity.Application.Groups.Commands.DeleteGroup;
 using Identity.Application.Groups.Commands.RemoveStudentsFromGroup;
 using Identity.Application.Groups.Commands.UpdateGroup;
@@ -302,6 +303,71 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
         return new RemoveStudentsFromGroupResponse
         {
             IsSuccess = result
+        };
+    }
+
+    public override async Task<GroupResponse> CreateGroupWithStudents(
+        CreateGroupWithStudentsRequest request,
+        ServerCallContext context)
+    {
+        if (request.OrganizationId <= 0)
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "OrganizationId must be greater than zero."));
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Name))
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "Group name is required."));
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Code))
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "Group code is required."));
+        }
+
+        if (!Guid.TryParse(request.CreatedByUserId, out var createdByUserId))
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "Invalid CreatedByUserId format."));
+        }
+
+        var studentIds = new List<Guid>();
+        if (request.StudentIds != null && request.StudentIds.Count > 0)
+        {
+            studentIds = request.StudentIds
+                .Where(id => Guid.TryParse(id, out _))
+                .Select(Guid.Parse)
+                .ToList();
+
+            if (studentIds.Count != request.StudentIds.Count)
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "Some student IDs have invalid format."));
+            }
+        }
+
+        var command = new CreateGroupWithStudentsCommand
+        {
+            OrganizationId = request.OrganizationId,
+            Name = request.Name,
+            Code = request.Code,
+            Grade = request.Grade > 0 ? request.Grade : null,
+            Description = request.Description,
+            CreatedByUserId = createdByUserId,
+            StudentIds = studentIds
+        };
+
+        var result = await _mediator.Send(command, context.CancellationToken);
+
+        return new GroupResponse
+        {
+            Id = result.Id,
+            OrganizationId = result.OrganizationId,
+            Name = result.Name,
+            Description = result.Description,
+            Code = result.Code,
+            Status = result.Status.ToString(),
+            CreatedByUserId = result.CreatedByUserId.ToString(),
+            CreatedAt = result.CreatedAt.ToString("O"),
+            UpdatedAt = result.UpdatedAt.ToString("O")
         };
     }
 }

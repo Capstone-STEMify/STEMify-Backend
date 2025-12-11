@@ -283,57 +283,57 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                     }
                     else
                     {
-                        // User exists - ensure it's in Pending status if not active
-                        if (user.Status != UserStatus.Active && user.Status != UserStatus.Pending)
-                        {
-                            _logger.LogWarning(
-                                "User {UserId} exists but with status {Status}. Skipping invitation.",
-                                user.Id, user.Status);
-                            successCount++;
-                            success = true;
-                            continue;
-                        }
-                        _logger.LogDebug(
-                            "User {UserId} already exists for {Email} (Job: {JobId})",
-                            user.Id, row.Email, job.Id);
+                        // // User exists - ensure it's in Pending status if not active
+                        // if (user.Status != UserStatus.Active && user.Status != UserStatus.Pending)
+                        // {
+                        //     _logger.LogWarning(
+                        //         "User {UserId} exists but with status {Status}. Skipping invitation.",
+                        //         user.Id, user.Status);
+                        //     successCount++;
+                        //     success = true;
+                        //     continue;
+                        // }
+                        // _logger.LogDebug(
+                        //     "User {UserId} already exists for {Email} (Job: {JobId})",
+                        //     user.Id, row.Email, job.Id);
                     }
 
-                    var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
-                        user.Id,
-                        organizationId,
-                        cancellationToken);
+                var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
+                    user.Id,
+                    organizationId,
+                    cancellationToken);
 
-                    var licenseType = string.IsNullOrEmpty(row.LicenseType) ? row.Role.ToString() : row.LicenseType;
+                var licenseType = string.IsNullOrEmpty(row.LicenseType) ? row.Role.ToString() : row.LicenseType;
 
-                    OrganizationUser orgUser;
-                    if (existingOrgUser != null)
-                    {
-                        orgUser = existingOrgUser;
+                OrganizationUser orgUser;
+                if (existingOrgUser != null)
+                {
+                    orgUser = existingOrgUser;
 
-                        _logger.LogInformation(
-                            "Reusing existing OrganizationUser {OrgUserId} for UserId {UserId} in Organization {OrganizationId} to reserve license for subscription {SubscriptionOrderId}.",
-                            orgUser.Id, user.Id, organizationId, subscriptionOrderIdToUse);
-                    }
-                    else
-                    {
-                        orgUser = OrganizationUser.CreatePending(
-                            organizationId: organizationId,
-                            userId: user.Id,
-                            organizationRole: row.Role,
-                            licenseType: licenseType,
-                            licenseAssignmentId: null,
-                            subscriptionOrderId: subscriptionOrderIdToUse);
+                    _logger.LogInformation(
+                        "Reusing existing OrganizationUser {OrgUserId} for UserId {UserId} in Organization {OrganizationId} to reserve license for subscription {SubscriptionOrderId}.",
+                        orgUser.Id, user.Id, organizationId, subscriptionOrderIdToUse);
+                }
+                else
+                {
+                    orgUser = OrganizationUser.CreatePending(
+                        organizationId: organizationId,
+                        userId: user.Id,
+                        organizationRole: row.Role,
+                        licenseType: licenseType,
+                        licenseAssignmentId: null,
+                        subscriptionOrderId: subscriptionOrderIdToUse);
 
-                        await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
-                        await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    }
+                    await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
+                    await _unitOfWork.SaveChangesAsync(cancellationToken);
+                }
 
-                    var licenseResult = await _orderLicenseService.ReserveLicenseAsync(
-                        organizationId,
-                        orgUser.Id.ToString(),
-                        licenseType,
-                        subscriptionOrderIdToUse,
-                        cancellationToken);
+                var licenseResult = await _orderLicenseService.ReserveLicenseAsync(
+                    organizationId,
+                    orgUser.Id.ToString(),
+                    licenseType,
+                    subscriptionOrderIdToUse,
+                    cancellationToken);
 
                     if (!licenseResult.Success)
                     {
@@ -341,20 +341,24 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                             $"Failed to reserve license: {licenseResult.ErrorMessage}");
                     }
 
-                    var targetGroup = await GetOrCreateGroupAsync(
-                        row.GroupCode,
-                        row.GroupName,
-                        row.Grade,
-                        organizationCode,
-                        organizationId,
-                        requestedBy,
-                        groupCache,
-                        cancellationToken);
+                // Always ensure group assignment is created/updated when a group code is provided
+                var targetGroup = await GetOrCreateGroupAsync(
+                    row.GroupCode,
+                    row.GroupName,
+                    row.Grade,
+                    organizationCode,
+                    organizationId,
+                    requestedBy,
+                    groupCache,
+                    cancellationToken);
 
-                    if (targetGroup != null)
+                if (targetGroup != null)
+                {
+                    if (orgUser.GroupId != targetGroup.Id)
                     {
                         orgUser.AssignToGroup(targetGroup);
                     }
+                }
 
                     // orgUser is already persisted before license reservation to ensure
                     // license events can be correctly projected to the read model.

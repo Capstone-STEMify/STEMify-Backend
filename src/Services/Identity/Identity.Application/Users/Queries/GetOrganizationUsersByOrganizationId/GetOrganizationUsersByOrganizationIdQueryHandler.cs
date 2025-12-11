@@ -57,7 +57,31 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
             request.ActiveOnly,
             cancellationToken);
 
-  if (!string.IsNullOrWhiteSpace(request.Role))
+        if (!string.IsNullOrWhiteSpace(request.Status))
+        {
+            if (Enum.TryParse<UserStatus>(request.Status, ignoreCase: true, out var statusFilter))
+            {
+                organizationUsers = organizationUsers
+                    .Where(ou => ou.User != null && ou.User.Status == statusFilter)
+                    .ToList();
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var searchTerm = request.Search.Trim().ToLower();
+            organizationUsers = organizationUsers
+                .Where(ou => ou.User != null && (
+                    (ou.User.Email != null && ou.User.Email.ToLower().Contains(searchTerm)) ||
+                    (ou.User.UserName != null && ou.User.UserName.ToLower().Contains(searchTerm)) ||
+                    (ou.User.FullName != null && ou.User.FullName.ToLower().Contains(searchTerm)) ||
+                    (ou.User.FirstName != null && ou.User.FirstName.ToLower().Contains(searchTerm)) ||
+                    (ou.User.LastName != null && ou.User.LastName.ToLower().Contains(searchTerm))
+                ))
+                .ToList();
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Role))
         {
             if (Enum.TryParse<OrganizationRole>(request.Role, ignoreCase: true, out var roleFilter))
             {
@@ -65,6 +89,13 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                     .Where(ou => ou.OrganizationRole == roleFilter)
                     .ToList();
             }
+        }
+
+        if (request.GroupId.HasValue && request.GroupId.Value > 0)
+        {
+            organizationUsers = organizationUsers
+                .Where(ou => ou.GroupId == request.GroupId.Value)
+                .ToList();
         }
         
         var licenseProjections = await _licenseReadRepository.GetByOrganizationIdAsync(
