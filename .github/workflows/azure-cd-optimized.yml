@@ -184,6 +184,43 @@ jobs:
             --location "${AZURE_LOCATION}" \
             --no-prompt || true
 
+      - name: Clean azd deployment state and remove observability stack env vars
+        shell: bash
+        run: |
+          echo "=== Cleaning azd deployment state and removing observability stack references ==="
+          
+          # Remove deployment state files
+          if [ -d ".azure/${AZURE_ENV_NAME}/.state" ]; then
+            echo "Removing .azure/${AZURE_ENV_NAME}/.state directory..."
+            rm -rf ".azure/${AZURE_ENV_NAME}/.state" || true
+          fi
+          
+          # Remove old manifest files
+          if [ -d ".azure/${AZURE_ENV_NAME}" ]; then
+            echo "Removing old manifest files..."
+            find ".azure/${AZURE_ENV_NAME}" -name "*.json" -type f -delete 2>/dev/null || true
+          fi
+          
+          # Remove observability stack env vars
+          echo "Removing observability stack environment variables..."
+          OBSERVABILITY_VARS=(
+            "SERVICE_ALERTMANAGER_VOLUME_BM0_NAME"
+            "SERVICE_PROMETHEUS_VOLUME_BM0_NAME"
+            "SERVICE_GRAFANA_VOLUME_BM0_NAME"
+            "SERVICE_OTELCOLLECTOR_VOLUME_BM0_NAME"
+            "SERVICE_ALERTMANAGER_IMAGE_NAME"
+            "SERVICE_PROMETHEUS_IMAGE_NAME"
+            "SERVICE_GRAFANA_IMAGE_NAME"
+            "SERVICE_OTELCOLLECTOR_IMAGE_NAME"
+          )
+          
+          for var in "${OBSERVABILITY_VARS[@]}"; do
+            echo "Removing: $var"
+            azd env unset "$var" --environment "${AZURE_ENV_NAME}" 2>/dev/null || true
+          done
+          
+          echo "✅ Cleanup complete"
+
       - name: Configure azd environment secrets
         shell: bash
         run: |
