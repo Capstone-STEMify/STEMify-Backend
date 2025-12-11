@@ -126,6 +126,7 @@ jobs:
       RESOURCE_GRPC_CERT_PATH: ${{ secrets.RESOURCE_GRPC_CERT_PATH }}
       RESOURCE_GRPC_OVERRIDE_AUTHORITY: ${{ secrets.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}
       CLASSROOM_GRPC_ENDPOINT: ${{ secrets.CLASSROOM_GRPC_ENDPOINT }}
+      CLASSROOM_GRPC_USE_TLS: ${{ secrets.CLASSROOM_GRPC_USE_TLS }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
       LLM_MODEL: ${{ secrets.LLM_MODEL }}
@@ -304,6 +305,7 @@ jobs:
           set_secret "RESOURCE_GRPC_CERT_PATH" "${RESOURCE_GRPC_CERT_PATH:-}" true
           set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-localhost}" true
           set_secret "CLASSROOM_GRPC_ENDPOINT" "${CLASSROOM_GRPC_ENDPOINT:-classroom-api.${AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN}}"
+          set_secret "CLASSROOM_GRPC_USE_TLS" "${CLASSROOM_GRPC_USE_TLS:-false}"
           set_secret "OPENAI_API_KEY" "${OPENAI_API_KEY}"
           set_secret "OPENAI_BASE_URL" "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
           set_secret "LLM_MODEL" "${LLM_MODEL:-gpt-4o-mini}"
@@ -405,6 +407,70 @@ jobs:
               echo "✅ Manifest updated (observability services removed)"
             fi
           fi
+
+      - name: Clean state and regenerate templates
+        shell: bash
+        env:
+          DOTNET_ENVIRONMENT: Production
+          ASPNETCORE_ENVIRONMENT: Production
+          ASPIRE_ENVIRONMENT: Production
+          ENABLE_OBSERVABILITY_STACK: "false"
+          ENABLE_DOCKER_ENV: "false"
+        run: |
+          echo "=== Cleaning state and regenerating templates ==="
+          
+          # Remove state directory to force fresh deployment
+          if [ -d ".azure/${AZURE_ENV_NAME}/.state" ]; then
+            echo "Removing .azure/${AZURE_ENV_NAME}/.state directory..."
+            rm -rf ".azure/${AZURE_ENV_NAME}/.state" || true
+            echo "✅ State directory removed"
+          else
+            echo "No state directory found"
+          fi
+          
+          # Remove old generated templates
+          if [ -d ".azure/${AZURE_ENV_NAME}/infra" ]; then
+            echo "Removing old generated templates..."
+            rm -rf ".azure/${AZURE_ENV_NAME}/infra" || true
+            echo "✅ Old templates removed"
+          fi
+          
+          # Run azd package to regenerate templates from manifest
+          echo ""
+          echo "Running azd package to regenerate templates from manifest..."
+          ASPIRE_ENVIRONMENT="${ASPIRE_ENVIRONMENT}" \
+          DOTNET_ENVIRONMENT="${DOTNET_ENVIRONMENT}" \
+          ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT}" \
+          azd package \
+            --environment "${AZURE_ENV_NAME}" \
+            --no-prompt || {
+            echo "⚠️  azd package failed, but continuing..."
+          }
+          
+          # Verify templates were generated
+          if [ -d ".azure/${AZURE_ENV_NAME}/infra" ]; then
+            echo ""
+            echo "Generated templates:"
+            find ".azure/${AZURE_ENV_NAME}/infra" -name "*.tmpl.yaml" -type f | while read -r template; do
+              echo "  - $(basename "$template")"
+            done
+            
+            # Check for observability services in generated templates
+            echo ""
+            echo "Checking for observability services in generated templates..."
+            OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
+            for service in "${OBSERVABILITY_SERVICES[@]}"; do
+              if find ".azure/${AZURE_ENV_NAME}/infra" -name "*${service}*.tmpl.yaml" -type f | grep -q .; then
+                echo "  ⚠️  Found template for $service - removing..."
+                find ".azure/${AZURE_ENV_NAME}/infra" -name "*${service}*.tmpl.yaml" -type f -delete
+              else
+                echo "  ✅ No template for $service"
+              fi
+            done
+          fi
+          
+          echo ""
+          echo "✅ Template regeneration complete"
 
       - name: Deploy application
         shell: bash
