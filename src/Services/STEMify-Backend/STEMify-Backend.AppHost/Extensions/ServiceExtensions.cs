@@ -272,26 +272,26 @@ namespace STEMifyBackend.AppHost.Extensions
             var resourceGrpcPort = builder.Configuration["ResourceApi:GrpcPort"] ?? "5082";
             var resourceGrpcEndpoint = $"localhost:{resourceGrpcPort}";
             
-            var aiService = builder
-                .AddUvicornApp("ai-service", "../../AIService", "app.main:app")
-                .WithExternalHttpEndpoints()
-                .WithHttpHealthCheck("/health")
-                .WithEnvironment("RESOURCE_GRPC_ENDPOINT", resourceGrpcEndpoint)
-                .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
-                .WithEnvironment("PYTHONUNBUFFERED", "1")
-                .WithEnvironment("PYTHONDONTWRITEBYTECODE", "1")
-                .WithEnvironment("PORT", "8000")
-                .WithEnvironment("OPENAI_API_KEY", builder.Configuration["AIService:LLM:OpenAI:ApiKey"]
-                    ?? builder.Configuration["OpenAI:ApiKey"]
-                    ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY")
-                    ?? "")
-                .WithEnvironment("DEEPSEEK_API_KEY", builder.Configuration["AIService:LLM:DeepSeek:ApiKey"]
-                    ?? builder.Configuration["DeepSeek:ApiKey"]
-                    ?? Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY")
-                    ?? "")
-                .WithReference(resourceApiService)
-                .WaitFor(resourceApiService);
-            ConfigureObservability(aiService);
+            //var aiService = builder
+            //    .AddUvicornApp("ai-service", "../../AIService", "app.main:app")
+            //    .WithExternalHttpEndpoints()
+            //    .WithHttpHealthCheck("/health")
+            //    .WithEnvironment("RESOURCE_GRPC_ENDPOINT", resourceGrpcEndpoint)
+            //    .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
+            //    .WithEnvironment("PYTHONUNBUFFERED", "1")
+            //    .WithEnvironment("PYTHONDONTWRITEBYTECODE", "1")
+            //    .WithEnvironment("PORT", "8000")
+            //    .WithEnvironment("OPENAI_API_KEY", builder.Configuration["AIService:LLM:OpenAI:ApiKey"]
+            //        ?? builder.Configuration["OpenAI:ApiKey"]
+            //        ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY")
+            //        ?? "")
+            //    .WithEnvironment("DEEPSEEK_API_KEY", builder.Configuration["AIService:LLM:DeepSeek:ApiKey"]
+            //        ?? builder.Configuration["DeepSeek:ApiKey"]
+            //        ?? Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY")
+            //        ?? "")
+            //    .WithReference(resourceApiService)
+            //    .WaitFor(resourceApiService);
+            //ConfigureObservability(aiService);
 
             var apiGateway = builder
                 .AddProject<Projects.ApiGateway>("apigateway")
@@ -309,7 +309,7 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WaitFor(productApiService)
                 .WaitFor(orderApiService)
                 .WaitFor(emulatorApiService)
-                .WaitFor(aiService)
+                //.WaitFor(aiService)
                 ;
             ConfigureObservability(apiGateway);
 
