@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+using System.IO;
 using System.Security.Claims;
 using System.Text.Json;
 using Identity.Application.Common.Interfaces;
@@ -127,7 +129,20 @@ public class AuthorizationController : ControllerBase
         var authorizations = new List<object>();
         var subject = await _userManager.GetUserIdAsync(user);
         var client = await _applicationManager.GetIdAsync(application);
-        var scopes = request.GetScopes();
+        var requestedScopes = request.GetScopes().ToList();
+        
+       if (!requestedScopes.Contains(Scopes.OpenId))
+        {
+            requestedScopes.Add(Scopes.OpenId);
+            _logger.LogInformation(
+                "Added 'openid' scope to authorization request for client {ClientId} (required for ID tokens)",
+                request.ClientId
+            );
+        }
+        
+        var scopes = requestedScopes.ToImmutableArray();
+        
+       
 
         await foreach (
             var authorization in _authorizationManager.FindAsync(
@@ -428,13 +443,16 @@ public class AuthorizationController : ControllerBase
 
             // Set destinations for the claims
             var newPrincipal = new ClaimsPrincipal(identity);
-            newPrincipal.SetScopes(principal.GetScopes());
+            var tokenScopes = principal.GetScopes();
+            newPrincipal.SetScopes(tokenScopes);
             newPrincipal.SetResources(principal.GetResources());
 
             foreach (var claim in newPrincipal.Claims)
             {
                 claim.SetDestinations(GetDestinations(claim, newPrincipal));
             }
+
+            
 
             // Step 25: Return tokens (OpenIddict generates automatically)
             return SignIn(newPrincipal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);

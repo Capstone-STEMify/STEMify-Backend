@@ -154,18 +154,13 @@ public class AccountController : Controller
     {
         await _signInManager.SignOutAsync();
 
-        Response.Cookies.Append(
-            ".AspNetCore.Identity.Application",
-            "",
-            new CookieOptions
-            {
-                Expires = DateTimeOffset.UnixEpoch,
-                SameSite = SameSiteMode.None,
-                Secure = true,
-                HttpOnly = true,
-                Path = "/",
-            }
-        );
+        Response.Cookies.Delete(".AspNetCore.Identity.Application",
+             new CookieOptions
+             {
+                 SameSite = SameSiteMode.None,
+                 Secure = true,
+                 Path = "/"
+             });
 
         if (mode == "redirect")
         {
