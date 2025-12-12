@@ -84,11 +84,20 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
             }
         }
 
-        if (request.GroupId.HasValue && request.GroupId.Value > 0)
+        if (request.GroupId.HasValue)
         {
-            organizationUsers = organizationUsers
-                .Where(ou => ou.GroupId == request.GroupId.Value)
-                .ToList();
+            if (request.GroupId.Value > 0)
+            {
+                organizationUsers = organizationUsers
+                    .Where(ou => ou.GroupId == request.GroupId.Value)
+                    .ToList();
+            }
+            else if (request.GroupId.Value == 0)
+            {
+                organizationUsers = organizationUsers
+                    .Where(ou => !ou.GroupId.HasValue)
+                    .ToList();
+            }
         }
 
                 if (!string.IsNullOrWhiteSpace(request.Status))
