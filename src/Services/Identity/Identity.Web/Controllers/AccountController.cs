@@ -300,7 +300,6 @@ public class AccountController : Controller
     [Authorize]
     public async Task<IActionResult> Consent(string? returnUrl = null)
     {
-        // Try to get OpenIddict request from query parameters
         var clientId = HttpContext.Request.Query["client_id"].FirstOrDefault();
         var scope = HttpContext.Request.Query["scope"].FirstOrDefault();
         var redirectUri = HttpContext.Request.Query["redirect_uri"].FirstOrDefault();
@@ -350,13 +349,11 @@ public class AccountController : Controller
 
         if (model.Accept)
         {
-            // User accepted, redirect back to authorization endpoint with consent granted
             if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             {
-                // Add consent granted parameter to prevent consent loop
-                var consentGrantedUrl = model.ReturnUrl.Contains("?")
-                    ? $"{model.ReturnUrl}&consent_granted=true"
-                    : $"{model.ReturnUrl}?consent_granted=true";
+                var separator = model.ReturnUrl.Contains("?") ? "&" : "?";
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var consentGrantedUrl = $"{model.ReturnUrl}{separator}consent_granted=true&_t={timestamp}";
 
                 _logger.LogInformation(
                     "User {UserId} granted consent, redirecting back to: {ReturnUrl}",
@@ -368,7 +365,6 @@ public class AccountController : Controller
         }
         else
         {
-            // User denied consent - need to redirect back with error
             var clientId = HttpContext.Request.Form["client_id"].FirstOrDefault();
             var redirectUri = HttpContext.Request.Form["redirect_uri"].FirstOrDefault();
 
@@ -389,9 +385,6 @@ public class AccountController : Controller
         return RedirectToAction("Index", "Home");
     }
 
-    /// <summary>
-    /// Show email confirmation sent page
-    /// </summary>
     [HttpGet]
     public IActionResult EmailConfirmationSent()
     {
@@ -400,9 +393,6 @@ public class AccountController : Controller
         return View();
     }
 
-    /// <summary>
-    /// Confirm email address using token
-    /// </summary>
     [HttpGet]
     public async Task<IActionResult> ConfirmEmail(string userId, string code)
     {
@@ -431,7 +421,6 @@ public class AccountController : Controller
         {
             _logger.LogInformation("Email confirmed for user {Email}", user.Email);
 
-            // Send welcome email after successful confirmation
             await _emailService.SendWelcomeEmailAsync(
                 user.Email!,
                 user.FirstName,
@@ -448,9 +437,6 @@ public class AccountController : Controller
         return View("EmailConfirmationResult");
     }
 
-    /// <summary>
-    /// Resend email confirmation
-    /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResendEmailConfirmation(string email)
@@ -584,8 +570,12 @@ public class AccountController : Controller
                 ProfilePictureUrl = picture
             };
 
-            // Process external login - do NOT generate OAuth token here
-            // Just sign in user and redirect back to returnUrl (which should be /connect/authorize)
+            if (!string.IsNullOrEmpty(returnUrl) && !Url.IsLocalUrl(returnUrl))
+            {
+                _logger.LogWarning("Invalid returnUrl in external login callback: {ReturnUrl}", returnUrl);
+                returnUrl = Url.Content("~/");
+            }
+
             var processResult = await ProcessExternalLoginAsync(
                 externalLoginInfoDto,
                 returnUrl,
@@ -595,7 +585,15 @@ public class AccountController : Controller
 
             if (processResult.IsSuccess)
             {
-                return Redirect(processResult.RedirectUrl!);
+                if (!string.IsNullOrEmpty(processResult.RedirectUrl) && Url.IsLocalUrl(processResult.RedirectUrl))
+                {
+                    return Redirect(processResult.RedirectUrl);
+                }
+                else
+                {
+                    _logger.LogWarning("Invalid redirect URL after external login: {RedirectUrl}", processResult.RedirectUrl);
+                    return RedirectToAction("Index", "Home");
+                }
             }
 
             // Login failed 
@@ -610,9 +608,6 @@ public class AccountController : Controller
         }
     }
 
-    /// <summary>
-    /// Handle Google One Tap credential verification and sign in
-    /// </summary>
     [HttpPost]
     [IgnoreAntiforgeryToken]
     public async Task<IActionResult> GoogleOneTap([FromBody] GoogleOneTapRequest request, string? returnUrl = null)

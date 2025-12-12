@@ -51,34 +51,37 @@ public class AuthorizationController : ControllerBase
         _logger = logger;
     }
 
-    /// <summary>
-    /// OAuth2/OpenID Connect Authorization Endpoint
-    /// </summary>
     [HttpGet("authorize")]
     [HttpPost("authorize")]
     [IgnoreAntiforgeryToken]
     public async Task<IActionResult> Authorize()
     {
-        // Step 2: Get OpenID Connect request
         var request =
             HttpContext.GetOpenIddictServerRequest()
             ?? throw new InvalidOperationException(
                 "The OpenID Connect request cannot be retrieved."
             );
 
-        // Step 3-4: Check user authentication
         var authResult = await HttpContext.AuthenticateAsync(IdentityConstants.ApplicationScheme);
 
-        // Step 5: If not authenticated, check for external login provider
         if (!authResult.Succeeded)
         {
-            // Check if provider parameter is present (e.g., provider=google)
             var provider = request.GetParameter("provider")?.ToString();
             
             if (!string.IsNullOrEmpty(provider))
             {
-                // Redirect to external login with returnUrl pointing back to authorize endpoint
                 var returnUrl = Request.PathBase + Request.Path + Request.QueryString.Value;
+                
+              
+                var isExternalLoginFlow = request.GetParameter("external_login")?.ToString() == "true";
+                
+                if (!isExternalLoginFlow)
+                {
+                    var queryString = Request.QueryString.Value ?? string.Empty;
+                    var separator = queryString.Contains("?") ? "&" : "?";
+                    returnUrl = $"{returnUrl}{separator}external_login=true";
+                }
+                
                 var externalLoginUrl = Url.Action(
                     "ExternalLogin",
                     "Account",
@@ -104,28 +107,18 @@ public class AuthorizationController : ControllerBase
             );
         }
 
-        // Step 6-8: User is authenticated, proceed with authorization
+        
         var user =
             await _userManager.GetUserAsync(authResult.Principal!)
             ?? throw new InvalidOperationException("User not found.");
 
-        // Log the authorization request details for debugging
-        _logger.LogInformation(
-            "OAuth2 Authorization Request - Client: {ClientId}, User: {UserId}, Scopes: {Scopes}, RedirectUri: {RedirectUri}",
-            request.ClientId,
-            user.Id,
-            request.Scope,
-            request.RedirectUri
-        );
 
-        // Step 9-10: Get application info from database
         var application =
             await _applicationManager.FindByClientIdAsync(request.ClientId!)
             ?? throw new InvalidOperationException(
                 $"Details concerning the calling client application cannot be found."
             );
 
-        // Step 11: Check consent requirements
         var authorizations = new List<object>();
         var subject = await _userManager.GetUserIdAsync(user);
         var client = await _applicationManager.GetIdAsync(application);
@@ -169,8 +162,6 @@ public class AuthorizationController : ControllerBase
             consentGranted
         );
 
-        // Step 12-15: Handle consent flow
-        // For implicit consent clients, automatically accept consent without user interaction
         if (consentType == ConsentTypes.Implicit)
         {
             _logger.LogInformation(
@@ -179,7 +170,6 @@ public class AuthorizationController : ControllerBase
                 user.Id
             );
 
-            // Automatically create authorization for implicit consent clients
             if (!authorizations.Any())
             {
                 try
@@ -204,15 +194,38 @@ public class AuthorizationController : ControllerBase
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(
-                        ex,
-                        "Failed to create authorization for implicit consent client {ClientId} and user {UserId}",
-                        request.ClientId,
-                        user.Id
-                    );
+                    var existingAuths = new List<object>();
+                    await foreach (
+                        var auth in _authorizationManager.FindAsync(
+                            subject: subject,
+                            client: client!,
+                            status: Statuses.Valid,
+                            type: AuthorizationTypes.Permanent,
+                            scopes: scopes
+                        )
+                    )
+                    {
+                        existingAuths.Add(auth);
+                    }
 
-                    // If we can't create the authorization, fall back to explicit consent
-                    return Redirect($"/Account/Consent{Request.QueryString}");
+                    if (existingAuths.Any())
+                    {
+                       
+                        authorizations.Clear();
+                        authorizations.AddRange(existingAuths);
+                    }
+                    else
+                    {
+                        _logger.LogError(
+                            ex,
+                            "Failed to create authorization for implicit consent client {ClientId} and user {UserId}",
+                            request.ClientId,
+                            user.Id
+                        );
+
+                        // If we can't create the authorization, fall back to explicit consent
+                        return Redirect($"/Account/Consent{Request.QueryString}");
+                    }
                 }
             }
         }
@@ -224,7 +237,6 @@ public class AuthorizationController : ControllerBase
                 user.Id
             );
 
-            // Check for prompt=none (can't show consent UI)
             if (request.GetParameter("prompt")?.ToString()?.Contains("none") == true)
             {
                 return Forbid(
@@ -291,26 +303,97 @@ public class AuthorizationController : ControllerBase
         }
         principal.SetResources(resources);
 
-        // Create authorization if it doesn't exist or if consent was just granted
         if (!authorizations.Any())
         {
-            var authorizationDescriptor = new OpenIddictAuthorizationDescriptor
+            var finalAuths = new List<object>();
+            await foreach (
+                var auth in _authorizationManager.FindAsync(
+                    subject: subject,
+                    client: client!,
+                    status: Statuses.Valid,
+                    type: AuthorizationTypes.Permanent,
+                    scopes: scopes
+                )
+            )
             {
-                ApplicationId = client,
-                Subject = subject,
-                Type = AuthorizationTypes.Permanent,
-            };
+                finalAuths.Add(auth);
+            }
 
-            authorizationDescriptor.Scopes.UnionWith(scopes);
+            if (!finalAuths.Any())
+            {
+                try
+                {
+                    var authorizationDescriptor = new OpenIddictAuthorizationDescriptor
+                    {
+                        ApplicationId = client,
+                        Subject = subject,
+                        Type = AuthorizationTypes.Permanent,
+                    };
 
-            var newAuthorization = await _authorizationManager.CreateAsync(authorizationDescriptor);
-            principal.SetAuthorizationId(await _authorizationManager.GetIdAsync(newAuthorization));
+                    authorizationDescriptor.Scopes.UnionWith(scopes);
 
-            _logger.LogInformation(
-                "Created new authorization for user {UserId} and client {ClientId}",
-                user.Id,
-                request.ClientId
-            );
+                    var newAuthorization = await _authorizationManager.CreateAsync(authorizationDescriptor);
+                    principal.SetAuthorizationId(await _authorizationManager.GetIdAsync(newAuthorization));
+
+                    _logger.LogInformation(
+                        "Created new authorization for user {UserId} and client {ClientId}",
+                        user.Id,
+                        request.ClientId
+                    );
+                }
+                catch (Exception ex)
+                {
+                    // Handle race condition - authorization might have been created concurrently
+                    _logger.LogWarning(
+                        ex,
+                        "Failed to create authorization, checking for existing one for user {UserId} and client {ClientId}",
+                        user.Id,
+                        request.ClientId
+                    );
+
+                    // Re-query one more time
+                    var retryAuths = new List<object>();
+                    await foreach (
+                        var auth in _authorizationManager.FindAsync(
+                            subject: subject,
+                            client: client!,
+                            status: Statuses.Valid,
+                            type: AuthorizationTypes.Permanent,
+                            scopes: scopes
+                        )
+                    )
+                    {
+                        retryAuths.Add(auth);
+                    }
+
+                    if (retryAuths.Any())
+                    {
+                        var authorization = retryAuths.Last();
+                        principal.SetAuthorizationId(await _authorizationManager.GetIdAsync(authorization));
+                        _logger.LogInformation(
+                            "Using authorization created concurrently for user {UserId} and client {ClientId}",
+                            user.Id,
+                            request.ClientId
+                        );
+                    }
+                    else
+                    {
+                        _logger.LogError(
+                            ex,
+                            "Failed to create or find authorization for user {UserId} and client {ClientId}",
+                            user.Id,
+                            request.ClientId
+                        );
+                        throw; // Re-throw if we can't resolve it
+                    }
+                }
+            }
+            else
+            {
+                var authorization = finalAuths.Last();
+                principal.SetAuthorizationId(await _authorizationManager.GetIdAsync(authorization));
+               
+            }
         }
         else
         {
@@ -343,8 +426,6 @@ public class AuthorizationController : ControllerBase
             _logger.LogDebug("Claim: {Type} = {Value}", claim.Type, claim.Value);
         }
 
-        // Step 18-19: Sign in and generate authorization code
-        // OpenIddict will automatically generate the authorization code and redirect
         return SignIn(principal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
@@ -357,7 +438,6 @@ public class AuthorizationController : ControllerBase
     [Produces("application/json")]
     public async Task<IActionResult> Exchange()
     {
-        // Step 21-22: OpenIddict middleware handles request validation
         var request =
             HttpContext.GetOpenIddictServerRequest()
             ?? throw new InvalidOperationException(
@@ -366,8 +446,6 @@ public class AuthorizationController : ControllerBase
 
         if (request.IsAuthorizationCodeGrantType())
         {
-            // Step 22-24: Validate code and generate tokens
-            // Retrieve the claims principal stored in the authorization code
             var principal = (
                 await HttpContext.AuthenticateAsync(
                     OpenIddictServerAspNetCoreDefaults.AuthenticationScheme
@@ -409,7 +487,6 @@ public class AuthorizationController : ControllerBase
                 );
             }
 
-            // Create new principal for the access token
             var identity = new ClaimsIdentity(
                 principal.Claims,
                 TokenValidationParameters.DefaultAuthenticationType,
@@ -453,14 +530,11 @@ public class AuthorizationController : ControllerBase
             }
 
             
-
-            // Step 25: Return tokens (OpenIddict generates automatically)
             return SignIn(newPrincipal, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         }
 
         if (request.IsPasswordGrantType())
         {
-            // Handle password grant type (Resource Owner Password Credentials)
             var username = request.Username;
             var password = request.Password;
 
@@ -565,28 +639,57 @@ public class AuthorizationController : ControllerBase
                 authorizations.Add(authorization);
             }
 
-            // Create authorization if it doesn't exist
             if (!authorizations.Any())
             {
-                var authorizationDescriptor = new OpenIddictAuthorizationDescriptor
+                try
                 {
-                    ApplicationId = client,
-                    Subject = subject,
-                    Type = AuthorizationTypes.Permanent,
-                };
+                    var authorizationDescriptor = new OpenIddictAuthorizationDescriptor
+                    {
+                        ApplicationId = client,
+                        Subject = subject,
+                        Type = AuthorizationTypes.Permanent,
+                    };
 
-                authorizationDescriptor.Scopes.UnionWith(scopes);
+                    authorizationDescriptor.Scopes.UnionWith(scopes);
 
-                var newAuthorization = await _authorizationManager.CreateAsync(
-                    authorizationDescriptor
-                );
-                authorizations.Add(newAuthorization);
+                    var newAuthorization = await _authorizationManager.CreateAsync(
+                        authorizationDescriptor
+                    );
+                    authorizations.Add(newAuthorization);
 
-                _logger.LogInformation(
-                    "Created new authorization for password grant - User: {UserId}, Client: {ClientId}",
-                    user.Id,
-                    request.ClientId
-                );
+                    _logger.LogInformation(
+                        "Created new authorization for password grant - User: {UserId}, Client: {ClientId}",
+                        user.Id,
+                        request.ClientId
+                    );
+                }
+                catch (Exception ex)
+                {
+                    var retryAuths = new List<object>();
+                    await foreach (
+                        var auth in _authorizationManager.FindAsync(
+                            subject: subject,
+                            client: client!,
+                            status: Statuses.Valid,
+                            type: AuthorizationTypes.Permanent,
+                            scopes: scopes
+                        )
+                    )
+                    {
+                        retryAuths.Add(auth);
+                    }
+
+                    if (retryAuths.Any())
+                    {
+                        authorizations.Clear();
+                        authorizations.AddRange(retryAuths);
+                       
+                    }
+                    else
+                    {
+                        throw; 
+                    }
+                }
             }
 
             // Create principal for the access token
