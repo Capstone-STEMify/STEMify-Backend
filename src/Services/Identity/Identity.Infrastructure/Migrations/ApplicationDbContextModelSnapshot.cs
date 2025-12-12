@@ -400,10 +400,6 @@ namespace Identity.Infrastructure.Migrations
                         .HasDatabaseName("IX_Groups_OrganizationId_Code")
                         .HasFilter("\"Code\" IS NOT NULL");
 
-                    b.HasIndex("OrganizationId", "Name")
-                        .IsUnique()
-                        .HasDatabaseName("IX_Groups_OrganizationId_Name");
-
                     b.HasIndex("OrganizationId", "Status")
                         .HasDatabaseName("IX_Groups_OrganizationId_Status");
 

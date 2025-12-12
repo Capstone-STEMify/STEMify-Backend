@@ -95,17 +95,23 @@ public class IdentityUnitOfWork : IEfUnitOfWork<ApplicationDbContext>, IIdentity
         CancellationToken cancellationToken = default
     )
     {
-        using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
-        try
+
+        var strategy = _context.Database.CreateExecutionStrategy();
+        
+        await strategy.ExecuteAsync(async () =>
         {
-            await action();
-            await transaction.CommitAsync(cancellationToken);
-        }
-        catch
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            throw;
-        }
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                await action();
+                await transaction.CommitAsync(cancellationToken);
+            }
+            catch
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                throw;
+            }
+        });
     }
 
     public async Task<T> ExecuteTransactionalAsync<T>(
@@ -113,18 +119,24 @@ public class IdentityUnitOfWork : IEfUnitOfWork<ApplicationDbContext>, IIdentity
         CancellationToken cancellationToken = default
     )
     {
-        using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
-        try
+
+        var strategy = _context.Database.CreateExecutionStrategy();
+        
+        return await strategy.ExecuteAsync(async () =>
         {
-            var result = await action();
-            await transaction.CommitAsync(cancellationToken);
-            return result;
-        }
-        catch
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            throw;
-        }
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                var result = await action();
+                await transaction.CommitAsync(cancellationToken);
+                return result;
+            }
+            catch
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                throw;
+            }
+        });
     }
 
     public void Dispose()

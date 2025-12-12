@@ -7,13 +7,13 @@ using Identity.Application.Dtos.Grpc;
 using Identity.Domain.Entities;
 using Identity.Domain.Enums;
 using Identity.Domain.Events;
+using Identity.Domain.Services;
 using MassTransit;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Identity.Application.Common.Interfaces.Grpc;
-using System.Text.RegularExpressions;
 using GroupEntity = Identity.Domain.Entities.Group;
 
 namespace Identity.Infrastructure.BackgroundServices.Consumers;
@@ -95,7 +95,8 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             @event.OrganizationId,
             context.CancellationToken);
 
-        var organizationCode = BuildOrganizationCodePrefix(
+        // Use domain service to build organization code prefix
+        var organizationCode = GroupCodeBuilder.BuildOrganizationCodePrefix(
             organizationDetails?.Code,
             @event.OrganizationId);
 
@@ -283,57 +284,57 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                     }
                     else
                     {
-                        // User exists - ensure it's in Pending status if not active
-                        if (user.Status != UserStatus.Active && user.Status != UserStatus.Pending)
-                        {
-                            _logger.LogWarning(
-                                "User {UserId} exists but with status {Status}. Skipping invitation.",
-                                user.Id, user.Status);
-                            successCount++;
-                            success = true;
-                            continue;
-                        }
-                        _logger.LogDebug(
-                            "User {UserId} already exists for {Email} (Job: {JobId})",
-                            user.Id, row.Email, job.Id);
+                        // // User exists - ensure it's in Pending status if not active
+                        // if (user.Status != UserStatus.Active && user.Status != UserStatus.Pending)
+                        // {
+                        //     _logger.LogWarning(
+                        //         "User {UserId} exists but with status {Status}. Skipping invitation.",
+                        //         user.Id, user.Status);
+                        //     successCount++;
+                        //     success = true;
+                        //     continue;
+                        // }
+                        // _logger.LogDebug(
+                        //     "User {UserId} already exists for {Email} (Job: {JobId})",
+                        //     user.Id, row.Email, job.Id);
                     }
 
-                    var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
-                        user.Id,
-                        organizationId,
-                        cancellationToken);
+                var existingOrgUser = await _organizationUserRepository.GetByUserAndOrganizationAsync(
+                    user.Id,
+                    organizationId,
+                    cancellationToken);
 
-                    var licenseType = string.IsNullOrEmpty(row.LicenseType) ? row.Role.ToString() : row.LicenseType;
+                var licenseType = string.IsNullOrEmpty(row.LicenseType) ? row.Role.ToString() : row.LicenseType;
 
-                    OrganizationUser orgUser;
-                    if (existingOrgUser != null)
-                    {
-                        orgUser = existingOrgUser;
+                OrganizationUser orgUser;
+                if (existingOrgUser != null)
+                {
+                    orgUser = existingOrgUser;
 
-                        _logger.LogInformation(
-                            "Reusing existing OrganizationUser {OrgUserId} for UserId {UserId} in Organization {OrganizationId} to reserve license for subscription {SubscriptionOrderId}.",
-                            orgUser.Id, user.Id, organizationId, subscriptionOrderIdToUse);
-                    }
-                    else
-                    {
-                        orgUser = OrganizationUser.CreatePending(
-                            organizationId: organizationId,
-                            userId: user.Id,
-                            organizationRole: row.Role,
-                            licenseType: licenseType,
-                            licenseAssignmentId: null,
-                            subscriptionOrderId: subscriptionOrderIdToUse);
+                    _logger.LogInformation(
+                        "Reusing existing OrganizationUser {OrgUserId} for UserId {UserId} in Organization {OrganizationId} to reserve license for subscription {SubscriptionOrderId}.",
+                        orgUser.Id, user.Id, organizationId, subscriptionOrderIdToUse);
+                }
+                else
+                {
+                    orgUser = OrganizationUser.CreatePending(
+                        organizationId: organizationId,
+                        userId: user.Id,
+                        organizationRole: row.Role,
+                        licenseType: licenseType,
+                        licenseAssignmentId: null,
+                        subscriptionOrderId: subscriptionOrderIdToUse);
 
-                        await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
-                        await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    }
+                    await _organizationUserRepository.AddAsync(orgUser, cancellationToken);
+                    await _unitOfWork.SaveChangesAsync(cancellationToken);
+                }
 
-                    var licenseResult = await _orderLicenseService.ReserveLicenseAsync(
-                        organizationId,
-                        orgUser.Id.ToString(),
-                        licenseType,
-                        subscriptionOrderIdToUse,
-                        cancellationToken);
+                var licenseResult = await _orderLicenseService.ReserveLicenseAsync(
+                    organizationId,
+                    orgUser.Id.ToString(),
+                    licenseType,
+                    subscriptionOrderIdToUse,
+                    cancellationToken);
 
                     if (!licenseResult.Success)
                     {
@@ -341,20 +342,24 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                             $"Failed to reserve license: {licenseResult.ErrorMessage}");
                     }
 
-                    var targetGroup = await GetOrCreateGroupAsync(
-                        row.GroupCode,
-                        row.GroupName,
-                        row.Grade,
-                        organizationCode,
-                        organizationId,
-                        requestedBy,
-                        groupCache,
-                        cancellationToken);
+                // Always ensure group assignment is created/updated when a group code is provided
+                var targetGroup = await GetOrCreateGroupAsync(
+                    row.GroupCode,
+                    row.GroupName,
+                    row.Grade,
+                    organizationCode,
+                    organizationId,
+                    requestedBy,
+                    groupCache,
+                    cancellationToken);
 
-                    if (targetGroup != null)
+                if (targetGroup != null)
+                {
+                    if (orgUser.GroupId != targetGroup.Id)
                     {
                         orgUser.AssignToGroup(targetGroup);
                     }
+                }
 
                     // orgUser is already persisted before license reservation to ensure
                     // license events can be correctly projected to the read model.
@@ -549,7 +554,7 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         if (string.IsNullOrWhiteSpace(requestedGroupCode))
             return null;
 
-        var finalCode = BuildFullGroupCode(organizationCode, requestedGroupCode);
+        var finalCode = GroupCodeBuilder.BuildFullGroupCode(organizationCode, requestedGroupCode, organizationId);
         if (groupCache.TryGetValue(finalCode, out var cachedGroup))
             return cachedGroup;
 
@@ -578,12 +583,14 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
             finalName = finalCode;
         }
 
-        var newGroup = GroupEntity.Create(
+        // Use domain factory method that applies code building rules
+        var newGroup = GroupEntity.CreateWithCode(
             organizationId,
             finalName,
             requestedBy,
+            organizationCode,
+            requestedGroupCode,
             description: null,
-            code: finalCode,
             grade: grade);
 
         await _groupRepository.AddAsync(newGroup, cancellationToken);
@@ -591,52 +598,6 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
         return newGroup;
     }
 
-    private static string BuildOrganizationCodePrefix(string? organizationCode, int organizationId)
-    {
-        var sanitized = SanitizeCodeSegment(organizationCode);
-        if (string.IsNullOrEmpty(sanitized))
-        {
-            sanitized = $"ORG{organizationId}";
-        }
-
-        return sanitized;
-    }
-
-    private static string BuildFullGroupCode(string organizationCode, string groupSegment)
-    {
-        var orgCode = SanitizeCodeSegment(organizationCode);
-        if (string.IsNullOrEmpty(orgCode))
-        {
-            orgCode = "ORG";
-        }
-
-        var groupCode = SanitizeCodeSegment(groupSegment);
-        if (string.IsNullOrEmpty(groupCode))
-        {
-            groupCode = "DEFAULT";
-        }
-
-        const int maxGroupCodeLength = 50;
-        var maxSegmentLength = Math.Max(1, maxGroupCodeLength - orgCode.Length - 1);
-        if (groupCode.Length > maxSegmentLength)
-        {
-            groupCode = groupCode[..maxSegmentLength];
-        }
-
-        return $"{orgCode}_{groupCode}";
-    }
-
-    private static string SanitizeCodeSegment(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return string.Empty;
-        }
-
-        var trimmed = value.Trim();
-        var cleaned = Regex.Replace(trimmed, @"[^A-Za-z0-9_-]", string.Empty);
-        return cleaned.ToUpperInvariant();
-    }
 
 }
 

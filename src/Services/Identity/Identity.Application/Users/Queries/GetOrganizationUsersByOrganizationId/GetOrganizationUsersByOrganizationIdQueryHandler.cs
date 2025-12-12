@@ -34,30 +34,47 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                 request.PageSize);
         }
 
-        var (userIds, totalUniqueUsers) = await _organizationUserRepository.GetDistinctUserIdsByOrganizationAsync(
+        var licenseProjections = await _licenseReadRepository.GetByOrganizationIdAsync(
             request.OrganizationId,
-            request.ActiveOnly,
-            request.PageNumber,
-            request.PageSize,
             cancellationToken);
 
-        if (userIds.Count == 0)
+        var (allUserIds, _) = await _organizationUserRepository.GetDistinctUserIdsByOrganizationAsync(
+            request.OrganizationId,
+            request.ActiveOnly,
+            pageNumber: 1,
+            pageSize: int.MaxValue, // Get all user IDs without pagination
+            cancellationToken);
+
+        if (allUserIds.Count == 0)
         {
             return new PagedResult<OrganizationUserGroupedDto>(
                 Enumerable.Empty<OrganizationUserGroupedDto>(),
-                totalUniqueUsers,
+                0,
                 request.PageNumber,
                 request.PageSize);
         }
 
-
         var organizationUsers = await _organizationUserRepository.GetSubscriptionsForUsersAsync(
             request.OrganizationId,
-            userIds,
+            allUserIds,
             request.ActiveOnly,
             cancellationToken);
 
-  if (!string.IsNullOrWhiteSpace(request.Role))
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var searchTerm = request.Search.Trim().ToLower();
+            organizationUsers = organizationUsers
+                .Where(ou => ou.User != null && (
+                    (ou.User.Email != null && ou.User.Email.ToLower().Contains(searchTerm)) ||
+                    (ou.User.UserName != null && ou.User.UserName.ToLower().Contains(searchTerm)) ||
+                    (ou.User.FullName != null && ou.User.FullName.ToLower().Contains(searchTerm)) ||
+                    (ou.User.FirstName != null && ou.User.FirstName.ToLower().Contains(searchTerm)) ||
+                    (ou.User.LastName != null && ou.User.LastName.ToLower().Contains(searchTerm))
+                ))
+                .ToList();
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Role))
         {
             if (Enum.TryParse<OrganizationRole>(request.Role, ignoreCase: true, out var roleFilter))
             {
@@ -66,12 +83,43 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                     .ToList();
             }
         }
-        
-        var licenseProjections = await _licenseReadRepository.GetByOrganizationIdAsync(
-            request.OrganizationId,
-            cancellationToken);
 
-   if (!string.IsNullOrWhiteSpace(request.SubscriptionOrderId))
+        if (request.GroupId.HasValue)
+        {
+            if (request.GroupId.Value > 0)
+            {
+                organizationUsers = organizationUsers
+                    .Where(ou => ou.GroupId == request.GroupId.Value)
+                    .ToList();
+            }
+            else if (request.GroupId.Value == 0)
+            {
+                organizationUsers = organizationUsers
+                    .Where(ou => !ou.GroupId.HasValue)
+                    .ToList();
+            }
+        }
+
+                if (!string.IsNullOrWhiteSpace(request.Status))
+        {
+            if (Enum.TryParse<LicenseAssignmentStatus>(request.Status, ignoreCase: true, out var statusFilter))
+            {
+                licenseProjections = licenseProjections
+                    .Where(l => l.Status == statusFilter)
+                    .ToList();
+                
+                var matchingOrgUserIds = licenseProjections
+                    .Select(l => l.OrganizationUserId)
+                    .Distinct()
+                    .ToHashSet();
+                
+                organizationUsers = organizationUsers
+                    .Where(ou => matchingOrgUserIds.Contains(ou.Id))
+                    .ToList();
+            }
+        }
+
+       if (!string.IsNullOrWhiteSpace(request.SubscriptionOrderId))
         {
             if (int.TryParse(request.SubscriptionOrderId, out var subscriptionOrderId))
             {
@@ -94,7 +142,7 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
             .GroupBy(p => p.OrganizationUserId)
             .ToDictionary(g => g.Key, g => g.ToList());
 
-        var groupedByUser = organizationUsers
+        var allGroupedByUser = organizationUsers
             .Where(ou => ou.User != null)
             .GroupBy(ou => ou.UserId)
             .Select(g =>
@@ -167,8 +215,15 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
             .ThenBy(u => u.Email)
             .ToList();
 
+        var totalUniqueUsers = allGroupedByUser.Count;
+
+       var paginatedResults = allGroupedByUser
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .ToList();
+
         return new PagedResult<OrganizationUserGroupedDto>(
-            groupedByUser,
+            paginatedResults,
             totalUniqueUsers,
             request.PageNumber,
             request.PageSize);

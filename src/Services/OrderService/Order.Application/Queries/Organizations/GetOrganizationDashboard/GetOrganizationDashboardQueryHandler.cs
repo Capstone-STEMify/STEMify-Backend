@@ -18,6 +18,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
         private readonly IGrpcCertificateClient _certificateClient;
         private readonly ICurriculumCacheService _curriculumCacheService;
         private readonly IGrpcQuizAttemptClient _grpcQuizAttemptClient;
+        private readonly IGrpcAssignmentAttemptClient _assignmentAttemptClient;
 
         public GetOrganizationDashboardQueryHandler(
             IOrderUnitOfWork unitOfWork,
@@ -26,6 +27,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
             ICurriculumCacheService curriculumCacheService,
             IGrpcQuizAttemptClient grpcQuizAttemptClient,
             IGrpcCourseEnrollmentClient courseEnrollmentClient,
+            IGrpcAssignmentAttemptClient assignmentAttemptClient,
             IGrpcClassroomClient classroomClient)
         {
             _unitOfWork = unitOfWork;
@@ -35,6 +37,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
             _curriculumCacheService = curriculumCacheService;
             _grpcQuizAttemptClient = grpcQuizAttemptClient;
             _courseEnrollmentClient = courseEnrollmentClient;
+            _assignmentAttemptClient = assignmentAttemptClient;
         }
 
         public async Task<GetOrganizationDashboardResponse> Handle(
@@ -361,11 +364,11 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
         }
 
         private async Task<List<ClassroomStatisticModel>> GetClassroomStatistics(
-            int organizationId,
-            DateTime periodStart,
-            DateTime periodEnd,
-            CancellationToken cancellationToken
-        )
+    int organizationId,
+    DateTime periodStart,
+    DateTime periodEnd,
+    CancellationToken cancellationToken
+)
         {
             var startOffset = new DateTimeOffset(periodStart.ToUniversalTime(), TimeSpan.Zero);
             var endOffset = new DateTimeOffset(periodEnd.ToUniversalTime(), TimeSpan.Zero);
@@ -406,8 +409,9 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
                     var averageScore = 0.0;
                     var passRate = 0.0;
                     var allQuizAttempts = new List<GrpcQuizAttemptModel>();
+                    var allAssignmentAttempts = new List<GrpcAssignmentAttemptModel>();
 
-                    // Get quiz attempts for all students in this classroom
+                    // Get quiz and assignment attempts for all students in this classroom
                     if (studentIds.Any())
                     {
                         foreach (var studentId in studentIds)
@@ -422,13 +426,31 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
                             };
                             var quizAttemptsResponse = await _grpcQuizAttemptClient.GetPagedQuizAttempts(quizAttemptsRequest);
                             allQuizAttempts.AddRange(quizAttemptsResponse.Items);
+
+                            var assignmentAttemptsRequest = new GetAssignmentAttemptParams
+                            {
+                                PageNumber = 1,
+                                PageSize = 1000,
+                                StudentId = studentId,
+                                FromDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(periodStart.ToUniversalTime()),
+                                ToDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(periodEnd.ToUniversalTime()),
+                                ClassroomId = classroom.Id
+                            };
+                            var assignmentAttemptsResponse = await _assignmentAttemptClient.GetPagedAssignmentAttempts(assignmentAttemptsRequest);
+
+                            allAssignmentAttempts.AddRange(assignmentAttemptsResponse.Items);
                         }
 
-                        if (allQuizAttempts.Any())
+                        var totalAttempts = allQuizAttempts.Count + allAssignmentAttempts.Count;
+
+                        if (totalAttempts > 0)
                         {
-                            averageScore = allQuizAttempts.Average(x => x.TotalScore);
+                            var totalScore = allQuizAttempts.Sum(x => x.TotalScore) +
+                                           allAssignmentAttempts.Sum(x => x.TotalScore);
+                            averageScore = totalScore / totalAttempts;
 
                             int passedAttempts = 0;
+
                             foreach (var attempt in allQuizAttempts)
                             {
                                 if (attempt.Quiz != null && attempt.TotalScore >= attempt.Quiz.PassingMarks)
@@ -437,7 +459,15 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
                                 }
                             }
 
-                            passRate = (double)passedAttempts / allQuizAttempts.Count() * 100;
+                            foreach (var attempt in allAssignmentAttempts)
+                            {
+                                if (attempt.Assignment != null && attempt.TotalScore >= attempt.Assignment.PassingScore)
+                                {
+                                    passedAttempts++;
+                                }
+                            }
+
+                            passRate = (double)passedAttempts / totalAttempts * 100;
                         }
                     }
 

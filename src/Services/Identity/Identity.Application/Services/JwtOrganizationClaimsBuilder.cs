@@ -29,7 +29,6 @@ public class JwtOrganizationClaimsBuilder
         try
         {
 
-            // Fetch all active organization memberships for the user
             var organizationUsers = await _organizationUserRepository.GetByUserIdAsync(
                 userId,
                 activeOnly: true
@@ -43,8 +42,6 @@ public class JwtOrganizationClaimsBuilder
                 );
                 return "[]";
             }
-
-            // Group by organization ID to handle multi-subscription scenario
             var organizationGroups = new List<object>();
 
             foreach (var group in organizationUsers.GroupBy(ou => ou.OrganizationId))

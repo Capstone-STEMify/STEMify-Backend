@@ -208,6 +208,9 @@ message GetOrganizationUsersRequest {
     int32 page_size = 4;
     string role = 5;
     string subscription_order_id = 6;
+    string status = 7;
+    string search = 8;
+    int32 group_id = 9;
 }
 
 message GetOrganizationUserByIdRequest {

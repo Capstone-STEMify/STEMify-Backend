@@ -107,6 +107,7 @@ public class Program
         app.MapGrpcService<OrganizationSubscriptionOrderGrpcService>();
         app.MapGrpcService<OrganizationTypeGrpcService>();
         app.MapGrpcService<LicenseAssignmentGrpcService>();
+        app.MapGrpcService<DashboardGrpcService>();
 
         //app.UseAuthentication();
         //app.UseAuthorization();
