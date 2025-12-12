@@ -138,6 +138,7 @@ message DeleteOrganizationRequest {
 
 message GetOrganizationRequest {
     int32 id = 1;
+    google.protobuf.StringValue status = 2;
 }
 
 message GetOrganizationParams {
