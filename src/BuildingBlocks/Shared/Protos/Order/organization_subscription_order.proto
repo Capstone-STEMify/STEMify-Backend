@@ -156,12 +156,3 @@ message GrpcOrganizationSubscriptionOrderDetail {
     repeated string licenseAssignmentUserIds = 24;
     string code = 25;
 }
-
-enum OrganizationSubscriptionOrderStatus {
-    UNSPECIFIED = 0;
-    PENDING = 1;
-    ACTIVE = 2;
-    CANCELED = 3;
-    EXPIRED = 4;
-    ARCHIVED = 5;
-}

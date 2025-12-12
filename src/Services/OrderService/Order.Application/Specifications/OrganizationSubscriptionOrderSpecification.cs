@@ -69,10 +69,10 @@ namespace Order.Application.Specifications
 
     public class OrganizationCurriculumByOrganizationIdSpecification : Specification<OrganizationSubscriptionOrder>
     {
-        public OrganizationCurriculumByOrganizationIdSpecification(int organizationId)
+        public OrganizationCurriculumByOrganizationIdSpecification(int organizationId, OrganizationSubscriptionOrderStatus status)
         {
             Query
-                .Where(o => o.OrganizationId == organizationId)
+                .Where(o => o.OrganizationId == organizationId && o.Status == status)
                 .Include(o => o.SubscriptionOrderCurriculums);
         }
     }
