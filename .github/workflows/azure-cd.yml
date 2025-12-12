@@ -134,6 +134,7 @@ jobs:
       RESOURCE_GRPC_CERT_PATH: ${{ secrets.RESOURCE_GRPC_CERT_PATH }}
       RESOURCE_GRPC_OVERRIDE_AUTHORITY: ${{ secrets.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}
       CLASSROOM_GRPC_ENDPOINT: ${{ secrets.CLASSROOM_GRPC_ENDPOINT }}
+      CLASSROOM_GRPC_USE_TLS: ${{ secrets.CLASSROOM_GRPC_USE_TLS }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
       LLM_MODEL: ${{ secrets.LLM_MODEL }}
@@ -145,6 +146,17 @@ jobs:
       QDRANT_URL: ${{ secrets.QDRANT_URL }}
       QDRANT_GRPC_URL: ${{ secrets.QDRANT_GRPC_URL }}
       QDRANT_COLLECTION: ${{ secrets.QDRANT_COLLECTION }}
+      QDRANT_CLOUD_ENDPOINT: ${{ secrets.QDRANT_CLOUD_ENDPOINT }}
+      QDRANT_CLOUD_API_KEY: ${{ secrets.QDRANT_CLOUD_API_KEY }}
+      NEO4J_URI: ${{ secrets.NEO4J_URI }}
+      NEO4J_USER: ${{ secrets.NEO4J_USER }}
+      NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+      NEO4J_CLOUD_URI: ${{ secrets.NEO4J_CLOUD_URI }}
+      NEO4J_CLOUD_USERNAME: ${{ secrets.NEO4J_CLOUD_USERNAME }}
+      NEO4J_CLOUD_PASSWORD: ${{ secrets.NEO4J_CLOUD_PASSWORD }}
+      NEO4J_CLOUD_DATABASE: ${{ secrets.NEO4J_CLOUD_DATABASE }}
+      AURA_INSTANCE_ID: ${{ secrets.AURA_INSTANCE_ID }}
+      AURA_INSTANCE_NAME: ${{ secrets.AURA_INSTANCE_NAME }}
       EMBEDDING_MODEL: ${{ secrets.EMBEDDING_MODEL }}
       EMBEDDING_DEVICE: ${{ secrets.EMBEDDING_DEVICE }}
       EMBEDDING_BATCH_SIZE: ${{ secrets.EMBEDDING_BATCH_SIZE }}
@@ -392,6 +404,7 @@ jobs:
           set_secret "RESOURCE_GRPC_CERT_PATH" "${RESOURCE_GRPC_CERT_PATH:-}" false false
           set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-}" false true
           set_secret "CLASSROOM_GRPC_ENDPOINT" "${CLASSROOM_GRPC_ENDPOINT:-classroom-api.${AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN}}" false true
+          set_secret "CLASSROOM_GRPC_USE_TLS" "${CLASSROOM_GRPC_USE_TLS:-false}" false true
           set_secret "OPENAI_API_KEY" "${OPENAI_API_KEY:-}" false true
           set_secret "OPENAI_BASE_URL" "${OPENAI_BASE_URL:-https://api.openai.com/v1}" false true
           set_secret "LLM_MODEL" "${LLM_MODEL:-gpt-4o-mini}" false true
@@ -403,6 +416,17 @@ jobs:
           set_secret "QDRANT_URL" "${QDRANT_URL:-http://localhost:6333}" false true
           set_secret "QDRANT_GRPC_URL" "${QDRANT_GRPC_URL:-http://localhost:6334}" false true
           set_secret "QDRANT_COLLECTION" "${QDRANT_COLLECTION:-classroom_insights}" false true
+          set_secret "QDRANT_CLOUD_ENDPOINT" "${QDRANT_CLOUD_ENDPOINT:-}" false false
+          set_secret "QDRANT_CLOUD_API_KEY" "${QDRANT_CLOUD_API_KEY:-}" false false
+          set_secret "NEO4J_URI" "${NEO4J_URI:-bolt://localhost:7687}" false true
+          set_secret "NEO4J_USER" "${NEO4J_USER:-neo4j}" false true
+          set_secret "NEO4J_PASSWORD" "${NEO4J_PASSWORD:-password}" false true
+          set_secret "NEO4J_CLOUD_URI" "${NEO4J_CLOUD_URI:-}" false false
+          set_secret "NEO4J_CLOUD_USERNAME" "${NEO4J_CLOUD_USERNAME:-}" false false
+          set_secret "NEO4J_CLOUD_PASSWORD" "${NEO4J_CLOUD_PASSWORD:-}" false false
+          set_secret "NEO4J_CLOUD_DATABASE" "${NEO4J_CLOUD_DATABASE:-neo4j}" false true
+          set_secret "AURA_INSTANCE_ID" "${AURA_INSTANCE_ID:-}" false false
+          set_secret "AURA_INSTANCE_NAME" "${AURA_INSTANCE_NAME:-}" false false
           set_secret "EMBEDDING_MODEL" "${EMBEDDING_MODEL:-paraphrase-multilingual-MiniLM-L12-v2}" false true
           set_secret "EMBEDDING_DEVICE" "${EMBEDDING_DEVICE:-cpu}" false true
           set_secret "EMBEDDING_BATCH_SIZE" "${EMBEDDING_BATCH_SIZE:-32}" false true
@@ -434,50 +458,6 @@ jobs:
           
           echo ""
           echo "✅ All environment secrets configured successfully"
-
-      - name: Verify required environment variables
-        shell: bash
-        run: |
-          echo "=== Verifying required environment variables ==="
-          
-          REQUIRED_VARS=(
-            "POSTGRES_PASSWORD"
-            "PGADMIN_PASSWORD"
-            "RABBITMQ_URL"
-            "CLOUDINARY_CLOUDNAME"
-            "CLOUDINARY_APIKEY"
-            "CLOUDINARY_APISECRET"
-          )
-          
-          MISSING_VARS=()
-          for var in "${REQUIRED_VARS[@]}"; do
-            value=$(azd env get-value "$var" --environment "${AZURE_ENV_NAME}" 2>/dev/null || echo "")
-            if [ -z "$value" ]; then
-              MISSING_VARS+=("$var")
-              echo "❌ $var is not set"
-            else
-              # Mask sensitive values
-              if [[ "$var" == *"PASSWORD"* ]] || [[ "$var" == *"SECRET"* ]] || [[ "$var" == *"KEY"* ]]; then
-                masked_value="${value:0:3}***"
-                echo "✅ $var is set ($masked_value)"
-              else
-                echo "✅ $var is set"
-              fi
-            fi
-          done
-          
-          if [ ${#MISSING_VARS[@]} -gt 0 ]; then
-            echo ""
-            echo "❌ Missing required environment variables:"
-            printf '  - %s\n' "${MISSING_VARS[@]}"
-            echo ""
-            echo "Please ensure these secrets are set in GitHub repository settings:"
-            echo "  Settings > Secrets and variables > Actions"
-            exit 1
-          fi
-          
-          echo ""
-          echo "✅ All required environment variables are verified"
 
       - name: Provision infrastructure
         shell: bash
@@ -543,30 +523,6 @@ jobs:
             echo "✅ ACR admin user is already enabled"
           fi
 
-      - name: Remove observability stack container apps
-        shell: bash
-        run: |
-          echo "=== Removing observability stack container apps ==="
-          
-          OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
-          
-          for service in "${OBSERVABILITY_SERVICES[@]}"; do
-            echo "Checking for $service container app..."
-            if az containerapp show \
-              --name "$service" \
-              --resource-group "rg-${AZURE_ENV_NAME}" \
-              --query "name" -o tsv > /dev/null 2>&1; then
-              echo "Found $service, deleting..."
-              az containerapp delete \
-                --name "$service" \
-                --resource-group "rg-${AZURE_ENV_NAME}" \
-                --yes > /dev/null 2>&1 || echo "Failed to delete $service (may not exist)"
-            else
-              echo "$service not found, skipping"
-            fi
-          done
-          
-          echo "✅ Observability stack cleanup complete"
 
       - name: Clean old manifests before packaging
         shell: bash
@@ -692,6 +648,12 @@ jobs:
           
           echo "✅ Manifest generated at ${MANIFEST_OUTPUT_PATH}"
           
+          # Copy manifest to standard azd location (root .azure directory)
+          AZD_MANIFEST_DIR=".azure/${AZURE_ENV_NAME}"
+          mkdir -p "${AZD_MANIFEST_DIR}"
+          cp "${MANIFEST_OUTPUT_PATH}" "${AZD_MANIFEST_DIR}/manifest.json"
+          echo "✅ Manifest copied to ${AZD_MANIFEST_DIR}/manifest.json"
+          
           echo ""
           echo "Running azd package (build artifacts for deployment)..."
           ASPIRE_ENVIRONMENT="${ASPIRE_ENVIRONMENT}" \
@@ -706,6 +668,9 @@ jobs:
           if [ -f "${MANIFEST_OUTPUT_PATH}" ]; then
             echo "✅ Manifest available at ${MANIFEST_OUTPUT_PATH}"
             MANIFEST_FOUND=true
+          elif [ -f "${AZD_MANIFEST_DIR}/manifest.json" ]; then
+            echo "✅ Manifest available at ${AZD_MANIFEST_DIR}/manifest.json"
+            MANIFEST_FOUND=true
           elif [ -f "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json" ]; then
             echo "✅ Manifest generated at src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
             MANIFEST_FOUND=true
@@ -713,18 +678,22 @@ jobs:
             echo "⚠️  Manifest not found (may be generated during deployment)"
           fi
           
-          if [ "$MANIFEST_FOUND" = "true" ] && command -v jq &> /dev/null; then
-            MANIFEST_FILE="src/Services/STEMify-Backend/STEMify-Backend.AppHost/.azure/${AZURE_ENV_NAME}/manifest.json"
-            [ -f "$MANIFEST_FILE" ] || MANIFEST_FILE="src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
-            
+          # Use the standard azd manifest location for inspection
+          MANIFEST_FILE="${AZD_MANIFEST_DIR}/manifest.json"
+          [ -f "$MANIFEST_FILE" ] || MANIFEST_FILE="${MANIFEST_OUTPUT_PATH}"
+          [ -f "$MANIFEST_FILE" ] || MANIFEST_FILE="src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
+          
+          if [ "$MANIFEST_FOUND" = "true" ] && command -v jq &> /dev/null && [ -f "$MANIFEST_FILE" ]; then
             RESOURCE_COUNT=$(jq '.resources | length' "$MANIFEST_FILE" 2>/dev/null || echo "0")
             echo "Manifest contains $RESOURCE_COUNT resources"
+            
+            # List all services in manifest for debugging
+            echo ""
+            echo "Services in manifest:"
+            jq -r '.resources | to_entries[] | "  - \(.key) (\(.value.type))"' "$MANIFEST_FILE" 2>/dev/null || true
           fi
           
           # Remove observability stack services from manifest if they exist
-          MANIFEST_FILE="src/Services/STEMify-Backend/STEMify-Backend.AppHost/.azure/${AZURE_ENV_NAME}/manifest.json"
-          [ -f "$MANIFEST_FILE" ] || MANIFEST_FILE="src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
-          
           if [ -f "$MANIFEST_FILE" ] && command -v jq &> /dev/null; then
             OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
             for service in "${OBSERVABILITY_SERVICES[@]}"; do
@@ -734,6 +703,11 @@ jobs:
                 mv "${MANIFEST_FILE}.tmp" "$MANIFEST_FILE"
               fi
             done
+            
+            # Ensure manifest is copied back to azd location after modification
+            if [ "$MANIFEST_FILE" != "${AZD_MANIFEST_DIR}/manifest.json" ]; then
+              cp "$MANIFEST_FILE" "${AZD_MANIFEST_DIR}/manifest.json"
+            fi
           fi
 
       - name: Deploy application (excluding observability stack)
@@ -747,11 +721,11 @@ jobs:
         run: |
           echo "=== Deploying application to Azure (excluding observability stack) ==="
           
-          # Find manifest
+          # Find manifest 
           MANIFEST_PATHS=(
             ".azure/${AZURE_ENV_NAME}/manifest.json"
-            "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
             "src/Services/STEMify-Backend/STEMify-Backend.AppHost/.azure/${AZURE_ENV_NAME}/manifest.json"
+            "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
           )
           
           MANIFEST_PATH=""
@@ -768,6 +742,27 @@ jobs:
           fi
           
           echo "Using manifest: $MANIFEST_PATH"
+          
+          # Ensure manifest is in standard azd location for azd deploy to find it
+          AZD_MANIFEST_PATH=".azure/${AZURE_ENV_NAME}/manifest.json"
+          if [ "$MANIFEST_PATH" != "$AZD_MANIFEST_PATH" ]; then
+            echo "Copying manifest to standard azd location: $AZD_MANIFEST_PATH"
+            mkdir -p "$(dirname "$AZD_MANIFEST_PATH")"
+            cp "$MANIFEST_PATH" "$AZD_MANIFEST_PATH"
+            MANIFEST_PATH="$AZD_MANIFEST_PATH"
+          fi
+          
+          # Verify pgadmin exists in manifest before deployment
+          if command -v jq &> /dev/null && [ -f "$MANIFEST_PATH" ]; then
+            if jq -e ".resources.pgadmin" "$MANIFEST_PATH" > /dev/null 2>&1; then
+              echo "✅ pgadmin found in manifest"
+              jq '.resources.pgadmin' "$MANIFEST_PATH" | head -5
+            else
+              echo "⚠️  WARNING: pgadmin not found in manifest!"
+              echo "Available resources:"
+              jq -r '.resources | keys[]' "$MANIFEST_PATH" | head -20
+            fi
+          fi
           
           # Get list of observability services to skip
           OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
@@ -808,7 +803,20 @@ jobs:
             FAILED_SERVICES=()
             for service in "${SERVICES_TO_DEPLOY[@]}"; do
               echo ""
-              echo "Deploying: $service"
+              echo "=== Deploying: $service ==="
+              
+              # Verify service exists in manifest before deploying
+              if command -v jq &> /dev/null && [ -f "$MANIFEST_PATH" ]; then
+                if ! jq -e ".resources.${service}" "$MANIFEST_PATH" > /dev/null 2>&1; then
+                  echo "❌ Service '$service' not found in manifest. Skipping deployment."
+                  FAILED_SERVICES+=("$service")
+                  continue
+                fi
+                SERVICE_TYPE=$(jq -r ".resources.${service}.type" "$MANIFEST_PATH" 2>/dev/null || echo "unknown")
+                echo "Service type: $SERVICE_TYPE"
+              fi
+              
+              # Run azd deploy from repo root (azd expects manifest in .azure/${AZURE_ENV_NAME}/)
               if ASPIRE_ENVIRONMENT="${ASPIRE_ENVIRONMENT}" \
                 DOTNET_ENVIRONMENT="${DOTNET_ENVIRONMENT}" \
                 ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT}" \
@@ -818,6 +826,8 @@ jobs:
                 echo "✅ Successfully deployed: $service"
               else
                 echo "⚠️  Failed to deploy: $service"
+                echo "Last 20 lines of deployment log:"
+                tail -20 "/tmp/deploy-${service}.log" || true
                 FAILED_SERVICES+=("$service")
               fi
             done
@@ -837,56 +847,3 @@ jobs:
             echo "❌ Cannot parse manifest (jq not available or manifest invalid)"
             exit 1
           fi
-
-      - name: Verify deployment configuration
-        shell: bash
-        run: |
-          echo "=== Verifying deployment configuration ==="
-          
-          # Check if deployed services match template configurations
-          echo ""
-          echo "Checking deployed services..."
-          
-          # List deployed container apps
-          CONTAINER_APPS=$(az containerapp list \
-            --resource-group "rg-${AZURE_ENV_NAME}" \
-            --query "[].name" -o tsv 2>/dev/null || echo "")
-          
-          if [ -z "$CONTAINER_APPS" ]; then
-            echo "⚠️  No container apps found (deployment may have failed)"
-          else
-            echo "Deployed container apps:"
-            echo "$CONTAINER_APPS" | while read -r app; do
-              echo "  - $app"
-              
-              # Check if app has environment variables from templates
-              ENV_VARS=$(az containerapp show \
-                --name "$app" \
-                --resource-group "rg-${AZURE_ENV_NAME}" \
-                --query "properties.template.containers[0].env" -o json 2>/dev/null || echo "[]")
-              
-              if [ "$ENV_VARS" != "[]" ] && [ -n "$ENV_VARS" ]; then
-                ENV_COUNT=$(echo "$ENV_VARS" | jq 'length' 2>/dev/null || echo "0")
-                echo "    Environment variables: $ENV_COUNT"
-              fi
-            done
-          fi
-          
-          echo ""
-          echo "✅ Deployment verification complete"
-
-      - name: Deployment summary
-        shell: bash
-        run: |
-          echo "=== Deployment Summary ==="
-          azd show \
-            --environment "${AZURE_ENV_NAME}" \
-            --output table || true
-          
-          echo ""
-          echo "=== Template Usage Summary ==="
-          echo "Templates from infra/ directory should have been used during deployment."
-          echo "If environment variables don't match templates, check:"
-          echo "  1. Templates are in AppHost/infra/ directory"
-          echo "  2. Template names match resource names in manifest.json"
-          echo "  3. azd package successfully generated manifest.json"

@@ -75,6 +75,7 @@ jobs:
       ENABLE_DOCKER_ENV: "false"
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
       PGADMIN_PASSWORD: ${{ secrets.PGADMIN_PASSWORD }}
+      MICROBIT_APP: ${{ secrets.MICROBIT_APP || 'http://localhost:3001' }}
       RABBITMQ_URL: ${{ secrets.RABBITMQ_URL }}
       CLIENT_APP_URL: ${{ secrets.CLIENT_APP_URL }}
       CLOUDINARY_CLOUDNAME: ${{ secrets.CLOUDINARY_CLOUDNAME }}
@@ -83,6 +84,7 @@ jobs:
       SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
       SENDGRID_FROM_EMAIL: ${{ secrets.SENDGRID_FROM_EMAIL }}
       SENDGRID_FROM_NAME: ${{ secrets.SENDGRID_FROM_NAME }}
+      PDFLAYER_API_KEY: ${{ secrets.PDFLAYER_API_KEY }}
       REDIS_HOST: ${{ secrets.REDIS_HOST }}
       REDIS_PORT: ${{ secrets.REDIS_PORT }}
       REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
@@ -97,6 +99,9 @@ jobs:
       OPENIDDICT_API_CLIENT_SECRET: ${{ secrets.OPENIDDICT_API_CLIENT_SECRET }}
       OPENIDDICT_FORCE_RECREATE_CLIENTS: ${{ secrets.OPENIDDICT_FORCE_RECREATE_CLIENTS }}
       OPENIDDICT_DISABLE_HTTPS: ${{ secrets.OPENIDDICT_DISABLE_HTTPS }}
+      KEYVAULT_URL: ${{ secrets.KEYVAULT_URL }}
+      KEYVAULT_CERT_NAME: ${{ secrets.KEYVAULT_CERT_NAME }}
+      IDENTITY_CLIENT_ID: ${{ secrets.IDENTITY_CLIENT_ID }}
       IDENTITY_EMAIL_SMTP_SERVER: ${{ secrets.IDENTITY_EMAIL_SMTP_SERVER }}
       IDENTITY_EMAIL_PORT: ${{ secrets.IDENTITY_EMAIL_PORT }}
       IDENTITY_EMAIL_USERNAME: ${{ secrets.IDENTITY_EMAIL_USERNAME }}
@@ -120,6 +125,8 @@ jobs:
       RESOURCE_GRPC_USE_TLS: ${{ secrets.RESOURCE_GRPC_USE_TLS }}
       RESOURCE_GRPC_CERT_PATH: ${{ secrets.RESOURCE_GRPC_CERT_PATH }}
       RESOURCE_GRPC_OVERRIDE_AUTHORITY: ${{ secrets.RESOURCE_GRPC_OVERRIDE_AUTHORITY }}
+      CLASSROOM_GRPC_ENDPOINT: ${{ secrets.CLASSROOM_GRPC_ENDPOINT }}
+      CLASSROOM_GRPC_USE_TLS: ${{ secrets.CLASSROOM_GRPC_USE_TLS }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
       LLM_MODEL: ${{ secrets.LLM_MODEL }}
@@ -178,6 +185,59 @@ jobs:
             --location "${AZURE_LOCATION}" \
             --no-prompt || true
 
+      - name: List and inspect template files
+        shell: bash
+        run: |
+          echo "=== Listing and inspecting template files ==="
+          
+          TEMPLATE_DIR="src/Services/STEMify-Backend/STEMify-Backend.AppHost/infra"
+          
+          if [ ! -d "$TEMPLATE_DIR" ]; then
+            echo "❌ Template directory not found: $TEMPLATE_DIR"
+            exit 1
+          fi
+          
+          echo ""
+          echo "Template files found:"
+          find "$TEMPLATE_DIR" -name "*.tmpl.yaml" -type f | while read -r template; do
+            echo "  - $(basename "$template")"
+          done
+          
+          echo ""
+          echo "=== Checking for observability stack references ==="
+          OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
+          
+          for service in "${OBSERVABILITY_SERVICES[@]}"; do
+            echo ""
+            echo "Checking for references to: $service"
+            if grep -r -i "$service" "$TEMPLATE_DIR" --include="*.tmpl.yaml" 2>/dev/null; then
+              echo "  ⚠️  Found references to $service in templates"
+            else
+              echo "  ✅ No references to $service found"
+            fi
+          done
+          
+          echo ""
+          echo "=== Sample template content (first 50 lines of each) ==="
+          find "$TEMPLATE_DIR" -name "*.tmpl.yaml" -type f | while read -r template; do
+            echo ""
+            echo "--- $(basename "$template") ---"
+            head -50 "$template" || true
+            echo "..."
+          done
+          
+          echo ""
+          echo "=== Checking .azure state directory ==="
+          if [ -d ".azure/${AZURE_ENV_NAME}/.state" ]; then
+            echo "State directory exists. Contents:"
+            find ".azure/${AZURE_ENV_NAME}/.state" -type f | head -20
+          else
+            echo "No state directory found"
+          fi
+          
+          echo ""
+          echo "✅ Template inspection complete"
+
       - name: Configure azd environment secrets
         shell: bash
         run: |
@@ -193,6 +253,7 @@ jobs:
           
           set_secret "POSTGRES_PASSWORD" "${POSTGRES_PASSWORD}"
           set_secret "PGADMIN_PASSWORD" "${PGADMIN_PASSWORD}"
+          set_secret "MICROBIT_APP" "${MICROBIT_APP:-http://localhost:3001}"
           set_secret "RABBITMQ_URL" "${RABBITMQ_URL}"
           set_secret "CLOUDINARY_CLOUDNAME" "${CLOUDINARY_CLOUDNAME}"
           set_secret "CLOUDINARY_APIKEY" "${CLOUDINARY_APIKEY}"
@@ -202,6 +263,7 @@ jobs:
           set_secret "SENDGRID_APIKEY" "${SENDGRID_API_KEY}"
           set_secret "SENDGRID_FROMEMAIL" "${SENDGRID_FROM_EMAIL}"
           set_secret "SENDGRID_FROMNAME" "${SENDGRID_FROM_NAME}"
+          set_secret "PDFLAYER_API_KEY" "${PDFLAYER_API_KEY}"
           set_secret "REDIS_HOST" "${REDIS_HOST:-localhost}"
           set_secret "REDIS_PORT" "${REDIS_PORT:-6379}"
           set_secret "REDIS_PASSWORD" "${REDIS_PASSWORD}"
@@ -217,6 +279,9 @@ jobs:
           set_secret "OPENIDDICT_API_CLIENT_SECRET" "${OPENIDDICT_API_CLIENT_SECRET}"
           set_secret "OPENIDDICT_FORCE_RECREATE_CLIENTS" "${OPENIDDICT_FORCE_RECREATE_CLIENTS:-true}"
           set_secret "OPENIDDICT_DISABLE_HTTPS" "${OPENIDDICT_DISABLE_HTTPS:-true}"
+          set_secret "KEYVAULT_URL" "${KEYVAULT_URL}"
+          set_secret "KEYVAULT_CERT_NAME" "${KEYVAULT_CERT_NAME}"
+          set_secret "IDENTITY_CLIENT_ID" "${IDENTITY_CLIENT_ID}"
           set_secret "IDENTITY_EMAIL_SMTP_SERVER" "${IDENTITY_EMAIL_SMTP_SERVER}"
           set_secret "IDENTITY_EMAIL_PORT" "${IDENTITY_EMAIL_PORT}"
           set_secret "IDENTITY_EMAIL_USERNAME" "${IDENTITY_EMAIL_USERNAME}"
@@ -239,6 +304,8 @@ jobs:
           set_secret "RESOURCE_GRPC_USE_TLS" "${RESOURCE_GRPC_USE_TLS:-false}"
           set_secret "RESOURCE_GRPC_CERT_PATH" "${RESOURCE_GRPC_CERT_PATH:-}" true
           set_secret "RESOURCE_GRPC_OVERRIDE_AUTHORITY" "${RESOURCE_GRPC_OVERRIDE_AUTHORITY:-localhost}" true
+          set_secret "CLASSROOM_GRPC_ENDPOINT" "${CLASSROOM_GRPC_ENDPOINT:-classroom-api.${AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN}}"
+          set_secret "CLASSROOM_GRPC_USE_TLS" "${CLASSROOM_GRPC_USE_TLS:-false}"
           set_secret "OPENAI_API_KEY" "${OPENAI_API_KEY}"
           set_secret "OPENAI_BASE_URL" "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
           set_secret "LLM_MODEL" "${LLM_MODEL:-gpt-4o-mini}"
@@ -271,6 +338,139 @@ jobs:
           azd provision \
             --environment "${AZURE_ENV_NAME}" \
             --no-prompt
+
+      - name: Generate manifest before deployment
+        shell: bash
+        env:
+          DOTNET_ENVIRONMENT: Production
+          ASPNETCORE_ENVIRONMENT: Production
+          ASPIRE_ENVIRONMENT: Production
+          ENABLE_OBSERVABILITY_STACK: "false"
+          ENABLE_DOCKER_ENV: "false"
+        run: |
+          echo "=== Generating manifest before deployment ==="
+          
+          MANIFEST_PROJECT_DIR="src/Services/STEMify-Backend/STEMify-Backend.AppHost"
+          MANIFEST_OUTPUT_DIR="${MANIFEST_PROJECT_DIR}/.azure/${AZURE_ENV_NAME}"
+          MANIFEST_OUTPUT_PATH="${MANIFEST_OUTPUT_DIR}/manifest.json"
+          AZD_MANIFEST_DIR=".azure/${AZURE_ENV_NAME}"
+          
+          mkdir -p "${MANIFEST_OUTPUT_DIR}"
+          mkdir -p "${AZD_MANIFEST_DIR}"
+          
+          pushd "${MANIFEST_PROJECT_DIR}" > /dev/null
+          dotnet run \
+            --project STEMify-Backend.AppHost.csproj \
+            --publisher manifest \
+            --output-path ".azure/${AZURE_ENV_NAME}/manifest.json" \
+            -- \
+            --environment Production
+          popd > /dev/null
+          
+          if [ ! -f "${MANIFEST_OUTPUT_PATH}" ]; then
+            echo "❌ Manifest generation failed"
+            exit 1
+          fi
+          
+          # Copy to standard azd location
+          cp "${MANIFEST_OUTPUT_PATH}" "${AZD_MANIFEST_DIR}/manifest.json"
+          echo "✅ Manifest generated at ${AZD_MANIFEST_DIR}/manifest.json"
+          
+          # Inspect manifest
+          if command -v jq &> /dev/null && [ -f "${AZD_MANIFEST_DIR}/manifest.json" ]; then
+            echo ""
+            echo "=== Manifest contents ==="
+            RESOURCE_COUNT=$(jq '.resources | length' "${AZD_MANIFEST_DIR}/manifest.json" 2>/dev/null || echo "0")
+            echo "Total resources: $RESOURCE_COUNT"
+            
+            echo ""
+            echo "Resources in manifest:"
+            jq -r '.resources | to_entries[] | "  - \(.key) (\(.value.type))"' "${AZD_MANIFEST_DIR}/manifest.json" 2>/dev/null || true
+            
+            # Check for observability services and remove them
+            echo ""
+            echo "=== Checking for observability services in manifest ==="
+            OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
+            MANIFEST_MODIFIED=false
+            for service in "${OBSERVABILITY_SERVICES[@]}"; do
+              if jq -e ".resources.${service}" "${AZD_MANIFEST_DIR}/manifest.json" > /dev/null 2>&1; then
+                echo "  ⚠️  Found $service in manifest - removing..."
+                jq "del(.resources.${service})" "${AZD_MANIFEST_DIR}/manifest.json" > "${AZD_MANIFEST_DIR}/manifest.json.tmp" && \
+                mv "${AZD_MANIFEST_DIR}/manifest.json.tmp" "${AZD_MANIFEST_DIR}/manifest.json"
+                MANIFEST_MODIFIED=true
+              else
+                echo "  ✅ $service not in manifest"
+              fi
+            done
+            
+            if [ "$MANIFEST_MODIFIED" = true ]; then
+              echo "✅ Manifest updated (observability services removed)"
+            fi
+          fi
+
+      - name: Clean state and regenerate templates
+        shell: bash
+        env:
+          DOTNET_ENVIRONMENT: Production
+          ASPNETCORE_ENVIRONMENT: Production
+          ASPIRE_ENVIRONMENT: Production
+          ENABLE_OBSERVABILITY_STACK: "false"
+          ENABLE_DOCKER_ENV: "false"
+        run: |
+          echo "=== Cleaning state and regenerating templates ==="
+          
+          # Remove state directory to force fresh deployment
+          if [ -d ".azure/${AZURE_ENV_NAME}/.state" ]; then
+            echo "Removing .azure/${AZURE_ENV_NAME}/.state directory..."
+            rm -rf ".azure/${AZURE_ENV_NAME}/.state" || true
+            echo "✅ State directory removed"
+          else
+            echo "No state directory found"
+          fi
+          
+          # Remove old generated templates
+          if [ -d ".azure/${AZURE_ENV_NAME}/infra" ]; then
+            echo "Removing old generated templates..."
+            rm -rf ".azure/${AZURE_ENV_NAME}/infra" || true
+            echo "✅ Old templates removed"
+          fi
+          
+          # Run azd package to regenerate templates from manifest
+          echo ""
+          echo "Running azd package to regenerate templates from manifest..."
+          ASPIRE_ENVIRONMENT="${ASPIRE_ENVIRONMENT}" \
+          DOTNET_ENVIRONMENT="${DOTNET_ENVIRONMENT}" \
+          ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT}" \
+          azd package \
+            --environment "${AZURE_ENV_NAME}" \
+            --no-prompt || {
+            echo "⚠️  azd package failed, but continuing..."
+          }
+          
+          # Verify templates were generated
+          if [ -d ".azure/${AZURE_ENV_NAME}/infra" ]; then
+            echo ""
+            echo "Generated templates:"
+            find ".azure/${AZURE_ENV_NAME}/infra" -name "*.tmpl.yaml" -type f | while read -r template; do
+              echo "  - $(basename "$template")"
+            done
+            
+            # Check for observability services in generated templates
+            echo ""
+            echo "Checking for observability services in generated templates..."
+            OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
+            for service in "${OBSERVABILITY_SERVICES[@]}"; do
+              if find ".azure/${AZURE_ENV_NAME}/infra" -name "*${service}*.tmpl.yaml" -type f | grep -q .; then
+                echo "  ⚠️  Found template for $service - removing..."
+                find ".azure/${AZURE_ENV_NAME}/infra" -name "*${service}*.tmpl.yaml" -type f -delete
+              else
+                echo "  ✅ No template for $service"
+              fi
+            done
+          fi
+          
+          echo ""
+          echo "✅ Template regeneration complete"
 
       - name: Deploy application
         shell: bash

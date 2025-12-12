@@ -16,15 +16,27 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "Development"
     LOG_LEVEL: str = "INFO"
     
-    # Vector Store (Qdrant)
+    # Vector Store (Qdrant) - Local
     QDRANT_URL: str = "http://localhost:6333"
     QDRANT_GRPC_URL: str = "http://localhost:6334"
     QDRANT_COLLECTION: str = "classroom_insights"
     
-    # Graph Database (Neo4j)
+    # Vector Store (Qdrant) - Cloud
+    QDRANT_CLOUD_ENDPOINT: Optional[str] = None
+    QDRANT_CLOUD_API_KEY: Optional[str] = None
+    
+    # Graph Database (Neo4j) - Local
     NEO4J_URI: str = "bolt://localhost:7687"
     NEO4J_USER: str = "neo4j"
     NEO4J_PASSWORD: str = "password"
+    
+    # Graph Database (Neo4j) - Cloud (Aura)
+    NEO4J_CLOUD_URI: Optional[str] = None
+    NEO4J_CLOUD_USERNAME: Optional[str] = None
+    NEO4J_CLOUD_PASSWORD: Optional[str] = None
+    NEO4J_CLOUD_DATABASE: str = "neo4j"
+    AURA_INSTANCE_ID: Optional[str] = None
+    AURA_INSTANCE_NAME: Optional[str] = None
     
     # Service endpoints
     RESOURCE_GRPC_ENDPOINT: str = "localhost:7003"
@@ -224,6 +236,54 @@ CONSTRAINTS:
         case_sensitive=False,
         env_ignore_empty=True
     )
+    
+    def is_production(self) -> bool:
+        return self.ENVIRONMENT.lower() in ("production", "prod")
+    
+    def get_qdrant_url(self) -> str:
+        if self.is_production() and self.QDRANT_CLOUD_ENDPOINT:
+            return self.QDRANT_CLOUD_ENDPOINT
+        return self.QDRANT_URL
+    
+    def get_qdrant_api_key(self) -> Optional[str]:
+        if self.is_production():
+            return self.QDRANT_CLOUD_API_KEY
+        return None
+    
+    def get_neo4j_uri(self) -> str:
+        if self.is_production():
+            if self.NEO4J_CLOUD_URI:
+                return self.NEO4J_CLOUD_URI
+            if self.NEO4J_URI and ('neo4j+s://' in self.NEO4J_URI or 'neo4j+ssc://' in self.NEO4J_URI):
+                return self.NEO4J_URI
+        return self.NEO4J_URI
+    
+    def get_neo4j_username(self) -> str:
+        if self.is_production():
+            if self.NEO4J_CLOUD_USERNAME:
+                return self.NEO4J_CLOUD_USERNAME
+            env_username = os.getenv("NEO4J_USERNAME")
+            if env_username:
+                return env_username
+        return self.NEO4J_USER
+    
+    def get_neo4j_password(self) -> str:
+        if self.is_production():
+            if self.NEO4J_CLOUD_PASSWORD:
+                return self.NEO4J_CLOUD_PASSWORD
+            env_password = os.getenv("NEO4J_PASSWORD")
+            if env_password:
+                return env_password
+        return self.NEO4J_PASSWORD
+    
+    def get_neo4j_database(self) -> str:
+        if self.is_production():
+            if self.NEO4J_CLOUD_DATABASE:
+                return self.NEO4J_CLOUD_DATABASE
+            env_database = os.getenv("NEO4J_DATABASE")
+            if env_database:
+                return env_database
+        return "neo4j"
 
 
 settings = Settings()

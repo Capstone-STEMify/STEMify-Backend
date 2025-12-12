@@ -146,7 +146,7 @@ public static class DependencyInjection
 
                 options.SetAccessTokenLifetime(TimeSpan.FromDays(10));
 
-                if (isProduction)
+                if (!isProduction)
                 {
                     var signingCertificate = LoadCertificateFromKeyVault(configuration);
                     signingCertificate ??= LoadCertificateFromBase64(
@@ -533,32 +533,146 @@ public static class DependencyInjection
             return null;
         }
 
+        // Get Managed Identity Client ID from configuration (outside try block for error logging)
+        // Priority: IdentityClientId > AZURE_CLIENT_ID (environment variable)
+        var managedIdentityClientId = configuration["IdentityClientId"];
+        if (string.IsNullOrWhiteSpace(managedIdentityClientId))
+        {
+            managedIdentityClientId = Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
+        }
+
         try
         {
-            var credential = new DefaultAzureCredential(
-    new DefaultAzureCredentialOptions
-    {
-        ManagedIdentityClientId = configuration["IdentityClientId"]
-    });
-            var secretClient = new SecretClient(new Uri(kvUrl), credential);
+            var isProduction = string.Equals(
+                configuration["DOTNET_ENVIRONMENT"]
+                ?? configuration["ASPNETCORE_ENVIRONMENT"],
+                "Production",
+                StringComparison.OrdinalIgnoreCase
+            );
 
             using var loggerFactory = LoggerFactory.Create(builder => builder.AddSimpleConsole());
             var logger = loggerFactory.CreateLogger("Identity.Infrastructure.DependencyInjection");
+            var credentialOptions = new DefaultAzureCredentialOptions();
+            
+            var currentEnv = configuration["DOTNET_ENVIRONMENT"] 
+                ?? configuration["ASPNETCORE_ENVIRONMENT"] 
+                ?? "Unknown";
+            logger.LogInformation(
+                "Key Vault authentication - Environment: {Environment}, IsProduction: {IsProduction}, " +
+                "ManagedIdentityClientId configured: {HasClientId}",
+                currentEnv,
+                isProduction,
+                !string.IsNullOrWhiteSpace(managedIdentityClientId)
+            );
+            
+            if (isProduction)
+            {
+                if (string.IsNullOrWhiteSpace(managedIdentityClientId))
+                {
+                    var errorMessage = 
+                        "Production environment requires Managed Identity Client ID for Key Vault access. " +
+                        "Set 'IdentityClientId' configuration or 'AZURE_CLIENT_ID' environment variable. " +
+                        $"Current environment: {currentEnv}";
+                    
+                    logger.LogError(errorMessage);
+                    throw new InvalidOperationException(errorMessage);
+                }
+
+                credentialOptions.ManagedIdentityClientId = managedIdentityClientId;
+                credentialOptions.ExcludeInteractiveBrowserCredential = true;
+                credentialOptions.ExcludeAzureCliCredential = true;
+                credentialOptions.ExcludeVisualStudioCredential = true;
+                credentialOptions.ExcludeVisualStudioCodeCredential = true;
+                credentialOptions.ExcludeEnvironmentCredential = true;
+                
+                logger.LogInformation(
+                    "Production mode: Using Managed Identity with Client ID: {ClientId} for Key Vault access. " +
+                    "All user-based credentials are excluded.",
+                    managedIdentityClientId
+                );
+            }
+            else
+            {
+                if (!string.IsNullOrWhiteSpace(managedIdentityClientId))
+                {
+                    credentialOptions.ManagedIdentityClientId = managedIdentityClientId;
+                    
+                    credentialOptions.ExcludeInteractiveBrowserCredential = true;
+                    credentialOptions.ExcludeAzureCliCredential = true;
+                    credentialOptions.ExcludeVisualStudioCredential = true;
+                    credentialOptions.ExcludeVisualStudioCodeCredential = true;
+                    
+                    logger.LogInformation(
+                        "Development mode: Using Managed Identity with Client ID: {ClientId} for Key Vault access. " +
+                        "User-based credentials (Azure CLI, VS, etc.) are excluded to ensure Managed Identity is used.",
+                        managedIdentityClientId
+                    );
+                }
+                else
+                {
+                    logger.LogWarning(
+                        "Development mode: No Managed Identity Client ID configured. " +
+                        "DefaultAzureCredential will use credential chain (Azure CLI, VS, etc.). " +
+                        "This may cause 403 errors if the logged-in user doesn't have Key Vault permissions."
+                    );
+                }
+            }
+
+            var credential = new DefaultAzureCredential(credentialOptions);
+            var secretClient = new SecretClient(new Uri(kvUrl), credential);
+            
+            
+            logger.LogInformation(
+                "Attempting to access Key Vault: {KeyVaultUrl}, Secret: {SecretName}. " +
+                "Managed Identity Client ID: {ClientId}",
+                kvUrl,
+                kvCertName,
+                managedIdentityClientId ?? "Not configured (will use credential chain)"
+            );
+
             logger.LogWarning("Fetching signing certificate from Key Vault secret {SecretName}", kvCertName);
 
-            var secret = secretClient.GetSecretAsync(kvCertName).GetAwaiter().GetResult();
+            try
+            {
+                var secret = secretClient.GetSecret(kvCertName);
 
-            var pfxBytes = Convert.FromBase64String(secret.Value.Value);
-            logger.LogWarning("Loaded signing certificate from Key Vault secret {SecretName}", kvCertName);
+                var pfxBytes = Convert.FromBase64String(secret.Value.Value);
+                logger.LogWarning("Loaded signing certificate from Key Vault secret {SecretName}", kvCertName);
 
-            return new X509Certificate2(
-                pfxBytes,
-                (string?)null,
-                X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.EphemeralKeySet
-            );
+                return new X509Certificate2(
+                    pfxBytes,
+                    (string?)null,
+                    X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.EphemeralKeySet
+                );
+            }
+            catch (Azure.RequestFailedException ex) when (ex.Status == 403)
+            {
+                logger.LogError(
+                    ex,
+                    "1. The Managed Identity Client ID '{ClientId}' is incorrect, OR\n" +
+                    "2. The Managed Identity doesn't have 'Key Vault Secrets User' role on the Key Vault.\n" +
+                    "Error details: {ErrorCode} - {Message}\n" +
+                    "To verify the correct Client ID, run: az identity show --name <identity-name> --resource-group <rg> --query clientId\n" +
+                    "To check role assignments, run: az role assignment list --scope <key-vault-resource-id> --assignee <client-id>",
+                    managedIdentityClientId ?? "Not configured",
+                    ex.ErrorCode,
+                    ex.Message
+                );
+                throw;
+            }
         }
-        catch
+        catch (Exception ex)
         {
+            using var loggerFactory = LoggerFactory.Create(builder => builder.AddSimpleConsole());
+            var logger = loggerFactory.CreateLogger("Identity.Infrastructure.DependencyInjection");
+            logger.LogError(
+                ex,
+                "Failed to load certificate from Key Vault. URL: {KeyVaultUrl}, Secret: {SecretName}, " +
+                "Managed Identity Client ID: {ClientId}",
+                kvUrl,
+                kvCertName,
+                managedIdentityClientId ?? "Not configured"
+            );
             return null;
         }
     }
