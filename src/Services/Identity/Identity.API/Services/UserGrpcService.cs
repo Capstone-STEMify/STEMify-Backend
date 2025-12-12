@@ -166,7 +166,12 @@ namespace Identity.API.Services
             OrganizationId = request.OrganizationId,
             ActiveOnly = request.ActiveOnly,
             PageNumber = request.PageNumber > 0 ? request.PageNumber : 1,
-            PageSize = request.PageSize > 0 ? request.PageSize : 100
+            PageSize = request.PageSize > 0 ? request.PageSize : 100,
+            Role = request.Role,
+            SubscriptionOrderId = request.SubscriptionOrderId,
+            Status = request.Status,
+            Search = request.Search,
+            GroupId = request.GroupId > 0 ? request.GroupId : null
         };
 
         var result = await _mediator.Send(query, context.CancellationToken);

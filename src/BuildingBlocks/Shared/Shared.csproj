@@ -31,6 +31,9 @@
     <Protobuf Include="Protos\Order\license_assignment.proto">
       <GrpcServices>Both</GrpcServices>
     </Protobuf>
+    <Protobuf Include="Protos\Order\admin.proto">
+      <GrpcServices>Both</GrpcServices>
+    </Protobuf>
     <Protobuf Include="Protos\Order\organization_subscription_order.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Order\contract.proto" GrpcServices="Both" />
     <Protobuf Include="Protos\Order\organization_type.proto" GrpcServices="Both" />

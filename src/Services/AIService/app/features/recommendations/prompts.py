@@ -420,21 +420,28 @@ IMPORTANT:
 """
 
 
-def build_intervention_prompt(classroom_context: str) -> str:
-    """
-    Return LLM prompt for generating intervention recommendations.
-    
-    Uses prompt template from settings if configured, otherwise falls back to default.
-    The template should contain {classroom_context} placeholder.
-    """
+def build_intervention_prompt(classroom_context: str, lang: str = "vi") -> str:
     # Get template from settings or use default
     template = (
         settings.RECOMMENDATIONS_INTERVENTION_PROMPT_TEMPLATE
         or _get_default_intervention_prompt_template()
     )
     
-    # Format template with context and configuration
-    return template.format(
-        classroom_context=classroom_context,
-        max_recommendations=settings.RECOMMENDATIONS_MAX_RECOMMENDATIONS_PER_STUDENT,
-    )
+    # Add language instruction to the prompt
+    lang_instruction = ""
+    if lang == "vi":
+        lang_instruction = "\n\nLANGUAGE REQUIREMENT:\nYou MUST respond in Vietnamese (Tiếng Việt). All text fields including overviewText, statusText, interventionText, aiInsightsText, summary, description, rationale, expected_outcome, title, and actionable_steps MUST be in Vietnamese."
+    elif lang == "en":
+        lang_instruction = "\n\nLANGUAGE REQUIREMENT:\nYou MUST respond in English. All text fields including overviewText, statusText, interventionText, aiInsightsText, summary, description, rationale, expected_outcome, title, and actionable_steps MUST be in English."
+    else:
+        lang_instruction = f"\n\nLANGUAGE REQUIREMENT:\nYou MUST respond in {lang}. All text fields including overviewText, statusText, interventionText, aiInsightsText, summary, description, rationale, expected_outcome, title, and actionable_steps MUST be in {lang}."
+    template_with_lang = template + lang_instruction
+    
+    try:
+        return template_with_lang.format(
+            classroom_context=classroom_context,
+            max_recommendations=settings.RECOMMENDATIONS_MAX_RECOMMENDATIONS_PER_STUDENT,
+        )
+    except KeyError:
+        # Template doesn't have max_recommendations placeholder, only format classroom_context
+        return template_with_lang.format(classroom_context=classroom_context)

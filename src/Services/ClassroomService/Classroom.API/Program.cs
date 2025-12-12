@@ -315,7 +315,7 @@ static async Task EnsureDatabaseExists(ClassroomDbContext context, ILogger logge
 {
     try
     {
-        logger.LogInformation("🔌 Testing PostgreSQL server and Classroom database...");
+        logger.LogInformation("Testing PostgreSQL server and Classroom database...");
 
         // Get connection string and parse it
         var connectionString = context.Database.GetConnectionString();

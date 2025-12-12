@@ -1,18 +1,21 @@
-﻿using Identity.Application.Common.Interfaces;
+﻿using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
+using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Grpc;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Common.Interfaces.Services;
 using Identity.Application.Extensions;
 using Identity.Application.Services;
 using Identity.Domain.Entities;
+using Identity.Infrastructure.BackgroundServices;
+using Identity.Infrastructure.BackgroundServices.Consumers;
 using Identity.Infrastructure.Data;
 using Identity.Infrastructure.Data.Seeders;
 using Identity.Infrastructure.Grpc;
 using Identity.Infrastructure.Identity;
 using Identity.Infrastructure.Repositories;
 using Identity.Infrastructure.Services;
-using Identity.Infrastructure.BackgroundServices;
-using Identity.Infrastructure.BackgroundServices.Consumers;
+using Infrastructure.Extensions;
 using MassTransit;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
@@ -20,14 +23,13 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Shared.Protos.Order;
 using Sieve.Services;
+using System.Security.Cryptography.X509Certificates;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 using IdentityIEmailService = Identity.Application.Common.Interfaces.Services.IEmailService;
-using Infrastructure.Extensions;
-using Shared.Protos.Order;
 
 namespace Identity.Infrastructure;
 
@@ -42,6 +44,13 @@ public static class DependencyInjection
         bool enableConsumers = true
     )
     {
+        var isProduction = string.Equals(
+            configuration["DOTNET_ENVIRONMENT"]
+            ?? configuration["ASPNETCORE_ENVIRONMENT"],
+            "Production",
+            StringComparison.OrdinalIgnoreCase
+        );
+
         // Ensure DbContext is registered before Infrastructure services
         // This is critical for IdentityUnitOfWork dependency injection
         EnsureDbContextRegistered(services, configuration);
@@ -101,6 +110,7 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
+
         // OpenIddict Configuration
         services
             .AddOpenIddict()
@@ -121,7 +131,8 @@ public static class DependencyInjection
                     .SetTokenEndpointUris("/connect/token")
                     .SetUserInfoEndpointUris("/connect/userinfo")
                     .SetEndSessionEndpointUris("/connect/logout")
-                    .SetIntrospectionEndpointUris("/connect/introspect");
+                    .SetIntrospectionEndpointUris("/connect/introspect")
+                    .SetConfigurationEndpointUris("/.well-known/openid-configuration");
 
                 options
                     .AllowAuthorizationCodeFlow()
@@ -129,11 +140,52 @@ public static class DependencyInjection
                     .AllowRefreshTokenFlow()
                     .AllowPasswordFlow();
 
-                options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles);
+                options.RegisterScopes(Scopes.Email, Scopes.Profile, Scopes.Roles, Scopes.OfflineAccess);
                 options.IgnoreScopePermissions();
                 options.RequireProofKeyForCodeExchange();
 
-                options.AddDevelopmentEncryptionCertificate().AddDevelopmentSigningCertificate();
+                options.SetAccessTokenLifetime(TimeSpan.FromDays(10));
+
+                if (!isProduction)
+                {
+                    var signingCertificate = LoadCertificateFromKeyVault(configuration);
+                    signingCertificate ??= LoadCertificateFromBase64(
+                        configuration,
+                        "OpenIddict:SigningCertificate:Base64",
+                        "OpenIddict:SigningCertificate:Password",
+                        isProduction
+                    );
+
+                    var encryptionCertificate = LoadCertificateFromBase64(
+                        configuration,
+                        "OpenIddict:EncryptionCertificate:Base64",
+                        "OpenIddict:EncryptionCertificate:Password",
+                        isProduction
+                    );
+
+                    if (signingCertificate is not null)
+                    {
+                        options.AddSigningCertificate(signingCertificate);
+                    }
+                    else
+                    {
+                        options.AddDevelopmentSigningCertificate();
+                    }
+
+                    if (encryptionCertificate is not null)
+                    {
+                        options.AddEncryptionCertificate(encryptionCertificate);
+                    }
+                    else
+                    {
+                        options.AddDevelopmentEncryptionCertificate();
+                    }
+                }
+                else
+                {
+                    options.AddDevelopmentSigningCertificate();
+                    options.AddDevelopmentEncryptionCertificate();
+                }
 
                 options
                     .UseAspNetCore()
@@ -196,7 +248,7 @@ public static class DependencyInjection
         services.AddScoped<IOpenIddictService, OpenIddictService>();
         services.AddScoped<IAuthorizationProcessingService, AuthorizationProcessingService>();
         services.AddScoped<ITokenExchangeService, TokenExchangeService>();
-        services.AddScoped<IInvitationEmailService,InvitationEmailService>();
+        services.AddScoped<IInvitationEmailService, InvitationEmailService>();
         services.AddScoped<IOrganizationUserLicenseProjectionService, OrganizationUserLicenseProjectionService>();
 
         // External Authentication Services
@@ -245,20 +297,20 @@ public static class DependencyInjection
         services.AddScoped<ICsvParserService, CsvParserService>();
 
         // MassTransit Configuration for Event-Driven Architecture
-       if (enableConsumers)
+        if (enableConsumers)
         {
             AddMassTransitConfiguration(services, configuration, enableConsumers);
         }
 
         // Background Services
-       if (enableConsumers)
+        if (enableConsumers)
         {
             services.AddHostedService<ExpiredInvitationCleanupService>();
         }
-        
+
         services.AddScoped<IIdentityUnitOfWork, IdentityUnitOfWork>();
         services.AddScoped<IOpenIddictConfigurationService, OpenIddictConfigurationService>();
-       services.AddPollyResilience(configuration);
+        services.AddPollyResilience(configuration);
 
         // gRPC Clients
         AddGrpcClients(services, configuration);
@@ -272,13 +324,13 @@ public static class DependencyInjection
     {
         services.AddMassTransit(x =>
         {
-         
+
             if (enableConsumers)
             {
                 x.AddConsumer<BulkInviteRequestedEventConsumer>();
                 x.AddConsumer<InvitationAcceptedEventConsumer>();
                 x.AddConsumer<BulkImportJobCompletedEventConsumer>();
-                
+
                 x.AddConsumer<LicenseAssignmentActivatedEventConsumer>();
                 x.AddConsumer<LicenseAssignmentRevokedEventConsumer>();
                 x.AddConsumer<LicenseAssignmentCreatedEventConsumer>();
@@ -432,6 +484,198 @@ public static class DependencyInjection
         });
     }
 
+    private static X509Certificate2? LoadCertificateFromBase64(
+        IConfiguration configuration,
+        string base64Key,
+        string? passwordKey,
+        bool requireProduction
+    )
+    {
+        if (requireProduction)
+        {
+            var env = configuration["DOTNET_ENVIRONMENT"] ?? configuration["ASPNETCORE_ENVIRONMENT"];
+            if (!string.Equals(env, "Production", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+        }
+
+        var base64 = configuration[base64Key];
+        if (string.IsNullOrWhiteSpace(base64))
+        {
+            return null;
+        }
+
+        try
+        {
+            var rawData = Convert.FromBase64String(base64);
+            var password = string.IsNullOrWhiteSpace(passwordKey) ? null : configuration[passwordKey];
+
+            return new X509Certificate2(
+                rawData,
+                password,
+                X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.EphemeralKeySet
+            );
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static X509Certificate2? LoadCertificateFromKeyVault(IConfiguration configuration)
+    {
+        var kvUrl = configuration["KeyVaultUrl"];
+        var kvCertName = configuration["KeyVaultCertName"];
+
+        if (string.IsNullOrWhiteSpace(kvUrl) || string.IsNullOrWhiteSpace(kvCertName))
+        {
+            return null;
+        }
+
+        // Get Managed Identity Client ID from configuration (outside try block for error logging)
+        // Priority: IdentityClientId > AZURE_CLIENT_ID (environment variable)
+        var managedIdentityClientId = configuration["IdentityClientId"];
+        if (string.IsNullOrWhiteSpace(managedIdentityClientId))
+        {
+            managedIdentityClientId = Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
+        }
+
+        try
+        {
+            var isProduction = string.Equals(
+                configuration["DOTNET_ENVIRONMENT"]
+                ?? configuration["ASPNETCORE_ENVIRONMENT"],
+                "Production",
+                StringComparison.OrdinalIgnoreCase
+            );
+
+            using var loggerFactory = LoggerFactory.Create(builder => builder.AddSimpleConsole());
+            var logger = loggerFactory.CreateLogger("Identity.Infrastructure.DependencyInjection");
+            var credentialOptions = new DefaultAzureCredentialOptions();
+            
+            var currentEnv = configuration["DOTNET_ENVIRONMENT"] 
+                ?? configuration["ASPNETCORE_ENVIRONMENT"] 
+                ?? "Unknown";
+            logger.LogInformation(
+                "Key Vault authentication - Environment: {Environment}, IsProduction: {IsProduction}, " +
+                "ManagedIdentityClientId configured: {HasClientId}",
+                currentEnv,
+                isProduction,
+                !string.IsNullOrWhiteSpace(managedIdentityClientId)
+            );
+            
+            if (isProduction)
+            {
+                if (string.IsNullOrWhiteSpace(managedIdentityClientId))
+                {
+                    var errorMessage = 
+                        "Production environment requires Managed Identity Client ID for Key Vault access. " +
+                        "Set 'IdentityClientId' configuration or 'AZURE_CLIENT_ID' environment variable. " +
+                        $"Current environment: {currentEnv}";
+                    
+                    logger.LogError(errorMessage);
+                    throw new InvalidOperationException(errorMessage);
+                }
+
+                credentialOptions.ManagedIdentityClientId = managedIdentityClientId;
+                credentialOptions.ExcludeInteractiveBrowserCredential = true;
+                credentialOptions.ExcludeAzureCliCredential = true;
+                credentialOptions.ExcludeVisualStudioCredential = true;
+                credentialOptions.ExcludeVisualStudioCodeCredential = true;
+                credentialOptions.ExcludeEnvironmentCredential = true;
+                
+                logger.LogInformation(
+                    "Production mode: Using Managed Identity with Client ID: {ClientId} for Key Vault access. " +
+                    "All user-based credentials are excluded.",
+                    managedIdentityClientId
+                );
+            }
+            else
+            {
+                if (!string.IsNullOrWhiteSpace(managedIdentityClientId))
+                {
+                    credentialOptions.ManagedIdentityClientId = managedIdentityClientId;
+                    
+                    credentialOptions.ExcludeInteractiveBrowserCredential = true;
+                    credentialOptions.ExcludeAzureCliCredential = true;
+                    credentialOptions.ExcludeVisualStudioCredential = true;
+                    credentialOptions.ExcludeVisualStudioCodeCredential = true;
+                    
+                    logger.LogInformation(
+                        "Development mode: Using Managed Identity with Client ID: {ClientId} for Key Vault access. " +
+                        "User-based credentials (Azure CLI, VS, etc.) are excluded to ensure Managed Identity is used.",
+                        managedIdentityClientId
+                    );
+                }
+                else
+                {
+                    logger.LogWarning(
+                        "Development mode: No Managed Identity Client ID configured. " +
+                        "DefaultAzureCredential will use credential chain (Azure CLI, VS, etc.). " +
+                        "This may cause 403 errors if the logged-in user doesn't have Key Vault permissions."
+                    );
+                }
+            }
+
+            var credential = new DefaultAzureCredential(credentialOptions);
+            var secretClient = new SecretClient(new Uri(kvUrl), credential);
+            
+            
+            logger.LogInformation(
+                "Attempting to access Key Vault: {KeyVaultUrl}, Secret: {SecretName}. " +
+                "Managed Identity Client ID: {ClientId}",
+                kvUrl,
+                kvCertName,
+                managedIdentityClientId ?? "Not configured (will use credential chain)"
+            );
+
+            logger.LogWarning("Fetching signing certificate from Key Vault secret {SecretName}", kvCertName);
+
+            try
+            {
+                var secret = secretClient.GetSecret(kvCertName);
+
+                var pfxBytes = Convert.FromBase64String(secret.Value.Value);
+                logger.LogWarning("Loaded signing certificate from Key Vault secret {SecretName}", kvCertName);
+
+                return new X509Certificate2(
+                    pfxBytes,
+                    (string?)null,
+                    X509KeyStorageFlags.MachineKeySet | X509KeyStorageFlags.EphemeralKeySet
+                );
+            }
+            catch (Azure.RequestFailedException ex) when (ex.Status == 403)
+            {
+                logger.LogError(
+                    ex,
+                    "1. The Managed Identity Client ID '{ClientId}' is incorrect, OR\n" +
+                    "2. The Managed Identity doesn't have 'Key Vault Secrets User' role on the Key Vault.\n" +
+                    "Error details: {ErrorCode} - {Message}\n" +
+                    "To verify the correct Client ID, run: az identity show --name <identity-name> --resource-group <rg> --query clientId\n" +
+                    "To check role assignments, run: az role assignment list --scope <key-vault-resource-id> --assignee <client-id>",
+                    managedIdentityClientId ?? "Not configured",
+                    ex.ErrorCode,
+                    ex.Message
+                );
+                throw;
+            }
+        }
+        catch (Exception ex)
+        {
+            using var loggerFactory = LoggerFactory.Create(builder => builder.AddSimpleConsole());
+            var logger = loggerFactory.CreateLogger("Identity.Infrastructure.DependencyInjection");
+            logger.LogError(
+                ex,
+                "Failed to load certificate from Key Vault. URL: {KeyVaultUrl}, Secret: {SecretName}, " +
+                "Managed Identity Client ID: {ClientId}",
+                kvUrl,
+                kvCertName,
+                managedIdentityClientId ?? "Not configured"
+            );
+            return null;
+        }
+    }
     private static void AddGrpcClients(IServiceCollection services, IConfiguration configuration)
     {
         var orderServiceAddress = configuration["GrpcServices:OrderService:Address"]

@@ -57,12 +57,13 @@ public class GroupSeeder : IGroupSeeder
             if (existingGroup == null)
             {
                 var createdByUserId = Guid.Parse(groupData.CreatedByUserId);
-                var group = Group.Create(
+                var group = Group.CreateWithCode(
                     organizationId: groupData.OrganizationId,
                     name: groupData.Name,
                     createdByUserId: createdByUserId,
+                    organizationCode: null, // Seed data doesn't have organization code, will use organizationId as fallback
+                    groupSegment: groupData.Code,
                     description: groupData.Description,
-                    code: groupData.Code,
                     grade: groupData.Grade
                 );
                 _context.Groups.Add(group);

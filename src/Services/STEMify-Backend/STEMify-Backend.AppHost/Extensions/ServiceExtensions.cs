@@ -280,6 +280,7 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
                 .WithEnvironment("PYTHONUNBUFFERED", "1")
                 .WithEnvironment("PYTHONDONTWRITEBYTECODE", "1")
+                .WithEnvironment("PORT", "8000")
                 .WithEnvironment("OPENAI_API_KEY", builder.Configuration["AIService:LLM:OpenAI:ApiKey"]
                     ?? builder.Configuration["OpenAI:ApiKey"]
                     ?? Environment.GetEnvironmentVariable("OPENAI_API_KEY")

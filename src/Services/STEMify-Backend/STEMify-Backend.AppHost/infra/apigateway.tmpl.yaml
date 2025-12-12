@@ -38,11 +38,13 @@ properties:
           - name: OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY
             value: in_memory
           - name: IdentityServiceUrl
-            value: http://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: Issuer
-            value: http://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}/
+            value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ClientApp
             value: {{ if .Env.CLIENT_APP_URL }}{{ .Env.CLIENT_APP_URL }}{{ else }}https://localhost:3000{{ end }}
+          - name: MicrobitApp
+            value: {{ if .Env.MICROBIT_APP }}{{ .Env.MICROBIT_APP }}{{ else }}http://localhost:3001{{ end }}
           - name: ReverseProxy__Clusters__orderCluster__Destinations__d1__Address
             value: https://order-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ReverseProxy__Clusters__productCluster__Destinations__d1__Address
@@ -56,7 +58,7 @@ properties:
           - name: ReverseProxy__Clusters__resourceCluster__Destinations__d1__Address
             value: https://resource-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ReverseProxy__Clusters__aiCluster__Destinations__d1__Address
-            value: https://ai-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: https://ai-service.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: ReverseProxy__Clusters__emulatorCluster__Destinations__d1__Address
             value: https://emulator-api.internal.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: RedisConfig__Host

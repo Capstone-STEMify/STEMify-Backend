@@ -287,12 +287,12 @@ namespace ApiGateway
             var app = builder.Build();
 
 
-            app.UseWhen(
-                ctx => ctx.Request.Path.StartsWithSegments("/api/ai"),
-                branch =>
-                {
-                    branch.UseCors("aiPublic");
-                });
+            //app.UseWhen(
+            //    ctx => ctx.Request.Path.StartsWithSegments("/api/ai"),
+            //    branch =>
+            //    {
+            //        branch.UseCors("aiPublic");
+            //    });
             
             app.UseCors("customPolicy");
             // Observability
@@ -361,34 +361,50 @@ namespace ApiGateway
                             using var doc = await JsonDocument.ParseAsync(buffer, cancellationToken: context.RequestAborted).ConfigureAwait(false);
 
                             string? redirectUrl = null;
+                            var root = doc.RootElement;
 
-                            // root.redirect_url
-                            if (doc.RootElement.TryGetProperty("redirect_url", out var redirectPropSnake)
+                            // Check root level: redirect_url or redirectUrl
+                            if (root.TryGetProperty("redirect_url", out var redirectPropSnake)
                                 && redirectPropSnake.ValueKind == JsonValueKind.String)
                             {
                                 redirectUrl = redirectPropSnake.GetString();
                             }
-                            // root.redirectUrl
-                            else if (doc.RootElement.TryGetProperty("redirectUrl", out var redirectPropCamel)
+                            else if (root.TryGetProperty("redirectUrl", out var redirectPropCamel)
                                 && redirectPropCamel.ValueKind == JsonValueKind.String)
                             {
                                 redirectUrl = redirectPropCamel.GetString();
                             }
-                            // data.redirect_url
-                            else if (doc.RootElement.TryGetProperty("data", out var dataNode)
-                                     && dataNode.ValueKind == JsonValueKind.Object
-                                     && dataNode.TryGetProperty("redirect_url", out var dataRedirectSnake)
-                                     && dataRedirectSnake.ValueKind == JsonValueKind.String)
+                            // Check in data object (for wrapped responses)
+                            else if (root.TryGetProperty("data", out var dataNode)
+                                     && dataNode.ValueKind == JsonValueKind.Object)
                             {
-                                redirectUrl = dataRedirectSnake.GetString();
-                            }
-                            // data.redirectUrl
-                            else if (doc.RootElement.TryGetProperty("data", out dataNode)
-                                     && dataNode.ValueKind == JsonValueKind.Object
-                                     && dataNode.TryGetProperty("redirectUrl", out var dataRedirectCamel)
-                                     && dataRedirectCamel.ValueKind == JsonValueKind.String)
-                            {
-                                redirectUrl = dataRedirectCamel.GetString();
+                                // Check data.redirect_url
+                                if (dataNode.TryGetProperty("redirect_url", out var dataRedirectSnake)
+                                    && dataRedirectSnake.ValueKind == JsonValueKind.String)
+                                {
+                                    redirectUrl = dataRedirectSnake.GetString();
+                                }
+                                // Check data.redirectUrl
+                                else if (dataNode.TryGetProperty("redirectUrl", out var dataRedirectCamel)
+                                    && dataRedirectCamel.ValueKind == JsonValueKind.String)
+                                {
+                                    redirectUrl = dataRedirectCamel.GetString();
+                                }
+                                // Check if data itself is an object with redirect_url (nested structure)
+                                else if (dataNode.ValueKind == JsonValueKind.Object)
+                                {
+                                    // Try to find redirect_url in nested data structure
+                                    if (dataNode.TryGetProperty("redirect_url", out var nestedRedirectSnake)
+                                        && nestedRedirectSnake.ValueKind == JsonValueKind.String)
+                                    {
+                                        redirectUrl = nestedRedirectSnake.GetString();
+                                    }
+                                    else if (dataNode.TryGetProperty("redirectUrl", out var nestedRedirectCamel)
+                                        && nestedRedirectCamel.ValueKind == JsonValueKind.String)
+                                    {
+                                        redirectUrl = nestedRedirectCamel.GetString();
+                                    }
+                                }
                             }
 
                             if (!string.IsNullOrWhiteSpace(redirectUrl))

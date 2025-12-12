@@ -54,6 +54,15 @@ namespace ApiGateway.Middleware
                     return;
                 }
 
+             
+                if (ContainsRedirectUrl(responseBody, out var redirectUrl))
+                {
+                    context.Response.Clear();
+                    context.Response.StatusCode = StatusCodes.Status302Found;
+                    context.Response.Headers["Location"] = redirectUrl!;
+                    return;
+                }
+
                 await WriteWrappedResponse(context, responseBody);
             }
             catch (Exception ex)
@@ -116,6 +125,54 @@ namespace ApiGateway.Middleware
                 return (root.TryGetProperty("success", out _) && root.TryGetProperty("statusCode", out _)) ||
                        (root.TryGetProperty("message", out _) && root.TryGetProperty("statusCode", out _)) ||
                        (root.TryGetProperty("errors", out _) && root.TryGetProperty("statusCode", out _));
+            }
+            catch (JsonException)
+            {
+                return false;
+            }
+        }
+
+        private static bool ContainsRedirectUrl(string responseBody, out string? redirectUrl)
+        {
+            redirectUrl = null;
+            
+            if (string.IsNullOrWhiteSpace(responseBody))
+                return false;
+
+            try
+            {
+                using var document = JsonDocument.Parse(responseBody);
+                var root = document.RootElement;
+
+                // Check root level: redirect_url or redirectUrl
+                if (root.TryGetProperty("redirect_url", out var redirectSnake) && redirectSnake.ValueKind == JsonValueKind.String)
+                {
+                    redirectUrl = redirectSnake.GetString();
+                    return !string.IsNullOrWhiteSpace(redirectUrl);
+                }
+                
+                if (root.TryGetProperty("redirectUrl", out var redirectCamel) && redirectCamel.ValueKind == JsonValueKind.String)
+                {
+                    redirectUrl = redirectCamel.GetString();
+                    return !string.IsNullOrWhiteSpace(redirectUrl);
+                }
+
+                if (root.TryGetProperty("data", out var dataNode) && dataNode.ValueKind == JsonValueKind.Object)
+                {
+                    if (dataNode.TryGetProperty("redirect_url", out var dataRedirectSnake) && dataRedirectSnake.ValueKind == JsonValueKind.String)
+                    {
+                        redirectUrl = dataRedirectSnake.GetString();
+                        return !string.IsNullOrWhiteSpace(redirectUrl);
+                    }
+                    
+                    if (dataNode.TryGetProperty("redirectUrl", out var dataRedirectCamel) && dataRedirectCamel.ValueKind == JsonValueKind.String)
+                    {
+                        redirectUrl = dataRedirectCamel.GetString();
+                        return !string.IsNullOrWhiteSpace(redirectUrl);
+                    }
+                }
+
+                return false;
             }
             catch (JsonException)
             {

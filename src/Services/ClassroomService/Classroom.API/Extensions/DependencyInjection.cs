@@ -26,7 +26,10 @@ namespace Classroom.API.Extensions
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateAudience = false,
-            ValidateIssuerSigningKey = true,
+            ValidateIssuerSigningKey = false,
+            ValidateIssuer = false,
+            ValidateLifetime = false,
+            ClockSkew = TimeSpan.FromMinutes(5),
             NameClaimType = "name",
             RoleClaimType = "platform_role"
         };

@@ -45,9 +45,15 @@ properties:
           - name: RabbitMq__Url
             value: {{ if .Env.RABBITMQ_URL }}{{ .Env.RABBITMQ_URL }}{{ else }}{{ end }}
           - name: OpenIddict__Issuer
-            value: http://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: OpenIddict__Authority
-            value: http://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+            value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
+          - name: KeyVaultUrl
+            value: {{ if .Env.KEYVAULT_URL }}{{ .Env.KEYVAULT_URL }}{{ else }}{{ end }}
+          - name: KeyVaultCertName
+            value: {{ if .Env.KEYVAULT_CERT_NAME }}{{ .Env.KEYVAULT_CERT_NAME }}{{ else }}{{ end }}
+          - name: IdentityClientId
+            value: {{ if .Env.IDENTITY_CLIENT_ID }}{{ .Env.IDENTITY_CLIENT_ID }}{{ else }}{{ end }}
           - name: OpenIddict__SigningKey
             value: {{ if .Env.OPENIDDICT_SIGNING_KEY }}{{ .Env.OPENIDDICT_SIGNING_KEY }}{{ else }}{{ end }}
           - name: OpenIddict__EncryptionKey

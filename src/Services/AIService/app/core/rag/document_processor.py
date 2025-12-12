@@ -65,9 +65,9 @@ class DocumentProcessor:
         )
         
         content = f"""
-        Classroom: {classroom['name']}
-        Grade: {classroom['grade']}
-        Status: {classroom['status']}
+        Classroom: {classroom.get('name', 'N/A')}
+        Grade: {classroom.get('grade', 'N/A')}
+        Status: {classroom.get('status', 'N/A')}
         Total Students: {total_students}
         Average Progress: {avg_progress:.1f}%
         Start Date: {classroom.get('start_date', 'N/A')}
@@ -78,25 +78,25 @@ class DocumentProcessor:
             "content": content.strip(),
             "metadata": {
                 "document_type": "classroom_summary",
-                "classroom_id": classroom["id"],
-                "classroom_name": classroom["name"],
-                "grade": classroom["grade"],
+                "classroom_id": classroom.get("id"),
+                "classroom_name": classroom.get("name"),
+                "grade": classroom.get("grade", "N/A"),
                 "teacher_id": classroom.get("teacher_id"),
                 "curriculum_id": classroom.get("curriculum_id"),
-                "status": classroom["status"],
+                "status": classroom.get("status", "N/A"),
                 "total_students": total_students,
                 "average_progress": avg_progress,
                 "date": datetime.utcnow().isoformat(),
             },
             "provenance": {
                 "source": "classroom_entity",
-                "source_id": str(classroom["id"]),
+                "source_id": str(classroom.get("id")),
                 "extracted_at": datetime.utcnow().isoformat(),
                 "data_version": "1.0",
                 "extraction_method": "rule_based"
             },
             "confidence_score": 1.0,  # High confidence for structured data
-            "document_id": f"classroom_{classroom['id']}_summary"
+            "document_id": f"classroom_{classroom.get('id')}_summary"
         }
         
         return [doc]
@@ -232,6 +232,8 @@ class DocumentProcessor:
             if not student:
                 continue
             
+            attempt_id = attempt.get("id") or f"{student_quiz['id']}-attempt-{attempt.get('attempt_number', 'unknown')}"
+            
             # Extract topics from question attempts
             topics = set()
             question_attempts = attempt.get("question_attempts", [])
@@ -254,10 +256,10 @@ class DocumentProcessor:
                 "content": content.strip(),
                 "metadata": {
                     "document_type": "quiz_attempt",
-                    "attempt_id": attempt["id"],
+                    "attempt_id": attempt_id,
                     "student_id": student_quiz["student_id"],
                     "student_name": student["student_name"],
-                    "quiz_id": student_quiz["quiz_id"],
+                    "quiz_id": student_quiz.get("quiz_id") or student_quiz.get("id"),
                     "quiz_title": student_quiz.get("quiz_title"),
                     "attempt_number": attempt["attempt_number"],
                     "score": attempt["total_score"],
@@ -268,17 +270,17 @@ class DocumentProcessor:
                 },
                 "provenance": {
                     "source": "quiz_attempt_entity",
-                    "source_id": str(attempt["id"]),
+                    "source_id": str(attempt_id),
                     "extracted_at": datetime.utcnow().isoformat(),
                     "data_version": "1.0",
                     "extraction_method": "rule_based",
                     "related_entities": {
                         "student_quiz_id": student_quiz["id"],
-                        "quiz_id": student_quiz["quiz_id"]
+                        "quiz_id": student_quiz.get("quiz_id") or student_quiz.get("id")
                     }
                 },
                 "confidence_score": 0.9,  # High confidence
-                "document_id": f"quiz_attempt_{attempt['id']}"
+                "document_id": f"quiz_attempt_{attempt_id}"
             }
             
             documents.append(doc)
@@ -304,6 +306,8 @@ class DocumentProcessor:
             if not student:
                 continue
             
+            attempt_id = attempt.get("id") or f"{student_assignment['id']}-attempt-{attempt.get('attempt_number', 'unknown')}"
+            
             # Extract topics from question attempts
             topics = set()
             question_attempts = attempt.get("question_attempts", [])
@@ -325,7 +329,7 @@ class DocumentProcessor:
                 "content": content.strip(),
                 "metadata": {
                     "document_type": "assignment_attempt",
-                    "attempt_id": attempt["id"],
+                    "attempt_id": attempt_id,
                     "student_id": student_assignment["student_id"],
                     "student_name": student["student_name"],
                     "assignment_id": student_assignment["assignment_id"],
@@ -339,7 +343,7 @@ class DocumentProcessor:
                 },
                 "provenance": {
                     "source": "assignment_attempt_entity",
-                    "source_id": str(attempt["id"]),
+                    "source_id": str(attempt_id),
                     "extracted_at": datetime.utcnow().isoformat(),
                     "data_version": "1.0",
                     "extraction_method": "rule_based",
@@ -349,7 +353,7 @@ class DocumentProcessor:
                     }
                 },
                 "confidence_score": 0.9,
-                "document_id": f"assignment_attempt_{attempt['id']}"
+                "document_id": f"assignment_attempt_{attempt_id}"
             }
             
             documents.append(doc)
@@ -375,6 +379,8 @@ class DocumentProcessor:
             if not student:
                 continue
             
+            attempt_id = attempt.get("id") or f"{student_quiz['id']}-attempt-{attempt.get('attempt_number', 'unknown')}"
+            
             question_attempts = attempt.get("question_attempts", [])
             for qa in question_attempts:
                 topics = qa.get("topics", [])
@@ -396,8 +402,8 @@ class DocumentProcessor:
                         "question_content": qa.get("question_content"),
                         "student_id": student_quiz["student_id"],
                         "student_name": student["student_name"],
-                        "quiz_id": student_quiz["quiz_id"],
-                        "attempt_id": attempt["id"],
+                        "quiz_id": student_quiz.get("quiz_id") or student_quiz.get("id"),
+                        "attempt_id": attempt_id,
                         "is_correct": qa.get("is_correct", False),
                         "score": qa.get("score", 0),
                         "question_points": qa.get("question_points", 0),
@@ -411,12 +417,12 @@ class DocumentProcessor:
                         "data_version": "1.0",
                         "extraction_method": "rule_based",
                         "related_entities": {
-                            "quiz_attempt_id": attempt["id"],
+                            "quiz_attempt_id": attempt_id,
                             "question_id": qa.get("question_id")
                         }
                     },
                     "confidence_score": 0.85, 
-                    "document_id": f"question_{qa.get('question_id', 'unknown')}_attempt_{attempt['id']}"
+                    "document_id": f"question_{qa.get('question_id', 'unknown')}_attempt_{attempt_id}"
                 }
                 
                 documents.append(doc)

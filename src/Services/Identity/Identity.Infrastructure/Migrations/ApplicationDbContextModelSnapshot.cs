@@ -400,10 +400,6 @@ namespace Identity.Infrastructure.Migrations
                         .HasDatabaseName("IX_Groups_OrganizationId_Code")
                         .HasFilter("\"Code\" IS NOT NULL");
 
-                    b.HasIndex("OrganizationId", "Name")
-                        .IsUnique()
-                        .HasDatabaseName("IX_Groups_OrganizationId_Name");
-
                     b.HasIndex("OrganizationId", "Status")
                         .HasDatabaseName("IX_Groups_OrganizationId_Status");
 
@@ -823,6 +819,25 @@ namespace Identity.Infrastructure.Migrations
                     b.HasIndex("Created");
 
                     b.ToTable("OutboxState");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DataProtectionKeys");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

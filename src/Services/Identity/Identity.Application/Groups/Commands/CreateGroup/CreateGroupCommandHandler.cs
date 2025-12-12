@@ -44,7 +44,7 @@ public class CreateGroupCommandHandler : IRequestHandler<CreateGroupCommand, Gro
                 throw new InvalidOperationException($"Group code '{request.Code}' already exists in this organization");
         }
 
-        var group = Group.Create(
+        var group = Group.CreateWithCode(
             request.OrganizationId,
             request.Name,
             request.CreatedByUserId,

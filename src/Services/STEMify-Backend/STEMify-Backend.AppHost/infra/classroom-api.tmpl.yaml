@@ -48,6 +48,8 @@ properties:
             secretRef: connectionstrings--stemifyclassroom
           - name: GrpcResourceUrl
             value: http://resource-api:5082
+          - name: IdentityServiceUrl
+            value: https://identity.{{ .Env.AZURE_CONTAINER_APPS_ENVIRONMENT_DEFAULT_DOMAIN }}
           - name: GrpcIdentityUrl
             value: http://identity-api:5083
           - name: GrpcOrderUrl
@@ -78,6 +80,8 @@ properties:
             value: {{ if .Env.CLOUDINARY_APIKEY }}{{ .Env.CLOUDINARY_APIKEY }}{{ else }}{{ end }}
           - name: Cloudinary__ApiSecret
             value: {{ if .Env.CLOUDINARY_APISECRET }}{{ .Env.CLOUDINARY_APISECRET }}{{ else }}{{ end }}
+          - name: PdfLayer__ApiKey
+            value: {{ if .Env.PDFLAYER_API_KEY }}{{ .Env.PDFLAYER_API_KEY }}{{ else }}{{ end }}
           # - name: Kestrel__Endpoints__Http__Protocols
           #   value: Http1AndHttp2
           # - name: Kestrel__Endpoints__Http__Url
