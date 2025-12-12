@@ -656,12 +656,29 @@ jobs:
           
           echo ""
           echo "Running azd package (build artifacts for deployment)..."
+          
+          # Backup manifest before azd package (in case it modifies it)
+          if [ -f "${AZD_MANIFEST_DIR}/manifest.json" ]; then
+            cp "${AZD_MANIFEST_DIR}/manifest.json" "${AZD_MANIFEST_DIR}/manifest.json.backup"
+            echo "✅ Backed up manifest before azd package"
+          fi
+          
           ASPIRE_ENVIRONMENT="${ASPIRE_ENVIRONMENT}" \
           DOTNET_ENVIRONMENT="${DOTNET_ENVIRONMENT}" \
           ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT}" \
           azd package \
             --environment "${AZURE_ENV_NAME}" \
             --no-prompt || true
+          
+          # Restore manifest if it was modified or missing
+          if [ -f "${AZD_MANIFEST_DIR}/manifest.json.backup" ]; then
+            if [ ! -f "${AZD_MANIFEST_DIR}/manifest.json" ] || ! jq -e '.resources' "${AZD_MANIFEST_DIR}/manifest.json" > /dev/null 2>&1; then
+              echo "⚠️  Manifest missing or invalid after azd package, restoring from backup..."
+              cp "${AZD_MANIFEST_DIR}/manifest.json.backup" "${AZD_MANIFEST_DIR}/manifest.json"
+            fi
+            # Also ensure it's in the AppHost location
+            cp "${AZD_MANIFEST_DIR}/manifest.json" "${MANIFEST_OUTPUT_PATH}" 2>/dev/null || true
+          fi
           
           # Verify manifest was generated (check both possible locations)
           MANIFEST_FOUND=false
@@ -752,15 +769,25 @@ jobs:
             MANIFEST_PATH="$AZD_MANIFEST_PATH"
           fi
           
-          # Verify pgadmin exists in manifest before deployment
+          # Debug: Show manifest info
           if command -v jq &> /dev/null && [ -f "$MANIFEST_PATH" ]; then
+            echo ""
+            echo "=== Manifest Debug Info ==="
+            echo "Manifest path: $MANIFEST_PATH"
+            echo "Manifest size: $(wc -c < "$MANIFEST_PATH") bytes"
+            RESOURCE_COUNT=$(jq '.resources | length' "$MANIFEST_PATH" 2>/dev/null || echo "0")
+            echo "Total resources: $RESOURCE_COUNT"
+            echo ""
+            echo "All resource keys in manifest:"
+            jq -r '.resources | keys[]' "$MANIFEST_PATH" | sort
+            echo ""
+            
+            # Verify pgadmin exists in manifest before deployment
             if jq -e ".resources.pgadmin" "$MANIFEST_PATH" > /dev/null 2>&1; then
               echo "✅ pgadmin found in manifest"
               jq '.resources.pgadmin' "$MANIFEST_PATH" | head -5
             else
               echo "⚠️  WARNING: pgadmin not found in manifest!"
-              echo "Available resources:"
-              jq -r '.resources | keys[]' "$MANIFEST_PATH" | head -20
             fi
           fi
           
@@ -770,15 +797,26 @@ jobs:
           # Get list of all services from manifest
           if [ -f "$MANIFEST_PATH" ] && command -v jq &> /dev/null; then
             # Extract only deployable services (exclude value.v0, parameter.v0, etc.)
-            # Only include: project.v0, container.v0, and other deployable types
-            jq -r '.resources | to_entries[] | select(.value.type == "project.v0" or .value.type == "container.v0" or (.value.type | test("^container\\.|^project\\."))) | .key' "$MANIFEST_PATH" > /tmp/all-services.txt 2>/dev/null || {
+            # Only include: project.v0, container.v0, container.v1, and other deployable types
+            jq -r '.resources | to_entries[] | select(.value.type == "project.v0" or .value.type == "container.v0" or .value.type == "container.v1" or (.value.type | test("^container\\.|^project\\."))) | .key' "$MANIFEST_PATH" > /tmp/all-services.txt 2>/dev/null || {
               echo "❌ Failed to extract services from manifest"
+              echo "Manifest path: $MANIFEST_PATH"
+              echo "Manifest exists: $([ -f "$MANIFEST_PATH" ] && echo 'yes' || echo 'no')"
+              if [ -f "$MANIFEST_PATH" ]; then
+                echo "First 20 lines of manifest:"
+                head -20 "$MANIFEST_PATH"
+              fi
               rm -f /tmp/all-services.txt
               exit 1
             }
             
-            echo "Deployable services found in manifest:"
-            cat /tmp/all-services.txt | while read -r svc; do echo "  - $svc"; done
+            echo ""
+            echo "=== Deployable services found in manifest ==="
+            cat /tmp/all-services.txt | while read -r svc; do 
+              SERVICE_TYPE=$(jq -r ".resources.${svc}.type" "$MANIFEST_PATH" 2>/dev/null || echo "unknown")
+              echo "  - $svc ($SERVICE_TYPE)"
+            done
+            echo ""
             
             # Filter out observability stack services
             SERVICES_TO_DEPLOY=()
@@ -808,15 +846,47 @@ jobs:
               # Verify service exists in manifest before deploying
               if command -v jq &> /dev/null && [ -f "$MANIFEST_PATH" ]; then
                 if ! jq -e ".resources.${service}" "$MANIFEST_PATH" > /dev/null 2>&1; then
-                  echo "❌ Service '$service' not found in manifest. Skipping deployment."
+                  echo "❌ Service '$service' not found in manifest."
+                  echo "   Manifest path: $MANIFEST_PATH"
+                  echo "   Available services:"
+                  jq -r '.resources | keys[]' "$MANIFEST_PATH" | grep -i "$service" || echo "   (no similar service names found)"
                   FAILED_SERVICES+=("$service")
                   continue
                 fi
                 SERVICE_TYPE=$(jq -r ".resources.${service}.type" "$MANIFEST_PATH" 2>/dev/null || echo "unknown")
                 echo "Service type: $SERVICE_TYPE"
+              else
+                echo "⚠️  Cannot verify service (jq not available or manifest not found)"
+                echo "   Manifest path: $MANIFEST_PATH"
+                echo "   Manifest exists: $([ -f "$MANIFEST_PATH" ] && echo 'yes' || echo 'no')"
+              fi
+              
+              # Ensure manifest is still in the correct location before deploying
+              # Check alternative manifest locations if azd location is missing
+              if [ ! -f "${AZD_MANIFEST_PATH}" ]; then
+                ALTERNATIVE_PATHS=(
+                  "src/Services/STEMify-Backend/STEMify-Backend.AppHost/.azure/${AZURE_ENV_NAME}/manifest.json"
+                  "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
+                )
+                for alt_path in "${ALTERNATIVE_PATHS[@]}"; do
+                  if [ -f "$alt_path" ]; then
+                    echo "Restoring manifest from $alt_path to azd location before deploy..."
+                    mkdir -p "$(dirname "$AZD_MANIFEST_PATH")"
+                    cp "$alt_path" "${AZD_MANIFEST_PATH}"
+                    break
+                  fi
+                done
+              fi
+              
+              # Verify manifest exists before deploying
+              if [ ! -f "${AZD_MANIFEST_PATH}" ]; then
+                echo "❌ Manifest not found at ${AZD_MANIFEST_PATH}. Cannot deploy $service."
+                FAILED_SERVICES+=("$service")
+                continue
               fi
               
               # Run azd deploy from repo root (azd expects manifest in .azure/${AZURE_ENV_NAME}/)
+              echo "Deploying with manifest at: ${AZD_MANIFEST_PATH}"
               if ASPIRE_ENVIRONMENT="${ASPIRE_ENVIRONMENT}" \
                 DOTNET_ENVIRONMENT="${DOTNET_ENVIRONMENT}" \
                 ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT}" \
