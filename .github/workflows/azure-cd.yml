@@ -749,9 +749,9 @@ jobs:
           
           # Find manifest
           MANIFEST_PATHS=(
-            ".azure/${AZURE_ENV_NAME}/manifest.json"
-            "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
             "src/Services/STEMify-Backend/STEMify-Backend.AppHost/.azure/${AZURE_ENV_NAME}/manifest.json"
+            "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
+            ".azure/${AZURE_ENV_NAME}/manifest.json"
           )
           
           MANIFEST_PATH=""
