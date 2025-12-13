@@ -67,6 +67,7 @@ if (builder.Environment.IsDevelopment())
 
 // Add Swagger
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddGrpcSwagger();
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo

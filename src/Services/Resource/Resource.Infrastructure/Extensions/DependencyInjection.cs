@@ -1,5 +1,6 @@
 ﻿using Caching.Cache;
 using Contracts.Abstractions.Services;
+using Emulator.API.Protos;
 using Infrastructure.Abstractions.Services.File;
 using Infrastructure.Extensions;
 using Microsoft.Extensions.Configuration;
@@ -27,6 +28,7 @@ namespace Resource.Infrastructure.Extensions
         )
         {
             var grpcIdentityUrl = GetGrpcUrl(config, "GrpcIdentityUrl", "identity-api");
+            var grpcEmulatorUrl = GetGrpcUrl(config, "GrpcEmulatorUrl", "emulator-api");
             // services.AddDbContext<ResourceDbContext>(opt =>
             // {
             //     opt.UseNpgsql(config.GetConnectionString("stemifyresource"));
@@ -59,6 +61,7 @@ namespace Resource.Infrastructure.Extensions
             services.AddScoped<IAssignmentQuestionRepository, AssignmentQuestionRepository>();
             services.AddScoped<IAssignmentRepository, AssignmentRepository>();
             services.AddScoped<IRubricCriterionRepository, RubricCriterionRepository>();
+            services.AddScoped<ICurriculumEmulationRepository, CurriculumEmulationRepository>();
 
             // Register AI services with HttpClient
             services.AddHttpClient<IAgentService, AgentService>(client =>
@@ -110,6 +113,8 @@ namespace Resource.Infrastructure.Extensions
             services.AddConfiguredGrpcClient<GrpcUser.GrpcUserClient>(grpcIdentityUrl);
             services.AddScoped<IUserCacheService, UserCacheService>();
             services.AddScoped<IGrpcUserClient, GrpcUserClient>();
+            services.AddConfiguredGrpcClient<EmulatorService.EmulatorServiceClient>(grpcEmulatorUrl);
+            services.AddScoped<IGrpcEmulationClient, GrpcEmulationClient>();
 
             return services;
         }
@@ -146,6 +151,7 @@ namespace Resource.Infrastructure.Extensions
             {
                 "GrpcResourceUrl" => "https://localhost:7003",
                 "GrpcIdentityUrl" => "https://localhost:7002",
+                "GrpcEmulatorUrl" => "https://localhost:7226",
                 _ => "http://localhost:8080",
             };
 
