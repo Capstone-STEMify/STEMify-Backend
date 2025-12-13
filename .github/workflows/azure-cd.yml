@@ -714,9 +714,9 @@ jobs:
           if [ -f "$MANIFEST_FILE" ] && command -v jq &> /dev/null; then
             OBSERVABILITY_SERVICES=("alertmanager" "prometheus" "grafana" "otelcollector")
             for service in "${OBSERVABILITY_SERVICES[@]}"; do
-              if jq -e ".resources.${service}" "$MANIFEST_FILE" > /dev/null 2>&1; then
+              if jq -e ".resources[\"${service}\"]" "$MANIFEST_FILE" > /dev/null 2>&1; then
                 echo "Removing $service from manifest..."
-                jq "del(.resources.${service})" "$MANIFEST_FILE" > "${MANIFEST_FILE}.tmp" && \
+                jq "del(.resources[\"${service}\"])" "$MANIFEST_FILE" > "${MANIFEST_FILE}.tmp" && \
                 mv "${MANIFEST_FILE}.tmp" "$MANIFEST_FILE"
               fi
             done
@@ -798,6 +798,7 @@ jobs:
           if [ -f "$MANIFEST_PATH" ] && command -v jq &> /dev/null; then
             # Extract only deployable services (exclude value.v0, parameter.v0, etc.)
             # Only include: project.v0, container.v0, container.v1, and other deployable types
+            # Use bracket notation to handle service names with hyphens correctly
             jq -r '.resources | to_entries[] | select(.value.type == "project.v0" or .value.type == "container.v0" or .value.type == "container.v1" or (.value.type | test("^container\\.|^project\\."))) | .key' "$MANIFEST_PATH" > /tmp/all-services.txt 2>/dev/null || {
               echo "❌ Failed to extract services from manifest"
               echo "Manifest path: $MANIFEST_PATH"
@@ -813,7 +814,7 @@ jobs:
             echo ""
             echo "=== Deployable services found in manifest ==="
             cat /tmp/all-services.txt | while read -r svc; do 
-              SERVICE_TYPE=$(jq -r ".resources.${svc}.type" "$MANIFEST_PATH" 2>/dev/null || echo "unknown")
+              SERVICE_TYPE=$(jq -r ".resources[\"${svc}\"].type" "$MANIFEST_PATH" 2>/dev/null || echo "unknown")
               echo "  - $svc ($SERVICE_TYPE)"
             done
             echo ""
@@ -844,8 +845,9 @@ jobs:
               echo "=== Deploying: $service ==="
               
               # Verify service exists in manifest before deploying
+              # Use bracket notation to handle service names with hyphens (e.g., identity-api, classroom-api)
               if command -v jq &> /dev/null && [ -f "$MANIFEST_PATH" ]; then
-                if ! jq -e ".resources.${service}" "$MANIFEST_PATH" > /dev/null 2>&1; then
+                if ! jq -e ".resources[\"${service}\"]" "$MANIFEST_PATH" > /dev/null 2>&1; then
                   echo "❌ Service '$service' not found in manifest."
                   echo "   Manifest path: $MANIFEST_PATH"
                   echo "   Available services:"
@@ -853,7 +855,7 @@ jobs:
                   FAILED_SERVICES+=("$service")
                   continue
                 fi
-                SERVICE_TYPE=$(jq -r ".resources.${service}.type" "$MANIFEST_PATH" 2>/dev/null || echo "unknown")
+                SERVICE_TYPE=$(jq -r ".resources[\"${service}\"].type" "$MANIFEST_PATH" 2>/dev/null || echo "unknown")
                 echo "Service type: $SERVICE_TYPE"
               else
                 echo "⚠️  Cannot verify service (jq not available or manifest not found)"
