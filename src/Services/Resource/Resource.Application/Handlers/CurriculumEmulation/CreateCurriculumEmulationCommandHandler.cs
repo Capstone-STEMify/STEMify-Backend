@@ -21,14 +21,11 @@ namespace Resource.Application.Handlers.CurriculumEmulation
 
         public async Task Handle(CreateCurriculumEmulationCommand request, CancellationToken cancellationToken)
         {
-            int orderIndex = 0;
             var curriculumEmulations = new List<Domain.Entities.CurriculumEmulation>();
             if ((await _unitOfWork.Curriculums.AnyAsync(c => c.Id == request.CurriculumId, cancellationToken)) == false)
             {
                 throw new NotFoundException($"Curriculum with ID '{request.CurriculumId}' does not exist.");
             }
-            // calculate the number of courses in this curriculum
-            orderIndex = (await _unitOfWork.CurriculumEmulations.FindAsync(c => c.CurriculumId == request.CurriculumId)).Count();
 
             foreach (var emulationId in request.EmulationIds)
             {
@@ -44,7 +41,6 @@ namespace Resource.Application.Handlers.CurriculumEmulation
                     CurriculumId = request.CurriculumId,
                     EmulationId = emulationId,
                 });
-                orderIndex++;
             }
             await _unitOfWork.CurriculumEmulations.AddRangeAsync(curriculumEmulations, cancellationToken);
 
