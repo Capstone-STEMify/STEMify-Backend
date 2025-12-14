@@ -209,6 +209,13 @@ CONSTRAINTS:
     COMPLEXITY_WORD_COUNT_COMPLEX: int = 30  # Queries with more words are more likely complex
     DECISION_DEFAULT_TO_SIMPLE: bool = True  # Default unknown complexity to simple path
     
+    # Migration Feature Flags
+    # These flags control the gradual migration from existing code to new Agent Framework
+    # All flags default to False (use old implementation) for backward compatibility
+    USE_NEW_AGENT_ROUTER: bool = os.getenv("USE_NEW_AGENT_ROUTER", "false").lower() == "true"
+    USE_NEW_GRAPH_TOOL: bool = os.getenv("USE_NEW_GRAPH_TOOL", "false").lower() == "true"
+    USE_MULTI_LEVEL_CACHE: bool = os.getenv("USE_MULTI_LEVEL_CACHE", "false").lower() == "true"
+    ENABLE_MINIONS_PROTOCOL: bool = os.getenv("ENABLE_MINIONS_PROTOCOL", "false").lower() == "true"
 
     # Microbit Explain Error Prompts
     MICROBIT_EXPLAIN_ERROR_SYSTEM_PROMPT: str = """
