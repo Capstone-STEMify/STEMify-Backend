@@ -127,7 +127,7 @@ message CurriculumDetails {
     repeated string skills = 16;
     repeated string topics = 17;
     int32 duration = 18;
-    repeated emulator.EmulationResponse emulations = 19;
+    repeated emulator.EmulationListItem emulations = 19;
 }
 
 message CourseDetails {

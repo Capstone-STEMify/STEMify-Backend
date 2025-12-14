@@ -131,16 +131,17 @@ namespace Resource.Application.Handlers.Curriculum
                         var emulationDetail = await _grpcEmulationClient.GetEmulationByIdAsync(emId);
                         if (emulationDetail != null)
                         {
-                            var emulationSummary = new Emulator.API.Protos.EmulationResponse
+                            var emulationSummary = new Emulator.API.Protos.EmulationListItem
                             {
-                                Success = emulationDetail.Success,
                                 EmulationId = emulationDetail.EmulationId ?? string.Empty,
                                 Name = emulationDetail.Name ?? string.Empty,
                                 Slug = emulationDetail.Slug ?? string.Empty,
-                                Version = emulationDetail.Version ?? string.Empty,
                                 Status = emulationDetail.Status ?? string.Empty,
                                 ThumbnailUrl = emulationDetail.ThumbnailUrl ?? string.Empty,
-                                Message = string.Empty
+                                CreatedAt = emulationDetail.CreatedAt,
+                                Description = emulationDetail.Description ?? string.Empty,
+                                Difficulty = string.Empty,
+                                UserId = emulationDetail.UserId ?? string.Empty
                             };
 
                             response.Emulations.Add(emulationSummary);
