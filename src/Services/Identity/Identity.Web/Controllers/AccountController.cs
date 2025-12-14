@@ -1,6 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.IO;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using System.Text.Json;
 using Identity.Application.Authentication.Commands.ProcessExternalLogin;
 using Identity.Application.Common.Interfaces.Services;
 using Identity.Application.Common.Models.Auth;
@@ -77,7 +79,7 @@ public class AccountController : Controller
         if (TempData.ContainsKey("ErrorMessage"))
         {
             ViewData["ErrorMessage"] = TempData["ErrorMessage"];
-            TempData.Keep("ErrorMessage");
+            TempData.Remove("ErrorMessage");
         }
         
         return View();
@@ -95,26 +97,41 @@ public class AccountController : Controller
         }
 
         var user = await _userManager.FindByEmailAsync(model.Email);
-        if (user == null || user.Status == Domain.Enums.UserStatus.Disabled 
-            || user.Status == Domain.Enums.UserStatus.Deleted 
-            || user.Status == Domain.Enums.UserStatus.Locked)
+        if (user == null)
         {
-            ModelState.AddModelError(string.Empty, "Invalid login attempt.");
-            return View(model);
+            TempData["ErrorMessage"] = "Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại thông tin đăng nhập.";
+            return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
+        }
+
+        if (user.Status == Domain.Enums.UserStatus.Disabled)
+        {
+            TempData["ErrorMessage"] = "Tài khoản của bạn đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên để được hỗ trợ.";
+            return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
+        }
+
+        if (user.Status == Domain.Enums.UserStatus.Deleted)
+        {
+            TempData["ErrorMessage"] = "Tài khoản của bạn đã bị xóa. Vui lòng liên hệ quản trị viên để được hỗ trợ.";
+            return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
+        }
+
+        if (user.Status == Domain.Enums.UserStatus.Locked)
+        {
+            TempData["ErrorMessage"] = "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên để được hỗ trợ.";
+            return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
         }
 
         // Check if email is confirmed
         if (!await _userManager.IsEmailConfirmedAsync(user))
         {
             _logger.LogWarning("Login attempt with unconfirmed email: {Email}", model.Email);
-            ModelState.AddModelError(string.Empty, 
-                "Bạn cần xác nhận email trước khi đăng nhập. Vui lòng kiểm tra hộp thư và nhấn vào liên kết xác nhận.");
+            TempData["ErrorMessage"] = "Bạn cần xác nhận email trước khi đăng nhập. Vui lòng kiểm tra hộp thư và nhấn vào liên kết xác nhận.";
             
             // Provide option to resend confirmation email
             TempData["UnconfirmedEmail"] = model.Email;
             TempData["ShowResendOption"] = true;
             
-            return View(model);
+            return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
         }
 
         var result = await _signInManager.PasswordSignInAsync(
@@ -139,14 +156,18 @@ public class AccountController : Controller
         if (result.IsLockedOut)
         {
             _logger.LogWarning("User {Email} account locked out.", model.Email);
-            ModelState.AddModelError(string.Empty, "Account locked out.");
+            TempData["ErrorMessage"] = "Tài khoản của bạn đã bị khóa tạm thời do đăng nhập sai quá nhiều lần. Vui lòng thử lại sau.";
+        }
+        else if (result.IsNotAllowed)
+        {
+            TempData["ErrorMessage"] = "Bạn không được phép đăng nhập. Vui lòng liên hệ quản trị viên để được hỗ trợ.";
         }
         else
         {
-            ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+            TempData["ErrorMessage"] = "Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại thông tin đăng nhập.";
         }
 
-        return View(model);
+        return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
     }
 
     [HttpGet]
@@ -507,6 +528,139 @@ public class AccountController : Controller
 
         TempData["UserEmail"] = email;
         return RedirectToAction("EmailConfirmationSent");
+    }
+
+    [HttpGet]
+    public IActionResult ForgotPassword()
+    {
+        return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var user = await _userManager.FindByEmailAsync(model.Email);
+        if (user == null)
+        {
+            TempData.Remove("SuccessMessage");
+            TempData["ErrorMessage"] = "Email không tồn tại trong hệ thống. Vui lòng kiểm tra lại địa chỉ email.";
+            return View(model);
+        }
+
+        if (!user.CanLogin())
+        {
+            TempData.Remove("SuccessMessage");
+            TempData["ErrorMessage"] = "Tài khoản của bạn không thể đăng nhập. Vui lòng liên hệ quản trị viên để được hỗ trợ.";
+            return View(model);
+        }
+
+        try
+        {
+           var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+            
+            var callbackUrl = Url.Action(
+                "ResetPassword",
+                "Account",
+                new { userId = user.Id, code = resetToken },
+                protocol: Request.Scheme
+            ) ?? throw new InvalidOperationException("Failed to generate reset password URL");
+
+            await _emailService.SendPasswordResetEmailAsync(
+                user.Email!,
+                resetToken,
+                callbackUrl
+            );
+
+            TempData.Remove("ErrorMessage"); 
+            TempData["SuccessMessage"] = "Nếu email tồn tại, email đặt lại mật khẩu đã được gửi.";
+        }
+        catch (Exception)
+        {
+            TempData.Remove("SuccessMessage"); 
+            TempData["ErrorMessage"] = "Có lỗi xảy ra khi gửi email. Vui lòng thử lại sau.";
+        }
+
+        return RedirectToAction("ForgotPasswordConfirmation");
+    }
+
+    [HttpGet]
+    public IActionResult ForgotPasswordConfirmation()
+    {
+        var successMsg = TempData.Peek("SuccessMessage")?.ToString() ?? TempData["SuccessMessage"]?.ToString();
+        var errorMsg = TempData.Peek("ErrorMessage")?.ToString() ?? TempData["ErrorMessage"]?.ToString();
+        ViewBag.SuccessMessage = successMsg;
+        ViewBag.ErrorMessage = errorMsg;
+        return View();
+    }
+
+    [HttpGet]
+    public IActionResult ResetPassword(string? userId = null, string? code = null)
+    {
+        if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(code))
+        {
+            ViewBag.ErrorMessage = "Liên kết đặt lại mật khẩu không hợp lệ.";
+            return View("ResetPasswordResult");
+        }
+
+        var model = new ResetPasswordViewModel
+        {
+            UserId = userId,
+            Code = code
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        if (string.IsNullOrEmpty(model.UserId) || string.IsNullOrEmpty(model.Code))
+        {
+            ViewBag.ErrorMessage = "Liên kết đặt lại mật khẩu không hợp lệ.";
+            return View("ResetPasswordResult");
+        }
+
+        var user = await _userManager.FindByIdAsync(model.UserId);
+        if (user == null)
+        {
+            ViewBag.ErrorMessage = "Không tìm thấy người dùng.";
+            return View("ResetPasswordResult");
+        }
+
+        // if (!user.CanLogin())
+        // {
+        //     _logger.LogWarning("Password reset attempted for user {Email} with status {Status}", user.Email, user.Status);
+        //     ViewBag.ErrorMessage = $"Tài khoản của bạn đang ở trạng thái {user.Status}. Vui lòng liên hệ quản trị viên.";
+        //     return View("ResetPasswordResult");
+        // }
+
+        var result = await _userManager.ResetPasswordAsync(user, model.Code, model.Password);
+        if (result.Succeeded)
+        {
+            _logger.LogInformation("Password reset successful for user {Email}", user.Email);
+            ViewBag.SuccessMessage = "Mật khẩu đã được đặt lại thành công! Bạn có thể đăng nhập ngay bây giờ.";
+            ViewBag.UserEmail = user.Email;
+            return View("ResetPasswordResult");
+        }
+
+       foreach (var error in result.Errors)
+        {
+            ModelState.AddModelError(string.Empty, error.Description);
+        }
+
+        return View(model);
     }
 
     [HttpGet]
@@ -926,4 +1080,28 @@ public class GoogleOneTapRequest
 {
     [Required]
     public required string Credential { get; set; }
+}
+
+public class ForgotPasswordViewModel
+{
+    [Required(ErrorMessage = "Vui lòng nhập email")]
+    [EmailAddress(ErrorMessage = "Email không hợp lệ")]
+    public required string Email { get; set; }
+}
+
+public class ResetPasswordViewModel
+{
+    [Required]
+    public string? UserId { get; set; }
+
+    [Required]
+    public string? Code { get; set; }
+
+    [Required(ErrorMessage = "Vui lòng nhập mật khẩu mới")]
+    [StringLength(100, MinimumLength = 6, ErrorMessage = "Mật khẩu phải có ít nhất 6 ký tự")]
+    public string? Password { get; set; }
+
+    [Required(ErrorMessage = "Vui lòng nhập lại mật khẩu")]
+    [Compare(nameof(Password), ErrorMessage = "Mật khẩu xác nhận không khớp")]
+    public string? ConfirmPassword { get; set; }
 }
