@@ -107,7 +107,7 @@ namespace Classroom.Application.Features.CurriculumEnrollments.Commands.UpdateCu
                 await _publishEndpoint.Publish(new CertificateGenerationRequestedEvent
                 {
                     UserId = student.UserId,
-                    CertificateType = CertificateType.Course.ToString(),
+                    CertificateType = CertificateType.Curriculum.ToString(),
                     CurriculumEnrollmentId = enrollment.Id
                 }, cancellationToken);
 
