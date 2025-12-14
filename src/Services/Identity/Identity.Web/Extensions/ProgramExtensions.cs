@@ -134,6 +134,15 @@ public static class ProgramExtensions
         builder.Services.TryAddSingleton<RevokeAccessTokenMiddleware>();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddControllersWithViews();
+        
+    
+        builder.Services.AddSession(options =>
+        {
+            options.IdleTimeout = TimeSpan.FromMinutes(30);
+            options.Cookie.HttpOnly = true;
+            options.Cookie.IsEssential = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+        });
 
         // Register database initialization services first
         var dbInitService = new DatabaseInitializationService();
@@ -212,6 +221,7 @@ public static class ProgramExtensions
         app.UseHttpsRedirection();
         app.UseStaticFiles();
         app.UseRouting();
+        app.UseSession(); 
         app.UseAuthentication();
         app.UseAuthorization();
 
