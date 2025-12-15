@@ -16,7 +16,7 @@ class LegacyGraphReasoningTool(Tool):
     enabling backward compatibility during migration to the new Agent Framework.
     
     Migration Path:
-    - Phase 0: LegacyGraphReasoningTool wraps GraphReasoningOrchestrator (this file)
+    - Phase 0: LegacyGraphReasoningTool wraps GraphReasoningOrchestrator 
     - Phase 1-2: New GraphReasoningTool implementation
     - Phase 8: Remove LegacyGraphReasoningTool and GraphReasoningOrchestrator
     """
