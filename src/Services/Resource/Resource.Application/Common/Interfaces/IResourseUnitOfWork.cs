@@ -26,5 +26,6 @@ namespace Resource.Application.Common.Interfaces
         IAssignmentQuestionRepository AssignmentQuestions { get; }
         IAssignmentRepository Assignments { get; }
         IRubricCriterionRepository RubricCriterions { get; }
+        ICurriculumEmulationRepository CurriculumEmulations { get; }
     }
 }
