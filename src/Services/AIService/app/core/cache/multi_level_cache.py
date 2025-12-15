@@ -23,7 +23,7 @@ class MultiLevelCache:
         self,
         redis_client=None,
         in_memory_max_size: int = 1000,
-        default_ttl: int = 3600  # 1 hour default
+        default_ttl: int = 3600  
     ):
         """
         Initialize multi-level cache
@@ -55,21 +55,21 @@ class MultiLevelCache:
         Returns:
             Cached value or None if not found
         """
-        # Try L1 first (fastest)
+        # Try L1 
         if layer is None or layer == "l1":
             l1_value = self._get_l1(key)
             if l1_value is not None:
                 logger.debug(f"[Cache] L1 hit: {key}")
                 return l1_value
         
-        # Try L2 (Redis)
+        # Try L2 
         if layer is None or layer == "l2":
             if self._redis_client:
                 l2_value = await self._get_l2(key)
                 if l2_value is not None:
                     logger.debug(f"[Cache] L2 hit: {key}")
                     # Promote to L1
-                    await self.set(key, l2_value, ttl=300, layer="l1")  # 5min in L1
+                    await self.set(key, l2_value, ttl=300, layer="l1")  # 5min
                     return l2_value
         
         logger.debug(f"[Cache] Miss: {key}")
@@ -82,25 +82,13 @@ class MultiLevelCache:
         ttl: Optional[int] = None,
         layer: Optional[str] = None
     ) -> bool:
-        """
-        Set value in cache
-        
-        Args:
-            key: Cache key
-            value: Value to cache
-            ttl: Time to live in seconds (default: self._default_ttl)
-            layer: Specific layer to set ("l1", "l2"), or None to set in both
-        
-        Returns:
-            True if successful
-        """
         ttl = ttl or self._default_ttl
         
         # Set in L1
         if layer is None or layer == "l1":
             self._set_l1(key, value, ttl)
         
-        # Set in L2 (Redis)
+        # Set in L2 
         if (layer is None or layer == "l2") and self._redis_client:
             await self._set_l2(key, value, ttl)
         
@@ -114,8 +102,6 @@ class MultiLevelCache:
             key: Cache key
             layer: Specific layer to delete ("l1", "l2"), or None to delete from all
         
-        Returns:
-            True if successful
         """
         deleted = False
         
@@ -144,8 +130,6 @@ class MultiLevelCache:
         Args:
             layer: Specific layer to clear ("l1", "l2"), or None to clear all
         
-        Returns:
-            True if successful
         """
         # Clear L1
         if layer is None or layer == "l1":
@@ -207,7 +191,6 @@ class MultiLevelCache:
         self._l1_access_order.append(key)
     
     async def _get_l2(self, key: str) -> Optional[Any]:
-        """Get from L2 (Redis) cache"""
         try:
             value_str = await self._redis_client.get(key)
             if value_str is None:
@@ -235,7 +218,6 @@ class MultiLevelCache:
         key_parts.extend(f"{k}={v}" for k, v in sorted(kwargs.items()))
         key_string = ":".join(key_parts)
         
-        # Hash if too long
         if len(key_string) > 250:
             key_hash = hashlib.md5(key_string.encode()).hexdigest()
             return f"{prefix}:{key_hash}"

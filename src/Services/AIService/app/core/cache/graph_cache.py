@@ -1,8 +1,3 @@
-"""
-Graph Cache
-Cache Cypher query results and graph traversal results
-"""
-
 from typing import List, Dict, Any, Optional
 import hashlib
 import json
@@ -25,7 +20,7 @@ class GraphCache:
         self,
         multi_cache: MultiLevelCache,
         graph_client=None,
-        default_ttl: int = 3600  # 1 hour
+        default_ttl: int = 3600  
     ):
         """
         Initialize graph cache
@@ -33,7 +28,7 @@ class GraphCache:
         Args:
             multi_cache: MultiLevelCache instance
             graph_client: Graph client (for validation)
-            default_ttl: Default TTL in seconds (1 hour)
+            default_ttl: Default TTL in seconds 
         """
         self.multi_cache = multi_cache
         self.graph_client = graph_client
@@ -174,16 +169,13 @@ class GraphCache:
         return True
     
     def _generate_key(self, cypher_query: str, parameters: Optional[Dict[str, Any]] = None) -> str:
-        """Generate cache key from Cypher query and parameters"""
         key_parts = [cypher_query]
         if parameters:
-            # Sort parameters for consistent key generation
             sorted_params = json.dumps(parameters, sort_keys=True)
             key_parts.append(sorted_params)
         
         key_string = ":".join(key_parts)
         
-        # Hash if too long
         if len(key_string) > 250:
             key_hash = hashlib.md5(key_string.encode()).hexdigest()
             return f"{self._cache_prefix}query:{key_hash}"
@@ -198,7 +190,6 @@ class GraphCache:
         max_depth: int,
         filters: Optional[Dict[str, Any]] = None
     ) -> str:
-        """Generate cache key for traversal"""
         key_parts = [
             f"traversal:{start_node_id}",
             f"rel:{relationship_type}",

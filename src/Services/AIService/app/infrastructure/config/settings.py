@@ -188,6 +188,17 @@ CONSTRAINTS:
     INTENT_RETRIEVAL_FALLBACK_STRATEGY: str = "all_classrooms"  # "all_classrooms", "first_classroom", "require_classroom"
     INTENT_RETRIEVAL_DEFAULT_CLASSROOM_ID: Optional[str] = None  # Optional default classroom ID
     
+    # Context Engineering
+    CONTEXT_MAX_TOKENS: int = 2000  # Budget for JIT context
+    CONTEXT_MAX_ITEMS: int = 20
+    
+    # Streaming RAG (feature-flagged)
+    ENABLE_STREAMING_RAG: bool = os.getenv("ENABLE_STREAMING_RAG", "false").lower() == "true"
+    STREAMING_RAG_PREFER_FRESH: bool = True
+    
+    # Minions Protocol
+    MINIONS_LOCAL_FIRST: bool = True
+    
     # Document Processing
     CHUNK_SIZE: int = 1000
     CHUNK_OVERLAP: int = 200

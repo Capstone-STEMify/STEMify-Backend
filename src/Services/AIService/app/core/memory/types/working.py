@@ -1,8 +1,3 @@
-"""
-Working Memory
-In-memory, session-based temporary memory
-"""
-
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 import logging
