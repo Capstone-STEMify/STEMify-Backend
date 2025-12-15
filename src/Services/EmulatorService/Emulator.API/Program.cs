@@ -8,17 +8,19 @@ using MongoDB.Driver;
 var builder = WebApplication.CreateBuilder(args);
 
 // Configure Kestrel for HTTP/2 (gRPC) and HTTP/1.1 
-builder.WebHost.ConfigureKestrel(options =>
+if (!builder.Environment.IsDevelopment())
 {
-    options.ListenAnyIP(8080, listenOptions =>
+    builder.WebHost.ConfigureKestrel(options =>
     {
-        listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+        options.ListenAnyIP(8080, listenOptions =>
+        {
+            listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
+        });
     });
-});
-
+}
 
 var mongoConnectionString = builder.Configuration.GetConnectionString("emulator-mongodb");
-if (!string.IsNullOrEmpty(mongoConnectionString) && 
+if (!string.IsNullOrEmpty(mongoConnectionString) &&
     !builder.Environment.IsDevelopment() &&
     (mongoConnectionString.Contains("mongodb.net") || mongoConnectionString.Contains("mongodb+srv://")))
 {
@@ -26,7 +28,7 @@ if (!string.IsNullOrEmpty(mongoConnectionString) &&
     {
         var separator = mongoConnectionString.Contains("?") ? "&" : "?";
         mongoConnectionString = $"{mongoConnectionString}{separator}tlsDisableCertificateRevocationCheck=true";
-        
+
         builder.Configuration["ConnectionStrings:emulator-mongodb"] = mongoConnectionString;
     }
 }
@@ -34,11 +36,11 @@ if (!string.IsNullOrEmpty(mongoConnectionString) &&
 builder.AddMongoDBClient("emulator-mongodb", configureClientSettings: settings =>
 {
     var connectionString = builder.Configuration.GetConnectionString("emulator-mongodb");
-    if (!string.IsNullOrEmpty(connectionString) && 
+    if (!string.IsNullOrEmpty(connectionString) &&
         (connectionString.Contains("mongodb.net") || connectionString.Contains("mongodb+srv://")))
     {
         settings.UseTls = true;
-        
+
         if (builder.Environment.IsDevelopment())
         {
             settings.AllowInsecureTls = false;
@@ -67,6 +69,7 @@ if (builder.Environment.IsDevelopment())
 
 // Add Swagger
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddGrpcSwagger();
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo

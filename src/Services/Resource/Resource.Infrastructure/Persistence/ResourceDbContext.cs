@@ -62,6 +62,8 @@ public partial class ResourceDbContext : DbContext
 
     public virtual DbSet<RubricCriterion> RubricCriterions { get; set; }
 
+    public virtual DbSet<CurriculumEmulation> CurriculumEmulations { get; set; }
+
     //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     //{
     //    var builder = new ConfigurationBuilder()

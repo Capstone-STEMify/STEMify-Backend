@@ -106,6 +106,51 @@ properties:
           - name: QDRANT_COLLECTION
             value: "{{ .Env.QDRANT_COLLECTION }}"
 {{- end }}
+{{- if .Env.QDRANT_CLOUD_ENDPOINT }}
+          - name: QDRANT_CLOUD_ENDPOINT
+            value: "{{ .Env.QDRANT_CLOUD_ENDPOINT }}"
+{{- end }}
+{{- if .Env.QDRANT_CLOUD_API_KEY }}
+          - name: QDRANT_CLOUD_API_KEY
+            value: "{{ .Env.QDRANT_CLOUD_API_KEY }}"
+{{- end }}
+          # Graph Database (Neo4j)
+{{- if .Env.NEO4J_URI }}
+          - name: NEO4J_URI
+            value: "{{ .Env.NEO4J_URI }}"
+{{- end }}
+{{- if .Env.NEO4J_USER }}
+          - name: NEO4J_USER
+            value: "{{ .Env.NEO4J_USER }}"
+{{- end }}
+{{- if .Env.NEO4J_PASSWORD }}
+          - name: NEO4J_PASSWORD
+            value: "{{ .Env.NEO4J_PASSWORD }}"
+{{- end }}
+{{- if .Env.NEO4J_CLOUD_URI }}
+          - name: NEO4J_CLOUD_URI
+            value: "{{ .Env.NEO4J_CLOUD_URI }}"
+{{- end }}
+{{- if .Env.NEO4J_CLOUD_USERNAME }}
+          - name: NEO4J_CLOUD_USERNAME
+            value: "{{ .Env.NEO4J_CLOUD_USERNAME }}"
+{{- end }}
+{{- if .Env.NEO4J_CLOUD_PASSWORD }}
+          - name: NEO4J_CLOUD_PASSWORD
+            value: "{{ .Env.NEO4J_CLOUD_PASSWORD }}"
+{{- end }}
+{{- if .Env.NEO4J_CLOUD_DATABASE }}
+          - name: NEO4J_CLOUD_DATABASE
+            value: "{{ .Env.NEO4J_CLOUD_DATABASE }}"
+{{- end }}
+{{- if .Env.AURA_INSTANCE_ID }}
+          - name: AURA_INSTANCE_ID
+            value: "{{ .Env.AURA_INSTANCE_ID }}"
+{{- end }}
+{{- if .Env.AURA_INSTANCE_NAME }}
+          - name: AURA_INSTANCE_NAME
+            value: "{{ .Env.AURA_INSTANCE_NAME }}"
+{{- end }}
           # Embeddings
 {{- if .Env.EMBEDDING_MODEL }}
           - name: EMBEDDING_MODEL

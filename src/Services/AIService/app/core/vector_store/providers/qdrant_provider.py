@@ -20,10 +20,19 @@ class QdrantProvider(BaseVectorStoreProvider):
     """Qdrant vector store provider"""
     
     def __init__(self):
-        # QdrantClient supports async operations via httpx internally
-        self.client = QdrantClient(url=settings.QDRANT_URL)
+
+        qdrant_url = settings.get_qdrant_url()
+        qdrant_api_key = settings.get_qdrant_api_key()
+        
+        if qdrant_api_key:
+            self.client = QdrantClient(
+                url=qdrant_url,
+                api_key=qdrant_api_key
+            )
+        else:
+            self.client = QdrantClient(url=qdrant_url)
+        
         self.collection_name = settings.QDRANT_COLLECTION
-        logger.info(f"Initialized Qdrant client for {settings.QDRANT_URL}")
     
     async def create_collection(
         self,

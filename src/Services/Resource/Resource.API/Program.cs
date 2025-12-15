@@ -282,6 +282,7 @@ public class Program
         app.MapGrpcService<TagGrpcService>();
         app.MapGrpcService<AssignmentGrpcService>();
         app.MapGrpcService<RubricCriterionGrpcService>();
+        app.MapGrpcService<CurriculumEmulationGrpcService>();
 
         app.MapGrpcService<AgentGrpcService>();
 

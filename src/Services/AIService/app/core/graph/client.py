@@ -16,11 +16,18 @@ class GraphClient:
     """Neo4j graph client"""
     
     def __init__(self):
+        neo4j_uri = settings.get_neo4j_uri()
+        neo4j_username = settings.get_neo4j_username()
+        neo4j_password = settings.get_neo4j_password()
+        self.database = settings.get_neo4j_database()
+        
         self.driver = AsyncGraphDatabase.driver(
-            settings.NEO4J_URI,
-            auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD)
+            neo4j_uri,
+            auth=(neo4j_username, neo4j_password)
         )
-        logger.info(f"Connected to Neo4j at {settings.NEO4J_URI}")
+        
+        environment = "production" if settings.is_production() else "local"
+        logger.info(f"Connected to Neo4j ({environment}) at {neo4j_uri} (database: {self.database})")
     
     async def close(self):
         """Close database connection"""
@@ -35,7 +42,7 @@ class GraphClient:
     ) -> bool:
         """Create a single node"""
         try:
-            async with self.driver.session() as session:
+            async with self.driver.session(database=self.database) as session:
                 query = f"""
                 MERGE (n:{node_type} {{id: $id}})
                 SET n += $properties
@@ -63,7 +70,7 @@ class GraphClient:
     ) -> bool:
         """Create a relationship between nodes"""
         try:
-            async with self.driver.session() as session:
+            async with self.driver.session(database=self.database) as session:
                 query = f"""
                 MATCH (from:{from_node_type} {{id: $from_id}})
                 MATCH (to:{to_node_type} {{id: $to_id}})
@@ -107,7 +114,7 @@ class GraphClient:
             bidirectional: If True, traverse both directions (useful for Topic nodes)
         """
         try:
-            async with self.driver.session() as session:
+            async with self.driver.session(database=self.database) as session:
                 # Build relationship pattern
                 rel_pattern = "|".join(relationship_types)
                 
@@ -163,7 +170,7 @@ class GraphClient:
     async def query_cypher(self, query: str, parameters: Dict[str, Any] = None) -> List[Dict[str, Any]]:
         """Execute a custom Cypher query"""
         try:
-            async with self.driver.session() as session:
+            async with self.driver.session(database=self.database) as session:
                 result = await session.run(query, parameters or {})
                 records = []
                 async for record in result:
@@ -180,7 +187,7 @@ class GraphClient:
             return
         
         try:
-            async with self.driver.session() as session:
+            async with self.driver.session(database=self.database) as session:
                 await session.run("MATCH (n) DETACH DELETE n")
                 logger.info("Graph cleared")
         except Exception as e:

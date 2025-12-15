@@ -7,6 +7,7 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
 import "Protos/Resource/course.proto";
+import "Protos/Emulator/emulator.proto";
 
 package resource;
 
@@ -126,6 +127,7 @@ message CurriculumDetails {
     repeated string skills = 16;
     repeated string topics = 17;
     int32 duration = 18;
+    repeated emulator.EmulationListItem emulations = 19;
 }
 
 message CourseDetails {

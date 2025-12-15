@@ -146,6 +146,17 @@ jobs:
       QDRANT_URL: ${{ secrets.QDRANT_URL }}
       QDRANT_GRPC_URL: ${{ secrets.QDRANT_GRPC_URL }}
       QDRANT_COLLECTION: ${{ secrets.QDRANT_COLLECTION }}
+      QDRANT_CLOUD_ENDPOINT: ${{ secrets.QDRANT_CLOUD_ENDPOINT }}
+      QDRANT_CLOUD_API_KEY: ${{ secrets.QDRANT_CLOUD_API_KEY }}
+      NEO4J_URI: ${{ secrets.NEO4J_URI }}
+      NEO4J_USER: ${{ secrets.NEO4J_USER }}
+      NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
+      NEO4J_CLOUD_URI: ${{ secrets.NEO4J_CLOUD_URI }}
+      NEO4J_CLOUD_USERNAME: ${{ secrets.NEO4J_CLOUD_USERNAME }}
+      NEO4J_CLOUD_PASSWORD: ${{ secrets.NEO4J_CLOUD_PASSWORD }}
+      NEO4J_CLOUD_DATABASE: ${{ secrets.NEO4J_CLOUD_DATABASE }}
+      AURA_INSTANCE_ID: ${{ secrets.AURA_INSTANCE_ID }}
+      AURA_INSTANCE_NAME: ${{ secrets.AURA_INSTANCE_NAME }}
       EMBEDDING_MODEL: ${{ secrets.EMBEDDING_MODEL }}
       EMBEDDING_DEVICE: ${{ secrets.EMBEDDING_DEVICE }}
       EMBEDDING_BATCH_SIZE: ${{ secrets.EMBEDDING_BATCH_SIZE }}
@@ -405,6 +416,17 @@ jobs:
           set_secret "QDRANT_URL" "${QDRANT_URL:-http://localhost:6333}" false true
           set_secret "QDRANT_GRPC_URL" "${QDRANT_GRPC_URL:-http://localhost:6334}" false true
           set_secret "QDRANT_COLLECTION" "${QDRANT_COLLECTION:-classroom_insights}" false true
+          set_secret "QDRANT_CLOUD_ENDPOINT" "${QDRANT_CLOUD_ENDPOINT:-}" false false
+          set_secret "QDRANT_CLOUD_API_KEY" "${QDRANT_CLOUD_API_KEY:-}" false false
+          set_secret "NEO4J_URI" "${NEO4J_URI:-bolt://localhost:7687}" false true
+          set_secret "NEO4J_USER" "${NEO4J_USER:-neo4j}" false true
+          set_secret "NEO4J_PASSWORD" "${NEO4J_PASSWORD:-password}" false true
+          set_secret "NEO4J_CLOUD_URI" "${NEO4J_CLOUD_URI:-}" false false
+          set_secret "NEO4J_CLOUD_USERNAME" "${NEO4J_CLOUD_USERNAME:-}" false false
+          set_secret "NEO4J_CLOUD_PASSWORD" "${NEO4J_CLOUD_PASSWORD:-}" false false
+          set_secret "NEO4J_CLOUD_DATABASE" "${NEO4J_CLOUD_DATABASE:-neo4j}" false true
+          set_secret "AURA_INSTANCE_ID" "${AURA_INSTANCE_ID:-}" false false
+          set_secret "AURA_INSTANCE_NAME" "${AURA_INSTANCE_NAME:-}" false false
           set_secret "EMBEDDING_MODEL" "${EMBEDDING_MODEL:-paraphrase-multilingual-MiniLM-L12-v2}" false true
           set_secret "EMBEDDING_DEVICE" "${EMBEDDING_DEVICE:-cpu}" false true
           set_secret "EMBEDDING_BATCH_SIZE" "${EMBEDDING_BATCH_SIZE:-32}" false true

@@ -171,7 +171,7 @@ namespace Identity.API.Services
             SubscriptionOrderId = request.SubscriptionOrderId,
             Status = request.Status,
             Search = request.Search,
-            GroupId = request.GroupId > 0 ? request.GroupId : null
+            GroupId = request.GroupId >= 0 ? request.GroupId : null
         };
 
         var result = await _mediator.Send(query, context.CancellationToken);

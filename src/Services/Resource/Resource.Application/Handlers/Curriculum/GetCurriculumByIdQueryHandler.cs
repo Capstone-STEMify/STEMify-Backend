@@ -1,6 +1,8 @@
 ﻿using MediatR;
+using Microsoft.Extensions.Logging;
 using Resource.Application.Common.Interfaces;
 using Resource.Application.Common.Interfaces.Cache;
+using Resource.Application.Common.Interfaces.Grpc;
 using Resource.Application.Queries.Curriculum;
 using Resource.Application.Specifications.Curriculums;
 using Shared.Protos.Resource;
@@ -11,11 +13,19 @@ namespace Resource.Application.Handlers.Curriculum
     {
         private readonly IResourceUnitOfWork _unitOfWork;
         private readonly IUserCacheService _userCache;
+        private readonly IGrpcEmulationClient _grpcEmulationClient;
+        private readonly ILogger<GetCurriculumByIdQueryHandler> _logger;
 
-        public GetCurriculumByIdQueryHandler(IResourceUnitOfWork unitOfWork, IUserCacheService userCache)
+        public GetCurriculumByIdQueryHandler(
+            IResourceUnitOfWork unitOfWork,
+            IUserCacheService userCache,
+            IGrpcEmulationClient grpcEmulationClient,
+            ILogger<GetCurriculumByIdQueryHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _userCache = userCache;
+            _grpcEmulationClient = grpcEmulationClient;
+            _logger = logger;
         }
 
         public async Task<CurriculumDetails> Handle(
@@ -51,8 +61,8 @@ namespace Resource.Application.Handlers.Curriculum
                 CreatedByUserName = user?.Name ?? curriculum.CreatedByUserId,
                 CourseCount = curriculum.CurriculumCourses.Count,
                 Duration = curriculum.CurriculumCourses
-                .Where(cc => cc.Course != null)
-                .Sum(cc => cc.Course.Lessons?.Sum(l => l.Duration) ?? 0)
+                    .Where(cc => cc.Course != null)
+                    .Sum(cc => cc.Course.Lessons?.Sum(l => l.Duration) ?? 0)
             };
 
             // Map related courses
@@ -83,9 +93,9 @@ namespace Resource.Application.Handlers.Curriculum
 
             response.KitIds.AddRange(
                 curriculum.CurriculumCourses
-                .Where(cc => cc.Course != null && cc.Course.KitId.HasValue)
-                .Select(cc => cc.Course!.KitId!.Value)
-                .Distinct());
+                    .Where(cc => cc.Course != null && cc.Course.KitId.HasValue)
+                    .Select(cc => cc.Course!.KitId!.Value)
+                    .Distinct());
 
             response.Skills.AddRange(
                 curriculum.CurriculumCourses
@@ -104,6 +114,45 @@ namespace Resource.Application.Handlers.Curriculum
                     .Select(lt => lt.Topic.Name)
                     .Distinct()
             );
+
+            var emulationIds = curriculum.CurriculumEmulations
+                .Select(ce => ce.EmulationId)
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct()
+                .ToList();
+
+            if (emulationIds.Count > 0)
+            {
+                foreach (var emId in emulationIds)
+                {
+                    try
+                    {
+                        // IGrpcEmulationClient returns EmulationDetailResponse; map to EmulationResponse summary type
+                        var emulationDetail = await _grpcEmulationClient.GetEmulationByIdAsync(emId);
+                        if (emulationDetail != null)
+                        {
+                            var emulationSummary = new Emulator.API.Protos.EmulationListItem
+                            {
+                                EmulationId = emulationDetail.EmulationId ?? string.Empty,
+                                Name = emulationDetail.Name ?? string.Empty,
+                                Slug = emulationDetail.Slug ?? string.Empty,
+                                Status = emulationDetail.Status ?? string.Empty,
+                                ThumbnailUrl = emulationDetail.ThumbnailUrl ?? string.Empty,
+                                CreatedAt = emulationDetail.CreatedAt,
+                                Description = emulationDetail.Description ?? string.Empty,
+                                Difficulty = string.Empty,
+                                UserId = emulationDetail.UserId ?? string.Empty
+                            };
+
+                            response.Emulations.Add(emulationSummary);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to fetch emulation {EmulationId} via gRPC", emId);
+                    }
+                }
+            }
 
             return response;
         }
