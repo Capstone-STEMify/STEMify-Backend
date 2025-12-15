@@ -6,7 +6,7 @@ Tests causal hypotheses and detects patterns
 from typing import Dict, Any, List
 import logging
 
-from app.core.reasoning.minions.base import BaseMinion
+from app.core.reasoning.minions.type.base import BaseMinion
 from app.core.reasoning.models import CausalFinding, ReasoningPlan
 from app.core.llm.models import LLMMessage
 

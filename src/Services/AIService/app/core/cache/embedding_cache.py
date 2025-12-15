@@ -1,8 +1,3 @@
-"""
-Embedding Cache
-Cache pre-computed embeddings with vector similarity-based lookup
-"""
-
 from typing import List, Optional, Dict, Any
 import numpy as np
 import logging
@@ -14,7 +9,7 @@ logger = logging.getLogger(__name__)
 
 class EmbeddingCache:
     """
-    Embedding Cache (L3)
+    Embedding Cache 
     
     Caches pre-computed embeddings with vector similarity-based lookup.
     TTL: 7 days
@@ -54,7 +49,7 @@ class EmbeddingCache:
         Returns:
             Cached embedding vector or None
         """
-        # Try exact match first
+        # Try exact match 
         cache_key = self._generate_key(text)
         cached = await self.multi_cache.get(cache_key, layer="l2")
         
@@ -83,7 +78,7 @@ class EmbeddingCache:
         Args:
             text: Text that was embedded
             embedding: Embedding vector
-            ttl: Time to live in seconds (default: 7 days)
+            ttl: Time to live in seconds 
         
         Returns:
             True if successful
@@ -95,7 +90,7 @@ class EmbeddingCache:
             "dimension": len(embedding)
         }
         
-        # Store in L2 (Redis) with long TTL
+        # Store in L2 (Redis)
         await self.multi_cache.set(cache_key, cache_value, ttl=ttl, layer="l2")
         
         logger.debug(f"[EmbeddingCache] Cached embedding: {text[:50]}...")
@@ -131,7 +126,6 @@ class EmbeddingCache:
             return None
     
     def _generate_key(self, text: str) -> str:
-        """Generate cache key from text"""
         import hashlib
         text_hash = hashlib.md5(text.encode()).hexdigest()
         return f"{self._cache_prefix}{text_hash}"

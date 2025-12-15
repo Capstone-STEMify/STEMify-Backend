@@ -6,7 +6,7 @@ Writes final teacher-friendly answer with next steps
 from typing import Dict, Any, List
 import logging
 
-from app.core.reasoning.minions.base import BaseMinion
+from app.core.reasoning.minions.type.base import BaseMinion
 from app.core.reasoning.models import ReasoningResult, CausalFinding, EvidencePack
 from app.core.llm.models import LLMMessage
 
