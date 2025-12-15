@@ -50,12 +50,18 @@ namespace Order.Application.Specifications
 
     public class LicenseAssignmentsByUserSpecification : Specification<LicenseAssignment>
     {
-        public LicenseAssignmentsByUserSpecification(string userId, int? subscriptionOrderId = null)
+        public LicenseAssignmentsByUserSpecification(List<string> orgUserIds, int? subscriptionOrderId = null, LicenseAssignmentStatus? status = null)
         {
-            Query.Where(c => c.OrganizationUserId == userId);
+            Query.Where(c => orgUserIds.Contains(c.OrganizationUserId))
+                 .Include(l => l.OrganizationSubscriptionOrder)
+                    .ThenInclude(s => s.SubscriptionOrderCurriculums)
+                .Include(l => l.OrganizationSubscriptionOrder)
+                    .ThenInclude(s => s.Organization);
 
             if (subscriptionOrderId.HasValue)
                 Query.Where(c => c.OrganizationSubscriptionOrderId == subscriptionOrderId.Value);
+            if (status.HasValue)
+                Query.Where(c => c.Status == status.Value);
         }
     }
 
