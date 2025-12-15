@@ -9,6 +9,7 @@ using Order.Application.Queries.Organizations.GetOrganizationById;
 using Order.Application.Queries.Organizations.GetOrganizationDashboard;
 using Order.Application.Queries.Organizations.GetOrganizationForBulkProvisioning;
 using Order.Application.Queries.Organizations.GetOrganizationList;
+using Order.Application.Queries.Organizations.GetOrganizationsWithAccessByUserId;
 using Order.Domain.Enums;
 using ServiceStack;
 using Shared.Enums;
@@ -140,6 +141,16 @@ namespace Order.API.Services
             {
                 OrgId = request.Id,
                 Status = request.Status.ToEnumOrDefault(OrganizationSubscriptionOrderStatus.Active)
+            };
+            var result = _mediator.Send(query);
+            return result;
+        }
+
+        public override Task<GrpcOrganizationsWithAccessResponse> GetOrganizationsWithAccessByUserId(GetOrganizationsWithAccessByUserIdRequest request, ServerCallContext context)
+        {
+            var query = new GetOrganizationsWithAccessByUserIdQuery
+            {
+                UserId = request.UserId
             };
             var result = _mediator.Send(query);
             return result;
