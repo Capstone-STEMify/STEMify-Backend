@@ -3,6 +3,26 @@ from app.core.tools.registry import ToolRegistry
 from app.core.tools.context_builder_tool import ContextBuilderTool
 from app.core.tools.minions_tool import MinionsTool
 from app.core.tools.factory import create_default_registry
+from app.core.tools.learning_progress_tool import LearningProgressTool
+from app.core.tools.performance_analysis_tool import PerformanceAnalysisTool
+from app.core.tools.goal_tracking_tool import GoalTrackingTool
+from app.core.tools.recommendation_tool import RecommendationTool
+from app.core.tools.explanation_tool import ExplanationTool
+from app.core.tools.reminder_tool import ReminderTool
+from app.core.tools.sentiment_analysis_tool import SentimentAnalysisTool
 
-__all__ = ["Tool", "ToolRegistry", "ContextBuilderTool", "MinionsTool", "create_default_registry"]
+__all__ = [
+    "Tool",
+    "ToolRegistry",
+    "ContextBuilderTool",
+    "MinionsTool",
+    "create_default_registry",
+    "LearningProgressTool",
+    "PerformanceAnalysisTool",
+    "GoalTrackingTool",
+    "RecommendationTool",
+    "ExplanationTool",
+    "ReminderTool",
+    "SentimentAnalysisTool"
+]
 

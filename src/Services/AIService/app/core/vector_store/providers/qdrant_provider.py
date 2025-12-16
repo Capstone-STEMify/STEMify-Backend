@@ -33,6 +33,35 @@ class QdrantProvider(BaseVectorStoreProvider):
             self.client = QdrantClient(url=qdrant_url)
         
         self.collection_name = settings.QDRANT_COLLECTION
+        self._collection_initialized = False
+
+    def _ensure_collection(self, vector_size: int) -> None:
+        """
+        Ensure the collection exists without dropping existing data.
+        If missing, create it with the provided vector size.
+        """
+        if self._collection_initialized:
+            return
+
+        try:
+            collections = self.client.get_collections()
+            collection_names = [c.name for c in collections.collections]
+
+            if self.collection_name not in collection_names:
+                self.client.create_collection(
+                    collection_name=self.collection_name,
+                    vectors_config=VectorParams(
+                        size=vector_size,
+                        distance=Distance.COSINE
+                    )
+                )
+                logger.info(f"[QdrantProvider] Created collection: {self.collection_name}")
+            else:
+                logger.info(f"[QdrantProvider] Collection {self.collection_name} already exists")
+
+            self._collection_initialized = True
+        except Exception as e:
+            logger.error(f"[QdrantProvider] Failed to ensure collection {self.collection_name}: {e}")
     
     async def create_collection(
         self,
@@ -69,6 +98,9 @@ class QdrantProvider(BaseVectorStoreProvider):
     ) -> bool:
         """Upsert a vector with payload"""
         try:
+            # Ensure collection exists before upsert (idempotent, non-destructive)
+            self._ensure_collection(vector_size=len(vector))
+
             point = PointStruct(
                 id=id,
                 vector=vector,
@@ -92,6 +124,9 @@ class QdrantProvider(BaseVectorStoreProvider):
     ) -> List[Dict[str, Any]]:
         """Search for similar vectors"""
         try:
+            # Ensure collection exists before search (idempotent, non-destructive)
+            self._ensure_collection(vector_size=len(query_vector))
+
             # Build filter if provided
             qdrant_filter = None
             if filters:

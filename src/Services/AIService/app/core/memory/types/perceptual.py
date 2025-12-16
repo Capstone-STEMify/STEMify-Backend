@@ -4,14 +4,14 @@ SQLite (metadata) + Qdrant (vectors) for multimodal data
 """
 
 from typing import Dict, Any, List, Optional
-from datetime import datetime
-import sqlite3
 import aiosqlite
 import logging
 import json
 import uuid
 
 from app.core.vector_store.client import VectorStoreClient
+from app.core.db.postgres import get_pool
+from app.infrastructure.config.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,8 @@ class PerceptualMemory:
         self,
         sqlite_path: str = "./memory/perceptual.db",
         vector_store: Optional[VectorStoreClient] = None,
-        collection_name: str = "perceptual_memory"
+        collection_name: str = "perceptual_memory",
+        postgres_dsn: Optional[str] = None
     ):
         """
         Initialize perceptual memory
@@ -38,10 +39,14 @@ class PerceptualMemory:
             sqlite_path: Path to SQLite database
             vector_store: Vector store client for embeddings
             collection_name: Qdrant collection name
+            postgres_dsn: Optional Postgres connection string for metadata storage
         """
         self.sqlite_path = sqlite_path
         self.vector_store = vector_store
         self.collection_name = collection_name
+        self.postgres_dsn = postgres_dsn or settings.AI_MEMORY_DB_CONNECTION
+        self.use_postgres = bool(self.postgres_dsn)
+        self._pg_pool = None
         self._initialized = False
     
     async def _ensure_initialized(self):
@@ -49,27 +54,49 @@ class PerceptualMemory:
         if self._initialized:
             return
         
-        # Initialize SQLite
-        async with aiosqlite.connect(self.sqlite_path) as db:
-            await db.execute("""
-                CREATE TABLE IF NOT EXISTS perceptual_memories (
-                    memory_id TEXT PRIMARY KEY,
-                    content_type TEXT NOT NULL,
-                    content_path TEXT,
-                    description TEXT,
-                    metadata TEXT NOT NULL,
-                    importance REAL DEFAULT 0.5,
-                    user_id TEXT,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                )
-            """)
-            await db.execute("""
-                CREATE INDEX IF NOT EXISTS idx_user_id ON perceptual_memories(user_id)
-            """)
-            await db.execute("""
-                CREATE INDEX IF NOT EXISTS idx_content_type ON perceptual_memories(content_type)
-            """)
-            await db.commit()
+        if self.use_postgres:
+            try:
+                self._pg_pool = await get_pool(self.postgres_dsn)
+                async with self._pg_pool.acquire() as conn:
+                    await conn.execute("""
+                        CREATE TABLE IF NOT EXISTS perceptual_memories (
+                            memory_id TEXT PRIMARY KEY,
+                            content_type TEXT NOT NULL,
+                            content_path TEXT,
+                            description TEXT,
+                            metadata JSONB NOT NULL,
+                            importance DOUBLE PRECISION DEFAULT 0.5,
+                            user_id TEXT,
+                            created_at TIMESTAMPTZ DEFAULT NOW()
+                        )
+                    """)
+                    await conn.execute("CREATE INDEX IF NOT EXISTS idx_per_user ON perceptual_memories(user_id)")
+                    await conn.execute("CREATE INDEX IF NOT EXISTS idx_per_type ON perceptual_memories(content_type)")
+            except Exception as e:
+                logger.error(f"[PerceptualMemory] Failed to init Postgres: {e}")
+                raise
+        else:
+            # Initialize SQLite
+            async with aiosqlite.connect(self.sqlite_path) as db:
+                await db.execute("""
+                    CREATE TABLE IF NOT EXISTS perceptual_memories (
+                        memory_id TEXT PRIMARY KEY,
+                        content_type TEXT NOT NULL,
+                        content_path TEXT,
+                        description TEXT,
+                        metadata TEXT NOT NULL,
+                        importance REAL DEFAULT 0.5,
+                        user_id TEXT,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    )
+                """)
+                await db.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_user_id ON perceptual_memories(user_id)
+                """)
+                await db.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_content_type ON perceptual_memories(content_type)
+                """)
+                await db.commit()
         
         # Initialize Qdrant collection (if vector store available)
         if self.vector_store:
@@ -105,22 +132,39 @@ class PerceptualMemory:
         importance = metadata.get("importance", 0.5)
         user_id = metadata.get("user_id")
         
-        # Store in SQLite
-        async with aiosqlite.connect(self.sqlite_path) as db:
-            await db.execute("""
-                INSERT INTO perceptual_memories 
-                (memory_id, content_type, content_path, description, metadata, importance, user_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, (
-                memory_id,
-                content_type,
-                content_path,
-                content,
-                json.dumps(metadata),
-                importance,
-                user_id
-            ))
-            await db.commit()
+        # Store metadata
+        if self.use_postgres and self._pg_pool:
+            async with self._pg_pool.acquire() as conn:
+                await conn.execute(
+                    """
+                    INSERT INTO perceptual_memories 
+                    (memory_id, content_type, content_path, description, metadata, importance, user_id)
+                    VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)
+                    """,
+                    memory_id,
+                    content_type,
+                    content_path,
+                    content,
+                    json.dumps(metadata),
+                    importance,
+                    user_id
+                )
+        else:
+            async with aiosqlite.connect(self.sqlite_path) as db:
+                await db.execute("""
+                    INSERT INTO perceptual_memories 
+                    (memory_id, content_type, content_path, description, metadata, importance, user_id)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    memory_id,
+                    content_type,
+                    content_path,
+                    content,
+                    json.dumps(metadata),
+                    importance,
+                    user_id
+                ))
+                await db.commit()
         
         # Store embedding in Qdrant (if available and content is text)
         if self.vector_store and content:
@@ -191,36 +235,95 @@ class PerceptualMemory:
                 # Get full metadata from SQLite
                 if vector_results:
                     memory_ids = [r["id"] for r in vector_results]
-                    async with aiosqlite.connect(self.sqlite_path) as db:
-                        db.row_factory = aiosqlite.Row
-                        placeholders = ",".join("?" * len(memory_ids))
-                        cursor = await db.execute(
-                            f"SELECT * FROM perceptual_memories WHERE memory_id IN ({placeholders})",
-                            memory_ids
-                        )
-                        rows = await cursor.fetchall()
-                        
-                        # Merge SQLite metadata with vector results
-                        metadata_map = {row["memory_id"]: json.loads(row["metadata"]) for row in rows}
-                        results = []
-                        for result in vector_results:
-                            row_data = next((r for r in rows if r["memory_id"] == result["id"]), None)
-                            if row_data:
-                                results.append({
-                                    "memory_id": result["id"],
-                                    "description": result.get("content", ""),
-                                    "content_type": row_data["content_type"],
-                                    "content_path": row_data["content_path"],
-                                    "metadata": metadata_map.get(result["id"], {}),
-                                    "relevance_score": result.get("score", 0.5),
-                                    "importance": row_data["importance"]
-                                })
-                        
-                        return results
+                    if self.use_postgres and self._pg_pool:
+                        async with self._pg_pool.acquire() as conn:
+                            rows = await conn.fetch(
+                                "SELECT * FROM perceptual_memories WHERE memory_id = ANY($1::text[])",
+                                memory_ids
+                            )
+                            metadata_map = {row["memory_id"]: row["metadata"] for row in rows}
+                            results = []
+                            for result in vector_results:
+                                row_data = next((r for r in rows if r["memory_id"] == result["id"]), None)
+                                if row_data:
+                                    results.append({
+                                        "memory_id": result["id"],
+                                        "description": result.get("content", ""),
+                                        "content_type": row_data["content_type"],
+                                        "content_path": row_data["content_path"],
+                                        "metadata": metadata_map.get(result["id"], {}),
+                                        "relevance_score": result.get("score", 0.5),
+                                        "importance": row_data["importance"]
+                                    })
+                            return results
+                    else:
+                        async with aiosqlite.connect(self.sqlite_path) as db:
+                            db.row_factory = aiosqlite.Row
+                            placeholders = ",".join("?" * len(memory_ids))
+                            cursor = await db.execute(
+                                f"SELECT * FROM perceptual_memories WHERE memory_id IN ({placeholders})",
+                                memory_ids
+                            )
+                            rows = await cursor.fetchall()
+                            
+                            # Merge SQLite metadata with vector results
+                            metadata_map = {row["memory_id"]: json.loads(row["metadata"]) for row in rows}
+                            results = []
+                            for result in vector_results:
+                                row_data = next((r for r in rows if r["memory_id"] == result["id"]), None)
+                                if row_data:
+                                    results.append({
+                                        "memory_id": result["id"],
+                                        "description": result.get("content", ""),
+                                        "content_type": row_data["content_type"],
+                                        "content_path": row_data["content_path"],
+                                        "metadata": metadata_map.get(result["id"], {}),
+                                        "relevance_score": result.get("score", 0.5),
+                                        "importance": row_data["importance"]
+                                    })
+                            
+                            return results
             except Exception as e:
                 logger.warning(f"[PerceptualMemory] Vector search failed: {e}")
         
         # Fallback to SQLite text search
+        if self.use_postgres and self._pg_pool:
+            async with self._pg_pool.acquire() as conn:
+                params = [f"%{query}%"]
+                param_idx = 2
+                user_filter = ""
+                content_filter = ""
+                if user_id:
+                    user_filter = f" AND user_id = ${param_idx}"
+                    params.append(user_id)
+                    param_idx += 1
+                if content_type:
+                    content_filter = f" AND content_type = ${param_idx}"
+                    params.append(content_type)
+                    param_idx += 1
+                params.append(limit)
+                query_text = f"""
+                    SELECT * FROM perceptual_memories
+                    WHERE description ILIKE $1
+                    {user_filter}
+                    {content_filter}
+                    ORDER BY created_at DESC
+                    LIMIT ${param_idx}
+                """
+                rows = await conn.fetch(query_text, *params)
+                results = []
+                for row in rows:
+                    results.append({
+                        "memory_id": row["memory_id"],
+                        "description": row["description"],
+                        "content_type": row["content_type"],
+                        "content_path": row["content_path"],
+                        "metadata": row["metadata"],
+                        "relevance_score": 0.5,
+                        "importance": row["importance"]
+                    })
+                return results
+
         async with aiosqlite.connect(self.sqlite_path) as db:
             db.row_factory = aiosqlite.Row
             query_sql = "SELECT * FROM perceptual_memories WHERE description LIKE ?"

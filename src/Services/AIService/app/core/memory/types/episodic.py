@@ -4,14 +4,14 @@ SQLite (metadata) + Qdrant (vectors) for events and experiences
 """
 
 from typing import Dict, Any, List, Optional
-from datetime import datetime
-import sqlite3
 import aiosqlite
 import logging
 import json
 import uuid
 
 from app.core.vector_store.client import VectorStoreClient
+from app.core.db.postgres import get_pool
+from app.infrastructure.config.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -29,54 +29,79 @@ class EpisodicMemory:
         self,
         sqlite_path: str = "./memory/episodic.db",
         vector_store: Optional[VectorStoreClient] = None,
-        collection_name: str = "episodic_memory"
+        collection_name: str = "episodic_memory",
+        postgres_dsn: Optional[str] = None
     ):
         """
         Initialize episodic memory
         
         Args:
-            sqlite_path: Path to SQLite database
             vector_store: Vector store client for embeddings
             collection_name: Qdrant collection name
         """
         self.sqlite_path = sqlite_path
         self.vector_store = vector_store
         self.collection_name = collection_name
+        self.postgres_dsn = postgres_dsn or settings.AI_MEMORY_DB_CONNECTION
+        self.use_postgres = bool(self.postgres_dsn)
         self._initialized = False
+        self._pg_pool = None
     
     async def _ensure_initialized(self):
         """Ensure database and collection are initialized"""
         if self._initialized:
             return
-        
-        # Initialize SQLite
-        async with aiosqlite.connect(self.sqlite_path) as db:
-            await db.execute("""
-                CREATE TABLE IF NOT EXISTS episodic_memories (
-                    memory_id TEXT PRIMARY KEY,
-                    content TEXT NOT NULL,
-                    metadata TEXT NOT NULL,
-                    importance REAL DEFAULT 0.5,
-                    user_id TEXT,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                )
-            """)
-            await db.execute("""
-                CREATE INDEX IF NOT EXISTS idx_user_id ON episodic_memories(user_id)
-            """)
-            await db.execute("""
-                CREATE INDEX IF NOT EXISTS idx_created_at ON episodic_memories(created_at)
-            """)
-            await db.commit()
-        
+
+        if self.use_postgres:
+            # Initialize Postgres schema
+            try:
+                self._pg_pool = await get_pool(self.postgres_dsn)
+                async with self._pg_pool.acquire() as conn:
+                    await conn.execute("""
+                        CREATE TABLE IF NOT EXISTS episodic_memories (
+                            memory_id TEXT PRIMARY KEY,
+                            content TEXT NOT NULL,
+                            metadata JSONB NOT NULL,
+                            importance DOUBLE PRECISION DEFAULT 0.5,
+                            user_id TEXT,
+                            created_at TIMESTAMPTZ DEFAULT NOW(),
+                            updated_at TIMESTAMPTZ DEFAULT NOW()
+                        )
+                    """)
+                    await conn.execute("CREATE INDEX IF NOT EXISTS idx_ep_user ON episodic_memories(user_id)")
+                    await conn.execute("CREATE INDEX IF NOT EXISTS idx_ep_created ON episodic_memories(created_at)")
+            except Exception as e:
+                logger.error(f"[EpisodicMemory] Failed to init Postgres: {e}")
+                raise
+        else:
+            # Initialize SQLite (fallback)
+            async with aiosqlite.connect(self.sqlite_path) as db:
+                await db.execute("""
+                    CREATE TABLE IF NOT EXISTS episodic_memories (
+                        memory_id TEXT PRIMARY KEY,
+                        content TEXT NOT NULL,
+                        metadata TEXT NOT NULL,
+                        importance REAL DEFAULT 0.5,
+                        user_id TEXT,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    )
+                """)
+                await db.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_user_id ON episodic_memories(user_id)
+                """)
+                await db.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_created_at ON episodic_memories(created_at)
+                """)
+                await db.commit()
+
         # Initialize Qdrant collection (if vector store available)
         if self.vector_store:
             try:
                 await self.vector_store.ensure_collection(vector_size=384)  # Default embedding size
             except Exception as e:
                 logger.warning(f"[EpisodicMemory] Failed to ensure collection: {e}")
-        
+
         self._initialized = True
     
     async def add(self, content: str, metadata: Dict[str, Any]) -> str:
@@ -96,19 +121,33 @@ class EpisodicMemory:
         importance = metadata.get("importance", 0.5)
         user_id = metadata.get("user_id")
         
-        # Store in SQLite
-        async with aiosqlite.connect(self.sqlite_path) as db:
-            await db.execute("""
-                INSERT INTO episodic_memories (memory_id, content, metadata, importance, user_id)
-                VALUES (?, ?, ?, ?, ?)
-            """, (
-                memory_id,
-                content,
-                json.dumps(metadata),
-                importance,
-                user_id
-            ))
-            await db.commit()
+        # Store metadata
+        if self.use_postgres and self._pg_pool:
+            async with self._pg_pool.acquire() as conn:
+                await conn.execute(
+                    """
+                    INSERT INTO episodic_memories (memory_id, content, metadata, importance, user_id)
+                    VALUES ($1, $2, $3::jsonb, $4, $5)
+                    """,
+                    memory_id,
+                    content,
+                    json.dumps(metadata),
+                    importance,
+                    user_id
+                )
+        else:
+            async with aiosqlite.connect(self.sqlite_path) as db:
+                await db.execute("""
+                    INSERT INTO episodic_memories (memory_id, content, metadata, importance, user_id)
+                    VALUES (?, ?, ?, ?, ?)
+                """, (
+                    memory_id,
+                    content,
+                    json.dumps(metadata),
+                    importance,
+                    user_id
+                ))
+                await db.commit()
         
         # Store embedding in Qdrant (if available)
         if self.vector_store:
@@ -189,54 +228,93 @@ class EpisodicMemory:
                 # Get full metadata from SQLite
                 if results:
                     memory_ids = [r["memory_id"] for r in results]
-                    async with aiosqlite.connect(self.sqlite_path) as db:
-                        db.row_factory = aiosqlite.Row
-                        placeholders = ",".join("?" * len(memory_ids))
-                        cursor = await db.execute(
-                            f"SELECT * FROM episodic_memories WHERE memory_id IN ({placeholders})",
-                            memory_ids
-                        )
-                        rows = await cursor.fetchall()
-                        
-                        # Merge SQLite metadata with vector results
-                        metadata_map = {row["memory_id"]: json.loads(row["metadata"]) for row in rows}
-                        for result in results:
-                            result["metadata"].update(metadata_map.get(result["memory_id"], {}))
+                    if self.use_postgres and self._pg_pool:
+                        async with self._pg_pool.acquire() as conn:
+                            rows = await conn.fetch(
+                                "SELECT memory_id, metadata FROM episodic_memories WHERE memory_id = ANY($1::text[])",
+                                memory_ids
+                            )
+                            metadata_map = {row["memory_id"]: row["metadata"] for row in rows}
+                            for result in results:
+                                result["metadata"].update(metadata_map.get(result["memory_id"], {}))
+                    else:
+                        async with aiosqlite.connect(self.sqlite_path) as db:
+                            db.row_factory = aiosqlite.Row
+                            placeholders = ",".join("?" * len(memory_ids))
+                            cursor = await db.execute(
+                                f"SELECT * FROM episodic_memories WHERE memory_id IN ({placeholders})",
+                                memory_ids
+                            )
+                            rows = await cursor.fetchall()
+                            
+                            # Merge SQLite metadata with vector results
+                            metadata_map = {row["memory_id"]: json.loads(row["metadata"]) for row in rows}
+                            for result in results:
+                                result["metadata"].update(metadata_map.get(result["memory_id"], {}))
                 
                 return results[:limit]
             except Exception as e:
                 logger.warning(f"[EpisodicMemory] Vector search failed: {e}")
         
-        # Fallback to SQLite text search
-        async with aiosqlite.connect(self.sqlite_path) as db:
-            db.row_factory = aiosqlite.Row
-            query_sql = """
-                SELECT * FROM episodic_memories
-                WHERE content LIKE ? AND importance >= ?
-            """
-            params = [f"%{query}%", min_importance]
-            
-            if user_id:
-                query_sql += " AND user_id = ?"
-                params.append(user_id)
-            
-            query_sql += " ORDER BY created_at DESC LIMIT ?"
-            params.append(limit)
-            
-            cursor = await db.execute(query_sql, params)
-            rows = await cursor.fetchall()
-            
-            results = []
-            for row in rows:
-                results.append({
-                    "memory_id": row["memory_id"],
-                    "content": row["content"],
-                    "metadata": json.loads(row["metadata"]),
-                    "relevance_score": 0.5,  # Simple match
-                    "importance": row["importance"]
-                })
-            
-            return results
+        # Fallback to SQL text search
+        if self.use_postgres and self._pg_pool:
+            async with self._pg_pool.acquire() as conn:
+                params = [f"%{query}%", min_importance]
+                user_filter = ""
+                param_idx = 3
+                if user_id:
+                    user_filter = f" AND user_id = ${param_idx}"
+                    params.append(user_id)
+                    param_idx += 1
+                params.append(limit)
+                query_text = f"""
+                    SELECT * FROM episodic_memories
+                    WHERE content ILIKE $1 AND importance >= $2
+                    {user_filter}
+                    ORDER BY created_at DESC
+                    LIMIT ${param_idx}
+                """
+                rows = await conn.fetch(query_text, *params)
+                results = []
+                for row in rows:
+                    results.append({
+                        "memory_id": row["memory_id"],
+                        "content": row["content"],
+                        "metadata": row["metadata"],
+                        "relevance_score": 0.5,
+                        "importance": row["importance"]
+                    })
+                return results
+        else:
+            async with aiosqlite.connect(self.sqlite_path) as db:
+                db.row_factory = aiosqlite.Row
+                query_sql = """
+                    SELECT * FROM episodic_memories
+                    WHERE content LIKE ? AND importance >= ?
+                """
+                params = [f"%{query}%", min_importance]
+                
+                if user_id:
+                    query_sql += " AND user_id = ?"
+                    params.append(user_id)
+                
+                query_sql += " ORDER BY created_at DESC LIMIT ?"
+                params.append(limit)
+                
+                cursor = await db.execute(query_sql, params)
+                rows = await cursor.fetchall()
+                
+                results = []
+                for row in rows:
+                    results.append({
+                        "memory_id": row["memory_id"],
+                        "content": row["content"],
+                        "metadata": json.loads(row["metadata"]),
+                        "relevance_score": 0.5,  # Simple match
+                        "importance": row["importance"]
+                    })
+                
+                return results
     
     async def get_important(self, user_id: Optional[str] = None) -> List[Dict[str, Any]]:
         """
@@ -250,6 +328,32 @@ class EpisodicMemory:
         """
         await self._ensure_initialized()
         
+        if self.use_postgres and self._pg_pool:
+            async with self._pg_pool.acquire() as conn:
+                params = []
+                user_filter = ""
+                if user_id:
+                    user_filter = " AND user_id = $1"
+                    params.append(user_id)
+
+                query = f"""
+                    SELECT * FROM episodic_memories
+                    WHERE importance > 0.7
+                    {user_filter}
+                    ORDER BY importance DESC, created_at DESC
+                    LIMIT 50
+                """
+                rows = await conn.fetch(query, *params)
+                results = []
+                for row in rows:
+                    results.append({
+                        "memory_id": row["memory_id"],
+                        "content": row["content"],
+                        "metadata": row["metadata"],
+                        "importance": row["importance"]
+                    })
+                return results
+
         async with aiosqlite.connect(self.sqlite_path) as db:
             db.row_factory = aiosqlite.Row
             query = """

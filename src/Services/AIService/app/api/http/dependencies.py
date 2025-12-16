@@ -17,6 +17,7 @@ from app.core.vector_store.client import VectorStoreClient
 from app.features.content_generation.service import ContentGenerationService
 from app.features.recommendations.service import RecommendationsService
 from app.features.microbit_explain_error.service import MicrobitExplainErrorService
+from app.features.student.service import StudentService
 from app.infrastructure.config.settings import settings
 from app.infrastructure.data.grpc_lesson_repository import GrpcLessonRepository
 from app.infrastructure.data.mock_lesson_repository import MockLessonRepository
@@ -24,6 +25,19 @@ from app.infrastructure.data.grpc_classroom_repository import GrpcClassroomRepos
 from app.infrastructure.data.mock_classroom_repository import MockClassroomRepository
 from app.core.data.lesson_repository import LessonRepository
 from app.core.data.classroom_repository import ClassroomRepository
+from app.core.rag.hybrid_retriever import HybridRetriever
+from app.core.rag.vector_retriever import VectorRetriever
+from app.core.graph.retriever import GraphRetriever
+from app.core.memory.memory_manager import MemoryManager
+from app.core.agent.pool.manager import AgentPoolManager
+from app.core.context.builder import JITContextBuilder
+from app.core.context.gather import ContextGatherer
+from app.core.context.selector import ContextSelector
+from app.core.context.structurer import ContextStructurer
+from app.core.context.compressor import ContextCompressor
+from app.core.cache.agent_cache import AgentResponseCache
+from app.core.cache.multi_level_cache import MultiLevelCache
+from app.core.tools.sentiment_analysis_tool import SentimentAnalysisTool
 
 
 @lru_cache(maxsize=1)
@@ -118,4 +132,129 @@ def get_microbit_explain_error_service() -> MicrobitExplainErrorService:
     """Dependency for microbit explain error service."""
     return MicrobitExplainErrorService(
         llm_client=get_llm_client(),
+    )
+
+
+@lru_cache(maxsize=1)
+def get_hybrid_retriever() -> HybridRetriever:
+    """Dependency for hybrid retriever (vector + graph)."""
+    from app.core.vector_store.client import VectorStoreClient
+    from app.core.embedding.pipeline import EmbeddingPipeline
+    
+    vector_store = VectorStoreClient()
+    embedding_pipeline = EmbeddingPipeline()
+    vector_retriever = VectorRetriever(
+        vector_store=vector_store,
+        embedding_pipeline=embedding_pipeline
+    )
+    
+    graph_client = GraphClient()
+    graph_retriever = GraphRetriever(graph_client=graph_client)
+    
+    return HybridRetriever(
+        vector_retriever=vector_retriever,
+        graph_retriever=graph_retriever
+    )
+
+
+@lru_cache(maxsize=1)
+def get_memory_manager() -> MemoryManager:
+    """Dependency for memory manager."""
+    from app.core.memory.types.working import WorkingMemory
+    from app.core.memory.types.episodic import EpisodicMemory
+    from app.core.memory.types.semantic import SemanticMemory
+    from app.core.memory.types.perceptual import PerceptualMemory
+    from app.core.vector_store.client import VectorStoreClient
+    from app.core.graph.client import GraphClient
+    
+    vector_store = VectorStoreClient()
+    graph_client = GraphClient()
+    
+    episodic_memory = EpisodicMemory(
+        vector_store=vector_store,
+        postgres_dsn=settings.AI_MEMORY_DB_CONNECTION
+    )
+    semantic_memory = SemanticMemory(vector_store=vector_store, graph_client=graph_client)
+    perceptual_memory = PerceptualMemory(
+        vector_store=vector_store,
+        postgres_dsn=settings.AI_MEMORY_DB_CONNECTION
+    )
+    
+    return MemoryManager(
+        working_memory=WorkingMemory(),
+        episodic_memory=episodic_memory,
+        semantic_memory=semantic_memory,
+        perceptual_memory=perceptual_memory
+    )
+
+
+@lru_cache(maxsize=1)
+def get_agent_pool_manager() -> AgentPoolManager:
+    """Dependency for agent pool manager."""
+    return AgentPoolManager(
+        max_pool_size_per_key=settings.AGENT_POOL_MAX_SIZE_PER_KEY,
+        max_idle_seconds=settings.AGENT_POOL_MAX_IDLE_SECONDS
+    )
+
+
+@lru_cache(maxsize=1)
+def get_context_builder() -> JITContextBuilder:
+    """Dependency for JIT context builder."""
+    memory_manager = get_memory_manager()
+    hybrid_retriever = get_hybrid_retriever()
+    
+    gatherer = ContextGatherer(
+        memory_manager=memory_manager,
+        hybrid_retriever=hybrid_retriever
+    )
+    selector = ContextSelector(max_items=settings.CONTEXT_MAX_ITEMS)
+    structurer = ContextStructurer()
+    compressor = ContextCompressor()
+    
+    return JITContextBuilder(
+        gatherer=gatherer,
+        selector=selector,
+        structurer=structurer,
+        compressor=compressor,
+        token_budget=settings.CONTEXT_MAX_TOKENS
+    )
+
+
+@lru_cache(maxsize=1)
+def get_agent_cache() -> Optional[AgentResponseCache]:
+    """Dependency for agent response cache."""
+    from app.infrastructure.cache.cache_manager import CacheManager
+    
+    cache_manager = CacheManager()
+    if hasattr(cache_manager, 'multi_level_cache') and cache_manager.multi_level_cache:
+        return AgentResponseCache(
+            multi_cache=cache_manager.multi_level_cache,
+            embedding_service=None,  # Optional, can be added later
+            similarity_threshold=0.85,
+            default_ttl=3600
+        )
+    return None
+
+
+@lru_cache(maxsize=1)
+def get_sentiment_tool() -> Optional[SentimentAnalysisTool]:
+    """Dependency for sentiment analysis tool."""
+    if getattr(settings, 'ENABLE_SENTIMENT_ANALYSIS', False):
+        return SentimentAnalysisTool()
+    return None
+
+
+@lru_cache(maxsize=1)
+def get_student_service() -> StudentService:
+    """Dependency for student service."""
+    return StudentService(
+        llm=get_llm_client(),
+        context_builder=get_context_builder(),
+        memory_manager=get_memory_manager(),
+        agent_pool_manager=get_agent_pool_manager(),
+        classroom_repository=get_classroom_repository(),
+        graph_client=GraphClient(),
+        hybrid_retriever=get_hybrid_retriever(),
+        agent_cache=get_agent_cache(),
+        sentiment_tool=get_sentiment_tool()
     )
