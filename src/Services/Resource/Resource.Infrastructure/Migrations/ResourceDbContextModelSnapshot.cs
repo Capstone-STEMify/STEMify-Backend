@@ -90,6 +90,9 @@ namespace Resource.Infrastructure.Migrations
                     b.Property<int?>("DurationDays")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("MaxAttemptAllowed")
+                        .HasColumnType("integer");
+
                     b.Property<decimal>("PassingScore")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("numeric")
@@ -715,6 +718,9 @@ namespace Resource.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.Property<int>("DurationDays")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaxAttemptAllowed")
                         .HasColumnType("integer");
 
                     b.Property<double>("PassingMarks")

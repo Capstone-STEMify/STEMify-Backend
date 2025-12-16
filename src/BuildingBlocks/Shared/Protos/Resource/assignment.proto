@@ -56,6 +56,7 @@ message CreateAssignmentRequest {
     repeated assignment_question.CreateAssignmentQuestionRequest questions = 4;
     string title = 5;
     google.protobuf.Int32Value cooldownHours = 6;
+    google.protobuf.Int32Value maxAttemptAllowed = 7;
 }
 
 message UpdateAssignmentRequest {
@@ -65,6 +66,7 @@ message UpdateAssignmentRequest {
     repeated assignment_question.UpdateAssignmentQuestionRequest questions = 4;
     google.protobuf.StringValue title = 5;
     google.protobuf.Int32Value cooldownHours = 6;
+    google.protobuf.Int32Value maxAttemptAllowed = 7;
 }
 
 message GetAssignmentRequest {
@@ -84,6 +86,7 @@ message GrpcAssignmentModel {
     google.protobuf.Int32Value durationDays = 6;
     repeated assignment_question.GrpcAssignmentQuestionModel questions = 7;
     google.protobuf.Int32Value cooldownHours = 8;
+    google.protobuf.Int32Value maxAttemptAllowed = 9;
 }
 
 message GrpcAssignment {

@@ -39,6 +39,7 @@ namespace Resource.Application.Handlers.Assignment
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays,
                 CooldownHours = assignment.CooldownHours,
+                MaxAttemptAllowed = assignment.MaxAttemptAllowed,
                 Questions = {
                     assignment.AssignmentQuestions.Select(q => new GrpcAssignmentQuestionModel
                     {

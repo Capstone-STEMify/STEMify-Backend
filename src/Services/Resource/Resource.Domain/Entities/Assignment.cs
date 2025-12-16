@@ -10,6 +10,7 @@ namespace Resource.Domain.Entities
         public decimal PassingScore { get; set; } = 80;
         public int? DurationDays { get; set; }
         public int? CooldownHours { get; set; }
+        public int? MaxAttemptAllowed { get; set; }
 
         // Navigation properties
         public virtual Content Content { get; set; }

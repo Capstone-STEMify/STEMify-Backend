@@ -9,7 +9,7 @@ namespace Order.Domain.Entities
 
         // snapshot resource ID
         public int[] CourseIds { get; set; } = [];
-        public int[] EmulatorModelIds { get; set; } = [];
+        public string[] EmulatorModelIds { get; set; } = [];
 
         // Navigation properties
         public OrganizationSubscriptionOrder OrganizationSubscriptionOrder { get; set; }

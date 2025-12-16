@@ -5,9 +5,7 @@ using Classroom.Application.Features.StudentQuiz.Commands.CreateStudentQuiz;
 using Classroom.Application.Specifications.StudentProgress;
 using Classroom.Domain.Entities;
 using MediatR;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Shared.Protos.Resource;
 
 namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionProgress
 {
@@ -15,24 +13,25 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly ILogger<CreateSectionProgressCommandHandler> _logger;
+        private readonly IGrpcQuizClient _grpcQuizClient;
+        private readonly IGrpcAssignmentClient _grpcAssignmentClient;
         private readonly IGrpcContentClient _grpcContentClient;
         private readonly IMediator _mediator;
-        private readonly int _maxAttemptAllowed;
 
         public CreateSectionProgressCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             ILogger<CreateSectionProgressCommandHandler> logger,
             IGrpcContentClient grpcContentClient,
             IMediator mediator,
-            IConfiguration configuration)
+            IGrpcAssignmentClient grpcAssignmentClient,
+            IGrpcQuizClient grpcQuizClient)
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _grpcContentClient = grpcContentClient ?? throw new ArgumentNullException(nameof(grpcContentClient));
             _mediator = mediator ?? throw new ArgumentNullException(nameof(mediator));
-            if (configuration == null) throw new ArgumentNullException(nameof(configuration));
-
-            _maxAttemptAllowed = configuration.GetValue<int?>("MaxAttemptAllowed") ?? 3;
+            _grpcAssignmentClient = grpcAssignmentClient ?? throw new ArgumentNullException(nameof(grpcAssignmentClient));
+            _grpcQuizClient = grpcQuizClient ?? throw new ArgumentNullException(nameof(grpcQuizClient));
         }
 
         public async Task<Unit> Handle(CreateSectionProgressCommand request, CancellationToken cancellationToken)
@@ -55,6 +54,9 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
             {
                 var spec = new GetStudentSectionProgressByIdSpec(sectionProgress.Id);
                 sectionProgress = await _unitOfWork.SectionProgress.FirstOrDefaultAsync(spec, cancellationToken);
+
+                var quizDetails = await _grpcQuizClient.GetQuizByIdAsync(content.QuizId.Value);
+
                 if (sectionProgress != null)
                 {
                     var createStudentQuizCommand = new CreateStudentQuizCommand
@@ -64,7 +66,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                         TimeLimitMinutes = content.TimeLimitInMinutes,
                         DueDate = content.DurationDays.HasValue ? DateTime.UtcNow.AddDays(content.DurationDays.Value) : null,
                         StudentSectionProgressId = sectionProgress.Id,
-                        MaxAttemptAllowed = _maxAttemptAllowed
+                        MaxAttemptAllowed = quizDetails?.MaxAttemptAllowed
                     };
                     await _mediator.Send(createStudentQuizCommand, cancellationToken);
                 }
@@ -73,6 +75,9 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
             {
                 var spec = new GetStudentSectionProgressByIdSpec(sectionProgress.Id);
                 sectionProgress = await _unitOfWork.SectionProgress.FirstOrDefaultAsync(spec, cancellationToken);
+
+                var assignmentDetails = await _grpcAssignmentClient.GetAssignmentByIdAsync(content.AssignmentId.Value);
+
                 if (sectionProgress != null)
                 {
                     var createStudentAssignmentCommand = new CreateStudentAssignmentCommand
@@ -81,7 +86,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateSectionP
                         AssignmentId = content.AssignmentId.Value,
                         DueDate = content.DurationDays.HasValue ? DateTime.UtcNow.AddDays(content.DurationDays.Value) : null,
                         StudentSectionProgressId = sectionProgress.Id,
-                        MaxAttemptAllowed = _maxAttemptAllowed
+                        MaxAttemptAllowed = assignmentDetails?.MaxAttemptAllowed
                     };
                     await _mediator.Send(createStudentAssignmentCommand, cancellationToken);
                 }

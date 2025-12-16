@@ -414,9 +414,9 @@ namespace Order.Infrastructure.Migrations
                     b.Property<int>("CurriculumId")
                         .HasColumnType("integer");
 
-                    b.Property<int[]>("EmulatorModelIds")
+                    b.Property<string[]>("EmulatorModelIds")
                         .IsRequired()
-                        .HasColumnType("integer[]");
+                        .HasColumnType("text[]");
 
                     b.Property<int>("OrganizationSubscriptionOrderId")
                         .HasColumnType("integer");

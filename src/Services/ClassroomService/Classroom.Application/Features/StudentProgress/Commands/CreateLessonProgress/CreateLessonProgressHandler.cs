@@ -42,7 +42,7 @@ namespace Classroom.Application.Features.StudentProgress.Commands.CreateLessonPr
             _logger.LogInformation("Created lesson progress for LessonId: {LessonId}, EnrollmentId: {EnrollmentId}, Status: {Status}",
                 request.LessonId, request.CourseEnrollmentId, request.Status);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            
+
             var querySectionsRequest = new QuerySectionsRequest
             {
                 LessonId = request.LessonId,

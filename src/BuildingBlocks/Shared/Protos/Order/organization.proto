@@ -95,7 +95,7 @@ message OrgSubscription {
     string licenseType = 3;
     repeated int32 curriculumIds = 4;
     repeated int32 courseIds = 5;
-    repeated int32 emulatorModelIds = 6;
+    repeated string emulatorModelIds = 6;
 }
 
 message GetOrganizationDashboardResponse {

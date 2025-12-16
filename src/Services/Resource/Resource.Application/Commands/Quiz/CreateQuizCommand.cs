@@ -13,6 +13,7 @@ namespace Resource.Application.Commands.Quiz
         public int DurationDays { get; set; }
         public int? TimeLimitMinutes { get; set; }
         public int? CooldownHours { get; set; }
+        public int? MaxAttemptAllowed { get; set; }
         public int SectionId { get; set; }
     }
 
@@ -53,6 +54,13 @@ namespace Resource.Application.Commands.Quiz
                 RuleFor(x => x.CooldownHours.Value)
                     .GreaterThanOrEqualTo(0)
                     .WithMessage("CooldownHours must be 0 or greater.");
+            });
+
+            When(x => x.MaxAttemptAllowed.HasValue, () =>
+            {
+                RuleFor(x => x.MaxAttemptAllowed.Value)
+                    .GreaterThan(0)
+                    .WithMessage("MaxAttemptAllowed must be greater than 0.");
             });
         }
     }
