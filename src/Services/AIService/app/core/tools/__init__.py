@@ -10,6 +10,12 @@ from app.core.tools.recommendation_tool import RecommendationTool
 from app.core.tools.explanation_tool import ExplanationTool
 from app.core.tools.reminder_tool import ReminderTool
 from app.core.tools.sentiment_analysis_tool import SentimentAnalysisTool
+from app.core.tools.student_data_tool import StudentDataTool
+from app.core.tools.pattern_recognition_tool import PatternRecognitionTool
+from app.core.tools.lesson_data_tool import LessonDataTool
+from app.core.tools.engagement_analysis_tool import EngagementAnalysisTool
+from app.core.tools.completion_analysis_tool import CompletionAnalysisTool
+from app.core.tools.performance_trend_tool import PerformanceTrendTool
 
 __all__ = [
     "Tool",
@@ -23,6 +29,12 @@ __all__ = [
     "RecommendationTool",
     "ExplanationTool",
     "ReminderTool",
-    "SentimentAnalysisTool"
+    "SentimentAnalysisTool",
+    "StudentDataTool",
+    "PatternRecognitionTool",
+    "LessonDataTool",
+    "EngagementAnalysisTool",
+    "CompletionAnalysisTool",
+    "PerformanceTrendTool",
 ]
 
