@@ -1,5 +1,7 @@
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using System.Text.Json.Serialization;
+using Emulator.Repository.Converters;
 
 namespace Emulator.Repository.Entities;
 
@@ -62,6 +64,7 @@ public class ActivityStep
 }
 
 // ==================== Hint ====================
+[JsonConverter(typeof(Converters.HintJsonConverter))]
 public class Hint
 {
     [BsonElement("level")]
