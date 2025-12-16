@@ -25,27 +25,6 @@ exporters:
     endpoint: ${env:PROMETHEUS_ENDPOINT}
     tls:
         insecure: true
-  # Loki exporter - native Loki exporter (not OTLP HTTP)
-  # This exporter properly formats logs for Loki's push API
-  # Endpoint should be base URL (e.g., http://loki:3100)
-  # The exporter will automatically append /loki/api/v1/push
-  loki:
-    endpoint: ${env:LOKI_ENDPOINT}
-    tls:
-      insecure: true
-    default_labels_enabled:
-      exporter: true
-      job: true
-    retry_on_failure:
-      enabled: true
-      initial_interval: 5s
-      max_interval: 30s
-      max_elapsed_time: 300s
-    sending_queue:
-      enabled: true
-      queue_size: 1000
-      num_consumers: 10
-  # Tempo exporter - uses OTLP gRPC for better performance with traces
   otlp/tempo:
     endpoint: ${env:TEMPO_ENDPOINT_GRPC}
     tls:
@@ -73,7 +52,6 @@ service:
       processors: [batch]
       exporters:
         - otlp/aspire
-        - loki
     metrics:
       receivers: [otlp]
       processors: [batch]
