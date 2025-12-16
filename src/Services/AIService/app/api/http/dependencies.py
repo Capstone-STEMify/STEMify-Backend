@@ -18,6 +18,7 @@ from app.features.content_generation.service import ContentGenerationService
 from app.features.recommendations.service import RecommendationsService
 from app.features.microbit_explain_error.service import MicrobitExplainErrorService
 from app.features.student.service import StudentService
+from app.features.teacher.service import TeacherService
 from app.infrastructure.config.settings import settings
 from app.infrastructure.data.grpc_lesson_repository import GrpcLessonRepository
 from app.infrastructure.data.mock_lesson_repository import MockLessonRepository
@@ -257,4 +258,25 @@ def get_student_service() -> StudentService:
         hybrid_retriever=get_hybrid_retriever(),
         agent_cache=get_agent_cache(),
         sentiment_tool=get_sentiment_tool()
+    )
+
+
+@lru_cache(maxsize=1)
+def get_teacher_service() -> TeacherService:
+    """Dependency for teacher service."""
+    from app.core.rag.graph_reasoning import GraphReasoningOrchestrator
+
+    graph_client = GraphClient()
+    reasoning_orchestrator = GraphReasoningOrchestrator(graph_client=graph_client)
+
+    return TeacherService(
+        llm=get_llm_client(),
+        context_builder=get_context_builder(),
+        memory_manager=get_memory_manager(),
+        agent_pool_manager=get_agent_pool_manager(),
+        classroom_repository=get_classroom_repository(),
+        lesson_repository=get_lesson_repository(),
+        graph_client=graph_client,
+        graph_reasoning_orchestrator=reasoning_orchestrator,
+        sentiment_tool=get_sentiment_tool(),
     )

@@ -16,6 +16,11 @@ from app.core.tools.lesson_data_tool import LessonDataTool
 from app.core.tools.engagement_analysis_tool import EngagementAnalysisTool
 from app.core.tools.completion_analysis_tool import CompletionAnalysisTool
 from app.core.tools.performance_trend_tool import PerformanceTrendTool
+from app.core.tools.submission_tool import SubmissionTool
+from app.core.tools.rubric_tool import RubricTool
+from app.core.tools.answer_comparison_tool import AnswerComparisonTool
+from app.core.tools.feedback_generator_tool import FeedbackGeneratorTool
+from app.core.tools.score_calculator_tool import ScoreCalculatorTool
 
 __all__ = [
     "Tool",
@@ -36,5 +41,10 @@ __all__ = [
     "EngagementAnalysisTool",
     "CompletionAnalysisTool",
     "PerformanceTrendTool",
+    "SubmissionTool",
+    "RubricTool",
+    "AnswerComparisonTool",
+    "FeedbackGeneratorTool",
+    "ScoreCalculatorTool",
 ]
 
