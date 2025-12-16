@@ -1,40 +1,53 @@
-﻿using System.Linq;
-using Grpc.Core;
+﻿using Grpc.Core;
+using Identity.Application.Common.Exceptions;
+using Identity.Application.Common.Models.Auth;
 using Identity.Application.Users.Commands.CheckUserExists;
 using Identity.Application.Users.Commands.CreateUser;
 using Identity.Application.Users.Commands.DeleteUser;
+using Identity.Application.Users.Commands.EnsureUsersExist;
 using Identity.Application.Users.Commands.UpdateUser;
 using Identity.Application.Users.Queries.GetAllUsers;
-using Identity.Application.Users.Queries.GetUserInfo;
-using Identity.Application.Users.Queries.SearchUsers;
-using Identity.Application.Users.Commands.EnsureUsersExist;
 using Identity.Application.Users.Queries.GetOrganizationAdmins;
 using Identity.Application.Users.Queries.GetOrganizationUserById;
 using Identity.Application.Users.Queries.GetOrganizationUsersByOrganizationId;
 using Identity.Application.Users.Queries.GetOrganizationUsersByUserId;
+using Identity.Application.Users.Queries.GetUserInfo;
+using Identity.Application.Users.Queries.SearchUsers;
 using MediatR;
-using Shared.Protos.User;
 using ServiceStack;
+using Shared.Protos.User;
 
 namespace Identity.API.Services
 {
     public class UserGrpcService : GrpcUser.GrpcUserBase
     {
         private readonly IMediator _mediator;
+        private readonly ILogger<UserGrpcService> _logger;
 
-        public UserGrpcService(IMediator mediator)
+        public UserGrpcService(IMediator mediator, ILogger<UserGrpcService> logger)
         {
             _mediator = mediator;
+            _logger = logger;
         }
 
-        public override async Task<GrpcUserResponse> GetUserById(
+        public override async Task<GrpcUserResponse?> GetUserById(
             GetUserRequest request,
             ServerCallContext context
         )
         {
             var userId = Guid.Parse(request.Id);
             var query = new GetUserInfoQuery(userId);
-            var result = await _mediator.Send(query);
+
+            UserInfoDto result;
+            try
+            {
+                result = await _mediator.Send(query, context.CancellationToken);
+            }
+            catch (NotFoundException nfEx)
+            {
+                _logger.LogWarning(nfEx, "GetUserById: user not found for id {UserId}", request.Id);
+                return null;
+            }
 
             // Map result domain → gRPC
             var response = new GrpcUserResponse
@@ -128,61 +141,61 @@ namespace Identity.API.Services
             return response;
         }
 
-    public override async Task<GetOrganizationAdminsResponse> GetOrganizationAdmins(
-        GetOrganizationAdminsRequest request,
-        ServerCallContext context)
-    {
-        if (request.OrganizationId <= 0)
+        public override async Task<GetOrganizationAdminsResponse> GetOrganizationAdmins(
+            GetOrganizationAdminsRequest request,
+            ServerCallContext context)
         {
-            throw new RpcException(new Status(StatusCode.InvalidArgument, "OrganizationId must be greater than zero."));
-        }
-
-        var query = new GetOrganizationAdminsQuery(request.OrganizationId);
-        var admins = await _mediator.Send(query, context.CancellationToken);
-
-        var response = new GetOrganizationAdminsResponse();
-        response.Admins.AddRange(
-            admins.Select(admin => new OrganizationAdminSummary
+            if (request.OrganizationId <= 0)
             {
-                UserId = admin.UserId,
-                Email = admin.Email,
-                FullName = admin.FullName
-            }));
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "OrganizationId must be greater than zero."));
+            }
 
-        return response;
-    }
+            var query = new GetOrganizationAdminsQuery(request.OrganizationId);
+            var admins = await _mediator.Send(query, context.CancellationToken);
 
-    public override async Task<PagedOrganizationUserList> GetOrganizationUsers(
-        GetOrganizationUsersRequest request,
-        ServerCallContext context)
-    {
-        if (request.OrganizationId <= 0)
-        {
-            throw new RpcException(new Status(StatusCode.InvalidArgument, "OrganizationId must be greater than zero."));
+            var response = new GetOrganizationAdminsResponse();
+            response.Admins.AddRange(
+                admins.Select(admin => new OrganizationAdminSummary
+                {
+                    UserId = admin.UserId,
+                    Email = admin.Email,
+                    FullName = admin.FullName
+                }));
+
+            return response;
         }
 
-        var query = new GetOrganizationUsersByOrganizationIdQuery
+        public override async Task<PagedOrganizationUserList> GetOrganizationUsers(
+            GetOrganizationUsersRequest request,
+            ServerCallContext context)
         {
-            OrganizationId = request.OrganizationId,
-            ActiveOnly = request.ActiveOnly,
-            PageNumber = request.PageNumber > 0 ? request.PageNumber : 1,
-            PageSize = request.PageSize > 0 ? request.PageSize : 100,
-            Role = request.Role,
-            SubscriptionOrderId = request.SubscriptionOrderId,
-            Status = request.Status,
-            Search = request.Search,
-            GroupId = request.GroupId >= 0 ? request.GroupId : null
-        };
+            if (request.OrganizationId <= 0)
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "OrganizationId must be greater than zero."));
+            }
 
-        var result = await _mediator.Send(query, context.CancellationToken);
+            var query = new GetOrganizationUsersByOrganizationIdQuery
+            {
+                OrganizationId = request.OrganizationId,
+                ActiveOnly = request.ActiveOnly,
+                PageNumber = request.PageNumber > 0 ? request.PageNumber : 1,
+                PageSize = request.PageSize > 0 ? request.PageSize : 100,
+                Role = request.Role,
+                SubscriptionOrderId = request.SubscriptionOrderId,
+                Status = request.Status,
+                Search = request.Search,
+                GroupId = request.GroupId >= 0 ? request.GroupId : null
+            };
 
-        var response = new PagedOrganizationUserList
-        {
-            PageNumber = result.Page,
-            PageSize = result.PageSize,
-            TotalCount = result.TotalCount,
-            TotalPages = result.TotalPages,
-            Items =
+            var result = await _mediator.Send(query, context.CancellationToken);
+
+            var response = new PagedOrganizationUserList
+            {
+                PageNumber = result.Page,
+                PageSize = result.PageSize,
+                TotalCount = result.TotalCount,
+                TotalPages = result.TotalPages,
+                Items =
             {
                 result.Items.Select(user =>
                 {
@@ -233,77 +246,77 @@ namespace Identity.API.Services
                     };
                 })
             }
-        };
+            };
 
-        return response;
-    }
-
-    public override async Task<PagedOrganizationUserList> GetOrganizationUsersByUserId(
-        GetOrganizationUsersByUserIdRequest request,
-        ServerCallContext context)
-    {
-        if (string.IsNullOrWhiteSpace(request.UserId))
-        {
-            throw new RpcException(new Status(StatusCode.InvalidArgument, "UserId must be provided."));
+            return response;
         }
 
-        if (!Guid.TryParse(request.UserId, out var userId))
+        public override async Task<PagedOrganizationUserList> GetOrganizationUsersByUserId(
+            GetOrganizationUsersByUserIdRequest request,
+            ServerCallContext context)
         {
-            throw new RpcException(new Status(StatusCode.InvalidArgument, "UserId must be a valid GUID."));
-        }
-
-        var query = new GetOrganizationUsersByUserIdQuery(userId)
-        {
-            ActiveOnly = false,
-            PageNumber = request.PageNumber > 0 ? request.PageNumber : 1,
-            PageSize = request.PageSize > 0 ? request.PageSize : 100
-        };
-
-        var result = await _mediator.Send(query, context.CancellationToken);
-
-        var flattenedMemberships = result.Items
-            .SelectMany(user => user.Subscriptions.Select(sub => new { user, sub }))
-            .ToList();
-
-        var response = new PagedOrganizationUserList
-        {
-            PageNumber = result.Page,
-            PageSize = result.PageSize,
-            TotalCount = flattenedMemberships.Count,
-            TotalPages = result.TotalPages,
-        };
-
-        response.Items.AddRange(
-            flattenedMemberships.Select(ms => new SingleOrganizationUserInfo
+            if (string.IsNullOrWhiteSpace(request.UserId))
             {
-                UserId = ms.user.UserId.ToString(),
-                Email = ms.user.Email,
-                UserName = ms.user.UserName,
-                FullName = ms.user.FullName,
-                FirstName = ms.user.FirstName,
-                LastName = ms.user.LastName,
-                LastLoginAt = ms.user.LastLoginAt.HasValue
-                    ? ms.user.LastLoginAt.Value.ToString("O")
-                    : string.Empty,
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "UserId must be provided."));
+            }
 
-                OrganizationUserId = ms.sub.OrganizationUserId.ToString(),
-                OrganizationId = ms.sub.OrganizationId,
-                //OrganizationRole = ms.sub.OrganizationRole,
-                //LicenseType = ms.sub.LicenseType,
-                LicenseAssignmentId = ms.sub.LicenseAssignmentId ?? string.Empty,
-                IsActive = ms.sub.IsActive,
-                JoinedAt = ms.sub.JoinedAt.ToString("O"),
-                GroupName = ms.sub.GroupName ?? string.Empty,
-                GroupCode = ms.sub.GroupCode ?? string.Empty,
-                Bio = ms.sub.Bio ?? string.Empty,
-                StudentDateOfBirth = ms.sub.StudentDateOfBirth.HasValue
-                    ? ms.sub.StudentDateOfBirth.Value.ToString("O")
-                    : string.Empty,
-                StudentMajor = ms.sub.StudentMajor ?? string.Empty,
-                TeacherSpecialization = ms.sub.TeacherSpecialization ?? string.Empty,
+            if (!Guid.TryParse(request.UserId, out var userId))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "UserId must be a valid GUID."));
+            }
 
-                Subscriptions =
+            var query = new GetOrganizationUsersByUserIdQuery(userId)
+            {
+                ActiveOnly = false,
+                PageNumber = request.PageNumber > 0 ? request.PageNumber : 1,
+                PageSize = request.PageSize > 0 ? request.PageSize : 100
+            };
+
+            var result = await _mediator.Send(query, context.CancellationToken);
+
+            var flattenedMemberships = result.Items
+                .SelectMany(user => user.Subscriptions.Select(sub => new { user, sub }))
+                .ToList();
+
+            var response = new PagedOrganizationUserList
+            {
+                PageNumber = result.Page,
+                PageSize = result.PageSize,
+                TotalCount = flattenedMemberships.Count,
+                TotalPages = result.TotalPages,
+            };
+
+            response.Items.AddRange(
+                flattenedMemberships.Select(ms => new SingleOrganizationUserInfo
                 {
+                    UserId = ms.user.UserId.ToString(),
+                    Email = ms.user.Email,
+                    UserName = ms.user.UserName,
+                    FullName = ms.user.FullName,
+                    FirstName = ms.user.FirstName,
+                    LastName = ms.user.LastName,
+                    LastLoginAt = ms.user.LastLoginAt.HasValue
+                        ? ms.user.LastLoginAt.Value.ToString("O")
+                        : string.Empty,
+
+                    OrganizationUserId = ms.sub.OrganizationUserId.ToString(),
+                    OrganizationId = ms.sub.OrganizationId,
+                    //OrganizationRole = ms.sub.OrganizationRole,
+                    //LicenseType = ms.sub.LicenseType,
+                    LicenseAssignmentId = ms.sub.LicenseAssignmentId ?? string.Empty,
+                    IsActive = ms.sub.IsActive,
+                    JoinedAt = ms.sub.JoinedAt.ToString("O"),
+                    GroupName = ms.sub.GroupName ?? string.Empty,
+                    GroupCode = ms.sub.GroupCode ?? string.Empty,
+                    Bio = ms.sub.Bio ?? string.Empty,
+                    StudentDateOfBirth = ms.sub.StudentDateOfBirth.HasValue
+                        ? ms.sub.StudentDateOfBirth.Value.ToString("O")
+                        : string.Empty,
+                    StudentMajor = ms.sub.StudentMajor ?? string.Empty,
+                    TeacherSpecialization = ms.sub.TeacherSpecialization ?? string.Empty,
+
+                    Subscriptions =
+                    {
                     new Shared.Protos.User.SubscriptionInfo
                     {
                         SubscriptionOrderId = ms.sub.SubscriptionOrderId ?? 0,
@@ -312,11 +325,11 @@ namespace Identity.API.Services
                         IsActive = ms.sub.IsActive,
                         JoinedAt = ms.sub.JoinedAt.ToString("O")
                     }
-                }
-            }));
+                    }
+                }));
 
-        return response;
-    }
+            return response;
+        }
 
         public override async Task<PagedUserList> QueryUsers(
             QueryUsersRequest request,
