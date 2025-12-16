@@ -356,7 +356,7 @@ public class EmulationService : IEmulationService
             if (!string.IsNullOrEmpty(request.Name))
                 emulation.Name = request.Name;
 
-            if (request.Description != null)
+            if (!string.IsNullOrEmpty(request.Description))
                 emulation.Description = request.Description;
 
             if (request.Definition != null)

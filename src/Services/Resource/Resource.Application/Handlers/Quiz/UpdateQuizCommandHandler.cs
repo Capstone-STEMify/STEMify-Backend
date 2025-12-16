@@ -36,6 +36,8 @@ namespace Resource.Application.Handlers.Quiz
                 quiz.DurationDays = request.DurationDays.Value;
             if (request.CooldownHours.HasValue)
                 quiz.CooldownHours = request.CooldownHours.Value;
+            if (request.MaxAttemptAllowed.HasValue)
+                quiz.MaxAttemptAllowed = request.MaxAttemptAllowed.Value;
             if (!string.IsNullOrEmpty(request.Description))
                 quiz.Description = request.Description;
             if (request.TotalMarks.HasValue)
@@ -63,6 +65,7 @@ namespace Resource.Application.Handlers.Quiz
                 Title = quiz.Title,
                 ContentId = quiz.ContentId,
                 CooldownHours = quiz.CooldownHours,
+                MaxAttemptAllowed = quiz.MaxAttemptAllowed,
             };
 
             return response;

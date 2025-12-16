@@ -65,6 +65,9 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
             //if (request.NetAmount.HasValue)
             //    order.NetAmount = request.NetAmount.Value;
 
+            if (request.Status.HasValue)
+                order.Status = request.Status.Value;
+
             var planBillingCycle = await _planBillingCycleCacheService.GetPlanBillingCycleByIdAsync(order.PlanBillingCycleId, cancellationToken);
             if (planBillingCycle == null)
             {

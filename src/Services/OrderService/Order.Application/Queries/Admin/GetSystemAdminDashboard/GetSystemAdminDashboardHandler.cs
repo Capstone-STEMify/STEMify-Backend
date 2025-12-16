@@ -494,6 +494,7 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                 {
                     OrganizationId = org.Id,
                     OrganizationName = org.Name,
+                    OrganizationCode = org.Code,
                     TotalStudents = totalStudents,
                     TotalEnrollments = allEnrollments.Count,
                     PassRate = passRate,
