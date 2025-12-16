@@ -141,6 +141,68 @@ namespace Identity.API.Services
             return response;
         }
 
+
+        public override async Task<GrpcUserResponse> GetUserByOrganizationUserId(
+            GetOrganizationUserByIdRequest request,
+            ServerCallContext context)
+        {
+            if (string.IsNullOrWhiteSpace(request.OrganizationUserId))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "OrganizationUserId must be provided."));
+            }
+
+            if (!Guid.TryParse(request.OrganizationUserId, out var organizationUserId))
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "OrganizationUserId must be a valid GUID."));
+            }
+
+            var orgUserQuery = new GetOrganizationUserByIdQuery(organizationUserId);
+            var orgUser = await _mediator.Send(orgUserQuery, context.CancellationToken);
+
+            if (orgUser == null)
+            {
+                throw new RpcException(new Status(StatusCode.NotFound, "Organization user not found."));
+            }
+
+
+            var userInfoQuery = new GetUserInfoQuery(orgUser.UserId);
+
+            UserInfoDto userInfo;
+            try
+            {
+                userInfo = await _mediator.Send(userInfoQuery, context.CancellationToken);
+            }
+            catch (NotFoundException nfEx)
+            {
+                _logger.LogWarning(
+                    nfEx,
+                    "GetUserByOrganizationUserId: user not found for OrganizationUserId {OrganizationUserId}, UserId {UserId}",
+                    request.OrganizationUserId,
+                    orgUser.UserId);
+
+                throw new RpcException(new Status(StatusCode.NotFound, "User not found for this organization user."));
+            }
+
+            var response = new GrpcUserResponse
+            {
+                UserId = userInfo.Sub,
+                Email = userInfo.Email,
+                ImageUrl = userInfo.Picture,
+                FirstName = userInfo.GivenName,
+                LastName = userInfo.FamilyName,
+                UserRole = userInfo.UserType,
+                Status = userInfo.Status.ToString(),
+                UserName = userInfo.UserName
+            };
+
+            if (userInfo.OrganizationId.HasValue)
+            {
+                response.OrganizationId = userInfo.OrganizationId.Value;
+            }
+
+            return response;
+        }
+
         public override async Task<GetOrganizationAdminsResponse> GetOrganizationAdmins(
             GetOrganizationAdminsRequest request,
             ServerCallContext context)
@@ -340,6 +402,9 @@ namespace Identity.API.Services
             {
                 PageNumber = request.PageNumber,
                 PageSize = request.PageSize,
+                Search = string.IsNullOrWhiteSpace(request.Search) ? null : request.Search,
+                Role = string.IsNullOrWhiteSpace(request.Role) ? null : request.Role,
+                Status = string.IsNullOrWhiteSpace(request.Status) ? null : request.Status,
             };
             var result = await _mediator.Send(query);
 

@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     # Graph Database (Neo4j) - Local
     NEO4J_URI: str = "bolt://localhost:7687"
     NEO4J_USER: str = "neo4j"
-    NEO4J_PASSWORD: str = "password"
+    NEO4J_PASSWORD: str = "test12345"
     
     # Graph Database (Neo4j) - Cloud (Aura)
     NEO4J_CLOUD_URI: Optional[str] = None
@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     NEO4J_CLOUD_DATABASE: str = "neo4j"
     AURA_INSTANCE_ID: Optional[str] = None
     AURA_INSTANCE_NAME: Optional[str] = None
+
+    # Memory storage (optional Postgres for episodic/perceptual)
+    AI_MEMORY_DB_CONNECTION: Optional[str] = None
     
     # Service endpoints
     RESOURCE_GRPC_ENDPOINT: str = "localhost:7003"
@@ -204,6 +207,10 @@ CONSTRAINTS:
     AGENT_POOL_MAX_SIZE_PER_KEY: int = 4
     AGENT_POOL_MAX_IDLE_SECONDS: int = 300
     CONTEXT_REUSE_TTL_SECONDS: int = 300
+    
+    # Student Features
+    ENABLE_STUDENT_FEATURES: bool = os.getenv("ENABLE_STUDENT_FEATURES", "true").lower() == "true"
+    ENABLE_SENTIMENT_ANALYSIS: bool = os.getenv("ENABLE_SENTIMENT_ANALYSIS", "false").lower() == "true"
     
     # Document Processing
     CHUNK_SIZE: int = 1000

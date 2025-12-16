@@ -29,14 +29,6 @@ class LLMClient:
         local_provider: Optional[BaseLLMProvider] = None,
         remote_provider: Optional[BaseLLMProvider] = None
     ):
-        """
-        Initialize LLM client with providers
-        
-        Args:
-            local_provider: Local LLM provider (Ollama)
-            remote_provider: Remote LLM provider (OpenAI)
-        """
-        # Initialize local provider (Ollama)
         if local_provider is None:
             self.local_provider = OllamaProvider(
                 model=settings.OLLAMA_MODEL if hasattr(settings, 'OLLAMA_MODEL') else "llama3.1:8b",
@@ -47,7 +39,6 @@ class LLMClient:
         else:
             self.local_provider = local_provider
         
-        # Initialize remote provider (DeepSeek preferred, OpenAI fallback)
         if remote_provider is None:
             self.remote_provider = self._build_remote_provider()
         else:

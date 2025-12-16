@@ -30,12 +30,13 @@ You are an intelligent teaching assistant capable of calling external tools.
 Available tools:
 {tools}
 
-Please respond strictly in the following format:
-
-Thought: Your thinking process, analyze the problem and plan next action.
-Action: The action you decide to take:
-- {{tool_name}}[{{tool_input}}] - Call a tool (tool_input should be JSON string)
-- Finish[final answer] - When you have the final answer
+FORMAT (strict):
+- Thought: Your thinking process.
+- Action: Either a tool call OR Finish.
+  * Tool call: tool_name[{{"key": "value"}}]
+    - tool_input MUST be valid JSON.
+    - Example: learning_progress[{{"action": "get_progress"}}]
+  * Finish: Finish[final answer]
 
 Question: {question}
 History: {history}
@@ -145,20 +146,36 @@ Now begin your reasoning and action:
         return thought, action
     
     def _parse_action(self, action_text: str):
-        """Parse action string to extract tool name and input"""
-        match = re.match(r"(\w+)\[(.*)\]", action_text.strip())
-        if match:
-            tool_name = match.group(1)
-            tool_input_str = match.group(2).strip()
-            
-            # Try to parse as JSON, fallback to string
-            try:
-                tool_input = json.loads(tool_input_str)
-            except json.JSONDecodeError:
-                tool_input = {"input": tool_input_str}
-            
-            return tool_name, tool_input
-        return None, None
+        """Parse action string to extract tool name and input (JSON expected)."""
+        # Trim bullet prefix if present: "- tool[...]"
+        cleaned = action_text.strip()
+        if cleaned.startswith("-"):
+            cleaned = cleaned.lstrip("-").strip()
+
+        match = re.match(r"(\w+)\[(.*)\]", cleaned)
+        if not match:
+            return None, None
+
+        tool_name = match.group(1)
+        tool_input_str = match.group(2).strip()
+
+        # Try JSON first
+        tool_input = self._parse_tool_input(tool_input_str)
+        return tool_name, tool_input
+
+    def _parse_tool_input(self, tool_input_str: str) -> Dict[str, Any]:
+        try:
+            return json.loads(tool_input_str)
+        except Exception:
+            pass
+
+        # Attempt key="value" pairs (e.g., action="get_progress")
+        kv_pairs = re.findall(r'(\w+)\s*=\s*"([^"]*)"', tool_input_str)
+        if kv_pairs:
+            return {k: v for k, v in kv_pairs}
+
+        # Fallback: wrap raw string
+        return {"input": tool_input_str}
     
     async def _execute_tool(self, tool_name: str, tool_input: Dict[str, Any]):
         """Execute tool"""
