@@ -2,6 +2,7 @@
 using Order.Application.Commands.OrganizationSubscriptionOrders.UpdateOrganizationSubscriptionOrder;
 using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
+using Order.Application.Common.Interfaces.Grpc;
 using Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizationSubscriptionOrderById;
 using Order.Application.Specifications;
 using Order.Domain.Entities;
@@ -12,14 +13,14 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
     public class UpdateOrganizationSubscriptionOrderCommandHandler : IRequestHandler<UpdateOrganizationSubscriptionOrderCommand, GrpcOrganizationSubscriptionOrderDetail>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
-        private readonly ICurriculumCacheService _curriculumCacheService;
+        private readonly IGrpcCurriculumClient _curriculumClient;
         private readonly IPlanBillingCycleCacheService _planBillingCycleCacheService;
         private readonly IMediator _mediator;
 
-        public UpdateOrganizationSubscriptionOrderCommandHandler(IOrderUnitOfWork unitOfWork, ICurriculumCacheService curriculumCacheService, IPlanBillingCycleCacheService planBillingCycleCacheService, IMediator mediator)
+        public UpdateOrganizationSubscriptionOrderCommandHandler(IOrderUnitOfWork unitOfWork, IGrpcCurriculumClient curriculumClient, IPlanBillingCycleCacheService planBillingCycleCacheService, IMediator mediator)
         {
             _unitOfWork = unitOfWork;
-            _curriculumCacheService = curriculumCacheService;
+            _curriculumClient = curriculumClient;
             _planBillingCycleCacheService = planBillingCycleCacheService;
             _mediator = mediator;
         }
@@ -36,7 +37,7 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
             {
                 foreach (var curriculumId in request.CurriculumIds)
                 {
-                    var curriculumExists = await _curriculumCacheService.GetCurriculumByIdAsync(curriculumId, cancellationToken);
+                    var curriculumExists = await _curriculumClient.GetCurriculumRelations(curriculumId);
                     if (curriculumExists == null)
                         throw new KeyNotFoundException($"Curriculum with ID {curriculumId} not found.");
                 }
@@ -123,12 +124,30 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
                 {
                     foreach (var cid in idsToAdd)
                     {
+                        var curriculumRelations = await _curriculumClient.GetCurriculumRelations(cid);
+                        if (curriculumRelations == null)
+                        {
+                            throw new KeyNotFoundException($"Curriculum with ID {cid} not found.");
+                        }
+
+                        var courseIds = curriculumRelations.CourseIds
+                            .Distinct()
+                            .ToArray();
+
+                        var emulatorModelIds = curriculumRelations.EmulationIds
+                            .Distinct()
+                            .ToArray();
+
                         var newItem = new SubscriptionOrderCurriculum
                         {
                             OrganizationSubscriptionOrderId = order.Id,
-                            CurriculumId = cid
+                            CurriculumId = cid,
+                            CourseIds = courseIds,
+                            EmulatorModelIds = emulatorModelIds
                         };
-                        order.SubscriptionOrderCurriculums?.Add(newItem);
+
+                        order.SubscriptionOrderCurriculums ??= new List<SubscriptionOrderCurriculum>();
+                        order.SubscriptionOrderCurriculums.Add(newItem);
                         await _unitOfWork.SubscriptionOrderCurriculums.AddAsync(newItem, cancellationToken);
                     }
                 }

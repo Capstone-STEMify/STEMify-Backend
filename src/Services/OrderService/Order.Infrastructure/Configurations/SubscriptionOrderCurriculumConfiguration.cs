@@ -18,7 +18,7 @@ namespace Order.Infrastructure.Configurations
             builder.Property(e => e.CourseIds)
                    .HasColumnType("integer[]");
             builder.Property(e => e.EmulatorModelIds)
-                   .HasColumnType("integer[]");
+                   .HasColumnType("text[]");
         }
     }
 }

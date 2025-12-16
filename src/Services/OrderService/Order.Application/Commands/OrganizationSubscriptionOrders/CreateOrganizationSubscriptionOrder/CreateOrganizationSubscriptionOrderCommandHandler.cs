@@ -2,6 +2,7 @@
 using MediatR;
 using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
+using Order.Application.Common.Interfaces.Grpc;
 using Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizationSubscriptionOrderById;
 using Order.Domain.Entities;
 using Shared.DTOs.Cloudinary;
@@ -13,20 +14,20 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
     public class CreateOrganizationSubscriptionOrderCommandHandler : IRequestHandler<CreateOrganizationSubscriptionOrderCommand, GrpcOrganizationSubscriptionOrderDetail>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
-        private readonly ICurriculumCacheService _curriculumCacheService;
+        private readonly IGrpcCurriculumClient _curriculumClient;
         private readonly IPlanBillingCycleCacheService _planBillingCycleCacheService;
         private readonly IMediator _mediator;
         private readonly ICloudinaryService _cloudinaryService;
 
         public CreateOrganizationSubscriptionOrderCommandHandler(
             IOrderUnitOfWork unitOfWork,
-            ICurriculumCacheService curriculumCacheService,
+            IGrpcCurriculumClient curriculumClient,
             IPlanBillingCycleCacheService planBillingCycleCacheService,
             IMediator mediator,
             ICloudinaryService cloudinaryService)
         {
             _unitOfWork = unitOfWork;
-            _curriculumCacheService = curriculumCacheService;
+            _curriculumClient = curriculumClient;
             _planBillingCycleCacheService = planBillingCycleCacheService;
             _mediator = mediator;
             _cloudinaryService = cloudinaryService;
@@ -38,15 +39,31 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
             if (organization == null)
                 throw new KeyNotFoundException($"Organization with ID {request.OrganizationId} not found.");
 
+            var subscriptionCurriculums = new List<SubscriptionOrderCurriculum>();
             if (request.CurriculumIds != null && request.CurriculumIds.Count > 0)
             {
                 foreach (var curriculumId in request.CurriculumIds)
                 {
-                    var curriculumExists = await _curriculumCacheService.GetCurriculumByIdAsync(curriculumId, cancellationToken);
-                    if (curriculumExists == null)
+                    var curriculumRelations = await _curriculumClient.GetCurriculumRelations(curriculumId);
+                    if (curriculumRelations == null)
                     {
                         throw new KeyNotFoundException($"Curriculum with ID {curriculumId} not found.");
                     }
+
+                    var courseIds = curriculumRelations.CourseIds
+                        .Distinct()
+                        .ToArray();
+
+                    var emulatorModelIds = curriculumRelations.EmulationIds
+                        .Distinct()
+                        .ToArray();
+
+                    subscriptionCurriculums.Add(new SubscriptionOrderCurriculum
+                    {
+                        CurriculumId = curriculumId,
+                        CourseIds = courseIds,
+                        EmulatorModelIds = emulatorModelIds
+                    });
                 }
             }
 
@@ -90,10 +107,7 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
                 Status = DateOnly.FromDateTime(request.StartDate) == DateOnly.FromDateTime(DateTime.Today)
                         ? Domain.Enums.OrganizationSubscriptionOrderStatus.Active
                         : Domain.Enums.OrganizationSubscriptionOrderStatus.Pending,
-                SubscriptionOrderCurriculums = request.CurriculumIds?.Select(cid => new SubscriptionOrderCurriculum
-                {
-                    CurriculumId = cid
-                }).ToList() ?? new List<SubscriptionOrderCurriculum>()
+                SubscriptionOrderCurriculums = subscriptionCurriculums
             };
 
             await _unitOfWork.OrganizationSubscriptionOrders.AddAsync(oso, cancellationToken);
