@@ -32,18 +32,14 @@ public class ProcessExternalLoginCommandValidator
             .When(x => x.ExternalLoginInfo != null);
 
         RuleFor(x => x.ExternalLoginInfo.FirstName)
-            .NotEmpty()
-            .WithMessage("First name from external provider is required")
             .MaximumLength(50)
             .WithMessage("First name must not exceed 50 characters")
-            .When(x => x.ExternalLoginInfo != null);
+            .When(x => !string.IsNullOrWhiteSpace(x.ExternalLoginInfo?.FirstName));
 
         RuleFor(x => x.ExternalLoginInfo.LastName)
-            .NotEmpty()
-            .WithMessage("Last name from external provider is required")
             .MaximumLength(50)
             .WithMessage("Last name must not exceed 50 characters")
-            .When(x => x.ExternalLoginInfo != null);
+            .When(x => !string.IsNullOrWhiteSpace(x.ExternalLoginInfo?.LastName));
 
         RuleFor(x => x.DefaultUserRole)
             .IsInEnum()

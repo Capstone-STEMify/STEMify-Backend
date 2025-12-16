@@ -53,6 +53,17 @@ namespace Resource.API.Services
             return result;
         }
 
+        public override async Task<CurriculumRelationsResponse> GetCurriculumRelations(
+            GetCurriculumRelationsRequest request,
+            ServerCallContext context
+        )
+        {
+            var query = new GetCurriculumRelationsQuery(request.Id);
+            var result = await _mediator.Send(query);
+
+            return result;
+        }
+
         public override async Task<CurriculumResponse> UpdateCurriculum(
             UpdateCurriculumRequest request,
             ServerCallContext context

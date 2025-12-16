@@ -14,6 +14,11 @@ namespace Order.Infrastructure.Configurations
             builder.HasOne(x => x.OrganizationSubscriptionOrder)
                    .WithMany(x => x.SubscriptionOrderCurriculums)
                    .HasForeignKey(x => x.OrganizationSubscriptionOrderId);
+
+            builder.Property(e => e.CourseIds)
+                   .HasColumnType("integer[]");
+            builder.Property(e => e.EmulatorModelIds)
+                   .HasColumnType("text[]");
         }
     }
 }

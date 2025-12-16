@@ -31,30 +31,20 @@ namespace Classroom.Application.Features.StudentQuiz.Queries.GetStudentQuizList
         public async Task<GrpcPagedStudentQuizzesResponse> Handle(GetStudentQuizByClassroomQuery request, CancellationToken cancellationToken)
         {
             var spec = new GetCourseEnrollmentByClassroomIdSpecification(request.ClassroomId);
-            var curriculumEnrollments = await _unitOfWork.CourseEnrollments
-                .GetAllAsync(spec, cancellationToken);
-
-            if (curriculumEnrollments == null || !curriculumEnrollments.Any())
-            {
-                _logger.LogInformation("No enrollments found for classroom {ClassroomId}.", request.ClassroomId);
-                return new GrpcPagedStudentQuizzesResponse
-                {
-                    TotalCount = 0,
-                    PageNumber = request.PageRequest.PageNumber,
-                    PageSize = request.PageRequest.PageSize,
-                    TotalPages = 0
-                };
-            }
+            var courseEnrollments = await _unitOfWork.CourseEnrollments
+                .GetAllAsync(spec, cancellationToken) ?? new List<CourseEnrollment>(); ;
 
             // Flatten StudentQuiz
-            var studentQuizzes = curriculumEnrollments
-                .SelectMany(co => co.LessonProgress)
-                .SelectMany(lp => lp.SectionProgress)
+            var studentQuizzes = courseEnrollments
+                .SelectMany(co => co.LessonProgress ?? [])
+                .SelectMany(lp => lp.SectionProgress ?? [])
                 .Select(sp => sp.StudentQuiz)
                 .Where(sq => sq != null)
                 .ToList();
 
-            var grouped = studentQuizzes.GroupBy(sq => sq!.QuizId).ToList();
+            var grouped = studentQuizzes
+                    .GroupBy(sq => sq!.QuizId)
+                    .ToList();
             var quizStats = new List<GrpcQuizStatisticResponse>();
 
             foreach (var group in grouped)

@@ -23,6 +23,13 @@ service CurriculumService {
             get: "/api/curriculums/{id}"
         };
     }
+
+    rpc GetCurriculumRelations (GetCurriculumRelationsRequest) returns (CurriculumRelationsResponse) {
+        option (google.api.http) = {
+            get: "/api/curriculums/{id}/relations"
+        };
+    }
+
     rpc UpdateCurriculum (UpdateCurriculumRequest) returns (CurriculumResponse) {
         option (google.api.http) = {
             patch: "/api/curriculums/{id}"
@@ -40,6 +47,15 @@ service CurriculumService {
             get: "/api/curriculums"
         };
     }
+}
+
+message GetCurriculumRelationsRequest {
+    int32 id = 1;
+}
+
+message CurriculumRelationsResponse {
+    repeated string emulationIds = 1;
+    repeated int32 courseIds = 2;
 }
 
 message CreateCurriculumRequest {
@@ -60,6 +76,10 @@ message UpdateCurriculumRequest {
 }
 
 message GetCurriculumRequest {
+    int32 id = 1;
+}
+
+message GetCurriculumIdsRequest {
     int32 id = 1;
 }
 
@@ -98,6 +118,11 @@ message CurriculumResponse {
     repeated int32 kitIds = 13;
     int32 courseCount = 14;
     int32 duration = 15;
+}
+
+message CurriculumIdsResponse {
+    repeated int32 emulationIds = 1;
+    repeated int32 courseIds = 2;
 }
 
 message PagedCurriculumList {

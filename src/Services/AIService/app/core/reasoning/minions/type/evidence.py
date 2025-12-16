@@ -6,7 +6,7 @@ Assembles evidence pack from graph and vector sources
 from typing import Dict, Any, List
 import logging
 
-from app.core.reasoning.minions.base import BaseMinion
+from app.core.reasoning.minions.type.base import BaseMinion
 from app.core.reasoning.models import EvidencePack, GraphNode, GraphPath, TextEvidence
 
 logger = logging.getLogger(__name__)

@@ -59,7 +59,8 @@ public class AddStudentsToGroupCommandHandler : IRequestHandler<AddStudentsToGro
                 var isActive = activeOrgUserIds.Contains(ou.Id);
                 return ou.OrganizationId != group.OrganizationId
                        || ou.OrganizationRole != OrganizationRole.Student
-                       || !isActive;
+                      // || !isActive
+                       ;
             })
             .ToList();
 

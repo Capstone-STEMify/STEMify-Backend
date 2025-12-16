@@ -7,7 +7,7 @@ import re
 from typing import Dict, Any, List
 from datetime import datetime, timedelta
 
-from app.core.reasoning.minions.base import BaseMinion
+from app.core.reasoning.minions.type.base import BaseMinion
 from app.core.reasoning.models import ReasoningPlan, Entity, Constraint, EntityType
 from app.core.graph.entity_extractor import EntityExtractor
 from app.core.llm.models import LLMMessage

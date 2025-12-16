@@ -34,5 +34,21 @@ namespace Order.Infrastructure.Services.Grpc
 
             return response;
         }
+
+        public async Task<CurriculumRelationsResponse> GetCurriculumRelations(int courseId)
+        {
+            _logger.LogInformation("Calling GRPC Service to get course by id: {id}", courseId);
+
+            var request = new GetCurriculumRelationsRequest { Id = courseId };
+            var response = await _client.GetCurriculumRelationsAsync(request);
+
+            if (response == null)
+            {
+                _logger.LogWarning("No curriculum found for id: {id}", courseId);
+                throw new NotFoundException("No curriculum found");
+            }
+
+            return response;
+        }
     }
 }

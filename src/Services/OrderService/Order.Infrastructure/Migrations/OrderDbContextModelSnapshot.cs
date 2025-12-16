@@ -407,8 +407,16 @@ namespace Order.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int[]>("CourseIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
                     b.Property<int>("CurriculumId")
                         .HasColumnType("integer");
+
+                    b.Property<string[]>("EmulatorModelIds")
+                        .IsRequired()
+                        .HasColumnType("text[]");
 
                     b.Property<int>("OrganizationSubscriptionOrderId")
                         .HasColumnType("integer");
