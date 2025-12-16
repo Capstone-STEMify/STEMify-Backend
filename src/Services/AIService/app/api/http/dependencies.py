@@ -39,6 +39,7 @@ from app.core.context.compressor import ContextCompressor
 from app.core.cache.agent_cache import AgentResponseCache
 from app.core.cache.multi_level_cache import MultiLevelCache
 from app.core.tools.sentiment_analysis_tool import SentimentAnalysisTool
+from app.core.rag.streaming_hooks import StreamingRAGRouter
 
 
 @lru_cache(maxsize=1)
@@ -151,10 +152,17 @@ def get_hybrid_retriever() -> HybridRetriever:
     
     graph_client = GraphClient()
     graph_retriever = GraphRetriever(graph_client=graph_client)
-    
+
+    streaming_router = None
+    if settings.ENABLE_STREAMING_RAG:
+        streaming_router = StreamingRAGRouter(
+            freshness_feature_flag=settings.STREAMING_RAG_PREFER_FRESH
+        )
+
     return HybridRetriever(
         vector_retriever=vector_retriever,
-        graph_retriever=graph_retriever
+        graph_retriever=graph_retriever,
+        streaming_router=streaming_router,
     )
 
 

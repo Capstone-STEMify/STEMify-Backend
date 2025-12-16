@@ -266,8 +266,8 @@ public class BulkInviteRequestedEventConsumer : IConsumer<BulkInviteRequestedEve
                             lastName: lastName,
                             role: UserRole.Member);
 
-                        // User is created with Status = Pending (default from ApplicationUser constructor)
-                        // EmailConfirmed = false (default)
+                        newUser.Activate();
+
                         var createResult = await _userManager.CreateAsync(newUser, password);
                         if (!createResult.Succeeded)
                         {
