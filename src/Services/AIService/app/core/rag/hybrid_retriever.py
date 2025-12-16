@@ -55,7 +55,8 @@ class HybridRetriever:
         filters: Optional[Dict[str, Any]] = None,
         use_graph: bool = True,
         use_vector: bool = True,
-        max_depth: int = None
+        max_depth: int = None,
+        context_bundle: Optional[Dict[str, Any]] = None,
     ) -> List[Dict[str, Any]]:
         """
         Hybrid retrieval from vector and graph
@@ -115,6 +116,8 @@ class HybridRetriever:
         )
         
         # Step 4: Rerank if reranker is available
+        final_results: List[Dict[str, Any]] = []
+
         if self.reranker and merged_results:
             try:
                 logger.info(f"Reranking {len(merged_results)} documents")
@@ -133,25 +136,27 @@ class HybridRetriever:
                             query=query
                         )
                         logger.info(f"Filtered to {len(filtered_results)} relevant documents")
-                        
-                        # Return top_k after filtering
-                        return filtered_results[:top_k]
+                        final_results = filtered_results[:top_k]
                     except Exception as e:
                         logger.error(f"Error in relevance filtering: {e}", exc_info=True)
                         logger.warning("Returning reranked results without filtering")
-                        return reranked_results[:top_k]
-                
-                # Return top_k if no filter
-                return reranked_results[:top_k]
+                        final_results = reranked_results[:top_k]
+                else:
+                    final_results = reranked_results[:top_k]
             except Exception as e:
                 logger.error(f"Error in reranking: {e}", exc_info=True)
                 logger.warning("Returning merged results without reranking")
-                # Return top_k from merged results
-                return merged_results[:top_k]
-        
-        # Return top_k if no reranker
-        logger.info(f"Hybrid retrieval complete: {len(merged_results)} merged results")
-        return merged_results[:top_k] if len(merged_results) > top_k else merged_results
+                final_results = merged_results[:top_k]
+        else:
+            logger.info(f"Hybrid retrieval complete: {len(merged_results)} merged results")
+            final_results = merged_results[:top_k] if len(merged_results) > top_k else merged_results
+
+        # Attach context bundle reference (optional)
+        if context_bundle is not None:
+            for doc in final_results:
+                doc["context_bundle"] = context_bundle
+
+        return final_results
     
     async def retrieve_vector_only(
         self,

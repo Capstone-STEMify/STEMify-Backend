@@ -6,7 +6,7 @@ Generates Cypher queries and retrieves relevant subgraph
 from typing import Dict, Any, List, Set
 import logging
 
-from app.core.reasoning.minions.base import BaseMinion
+from app.core.reasoning.minions.type.base import BaseMinion
 from app.core.reasoning.models import ReasoningPlan, Entity, Constraint, GraphNode, EntityType
 
 logger = logging.getLogger(__name__)

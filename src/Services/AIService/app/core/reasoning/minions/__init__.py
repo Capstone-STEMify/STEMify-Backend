@@ -1,14 +1,9 @@
-"""
-Reasoning Minions
-Specialized workers for different aspects of reasoning
-"""
-
-from app.core.reasoning.minions.planner import PlannerMinion
-from app.core.reasoning.minions.subgraph import SubgraphMinion
-from app.core.reasoning.minions.causal import CausalMinion
-from app.core.reasoning.minions.evidence import EvidenceMinion
-from app.core.reasoning.minions.verifier import VerifierMinion
-from app.core.reasoning.minions.synthesizer import SynthesizerMinion
+from app.core.reasoning.minions.type.planner import PlannerMinion
+from app.core.reasoning.minions.type.subgraph import SubgraphMinion
+from app.core.reasoning.minions.type.causal import CausalMinion
+from app.core.reasoning.minions.type.evidence import EvidenceMinion
+from app.core.reasoning.minions.type.verifier import VerifierMinion
+from app.core.reasoning.minions.type.synthesizer import SynthesizerMinion
 
 __all__ = [
     "PlannerMinion",
