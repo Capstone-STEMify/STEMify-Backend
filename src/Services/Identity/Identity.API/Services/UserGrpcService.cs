@@ -340,6 +340,9 @@ namespace Identity.API.Services
             {
                 PageNumber = request.PageNumber,
                 PageSize = request.PageSize,
+                Search = string.IsNullOrWhiteSpace(request.Search) ? null : request.Search,
+                Role = string.IsNullOrWhiteSpace(request.Role) ? null : request.Role,
+                Status = string.IsNullOrWhiteSpace(request.Status) ? null : request.Status,
             };
             var result = await _mediator.Send(query);
 

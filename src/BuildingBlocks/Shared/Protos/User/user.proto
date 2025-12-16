@@ -144,9 +144,9 @@ message CreateUserResponse {
 message QueryUsersRequest {
     int32 pageNumber = 1;
     int32 pageSize = 2;
-    //string search = 3;
-    //string orderBy = 4;
-    //string sortDirection = 5;
+    string search = 3;
+    string role = 4;
+    string status = 5;
 }
 
 message PagedUserList {
