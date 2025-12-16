@@ -164,13 +164,6 @@ Now begin your reasoning and action:
         return tool_name, tool_input
 
     def _parse_tool_input(self, tool_input_str: str) -> Dict[str, Any]:
-        """
-        Parse tool input with a forgiving strategy:
-        1) Try JSON directly.
-        2) If fails, try simple key="value" pairs -> JSON.
-        3) Fallback to wrap as {"input": "..."}.
-        """
-        # Attempt JSON
         try:
             return json.loads(tool_input_str)
         except Exception:

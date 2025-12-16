@@ -68,7 +68,7 @@ namespace STEMifyBackend.AppHost.Extensions
             var externalObservabilityEnabled = builder.Environment.IsDevelopment() ||
                                                string.Equals(manualFlag, "true", StringComparison.OrdinalIgnoreCase);
             EndpointReference? grafanaEndpoint = null;
-
+            externalObservabilityEnabled = false;
             if (externalObservabilityEnabled)
             {
                 var prometheus = builder.AddContainer("prometheus", "prom/prometheus", "v3.5.0")

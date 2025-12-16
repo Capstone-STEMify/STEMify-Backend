@@ -9,6 +9,8 @@ import logging
 import json
 import uuid
 
+from psycopg.rows import dict_row
+
 from app.core.vector_store.client import VectorStoreClient
 from app.core.db.postgres import get_pool
 from app.infrastructure.config.settings import settings
@@ -56,20 +58,21 @@ class EpisodicMemory:
             # Initialize Postgres schema
             try:
                 self._pg_pool = await get_pool(self.postgres_dsn)
-                async with self._pg_pool.acquire() as conn:
-                    await conn.execute("""
-                        CREATE TABLE IF NOT EXISTS episodic_memories (
-                            memory_id TEXT PRIMARY KEY,
-                            content TEXT NOT NULL,
-                            metadata JSONB NOT NULL,
-                            importance DOUBLE PRECISION DEFAULT 0.5,
-                            user_id TEXT,
-                            created_at TIMESTAMPTZ DEFAULT NOW(),
-                            updated_at TIMESTAMPTZ DEFAULT NOW()
-                        )
-                    """)
-                    await conn.execute("CREATE INDEX IF NOT EXISTS idx_ep_user ON episodic_memories(user_id)")
-                    await conn.execute("CREATE INDEX IF NOT EXISTS idx_ep_created ON episodic_memories(created_at)")
+                async with self._pg_pool.connection() as conn:
+                    async with conn.cursor() as cur:
+                        await cur.execute("""
+                            CREATE TABLE IF NOT EXISTS episodic_memories (
+                                memory_id TEXT PRIMARY KEY,
+                                content TEXT NOT NULL,
+                                metadata JSONB NOT NULL,
+                                importance DOUBLE PRECISION DEFAULT 0.5,
+                                user_id TEXT,
+                                created_at TIMESTAMPTZ DEFAULT NOW(),
+                                updated_at TIMESTAMPTZ DEFAULT NOW()
+                            )
+                        """)
+                        await cur.execute("CREATE INDEX IF NOT EXISTS idx_ep_user ON episodic_memories(user_id)")
+                        await cur.execute("CREATE INDEX IF NOT EXISTS idx_ep_created ON episodic_memories(created_at)")
             except Exception as e:
                 logger.error(f"[EpisodicMemory] Failed to init Postgres: {e}")
                 raise
@@ -123,18 +126,21 @@ class EpisodicMemory:
         
         # Store metadata
         if self.use_postgres and self._pg_pool:
-            async with self._pg_pool.acquire() as conn:
-                await conn.execute(
-                    """
-                    INSERT INTO episodic_memories (memory_id, content, metadata, importance, user_id)
-                    VALUES ($1, $2, $3::jsonb, $4, $5)
-                    """,
-                    memory_id,
-                    content,
-                    json.dumps(metadata),
-                    importance,
-                    user_id
-                )
+            async with self._pg_pool.connection() as conn:
+                async with conn.cursor() as cur:
+                    await cur.execute(
+                        """
+                        INSERT INTO episodic_memories (memory_id, content, metadata, importance, user_id)
+                        VALUES (%s, %s, %s::jsonb, %s, %s)
+                        """,
+                        (
+                            memory_id,
+                            content,
+                            json.dumps(metadata),
+                            importance,
+                            user_id
+                        )
+                    )
         else:
             async with aiosqlite.connect(self.sqlite_path) as db:
                 await db.execute("""
@@ -229,11 +235,13 @@ class EpisodicMemory:
                 if results:
                     memory_ids = [r["memory_id"] for r in results]
                     if self.use_postgres and self._pg_pool:
-                        async with self._pg_pool.acquire() as conn:
-                            rows = await conn.fetch(
-                                "SELECT memory_id, metadata FROM episodic_memories WHERE memory_id = ANY($1::text[])",
-                                memory_ids
-                            )
+                        async with self._pg_pool.connection() as conn:
+                            async with conn.cursor(row_factory=dict_row) as cur:
+                                await cur.execute(
+                                    "SELECT memory_id, metadata FROM episodic_memories WHERE memory_id = ANY(%s)",
+                                    (memory_ids,)
+                                )
+                                rows = await cur.fetchall()
                             metadata_map = {row["memory_id"]: row["metadata"] for row in rows}
                             for result in results:
                                 result["metadata"].update(metadata_map.get(result["memory_id"], {}))
@@ -258,23 +266,23 @@ class EpisodicMemory:
         
         # Fallback to SQL text search
         if self.use_postgres and self._pg_pool:
-            async with self._pg_pool.acquire() as conn:
+            async with self._pg_pool.connection() as conn:
                 params = [f"%{query}%", min_importance]
-                user_filter = ""
-                param_idx = 3
+                user_clause = ""
                 if user_id:
-                    user_filter = f" AND user_id = ${param_idx}"
+                    user_clause = " AND user_id = %s"
                     params.append(user_id)
-                    param_idx += 1
                 params.append(limit)
                 query_text = f"""
                     SELECT * FROM episodic_memories
-                    WHERE content ILIKE $1 AND importance >= $2
-                    {user_filter}
+                    WHERE content ILIKE %s AND importance >= %s
+                    {user_clause}
                     ORDER BY created_at DESC
-                    LIMIT ${param_idx}
+                    LIMIT %s
                 """
-                rows = await conn.fetch(query_text, *params)
+                async with conn.cursor(row_factory=dict_row) as cur:
+                    await cur.execute(query_text, params)
+                    rows = await cur.fetchall()
                 results = []
                 for row in rows:
                     results.append({
@@ -329,21 +337,23 @@ class EpisodicMemory:
         await self._ensure_initialized()
         
         if self.use_postgres and self._pg_pool:
-            async with self._pg_pool.acquire() as conn:
+            async with self._pg_pool.connection() as conn:
                 params = []
-                user_filter = ""
+                user_clause = ""
                 if user_id:
-                    user_filter = " AND user_id = $1"
+                    user_clause = " AND user_id = %s"
                     params.append(user_id)
 
                 query = f"""
                     SELECT * FROM episodic_memories
                     WHERE importance > 0.7
-                    {user_filter}
+                    {user_clause}
                     ORDER BY importance DESC, created_at DESC
                     LIMIT 50
                 """
-                rows = await conn.fetch(query, *params)
+                async with conn.cursor(row_factory=dict_row) as cur:
+                    await cur.execute(query, params)
+                    rows = await cur.fetchall()
                 results = []
                 for row in rows:
                     results.append({

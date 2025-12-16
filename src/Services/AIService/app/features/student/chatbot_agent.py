@@ -18,12 +18,6 @@ logger = logging.getLogger(__name__)
 
 
 class StudentChatbotAgent(ReActTeachingAgent):
-    """
-    Student Chatbot Agent
-    
-    ReAct paradigm for interactive Q&A.
-    Enhanced with sentiment awareness (LIHUAN et al., 2022).
-    """
     
     def __init__(
         self,
@@ -34,17 +28,7 @@ class StudentChatbotAgent(ReActTeachingAgent):
         agent_cache: Optional[AgentResponseCache] = None,
         sentiment_tool: Optional[SentimentAnalysisTool] = None
     ):
-        """
-        Initialize Student Chatbot Agent
         
-        Args:
-            student_id: Student ID
-            llm: LLM client
-            hybrid_retriever: Hybrid retriever for RAG
-            memory_manager: Memory manager for conversation context
-            agent_cache: Agent response cache
-            sentiment_tool: Optional sentiment analysis tool
-        """
         system_prompt = f"""You are a friendly learning assistant for student {student_id}.
 
 Your capabilities:
@@ -93,16 +77,6 @@ Adjust your tone based on the student's emotional state (if detected)."""
         logger.info(f"StudentChatbotAgent initialized for student {student_id}")
     
     async def chat(self, query: str, session_id: Optional[str] = None) -> Dict[str, Any]:
-        """
-        Enhanced chat with sentiment awareness (LIHUAN approach)
-        
-        Args:
-            query: Student query
-            session_id: Optional session ID for context reuse
-            
-        Returns:
-            Dict with answer, metadata, sentiment info
-        """
         sentiment_result = None
         adjusted_query = query
         

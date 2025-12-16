@@ -9,6 +9,8 @@ import logging
 import json
 import uuid
 
+from psycopg.rows import dict_row
+
 from app.core.vector_store.client import VectorStoreClient
 from app.core.db.postgres import get_pool
 from app.infrastructure.config.settings import settings
@@ -57,21 +59,22 @@ class PerceptualMemory:
         if self.use_postgres:
             try:
                 self._pg_pool = await get_pool(self.postgres_dsn)
-                async with self._pg_pool.acquire() as conn:
-                    await conn.execute("""
-                        CREATE TABLE IF NOT EXISTS perceptual_memories (
-                            memory_id TEXT PRIMARY KEY,
-                            content_type TEXT NOT NULL,
-                            content_path TEXT,
-                            description TEXT,
-                            metadata JSONB NOT NULL,
-                            importance DOUBLE PRECISION DEFAULT 0.5,
-                            user_id TEXT,
-                            created_at TIMESTAMPTZ DEFAULT NOW()
-                        )
-                    """)
-                    await conn.execute("CREATE INDEX IF NOT EXISTS idx_per_user ON perceptual_memories(user_id)")
-                    await conn.execute("CREATE INDEX IF NOT EXISTS idx_per_type ON perceptual_memories(content_type)")
+                async with self._pg_pool.connection() as conn:
+                    async with conn.cursor() as cur:
+                        await cur.execute("""
+                            CREATE TABLE IF NOT EXISTS perceptual_memories (
+                                memory_id TEXT PRIMARY KEY,
+                                content_type TEXT NOT NULL,
+                                content_path TEXT,
+                                description TEXT,
+                                metadata JSONB NOT NULL,
+                                importance DOUBLE PRECISION DEFAULT 0.5,
+                                user_id TEXT,
+                                created_at TIMESTAMPTZ DEFAULT NOW()
+                            )
+                        """)
+                        await cur.execute("CREATE INDEX IF NOT EXISTS idx_per_user ON perceptual_memories(user_id)")
+                        await cur.execute("CREATE INDEX IF NOT EXISTS idx_per_type ON perceptual_memories(content_type)")
             except Exception as e:
                 logger.error(f"[PerceptualMemory] Failed to init Postgres: {e}")
                 raise
@@ -134,21 +137,24 @@ class PerceptualMemory:
         
         # Store metadata
         if self.use_postgres and self._pg_pool:
-            async with self._pg_pool.acquire() as conn:
-                await conn.execute(
-                    """
-                    INSERT INTO perceptual_memories 
-                    (memory_id, content_type, content_path, description, metadata, importance, user_id)
-                    VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)
-                    """,
-                    memory_id,
-                    content_type,
-                    content_path,
-                    content,
-                    json.dumps(metadata),
-                    importance,
-                    user_id
-                )
+            async with self._pg_pool.connection() as conn:
+                async with conn.cursor() as cur:
+                    await cur.execute(
+                        """
+                        INSERT INTO perceptual_memories 
+                        (memory_id, content_type, content_path, description, metadata, importance, user_id)
+                        VALUES (%s, %s, %s, %s, %s::jsonb, %s, %s)
+                        """,
+                        (
+                            memory_id,
+                            content_type,
+                            content_path,
+                            content,
+                            json.dumps(metadata),
+                            importance,
+                            user_id
+                        )
+                    )
         else:
             async with aiosqlite.connect(self.sqlite_path) as db:
                 await db.execute("""
@@ -236,11 +242,13 @@ class PerceptualMemory:
                 if vector_results:
                     memory_ids = [r["id"] for r in vector_results]
                     if self.use_postgres and self._pg_pool:
-                        async with self._pg_pool.acquire() as conn:
-                            rows = await conn.fetch(
-                                "SELECT * FROM perceptual_memories WHERE memory_id = ANY($1::text[])",
-                                memory_ids
-                            )
+                        async with self._pg_pool.connection() as conn:
+                            async with conn.cursor(row_factory=dict_row) as cur:
+                                await cur.execute(
+                                    "SELECT * FROM perceptual_memories WHERE memory_id = ANY(%s)",
+                                    (memory_ids,)
+                                )
+                                rows = await cur.fetchall()
                             metadata_map = {row["memory_id"]: row["metadata"] for row in rows}
                             results = []
                             for result in vector_results:
@@ -288,29 +296,28 @@ class PerceptualMemory:
         
         # Fallback to SQLite text search
         if self.use_postgres and self._pg_pool:
-            async with self._pg_pool.acquire() as conn:
+            async with self._pg_pool.connection() as conn:
                 params = [f"%{query}%"]
-                param_idx = 2
-                user_filter = ""
-                content_filter = ""
+                user_clause = ""
+                content_clause = ""
                 if user_id:
-                    user_filter = f" AND user_id = ${param_idx}"
+                    user_clause = " AND user_id = %s"
                     params.append(user_id)
-                    param_idx += 1
                 if content_type:
-                    content_filter = f" AND content_type = ${param_idx}"
+                    content_clause = " AND content_type = %s"
                     params.append(content_type)
-                    param_idx += 1
                 params.append(limit)
                 query_text = f"""
                     SELECT * FROM perceptual_memories
-                    WHERE description ILIKE $1
-                    {user_filter}
-                    {content_filter}
+                    WHERE description ILIKE %s
+                    {user_clause}
+                    {content_clause}
                     ORDER BY created_at DESC
-                    LIMIT ${param_idx}
+                    LIMIT %s
                 """
-                rows = await conn.fetch(query_text, *params)
+                async with conn.cursor(row_factory=dict_row) as cur:
+                    await cur.execute(query_text, params)
+                    rows = await cur.fetchall()
                 results = []
                 for row in rows:
                     results.append({

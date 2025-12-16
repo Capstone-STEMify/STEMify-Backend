@@ -15,6 +15,7 @@ properties:
     ingress:
       external: true
       targetPort: {{ targetPortOrDefault 8089 }}
+      exposedPort: 8089
       transport: auto
       allowInsecure: true
     registries:

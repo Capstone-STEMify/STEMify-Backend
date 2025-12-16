@@ -1,7 +1,3 @@
-"""
-Integration tests for StudentService
-"""
-
 import asyncio
 from unittest.mock import MagicMock, AsyncMock
 

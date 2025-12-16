@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     # Graph Database (Neo4j) - Local
     NEO4J_URI: str = "bolt://localhost:7687"
     NEO4J_USER: str = "neo4j"
-    NEO4J_PASSWORD: str = "password"
+    NEO4J_PASSWORD: str = "test12345"
     
     # Graph Database (Neo4j) - Cloud (Aura)
     NEO4J_CLOUD_URI: Optional[str] = None

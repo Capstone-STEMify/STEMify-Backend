@@ -1,7 +1,3 @@
-"""
-Unit tests for LearningAdvisorAgent
-"""
-
 import asyncio
 from unittest.mock import MagicMock, AsyncMock
 

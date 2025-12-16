@@ -1,7 +1,3 @@
-"""
-Unit tests for StudentChatbotAgent
-"""
-
 import asyncio
 import json
 from unittest.mock import MagicMock, AsyncMock
