@@ -2,8 +2,10 @@
 Orchestrates Gather → Select → Structure → Compress to produce context bundles.
 """
 
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, Tuple
 import logging
+import hashlib
+from time import time
 
 from app.core.context.gather import ContextGatherer
 from app.core.context.selector import ContextSelector
@@ -34,15 +36,30 @@ class JITContextBuilder:
         self.compressor = compressor
         self.token_budget = token_budget or settings.CONTEXT_MAX_TOKENS
 
+        # in-memory cache for session-scoped context reuse
+        # key: (session_id, query_hash) -> (expires_at, ContextBundle)
+        self._session_cache: Dict[Tuple[str, str], Tuple[float, ContextBundle]] = {}
+
     async def build(
         self,
         query: str,
         user_id: Optional[str] = None,
         top_k: int = 10,
+        session_id: Optional[str] = None,
     ) -> ContextBundle:
-        """
-        Build structured context within token budget.
-        """
+
+
+        cache_key: Optional[Tuple[str, str]] = None
+        if session_id:
+            query_hash = hashlib.md5(query.encode("utf-8")).hexdigest()
+            cache_key = (session_id, query_hash)
+            cached = self._session_cache.get(cache_key)
+            if cached:
+                expires_at, bundle = cached
+                if time() < expires_at:
+                    logger.debug("[JITContextBuilder] Session cache hit")
+                    return bundle
+
         candidates = await self.gatherer.gather(query=query, user_id=user_id, top_k=top_k)
         selected = self.selector.select(candidates)
         structured = self.structurer.structure(selected)
@@ -60,6 +77,12 @@ class JITContextBuilder:
             token_budget=self.token_budget,
             notes=notes,
         )
+
+        if cache_key:
+            ttl = getattr(settings, "CONTEXT_REUSE_TTL_SECONDS", 300)
+            self._session_cache[cache_key] = (time() + ttl, bundle)
+            logger.debug("[JITContextBuilder] Stored bundle in session cache")
+
         return bundle
 
     def _estimate_tokens(self, compressed: Dict[str, Any]) -> int:

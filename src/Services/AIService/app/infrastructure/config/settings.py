@@ -198,6 +198,12 @@ CONSTRAINTS:
     
     # Minions Protocol
     MINIONS_LOCAL_FIRST: bool = True
+
+    # Agent Pooling & Context Reuse
+    ENABLE_AGENT_POOLING: bool = os.getenv("ENABLE_AGENT_POOLING", "false").lower() == "true"
+    AGENT_POOL_MAX_SIZE_PER_KEY: int = 4
+    AGENT_POOL_MAX_IDLE_SECONDS: int = 300
+    CONTEXT_REUSE_TTL_SECONDS: int = 300
     
     # Document Processing
     CHUNK_SIZE: int = 1000

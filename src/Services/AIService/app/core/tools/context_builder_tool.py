@@ -26,9 +26,15 @@ class ContextBuilderTool(Tool):
     async def run(self, parameters: Dict[str, Any]) -> str:
         query = parameters.get("query", "")
         user_id = parameters.get("user_id")
+        session_id = parameters.get("session_id")
         top_k = parameters.get("top_k", 10)
         try:
-            bundle = await self.builder.build(query=query, user_id=user_id, top_k=top_k)
+            bundle = await self.builder.build(
+                query=query,
+                user_id=user_id,
+                top_k=top_k,
+                session_id=session_id,
+            )
             return json.dumps(
                 {
                     "items": [
@@ -55,6 +61,7 @@ class ContextBuilderTool(Tool):
             "properties": {
                 "query": {"type": "string", "description": "User question/query"},
                 "user_id": {"type": "string", "description": "Optional user ID"},
+                "session_id": {"type": "string", "description": "Optional session ID for context reuse"},
                 "top_k": {"type": "integer", "description": "Candidates to gather", "default": 10},
             },
             "required": ["query"],
