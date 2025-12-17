@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.Hosting;
+using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
 
 namespace STEMifyBackend.AppHost.Extensions
 {
@@ -29,6 +31,8 @@ namespace STEMifyBackend.AppHost.Extensions
             var cartDb = postgres.AddDatabase("stemifycart");
 
             var hangfireDb = postgres.AddDatabase("stemifyhangfire");
+
+            var aiMemoryDb = postgres.AddDatabase("stemifyaimemory");
 
             // // Add pgAdmin for database administration (Production)
             // var pgAdmin = builder
@@ -64,7 +68,7 @@ namespace STEMifyBackend.AppHost.Extensions
             var externalObservabilityEnabled = builder.Environment.IsDevelopment() ||
                                                string.Equals(manualFlag, "true", StringComparison.OrdinalIgnoreCase);
             EndpointReference? grafanaEndpoint = null;
-
+            externalObservabilityEnabled = false;
             if (externalObservabilityEnabled)
             {
                 var prometheus = builder.AddContainer("prometheus", "prom/prometheus", "v3.5.0")
@@ -314,6 +318,8 @@ namespace STEMifyBackend.AppHost.Extensions
                 .AddUvicornApp("ai-service", "../../AIService", "app.main:app")
                 .WithExternalHttpEndpoints()
                 .WithHttpHealthCheck("/health")
+                .WithReference(aiMemoryDb)
+                .WithEnvironment("AI_MEMORY_DB_CONNECTION", aiMemoryDb.Resource.ConnectionStringExpression)
                 .WithEnvironment("RESOURCE_GRPC_ENDPOINT", resourceGrpcEndpoint)
                 .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
                 .WithEnvironment("PYTHONUNBUFFERED", "1")

@@ -73,6 +73,7 @@ namespace Resource.Application.Handlers.Quiz
                     Description = quiz.Description,
                     ContentId = quiz.ContentId,
                     CooldownHours = quiz.CooldownHours,
+                    MaxAttemptAllowed = quiz.MaxAttemptAllowed,
                     TotalQuestions = quiz.Questions?.Count ?? 0
                 };
                 quizResponse.Questions.AddRange(

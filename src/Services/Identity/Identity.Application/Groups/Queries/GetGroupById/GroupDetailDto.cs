@@ -16,5 +16,8 @@ public class GroupDetailDto
     public DateTime UpdatedAt { get; set; }
 
     public List<GroupStudentDto> Students { get; set; } = new();
+    public int StudentCount { get; set; } 
+    public int TotalStudentCount { get; set; } 
+    public int? FilteredSubscriptionOrderId { get; set; }
 }
 

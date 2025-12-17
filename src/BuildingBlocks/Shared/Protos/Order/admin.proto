@@ -85,6 +85,7 @@ message TopOrganizationModel {
     int32 totalEnrollments = 4;
     double passRate = 5;
     int32 activeSubscriptions = 6;
+    string organizationCode = 7;
 }
 
 message PeriodComparisonModel {

@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.http.routers import content_generation, recommendations
+from app.api.http.routers import content_generation, recommendations, student, teacher
 
 
 logging.basicConfig(
@@ -39,3 +39,5 @@ async def health_check():
 app.include_router(content_generation.router, prefix="/api/v1")
 app.include_router(recommendations.router, prefix="/api/v1")
 app.include_router(microbit_explain_error.router, prefix="/api/v1")
+app.include_router(student.router)
+app.include_router(teacher.router, prefix="/api/v1")

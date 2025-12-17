@@ -33,6 +33,9 @@ namespace Resource.Application.Handlers.Assignment
             if (request.CooldownHours.HasValue)
                 assignment.CooldownHours = request.CooldownHours;
 
+            if (request.MaxAttemptAllowed.HasValue)
+                assignment.MaxAttemptAllowed = request.MaxAttemptAllowed;
+
             var existingQuestions = (await _unitOfWork.AssignmentQuestions
                 .FindAsync(q => q.AssignmentId == request.Id, cancellationToken))
                 .ToList();
@@ -88,6 +91,8 @@ namespace Resource.Application.Handlers.Assignment
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays ?? 0,
                 TotalScore = (double)assignment.TotalScore,
+                MaxAttemptAllowed = assignment.MaxAttemptAllowed,
+                CooldownHours = assignment.CooldownHours,
                 Title = assignment.Title
             };
 

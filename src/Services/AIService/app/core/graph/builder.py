@@ -255,7 +255,11 @@ class GraphBuilder:
         seen_assignments = set()
         
         for sa in student_assignments:
-            assignment_id = str(sa["assignment_id"])
+            raw_id = sa.get("assignment_id", sa.get("id"))
+            if raw_id is None:
+                logger.warning("Skipping student_assignment without assignment_id or id: %s", sa)
+                continue
+            assignment_id = str(raw_id)
             if assignment_id in seen_assignments:
                 continue
             seen_assignments.add(assignment_id)

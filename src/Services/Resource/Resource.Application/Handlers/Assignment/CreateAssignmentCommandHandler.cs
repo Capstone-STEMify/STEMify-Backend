@@ -39,6 +39,7 @@ namespace Resource.Application.Handlers.Assignment
                 PassingScore = request.PassingScore,
                 DurationDays = request.DurationDays,
                 CooldownHours = request.CooldownHours,
+                MaxAttemptAllowed = request.MaxAttemptAllowed,
                 AssignmentQuestions = request.AssignmentQuestions.Select(q => new Domain.Entities.AssignmentQuestion
                 {
                     Type = q.AssignmentQuestionType,
@@ -66,6 +67,7 @@ namespace Resource.Application.Handlers.Assignment
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays,
                 CooldownHours = assignment.CooldownHours,
+                MaxAttemptAllowed = assignment.MaxAttemptAllowed,
                 Questions =
                 {
                     assignment.AssignmentQuestions.Select(q => new GrpcAssignmentQuestionModel

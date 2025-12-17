@@ -93,6 +93,7 @@ message GetGroupListResponse {
 message GetGroupByIdRequest {
     int32 group_id = 1;
     bool active_only = 2;
+    int32 subscription_order_id = 3; 
 }
 
 message GroupStudent {
@@ -117,6 +118,9 @@ message GetGroupByIdResponse {
     string created_at = 8;
     string updated_at = 9;
     repeated GroupStudent students = 10;
+    int32 student_count = 11; 
+    int32 total_student_count = 12;
+    google.protobuf.Int32Value filtered_subscription_order_id = 13;
 }
 
 message CreateGroupRequest {

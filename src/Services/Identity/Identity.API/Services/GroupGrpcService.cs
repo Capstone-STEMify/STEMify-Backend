@@ -96,8 +96,8 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
         var query = new GetGroupByIdQuery
         {
             GroupId = request.GroupId,
-            ActiveOnly = request.ActiveOnly
-            
+            ActiveOnly = request.ActiveOnly,
+            SubscriptionOrderId = request.SubscriptionOrderId > 0 ? request.SubscriptionOrderId : null
         };
 
         var result = await _mediator.Send(query, context.CancellationToken);
@@ -112,8 +112,15 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
             Status = result.Status.ToString(),
             CreatedByUserId = result.CreatedByUserId.ToString(),
             CreatedAt = result.CreatedAt.ToString("O"),
-            UpdatedAt = result.UpdatedAt.ToString("O")
+            UpdatedAt = result.UpdatedAt.ToString("O"),
+            StudentCount = result.StudentCount,
+            TotalStudentCount = result.TotalStudentCount
         };
+
+        if (result.FilteredSubscriptionOrderId.HasValue)
+        {
+            response.FilteredSubscriptionOrderId = result.FilteredSubscriptionOrderId.Value;
+        }
 
         response.Students.AddRange(
             result.Students.Select(student => new GroupStudent

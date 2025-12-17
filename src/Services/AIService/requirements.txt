@@ -45,3 +45,7 @@ structlog==24.2.0
 # Async
 aiofiles==24.1.0
 
+aiosqlite==0.22.0
+psycopg[binary]==3.3.2
+psycopg-pool==3.3.0
+

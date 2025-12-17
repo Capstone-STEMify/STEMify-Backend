@@ -12,6 +12,7 @@ namespace Resource.Application.Commands.Assignment
         public decimal? PassingScore { get; set; }
         public int? DurationDays { get; set; }
         public int? CooldownHours { get; set; }
+        public int? MaxAttemptAllowed { get; set; }
         public List<UpdateAssignmentQuestionModel> AssignmentQuestions { get; set; } = new();
     }
 
@@ -72,6 +73,14 @@ namespace Resource.Application.Commands.Assignment
                 RuleFor(x => x.CooldownHours.Value)
                     .GreaterThanOrEqualTo(0)
                     .WithMessage("CooldownHours must be 0 or greater.");
+            });
+
+
+            When(x => x.MaxAttemptAllowed.HasValue, () =>
+            {
+                RuleFor(x => x.MaxAttemptAllowed.Value)
+                    .GreaterThan(0)
+                    .WithMessage("MaxAttemptAllowed must be greater than 0.");
             });
         }
     }
