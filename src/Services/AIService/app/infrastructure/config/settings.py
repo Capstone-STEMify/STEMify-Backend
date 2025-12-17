@@ -234,6 +234,9 @@ CONSTRAINTS:
     ENABLE_GRAPH_MONITOR: bool = True
     GRAPH_MONITOR_LOG_LEVEL: str = "WARNING"  # INFO, WARNING, ERROR
     GRAPH_CONFLICT_DETECTION: bool = True
+
+    # Classroom Snapshots
+    CLASSROOM_SNAPSHOT_REFRESH_COOLDOWN_SECONDS: int = 60
     
     # Reranker 
     RERANKER_PROVIDER: str = "local"  # "none", "cohere", "local", "llm"

@@ -42,6 +42,10 @@ from app.core.cache.multi_level_cache import MultiLevelCache
 from app.core.tools.sentiment_analysis_tool import SentimentAnalysisTool
 from app.core.rag.streaming_hooks import StreamingRAGRouter
 from app.features.microbit_analyze_project.service import MicrobitAnalyzeProjectService
+from app.core.snapshot.classroom_snapshot_store import (
+    ClassroomSnapshotStore,
+    ClassroomSnapshotUpdater,
+)
 
 
 @lru_cache(maxsize=1)
@@ -262,6 +266,21 @@ def get_sentiment_tool() -> Optional[SentimentAnalysisTool]:
 
 
 @lru_cache(maxsize=1)
+def get_classroom_snapshot_store() -> ClassroomSnapshotStore:
+    return ClassroomSnapshotStore(
+        full_refresh_cooldown_seconds=settings.CLASSROOM_SNAPSHOT_REFRESH_COOLDOWN_SECONDS
+    )
+
+
+@lru_cache(maxsize=1)
+def get_classroom_snapshot_updater() -> ClassroomSnapshotUpdater:
+    return ClassroomSnapshotUpdater(
+        classroom_repository=get_classroom_repository(),
+        snapshot_store=get_classroom_snapshot_store(),
+    )
+
+
+@lru_cache(maxsize=1)
 def get_student_service() -> StudentService:
     """Dependency for student service."""
     return StudentService(
@@ -321,6 +340,8 @@ def get_teacher_service() -> TeacherService:
         graph_client=graph_client,
         graph_reasoning_orchestrator=reasoning_orchestrator,
         sentiment_tool=get_sentiment_tool(),
+        classroom_snapshot_store=get_classroom_snapshot_store(),
+        classroom_snapshot_updater=get_classroom_snapshot_updater(),
     )
 
 

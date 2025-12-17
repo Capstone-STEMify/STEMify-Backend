@@ -6,6 +6,8 @@ using Order.Application.Common.Interfaces.Grpc;
 using Order.Application.Specifications;
 using Order.Domain.Entities;
 using Shared.Protos.Order;
+using EventBus.Messages.License;
+using MassTransit;
 
 namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
 {
@@ -14,15 +16,18 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
         private readonly IOrderUnitOfWork _unitOfWork;
         private readonly IGrpcUserClient _grpcUserClient;
         private readonly ILogger<CreateLicenseAssignmentCommandHandler> _logger;
+        private readonly IPublishEndpoint _publishEndpoint;
 
         public CreateLicenseAssignmentCommandHandler(
             IOrderUnitOfWork unitOfWork,
             IGrpcUserClient grpcUserClient,
-            ILogger<CreateLicenseAssignmentCommandHandler> logger)
+            ILogger<CreateLicenseAssignmentCommandHandler> logger,
+            IPublishEndpoint publishEndpoint)
         {
             _unitOfWork = unitOfWork;
             _grpcUserClient = grpcUserClient;
             _logger = logger;
+            _publishEndpoint = publishEndpoint;
         }
 
         public async Task<GrpcLicenseAssignmentListModel> Handle(
@@ -222,6 +227,19 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
 
             // Save all changes at once
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+           foreach (var la in createdAssignments)
+            {
+                var createdEvent = new LicenseAssignmentCreatedEvent(
+                    licenseAssignmentId: la.Id,
+                    userId: la.OrganizationUserId,
+                    organizationSubscriptionOrderId: la.OrganizationSubscriptionOrderId,
+                    licenseType: la.LicenseType.ToString(),
+                    status: la.Status.ToString(),
+                    assignedAt: la.AssignedAt);
+
+                await _publishEndpoint.Publish(createdEvent, cancellationToken);
+            }
 
             // Build response
             var response = new GrpcLicenseAssignmentListModel();

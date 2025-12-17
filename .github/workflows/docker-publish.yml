@@ -1,6 +1,5 @@
 name: Build and Push Docker Images
 
-# Trigger the workflow on every push to the dev branch
 on:
   workflow_dispatch:
   push:
@@ -91,12 +90,20 @@ jobs:
         if: env.continue == 'true'
         uses: docker/setup-buildx-action@v3
 
-      # Step 6: Build the Docker image for each service
-      - name: Build and push docker image
-        if: env.continue == 'true'
+      - name: Build and push docker image (AIService)
+        if: env.continue == 'true' && matrix.service.check_path == 'src/Services/AIService'
+        uses: docker/build-push-action@v6
+        with:
+          context: src/Services/AIService
+          file: ${{ matrix.service.path }}/Dockerfile
+          push: true
+          tags: ${{ matrix.service.name }}
+
+      - name: Build and push docker image (Others)
+        if: env.continue == 'true' && matrix.service.check_path != 'src/Services/AIService'
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ${{matrix.service.path}}/Dockerfile
+          file: ${{ matrix.service.path }}/Dockerfile
           push: true
-          tags: ${{matrix.service.name}}
+          tags: ${{ matrix.service.name }}
