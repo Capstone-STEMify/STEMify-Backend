@@ -9,7 +9,7 @@ from typing import Optional
 from app.core.llm.client import LLMClient
 from app.core.rag.ingestion_pipeline import IngestionPipeline
 from app.core.rag.document_processor import DocumentProcessor
-from app.core.embedding.pipeline import EmbeddingPipeline
+from app.core.embedding.pipeline import EmbeddingPipeline, get_embedding_pipeline
 from app.core.graph.builder import GraphBuilder
 from app.core.graph.client import GraphClient
 from app.core.graph.monitor import GraphMonitor
@@ -79,7 +79,7 @@ def get_ingestion_pipeline() -> Optional[IngestionPipeline]:
     """
     try:
         document_processor = DocumentProcessor()
-        embedding_pipeline = EmbeddingPipeline()
+        embedding_pipeline = get_embedding_pipeline()
         graph_client = GraphClient()
         monitor = GraphMonitor(
             log_level=settings.GRAPH_MONITOR_LOG_LEVEL,
@@ -142,10 +142,9 @@ def get_microbit_explain_error_service() -> MicrobitExplainErrorService:
 def get_hybrid_retriever() -> HybridRetriever:
     """Dependency for hybrid retriever (vector + graph)."""
     from app.core.vector_store.client import VectorStoreClient
-    from app.core.embedding.pipeline import EmbeddingPipeline
     
     vector_store = VectorStoreClient()
-    embedding_pipeline = EmbeddingPipeline()
+    embedding_pipeline = get_embedding_pipeline()
     vector_retriever = VectorRetriever(
         vector_store=vector_store,
         embedding_pipeline=embedding_pipeline

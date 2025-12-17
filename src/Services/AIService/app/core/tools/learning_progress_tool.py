@@ -14,7 +14,14 @@ class LearningProgressTool(Tool):
     
     Query student learning progress, completed lessons, and achievements.
     Integrates with ClassroomRepository (gRPC) for data access.
+    
+    Available actions:
+    - get_progress: Overall learning progress (completion rate, total/completed lessons)
+    - get_completed_lessons: List of completed lessons
+    - get_achievements: Achievements and milestones
     """
+    
+    VALID_ACTIONS = ["get_progress", "get_completed_lessons", "get_achievements"]
     
     def __init__(
         self,
@@ -23,7 +30,13 @@ class LearningProgressTool(Tool):
     ):
         super().__init__(
             name="learning_progress",
-            description="Query student learning progress, completed lessons, and achievements"
+            description=(
+                "Query student learning progress. "
+                "Actions: get_progress (completion rate), "
+                "get_completed_lessons (list of completed), "
+                "get_achievements (milestones). "
+                "Example: {\"action\": \"get_progress\"}"
+            )
         )
         self.student_id = student_id
         self.classroom_repository = classroom_repository
@@ -47,7 +60,11 @@ class LearningProgressTool(Tool):
             elif action == "get_achievements":
                 return await self._get_achievements(parameters)
             else:
-                return json.dumps({"error": f"Unknown action: {action}"})
+                return json.dumps({
+                    "error": f"Unknown action: '{action}'",
+                    "valid_actions": self.VALID_ACTIONS,
+                    "hint": "Use get_progress for overall learning progress"
+                })
         except Exception as e:
             logger.error(f"[LearningProgressTool] Error: {e}", exc_info=True)
             return json.dumps({"error": str(e)})
@@ -55,10 +72,13 @@ class LearningProgressTool(Tool):
     async def _get_progress(self, parameters: Dict[str, Any]) -> str:
         """Get overall learning progress"""
         if not self.classroom_repository:
+            # Return marker for early exit - no useful data available
             return json.dumps({
+                "MISSING_REQUIRED_DATA": True,
                 "completion_rate": 0,
                 "total_lessons": 0,
                 "completed_lessons": 0,
+                "message": "I don't have access to your classroom data. Please make sure you're enrolled in a classroom.",
                 "note": "ClassroomRepository not available"
             })
         
@@ -172,8 +192,11 @@ class LearningProgressTool(Tool):
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": ["get_progress", "get_completed_lessons", "get_achievements"],
-                    "description": "Action to perform",
+                    "enum": self.VALID_ACTIONS,
+                    "description": (
+                        "Action: get_progress (completion rate), "
+                        "get_completed_lessons (list), get_achievements (milestones)"
+                    ),
                     "default": "get_progress"
                 }
             },

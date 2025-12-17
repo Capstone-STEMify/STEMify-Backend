@@ -1,17 +1,25 @@
 """
 ReAct Agent
 Think-Act-Observe loop for teaching assistant
+
 """
 
 import re
 import json
 import logging
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any, Optional, List, Set
 
 from app.core.agent.base import Agent
 from app.core.llm.providers.base_provider import LLMMessage
 
 logger = logging.getLogger(__name__)
+
+# Markers for early exit conditions
+EARLY_EXIT_MARKERS = [
+    "CRITICAL_MISSING_CONTEXT",
+    "MISSING_REQUIRED_DATA",
+    "NO_DATA_AVAILABLE",
+]
 
 
 class ReActTeachingAgent(Agent):
@@ -69,21 +77,24 @@ Now begin your reasoning and action:
     
     async def run(self, query: str, **kwargs) -> Dict[str, Any]:
         """
-        Run ReAct loop
         
         Args:
             query: User query
-            **kwargs: Additional parameters
+            **kwargs: Additional parameters (max_steps_override, etc.)
         
         Returns:
             Dict with answer, path, steps, history
         """
         history = []
         current_step = 0
+        executed_actions: Set[str] = set()  # Track executed actions for deduplication 
         
-        while current_step < self.max_steps:
+        # Allow dynamic max_steps override
+        effective_max_steps = kwargs.get("max_steps_override", self.max_steps)
+        
+        while current_step < effective_max_steps:
             current_step += 1
-            logger.info(f"[ReAct] Step {current_step}/{self.max_steps}")
+            logger.info(f"[ReAct] Step {current_step}/{effective_max_steps}")
             
             # Build prompt
             tools_desc = self.tool_registry.get_tools_description()
@@ -108,9 +119,11 @@ Now begin your reasoning and action:
             
             # Check if finished
             if action and action.startswith("Finish"):
-                match = re.search(r"Finish\[(.*)\]", action)
+                match = re.search(r"Finish\[(.*)\]", action, re.DOTALL) 
                 if match:
                     final_answer = match.group(1).strip()
+                else:
+                    final_answer = action[len("Finish["):].rstrip("]").strip()
                     return {
                         "answer": final_answer,
                         "path": "react",
@@ -122,11 +135,25 @@ Now begin your reasoning and action:
             if action:
                 tool_name, tool_input = self._parse_action(action)
                 if tool_name:
+                    # Deduplication: check if same action was already executed
+                    action_key = self._get_action_key(tool_name, tool_input)
+                    if action_key in executed_actions:
+                        logger.warning(f"[ReAct] Skipping duplicate action: {action_key}")
+                        history.append(f"Action: {action} (skipped - duplicate)")
+                        history.append("Observation: Already executed this action. Try a different approach or Finish.")
+                        continue
+                    
+                    executed_actions.add(action_key)
                     observation = await self._execute_tool(tool_name, tool_input)
                     history.append(f"Action: {action}")
                     history.append(f"Observation: {observation[:200]}...")
                     logger.info(f"Action: {action}")
                     logger.info(f"Observation: {observation[:100]}...")
+                    
+                    # Early exit check
+                    early_exit_result = self._check_early_exit(observation, history, current_step)
+                    if early_exit_result:
+                        return early_exit_result
                 else:
                     history.append(f"Action: {action} (invalid format)")
         
@@ -136,6 +163,44 @@ Now begin your reasoning and action:
             "steps": current_step,
             "history": history
         }
+    
+    def _get_action_key(self, tool_name: str, tool_input: Dict[str, Any]) -> str:
+        """Generate a unique key for an action to detect duplicates."""
+        # Sort keys for consistent hashing
+        input_str = json.dumps(tool_input, sort_keys=True)
+        return f"{tool_name}:{input_str}"
+    
+    def _check_early_exit(
+        self, 
+        observation: str, 
+        history: List[str], 
+        current_step: int
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Check if observation indicates we should exit early.
+        
+        Returns result dict if early exit, None otherwise.
+        """
+        for marker in EARLY_EXIT_MARKERS:
+            if marker in observation:
+                logger.info(f"[ReAct] Early exit triggered by: {marker}")
+                # Extract helpful message from observation
+                try:
+                    obs_data = json.loads(observation)
+                    message = obs_data.get("message", obs_data.get("note", "Missing required context."))
+                except:
+                    message = "I need more context to help you properly."
+                
+                return {
+                    "answer": message,
+                    "path": "react",
+                    "steps": current_step,
+                    "history": history,
+                    "early_exit": True,
+                    "exit_reason": marker
+                }
+        
+        return None
     
     def _parse_output(self, text: str):
         """Parse LLM output to extract Thought and Action"""
@@ -154,7 +219,7 @@ Now begin your reasoning and action:
         if cleaned.startswith("-"):
             cleaned = cleaned.lstrip("-").strip()
 
-        match = re.match(r"(\w+)\[(.*)\]", cleaned)
+        match = re.match(r"(\w+)\[(.*)\]", cleaned, re.DOTALL)
         if not match:
             return None, None
 
