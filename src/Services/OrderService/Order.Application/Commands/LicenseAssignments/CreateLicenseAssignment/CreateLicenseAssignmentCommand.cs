@@ -28,9 +28,7 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
 
             RuleFor(x => x.UserEmail)
                 .NotEmpty()
-                .WithMessage("UserEmail is required.")
-                .EmailAddress()
-                .WithMessage("UserEmail must be a valid email address.");
+                .WithMessage("UserEmail is required.");
 
             RuleFor(x => x.Type)
                 .IsInEnum()

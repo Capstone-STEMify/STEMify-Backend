@@ -359,7 +359,9 @@ public class GroupGrpcService : GrpcGroup.GrpcGroupBase
             Grade = request.Grade > 0 ? request.Grade : null,
             Description = request.Description,
             CreatedByUserId = createdByUserId,
-            StudentIds = studentIds
+            StudentIds = studentIds,
+            SubscriptionOrderId = request.SubscriptionOrderId.HasValue && request.SubscriptionOrderId.Value > 0 ? request.SubscriptionOrderId.Value : null,
+            LicenseType = !string.IsNullOrWhiteSpace(request.LicenseType) ? request.LicenseType : "Student"
         };
 
         var result = await _mediator.Send(command, context.CancellationToken);

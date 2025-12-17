@@ -146,5 +146,7 @@ public abstract class ApplicationUser : IdentityUser<Guid>, IAggregateRoot<Guid>
 
     public bool IsEmailConfirmed() => EmailConfirmed;
 
-    public bool CanLogin() => Status == UserStatus.Active && IsEmailConfirmed();
+    public bool CanLogin() => Status == UserStatus.Active 
+   // && IsEmailConfirmed()
+    ;
 }

@@ -1,3 +1,5 @@
+using EventBus.Messages.License;
+using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Order.Application.Common.Interfaces;
@@ -14,15 +16,18 @@ public class AssignLicenseByEmailCommandHandler
 {
     private readonly IOrderUnitOfWork _unitOfWork;
     private readonly IGrpcUserClient _grpcUserClient;
+    private readonly IPublishEndpoint _publishEndpoint;
     private readonly ILogger<AssignLicenseByEmailCommandHandler> _logger;
 
     public AssignLicenseByEmailCommandHandler(
         IOrderUnitOfWork unitOfWork,
         IGrpcUserClient grpcUserClient,
+        IPublishEndpoint publishEndpoint,
         ILogger<AssignLicenseByEmailCommandHandler> logger)
     {
         _unitOfWork = unitOfWork;
         _grpcUserClient = grpcUserClient;
+        _publishEndpoint = publishEndpoint;
         _logger = logger;
     }
 
@@ -175,6 +180,25 @@ public class AssignLicenseByEmailCommandHandler
 
             await _unitOfWork.LicenseAssignments.AddAsync(licenseAssignment, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+            var createdEvent = new LicenseAssignmentCreatedEvent(
+                licenseAssignmentId: licenseAssignment.Id,
+                userId: userId,
+                organizationSubscriptionOrderId: request.SubscriptionOrderId,
+                licenseType: request.LicenseType,
+                status: "Active",
+                assignedAt: licenseAssignment.AssignedAt);
+
+            await _publishEndpoint.Publish(createdEvent, cancellationToken);
+
+            var activatedEvent = new LicenseAssignmentActivatedEvent(
+                licenseAssignmentId: licenseAssignment.Id,
+                userId: userId,
+                organizationSubscriptionOrderId: request.SubscriptionOrderId,
+                licenseType: request.LicenseType,
+                activatedAt: licenseAssignment.AssignedAt);
+
+            await _publishEndpoint.Publish(activatedEvent, cancellationToken);
 
             _logger.LogInformation(
                 "Successfully assigned license {LicenseAssignmentId} - UserId: {UserId}, Email: {Email}, Type: {Type}, SubscriptionId: {SubId}",

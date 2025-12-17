@@ -182,6 +182,8 @@ message CreateGroupWithStudentsRequest {
     int32 grade = 4;
     google.protobuf.StringValue description = 5;
     string created_by_user_id = 6;
-    repeated string student_ids = 7; 
+    repeated string student_ids = 7;
+    google.protobuf.Int32Value subscription_order_id = 8; 
+    google.protobuf.StringValue license_type = 9; 
 }
 
