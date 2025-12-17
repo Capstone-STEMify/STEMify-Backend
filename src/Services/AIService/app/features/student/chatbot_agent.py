@@ -26,7 +26,8 @@ class StudentChatbotAgent(ReActTeachingAgent):
         hybrid_retriever: HybridRetriever,
         memory_manager: Optional[MemoryManager] = None,
         agent_cache: Optional[AgentResponseCache] = None,
-        sentiment_tool: Optional[SentimentAnalysisTool] = None
+        sentiment_tool: Optional[SentimentAnalysisTool] = None,
+        use_remote: bool = False
     ):
         
         system_prompt = f"""You are a friendly learning assistant for student {student_id}.
@@ -46,7 +47,8 @@ Adjust your tone based on the student's emotional state (if detected)."""
             llm=llm,
             tool_registry=ToolRegistry(),
             system_prompt=system_prompt,
-            max_steps=6
+            max_steps=6,
+            use_remote=use_remote
         )
         
         self.student_id = student_id

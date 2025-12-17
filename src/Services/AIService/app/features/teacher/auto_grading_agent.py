@@ -36,6 +36,7 @@ class AutoGradingAgent(ReActTeachingAgent):
         classroom_repository: ClassroomRepository,
         memory_manager: MemoryManager,
         sentiment_tool: Optional[SentimentAnalysisTool] = None,
+        use_remote: bool = False,
     ):
         system_prompt = f"""You are an automated grading assistant for teacher {teacher_id}.
 
@@ -55,6 +56,7 @@ Always explain briefly how you used the rubric and data to reach your decisions.
             tool_registry=ToolRegistry(),
             system_prompt=system_prompt,
             max_steps=8,
+            use_remote=use_remote,
         )
 
         self.teacher_id = teacher_id

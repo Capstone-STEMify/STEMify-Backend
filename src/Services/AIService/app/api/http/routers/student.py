@@ -47,20 +47,3 @@ async def get_learning_advice(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/chat")
-async def chat(
-    request: ChatRequest,
-    student_id: str = "student_123",  
-    student_service: StudentService = Depends(get_student_service)
-):
-    try:
-        result = await student_service.chat(
-            student_id=student_id,
-            query=request.query,
-            session_id=request.session_id
-        )
-        return result
-    except Exception as e:
-        logger.error(f"[StudentRouter] Error in chat: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
-

@@ -61,7 +61,8 @@ class DeepSeekProvider(BaseLLMProvider):
         """
         try:
             deepseek_messages = [
-                {"role": msg.role, "content": msg.content}
+                {"role": msg.get("role") if isinstance(msg, dict) else msg.role, 
+                 "content": msg.get("content") if isinstance(msg, dict) else msg.content}
                 for msg in messages
             ]
 
@@ -105,7 +106,8 @@ class DeepSeekProvider(BaseLLMProvider):
         """
         try:
             deepseek_messages = [
-                {"role": msg.role, "content": msg.content}
+                {"role": msg.get("role") if isinstance(msg, dict) else msg.role, 
+                 "content": msg.get("content") if isinstance(msg, dict) else msg.content}
                 for msg in messages
             ]
 

@@ -5,6 +5,7 @@ import logging
 
 from app.api.http.dependencies import get_teacher_service
 from app.features.teacher.service import TeacherService
+from app.features.recommendations.models import InterventionResponse
 
 logger = logging.getLogger(__name__)
 
@@ -12,8 +13,13 @@ router = APIRouter(prefix="/api/v1/teacher", tags=["teacher"])
 
 
 class StudentAnalysisRequest(BaseModel):
-    classroom_id: int
-    student_id: str
+
+    classroom_id: Optional[int] = None
+    student_id: Optional[str] = None
+    force_mock: bool = False
+    analysis_period_days: Optional[int] = 7
+    lang: Optional[str] = "vi"
+
     query: Optional[str] = None
     session_id: Optional[str] = None
 
@@ -34,12 +40,12 @@ class AutoGradingRequest(BaseModel):
     session_id: Optional[str] = None
 
 
-@router.post("/student-analysis")
+@router.post("/student-analysis", response_model=InterventionResponse)
 async def student_analysis(
     request: StudentAnalysisRequest,
     teacher_id: str = "teacher_123",
     teacher_service: TeacherService = Depends(get_teacher_service),
-):
+) -> InterventionResponse:
     """
     Run student analysis for a given student in a classroom.
     """
@@ -50,35 +56,14 @@ async def student_analysis(
             student_id=request.student_id,
             query=request.query,
             session_id=request.session_id,
+            force_mock=request.force_mock,
+            analysis_period_days=request.analysis_period_days,
+            lang=request.lang,
         )
         return result
     except Exception as e:
         logger.error("[TeacherRouter] Error in student-analysis: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
-
-
-@router.post("/lesson-analytics")
-async def lesson_analytics(
-    request: LessonAnalyticsRequest,
-    teacher_id: str = "teacher_123",
-    teacher_service: TeacherService = Depends(get_teacher_service),
-):
-    """
-    Run lesson analytics for a given lesson (optionally within a classroom context).
-    """
-    try:
-        result = await teacher_service.analyze_lesson(
-            teacher_id=teacher_id,
-            lesson_id=request.lesson_id,
-            classroom_id=request.classroom_id,
-            query=request.query,
-            session_id=request.session_id,
-        )
-        return result
-    except Exception as e:
-        logger.error("[TeacherRouter] Error in lesson-analytics: %s", e, exc_info=True)
-        raise HTTPException(status_code=500, detail=str(e))
-
 
 @router.post("/auto-grading")
 async def auto_grading(

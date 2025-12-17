@@ -4,6 +4,10 @@ import json
 
 from app.core.tools.base import Tool
 from app.core.data.classroom_repository import ClassroomRepository
+from app.core.snapshot.classroom_snapshot_store import (
+    ClassroomSnapshotStore,
+    ClassroomSnapshotUpdater,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -12,13 +16,21 @@ class StudentDataTool(Tool):
 
     def __init__(
         self,
-        classroom_repository: ClassroomRepository,
+        classroom_repository: Optional[ClassroomRepository] = None,
+        snapshot_updater: Optional[ClassroomSnapshotUpdater] = None,
+        snapshot_store: Optional[ClassroomSnapshotStore] = None,
     ):
         super().__init__(
             name="student_data",
-            description="Query comprehensive student performance and engagement data for teacher analysis",
+            description=(
+                "Query comprehensive student performance and engagement data for teacher analysis. "
+                "Backed by ClassroomSnapshotStore when available to avoid excessive gRPC calls."
+            ),
         )
+        # For backward compatibility, allow direct repository usage if snapshot infra is not wired yet.
         self.classroom_repository = classroom_repository
+        self.snapshot_updater = snapshot_updater
+        self.snapshot_store = snapshot_store
 
     async def run(self, parameters: Dict[str, Any]) -> str:
         """
@@ -44,12 +56,16 @@ class StudentDataTool(Tool):
     async def _student_overview(self, parameters: Dict[str, Any]) -> str:
         student_id = parameters.get("student_id")
         classroom_id = parameters.get("classroom_id")
+        force_mock = bool(parameters.get("force_mock", False))
+        analysis_period_days = parameters.get("analysis_period_days")
         if not student_id:
             return json.dumps({"error": "student_id is required"})
 
-        data = await self.classroom_repository.get_classroom_data(
+        data = await self._get_classroom_data(
             classroom_id=classroom_id,
             student_id=student_id,
+            force_mock=force_mock,
+            analysis_period_days=analysis_period_days,
         )
 
         students = data.get("students", [])
@@ -72,12 +88,16 @@ class StudentDataTool(Tool):
 
     async def _class_overview(self, parameters: Dict[str, Any]) -> str:
         classroom_id = parameters.get("classroom_id")
+        force_mock = bool(parameters.get("force_mock", False))
+        analysis_period_days = parameters.get("analysis_period_days")
         if not classroom_id:
             return json.dumps({"error": "classroom_id is required"})
 
-        data = await self.classroom_repository.get_classroom_data(
+        data = await self._get_classroom_data(
             classroom_id=classroom_id,
             student_id=None,
+            force_mock=force_mock,
+            analysis_period_days=analysis_period_days,
         )
 
         students = data.get("students", [])
@@ -97,6 +117,43 @@ class StudentDataTool(Tool):
         }
         return json.dumps(overview)
 
+    async def _get_classroom_data(
+        self,
+        *,
+        classroom_id: Optional[int],
+        student_id: Optional[str],
+        force_mock: bool = False,
+        analysis_period_days: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """
+        Fetch classroom data, preferring snapshot-based access when available.
+
+        - If snapshot_updater is configured: use it with per-classroom cooldown.
+        - Else: fall back to direct ClassroomRepository access.
+        """
+        if not force_mock and self.snapshot_updater and self.snapshot_store and classroom_id is not None:
+            snapshot = await self.snapshot_updater.get_or_refresh_snapshot(
+                classroom_id=classroom_id,
+                student_id=student_id,
+                analysis_period_days=analysis_period_days,
+            )
+            return snapshot.data
+
+        if not self.classroom_repository:
+            logger.error(
+                "[StudentDataTool] Neither snapshot_updater nor classroom_repository is configured"
+            )
+            return {}
+
+        # Force mock by omitting classroom_id so repository falls back to mock data.
+        effective_classroom_id = None if force_mock else classroom_id
+
+        return await self.classroom_repository.get_classroom_data(
+            classroom_id=effective_classroom_id,
+            student_id=student_id,
+            analysis_period_days=analysis_period_days,
+        )
+
     def get_parameters_schema(self) -> Dict[str, Any]:
         return {
             "type": "object",
@@ -114,6 +171,17 @@ class StudentDataTool(Tool):
                 "classroom_id": {
                     "type": "integer",
                     "description": "Classroom identifier",
+                },
+                "force_mock": {
+                    "type": "boolean",
+                    "description": "Force using mock data regardless of classroom_id",
+                    "default": False,
+                },
+                "analysis_period_days": {
+                    "type": "integer",
+                    "description": "Number of days to look back for analysis",
+                    "minimum": 1,
+                    "maximum": 90,
                 },
             },
             "required": [],

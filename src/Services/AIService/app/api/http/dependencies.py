@@ -9,7 +9,7 @@ from typing import Optional
 from app.core.llm.client import LLMClient
 from app.core.rag.ingestion_pipeline import IngestionPipeline
 from app.core.rag.document_processor import DocumentProcessor
-from app.core.embedding.pipeline import EmbeddingPipeline
+from app.core.embedding.pipeline import EmbeddingPipeline, get_embedding_pipeline
 from app.core.graph.builder import GraphBuilder
 from app.core.graph.client import GraphClient
 from app.core.graph.monitor import GraphMonitor
@@ -19,6 +19,7 @@ from app.features.recommendations.service import RecommendationsService
 from app.features.microbit_explain_error.service import MicrobitExplainErrorService
 from app.features.student.service import StudentService
 from app.features.teacher.service import TeacherService
+from app.features.staff.service import StaffService
 from app.infrastructure.config.settings import settings
 from app.infrastructure.data.grpc_lesson_repository import GrpcLessonRepository
 from app.infrastructure.data.mock_lesson_repository import MockLessonRepository
@@ -40,7 +41,19 @@ from app.core.cache.agent_cache import AgentResponseCache
 from app.core.cache.multi_level_cache import MultiLevelCache
 from app.core.tools.sentiment_analysis_tool import SentimentAnalysisTool
 from app.core.rag.streaming_hooks import StreamingRAGRouter
+from app.features.microbit_analyze_project.service import MicrobitAnalyzeProjectService
+from app.core.snapshot.classroom_snapshot_store import (
+    ClassroomSnapshotStore,
+    ClassroomSnapshotUpdater,
+)
 
+
+@lru_cache(maxsize=1)
+def get_microbit_analyze_project_service() -> MicrobitAnalyzeProjectService:
+    """Dependency for microbit analyze project service."""
+    return MicrobitAnalyzeProjectService(
+        llm_client=get_llm_client(),
+    )
 
 @lru_cache(maxsize=1)
 def get_lesson_repository() -> LessonRepository:
@@ -78,7 +91,7 @@ def get_ingestion_pipeline() -> Optional[IngestionPipeline]:
     """
     try:
         document_processor = DocumentProcessor()
-        embedding_pipeline = EmbeddingPipeline()
+        embedding_pipeline = get_embedding_pipeline()
         graph_client = GraphClient()
         monitor = GraphMonitor(
             log_level=settings.GRAPH_MONITOR_LOG_LEVEL,
@@ -141,10 +154,9 @@ def get_microbit_explain_error_service() -> MicrobitExplainErrorService:
 def get_hybrid_retriever() -> HybridRetriever:
     """Dependency for hybrid retriever (vector + graph)."""
     from app.core.vector_store.client import VectorStoreClient
-    from app.core.embedding.pipeline import EmbeddingPipeline
     
     vector_store = VectorStoreClient()
-    embedding_pipeline = EmbeddingPipeline()
+    embedding_pipeline = get_embedding_pipeline()
     vector_retriever = VectorRetriever(
         vector_store=vector_store,
         embedding_pipeline=embedding_pipeline
@@ -254,6 +266,21 @@ def get_sentiment_tool() -> Optional[SentimentAnalysisTool]:
 
 
 @lru_cache(maxsize=1)
+def get_classroom_snapshot_store() -> ClassroomSnapshotStore:
+    return ClassroomSnapshotStore(
+        full_refresh_cooldown_seconds=settings.CLASSROOM_SNAPSHOT_REFRESH_COOLDOWN_SECONDS
+    )
+
+
+@lru_cache(maxsize=1)
+def get_classroom_snapshot_updater() -> ClassroomSnapshotUpdater:
+    return ClassroomSnapshotUpdater(
+        classroom_repository=get_classroom_repository(),
+        snapshot_store=get_classroom_snapshot_store(),
+    )
+
+
+@lru_cache(maxsize=1)
 def get_student_service() -> StudentService:
     """Dependency for student service."""
     return StudentService(
@@ -272,10 +299,36 @@ def get_student_service() -> StudentService:
 @lru_cache(maxsize=1)
 def get_teacher_service() -> TeacherService:
     """Dependency for teacher service."""
-    from app.core.rag.graph_reasoning import GraphReasoningOrchestrator
+    from app.core.reasoning.orchestrator import GraphReasoningOrchestrator
+    from app.core.reasoning.tool_implementations import (
+        GraphToolImpl,
+        VectorToolImpl,
+        RerankToolImpl,
+        MathToolImpl,
+        ClockToolImpl,
+    )
+    from app.core.vector_store.providers.qdrant_provider import QdrantProvider
+    from app.core.embedding.pipeline import get_embedding_pipeline
 
     graph_client = GraphClient()
-    reasoning_orchestrator = GraphReasoningOrchestrator(graph_client=graph_client)
+    graph_tool = GraphToolImpl(graph_client=graph_client)
+
+    qdrant_provider = QdrantProvider()
+    embedding_pipeline = get_embedding_pipeline()
+    vector_tool = VectorToolImpl(qdrant_provider=qdrant_provider, embedding_pipeline=embedding_pipeline)
+
+    rerank_tool = RerankToolImpl()
+    math_tool = MathToolImpl()
+    clock_tool = ClockToolImpl()
+
+    reasoning_orchestrator = GraphReasoningOrchestrator(
+        graph_tool=graph_tool,
+        vector_tool=vector_tool,
+        rerank_tool=rerank_tool,
+        math_tool=math_tool,
+        clock_tool=clock_tool,
+        llm_client=get_llm_client(),
+    )
 
     return TeacherService(
         llm=get_llm_client(),
@@ -287,4 +340,19 @@ def get_teacher_service() -> TeacherService:
         graph_client=graph_client,
         graph_reasoning_orchestrator=reasoning_orchestrator,
         sentiment_tool=get_sentiment_tool(),
+        classroom_snapshot_store=get_classroom_snapshot_store(),
+        classroom_snapshot_updater=get_classroom_snapshot_updater(),
+    )
+
+
+@lru_cache(maxsize=1)
+def get_staff_service() -> StaffService:
+    """Dependency for staff service."""
+    return StaffService(
+        llm=get_llm_client(),
+        context_builder=get_context_builder(),
+        memory_manager=get_memory_manager(),
+        agent_pool_manager=get_agent_pool_manager(),
+        hybrid_retriever=get_hybrid_retriever(),
+        vision_llm=None,  # Can be extended with vision-specific LLM if needed
     )

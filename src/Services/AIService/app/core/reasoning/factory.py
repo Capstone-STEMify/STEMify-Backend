@@ -45,7 +45,8 @@ def create_reasoning_orchestrator(
         qdrant_provider = QdrantProvider()
     
     if embedding_pipeline is None:
-        embedding_pipeline = EmbeddingPipeline()
+        from app.core.embedding.pipeline import get_embedding_pipeline
+        embedding_pipeline = get_embedding_pipeline()
     
     # Create tool implementations
     graph_tool = GraphToolImpl(graph_client)

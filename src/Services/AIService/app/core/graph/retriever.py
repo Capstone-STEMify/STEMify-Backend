@@ -406,12 +406,10 @@ class GraphRetriever:
         # Search for nodes containing keywords
         cypher_query = """
         MATCH (n)
-        WHERE any(keyword in $keywords WHERE 
-            toLower(toString(n.name)) CONTAINS keyword OR
-            toLower(toString(n.id)) CONTAINS keyword OR
-            any(prop in keys(n) WHERE toLower(toString(n[prop])) CONTAINS keyword)
+        WHERE any(keyword IN $keywords WHERE 
+            any(prop IN keys(n) WHERE toLower(toString(n[prop])) CONTAINS keyword)
         )
-        RETURN n, labels(n) as labels
+        RETURN n, labels(n) AS labels
         LIMIT $limit
         """
         

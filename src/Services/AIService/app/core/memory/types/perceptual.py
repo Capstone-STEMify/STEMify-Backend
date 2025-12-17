@@ -175,9 +175,9 @@ class PerceptualMemory:
         # Store embedding in Qdrant (if available and content is text)
         if self.vector_store and content:
             try:
-                from app.core.embedding.pipeline import EmbeddingPipeline
-                embedding_pipeline = EmbeddingPipeline()
-                embedding = embedding_pipeline.model.encode([content])[0].tolist()
+                from app.core.embedding.pipeline import get_embedding_pipeline
+                embedding_pipeline = get_embedding_pipeline()
+                embedding = embedding_pipeline.encode([content])[0].tolist()
                 
                 await self.vector_store.upsert(
                     id=memory_id,
@@ -222,9 +222,9 @@ class PerceptualMemory:
         # Try vector search first (if available)
         if self.vector_store:
             try:
-                from app.core.embedding.pipeline import EmbeddingPipeline
-                embedding_pipeline = EmbeddingPipeline()
-                query_embedding = embedding_pipeline.model.encode([query])[0].tolist()
+                from app.core.embedding.pipeline import get_embedding_pipeline
+                embedding_pipeline = get_embedding_pipeline()
+                query_embedding = embedding_pipeline.encode([query])[0].tolist()
                 
                 filters = {"memory_type": "perceptual"}
                 if user_id:
