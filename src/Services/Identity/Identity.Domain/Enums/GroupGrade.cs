@@ -17,7 +17,19 @@ public enum GroupGrade
     Grade4 = 4,
 
     [Description("Grade 5")]
-    Grade5 = 5
+    Grade5 = 5,
+
+    [Description("Grade 6")]
+    Grade6 = 6,
+
+    [Description("Grade 7")]
+    Grade7 = 7,
+
+    [Description("Grade 8")]
+    Grade8 = 8,
+
+    [Description("Grade 9")]
+    Grade9 = 9
 }
 
 

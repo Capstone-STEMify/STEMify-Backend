@@ -5,6 +5,7 @@ import logging
 
 from app.api.http.dependencies import get_teacher_service
 from app.features.teacher.service import TeacherService
+from app.features.recommendations.models import InterventionResponse
 
 logger = logging.getLogger(__name__)
 
@@ -39,12 +40,12 @@ class AutoGradingRequest(BaseModel):
     session_id: Optional[str] = None
 
 
-@router.post("/student-analysis")
+@router.post("/student-analysis", response_model=InterventionResponse)
 async def student_analysis(
     request: StudentAnalysisRequest,
     teacher_id: str = "teacher_123",
     teacher_service: TeacherService = Depends(get_teacher_service),
-):
+) -> InterventionResponse:
     """
     Run student analysis for a given student in a classroom.
     """

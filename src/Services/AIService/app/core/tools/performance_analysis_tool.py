@@ -23,7 +23,7 @@ class PerformanceAnalysisTool(Tool):
     
     def __init__(
         self,
-        student_id: str,
+        student_id: Optional[str],
         graph_client: Optional[GraphClient] = None
     ):
         super().__init__(
@@ -43,25 +43,38 @@ class PerformanceAnalysisTool(Tool):
     async def run(self, parameters: Dict[str, Any]) -> str:
         """
         Execute tool
-        
+
         Actions:
         - get_strengths: Get topics/subjects student excels at
         - get_weaknesses: Get topics/subjects student struggles with
         - get_metrics: Get performance metrics per topic/subject
         - get_patterns / get_analysis: Get learning patterns (struggles, excels)
+
+        Parameters:
+        - student_id: Optional override for the student to analyze. If not provided,
+          falls back to the student_id configured at tool initialization.
         """
         action = parameters.get("action", "get_patterns")
+        effective_student_id = parameters.get("student_id") or self.student_id
+
+        if not effective_student_id:
+            return json.dumps(
+                {
+                    "error": "student_id is required either in parameters or at tool initialization",
+                    "valid_actions": self.VALID_ACTIONS,
+                }
+            )
         
         try:
             if action == "get_strengths":
-                return await self._get_strengths(parameters)
+                return await self._get_strengths(effective_student_id)
             elif action == "get_weaknesses":
-                return await self._get_weaknesses(parameters)
+                return await self._get_weaknesses(effective_student_id)
             elif action == "get_metrics":
-                return await self._get_metrics(parameters)
+                return await self._get_metrics(effective_student_id)
             elif action in ("get_patterns", "get_analysis"):
                 # get_analysis is alias for get_patterns
-                return await self._get_patterns(parameters)
+                return await self._get_patterns(effective_student_id)
             else:
                 # Provide helpful error with valid actions
                 return json.dumps({
@@ -73,7 +86,7 @@ class PerformanceAnalysisTool(Tool):
             logger.error(f"[PerformanceAnalysisTool] Error: {e}", exc_info=True)
             return json.dumps({"error": str(e)})
     
-    async def _get_strengths(self, parameters: Dict[str, Any]) -> str:
+    async def _get_strengths(self, student_id: str) -> str:
         """Get topics/subjects student excels at"""
         if not self.graph_client:
             return json.dumps({
@@ -91,7 +104,7 @@ class PerformanceAnalysisTool(Tool):
             
             results = await self.graph_client.query_cypher(
                 cypher,
-                {"student_id": self.student_id}
+                {"student_id": student_id}
             )
             
             strengths = [
@@ -106,13 +119,13 @@ class PerformanceAnalysisTool(Tool):
             return json.dumps({
                 "strengths": strengths,
                 "count": len(strengths),
-                "student_id": self.student_id
+                    "student_id": student_id
             })
         except Exception as e:
             logger.error(f"[PerformanceAnalysisTool] Error getting strengths: {e}")
             return json.dumps({"error": str(e)})
     
-    async def _get_weaknesses(self, parameters: Dict[str, Any]) -> str:
+    async def _get_weaknesses(self, student_id: str) -> str:
         if not self.graph_client:
             return json.dumps({
                 "weaknesses": [],
@@ -129,7 +142,7 @@ class PerformanceAnalysisTool(Tool):
             
             results = await self.graph_client.query_cypher(
                 cypher,
-                {"student_id": self.student_id}
+                {"student_id": student_id}
             )
             
             weaknesses = [
@@ -144,13 +157,13 @@ class PerformanceAnalysisTool(Tool):
             return json.dumps({
                 "weaknesses": weaknesses,
                 "count": len(weaknesses),
-                "student_id": self.student_id
+                    "student_id": student_id
             })
         except Exception as e:
             logger.error(f"[PerformanceAnalysisTool] Error getting weaknesses: {e}")
             return json.dumps({"error": str(e)})
     
-    async def _get_metrics(self, parameters: Dict[str, Any]) -> str:
+    async def _get_metrics(self, student_id: str) -> str:
         if not self.graph_client:
             return json.dumps({
                 "metrics": [],
@@ -179,7 +192,7 @@ class PerformanceAnalysisTool(Tool):
             
             results = await self.graph_client.query_cypher(
                 cypher,
-                {"student_id": self.student_id}
+                {"student_id": student_id}
             )
             
             metrics = [
@@ -197,13 +210,13 @@ class PerformanceAnalysisTool(Tool):
             return json.dumps({
                 "metrics": metrics,
                 "count": len(metrics),
-                "student_id": self.student_id
+                    "student_id": student_id
             })
         except Exception as e:
             logger.error(f"[PerformanceAnalysisTool] Error getting metrics: {e}")
             return json.dumps({"error": str(e)})
     
-    async def _get_patterns(self, parameters: Dict[str, Any]) -> str:
+    async def _get_patterns(self, student_id: str) -> str:
         if not self.graph_client:
             return json.dumps({
                 "patterns": {},
@@ -211,8 +224,8 @@ class PerformanceAnalysisTool(Tool):
             })
         
         try:
-            strengths_result = await self._get_strengths({})
-            weaknesses_result = await self._get_weaknesses({})
+            strengths_result = await self._get_strengths(student_id)
+            weaknesses_result = await self._get_weaknesses(student_id)
             
             strengths_data = json.loads(strengths_result)
             weaknesses_data = json.loads(weaknesses_result)

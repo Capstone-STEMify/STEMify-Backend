@@ -1,5 +1,6 @@
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 import logging
+import json
 
 from app.core.agent.plan_solve_agent import PlanAndSolveInsightsAgent
 from app.core.tools.registry import ToolRegistry
@@ -113,33 +114,219 @@ Always explain which data and tools you used for your conclusions."""
         classroom_id: Optional[int],
         student_id: Optional[str],
         focus: Optional[str] = None,
+        force_mock: bool = False,
+        analysis_period_days: Optional[int] = 7,
+        lang: Optional[str] = "vi",
     ) -> Dict[str, Any]:
         """
-        High-level entrypoint for teacher to analyze a student.
+        High-level entrypoint for teacher to analyze a student or a classroom.
 
-        focus: optional extra hint, e.g. "conceptual understanding", "exam readiness".
+        Plan-and-solve pattern with performance constraints:
+        - Phase 1: LLM plans (single call)
+        - Phase 2: Code executes tools (snapshot, graph, patterns)
+        - Phase 3: LLM summarizes (single call)
         """
         if student_id and classroom_id:
-            query = (
+            question = (
                 f"Analyze student {student_id} in classroom {classroom_id} "
                 f"and provide a structured report for the teacher."
             )
         else:
-            query = "Analyze classroom learning progress and provide a structured report for the teacher."
+            question = "Analyze classroom learning progress and provide a structured report for the teacher."
 
         if focus:
-            query += f" Focus on: {focus}."
+            question += f" Focus on: {focus}."
 
-        result = await self.run(
-            query,
+        # Phase 1 – Planning (single LLM call)
+        plan: List[str] = await self._generate_plan(question)
+
+        # Phase 2 – Execute concrete tool pipeline (no extra LLM calls)
+        tool_results = await self._execute_analysis_tools(
             classroom_id=classroom_id,
             student_id=student_id,
+            force_mock=force_mock,
+            analysis_period_days=analysis_period_days,
         )
-        result["agent_type"] = "student_analysis"
-        result["teacher_id"] = self.teacher_id
-        result["classroom_id"] = classroom_id
-        result["student_id"] = student_id
 
-        return result
+        # Phase 3 – Summarize for teacher (single LLM call)
+        summary = await self._summarize_for_teacher(
+            question=question,
+            plan=plan,
+            tool_results=tool_results,
+            lang=lang,
+        )
+
+        return {
+            "answer": summary,
+            "path": "plan-solve",
+            "plan": plan,
+            "tool_results": tool_results,
+            "agent_type": "student_analysis",
+            "teacher_id": self.teacher_id,
+            "classroom_id": classroom_id,
+            "student_id": student_id,
+        }
+
+    async def _execute_analysis_tools(
+        self,
+        classroom_id: Optional[int],
+        student_id: Optional[str],
+        force_mock: bool,
+        analysis_period_days: Optional[int],
+    ) -> Dict[str, Any]:
+        """
+        Execute a fixed, efficient tool pipeline:
+        - student_data: overview + class_overview (snapshot-backed)
+        - performance_analysis: patterns for the student (if available)
+        - pattern_recognition: struggles/excels from graph (student/class)
+        """
+        results: Dict[str, Any] = {}
+
+        # 1) Student & class snapshot-backed data
+        student_data_tool = self.tool_registry.get_tool("student_data")
+        if student_data_tool and classroom_id is not None:
+            # Student-level overview (if student_id is provided)
+            if student_id:
+                try:
+                    student_overview_raw = await student_data_tool.run(
+                        {
+                            "action": "overview",
+                            "student_id": student_id,
+                            "classroom_id": classroom_id,
+                            "force_mock": force_mock,
+                            "analysis_period_days": analysis_period_days,
+                        }
+                    )
+                    results["student_overview"] = json.loads(student_overview_raw)
+                except Exception as exc:
+                    logger.warning(
+                        "[StudentAnalysisAgent] student_overview failed: %s", exc
+                    )
+
+            # Class-level overview
+            try:
+                class_overview_raw = await student_data_tool.run(
+                    {
+                        "action": "class_overview",
+                        "classroom_id": classroom_id,
+                        "force_mock": force_mock,
+                        "analysis_period_days": analysis_period_days,
+                    }
+                )
+                results["class_overview"] = json.loads(class_overview_raw)
+            except Exception as exc:
+                logger.warning(
+                    "[StudentAnalysisAgent] class_overview failed: %s", exc
+                )
+
+        # 2) Performance analysis (Neo4j patterns per student)
+        performance_tool = self.tool_registry.get_tool("performance_analysis")
+        if performance_tool and student_id:
+            try:
+                performance_raw = await performance_tool.run(
+                    {
+                        "action": "get_patterns",
+                        "student_id": student_id,
+                    }
+                )
+                results["performance_patterns"] = json.loads(performance_raw)
+            except Exception as exc:
+                logger.warning(
+                    "[StudentAnalysisAgent] performance_analysis failed: %s", exc
+                )
+
+        # 3) Pattern recognition (class-level and/or student-level)
+        pattern_tool = self.tool_registry.get_tool("pattern_recognition")
+        if pattern_tool:
+            # Student struggles/excels
+            if student_id:
+                try:
+                    struggles_raw = await pattern_tool.run(
+                        {
+                            "action": "struggles",
+                            "scope": "student",
+                            "student_id": student_id,
+                        }
+                    )
+                    excels_raw = await pattern_tool.run(
+                        {
+                            "action": "excels",
+                            "scope": "student",
+                            "student_id": student_id,
+                        }
+                    )
+                    results["pattern_student_struggles"] = json.loads(struggles_raw)
+                    results["pattern_student_excels"] = json.loads(excels_raw)
+                except Exception as exc:
+                    logger.warning(
+                        "[StudentAnalysisAgent] pattern_recognition (student) failed: %s",
+                        exc,
+                    )
+
+            # Class struggles/excels (if classroom_id is known)
+            if classroom_id is not None:
+                try:
+                    class_struggles_raw = await pattern_tool.run(
+                        {
+                            "action": "struggles",
+                            "scope": "class",
+                            "classroom_id": classroom_id,
+                        }
+                    )
+                    class_excels_raw = await pattern_tool.run(
+                        {
+                            "action": "excels",
+                            "scope": "class",
+                            "classroom_id": classroom_id,
+                        }
+                    )
+                    results["pattern_class_struggles"] = json.loads(
+                        class_struggles_raw
+                    )
+                    results["pattern_class_excels"] = json.loads(class_excels_raw)
+                except Exception as exc:
+                    logger.warning(
+                        "[StudentAnalysisAgent] pattern_recognition (class) failed: %s",
+                        exc,
+                    )
+
+        return results
+
+    async def _summarize_for_teacher(
+        self,
+        question: str,
+        plan: List[str],
+        tool_results: Dict[str, Any],
+        lang: Optional[str],
+    ) -> str:
+        """
+        Final LLM summarization step that turns structured data into a
+        teacher-friendly narrative.
+        """
+        try:
+            # Build a compact JSON context for the LLM
+            context_json = json.dumps(tool_results, ensure_ascii=False)
+        except Exception:
+            context_json = "{}"
+
+        lang_hint = lang or "vi"
+
+        prompt = (
+            f"{self.get_system_prompt()}\n\n"
+            f"Teacher question/context:\n{question}\n\n"
+            f"Planned steps:\n- " + "\n- ".join(plan or []) + "\n\n"
+            "You also have structured data from tools (JSON below). "
+            "Use it as the primary source of truth for metrics and patterns:\n\n"
+            f"{context_json}\n\n"
+            "TASK:\n"
+            f"- Write a concise, well-structured analysis for the teacher in language='{lang_hint}'.\n"
+            "- Include: current status, key strengths, key weaknesses, and 1–3 practical interventions.\n"
+            "- If a specific student is provided, focus on that student but reference class context when helpful.\n"
+            "- Do NOT repeat the raw JSON; summarize it into natural language.\n"
+        )
+
+        messages = [{"role": "user", "content": prompt}]
+        response = await self.llm.generate(messages, use_remote=self.use_remote)
+        return response.content if hasattr(response, "content") else str(response)
 
 
