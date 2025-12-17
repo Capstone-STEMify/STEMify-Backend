@@ -27,6 +27,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationsWithAccessByUs
             List<string> organizationUserIds = [];
             if (Guid.TryParse(request.UserId, out var userId))
             {
+                // get organization users with active status
                 var orgUsers = await _grpcUserClient.GetOrganizationUsersByUserIdAsync(
                     userId,
                     cancellationToken);
@@ -46,13 +47,18 @@ namespace Order.Application.Queries.Organizations.GetOrganizationsWithAccessByUs
                 };
             }
 
+            // get license active
             var spec = new LicenseAssignmentsByUserSpecification(organizationUserIds, null, Domain.Enums.LicenseAssignmentStatus.Active);
-            var activeLicenses = await _unitOfWork.LicenseAssignments.GetAllAsync(spec, cancellationToken);
+            // filter license belong to active subscription
+            var activeLicenses = (await _unitOfWork.LicenseAssignments.GetAllAsync(spec, cancellationToken))
+                                .Where(l => l.OrganizationSubscriptionOrder?.Status == Domain.Enums.OrganizationSubscriptionOrderStatus.Active)
+                                .ToList();
 
             var response = new GrpcOrganizationsWithAccessResponse();
             var grouped = activeLicenses
             .GroupBy(l => l.OrganizationSubscriptionOrder.Organization)
             .ToList();
+
             foreach (var group in grouped)
             {
                 var org = group.Key;
