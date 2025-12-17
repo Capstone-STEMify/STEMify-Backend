@@ -1,4 +1,4 @@
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 import logging
 
 from app.features.teacher.student_analysis_agent import StudentAnalysisAgent
@@ -16,6 +16,10 @@ from app.core.tools.sentiment_analysis_tool import SentimentAnalysisTool
 from app.core.snapshot.classroom_snapshot_store import (
     ClassroomSnapshotStore,
     ClassroomSnapshotUpdater,
+)
+from app.features.recommendations.models import (
+    InterventionResponse,
+    StudentOverview,
 )
 from app.infrastructure.config.settings import settings
 
@@ -73,7 +77,7 @@ class TeacherService:
         force_mock: bool = False,
         analysis_period_days: Optional[int] = 7,
         lang: Optional[str] = "vi",
-    ) -> Dict[str, Any]:
+    ) -> InterventionResponse:
         """
         Run StudentAnalysisAgent for a given student.
         """
@@ -129,14 +133,10 @@ class TeacherService:
         except Exception as e:
             logger.warning("[TeacherService] Failed to store student analysis: %s", e)
 
-        result.setdefault("metadata", {})
-        result["metadata"]["context_bundle"] = {
-            "total_tokens": context_bundle.total_tokens,
-            "token_budget": context_bundle.token_budget,
-            "items_count": len(context_bundle.items),
-        }
+        # Map agent result to InterventionResponse schema used by FE
+        intervention = self._map_student_analysis_to_intervention_response(result)
 
-        return result
+        return intervention
 
 
     async def auto_grade(
@@ -207,5 +207,99 @@ class TeacherService:
         }
 
         return result
+
+    def _map_student_analysis_to_intervention_response(
+        self, result: Dict[str, Any]
+    ) -> InterventionResponse:
+        """
+        Map StudentAnalysisAgent output into InterventionResponse so that
+        /teacher/student-analysis is compatible with the existing FE contract
+        of /recommendations/analyze-progress.
+
+        Note: Currently optimized for the single-student case. When no
+        student_id is provided, the students list may be empty but the
+        classroom-level overview and insights are still returned.
+        """
+        # Extract basic fields
+        answer: str = str(result.get("answer", "") or "").strip()
+        tool_results: Dict[str, Any] = result.get("tool_results") or {}
+        student_id: Optional[str] = result.get("student_id")
+
+        student_overview: Dict[str, Any] = tool_results.get("student_overview") or {}
+        class_overview: Dict[str, Any] = tool_results.get("class_overview") or {}
+
+        # Simple sentence split for overview / insights
+        overview_sentence = answer
+        remaining_insights = ""
+        if "." in answer:
+            first, *rest = answer.split(".", 1)
+            overview_sentence = (first or "").strip()
+            remaining_insights = (rest[0] or "").strip() if rest else ""
+
+        if overview_sentence:
+            overview_text = overview_sentence + "." if not overview_sentence.endswith(".") else overview_sentence
+        else:
+            overview_text = "Không có phân tích chi tiết."
+
+        ai_insights_text = remaining_insights or overview_text
+
+        # Build per-student overview if student_id is present
+        students: List[StudentOverview] = []
+
+        if student_id:
+            sid = str(student_id)
+
+            def _safe_float(val: Any, default: float = 0.0) -> float:
+                try:
+                    return float(val)
+                except Exception:
+                    return default
+
+            completion_rate = _safe_float(student_overview.get("completion_rate", 0.0))
+            average_score = _safe_float(student_overview.get("average_score", 0.0))
+            engagement_score = _safe_float(
+                student_overview.get("engagement_score", completion_rate)
+            )
+
+            # Prefer completion rate as primary progress metric; fallback to average score
+            progress_percent = (
+                completion_rate * 100.0 if completion_rate > 0.0 else average_score
+            )
+
+            # Simple status classification aligned with recommendations behavior
+            if progress_percent < 50.0 or engagement_score < 0.3:
+                current_status = "AtRisk"
+            elif progress_percent < 70.0:
+                current_status = "NeedsSupport"
+            elif progress_percent < 90.0:
+                current_status = "Good"
+            else:
+                current_status = "Excellent"
+
+            status_text = (
+                f"Học sinh hiện đạt khoảng {progress_percent:.1f}% tiến độ, "
+                f"mức độ tham gia (engagement) khoảng {engagement_score:.2f}. "
+                f"Trạng thái tổng thể: {current_status}."
+            )
+
+            # Reuse the high-level overview sentence as a short intervention summary
+            intervention_text = overview_text
+
+            students.append(
+                StudentOverview(
+                    studentId=sid,
+                    progressPercent=progress_percent,
+                    currentStatus=current_status,
+                    statusText=status_text,
+                    currentSection=None,
+                    interventionText=intervention_text,
+                )
+            )
+
+        return InterventionResponse(
+            overviewText=overview_text,
+            students=students,
+            aiInsightsText=ai_insights_text,
+        )
 
 

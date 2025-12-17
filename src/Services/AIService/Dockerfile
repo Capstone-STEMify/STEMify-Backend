@@ -47,7 +47,10 @@ RUN --mount=type=cache,target=/root/.cache/pip \
         pydantic-settings>=2.6.0 \
         python-dotenv==1.0.1 \
         structlog==24.2.0 \
-        aiofiles==24.1.0 && \
+        aiofiles==24.1.0 \
+        aiosqlite==0.22.0 \
+        psycopg[binary]==3.3.2 \
+        psycopg-pool==3.3.0 && \
     echo "=== Base dependencies installed successfully ==="
 
 # Install torch CPU-only version to avoid CUDA dependencies (saves ~600MB)
