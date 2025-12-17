@@ -1,7 +1,4 @@
-"""
-Episodic Memory
-SQLite (metadata) + Qdrant (vectors) for events and experiences
-"""
+
 
 from typing import Dict, Any, List, Optional
 import aiosqlite
@@ -158,9 +155,9 @@ class EpisodicMemory:
         # Store embedding in Qdrant (if available)
         if self.vector_store:
             try:
-                from app.core.embedding.pipeline import EmbeddingPipeline
-                embedding_pipeline = EmbeddingPipeline()
-                embedding = embedding_pipeline.model.encode([content])[0].tolist()
+                from app.core.embedding.pipeline import get_embedding_pipeline
+                embedding_pipeline = get_embedding_pipeline()
+                embedding = embedding_pipeline.encode([content])[0].tolist()
                 
                 await self.vector_store.upsert(
                     id=memory_id,
@@ -203,9 +200,9 @@ class EpisodicMemory:
         # Try vector search first (if available)
         if self.vector_store:
             try:
-                from app.core.embedding.pipeline import EmbeddingPipeline
-                embedding_pipeline = EmbeddingPipeline()
-                query_embedding = embedding_pipeline.model.encode([query])[0].tolist()
+                from app.core.embedding.pipeline import get_embedding_pipeline
+                embedding_pipeline = get_embedding_pipeline()
+                query_embedding = embedding_pipeline.encode([query])[0].tolist()
                 
                 filters = {}
                 if user_id:

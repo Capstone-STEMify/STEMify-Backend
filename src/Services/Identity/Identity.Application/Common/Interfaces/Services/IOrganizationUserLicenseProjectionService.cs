@@ -17,6 +17,10 @@ public interface IOrganizationUserLicenseProjectionService
     Task ApplyLicenseRevokedAsync(
         int licenseAssignmentId,
         CancellationToken cancellationToken = default);
+
+    Task HardDeleteLicenseAssignmentAsync(
+        int licenseAssignmentId,
+        CancellationToken cancellationToken = default);
 }
 
 

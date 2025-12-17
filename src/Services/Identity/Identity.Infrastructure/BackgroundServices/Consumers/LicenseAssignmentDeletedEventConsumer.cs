@@ -24,7 +24,7 @@ public class LicenseAssignmentDeletedEventConsumer : IConsumer<LicenseAssignment
 
         try
         {
-            await _licenseProjectionService.ApplyLicenseRevokedAsync(
+            await _licenseProjectionService.HardDeleteLicenseAssignmentAsync(
                 @event.LicenseAssignmentId,
                 context.CancellationToken);
         }

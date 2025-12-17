@@ -162,9 +162,9 @@ class AgentResponseCache:
             return None
         
         try:
-            from app.core.embedding.pipeline import EmbeddingPipeline
-            embedding_pipeline = EmbeddingPipeline()
-            embedding = embedding_pipeline.model.encode([query])[0]
+            from app.core.embedding.pipeline import get_embedding_pipeline
+            embedding_pipeline = get_embedding_pipeline()
+            embedding = embedding_pipeline.encode([query])[0]
             return embedding.tolist()
         except Exception as e:
             logger.warning(f"[AgentCache] Failed to generate embedding: {e}")

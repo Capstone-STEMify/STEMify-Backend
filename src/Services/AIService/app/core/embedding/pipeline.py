@@ -1,24 +1,48 @@
-"""
-Embedding Pipeline
-Generate embeddings with confidence scores and provenance tracking
-"""
+
 
 from typing import List, Dict, Any, Optional
 import numpy as np
 from sentence_transformers import SentenceTransformer
 import logging
+import threading
 
 from app.infrastructure.config.settings import settings
 
 logger = logging.getLogger(__name__)
+
+# Singleton instance 
+_embedding_pipeline_instance: Optional["EmbeddingPipeline"] = None
+_embedding_pipeline_lock = threading.Lock()
+
+
+def get_embedding_pipeline() -> "EmbeddingPipeline":
+   
+    global _embedding_pipeline_instance
+    if _embedding_pipeline_instance is None:
+        with _embedding_pipeline_lock:
+            # Double-check locking pattern
+            if _embedding_pipeline_instance is None:
+                _embedding_pipeline_instance = EmbeddingPipeline()
+                logger.info("Created singleton EmbeddingPipeline instance")
+    return _embedding_pipeline_instance
 
 
 class EmbeddingPipeline:
     """Generate embeddings with confidence scores"""
     
     def __init__(self):
+        logger.info(f"Loading embedding model: {settings.EMBEDDING_MODEL}...")
         self.model = SentenceTransformer(settings.EMBEDDING_MODEL, device=settings.EMBEDDING_DEVICE)
         logger.info(f"Loaded embedding model: {settings.EMBEDDING_MODEL}")
+    
+    def encode(self, texts: List[str], **kwargs) -> np.ndarray:
+       
+        return self.model.encode(
+            texts,
+            batch_size=kwargs.get("batch_size", settings.EMBEDDING_BATCH_SIZE),
+            show_progress_bar=kwargs.get("show_progress_bar", False),
+            convert_to_numpy=True
+        )
     
     def generate_embeddings(
         self,
