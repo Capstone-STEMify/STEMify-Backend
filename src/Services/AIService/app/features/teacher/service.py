@@ -107,6 +107,9 @@ class TeacherService:
             classroom_id=classroom_id,
             student_id=student_id,
             focus=query,
+            force_mock=force_mock,
+            analysis_period_days=analysis_period_days,
+            lang=lang,
         )
 
         # Store episodic trace

@@ -16,14 +16,6 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class ClassroomEvent:
-    """
-    Lightweight representation of a classroom-related event that may
-    impact the learning snapshot.
-
-    This is intentionally generic so it can be wired to different
-    event buses (Kafka, RabbitMQ, gRPC streams, etc.) later.
-    """
-
     type: str
     classroom_id: int
     student_id: Optional[str] = None
@@ -31,16 +23,6 @@ class ClassroomEvent:
 
 
 class ClassroomSnapshotEventHandler:
-    """
-    Event-driven handler that keeps ClassroomSnapshotStore up to date.
-
-    Strategy (simple version):
-    - For high-frequency events (e.g., assignment graded, quiz completed),
-      prefer incremental updates via `update_with_delta` when possible.
-    - Fallback to full snapshot refresh, but the per-classroom cooldown
-      in ClassroomSnapshotStore ensures we don't overload gRPC.
-    """
-
     def __init__(
         self,
         snapshot_store: ClassroomSnapshotStore,
