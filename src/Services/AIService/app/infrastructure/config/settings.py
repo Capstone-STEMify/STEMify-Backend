@@ -47,8 +47,8 @@ class Settings(BaseSettings):
     RESOURCE_GRPC_CERT_PATH: Optional[str] = None
     RESOURCE_GRPC_OVERRIDE_AUTHORITY: Optional[str] = "localhost"
     
-    CLASSROOM_GRPC_ENDPOINT: Optional[str] = "localhost:7001"
-    CLASSROOM_GRPC_USE_TLS: bool = True
+    CLASSROOM_GRPC_ENDPOINT: Optional[str] = "localhost:5081"
+    CLASSROOM_GRPC_USE_TLS: bool = False
     CLASSROOM_GRPC_CERT_PATH: Optional[str] = None
     CLASSROOM_GRPC_OVERRIDE_AUTHORITY: Optional[str] = "localhost"
 
@@ -214,7 +214,7 @@ CONSTRAINTS:
     STUDENT_AGENTS_USE_REMOTE: bool = os.getenv("STUDENT_AGENTS_USE_REMOTE", "true").lower() == "true"
     
     # Teacher Features
-    TEACHER_AGENTS_USE_REMOTE: bool = os.getenv("TEACHER_AGENTS_USE_REMOTE", "false").lower() == "true"
+    TEACHER_AGENTS_USE_REMOTE: bool = os.getenv("TEACHER_AGENTS_USE_REMOTE", "true").lower() == "true"
     
     # Staff Features
     ENABLE_STAFF_FEATURES: bool = os.getenv("ENABLE_STAFF_FEATURES", "true").lower() == "true"

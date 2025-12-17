@@ -9,7 +9,7 @@ from app.features.recommendations.models import InterventionResponse
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/v1/teacher", tags=["teacher"])
+router = APIRouter(prefix="/teacher", tags=["teacher"])
 
 
 class StudentAnalysisRequest(BaseModel):

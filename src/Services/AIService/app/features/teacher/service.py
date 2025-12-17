@@ -116,10 +116,23 @@ class TeacherService:
             lang=lang,
         )
 
+        classroom_data = None
+        if classroom_id:
+            try:
+                classroom_data = await self.classroom_repository.get_classroom_data(
+                    classroom_id=classroom_id,
+                    student_id=None,  # Get all students regardless of student_id
+                    analysis_period_days=analysis_period_days,
+                )
+            except Exception as e:
+                logger.warning(
+                    "[TeacherService] Failed to get classroom data: %s", e
+                )
+
         # Store episodic trace
         try:
             await self.memory_manager.add_memory(
-                content=f"Teacher analysis run for student {student_id}",
+                content=f"Teacher analysis run for student {student_id or 'all students'}",
                 memory_type="episodic",
                 metadata={
                     "type": "teacher_student_analysis",
@@ -133,8 +146,10 @@ class TeacherService:
         except Exception as e:
             logger.warning("[TeacherService] Failed to store student analysis: %s", e)
 
-        # Map agent result to InterventionResponse schema used by FE
-        intervention = self._map_student_analysis_to_intervention_response(result)
+      
+        intervention = self._map_student_analysis_to_intervention_response(
+            result, classroom_data=classroom_data
+        )
 
         return intervention
 
@@ -209,21 +224,21 @@ class TeacherService:
         return result
 
     def _map_student_analysis_to_intervention_response(
-        self, result: Dict[str, Any]
+        self, result: Dict[str, Any], classroom_data: Optional[Dict[str, Any]] = None
     ) -> InterventionResponse:
         """
         Map StudentAnalysisAgent output into InterventionResponse so that
         /teacher/student-analysis is compatible with the existing FE contract
         of /recommendations/analyze-progress.
 
-        Note: Currently optimized for the single-student case. When no
-        student_id is provided, the students list may be empty but the
-        classroom-level overview and insights are still returned.
+        When no student_id is provided, analyzes all students in the classroom
+        and returns a list of StudentOverview for each student.
         """
         # Extract basic fields
         answer: str = str(result.get("answer", "") or "").strip()
         tool_results: Dict[str, Any] = result.get("tool_results") or {}
         student_id: Optional[str] = result.get("student_id")
+        classroom_id: Optional[int] = result.get("classroom_id")
 
         student_overview: Dict[str, Any] = tool_results.get("student_overview") or {}
         class_overview: Dict[str, Any] = tool_results.get("class_overview") or {}
@@ -243,22 +258,23 @@ class TeacherService:
 
         ai_insights_text = remaining_insights or overview_text
 
-        # Build per-student overview if student_id is present
-        students: List[StudentOverview] = []
+        # Helper function for safe float conversion
+        def _safe_float(val: Any, default: float = 0.0) -> float:
+            try:
+                return float(val)
+            except Exception:
+                return default
 
-        if student_id:
-            sid = str(student_id)
-
-            def _safe_float(val: Any, default: float = 0.0) -> float:
-                try:
-                    return float(val)
-                except Exception:
-                    return default
-
-            completion_rate = _safe_float(student_overview.get("completion_rate", 0.0))
-            average_score = _safe_float(student_overview.get("average_score", 0.0))
+        # Helper function to create StudentOverview from student data
+        def _create_student_overview(
+            sid: str,
+            student_data: Dict[str, Any],
+            use_overview_text: bool = False
+        ) -> StudentOverview:
+            completion_rate = _safe_float(student_data.get("completion_rate", 0.0))
+            average_score = _safe_float(student_data.get("average_score", 0.0))
             engagement_score = _safe_float(
-                student_overview.get("engagement_score", completion_rate)
+                student_data.get("engagement_score", completion_rate)
             )
 
             # Prefer completion rate as primary progress metric; fallback to average score
@@ -282,19 +298,107 @@ class TeacherService:
                 f"Trạng thái tổng thể: {current_status}."
             )
 
-            # Reuse the high-level overview sentence as a short intervention summary
-            intervention_text = overview_text
-
-            students.append(
-                StudentOverview(
-                    studentId=sid,
-                    progressPercent=progress_percent,
-                    currentStatus=current_status,
-                    statusText=status_text,
-                    currentSection=None,
-                    interventionText=intervention_text,
+            # Use overview_text for single student, or generate generic for multiple students
+            if use_overview_text:
+                intervention_text = overview_text
+            else:
+                student_name = student_data.get("student_name", sid)
+                intervention_text = (
+                    f"Học sinh {student_name} đang ở mức {current_status}. "
+                    f"Tiến độ: {progress_percent:.1f}%."
                 )
+
+            return StudentOverview(
+                studentId=sid,
+                progressPercent=progress_percent,
+                currentStatus=current_status,
+                statusText=status_text,
+                currentSection=None,
+                interventionText=intervention_text,
             )
+
+        # Build per-student overview
+        students: List[StudentOverview] = []
+
+        if student_id:
+            # Single student analysis
+            sid = str(student_id)
+            
+            # Try to get student name from classroom_data if available
+            student_name = None
+            if classroom_data:
+                all_students = classroom_data.get("students", [])
+                student_info = next(
+                    (s for s in all_students if str(s.get("student_id", "")) == sid),
+                    None
+                )
+                if student_info:
+                    student_name = student_info.get("student_name")
+            
+            student_data = {
+                "completion_rate": student_overview.get("completion_rate", 0.0),
+                "average_score": student_overview.get("average_score", 0.0),
+                "engagement_score": student_overview.get("engagement_score"),
+                "student_name": student_name,
+            }
+            students.append(_create_student_overview(sid, student_data, use_overview_text=True))
+        elif classroom_data:
+            # Multiple students analysis - analyze all students from classroom data
+            all_students = classroom_data.get("students", [])
+            
+            if not all_students:
+                logger.warning(
+                    "[TeacherService] No students found in classroom data for classroom_id=%s",
+                    classroom_id
+                )
+            else:
+                # Get engagement metrics if available
+                engagement_metrics = {}
+                time_metrics = classroom_data.get("time_metrics", {})
+                engagement_list = time_metrics.get("engagement_metrics", [])
+                for em in engagement_list:
+                    em_student_id = em.get("student_id")
+                    if em_student_id:
+                        engagement_metrics[str(em_student_id)] = em
+                
+                # Create StudentOverview for each student
+                for student in all_students:
+                    sid = str(student.get("student_id", ""))
+                    if not sid:
+                        continue
+                    
+                    # Get engagement metrics for this student
+                    em = engagement_metrics.get(sid, {})
+                    
+                    # Calculate completion rate from student data
+                    # Try multiple sources for student metrics
+                    completion_rate = (
+                        _safe_float(em.get("completion_rate"))
+                        or _safe_float(student.get("completion_rate"))
+                        or 0.0
+                    )
+                    
+                    average_score = (
+                        _safe_float(student.get("average_score"))
+                        or _safe_float(em.get("average_score"))
+                        or 0.0
+                    )
+                    
+                    engagement_score = (
+                        _safe_float(em.get("engagement_score"))
+                        or _safe_float(student.get("engagement_score"))
+                        or completion_rate
+                    )
+                    
+                    student_data = {
+                        "student_id": sid,
+                        "student_name": student.get("student_name", sid),
+                        "completion_rate": completion_rate,
+                        "average_score": average_score,
+                        "engagement_score": engagement_score,
+                    }
+                    
+                    students.append(_create_student_overview(sid, student_data, use_overview_text=False))
 
         return InterventionResponse(
             overviewText=overview_text,

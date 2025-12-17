@@ -12,5 +12,7 @@ public record CreateGroupWithStudentsCommand : IRequest<GroupDto>
     public string? Description { get; init; }
     public Guid CreatedByUserId { get; init; }
     public List<Guid> StudentIds { get; init; } = new();
+    public int? SubscriptionOrderId { get; init; }
+    public string LicenseType { get; init; } = "Student";
 }
 

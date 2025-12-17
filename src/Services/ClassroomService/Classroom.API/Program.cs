@@ -59,7 +59,47 @@ builder.WebHost.ConfigureKestrel(options =>
     }
     else
     {
-        // Enable HTTP/2 for gRPC without TLS for development
+        //// Development mode: Use separate ports for HTTP and gRPC like production
+        //var httpPort = builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+        //    ?? builder.Configuration.GetValue<int?>("PORT")
+        //    ?? 5001;
+
+        //var grpcPort = builder.Configuration.GetValue<int?>("GRPC_PORT") ?? 5081;
+
+        //// Port for HTTP/1.1 + HTTP/2 (REST API, JSON transcoding from gateway)
+        //options.ListenAnyIP(
+        //    httpPort,
+        //    listenOptions =>
+        //    {
+        //        listenOptions.Protocols = Microsoft
+        //            .AspNetCore
+        //            .Server
+        //            .Kestrel
+        //            .Core
+        //            .HttpProtocols
+        //            .Http1AndHttp2;
+        //        listenOptions.UseConnectionLogging();
+        //    }
+        //);
+
+        //// Dedicated port for gRPC (HTTP/2 only) - internal service-to-service calls
+        //options.ListenAnyIP(
+        //    grpcPort,
+        //    listenOptions =>
+        //    {
+        //        listenOptions.Protocols = Microsoft
+        //            .AspNetCore
+        //            .Server
+        //            .Kestrel
+        //            .Core
+        //            .HttpProtocols
+        //            .Http2;
+        //        listenOptions.UseConnectionLogging();
+        //    }
+        //);
+
+       // Enable HTTP/ 2 for gRPC without TLS for development
+
         options.ConfigureEndpointDefaults(endpointOptions =>
         {
             endpointOptions.Protocols = Microsoft

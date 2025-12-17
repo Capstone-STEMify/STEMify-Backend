@@ -8,7 +8,7 @@ from app.features.student.service import StudentService
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/v1/student", tags=["student"])
+router = APIRouter(prefix="/student", tags=["student"])
 
 
 class LearningAdviceRequest(BaseModel):

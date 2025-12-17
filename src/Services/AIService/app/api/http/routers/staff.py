@@ -8,7 +8,7 @@ from app.features.staff.service import StaffService
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/v1/staff", tags=["staff"])
+router = APIRouter(prefix="/staff", tags=["staff"])
 
 
 class GenerateCourseRequest(BaseModel):

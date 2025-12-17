@@ -1,7 +1,4 @@
-"""
-Episodic Memory
-SQLite (metadata) + Qdrant (vectors) for events and experiences
-"""
+
 
 from typing import Dict, Any, List, Optional
 import aiosqlite
