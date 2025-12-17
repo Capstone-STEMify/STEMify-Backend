@@ -3,9 +3,11 @@ using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Domain.Entities;
 using DnsClient.Internal;
+using Google.Protobuf;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Shared.Protos.Classroom;
+using Shared.Protos.Order;
 
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 {
@@ -73,13 +75,13 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
                     throw new ArgumentException($"Nhóm học sinh '{group.GroupName}' đã được gán vào khóa học '{course.Title}'. Vui lòng chọn nhóm khác.");
                 }
 
+                List<Guid> teacherIdsToAssign = new();
+                List<string> studentIdsToAssign = new();
                 // Validate teacher license
                 if (!subscription.LicenseAssignmentUserIds.Contains(group.TeacherId.ToString()))
                 {
                     _logger.LogInformation($"Teacher {group.TeacherId} does not have license in subscription");
-                    throw new ArgumentException(
-                        $"Giáo viên này chưa được cấp license trong gói đăng ký hiện tại."
-                    );
+                    teacherIdsToAssign.Add(group.TeacherId);
                 }
 
                 // Validate student license
@@ -88,8 +90,46 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
                     if (!subscription.LicenseAssignmentUserIds.Contains(studentId))
                     {
                         _logger.LogInformation($"Student {studentId} does not have license in subscription");
-                        throw new ArgumentException($"Có học sinh chưa được cấp license trong gói đăng ký hiện tại.");
+                        studentIdsToAssign.Add(studentId);
                     }
+                }
+
+                // Create license assignments if needed
+                if (teacherIdsToAssign.Count > 0 || studentIdsToAssign.Count > 0)
+                {
+                    if(subscription.MaxStudentSeats - subscription.CurrentStudentSeats < studentIdsToAssign.Count)
+                    {
+                        _logger.LogWarning("Not enough student seats in subscription");
+                        throw new ArgumentException("Số lượng học sinh vượt quá số lượng ghế học sinh còn lại trong gói đăng ký.");
+                    }
+                    if(subscription.MaxTeacherSeats - subscription.CurrentTeacherSeats < teacherIdsToAssign.Count)
+                    {
+                        _logger.LogWarning("Not enough teacher seats in subscription");
+                        throw new ArgumentException("Số lượng giáo viên vượt quá số lượng ghế giáo viên còn lại trong gói đăng ký.");
+                    }
+                    var licenseAssignmentsRequest = new CreateLicenseAssignmentsRequest();
+                    foreach(var teacherId in teacherIdsToAssign)
+                    {
+                        var licenseAssignmentModel = new CreateLicenseAssignmentRequest
+                        {
+                            OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
+                            UserEmail = teacherId.ToString(),
+                            Type = "Teacher"
+                        };
+                        licenseAssignmentsRequest.LicenseAssignments.Add(licenseAssignmentModel);
+                    }
+                    foreach (var studentId in studentIdsToAssign)
+                    {
+                        var licenseAssignmentModel = new CreateLicenseAssignmentRequest
+                        {
+                            OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
+                            UserEmail = studentId.ToString(),
+                            Type = "Student"
+                        };
+                        licenseAssignmentsRequest.LicenseAssignments.Add(licenseAssignmentModel);
+                    }
+                    var licenseResponse = await _grpcOrderClient.CreateLicenseAssignmentAssignmentsAsync(licenseAssignmentsRequest);
+                    _logger.LogInformation($"Created {licenseResponse.LicenseAssignments.Count} license assignments for classroom creation.");
                 }
 
                 // Build Classroom per group
