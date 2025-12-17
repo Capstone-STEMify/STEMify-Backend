@@ -70,7 +70,8 @@ class OpenAIProvider(BaseLLMProvider):
         try:
             # Convert messages to OpenAI format
             openai_messages = [
-                {"role": msg.role, "content": msg.content}
+                {"role": msg.get("role") if isinstance(msg, dict) else msg.role, 
+                 "content": msg.get("content") if isinstance(msg, dict) else msg.content}
                 for msg in messages
             ]
             
@@ -134,7 +135,8 @@ class OpenAIProvider(BaseLLMProvider):
         """
         try:
             openai_messages = [
-                {"role": msg.role, "content": msg.content}
+                {"role": msg.get("role") if isinstance(msg, dict) else msg.role, 
+                 "content": msg.get("content") if isinstance(msg, dict) else msg.content}
                 for msg in messages
             ]
             

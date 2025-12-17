@@ -26,7 +26,8 @@ class Agent(ABC):
         name: str,
         llm: LLMClient,
         tool_registry: Optional[ToolRegistry] = None,
-        system_prompt: Optional[str] = None
+        system_prompt: Optional[str] = None,
+        use_remote: bool = False
     ):
         """
         Initialize agent
@@ -36,14 +37,16 @@ class Agent(ABC):
             llm: LLM client instance
             tool_registry: Tool registry (optional, creates new if None)
             system_prompt: System prompt for the agent
+            use_remote: Whether to use remote LLM provider (default: False for local)
         """
         self.name = name
         self.llm = llm
         self.tool_registry = tool_registry or ToolRegistry()
         self.system_prompt = system_prompt
+        self.use_remote = use_remote
         self.history: List[Dict[str, str]] = []
         
-        logger.info(f"Agent '{self.name}' initialized")
+        logger.info(f"Agent '{self.name}' initialized (remote={use_remote})")
     
     @abstractmethod
     async def run(self, query: str, **kwargs) -> Dict[str, Any]:

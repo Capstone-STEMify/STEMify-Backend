@@ -11,7 +11,7 @@ from app.core.tools.graph_reasoning_tool import GraphReasoningTool
 from app.core.data.classroom_repository import ClassroomRepository
 from app.core.graph.client import GraphClient
 from app.core.memory.memory_manager import MemoryManager
-from app.core.rag.graph_reasoning import GraphReasoningOrchestrator
+from app.core.reasoning.orchestrator import GraphReasoningOrchestrator
 from app.core.llm.client import LLMClient
 
 logger = logging.getLogger(__name__)
@@ -37,6 +37,7 @@ class StudentAnalysisAgent(PlanAndSolveInsightsAgent):
         graph_client: GraphClient,
         memory_manager: MemoryManager,
         graph_reasoning_orchestrator: Optional[GraphReasoningOrchestrator] = None,
+        use_remote: bool = False,
     ):
         system_prompt = f"""You are an expert educational analyst assisting teacher {teacher_id}.
 
@@ -55,6 +56,7 @@ Always explain which data and tools you used for your conclusions."""
             name=f"StudentAnalysisAgent_{teacher_id}",
             llm=llm,
             system_prompt=system_prompt,
+            use_remote=use_remote,
         )
 
         tool_registry = ToolRegistry()

@@ -49,9 +49,10 @@ Output only the answer for the current step:
         name: str = "PlanAndSolveInsightsAgent",
         llm=None,
         tool_registry=None,
-        system_prompt=None
+        system_prompt=None,
+        use_remote: bool = False
     ):
-        super().__init__(name, llm, tool_registry, system_prompt)
+        super().__init__(name, llm, tool_registry, system_prompt, use_remote)
     
     async def run(self, query: str, **kwargs) -> Dict[str, Any]:
         """Run Plan-and-Solve"""
@@ -85,7 +86,7 @@ Output only the answer for the current step:
         """Generate action plan"""
         prompt = self.PLANNER_PROMPT.format(question=question)
         messages: List[LLMMessage] = [{"role": "user", "content": prompt}]
-        response = await self.llm.generate(messages)
+        response = await self.llm.generate(messages, use_remote=self.use_remote)
         response_text = response.content if hasattr(response, 'content') else str(response)
         
         # Parse Python list
@@ -118,7 +119,7 @@ Output only the answer for the current step:
             current_step=current_step
         )
         messages: List[LLMMessage] = [{"role": "user", "content": prompt}]
-        response = await self.llm.generate(messages)
+        response = await self.llm.generate(messages, use_remote=self.use_remote)
         return response.content if hasattr(response, 'content') else str(response)
 
 

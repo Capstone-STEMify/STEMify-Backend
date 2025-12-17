@@ -12,6 +12,7 @@ from app.core.graph.client import GraphClient
 from app.core.rag.hybrid_retriever import HybridRetriever
 from app.core.cache.agent_cache import AgentResponseCache
 from app.core.tools.sentiment_analysis_tool import SentimentAnalysisTool
+from app.infrastructure.config.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +66,8 @@ class StudentService:
                 graph_client=self.graph_client,
                 hybrid_retriever=self.hybrid_retriever,
                 memory_manager=self.memory_manager,
-                sentiment_tool=self.sentiment_tool
+                sentiment_tool=self.sentiment_tool,
+                use_remote=settings.STUDENT_AGENTS_USE_REMOTE
             )
             
             # Build context
@@ -138,7 +140,8 @@ class StudentService:
                 hybrid_retriever=self.hybrid_retriever,
                 memory_manager=self.memory_manager,
                 agent_cache=self.agent_cache,
-                sentiment_tool=self.sentiment_tool
+                sentiment_tool=self.sentiment_tool,
+                use_remote=settings.STUDENT_AGENTS_USE_REMOTE
             )
             
             # Build context (with session reuse)

@@ -210,7 +210,15 @@ CONSTRAINTS:
     
     # Student Features
     ENABLE_STUDENT_FEATURES: bool = os.getenv("ENABLE_STUDENT_FEATURES", "true").lower() == "true"
-    ENABLE_SENTIMENT_ANALYSIS: bool = os.getenv("ENABLE_SENTIMENT_ANALYSIS", "false").lower() == "true"
+    ENABLE_SENTIMENT_ANALYSIS: bool = os.getenv("ENABLE_SENTIMENT_ANALYSIS", "true").lower() == "true"
+    STUDENT_AGENTS_USE_REMOTE: bool = os.getenv("STUDENT_AGENTS_USE_REMOTE", "true").lower() == "true"
+    
+    # Teacher Features
+    TEACHER_AGENTS_USE_REMOTE: bool = os.getenv("TEACHER_AGENTS_USE_REMOTE", "false").lower() == "true"
+    
+    # Staff Features
+    ENABLE_STAFF_FEATURES: bool = os.getenv("ENABLE_STAFF_FEATURES", "true").lower() == "true"
+    STAFF_AGENTS_USE_REMOTE: bool = os.getenv("STAFF_AGENTS_USE_REMOTE", "false").lower() == "true"
     
     # Document Processing
     CHUNK_SIZE: int = 1000

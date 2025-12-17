@@ -7,9 +7,8 @@ logger = logging.getLogger(__name__)
 
 class Tool(ABC):
     """
-    Base tool class - MCP-compatible
+    Base tool class
     
-    All tools must inherit from this class and implement the run() method.
     Tools are used by agents to perform specific actions (e.g., graph reasoning, vector search).
     """
     

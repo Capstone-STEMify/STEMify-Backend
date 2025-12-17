@@ -11,8 +11,9 @@ from app.core.llm.client import LLMClient
 from app.core.data.classroom_repository import ClassroomRepository
 from app.core.data.lesson_repository import LessonRepository
 from app.core.graph.client import GraphClient
-from app.core.rag.graph_reasoning import GraphReasoningOrchestrator
+from app.core.reasoning.orchestrator import GraphReasoningOrchestrator
 from app.core.tools.sentiment_analysis_tool import SentimentAnalysisTool
+from app.infrastructure.config.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -77,6 +78,7 @@ class TeacherService:
             graph_client=self.graph_client,
             memory_manager=self.memory_manager,
             graph_reasoning_orchestrator=self.graph_reasoning_orchestrator,
+            use_remote=settings.TEACHER_AGENTS_USE_REMOTE,
         )
 
         # Build context bundle (for budgeting + future reuse)
@@ -142,6 +144,7 @@ class TeacherService:
             classroom_repository=self.classroom_repository,
             graph_client=self.graph_client,
             graph_reasoning_orchestrator=self.graph_reasoning_orchestrator,
+            use_remote=settings.TEACHER_AGENTS_USE_REMOTE,
         )
 
         context_bundle = await self.context_builder.build(
@@ -206,6 +209,7 @@ class TeacherService:
             classroom_repository=self.classroom_repository,
             memory_manager=self.memory_manager,
             sentiment_tool=self.sentiment_tool,
+            use_remote=settings.TEACHER_AGENTS_USE_REMOTE,
         )
 
         context_bundle = await self.context_builder.build(

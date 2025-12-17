@@ -11,7 +11,7 @@ from app.core.tools.graph_reasoning_tool import GraphReasoningTool
 from app.core.data.lesson_repository import LessonRepository
 from app.core.data.classroom_repository import ClassroomRepository
 from app.core.graph.client import GraphClient
-from app.core.rag.graph_reasoning import GraphReasoningOrchestrator
+from app.core.reasoning.orchestrator import GraphReasoningOrchestrator
 from app.core.llm.client import LLMClient
 
 logger = logging.getLogger(__name__)
@@ -36,6 +36,7 @@ class LessonAnalyticsAgent(PlanAndSolveInsightsAgent):
         classroom_repository: ClassroomRepository,
         graph_client: GraphClient,
         graph_reasoning_orchestrator: Optional[GraphReasoningOrchestrator] = None,
+        use_remote: bool = False,
     ):
         system_prompt = f"""You are a lesson analytics expert assisting teacher {teacher_id}.
 
@@ -52,6 +53,7 @@ Use the available tools to fetch data and then synthesize clear, actionable insi
             name=f"LessonAnalyticsAgent_{teacher_id}",
             llm=llm,
             system_prompt=system_prompt,
+            use_remote=use_remote,
         )
 
         tool_registry = ToolRegistry()

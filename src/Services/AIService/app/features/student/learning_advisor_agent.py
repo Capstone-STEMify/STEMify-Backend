@@ -38,7 +38,8 @@ class LearningAdvisorAgent(ReActTeachingAgent):
         graph_client: Optional[GraphClient] = None,
         hybrid_retriever: Optional[HybridRetriever] = None,
         memory_manager: Optional[MemoryManager] = None,
-        sentiment_tool: Optional[SentimentAnalysisTool] = None
+        sentiment_tool: Optional[SentimentAnalysisTool] = None,
+        use_remote: bool = False
     ):
         system_prompt = f"""You are a personalized learning advisor for student {student_id}.
 
@@ -58,7 +59,8 @@ Always be supportive, clear, and educational."""
             llm=llm,
             tool_registry=ToolRegistry(),
             system_prompt=system_prompt,
-            max_steps=8  # More steps for complex learning advice
+            max_steps=8,  # More steps for complex learning advice
+            use_remote=use_remote
         )
         
         self.student_id = student_id

@@ -50,7 +50,8 @@ Now begin your reasoning and action:
         llm=None,
         tool_registry=None,
         system_prompt=None,
-        max_steps: int = 5
+        max_steps: int = 5,
+        use_remote: bool = False
     ):
         """
         Initialize ReAct agent
@@ -61,8 +62,9 @@ Now begin your reasoning and action:
             tool_registry: Tool registry
             system_prompt: System prompt
             max_steps: Maximum number of steps in ReAct loop
+            use_remote: Whether to use remote LLM provider
         """
-        super().__init__(name, llm, tool_registry, system_prompt)
+        super().__init__(name, llm, tool_registry, system_prompt, use_remote)
         self.max_steps = max_steps
     
     async def run(self, query: str, **kwargs) -> Dict[str, Any]:
@@ -94,7 +96,7 @@ Now begin your reasoning and action:
             
             # Call LLM
             messages: List[LLMMessage] = [{"role": "user", "content": prompt}]
-            response = await self.llm.generate(messages)
+            response = await self.llm.generate(messages, use_remote=self.use_remote)
             response_text = response.content if hasattr(response, 'content') else str(response)
             
             # Parse output
