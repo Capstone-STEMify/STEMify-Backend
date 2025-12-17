@@ -111,9 +111,9 @@ class EmbeddingCache:
         
         try:
             # Generate embedding for query text
-            from app.core.embedding.pipeline import EmbeddingPipeline
-            embedding_pipeline = EmbeddingPipeline()
-            query_embedding = embedding_pipeline.model.encode([text])[0]
+            from app.core.embedding.pipeline import get_embedding_pipeline
+            embedding_pipeline = get_embedding_pipeline()
+            query_embedding = embedding_pipeline.encode([text])[0]
             
             # Search in vector store for similar embeddings
             # This would require a special collection for cached embeddings

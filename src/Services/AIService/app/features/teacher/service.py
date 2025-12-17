@@ -11,8 +11,13 @@ from app.core.llm.client import LLMClient
 from app.core.data.classroom_repository import ClassroomRepository
 from app.core.data.lesson_repository import LessonRepository
 from app.core.graph.client import GraphClient
-from app.core.rag.graph_reasoning import GraphReasoningOrchestrator
+from app.core.reasoning.orchestrator import GraphReasoningOrchestrator
 from app.core.tools.sentiment_analysis_tool import SentimentAnalysisTool
+from app.core.snapshot.classroom_snapshot_store import (
+    ClassroomSnapshotStore,
+    ClassroomSnapshotUpdater,
+)
+from app.infrastructure.config.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +46,8 @@ class TeacherService:
         graph_client: GraphClient,
         graph_reasoning_orchestrator: GraphReasoningOrchestrator,
         sentiment_tool: Optional[SentimentAnalysisTool] = None,
+        classroom_snapshot_store: Optional[ClassroomSnapshotStore] = None,
+        classroom_snapshot_updater: Optional[ClassroomSnapshotUpdater] = None,
     ):
         self.llm = llm
         self.context_builder = context_builder
@@ -51,23 +58,29 @@ class TeacherService:
         self.graph_client = graph_client
         self.graph_reasoning_orchestrator = graph_reasoning_orchestrator
         self.sentiment_tool = sentiment_tool
+        self.classroom_snapshot_store = classroom_snapshot_store
+        self.classroom_snapshot_updater = classroom_snapshot_updater
 
         logger.info("TeacherService initialized")
 
     async def analyze_student(
         self,
         teacher_id: str,
-        classroom_id: int,
-        student_id: str,
+        classroom_id: Optional[int],
+        student_id: Optional[str],
         query: Optional[str] = None,
         session_id: Optional[str] = None,
+        force_mock: bool = False,
+        analysis_period_days: Optional[int] = 7,
+        lang: Optional[str] = "vi",
     ) -> Dict[str, Any]:
         """
         Run StudentAnalysisAgent for a given student.
         """
-        question = (
-            query
-            or f"Analyze student {student_id} in classroom {classroom_id} and suggest interventions."
+        question = query or (
+            f"Analyze student {student_id} in classroom {classroom_id} and suggest interventions."
+            if student_id and classroom_id
+            else "Analyze classroom learning progress and provide insights for the teacher."
         )
 
         agent = StudentAnalysisAgent(
@@ -77,6 +90,9 @@ class TeacherService:
             graph_client=self.graph_client,
             memory_manager=self.memory_manager,
             graph_reasoning_orchestrator=self.graph_reasoning_orchestrator,
+            use_remote=settings.TEACHER_AGENTS_USE_REMOTE,
+            classroom_snapshot_store=self.classroom_snapshot_store,
+            classroom_snapshot_updater=self.classroom_snapshot_updater,
         )
 
         # Build context bundle (for budgeting + future reuse)
@@ -119,68 +135,6 @@ class TeacherService:
 
         return result
 
-    async def analyze_lesson(
-        self,
-        teacher_id: str,
-        lesson_id: str,
-        classroom_id: Optional[int] = None,
-        query: Optional[str] = None,
-        session_id: Optional[str] = None,
-    ) -> Dict[str, Any]:
-        """
-        Run LessonAnalyticsAgent for a given lesson.
-        """
-        question = (
-            query
-            or f"Analyze lesson {lesson_id} for engagement, completion, and performance trends."
-        )
-
-        agent = LessonAnalyticsAgent(
-            teacher_id=teacher_id,
-            llm=self.llm,
-            lesson_repository=self.lesson_repository,
-            classroom_repository=self.classroom_repository,
-            graph_client=self.graph_client,
-            graph_reasoning_orchestrator=self.graph_reasoning_orchestrator,
-        )
-
-        context_bundle = await self.context_builder.build(
-            query=question,
-            user_id=teacher_id,
-            top_k=10,
-            session_id=session_id,
-        )
-
-        result = await agent.analyze_lesson(
-            lesson_id=lesson_id,
-            classroom_id=classroom_id,
-            focus=query,
-        )
-
-        try:
-            await self.memory_manager.add_memory(
-                content=f"Lesson analytics run for lesson {lesson_id}",
-                memory_type="episodic",
-                metadata={
-                    "type": "teacher_lesson_analytics",
-                    "teacher_id": teacher_id,
-                    "lesson_id": lesson_id,
-                    "classroom_id": classroom_id,
-                    "session_id": session_id,
-                    "context_tokens": context_bundle.total_tokens,
-                },
-            )
-        except Exception as e:
-            logger.warning("[TeacherService] Failed to store lesson analytics: %s", e)
-
-        result.setdefault("metadata", {})
-        result["metadata"]["context_bundle"] = {
-            "total_tokens": context_bundle.total_tokens,
-            "token_budget": context_bundle.token_budget,
-            "items_count": len(context_bundle.items),
-        }
-
-        return result
 
     async def auto_grade(
         self,
@@ -206,6 +160,7 @@ class TeacherService:
             classroom_repository=self.classroom_repository,
             memory_manager=self.memory_manager,
             sentiment_tool=self.sentiment_tool,
+            use_remote=settings.TEACHER_AGENTS_USE_REMOTE,
         )
 
         context_bundle = await self.context_builder.build(

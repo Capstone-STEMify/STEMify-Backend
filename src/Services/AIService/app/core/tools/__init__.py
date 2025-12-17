@@ -21,6 +21,23 @@ from app.core.tools.rubric_tool import RubricTool
 from app.core.tools.answer_comparison_tool import AnswerComparisonTool
 from app.core.tools.feedback_generator_tool import FeedbackGeneratorTool
 from app.core.tools.score_calculator_tool import ScoreCalculatorTool
+from app.core.tools.curriculum_template_tool import CurriculumTemplateTool
+from app.core.tools.content_generator_tool import ContentGeneratorTool
+from app.core.tools.structure_validator_tool import StructureValidatorTool
+from app.core.tools.image_analysis_tool import ImageAnalysisTool
+from app.core.tools.vision_tool import VisionTool
+from app.core.tools.model_analysis_tool import ModelAnalysisTool
+from app.core.tools.terminology_tool import TerminologyTool
+from app.core.tools.description_generator_tool import DescriptionGeneratorTool
+from app.core.tools.step_generator_tool import StepGeneratorTool
+from app.core.tools.visualization_tool import VisualizationTool
+from app.core.tools.validation_tool import ValidationTool
+from app.core.tools.kit_data_tool import KitDataTool
+from app.core.tools.component_analysis_tool import ComponentAnalysisTool
+from app.core.tools.content_analysis_tool import ContentAnalysisTool
+from app.core.tools.category_taxonomy_tool import CategoryTaxonomyTool
+from app.core.tools.classification_tool import ClassificationTool
+from app.core.tools.list_generator_tool import ListGeneratorTool
 
 __all__ = [
     "Tool",
@@ -46,5 +63,22 @@ __all__ = [
     "AnswerComparisonTool",
     "FeedbackGeneratorTool",
     "ScoreCalculatorTool",
+    "CurriculumTemplateTool",
+    "ContentGeneratorTool",
+    "StructureValidatorTool",
+    "ImageAnalysisTool",
+    "VisionTool",
+    "ModelAnalysisTool",
+    "TerminologyTool",
+    "DescriptionGeneratorTool",
+    "StepGeneratorTool",
+    "VisualizationTool",
+    "ValidationTool",
+    "KitDataTool",
+    "ComponentAnalysisTool",
+    "ContentAnalysisTool",
+    "CategoryTaxonomyTool",
+    "ClassificationTool",
+    "ListGeneratorTool",
 ]
 

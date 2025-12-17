@@ -56,9 +56,10 @@ Output the improved content.
         llm=None,
         tool_registry=None,
         system_prompt=None,
-        max_iterations: int = 3
+        max_iterations: int = 3,
+        use_remote: bool = False
     ):
-        super().__init__(name, llm, tool_registry, system_prompt)
+        super().__init__(name, llm, tool_registry, system_prompt, use_remote)
         self.max_iterations = max_iterations
     
     async def run(self, query: str, **kwargs) -> Dict[str, Any]:
@@ -99,14 +100,14 @@ Output the improved content.
         """Generate initial content"""
         prompt = self.INITIAL_PROMPT.format(task=task)
         messages: List[LLMMessage] = [{"role": "user", "content": prompt}]
-        response = await self.llm.generate(messages)
+        response = await self.llm.generate(messages, use_remote=self.use_remote)
         return response.content if hasattr(response, 'content') else str(response)
     
     async def _reflect(self, task: str, content: str) -> str:
         """Reflect on content"""
         prompt = self.REFLECT_PROMPT.format(task=task, content=content)
         messages: List[LLMMessage] = [{"role": "user", "content": prompt}]
-        response = await self.llm.generate(messages)
+        response = await self.llm.generate(messages, use_remote=self.use_remote)
         return response.content if hasattr(response, 'content') else str(response)
     
     async def _refine(self, task: str, last_attempt: str, feedback: str) -> str:
@@ -117,7 +118,7 @@ Output the improved content.
             feedback=feedback
         )
         messages: List[LLMMessage] = [{"role": "user", "content": prompt}]
-        response = await self.llm.generate(messages)
+        response = await self.llm.generate(messages, use_remote=self.use_remote)
         return response.content if hasattr(response, 'content') else str(response)
 
 

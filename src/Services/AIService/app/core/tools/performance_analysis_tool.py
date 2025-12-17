@@ -9,6 +9,18 @@ logger = logging.getLogger(__name__)
 
 
 class PerformanceAnalysisTool(Tool):
+    """
+    Analyze student performance, strengths, weaknesses, and learning patterns.
+    
+    Available actions:
+    - get_strengths: Topics/subjects student excels at
+    - get_weaknesses: Topics/subjects student struggles with  
+    - get_metrics: Performance metrics per topic
+    - get_patterns / get_analysis: Combined strengths + weaknesses overview
+    """
+    
+    VALID_ACTIONS = ["get_strengths", "get_weaknesses", "get_metrics", "get_patterns", "get_analysis"]
+    
     def __init__(
         self,
         student_id: str,
@@ -16,7 +28,14 @@ class PerformanceAnalysisTool(Tool):
     ):
         super().__init__(
             name="performance_analysis",
-            description="Analyze student strengths/weaknesses, performance metrics, and learning patterns"
+            description=(
+                "Analyze student performance. "
+                "Actions: get_strengths (topics student excels at), "
+                "get_weaknesses (topics student struggles with), "
+                "get_metrics (scores per topic), "
+                "get_patterns or get_analysis (combined overview). "
+                "Example: {\"action\": \"get_patterns\"}"
+            )
         )
         self.student_id = student_id
         self.graph_client = graph_client
@@ -29,7 +48,7 @@ class PerformanceAnalysisTool(Tool):
         - get_strengths: Get topics/subjects student excels at
         - get_weaknesses: Get topics/subjects student struggles with
         - get_metrics: Get performance metrics per topic/subject
-        - get_patterns: Get learning patterns (struggles, excels)
+        - get_patterns / get_analysis: Get learning patterns (struggles, excels)
         """
         action = parameters.get("action", "get_patterns")
         
@@ -40,10 +59,16 @@ class PerformanceAnalysisTool(Tool):
                 return await self._get_weaknesses(parameters)
             elif action == "get_metrics":
                 return await self._get_metrics(parameters)
-            elif action == "get_patterns":
+            elif action in ("get_patterns", "get_analysis"):
+                # get_analysis is alias for get_patterns
                 return await self._get_patterns(parameters)
             else:
-                return json.dumps({"error": f"Unknown action: {action}"})
+                # Provide helpful error with valid actions
+                return json.dumps({
+                    "error": f"Unknown action: '{action}'",
+                    "valid_actions": self.VALID_ACTIONS,
+                    "hint": "Use get_patterns for combined strengths/weaknesses overview"
+                })
         except Exception as e:
             logger.error(f"[PerformanceAnalysisTool] Error: {e}", exc_info=True)
             return json.dumps({"error": str(e)})
@@ -207,8 +232,11 @@ class PerformanceAnalysisTool(Tool):
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": ["get_strengths", "get_weaknesses", "get_metrics", "get_patterns"],
-                    "description": "Action to perform",
+                    "enum": self.VALID_ACTIONS,
+                    "description": (
+                        "Action: get_strengths, get_weaknesses, get_metrics, "
+                        "get_patterns (or get_analysis as alias)"
+                    ),
                     "default": "get_patterns"
                 }
             },

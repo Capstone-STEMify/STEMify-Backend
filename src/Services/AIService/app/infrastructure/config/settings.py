@@ -210,7 +210,15 @@ CONSTRAINTS:
     
     # Student Features
     ENABLE_STUDENT_FEATURES: bool = os.getenv("ENABLE_STUDENT_FEATURES", "true").lower() == "true"
-    ENABLE_SENTIMENT_ANALYSIS: bool = os.getenv("ENABLE_SENTIMENT_ANALYSIS", "false").lower() == "true"
+    ENABLE_SENTIMENT_ANALYSIS: bool = os.getenv("ENABLE_SENTIMENT_ANALYSIS", "true").lower() == "true"
+    STUDENT_AGENTS_USE_REMOTE: bool = os.getenv("STUDENT_AGENTS_USE_REMOTE", "true").lower() == "true"
+    
+    # Teacher Features
+    TEACHER_AGENTS_USE_REMOTE: bool = os.getenv("TEACHER_AGENTS_USE_REMOTE", "false").lower() == "true"
+    
+    # Staff Features
+    ENABLE_STAFF_FEATURES: bool = os.getenv("ENABLE_STAFF_FEATURES", "true").lower() == "true"
+    STAFF_AGENTS_USE_REMOTE: bool = os.getenv("STAFF_AGENTS_USE_REMOTE", "false").lower() == "true"
     
     # Document Processing
     CHUNK_SIZE: int = 1000
@@ -226,6 +234,9 @@ CONSTRAINTS:
     ENABLE_GRAPH_MONITOR: bool = True
     GRAPH_MONITOR_LOG_LEVEL: str = "WARNING"  # INFO, WARNING, ERROR
     GRAPH_CONFLICT_DETECTION: bool = True
+
+    # Classroom Snapshots
+    CLASSROOM_SNAPSHOT_REFRESH_COOLDOWN_SECONDS: int = 60
     
     # Reranker 
     RERANKER_PROVIDER: str = "local"  # "none", "cohere", "local", "llm"
@@ -260,7 +271,29 @@ CONSTRAINTS:
     The error message is usually a string that contains the error message and the line number of the error.
     """
     MICROBIT_EXPLAIN_ERROR_PROMPT_TEMPLATE: Optional[str] = None
+
+    # Microbit Evaluate Project (Teacher Grading)
+    MICROBIT_EVALUATE_PROJECT_SYSTEM_PROMPT: str = """
+    You are an expert STEM education consultant and micro:bit specialist assisting teachers with student assessment.
+    Your role is to provide objective, comprehensive evaluation of student projects to support fair grading and effective feedback.
     
+    You understand:
+    - Age-appropriate expectations for primary school students (ages 8-12)
+    - Programming concept progression and mastery levels
+    - Common misconceptions in beginner coding
+    - Effective feedback strategies that promote learning
+    - Rubric-based assessment and grading standards
+    
+    Your evaluations are:
+    - Professional and objective
+    - Evidence-based (citing specific code examples)
+    - Balanced (acknowledging strengths and areas for growth)
+    - Actionable (providing clear next steps)
+    - Supportive of both teacher decision-making and student learning
+    """
+    MICROBIT_SPECIFIC_QUESTION_PROMPT_TEMPLATE: Optional[str] = None
+    MICROBIT_COMPREHENSIVE_PROMPT_TEMPLATE: Optional[str] = None
+        
     model_config = SettingsConfigDict(
         env_file=_ENV_FILE_PATH,
         env_file_encoding="utf-8",

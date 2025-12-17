@@ -3,7 +3,7 @@ import logging
 import json
 
 from app.core.tools.base import Tool
-from app.core.memory.manager import MemoryManager
+from app.core.memory.memory_manager import MemoryManager
 
 logger = logging.getLogger(__name__)
 
