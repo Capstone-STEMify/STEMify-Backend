@@ -41,7 +41,15 @@ from app.core.cache.agent_cache import AgentResponseCache
 from app.core.cache.multi_level_cache import MultiLevelCache
 from app.core.tools.sentiment_analysis_tool import SentimentAnalysisTool
 from app.core.rag.streaming_hooks import StreamingRAGRouter
+from app.features.microbit_analyze_project.service import MicrobitAnalyzeProjectService
 
+
+@lru_cache(maxsize=1)
+def get_microbit_analyze_project_service() -> MicrobitAnalyzeProjectService:
+    """Dependency for microbit analyze project service."""
+    return MicrobitAnalyzeProjectService(
+        llm_client=get_llm_client(),
+    )
 
 @lru_cache(maxsize=1)
 def get_lesson_repository() -> LessonRepository:
