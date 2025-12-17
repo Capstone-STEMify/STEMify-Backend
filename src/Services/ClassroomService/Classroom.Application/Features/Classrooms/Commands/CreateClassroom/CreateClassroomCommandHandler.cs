@@ -2,7 +2,9 @@
 using Classroom.Application.Common.Interfaces.Grpc;
 using Classroom.Application.Extensions.Mapping;
 using Classroom.Domain.Entities;
+using DnsClient.Internal;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Shared.Protos.Classroom;
 
 namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
@@ -13,15 +15,18 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly IGrpcCourseClient _courseClient;
         private readonly IGrpcOrganizationSubscriptionOrderClient _grpcOrderClient;
+        private readonly ILogger<CreateClassroomCommandHandler> _logger;
         public CreateClassroomCommandHandler(
             IClassroomUnitOfWork unitOfWork,
             IGrpcCourseClient courseClient,
-            IGrpcOrganizationSubscriptionOrderClient grpcOrderClient
+            IGrpcOrganizationSubscriptionOrderClient grpcOrderClient,
+            ILogger<CreateClassroomCommandHandler> logger
         )
         {
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
             _courseClient = courseClient ?? throw new ArgumentNullException(nameof(courseClient));
             _grpcOrderClient = grpcOrderClient ?? throw new ArgumentNullException(nameof(grpcOrderClient));
+            _logger = logger ?? throw new ArgumentNullException( nameof(logger));
         }
 
         public async Task<GrpcCreateClassroomResponse> Handle(
@@ -31,7 +36,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
         {
             if(request.StudentGroups.Count <= 0)
             {
-                throw new ArgumentException("Student Groups could not be empty");
+                throw new ArgumentException("Danh sách nhóm học sinh không được rỗng.");
             }
             // Validate and fetch external resources if needed
             var course = await _courseClient.GetCourseByIdAsync(request.CourseId);
@@ -40,7 +45,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             // validate subscription status
             if (subscription.Status != "Pending" && subscription.Status != "Active")
             {
-                throw new ArgumentException("Organization subscription is not active.");
+                throw new ArgumentException("Gói đăng ký của tổ chức hiện không hoạt động.");
             }
             // validate classroom dates within subscription period
             var classroomStartDate = request.StartDate;
@@ -51,7 +56,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 
             if (subscriptionStartDate > classroomStartDate || subscriptionEndDate < classroomEndDate)
             {
-                throw new ArgumentException("Classroom start and end date must be within the subscription period.");
+                throw new ArgumentException("Thời gian học của lớp phải nằm trong khoảng thời gian hiệu lực của gói đăng ký.");
             }
 
             List<Domain.Entities.Classroom> classroomEntities = new();
@@ -59,17 +64,32 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
             // Convert the CreateClassroomModel to a Classroom entity
             foreach (var group in request.StudentGroups)
             {
+                var classCode = $"{course.Code}-{group.GroupCode}";
+                // Check xem classCode đã tồn tại chưa
+                var isExist = await _unitOfWork.Classrooms
+                    .AnyAsync(c => c.ClassCode == classCode, cancellationToken);
+                if (isExist)
+                {
+                    throw new ArgumentException($"Nhóm học sinh '{group.GroupName}' đã được gán vào khóa học '{course.Title}'. Vui lòng chọn nhóm khác.");
+                }
+
                 // Validate teacher license
                 if (!subscription.LicenseAssignmentUserIds.Contains(group.TeacherId.ToString()))
+                {
+                    _logger.LogInformation($"Teacher {group.TeacherId} does not have license in subscription");
                     throw new ArgumentException(
-                        $"Teacher {group.TeacherId} does not have license in subscription"
+                        $"Giáo viên này chưa được cấp license trong gói đăng ký hiện tại."
                     );
+                }
 
                 // Validate student license
                 foreach (var studentId in group.StudentIds)
                 {
                     if (!subscription.LicenseAssignmentUserIds.Contains(studentId))
-                        throw new ArgumentException($"Student {studentId} has no valid license.");
+                    {
+                        _logger.LogInformation($"Student {studentId} does not have license in subscription");
+                        throw new ArgumentException($"Có học sinh chưa được cấp license trong gói đăng ký hiện tại.");
+                    }
                 }
 
                 // Build Classroom per group
