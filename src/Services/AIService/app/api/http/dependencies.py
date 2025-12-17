@@ -273,9 +273,35 @@ def get_student_service() -> StudentService:
 def get_teacher_service() -> TeacherService:
     """Dependency for teacher service."""
     from app.core.reasoning.orchestrator import GraphReasoningOrchestrator
+    from app.core.reasoning.tool_implementations import (
+        GraphToolImpl,
+        VectorToolImpl,
+        RerankToolImpl,
+        MathToolImpl,
+        ClockToolImpl,
+    )
+    from app.core.vector_store.providers.qdrant_provider import QdrantProvider
+    from app.core.embedding.pipeline import get_embedding_pipeline
 
     graph_client = GraphClient()
-    reasoning_orchestrator = GraphReasoningOrchestrator(graph_client=graph_client)
+    graph_tool = GraphToolImpl(graph_client=graph_client)
+
+    qdrant_provider = QdrantProvider()
+    embedding_pipeline = get_embedding_pipeline()
+    vector_tool = VectorToolImpl(qdrant_provider=qdrant_provider, embedding_pipeline=embedding_pipeline)
+
+    rerank_tool = RerankToolImpl()
+    math_tool = MathToolImpl()
+    clock_tool = ClockToolImpl()
+
+    reasoning_orchestrator = GraphReasoningOrchestrator(
+        graph_tool=graph_tool,
+        vector_tool=vector_tool,
+        rerank_tool=rerank_tool,
+        math_tool=math_tool,
+        clock_tool=clock_tool,
+        llm_client=get_llm_client(),
+    )
 
     return TeacherService(
         llm=get_llm_client(),

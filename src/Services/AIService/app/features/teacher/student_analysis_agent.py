@@ -87,7 +87,7 @@ Always explain which data and tools you used for your conclusions."""
 
         if graph_reasoning_orchestrator is not None:
             tool_registry.register_tool(
-                GraphReasoningTool(orchestrator=graph_reasoning_orchestrator)
+                GraphReasoningTool(reasoning_orchestrator=graph_reasoning_orchestrator)
             )
 
         self.tool_registry = tool_registry
@@ -113,7 +113,11 @@ Always explain which data and tools you used for your conclusions."""
         if focus:
             query += f" Focus on: {focus}."
 
-        result = await self.run(query)
+        result = await self.run(
+            query,
+            classroom_id=classroom_id,
+            student_id=student_id,
+        )
         result["agent_type"] = "student_analysis"
         result["teacher_id"] = self.teacher_id
         result["classroom_id"] = classroom_id

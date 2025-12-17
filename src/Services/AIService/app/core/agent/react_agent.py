@@ -45,6 +45,11 @@ FORMAT (strict):
     - tool_input MUST be valid JSON.
     - Example: learning_progress[{{"action": "get_progress"}}]
   * Finish: Finish[final answer]
+    - Use Finish only when you are ready to give the final answer.
+    - The text inside [...] is ONLY the final answer.
+    - Do NOT include any 'Thought:' or 'Action:' lines inside Finish[...].
+    - You MAY use multiple lines and bullet points for formatting,
+      but do NOT write another 'Finish[' inside the answer.
 
 Question: {question}
 History: {history}

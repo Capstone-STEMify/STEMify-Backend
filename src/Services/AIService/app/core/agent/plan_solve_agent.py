@@ -109,7 +109,8 @@ Output only the answer for the current step:
         question: str,
         plan: List[str],
         history: str,
-        current_step: str
+        current_step: str,
+        context: Dict[str, Any] | None = None,
     ) -> str:
         """Execute a single step"""
         prompt = self.EXECUTOR_PROMPT.format(

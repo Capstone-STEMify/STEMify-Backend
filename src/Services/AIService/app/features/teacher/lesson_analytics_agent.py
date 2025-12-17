@@ -73,7 +73,7 @@ Use the available tools to fetch data and then synthesize clear, actionable insi
 
         if graph_reasoning_orchestrator is not None:
             tool_registry.register_tool(
-                GraphReasoningTool(orchestrator=graph_reasoning_orchestrator)
+                GraphReasoningTool(reasoning_orchestrator=graph_reasoning_orchestrator)
             )
 
         self.tool_registry = tool_registry
