@@ -52,7 +52,6 @@ namespace Classroom.Application.Extensions.Mapping
                 Description = command.Description,
                 CourseId = command.CourseId,
                 EndDate = command.EndDate,
-                Grade = command.Grade,
                 StartDate = command.StartDate,
                 Status = command.StartDate == DateOnly.FromDateTime(DateTime.Today)
                         ? Domain.Enums.ClassroomStatus.InProgress
@@ -197,7 +196,6 @@ namespace Classroom.Application.Extensions.Mapping
             }
             var classroomCommand = new CreateClassroomCommand
             {
-                Grade = request.Grade,
                 Description = request.Description,
                 StartDate = request.StartDate.ToDateOnly(),
                 EndDate = request.EndDate.ToDateOnly(),
@@ -215,6 +213,7 @@ namespace Classroom.Application.Extensions.Mapping
                         ? groupTeacherId
                         : throw new FormatException("TeacherId in StudentGroup is not a valid GUID"),
                     StudentIds = group.StudentIds.ToList(),
+                    Grade = group.Grade
                 };
                 classroomCommand.StudentGroups.Add(studentGroup);
             }

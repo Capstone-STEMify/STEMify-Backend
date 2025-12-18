@@ -136,6 +136,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
                 var classroom = request.ToClassroomEntity();                 // map base fields
                 classroom.OrganizationId = subscription.OrganizationId;
                 classroom.TeacherId = group.TeacherId;
+                classroom.Grade = group.Grade;
                 classroom.ClassCode = $"{course.Code}-{group.GroupCode}";    // class unique code
                 classroom.Name = $"{course.Code}-{group.GroupName}";
 
