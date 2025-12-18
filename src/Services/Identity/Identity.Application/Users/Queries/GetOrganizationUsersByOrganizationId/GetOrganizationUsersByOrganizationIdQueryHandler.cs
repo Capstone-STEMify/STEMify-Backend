@@ -118,6 +118,73 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                 licenseProjections.Count,
                 request.OrganizationId);
 
+            if (!string.IsNullOrWhiteSpace(request.Status))
+            {
+                var statusValue = request.Status.Trim();
+                if (Enum.TryParse<LicenseAssignmentStatus>(statusValue, ignoreCase: true, out var licenseStatusFilter))
+                {
+                    var beforeCount = organizationUsers.Count;
+
+                    var orgUserIdsWithMatchingStatus = licenseProjections
+                        .Where(l => l.Status == licenseStatusFilter)
+                        .Select(l => l.OrganizationUserId)
+                        .Distinct()
+                        .ToHashSet();
+
+                    organizationUsers = organizationUsers
+                        .Where(ou => orgUserIdsWithMatchingStatus.Contains(ou.Id))
+                        .ToList();
+
+                    _logger.LogInformation(
+                        "Filtered by LicenseAssignmentStatus {Status}: {BeforeCount} -> {AfterCount} organization users",
+                        statusValue,
+                        beforeCount,
+                        organizationUsers.Count);
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        "Invalid status filter provided: {Status}. Status filter will be ignored.",
+                        request.Status);
+                }
+            }
+
+            if (request.GroupId.HasValue)
+            {
+                var groupId = request.GroupId.Value;
+                var beforeCount = organizationUsers.Count;
+                organizationUsers = organizationUsers
+                    .Where(ou => ou.GroupId == groupId)
+                    .ToList();
+
+                _logger.LogInformation(
+                    "Filtered by GroupId {GroupId}: {BeforeCount} -> {AfterCount} organization users",
+                    groupId,
+                    beforeCount,
+                    organizationUsers.Count);
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.Search))
+            {
+                var term = request.Search.Trim().ToLower();
+                var beforeCount = organizationUsers.Count;
+
+                organizationUsers = organizationUsers
+                    .Where(ou => ou.User != null && (
+                        (ou.User.Email != null && ou.User.Email.ToLower().Contains(term)) ||
+                        (ou.User.UserName != null && ou.User.UserName.ToLower().Contains(term)) ||
+                        (ou.User.FullName != null && ou.User.FullName.ToLower().Contains(term)) ||
+                        (ou.User.FirstName != null && ou.User.FirstName.ToLower().Contains(term)) ||
+                        (ou.User.LastName != null && ou.User.LastName.ToLower().Contains(term))))
+                    .ToList();
+
+                _logger.LogInformation(
+                    "Filtered by search term '{Search}': {BeforeCount} -> {AfterCount} organization users",
+                    request.Search,
+                    beforeCount,
+                    organizationUsers.Count);
+            }
+
             if (!string.IsNullOrWhiteSpace(request.SubscriptionOrderId))
             {
                 if (int.TryParse(request.SubscriptionOrderId, out var subscriptionOrderId))
