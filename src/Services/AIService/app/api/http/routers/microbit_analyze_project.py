@@ -34,13 +34,13 @@ async def analyze_microbit_project(
     
     **Analysis Types:**
     - `comprehensive`: Full project analysis with all sections
-    - `specific_question`: Answer specific question(s) about the project
+    - `specific_question`: Answer a specific question about the project
     
     **Languages Supported:**
     - `vi`: Vietnamese
     - `en`: English
     
-    **Example Request (Comprehensive):**
+    **Example Request:**
     ```json
     {
       "project_files": {
@@ -52,29 +52,11 @@ async def analyze_microbit_project(
           "dependencies": {"core": "*"}
         }
       },
+      "question": "Student struggled with timing in previous assignment",
       "language": "vi",
       "analysis_type": "comprehensive"
     }
     ```
-    
-    **Example Request (Multiple Questions):**
-    ```json
-    {
-      "project_files": { ... },
-      "question": [
-        "Does this code use loops correctly?",
-        "What improvements can be made to the timing?",
-        "Is the LED display logic efficient?"
-      ],
-      "language": "en",
-      "analysis_type": "specific_question"
-    }
-    ```
-    
-    **Response for Multiple Questions:**
-    When multiple questions are provided, the response includes:
-    - `analysis`: Combined text of all Q&A pairs
-    - `answers`: Array of `QuestionAnswer` objects with individual question-answer pairs
     """
     try:
         return await service.analyze_project(body)

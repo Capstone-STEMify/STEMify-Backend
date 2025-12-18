@@ -4,14 +4,13 @@ Service for analyzing micro:bit projects
 """
 
 import logging
-from typing import Dict, Any, List
+from typing import Dict, Any
 
 from app.core.llm.client import LLMClient
 from app.core.llm.providers.base_provider import BaseLLMProvider, LLMMessage
 from app.features.microbit_analyze_project.models import (
     MicrobitAnalyzeProjectRequest,
     MicrobitAnalyzeProjectResponse,
-    QuestionAnswer,
 )
 from app.features.microbit_analyze_project.prompts import (
     build_microbit_analyze_project_prompt,
@@ -53,26 +52,10 @@ class MicrobitAnalyzeProjectService:
                 "pxt.json": request.project_files.pxt_json,
             }
 
-            # Handle specific_question analysis type with multiple questions
-            if request.analysis_type == "specific_question" and isinstance(request.question, list):
-                return await self._analyze_multiple_questions(
-                    project_files_dict=project_files_dict,
-                    questions=request.question,
-                    language=request.language,
-                    provider_name=provider_name
-                )
-
-            # Single question or comprehensive analysis
-            question_str = None
-            if isinstance(request.question, list) and len(request.question) > 0:
-                question_str = request.question[0]  # Use first question if array provided
-            else:
-                question_str = request.question
-
             # Build the analysis prompt
             user_prompt = build_microbit_analyze_project_prompt(
                 project_files=project_files_dict,
-                question=question_str,
+                question=request.question,
                 language=request.language,
                 analysis_type=request.analysis_type
             )
@@ -99,7 +82,9 @@ class MicrobitAnalyzeProjectService:
 
             return MicrobitAnalyzeProjectResponse(
                 analysis=parsed_sections.get("analysis", analysis_content),
-                answers=None,  # Only populated for multiple questions
+                suggestions=parsed_sections.get("suggestions"),
+                learning_points=parsed_sections.get("learning_points"),
+                answer=parsed_sections.get("answer"),
                 provider=provider_name,
                 model=response.model,
             )
@@ -107,78 +92,6 @@ class MicrobitAnalyzeProjectService:
         except Exception as e:
             logger.error(f"Error analyzing micro:bit project: {e}")
             raise e
-
-    async def _analyze_multiple_questions(
-        self,
-        project_files_dict: Dict[str, Any],
-        questions: List[str],
-        language: str,
-        provider_name: str
-    ) -> MicrobitAnalyzeProjectResponse:
-        """
-        Handle multiple specific questions about the project.
-        
-        Args:
-            project_files_dict: Project files dictionary
-            questions: List of questions to answer
-            language: Response language
-            provider_name: LLM provider name
-            
-        Returns:
-            Response with answers array populated
-        """
-        answers_list: List[QuestionAnswer] = []
-        all_answers_text = []
-
-        for question in questions:
-            # Build prompt for this specific question
-            user_prompt = build_microbit_analyze_project_prompt(
-                project_files=project_files_dict,
-                question=question,
-                language=language,
-                analysis_type="specific_question"
-            )
-
-            # Generate response
-            response = await self.llm_client.generate_remote(
-                messages=[
-                    LLMMessage(
-                        role="system",
-                        content=settings.MICROBIT_EVALUATE_PROJECT_SYSTEM_PROMPT,
-                    ),
-                    LLMMessage(
-                        role="user",
-                        content=user_prompt
-                    )
-                ]
-            )
-
-            answer_text = response.content.strip()
-            
-            # Store individual Q&A
-            answers_list.append(QuestionAnswer(
-                question=question,
-                answer=answer_text
-            ))
-            
-            # Collect for combined analysis
-            all_answers_text.append(f"Q: {question}\nA: {answer_text}")
-
-        # Combine all answers into analysis field
-        combined_analysis = "\n\n---\n\n".join(all_answers_text)
-
-        # Get model from last response (they should all be the same)
-        model = response.model if 'response' in locals() else "unknown"
-
-        return MicrobitAnalyzeProjectResponse(
-            analysis=combined_analysis,
-            suggestions=None,
-            learning_points=None,
-            answer=None,  # Not used for multiple questions
-            answers=answers_list,
-            provider=provider_name,
-            model=model,
-        )
 
     def _parse_analysis_response(self, content: str) -> Dict[str, str]:
         """
@@ -191,6 +104,22 @@ class MicrobitAnalyzeProjectService:
         sections = {
             "analysis": content  # Full content as default
         }
+        
+        # Try to extract specific sections if they exist
+        # This is a simple implementation - you might want to make it more robust
+        
+        # Look for suggestions section
+        if "Gợi Ý Cải Thiện" in content or "Suggestions for Improvement" in content:
+            # Simple extraction logic
+            sections["suggestions"] = "See full analysis for suggestions"
+        
+        # Look for learning points section
+        if "Bài Học Rút Ra" in content or "Learning Points" in content:
+            sections["learning_points"] = "See full analysis for learning points"
+        
+        # Look for answer section
+        if "Trả Lời Câu Hỏi" in content or "Answer to Question" in content:
+            sections["answer"] = "See full analysis for answer"
         
         return sections
 
