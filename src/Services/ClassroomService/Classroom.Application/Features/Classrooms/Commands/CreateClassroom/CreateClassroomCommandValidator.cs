@@ -6,11 +6,6 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
     {
         public CreateClassroomModelValidator()
         {
-            RuleFor(x => x.Grade)
-                .NotEmpty()
-                .WithMessage("Grade is required.")
-                .MaximumLength(50)
-                .WithMessage("Grade must not exceed 50 characters.");
 
             RuleFor(x => x.Description)
                 .MaximumLength(1000)
