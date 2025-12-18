@@ -38,7 +38,7 @@ namespace Order.API.Services
                     {
                         Type = la.Type.ToEnumOrDefault(Domain.Enums.LicenseType.Student),
                         OrganizationSubscriptionOrderId = la.OrganizationSubscriptionOrderId,
-                        UserEmail = la.UserEmail
+                        UserId = la.UserId
                     })
                     .ToList()
             };

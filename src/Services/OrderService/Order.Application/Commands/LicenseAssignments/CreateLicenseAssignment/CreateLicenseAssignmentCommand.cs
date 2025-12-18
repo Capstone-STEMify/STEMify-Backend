@@ -14,7 +14,7 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
     public class CreateLicenseAssignmentModel
     {
         public int OrganizationSubscriptionOrderId { get; set; }
-        public string UserEmail { get; set; } = string.Empty;
+        public string UserId { get; set; } = string.Empty;
         public LicenseType Type { get; set; }
     }
 
@@ -26,9 +26,9 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
                 .GreaterThan(0)
                 .WithMessage("OrganizationSubscriptionOrderId must be greater than 0.");
 
-            RuleFor(x => x.UserEmail)
+            RuleFor(x => x.UserId)
                 .NotEmpty()
-                .WithMessage("UserEmail is required.");
+                .WithMessage("UserId is required.");
 
             RuleFor(x => x.Type)
                 .IsInEnum()
@@ -56,13 +56,13 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
 
             RuleForEach(x => x.LicenseAssignments)
                 .SetValidator(new CreateLicenseAssignmentModelValidator())
-                .MustAsync(async (model, ct) => await UserExistsAsync(model.UserEmail, ct))
-                .WithMessage(x => $"Email does not exist in the system.");
+                .MustAsync(async (model, ct) => await UserExistsAsync(model.UserId, ct))
+                .WithMessage(x => $"User does not exist in the system.");
 
             // NEW: Check for duplicate (same subscription + email + type)
             RuleFor(x => x.LicenseAssignments)
                 .Must(CheckNoDuplicatesInRequest)
-                .WithMessage("Duplicate license assignment detected: same subscription, email, and type cannot be assigned twice in the same request.");
+                .WithMessage("Duplicate license assignment detected: same subscription, UserId, and type cannot be assigned twice in the same request.");
         }
 
         private bool CheckNoDuplicatesInRequest(List<CreateLicenseAssignmentModel> assignments)
@@ -71,7 +71,7 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
                 .GroupBy(a => new
                 {
                     a.OrganizationSubscriptionOrderId,
-                    Email = a.UserEmail.Trim().ToLowerInvariant(),
+                    UserId = a.UserId.Trim().ToLowerInvariant(),
                     a.Type
                 })
                 .Where(g => g.Count() > 1)
@@ -80,18 +80,18 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
             return duplicates.Count == 0;
         }
 
-        private async Task<bool> UserExistsAsync(string email, CancellationToken ct)
+        private async Task<bool> UserExistsAsync(string id, CancellationToken ct)
         {
             try
             {
-                var response = await _grpcUserClient.CheckUserExists(new List<string> { email });
+                var response = await _grpcUserClient.CheckUserIdExists(new List<string> { id });
                 return response?.Results?.Any(r =>
-                    r.Email.Equals(email, StringComparison.OrdinalIgnoreCase) &&
+                    r.UserId.Equals(id, StringComparison.OrdinalIgnoreCase) &&
                     !string.IsNullOrEmpty(r.UserId)) ?? false;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error checking user existence for email: {Email}", email);
+                _logger.LogError(ex, "Error checking user existence for email: {Email}", id);
                 return false;
             }
         }

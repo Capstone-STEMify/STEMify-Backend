@@ -227,6 +227,19 @@ namespace Identity.API.Services
             return response;
         }
 
+        public override async Task<OrganizationUserModel> GetOrganizationUser(
+            GetOrganizationUserRequest request,
+            ServerCallContext context)
+        {
+            if (request.OrganizationId <= 0)
+            {
+                throw new RpcException(new Status(StatusCode.InvalidArgument, "OrganizationId must be greater than zero."));
+            }
+
+            var query = new GetOrganizationUserQuery(Guid.Parse(request.UserId), request.OrganizationId);
+            return await _mediator.Send(query, context.CancellationToken);
+        }
+
         public override async Task<PagedOrganizationUserList> GetOrganizationUsers(
             GetOrganizationUsersRequest request,
             ServerCallContext context)
@@ -557,6 +570,20 @@ namespace Identity.API.Services
             var command = new CheckUserExistsCommand()
             {
                 Email = request.Emails.ToList()
+            };
+            var result = await _mediator.Send(command);
+
+            return result;
+        }
+
+        public override async Task<CheckUserExistsResponse> CheckUserIdExists(
+            CheckUserIdExistsRequest request,
+            ServerCallContext context
+        )
+        {
+            var command = new CheckUserIdExistsCommand()
+            {
+                UserIds = request.UserIds.ToList()
             };
             var result = await _mediator.Send(command);
 

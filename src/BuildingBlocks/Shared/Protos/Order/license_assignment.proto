@@ -82,7 +82,7 @@ service GrpcLicenseAssignmentService {
 
 message CreateLicenseAssignmentRequest {
     int32 organizationSubscriptionOrderId = 1;
-    string userEmail = 2;
+    string userId = 2;
     google.protobuf.StringValue type = 3;
 }
 

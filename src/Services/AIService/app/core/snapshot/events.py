@@ -32,39 +32,55 @@ class ClassroomSnapshotEventHandler:
         self._snapshot_updater = snapshot_updater
 
     async def handle_event(self, event: ClassroomEvent) -> None:
-        """
-        Main entrypoint for classroom events.
-
-        For now we use a simple heuristic:
-        - Try to apply a small delta if event.payload is provided.
-        - If there is no existing snapshot for this classroom, or
-          if the delta cannot be applied, rely on full refresh using
-          ClassroomSnapshotUpdater (which is already cooldown-aware).
-        """
-        classroom_id = event.classroom_id
-
-        # First try delta-based update if a snapshot already exists
-        if event.payload:
-            snapshot = self._snapshot_store.update_with_delta(
-                classroom_id=classroom_id,
-                delta=event.payload,
-            )
-            if snapshot:
-                logger.debug(
-                    "[ClassroomSnapshotEventHandler] Applied delta update from event",
-                    extra={"classroom_id": classroom_id, "event_type": event.type},
+        try:
+            classroom_id = event.classroom_id
+            if classroom_id is None:
+                logger.warning(
+                    "[ClassroomSnapshotEventHandler] Missing classroom_id on event",
+                    extra={"event_type": event.type},
                 )
                 return
 
-        # If there is no snapshot yet or delta failed, trigger a refresh.
-        # The underlying updater will respect cooldown and avoid spamming gRPC.
-        logger.info(
-            "[ClassroomSnapshotEventHandler] Falling back to snapshot refresh from event",
-            extra={"classroom_id": classroom_id, "event_type": event.type},
-        )
-        await self._snapshot_updater.get_or_refresh_snapshot(
-            classroom_id=classroom_id,
-            student_id=event.student_id,
-        )
+            payload = event.payload or {}
+            force_full_refresh = bool(payload.get("force_full_refresh", True))
+            analysis_period_days = payload.get("analysis_period_days")
+
+            if payload:
+                snapshot = self._snapshot_store.update_with_delta(
+                    classroom_id=classroom_id,
+                    delta=payload,
+                )
+                if snapshot and not force_full_refresh:
+                    logger.debug(
+                        "[ClassroomSnapshotEventHandler] Applied delta update from event",
+                        extra={
+                            "classroom_id": classroom_id,
+                            "event_type": event.type,
+                            "force_full_refresh": force_full_refresh,
+                        },
+                    )
+                    return
+
+           
+            logger.info(
+                "[ClassroomSnapshotEventHandler] Falling back to snapshot refresh from event",
+                extra={
+                    "classroom_id": classroom_id,
+                    "event_type": event.type,
+                    "force_full_refresh": force_full_refresh,
+                },
+            )
+            await self._snapshot_updater.get_or_refresh_snapshot(
+                classroom_id=classroom_id,
+                student_id=event.student_id,
+                analysis_period_days=analysis_period_days,
+                force_full_refresh=force_full_refresh,
+            )
+        except Exception as exc:
+            logger.exception(
+                "[ClassroomSnapshotEventHandler] Failed to handle event",
+                extra={"event_type": getattr(event, "type", None)},
+                exc_info=exc,
+            )
 
 
