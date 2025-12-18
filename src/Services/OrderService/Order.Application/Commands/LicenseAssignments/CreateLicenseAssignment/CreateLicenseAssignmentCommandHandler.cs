@@ -58,37 +58,13 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
             }
 
             // STEP 2: Batch check users from identity service
-            var emails = request.LicenseAssignments
-                .Select(x => x.UserEmail?.Trim() ?? string.Empty)
+            var ids = request.LicenseAssignments
+                .Select(x => x.UserId ?? string.Empty)
                 .Where(e => !string.IsNullOrEmpty(e))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            _logger.LogInformation("Checking {Count} unique user email(s) in identity service", emails.Count);
-
-            var checkResp = await _grpcUserClient.CheckUserExists(emails);
-
-            // Map email -> userId
-            var emailToUserId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            if (checkResp?.Results != null)
-            {
-                foreach (var result in checkResp.Results)
-                {
-                    if (!string.IsNullOrWhiteSpace(result.Email) && !string.IsNullOrWhiteSpace(result.UserId))
-                    {
-                        emailToUserId[result.Email.Trim()] = result.UserId;
-                        _logger.LogInformation("User found - Email: {Email}, UserId: {UserId}", result.Email, result.UserId);
-                    }
-                }
-            }
-
-            // Verify all emails were found
-            var notFoundEmails = emails.Where(e => !emailToUserId.ContainsKey(e)).ToList();
-            if (notFoundEmails.Count > 0)
-            {
-                throw new InvalidOperationException(
-                    $"The following users do not exist in the identity service: {string.Join(", ", notFoundEmails)}");
-            }
+            _logger.LogInformation("Checking {Count} unique user id(s) in identity service", ids.Count);
 
             // STEP 1 (continued): Validate seat availability & check existing assignments
             var validationErrors = new List<string>();
@@ -97,8 +73,7 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
             foreach (var model in request.LicenseAssignments)
             {
                 var subscription = subscriptionCache[model.OrganizationSubscriptionOrderId];
-                var userEmail = model.UserEmail.Trim();
-                var userId = emailToUserId[userEmail];
+                var userId = model.UserId;
 
                 // Check if this exact combination already exists in DB
                 var existsSpec = new LicenseAssignmentBySubscriptionUserAndTypeSpecification(
@@ -108,7 +83,7 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
                 if (alreadyAssigned)
                 {
                     validationErrors.Add(
-                        $"User {userEmail} already has a {model.Type} license for subscription {model.OrganizationSubscriptionOrderId}");
+                        $"User {userId} already has a {model.Type} license for subscription {model.OrganizationSubscriptionOrderId}");
                     continue;
                 }
 
@@ -191,8 +166,7 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
 
             foreach (var model in request.LicenseAssignments)
             {
-                var userEmail = model.UserEmail.Trim();
-                var userId = emailToUserId[userEmail];
+                var userId = model.UserId;
 
                 // Double-check it doesn't already exist (in case of race condition)
                 var existsSpec = new LicenseAssignmentBySubscriptionUserAndTypeSpecification(
@@ -206,11 +180,14 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
                         userId, model.OrganizationSubscriptionOrderId, model.Type);
                     continue;
                 }
+                var subscriptionOrder = subscriptionCache[model.OrganizationSubscriptionOrderId];
+
+                var orgUser = await _grpcUserClient.GetOrganizationUserAsync(Guid.Parse(userId), subscriptionOrder.OrganizationId);
 
                 var licenseAssignment = new LicenseAssignment
                 {
                     OrganizationSubscriptionOrderId = model.OrganizationSubscriptionOrderId,
-                    OrganizationUserId = userId,
+                    OrganizationUserId = orgUser.OrganizationUserId,
                     AssignedAt = DateTime.UtcNow,
                     RevokedAt = null,
                     LicenseType = model.Type,
@@ -221,8 +198,8 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
                 createdAssignments.Add(licenseAssignment);
 
                 _logger.LogInformation(
-                    "License created - UserId: {UserId}, Email: {Email}, SubscriptionId: {SubId}, Type: {Type}",
-                    userId, userEmail, model.OrganizationSubscriptionOrderId, model.Type);
+                    "License created - UserId: {UserId}, SubscriptionId: {SubId}, Type: {Type}",
+                    userId, model.OrganizationSubscriptionOrderId, model.Type);
             }
 
             // Save all changes at once

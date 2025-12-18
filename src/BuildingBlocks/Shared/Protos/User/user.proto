@@ -40,6 +40,11 @@ service GrpcUser{
             get: "/api/users/exists"
         };
     }
+    rpc CheckUserIdExists (CheckUserIdExistsRequest) returns (CheckUserExistsResponse) {
+        option (google.api.http) = {
+            get: "/api/users/ids/exists"
+        };
+    }
     rpc EnsureUsersExist (EnsureUsersRequest) returns (CheckUserExistsResponse) {
         option (google.api.http) = {
             post: "/api/users/ensure"
@@ -65,6 +70,11 @@ service GrpcUser{
     rpc GetOrganizationUserById (GetOrganizationUserByIdRequest) returns (OrganizationUserInfo) {
         option (google.api.http) = {
             get: "/api/organization-users/{organization_user_id}"
+        };
+    }
+    rpc GetOrganizationUser (GetOrganizationUserRequest) returns (OrganizationUserModel) {
+        option (google.api.http) = {
+            get: "/api/organization-users"
         };
     }
     rpc GetUserByOrganizationUserId (GetOrganizationUserByIdRequest) returns (GrpcUserResponse) {
@@ -94,6 +104,10 @@ message GrpcUserResponse {
 
 message CheckUserExistsRequest {
 	repeated string emails = 1;
+}
+
+message CheckUserIdExistsRequest {
+	repeated string userIds = 1;
 }
 
 message CheckUserExistsResult {
@@ -196,6 +210,11 @@ message GetOrganizationAdminsRequest {
     int32 organization_id = 1;
 }
 
+message GetOrganizationUserRequest {
+    int32 organization_id = 1;
+    string user_id = 2;
+}
+
 message OrganizationAdminSummary {
     string user_id = 1;
     string email = 2;
@@ -252,6 +271,12 @@ message OrganizationUserInfo {
     string teacher_specialization = 20;
 
     repeated SubscriptionInfo subscriptions = 21;
+}
+
+message OrganizationUserModel {
+    string user_id = 1;
+    string organization_user_id = 2;
+    int32 organization_id = 3;
 }
 
 message SingleOrganizationUserInfo {

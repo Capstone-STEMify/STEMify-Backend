@@ -77,6 +77,48 @@ namespace Order.Infrastructure.Services.Grpc
             }
         }
 
+        public async Task<CheckUserExistsResponse> CheckUserIdExists(List<string> userIds)
+        {
+            if (userIds == null || userIds.Count == 0)
+                throw new ArgumentException("UserIds list cannot be null or empty", nameof(userIds));
+
+            // Deduplicate emails
+            var uniqueIds = userIds
+                .Where(e => !string.IsNullOrWhiteSpace(e))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            _logger.LogInformation(
+                "Calling identity-api to check user existence for {Count} email(s): {Emails}",
+                uniqueIds.Count,
+                string.Join(", ", uniqueIds));
+
+            try
+            {
+                var request = new CheckUserIdExistsRequest();
+                request.UserIds.AddRange(uniqueIds);
+
+                var response = await _client.CheckUserIdExistsAsync(request);
+
+                if (response == null)
+                {
+                    _logger.LogError("Null response received from identity-api");
+                    throw new InvalidOperationException("No response received from identity service");
+                }
+
+                _logger.LogInformation(
+                    "Identity-api returned results for {Count} user(s)",
+                    response.Results?.Count ?? 0);
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error calling identity-api to check user existence");
+                throw;
+            }
+        }
+
         public async Task<OrganizationUserInfo> GetOrganizationUserByIdAsync(
             Guid organizationUserId,
             CancellationToken cancellationToken = default)
@@ -115,6 +157,24 @@ namespace Order.Infrastructure.Services.Grpc
             };
 
             var response = await _client.GetOrganizationUsersByUserIdAsync(
+                request,
+                cancellationToken: cancellationToken);
+
+            return response;
+        }
+
+        public async Task<OrganizationUserModel> GetOrganizationUserAsync(
+            Guid userId,
+            int organizationId,
+            CancellationToken cancellationToken = default)
+        {
+            var request = new GetOrganizationUserRequest
+            {
+                UserId = userId.ToString(),
+                OrganizationId = organizationId
+            };
+
+            var response = await _client.GetOrganizationUserAsync(
                 request,
                 cancellationToken: cancellationToken);
 

@@ -113,7 +113,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
                         var licenseAssignmentModel = new CreateLicenseAssignmentRequest
                         {
                             OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
-                            UserEmail = teacherId.ToString(),
+                            UserId = teacherId.ToString(),
                             Type = "Teacher"
                         };
                         licenseAssignmentsRequest.LicenseAssignments.Add(licenseAssignmentModel);
@@ -123,7 +123,7 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
                         var licenseAssignmentModel = new CreateLicenseAssignmentRequest
                         {
                             OrganizationSubscriptionOrderId = request.OrganizationSubscriptionOrderId,
-                            UserEmail = studentId.ToString(),
+                            UserId = studentId.ToString(),
                             Type = "Student"
                         };
                         licenseAssignmentsRequest.LicenseAssignments.Add(licenseAssignmentModel);
