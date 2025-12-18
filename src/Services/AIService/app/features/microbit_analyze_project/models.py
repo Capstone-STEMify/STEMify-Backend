@@ -1,6 +1,6 @@
 import json
 from pydantic import BaseModel, Field, validator
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List, Union
 
 class MicrobitProjectFile(BaseModel):
     """Represents the micro:bit project files"""
@@ -26,18 +26,35 @@ class MicrobitProjectFile(BaseModel):
 
 class MicrobitAnalyzeProjectRequest(BaseModel):
     project_files: MicrobitProjectFile = Field(..., description="The micro:bit project files to analyze.")
-    question: Optional[str] = Field(None, description="Specific question about the project (optional).")
+    question: Optional[Union[str, List[str]]] = Field(
+        None, 
+        description="Specific question(s) about the project. Can be a single string or array of strings for specific_question analysis type."
+    )
     language: str = Field(default="vi", description="Language code for the response (e.g., 'vi' for Vietnamese, 'en' for English).")
     analysis_type: str = Field(
         default="comprehensive",
         description="Type of analysis: 'comprehensive', 'code_review', 'learning_feedback', or 'specific_question'"
     )
 
+    @validator("question")
+    def validate_question_for_analysis_type(cls, v, values):
+        analysis_type = values.get("analysis_type")
+        if analysis_type == "specific_question":
+            if v is None:
+                raise ValueError("question is required when analysis_type is 'specific_question'")
+            if isinstance(v, list) and len(v) == 0:
+                raise ValueError("question array cannot be empty when analysis_type is 'specific_question'")
+        return v
+
+
+class QuestionAnswer(BaseModel):
+    """Represents a single question-answer pair"""
+    question: str = Field(..., description="The question that was asked")
+    answer: str = Field(..., description="The answer to the question")
+
 
 class MicrobitAnalyzeProjectResponse(BaseModel):
     analysis: str = Field(..., description="Detailed analysis of the micro:bit project.")
-    suggestions: Optional[str] = Field(None, description="Suggestions for improvement.")
-    learning_points: Optional[str] = Field(None, description="Key learning points from the project.")
-    answer: Optional[str] = Field(None, description="Answer to specific question if provided.")
+    answers: Optional[List[QuestionAnswer]] = Field(None, description="Answers to multiple questions if array provided.")
     provider: str = Field(..., description="LLM provider that generated the response.")
     model: str = Field(..., description="LLM model identifier used for the response.")
