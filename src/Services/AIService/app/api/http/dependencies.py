@@ -46,6 +46,7 @@ from app.core.snapshot.classroom_snapshot_store import (
     ClassroomSnapshotStore,
     ClassroomSnapshotUpdater,
 )
+from app.core.snapshot.events import ClassroomSnapshotEventHandler
 
 
 @lru_cache(maxsize=1)
@@ -277,6 +278,14 @@ def get_classroom_snapshot_updater() -> ClassroomSnapshotUpdater:
     return ClassroomSnapshotUpdater(
         classroom_repository=get_classroom_repository(),
         snapshot_store=get_classroom_snapshot_store(),
+    )
+
+
+@lru_cache(maxsize=1)
+def get_classroom_snapshot_event_handler() -> ClassroomSnapshotEventHandler:
+    return ClassroomSnapshotEventHandler(
+        snapshot_store=get_classroom_snapshot_store(),
+        snapshot_updater=get_classroom_snapshot_updater(),
     )
 
 

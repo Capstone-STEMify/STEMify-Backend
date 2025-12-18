@@ -3,7 +3,7 @@ FastAPI application entry point for AI Service
 """
 
 import logging
-from app.api.http.routers import microbit_explain_error, microbit_analyze_project
+from app.api.http.routers import microbit_explain_error, microbit_analyze_project, events
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -43,3 +43,4 @@ app.include_router(student.router)
 app.include_router(teacher.router, prefix="/api/v1")
 app.include_router(staff.router, prefix="/api/v1")
 app.include_router(microbit_analyze_project.router, prefix="/api/v1")
+app.include_router(events.router, prefix="/api/v1")
