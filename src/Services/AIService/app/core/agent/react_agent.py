@@ -129,12 +129,13 @@ Now begin your reasoning and action:
                     final_answer = match.group(1).strip()
                 else:
                     final_answer = action[len("Finish["):].rstrip("]").strip()
-                    return {
-                        "answer": final_answer,
-                        "path": "react",
-                        "steps": current_step,
-                        "history": history
-                    }
+
+                return {
+                    "answer": final_answer,
+                    "path": "react",
+                    "steps": current_step,
+                    "history": history,
+                }
             
             # Execute action
             if action:
