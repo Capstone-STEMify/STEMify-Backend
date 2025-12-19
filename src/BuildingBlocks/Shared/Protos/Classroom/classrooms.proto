@@ -204,6 +204,7 @@ message GrpcAssignmentStatistic {
 	double averageScore = 1;
 	int32 submissions = 2;
 	double passRate = 3;
+	double failedRate = 4;
 }
 
 message GrpcUngradedAssignment {
