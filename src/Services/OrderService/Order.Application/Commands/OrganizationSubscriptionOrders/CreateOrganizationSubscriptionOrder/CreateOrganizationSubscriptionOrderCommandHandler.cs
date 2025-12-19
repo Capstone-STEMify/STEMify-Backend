@@ -1,5 +1,7 @@
 ﻿using Contracts.Abstractions.Services;
+using DnsClient.Internal;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Order.Application.Common.Interfaces;
 using Order.Application.Common.Interfaces.Cache;
 using Order.Application.Common.Interfaces.Grpc;
@@ -18,19 +20,22 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
         private readonly IPlanBillingCycleCacheService _planBillingCycleCacheService;
         private readonly IMediator _mediator;
         private readonly ICloudinaryService _cloudinaryService;
+        private readonly ILogger<CreateOrganizationSubscriptionOrderCommandHandler> _logger;
 
         public CreateOrganizationSubscriptionOrderCommandHandler(
             IOrderUnitOfWork unitOfWork,
             IGrpcCurriculumClient curriculumClient,
             IPlanBillingCycleCacheService planBillingCycleCacheService,
             IMediator mediator,
-            ICloudinaryService cloudinaryService)
+            ICloudinaryService cloudinaryService,
+            ILogger<CreateOrganizationSubscriptionOrderCommandHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _curriculumClient = curriculumClient;
             _planBillingCycleCacheService = planBillingCycleCacheService;
             _mediator = mediator;
             _cloudinaryService = cloudinaryService;
+            _logger = logger;
         }
 
         public async Task<GrpcOrganizationSubscriptionOrderDetail> Handle(CreateOrganizationSubscriptionOrderCommand request, CancellationToken cancellationToken)
@@ -38,34 +43,6 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
             var organization = await _unitOfWork.Organizations.FindByIdAsync(request.OrganizationId, cancellationToken);
             if (organization == null)
                 throw new KeyNotFoundException($"Organization with ID {request.OrganizationId} not found.");
-
-            var subscriptionCurriculums = new List<SubscriptionOrderCurriculum>();
-            if (request.CurriculumIds != null && request.CurriculumIds.Count > 0)
-            {
-                foreach (var curriculumId in request.CurriculumIds)
-                {
-                    var curriculumRelations = await _curriculumClient.GetCurriculumRelations(curriculumId);
-                    if (curriculumRelations == null)
-                    {
-                        throw new KeyNotFoundException($"Curriculum with ID {curriculumId} not found.");
-                    }
-
-                    var courseIds = curriculumRelations.CourseIds
-                        .Distinct()
-                        .ToArray();
-
-                    var emulatorModelIds = curriculumRelations.EmulationIds
-                        .Distinct()
-                        .ToArray();
-
-                    subscriptionCurriculums.Add(new SubscriptionOrderCurriculum
-                    {
-                        CurriculumId = curriculumId,
-                        CourseIds = courseIds,
-                        EmulatorModelIds = emulatorModelIds
-                    });
-                }
-            }
 
             var planBillingCycle = await _planBillingCycleCacheService.GetPlanBillingCycleByIdAsync(request.PlanBillingCycleId, cancellationToken);
             if (planBillingCycle == null)
@@ -75,6 +52,50 @@ namespace Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrgani
 
             if (request.CurriculumIds != null && request.CurriculumIds.Count > planBillingCycle.CurriculumCount)
                 throw new ArgumentException($"The number of curriculums exceeds the limit of {planBillingCycle.CurriculumCount} for this plan billing cycle.");
+
+            var subscriptionCurriculums = new List<SubscriptionOrderCurriculum>();
+            if (request.CurriculumIds != null && request.CurriculumIds.Count > 0)
+            {
+                foreach (var curriculumId in request.CurriculumIds)
+                {
+                    var curriculumRelations = await _curriculumClient.GetCurriculumRelations(curriculumId);
+                    if (curriculumRelations == null)
+                    {
+                        _logger.LogInformation("Curriculum with ID {CurriculumId} not found.", curriculumId);
+                        throw new KeyNotFoundException($"Khung chương trình không tồn tại");
+                    }
+
+                    var courses = curriculumRelations.Courses.Select(c => new CourseSnapshot
+                    {
+                        Id = c.CourseId,
+                        Title = c.Title,
+                        ImageUrl = c.ImageUrl,
+                        Description = c.Description,
+                        Level = c.Level,
+                        Code = c.Code,
+                        KitId = c.KitId
+                    });
+
+                    var emulators = curriculumRelations.Emulators.Select(e => new EmulatorSnapshot
+                    {
+                        EmulationId = e.EmulationId,
+                        Name = e.Name,
+                        Description = e.Description,
+                        ThumbnailUrl = e.ThumbnailUrl
+                    });
+
+                    subscriptionCurriculums.Add(new SubscriptionOrderCurriculum
+                    {
+                        CurriculumId = curriculumId,
+                        CurriculumTitle = curriculumRelations.Title,
+                        CurriculumCode = curriculumRelations.Code,
+                        CurriculumDescription = curriculumRelations.Description,
+                        CurriculumImageUrl = curriculumRelations.ImageUrl,
+                        CoursesSnapshot = courses.ToList(),
+                        EmulatorsSnapshot = emulators.ToList(),
+                    });
+                }
+            }
 
             // Create new contract if ContractId is not provided and Contract details are given
             int contractId = await GetOrCreateContractIdAsync(request, cancellationToken);

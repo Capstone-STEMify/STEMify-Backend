@@ -54,8 +54,30 @@ message GetCurriculumRelationsRequest {
 }
 
 message CurriculumRelationsResponse {
-    repeated string emulationIds = 1;
-    repeated int32 courseIds = 2;
+  repeated CourseSnapshot courses = 1;
+  repeated EmulatorSnapshot emulators = 2;
+  string title = 3;
+  string code = 4;
+  google.protobuf.StringValue description = 5;
+  google.protobuf.StringValue imageUrl = 6;
+  int32 id = 7;
+}
+
+message CourseSnapshot {
+  int32 courseId = 1;
+  string title = 2;
+  google.protobuf.StringValue description = 3;
+  google.protobuf.StringValue imageUrl = 4;
+  string code = 5;
+  string level = 6;
+  google.protobuf.Int32Value kitId = 7;
+}
+
+message EmulatorSnapshot {
+  string emulationId = 1;
+  string name = 2;
+  google.protobuf.StringValue description = 3;
+  google.protobuf.StringValue thumbnailUrl = 4;
 }
 
 message CreateCurriculumRequest {
