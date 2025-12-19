@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.IO;
+using System.Linq;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -174,14 +175,42 @@ public class AccountController : Controller
     public async Task<IActionResult> Logout(string? returnUrl = null, string? mode = null)
     {
         await _signInManager.SignOutAsync();
+        await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        await HttpContext.SignOutAsync(IdentityConstants.TwoFactorUserIdScheme);
 
-        Response.Cookies.Delete(".AspNetCore.Identity.Application",
-             new CookieOptions
-             {
-                 SameSite = SameSiteMode.None,
-                 Secure = true,
-                 Path = "/"
-             });
+       
+        var cookieOptions = new CookieOptions
+        {
+            HttpOnly = true,
+            SameSite = SameSiteMode.None,
+            Secure = Request.IsHttps,
+            Path = "/",
+            Expires = DateTimeOffset.UtcNow.AddYears(-1) 
+        };
+
+        Response.Cookies.Delete(".AspNetCore.Identity.Application", cookieOptions);
+        var allCookies = Request.Cookies.Keys.ToList();
+        var antiforgeryCookies = allCookies
+            .Where(key => key.StartsWith(".AspNetCore.Antiforgery.", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        foreach (var cookieName in antiforgeryCookies)
+        {
+            Response.Cookies.Delete(cookieName, cookieOptions);
+            _logger.LogDebug("Deleted Antiforgery cookie: {CookieName}", cookieName);
+        }
+
+        var aspNetCoreCookies = allCookies
+            .Where(key => key.StartsWith(".AspNetCore.", StringComparison.OrdinalIgnoreCase) 
+                       && !key.Equals(".AspNetCore.Identity.Application", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        foreach (var cookieName in aspNetCoreCookies)
+        {
+            Response.Cookies.Delete(cookieName, cookieOptions);
+            _logger.LogDebug("Deleted AspNetCore cookie: {CookieName}", cookieName);
+        }
 
         if (mode == "redirect")
         {

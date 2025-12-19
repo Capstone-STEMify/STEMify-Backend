@@ -7,15 +7,30 @@ using MongoDB.Driver;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configure Kestrel for HTTP/2 (gRPC) and HTTP/1.1 
+// Configure Kestrel for dual ports (HTTP + gRPC)
 if (!builder.Environment.IsDevelopment())
 {
     builder.WebHost.ConfigureKestrel(options =>
     {
-        options.ListenAnyIP(8080, listenOptions =>
+        var httpPort = builder.Configuration.GetValue<int?>("PORT")
+            ?? builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+            ?? 8080;
+        
+        var grpcPort = builder.Configuration.GetValue<int?>("GRPC_PORT") ?? 5009;
+        
+        // Port for HTTP/1.1 + HTTP/2 (REST API, JSON transcoding from gateway)
+        options.ListenAnyIP(httpPort, listenOptions =>
         {
             listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
         });
+        
+        // Dedicated port for gRPC (HTTP/2 only) - internal service-to-service calls
+        options.ListenAnyIP(grpcPort, listenOptions =>
+        {
+            listenOptions.Protocols = HttpProtocols.Http2;
+        });
+        
+        Console.WriteLine($"Emulator API - HTTP port {httpPort}, gRPC port {grpcPort}");
     });
 }
 
