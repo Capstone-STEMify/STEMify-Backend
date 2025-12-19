@@ -238,6 +238,11 @@ CONSTRAINTS:
     # Classroom Snapshots
     CLASSROOM_SNAPSHOT_REFRESH_COOLDOWN_SECONDS: int = 60
     
+    # RabbitMQ / Event Bus
+    RABBITMQ_URL: str = os.getenv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
+    RABBITMQ_QUEUE_CLASSROOM_PROGRESS: str = "classroom-student-progress-updated"
+    ENABLE_EVENT_CONSUMER: bool = os.getenv("ENABLE_EVENT_CONSUMER", "true").lower() == "true"
+    
     # Reranker 
     RERANKER_PROVIDER: str = "local"  # "none", "cohere", "local", "llm"
     COHERE_API_KEY: Optional[str] = None

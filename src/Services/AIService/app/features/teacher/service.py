@@ -78,9 +78,6 @@ class TeacherService:
         analysis_period_days: Optional[int] = 7,
         lang: Optional[str] = "vi",
     ) -> InterventionResponse:
-        """
-        Run StudentAnalysisAgent for a given student.
-        """
         question = query or (
             f"Analyze student {student_id} in classroom {classroom_id} and suggest interventions."
             if student_id and classroom_id
@@ -107,6 +104,26 @@ class TeacherService:
             session_id=session_id,
         )
 
+        classroom_data = None
+        if classroom_id:
+            try:
+                if self.classroom_snapshot_updater and self.classroom_snapshot_store:
+                    snapshot = await self.classroom_snapshot_updater.get_or_refresh_snapshot(
+                        classroom_id=classroom_id,
+                        student_id=None,  # Get all students for mapping
+                        analysis_period_days=analysis_period_days,
+                        force_full_refresh=False,  # Use cache if available
+                    )
+                    classroom_data = snapshot.data if snapshot else None
+                    logger.debug(
+                        "[TeacherService] Pre-loaded classroom data from snapshot for classroom %s",
+                        classroom_id,
+                    )
+            except Exception as e:
+                logger.warning(
+                    "[TeacherService] Failed to pre-load classroom data: %s", e
+                )
+
         result = await agent.analyze_student(
             classroom_id=classroom_id,
             student_id=student_id,
@@ -116,20 +133,20 @@ class TeacherService:
             lang=lang,
         )
 
-        classroom_data = None
-        if classroom_id:
+        if not classroom_data and classroom_id:
             try:
-                classroom_data = await self.classroom_repository.get_classroom_data(
-                    classroom_id=classroom_id,
-                    student_id=None,  # Get all students regardless of student_id
-                    analysis_period_days=analysis_period_days,
-                )
+                if self.classroom_snapshot_store:
+                    snapshot = self.classroom_snapshot_store.get_snapshot(classroom_id)
+                    if snapshot:
+                        classroom_data = snapshot.data
+                        logger.debug(
+                            "[TeacherService] Retrieved classroom data from cache after agent run for classroom %s",
+                            classroom_id,
+                        )
             except Exception as e:
                 logger.warning(
-                    "[TeacherService] Failed to get classroom data: %s", e
+                    "[TeacherService] Failed to get classroom data from cache: %s", e
                 )
-
-        # Store episodic trace
         try:
             await self.memory_manager.add_memory(
                 content=f"Teacher analysis run for student {student_id or 'all students'}",
@@ -164,9 +181,6 @@ class TeacherService:
         query: Optional[str] = None,
         session_id: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """
-        Run AutoGradingAgent for a given submission.
-        """
         question = (
             query
             or f"Automatically grade assignment {assignment_id} for student {student_id} using rubric {rubric_id}."

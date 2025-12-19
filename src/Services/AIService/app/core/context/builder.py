@@ -47,8 +47,6 @@ class JITContextBuilder:
         top_k: int = 10,
         session_id: Optional[str] = None,
     ) -> ContextBundle:
-
-
         cache_key: Optional[Tuple[str, str]] = None
         if session_id:
             query_hash = hashlib.md5(query.encode("utf-8")).hexdigest()
