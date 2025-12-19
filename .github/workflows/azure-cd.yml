@@ -68,7 +68,7 @@ jobs:
       AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
       AZURE_ENV_NAME: ${{ secrets.AZURE_ENV_NAME || 'stemify-prod' }}
       AZURE_LOCATION: ${{ secrets.AZURE_LOCATION || 'koreacentral' }}
-      GrpcEmulatorUrl: http://emulator-api:8089
+      GrpcEmulatorUrl: http://emulator-api:5009
       AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
       DOTNET_ENVIRONMENT: Production
       ASPNETCORE_ENVIRONMENT: Production
