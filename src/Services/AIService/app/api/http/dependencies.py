@@ -307,7 +307,6 @@ def get_student_service() -> StudentService:
 
 @lru_cache(maxsize=1)
 def get_teacher_service() -> TeacherService:
-    """Dependency for teacher service."""
     from app.core.reasoning.orchestrator import GraphReasoningOrchestrator
     from app.core.reasoning.tool_implementations import (
         GraphToolImpl,
