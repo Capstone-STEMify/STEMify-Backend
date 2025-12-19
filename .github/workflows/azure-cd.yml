@@ -728,31 +728,22 @@ jobs:
             fi
           fi
 
-      - name: Deploy application (excluding observability stack)
-        shell: bash
-        env:
-          DOTNET_ENVIRONMENT: Production
-          ASPNETCORE_ENVIRONMENT: Production
-          ASPIRE_ENVIRONMENT: Production
-          ENABLE_OBSERVABILITY_STACK: "false"
-          ENABLE_DOCKER_ENV: "false"
-        run: |
-          ASPIRE_ENVIRONMENT="${ASPIRE_ENVIRONMENT}" \
-          DOTNET_ENVIRONMENT="${DOTNET_ENVIRONMENT}" \
-          ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT}" \
-          azd deploy \
-            --environment "${AZURE_ENV_NAME}" \
-            --no-prompt
+      # - name: Deploy application (excluding observability stack)
+      #   shell: bash
+      #   env:
+      #     DOTNET_ENVIRONMENT: Production
+      #     ASPNETCORE_ENVIRONMENT: Production
+      #     ASPIRE_ENVIRONMENT: Production
+      #     ENABLE_OBSERVABILITY_STACK: "false"
+      #     ENABLE_DOCKER_ENV: "false"
+      #   run: |
+      #     ASPIRE_ENVIRONMENT="${ASPIRE_ENVIRONMENT}" \
+      #     DOTNET_ENVIRONMENT="${DOTNET_ENVIRONMENT}" \
+      #     ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT}" \
+      #     azd deploy \
+      #       --environment "${AZURE_ENV_NAME}" \
+      #       --no-prompt
 
-      - name: Deploy application (excluding observability stack)
-        shell: bash
-        run: |
-          echo "=== Deploying application to Azure (excluding observability stack) ==="
-          
-          # Find manifest 
-          MANIFEST_PATHS=(
-            "src/Services/STEMify-Backend/STEMify-Backend.AppHost/.azure/${AZURE_ENV_NAME}/manifest.json"
-            "src/Services/STEMify-Backend/STEMify-Backend.AppHost/manifest.json"
       - name: Deploy application (excluding observability stack)
         shell: bash
         env:
