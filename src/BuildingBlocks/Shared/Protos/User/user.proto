@@ -234,7 +234,7 @@ message GetOrganizationUsersRequest {
     string subscription_order_id = 6;
     string status = 7;
     string search = 8;
-    int32 group_id = 9;
+    google.protobuf.Int32Value group_id = 9;
 }
 
 message GetOrganizationUserByIdRequest {

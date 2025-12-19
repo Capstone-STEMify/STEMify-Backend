@@ -49,7 +49,7 @@ properties:
           - name: GrpcIdentityUrl
             value: http://identity-api:5083
           - name: GrpcEmulatorUrl
-            value: http://emulator-api:8089
+            value: http://emulator-api:5009
           - name: ClientApp
             value: {{ if .Env.CLIENT_APP_URL }}{{ .Env.CLIENT_APP_URL }}{{ else }}https://localhost:3000{{ end }}
           - name: RabbitMq__Url
