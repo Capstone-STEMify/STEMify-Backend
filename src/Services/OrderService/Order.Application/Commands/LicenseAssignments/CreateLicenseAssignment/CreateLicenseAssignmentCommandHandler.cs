@@ -182,7 +182,16 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
                 }
                 var subscriptionOrder = subscriptionCache[model.OrganizationSubscriptionOrderId];
 
-                var orgUser = await _grpcUserClient.GetOrganizationUserAsync(Guid.Parse(userId), subscriptionOrder.OrganizationId);
+                // Validate organization users exist
+                var orgUser = await _grpcUserClient.GetOrganizationUserByIdAsync(Guid.Parse(userId), cancellationToken);
+                if (orgUser == null)
+                {
+                    _logger.LogError(
+                        "Organization user not found - UserId: {UserId}, OrganizationId: {OrgId}",
+                        userId, subscriptionOrder.OrganizationId);
+                    throw new KeyNotFoundException(
+                        $"Người dùng này chưa tồn tại trong tổ chức!");
+                }
 
                 var licenseAssignment = new LicenseAssignment
                 {

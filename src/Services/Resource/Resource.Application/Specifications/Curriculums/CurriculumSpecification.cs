@@ -40,4 +40,16 @@ namespace Resource.Application.Specifications.Curriculums
                     .ThenInclude(cc => cc.Course);
         }
     }
+
+    public class CurriculumBasicSnapshotSpecification : Specification<Curriculum>
+    {
+        public CurriculumBasicSnapshotSpecification(int curriculumId)
+        {
+            Query
+                .Where(c => c.Id == curriculumId)
+                .Include(c => c.CurriculumCourses)
+                    .ThenInclude(cc => cc.Course)
+                .Include(c => c.CurriculumEmulations);
+        }
+    }
 }

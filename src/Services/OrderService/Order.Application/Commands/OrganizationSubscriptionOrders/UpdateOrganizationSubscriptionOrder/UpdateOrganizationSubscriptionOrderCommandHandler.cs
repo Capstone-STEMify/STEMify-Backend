@@ -133,20 +133,31 @@ namespace Order.Application.Features.OrganizationSubscriptionOrders.Commands.Upd
                             throw new KeyNotFoundException($"Curriculum with ID {cid} not found.");
                         }
 
-                        var courseIds = curriculumRelations.CourseIds
-                            .Distinct()
-                            .ToArray();
+                        var courses = curriculumRelations.Courses.Select(c => new CourseSnapshot
+                        {
+                            Id = c.CourseId,
+                            Title = c.Title,
+                            ImageUrl = c.ImageUrl,
+                            Description = c.Description,
+                            Level = c.Level,
+                            Code = c.Code,
+                            KitId = c.KitId
+                        });
 
-                        var emulatorModelIds = curriculumRelations.EmulationIds
-                            .Distinct()
-                            .ToArray();
+                        var emulators = curriculumRelations.Emulators.Select(e => new EmulatorSnapshot
+                        {
+                            EmulationId = e.EmulationId,
+                            Name = e.Name,
+                            Description = e.Description,
+                            ThumbnailUrl = e.ThumbnailUrl
+                        });
 
                         var newItem = new SubscriptionOrderCurriculum
                         {
                             OrganizationSubscriptionOrderId = order.Id,
                             CurriculumId = cid,
-                            CourseIds = courseIds,
-                            EmulatorModelIds = emulatorModelIds
+                            CoursesSnapshot = courses.ToList(),
+                            EmulatorsSnapshot = emulators.ToList()
                         };
 
                         order.SubscriptionOrderCurriculums ??= new List<SubscriptionOrderCurriculum>();
