@@ -78,7 +78,9 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomStatisti
             var assignmentSubmissions = studentAssignments.Count(sa => sa!.AssignmentAttempts != null && sa.AssignmentAttempts.Any());
             var assignmentAverage = studentAssignments.Any() ? (double?)(studentAssignments.Average(sa => (double?)sa!.FinalScore)) ?? 0 : 0;
             var assignmentPassCount = studentAssignments.Count(sa => sa!.Status == StudentAssignmentStatus.Passed);
+            var assignmentFailedCount = studentAssignments.Count(sa => sa!.Status == StudentAssignmentStatus.Failed);
             var assignmentPassRate = assignmentSubmissions == 0 ? 0 : (double)assignmentPassCount / assignmentSubmissions * 100;
+            var assignmentFailedRate = assignmentSubmissions == 0 ? 0 : (double)assignmentFailedCount / assignmentSubmissions * 100;
 
             // Ungraded assignments
             var ungradedStudentAssignments = studentAssignments
@@ -146,6 +148,7 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomStatisti
                 {
                     AverageScore = assignmentAverage,
                     Submissions = assignmentSubmissions,
+                    FailedRate = assignmentFailedRate,
                     PassRate = assignmentPassRate
                 },
                 CourseStats = courseStat

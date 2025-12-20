@@ -92,7 +92,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationsWithAccessByUs
 
                     // CourseIds
                     var courseIds = sub.SubscriptionOrderCurriculums
-                        .SelectMany(sc => sc.CourseIds)
+                        .SelectMany(sc => sc.CoursesSnapshot.Select(c => c.Id))
                         .Distinct()
                         .ToList();
 
@@ -100,7 +100,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationsWithAccessByUs
 
                     // EmulatorIds
                     var emulatorIds = sub.SubscriptionOrderCurriculums
-                        .SelectMany(sc => sc.EmulatorModelIds)
+                        .SelectMany(sc => sc.EmulatorsSnapshot.Select(e => e.EmulationId))
                         .Distinct()
                         .ToList();
 

@@ -38,26 +38,16 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
 
     public class CreateLicenseAssignmentCommandValidator : AbstractValidator<CreateLicenseAssignmentCommand>
     {
-        private readonly IGrpcUserClient _grpcUserClient;
-        private readonly ILogger<CreateLicenseAssignmentCommandValidator> _logger;
-
         public CreateLicenseAssignmentCommandValidator(
             IGrpcUserClient grpcUserClient,
             ILogger<CreateLicenseAssignmentCommandValidator> logger)
         {
-            _grpcUserClient = grpcUserClient;
-            _logger = logger;
 
             RuleFor(x => x.LicenseAssignments)
                 .NotEmpty()
                 .WithMessage("At least one license assignment must be provided.")
                 .Must(x => x.Count <= 1000)
                 .WithMessage("Cannot process more than 1000 license assignments in a single request.");
-
-            RuleForEach(x => x.LicenseAssignments)
-                .SetValidator(new CreateLicenseAssignmentModelValidator())
-                .MustAsync(async (model, ct) => await UserExistsAsync(model.UserId, ct))
-                .WithMessage(x => $"User does not exist in the system.");
 
             // NEW: Check for duplicate (same subscription + email + type)
             RuleFor(x => x.LicenseAssignments)
@@ -78,22 +68,6 @@ namespace Order.Application.Commands.LicenseAssignments.CreateLicenseAssignment
                 .ToList();
 
             return duplicates.Count == 0;
-        }
-
-        private async Task<bool> UserExistsAsync(string id, CancellationToken ct)
-        {
-            try
-            {
-                var response = await _grpcUserClient.CheckUserIdExists(new List<string> { id });
-                return response?.Results?.Any(r =>
-                    r.UserId.Equals(id, StringComparison.OrdinalIgnoreCase) &&
-                    !string.IsNullOrEmpty(r.UserId)) ?? false;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error checking user existence for email: {Email}", id);
-                return false;
-            }
         }
     }
 }

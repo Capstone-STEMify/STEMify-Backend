@@ -7,6 +7,7 @@ import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
 import "Protos/Resource/curriculum.proto";
+import "Protos/Emulator/emulator.proto";
 
 package organization;
 
@@ -67,6 +68,16 @@ service GrpcOrganizationService {
             get: "/api/users/{userId}/organizations/access"
         };
     }
+    rpc GetOrganizationCurriculumById (GetOrganizationCurriculumByIdRequest) returns (OrganizationCurriculumModel) {
+        option (google.api.http) = {
+            get: "/api/organizations/{organizationId}/curriculums/{curriculumId}"
+        };
+    }
+}
+
+message GetOrganizationCurriculumByIdRequest {
+    int32 organizationId = 1;
+    int32 curriculumId = 2;
 }
 
 message GetOrganizationDashboardRequest {
@@ -274,13 +285,15 @@ message GrpcOrganizationCurriculumList {
 message OrganizationCurriculumModel {
   int32 id = 1;
   string title = 2;
-  string imageUrl = 3;
+  google.protobuf.StringValue imageUrl = 3;
   string code = 4;
-  string description = 5;
+  google.protobuf.StringValue description = 5;
   int32 courseCount = 6;
 
   repeated resource.CourseDetails courses = 7;
   repeated CurriculumSubscriptionGroup subscriptionGroups = 8;
+  repeated emulator.EmulationListItem emulations = 9;
+  repeated int32 kitIds = 10;
 }
 
 message CurriculumSubscriptionGroup {

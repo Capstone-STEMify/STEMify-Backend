@@ -407,16 +407,30 @@ namespace Order.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int[]>("CourseIds")
+                    b.Property<string>("CoursesSnapshot")
                         .IsRequired()
-                        .HasColumnType("integer[]");
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("CurriculumCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CurriculumDescription")
+                        .HasColumnType("text");
 
                     b.Property<int>("CurriculumId")
                         .HasColumnType("integer");
 
-                    b.Property<string[]>("EmulatorModelIds")
+                    b.Property<string>("CurriculumImageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CurriculumTitle")
                         .IsRequired()
-                        .HasColumnType("text[]");
+                        .HasColumnType("text");
+
+                    b.Property<string>("EmulatorsSnapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
 
                     b.Property<int>("OrganizationSubscriptionOrderId")
                         .HasColumnType("integer");

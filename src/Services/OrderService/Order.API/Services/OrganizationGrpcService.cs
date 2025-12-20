@@ -4,6 +4,7 @@ using MediatR;
 using Order.Application.Commands.Organizations.CreateOrganization;
 using Order.Application.Commands.Organizations.DeleteOrganization;
 using Order.Application.Commands.Organizations.UpdateOrganization;
+using Order.Application.Queries.OrganizationCurriculums.GetOrganizationCurriculumDetails;
 using Order.Application.Queries.OrganizationCurriculums.GetOrganizationCurriculumList;
 using Order.Application.Queries.Organizations.GetOrganizationById;
 using Order.Application.Queries.Organizations.GetOrganizationDashboard;
@@ -153,6 +154,17 @@ namespace Order.API.Services
                 UserId = request.UserId
             };
             var result = _mediator.Send(query);
+            return result;
+        }
+
+        public async override Task<OrganizationCurriculumModel> GetOrganizationCurriculumById(GetOrganizationCurriculumByIdRequest request, ServerCallContext context)
+        {
+            var query = new GetOrganizationCurriculumByIdQuery
+            {
+                CurriculumId = request.CurriculumId,
+                OrgId = request.OrganizationId
+            };
+            var result = await _mediator.Send(query);
             return result;
         }
     }

@@ -169,14 +169,11 @@ message GrpcCourseModel {
 message GrpcClassroomScheduleResponse {
 	int32 minutesPerWeek = 1;
 	int32 totalWeeks = 2;
-	repeated GrpcCourseSchedule courseSchedule = 3;
+	int32 courseId = 3;
+	string courseTitle = 4;
+	repeated GrpcCourseScheduleItem scheduleItems = 5;
 }
 
-message GrpcCourseSchedule {
-	int32 courseId = 1;
-	string courseTitle = 2;
-	repeated GrpcCourseScheduleItem scheduleItems = 3;
-}
 message GrpcCourseScheduleItem {
 	int32 weekNumber = 1;
 	repeated GrpcLessonSchedule lessonSchedule = 2;
@@ -204,6 +201,7 @@ message GrpcAssignmentStatistic {
 	double averageScore = 1;
 	int32 submissions = 2;
 	double passRate = 3;
+	double failedRate = 4;
 }
 
 message GrpcUngradedAssignment {
