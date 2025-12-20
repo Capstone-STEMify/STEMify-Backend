@@ -110,15 +110,15 @@
   },
   {
     "Content": "Giúp tàu thuyền đi qua bằng cách nâng mặt cầu lên",
-    "IsCorrect": false,
-    "QuestionId": 6
-  },
-  {
-    "Content": "Ngăn nước sông chảy",
     "IsCorrect": true,
     "QuestionId": 6
   },
   {
+    "Content": "Ngăn nước sông chảy",
+    "IsCorrect": false,
+    "QuestionId": 6
+  },
+  {
     "Content": "Làm cho xe chạy nhanh hơn",
     "IsCorrect": false,
     "QuestionId": 6
@@ -126,7 +126,7 @@
 
   {
     "Content": "Lực gió",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 7
   },
   {
@@ -214,15 +214,15 @@
   },
   {
     "Content": "Giúp tàu thuyền đi qua bằng cách nâng mặt cầu lên",
-    "IsCorrect": false,
-    "QuestionId": 11
-  },
-  {
-    "Content": "Ngăn nước sông chảy",
     "IsCorrect": true,
     "QuestionId": 11
   },
   {
+    "Content": "Ngăn nước sông chảy",
+    "IsCorrect": false,
+    "QuestionId": 11
+  },
+  {
     "Content": "Làm cho xe chạy nhanh hơn",
     "IsCorrect": false,
     "QuestionId": 11
@@ -230,7 +230,7 @@
 
   {
     "Content": "Lực gió",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 12
   },
   {
@@ -318,15 +318,15 @@
   },
   {
     "Content": "Giúp tàu thuyền đi qua bằng cách nâng mặt cầu lên",
-    "IsCorrect": false,
-    "QuestionId": 16
-  },
-  {
-    "Content": "Ngăn nước sông chảy",
     "IsCorrect": true,
     "QuestionId": 16
   },
   {
+    "Content": "Ngăn nước sông chảy",
+    "IsCorrect": false,
+    "QuestionId": 16
+  },
+  {
     "Content": "Làm cho xe chạy nhanh hơn",
     "IsCorrect": false,
     "QuestionId": 16
@@ -334,7 +334,7 @@
 
   {
     "Content": "Lực gió",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 17
   },
   {
@@ -422,12 +422,12 @@
   },
   {
     "Content": "Giúp tàu thuyền đi qua bằng cách nâng mặt cầu lên",
-    "IsCorrect": false,
+    "IsCorrect": true,
     "QuestionId": 21
   },
   {
     "Content": "Ngăn nước sông chảy",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 21
   },
   {
@@ -438,7 +438,7 @@
 
   {
     "Content": "Lực gió",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 22
   },
   {
@@ -526,12 +526,12 @@
   },
   {
     "Content": "Giúp tàu thuyền đi qua bằng cách nâng mặt cầu lên",
-    "IsCorrect": false,
+    "IsCorrect": true,
     "QuestionId": 26
   },
   {
     "Content": "Ngăn nước sông chảy",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 26
   },
   {
@@ -542,7 +542,7 @@
 
   {
     "Content": "Lực gió",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 27
   },
   {
@@ -630,12 +630,12 @@
   },
   {
     "Content": "Giúp tàu thuyền đi qua bằng cách nâng mặt cầu lên",
-    "IsCorrect": false,
+    "IsCorrect": true,
     "QuestionId": 31
   },
   {
     "Content": "Ngăn nước sông chảy",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 31
   },
   {
@@ -646,7 +646,7 @@
 
   {
     "Content": "Lực gió",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 32
   },
   {
@@ -734,12 +734,12 @@
   },
   {
     "Content": "Giúp tàu thuyền đi qua bằng cách nâng mặt cầu lên",
-    "IsCorrect": false,
+    "IsCorrect": true,
     "QuestionId": 36
   },
   {
     "Content": "Ngăn nước sông chảy",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 36
   },
   {
@@ -750,7 +750,7 @@
 
   {
     "Content": "Lực gió",
-    "IsCorrect": true,
+    "IsCorrect": false,
     "QuestionId": 37
   },
   {
