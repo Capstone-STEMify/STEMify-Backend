@@ -12,52 +12,118 @@ param(
     [string]$Password = ""
 )
 
-# Get PostgreSQL password from user secrets if not provided
+# Get PostgreSQL password from multiple sources if not provided
 if ([string]::IsNullOrEmpty($Password)) {
-    Write-Host "Getting PostgreSQL password from user secrets..." -ForegroundColor Yellow
+    Write-Host "Attempting to retrieve PostgreSQL password..." -ForegroundColor Yellow
+    
+    # Method 1: Try user secrets
+    Write-Host "  [1/3] Checking user secrets..." -ForegroundColor Gray
     $secretsOutput = dotnet user-secrets list --project "src/Services/STEMify-Backend/STEMify-Backend.AppHost" 2>&1
     $passwordLine = $secretsOutput | Select-String "stemify-postgres-password"
     if ($passwordLine) {
-        $Password = ($passwordLine -split " = ")[1]
-        Write-Host "Password retrieved from user secrets" -ForegroundColor Green
+        $Password = ($passwordLine -split " = ")[1].Trim()
+        Write-Host "  [OK] Password retrieved from user secrets" -ForegroundColor Green
     } else {
-        Write-Host "Error: Could not find password in user secrets" -ForegroundColor Red
-        Write-Host "Please provide password with -Password parameter" -ForegroundColor Yellow
+        # Method 2: Try Docker container environment
+        Write-Host "  [2/3] Checking Docker container environment..." -ForegroundColor Gray
+        # Find all running postgres containers (Docker Compose adds suffixes)
+        $runningContainers = docker ps --filter "name=postgres" --format "{{.Names}}" 2>&1
+        if ($runningContainers) {
+            $containerNames = $runningContainers -split "`n" | Where-Object { $_ -match "postgres" }
+            # Also try common names
+            $containerNames += @("stemify-postgres", "stemify-postgres-local")
+            $containerNames = $containerNames | Select-Object -Unique
+            
+            foreach ($containerName in $containerNames) {
+                $containerName = $containerName.Trim()
+                if ([string]::IsNullOrEmpty($containerName)) { continue }
+                
+                try {
+                    Write-Host "    Trying container: $containerName" -ForegroundColor DarkGray
+                    # Try to get password from container environment
+                    $dockerEnv = docker inspect $containerName --format '{{range .Config.Env}}{{println .}}{{end}}' 2>&1
+                    if ($LASTEXITCODE -eq 0 -and $dockerEnv) {
+                        # Try multiple patterns for POSTGRES_PASSWORD
+                        if ($dockerEnv -match 'POSTGRES_PASSWORD=([^\r\n]+)') {
+                            $Password = $matches[1].Trim()
+                            Write-Host "  [OK] Password retrieved from Docker container: $containerName" -ForegroundColor Green
+                            break
+                        }
+                        # Also try lowercase
+                        if ($dockerEnv -match 'postgres_password=([^\r\n]+)') {
+                            $Password = $matches[1].Trim()
+                            Write-Host "  [OK] Password retrieved from Docker container (lowercase): $containerName" -ForegroundColor Green
+                            break
+                        }
+                    }
+                } catch {
+                    # Container might not exist, continue to next
+                }
+            }
+        }
+        
+        # Method 3: Prompt user securely
+        if ([string]::IsNullOrEmpty($Password)) {
+            Write-Host "  [3/3] Prompting for password..." -ForegroundColor Gray
+            $securePassword = Read-Host "Enter PostgreSQL password" -AsSecureString
+            $BSTR = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+            $Password = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto($BSTR)
+            [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($BSTR)
+            $Password = $Password.Trim()
+            Write-Host "  [OK] Password provided" -ForegroundColor Green
+        }
+    }
+    
+    if ([string]::IsNullOrEmpty($Password)) {
+        Write-Host "Error: Could not retrieve password from any source" -ForegroundColor Red
+        Write-Host "Please provide password with -Password parameter or set it in user secrets" -ForegroundColor Yellow
         exit 1
     }
+    
+    # Debug: Show password info (masked)
+    $passwordLength = $Password.Length
+    $passwordPreview = if ($passwordLength -gt 0) { 
+        $Password.Substring(0, [Math]::Min(3, $passwordLength)) + "***" 
+    } else { 
+        "***" 
+    }
+    Write-Host "  [DEBUG] Password length: $passwordLength, preview: $passwordPreview" -ForegroundColor DarkGray
+} else {
+    # Trim provided password
+    $Password = $Password.Trim()
 }
 
 # Auto-detect port if not provided
 if ($Port -eq 0) {
     Write-Host "Detecting PostgreSQL port..." -ForegroundColor Yellow
     
-    # Try multiple container name patterns
-    $containerPatterns = @("stemify-postgres", "stemify-postgres-local", "postgres")
+    # Find all running postgres containers
     $foundPort = $null
     $foundContainer = $null
     
-    foreach ($pattern in $containerPatterns) {
-        Write-Host "  Checking container pattern: $pattern" -ForegroundColor Gray
-        $dockerOutput = docker ps --filter "name=$pattern" --format "{{.Names}}|{{.Ports}}" 2>&1
-        
-        if ($dockerOutput) {
-            $lines = $dockerOutput -split "`n" | Where-Object { $_ -match "postgres" }
-            foreach ($line in $lines) {
-                # Try multiple port mapping formats:
-                # 127.0.0.1:5433->5432/tcp
-                # 0.0.0.0:5433->5432/tcp
-                # ::1:5433->5432/tcp
-                # 5433->5432/tcp
-                if ($line -match '(?:127\.0\.0\.1|0\.0\.0\.0|::1|)(?::|)(\d+)->5432/tcp') {
-                    $foundPort = $matches[1]
-                    if ($line -match '^([^|]+)\|') {
-                        $foundContainer = $matches[1]
-                    }
-                    Write-Host "  [OK] Found PostgreSQL container: $foundContainer on port: $foundPort" -ForegroundColor Green
-                    break
+    Write-Host "  Searching for PostgreSQL containers..." -ForegroundColor Gray
+    $dockerOutput = docker ps --filter "name=postgres" --format "{{.Names}}|{{.Ports}}" 2>&1
+    
+    if ($dockerOutput) {
+        $lines = $dockerOutput -split "`n" | Where-Object { $_ -match "postgres" }
+        foreach ($line in $lines) {
+            $line = $line.Trim()
+            if ([string]::IsNullOrEmpty($line)) { continue }
+            
+            Write-Host "    Checking: $line" -ForegroundColor DarkGray
+            # Try multiple port mapping formats:
+            # 127.0.0.1:5433->5432/tcp
+            # 0.0.0.0:5433->5432/tcp
+            # ::1:5433->5432/tcp
+            # 5433->5432/tcp
+            if ($line -match '(?:127\.0\.0\.1|0\.0\.0\.0|::1|)(?::|)(\d+)->5432/tcp') {
+                $foundPort = $matches[1]
+                if ($line -match '^([^|]+)\|') {
+                    $foundContainer = $matches[1]
                 }
+                Write-Host "  [OK] Found PostgreSQL container: $foundContainer on port: $foundPort" -ForegroundColor Green
+                break
             }
-            if ($foundPort) { break }
         }
     }
     
@@ -76,6 +142,12 @@ if ($Port -eq 0) {
 
 # Test connection before exporting
 Write-Host "`nTesting PostgreSQL connection..." -ForegroundColor Yellow
+Write-Host "  Connection details:" -ForegroundColor Gray
+Write-Host "    Host: localhost" -ForegroundColor Gray
+Write-Host "    Port: $Port" -ForegroundColor Gray
+Write-Host "    User: postgres" -ForegroundColor Gray
+Write-Host "    Password length: $($Password.Length) characters" -ForegroundColor Gray
+
 $env:PGPASSWORD = $Password
 $testResult = psql -h localhost -p $Port -U postgres -d postgres -c "SELECT version();" 2>&1
 if ($LASTEXITCODE -eq 0) {
@@ -86,11 +158,19 @@ if ($LASTEXITCODE -eq 0) {
     }
 } else {
     Write-Host "  [FAIL] Connection failed!" -ForegroundColor Red
-    Write-Host "  Error: $testResult" -ForegroundColor Red
-    Write-Host "`nPlease verify:" -ForegroundColor Yellow
-    Write-Host "  - Port: $Port (check with: docker ps --filter 'name=postgres')" -ForegroundColor Yellow
-    Write-Host "  - Password is correct" -ForegroundColor Yellow
-    Write-Host "  - PostgreSQL container is running" -ForegroundColor Yellow
+    Write-Host "  Error details:" -ForegroundColor Red
+    $testResult | ForEach-Object { Write-Host "    $_" -ForegroundColor Red }
+    
+    Write-Host "`nTroubleshooting steps:" -ForegroundColor Yellow
+    Write-Host "  1. Verify container is running:" -ForegroundColor Yellow
+    Write-Host "     docker ps --filter 'name=postgres'" -ForegroundColor Gray
+    Write-Host "  2. Check container environment for password:" -ForegroundColor Yellow
+    Write-Host "     docker inspect stemify-postgres --format '{{range .Config.Env}}{{println .}}{{end}}' | Select-String 'POSTGRES_PASSWORD'" -ForegroundColor Gray
+    Write-Host "  3. Try connecting manually:" -ForegroundColor Yellow
+    Write-Host "     psql -h localhost -p $Port -U postgres -d postgres" -ForegroundColor Gray
+    Write-Host "  4. If password has special characters, use quotes:" -ForegroundColor Yellow
+    Write-Host "     .\export-databases-data.ps1 -Port $Port -Password 'your-password'" -ForegroundColor Gray
+    
     Remove-Item Env:\PGPASSWORD -ErrorAction SilentlyContinue
     exit 1
 }
