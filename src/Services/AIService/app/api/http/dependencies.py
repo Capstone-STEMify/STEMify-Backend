@@ -5,6 +5,7 @@ Dependency injection for services
 
 from functools import lru_cache
 from typing import Optional
+import logging
 
 from app.core.llm.client import LLMClient
 from app.core.rag.ingestion_pipeline import IngestionPipeline
@@ -25,6 +26,7 @@ from app.infrastructure.data.grpc_lesson_repository import GrpcLessonRepository
 from app.infrastructure.data.mock_lesson_repository import MockLessonRepository
 from app.infrastructure.data.grpc_classroom_repository import GrpcClassroomRepository
 from app.infrastructure.data.mock_classroom_repository import MockClassroomRepository
+from app.infrastructure.data.grpc_assignment_attempt_client import GrpcAssignmentAttemptClient
 from app.core.data.lesson_repository import LessonRepository
 from app.core.data.classroom_repository import ClassroomRepository
 from app.core.rag.hybrid_retriever import HybridRetriever
@@ -47,6 +49,8 @@ from app.core.snapshot.classroom_snapshot_store import (
     ClassroomSnapshotUpdater,
 )
 from app.core.snapshot.events import ClassroomSnapshotEventHandler
+
+logger = logging.getLogger(__name__)
 
 
 @lru_cache(maxsize=1)
@@ -338,6 +342,27 @@ def get_teacher_service() -> TeacherService:
         llm_client=get_llm_client(),
     )
 
+    # Create assignment attempt client if classroom endpoint is available
+    assignment_attempt_client = None
+    if settings.CLASSROOM_GRPC_ENDPOINT:
+        try:
+            assignment_attempt_client = GrpcAssignmentAttemptClient(
+                endpoint=settings.CLASSROOM_GRPC_ENDPOINT,
+                use_tls=settings.CLASSROOM_GRPC_USE_TLS,
+                cert_path=settings.CLASSROOM_GRPC_CERT_PATH,
+                authority_override=settings.CLASSROOM_GRPC_OVERRIDE_AUTHORITY,
+            )
+        except ImportError as e:
+            logger.warning(
+                "AssignmentAttempt proto files not found. Auto-grading will be unavailable.",
+                extra={"error": str(e)}
+            )
+        except Exception as e:
+            logger.warning(
+                "Failed to create AssignmentAttemptClient",
+                extra={"error": str(e)}
+            )
+
     return TeacherService(
         llm=get_llm_client(),
         context_builder=get_context_builder(),
@@ -347,6 +372,7 @@ def get_teacher_service() -> TeacherService:
         lesson_repository=get_lesson_repository(),
         graph_client=graph_client,
         graph_reasoning_orchestrator=reasoning_orchestrator,
+        assignment_attempt_client=assignment_attempt_client,
         sentiment_tool=get_sentiment_tool(),
         classroom_snapshot_store=get_classroom_snapshot_store(),
         classroom_snapshot_updater=get_classroom_snapshot_updater(),

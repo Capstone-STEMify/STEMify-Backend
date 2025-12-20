@@ -152,9 +152,24 @@ Now begin your reasoning and action:
                     executed_actions.add(action_key)
                     observation = await self._execute_tool(tool_name, tool_input)
                     history.append(f"Action: {action}")
-                    history.append(f"Observation: {observation[:200]}...")
-                    logger.info(f"Action: {action}")
-                    logger.info(f"Observation: {observation[:100]}...")
+                    
+                    # For submission tool, don't truncate as it contains important question data
+                    # For other tools, truncate to avoid token overflow
+                    if tool_name == "submission":
+                        history.append(f"Observation: {observation}")
+                        logger.info(f"Action: {action}")
+                        logger.info(f"Observation: {observation[:500]}...")  # Log first 500 chars
+                    else:
+                        # Truncate other observations to save tokens
+                        max_obs_length = 1000  # Increased from 200
+                        if len(observation) > max_obs_length:
+                            history.append(f"Observation: {observation[:max_obs_length]}... (truncated, full length: {len(observation)})")
+                            logger.info(f"Action: {action}")
+                            logger.info(f"Observation: {observation[:500]}...")
+                        else:
+                            history.append(f"Observation: {observation}")
+                            logger.info(f"Action: {action}")
+                            logger.info(f"Observation: {observation}")
                     
                     # Early exit check
                     early_exit_result = self._check_early_exit(observation, history, current_step)

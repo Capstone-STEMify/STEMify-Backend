@@ -32,10 +32,8 @@ class LessonAnalyticsRequest(BaseModel):
 
 
 class AutoGradingRequest(BaseModel):
-    classroom_id: int
-    student_id: str
-    assignment_id: str
-    rubric_id: str
+    assignmentattemptId: int
+    student_id: Optional[str] = None
     query: Optional[str] = None
     session_id: Optional[str] = None
 
@@ -69,19 +67,32 @@ async def auto_grading(
     teacher_service: TeacherService = Depends(get_teacher_service),
 ):
     """
-    Run automated grading for a specific submission.
+    Run automated grading for a specific assignment attempt.
+    
+    Request body:
+    - assignmentattemptId: ID of the assignment attempt to grade (required)
+    - student_id: Optional student ID for personalized context from memory
+    - query: Optional query/focus for grading
+    - session_id: Optional session ID for context building
     """
     try:
         result = await teacher_service.auto_grade(
             teacher_id=teacher_id,
-            classroom_id=request.classroom_id,
+            assignment_attempt_id=request.assignmentattemptId,
             student_id=request.student_id,
-            assignment_id=request.assignment_id,
-            rubric_id=request.rubric_id,
             query=request.query,
             session_id=request.session_id,
         )
         return result
+    except ValueError as e:
+        error_msg = str(e)
+        logger.error("[TeacherRouter] Validation error in auto-grading: %s", error_msg, exc_info=True)
+        if "AssignmentAttemptClient" in error_msg:
+            raise HTTPException(
+                status_code=503,
+                detail="Auto-grading service is currently unavailable. AssignmentAttempt proto files may not be generated yet."
+            )
+        raise HTTPException(status_code=400, detail=error_msg)
     except Exception as e:
         logger.error("[TeacherRouter] Error in auto-grading: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))

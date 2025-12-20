@@ -22,6 +22,7 @@ from app.features.recommendations.models import (
     StudentOverview,
 )
 from app.infrastructure.config.settings import settings
+from app.infrastructure.data.grpc_assignment_attempt_client import GrpcAssignmentAttemptClient
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +50,7 @@ class TeacherService:
         lesson_repository: LessonRepository,
         graph_client: GraphClient,
         graph_reasoning_orchestrator: GraphReasoningOrchestrator,
+        assignment_attempt_client: Optional[GrpcAssignmentAttemptClient] = None,
         sentiment_tool: Optional[SentimentAnalysisTool] = None,
         classroom_snapshot_store: Optional[ClassroomSnapshotStore] = None,
         classroom_snapshot_updater: Optional[ClassroomSnapshotUpdater] = None,
@@ -61,6 +63,7 @@ class TeacherService:
         self.lesson_repository = lesson_repository
         self.graph_client = graph_client
         self.graph_reasoning_orchestrator = graph_reasoning_orchestrator
+        self.assignment_attempt_client = assignment_attempt_client
         self.sentiment_tool = sentiment_tool
         self.classroom_snapshot_store = classroom_snapshot_store
         self.classroom_snapshot_updater = classroom_snapshot_updater
@@ -174,53 +177,92 @@ class TeacherService:
     async def auto_grade(
         self,
         teacher_id: str,
-        classroom_id: int,
-        student_id: str,
-        assignment_id: str,
-        rubric_id: str,
+        assignment_attempt_id: int,
+        student_id: Optional[str] = None,
         query: Optional[str] = None,
         session_id: Optional[str] = None,
     ) -> Dict[str, Any]:
+        if not self.assignment_attempt_client:
+            raise ValueError("AssignmentAttemptClient is required for auto-grading")
+        
+        # Fetch assignment attempt data from Classroom Service
+        try:
+            assignment_attempt_data = await self.assignment_attempt_client.get_assignment_attempt_by_id(
+                assignment_attempt_id
+            )
+            question_count = len(assignment_attempt_data.get("questionAttempts", []))
+            question_ids = [qa.get("assignmentQuestionId") for qa in assignment_attempt_data.get("questionAttempts", [])]
+            used_fallback = self.assignment_attempt_client.was_fallback_used() if hasattr(self.assignment_attempt_client, 'was_fallback_used') else False
+            
+            logger.info(
+                "[TeacherService] Fetched assignment attempt data",
+                extra={
+                    "attempt_id": assignment_attempt_id,
+                    "question_count": question_count,
+                    "question_ids": question_ids,
+                    "used_fallback_mock": used_fallback,
+                }
+            )
+        except Exception as e:
+            logger.error(
+                "Failed to fetch assignment attempt",
+                extra={"attempt_id": assignment_attempt_id, "error": str(e)},
+                exc_info=True
+            )
+            raise
+        
         question = (
             query
-            or f"Automatically grade assignment {assignment_id} for student {student_id} using rubric {rubric_id}."
+            or f"Automatically grade assignment attempt {assignment_attempt_id}."
         )
+        if student_id:
+            question += f" Student: {student_id}."
 
-        agent = AutoGradingAgent(
-            teacher_id=teacher_id,
-            llm=self.llm,
-            classroom_repository=self.classroom_repository,
-            memory_manager=self.memory_manager,
-            sentiment_tool=self.sentiment_tool,
-            use_remote=settings.TEACHER_AGENTS_USE_REMOTE,
-        )
-
+        # Build context with student-specific data if student_id provided
         context_bundle = await self.context_builder.build(
             query=question,
             user_id=teacher_id,
             top_k=10,
             session_id=session_id,
         )
+        
+        # If student_id provided, try to get personalized context from snapshot
+        if student_id and self.classroom_snapshot_updater:
+            try:
+                # Try to get classroom_id from StudentAssignment if available
+                # For now, we'll use the snapshot with student_id filter
+                # Note: This requires knowing classroom_id - may need to fetch StudentAssignment
+                pass  # TODO: Fetch StudentAssignment to get classroom_id if needed
+            except Exception as e:
+                logger.warning(
+                    "[TeacherService] Failed to get personalized student context: %s", e
+                )
+
+        # Create agent with assignment attempt data
+        agent = AutoGradingAgent(
+            teacher_id=teacher_id,
+            llm=self.llm,
+            assignment_attempt_data=assignment_attempt_data,
+            memory_manager=self.memory_manager,
+            sentiment_tool=self.sentiment_tool,
+            use_remote=settings.TEACHER_AGENTS_USE_REMOTE,
+        )
 
         result = await agent.grade_submission(
-            classroom_id=classroom_id,
+            assignment_attempt_id=assignment_attempt_id,
             student_id=student_id,
-            assignment_id=assignment_id,
-            rubric_id=rubric_id,
             focus=query,
         )
 
         try:
             await self.memory_manager.add_memory(
-                content=f"Auto grading run for assignment {assignment_id}",
+                content=f"Auto grading run for assignment attempt {assignment_attempt_id}",
                 memory_type="episodic",
                 metadata={
                     "type": "teacher_auto_grading",
                     "teacher_id": teacher_id,
                     "student_id": student_id,
-                    "assignment_id": assignment_id,
-                    "rubric_id": rubric_id,
-                    "classroom_id": classroom_id,
+                    "assignment_attempt_id": assignment_attempt_id,
                     "session_id": session_id,
                     "context_tokens": context_bundle.total_tokens,
                 },
