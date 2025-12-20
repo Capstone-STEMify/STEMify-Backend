@@ -34,10 +34,12 @@ class ClassroomProgressEventConsumer:
                 )
             except Exception as e:
                 logger.error(
-                    "[ClassroomProgressEventConsumer] Failed to connect to RabbitMQ: %s",
+                    "[ClassroomProgressEventConsumer] Failed to connect to RabbitMQ: %s. Event consumer will be disabled.",
                     e,
                     exc_info=True,
                 )
+                # Don't raise - let the caller handle gracefully
+                self._connection = None
                 raise
 
     async def setup_queue(self) -> None:

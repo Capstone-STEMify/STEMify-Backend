@@ -43,7 +43,39 @@ class RubricTool(Tool):
             return json.dumps({"error": str(e)})
 
         if not results:
-            return json.dumps({"error": "Rubric not found", "rubric_id": rubric_id})
+            # Return a default rubric if not found (for mock/testing)
+            logger.warning(
+                "[RubricTool] Rubric not found, returning default rubric",
+                extra={"rubric_id": rubric_id}
+            )
+            default_rubric = {
+                "title": "Default Grading Rubric",
+                "criteria": [
+                    {
+                        "criterion": "Accuracy",
+                        "description": "Correctness of the answer",
+                        "max_points": 10,
+                        "weight": 1.0
+                    },
+                    {
+                        "criterion": "Completeness",
+                        "description": "All required parts addressed",
+                        "max_points": 5,
+                        "weight": 0.8
+                    },
+                    {
+                        "criterion": "Clarity",
+                        "description": "Clear explanation and presentation",
+                        "max_points": 5,
+                        "weight": 0.5
+                    }
+                ]
+            }
+            return json.dumps({
+                "rubric_id": rubric_id,
+                "rubric": default_rubric,
+                "note": "Default rubric used - original rubric not found"
+            })
 
         doc = results[0]
         # Expect rubric stored as JSON in doc.payload or text

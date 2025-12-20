@@ -16,6 +16,15 @@ OUTPUT_DIR = PROJECT_ROOT / "app" / "grpc" / "generated"
 CLASSROOM_PROTO_FILES = [
     "Classroom/classrooms.proto",
     "Classroom/classroom_student.proto",
+    "Classroom/assignment_attempt.proto",
+    "Classroom/assignment_question_attempt.proto",
+    "Classroom/rubric_score.proto",
+]
+
+RESOURCE_PROTO_FILES = [
+    "Resource/assignment.proto",
+    "Resource/assignment_question.proto",
+    "Resource/rubric_criterion.proto",
 ]
 
 
@@ -143,6 +152,20 @@ def create_init_file(package_name: str):
         print(f"Created {init_file}")
 
 
+def copy_to_protos_unified(package_name: str):
+    """Copy generated files to unified Protos directory for easier imports."""
+    source_dir = OUTPUT_DIR / package_name / "Protos" / package_name
+    target_dir = OUTPUT_DIR / "Protos" / package_name
+    
+    if not source_dir.exists():
+        return
+    
+    import shutil
+    target_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source_dir, target_dir, dirs_exist_ok=True)
+    print(f"Copied {package_name} proto files to unified Protos directory")
+
+
 def main():
     """Main function."""
     print("=" * 60)
@@ -166,9 +189,24 @@ def main():
         success = generate_proto_files(CLASSROOM_PROTO_FILES, "Classroom")
         if success:
             create_init_file("Classroom")
-            print("\n✓ Classroom proto files generated successfully!")
+            copy_to_protos_unified("Classroom")
+            print("\n[OK] Classroom proto files generated successfully!")
         else:
-            print("\n✗ Failed to generate Classroom proto files")
+            print("\n[ERROR] Failed to generate Classroom proto files")
+            sys.exit(1)
+    
+    if RESOURCE_PROTO_FILES:
+        print("\n" + "=" * 60)
+        print("Generating Resource proto files...")
+        print("=" * 60)
+        
+        success = generate_proto_files(RESOURCE_PROTO_FILES, "Resource")
+        if success:
+            create_init_file("Resource")
+            copy_to_protos_unified("Resource")
+            print("\n[OK] Resource proto files generated successfully!")
+        else:
+            print("\n[ERROR] Failed to generate Resource proto files")
             sys.exit(1)
     
     print("\n" + "=" * 60)

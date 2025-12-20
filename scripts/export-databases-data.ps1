@@ -30,16 +30,71 @@ if ([string]::IsNullOrEmpty($Password)) {
 # Auto-detect port if not provided
 if ($Port -eq 0) {
     Write-Host "Detecting PostgreSQL port..." -ForegroundColor Yellow
-    $dockerOutput = docker ps --filter "name=stemify-postgres" --format "{{.Ports}}" 2>&1
-    if ($dockerOutput -match '127\.0\.0\.1:(\d+)->5432/tcp') {
-        $Port = $matches[1]
-        Write-Host "Found PostgreSQL on port: $Port" -ForegroundColor Green
+    
+    # Try multiple container name patterns
+    $containerPatterns = @("stemify-postgres", "stemify-postgres-local", "postgres")
+    $foundPort = $null
+    $foundContainer = $null
+    
+    foreach ($pattern in $containerPatterns) {
+        Write-Host "  Checking container pattern: $pattern" -ForegroundColor Gray
+        $dockerOutput = docker ps --filter "name=$pattern" --format "{{.Names}}|{{.Ports}}" 2>&1
+        
+        if ($dockerOutput) {
+            $lines = $dockerOutput -split "`n" | Where-Object { $_ -match "postgres" }
+            foreach ($line in $lines) {
+                # Try multiple port mapping formats:
+                # 127.0.0.1:5433->5432/tcp
+                # 0.0.0.0:5433->5432/tcp
+                # ::1:5433->5432/tcp
+                # 5433->5432/tcp
+                if ($line -match '(?:127\.0\.0\.1|0\.0\.0\.0|::1|)(?::|)(\d+)->5432/tcp') {
+                    $foundPort = $matches[1]
+                    if ($line -match '^([^|]+)\|') {
+                        $foundContainer = $matches[1]
+                    }
+                    Write-Host "  [OK] Found PostgreSQL container: $foundContainer on port: $foundPort" -ForegroundColor Green
+                    break
+                }
+            }
+            if ($foundPort) { break }
+        }
+    }
+    
+    if ($foundPort) {
+        $Port = [int]$foundPort
+        Write-Host "Using port: $Port" -ForegroundColor Green
     } else {
-        Write-Host "Error: Could not detect PostgreSQL port. Please provide with -Port parameter" -ForegroundColor Red
-        Write-Host "Run: docker ps --filter 'name=stemify-postgres' --format '{{.Ports}}'" -ForegroundColor Yellow
+        Write-Host "Error: Could not detect PostgreSQL port automatically" -ForegroundColor Red
+        Write-Host "Available PostgreSQL containers:" -ForegroundColor Yellow
+        docker ps --filter "name=postgres" --format "  {{.Names}} - {{.Ports}}" 2>&1
+        Write-Host "`nPlease provide port with -Port parameter" -ForegroundColor Yellow
+        Write-Host "Example: .\export-databases-data.ps1 -Port 5433 -Password 'your-password'" -ForegroundColor Yellow
         exit 1
     }
 }
+
+# Test connection before exporting
+Write-Host "`nTesting PostgreSQL connection..." -ForegroundColor Yellow
+$env:PGPASSWORD = $Password
+$testResult = psql -h localhost -p $Port -U postgres -d postgres -c "SELECT version();" 2>&1
+if ($LASTEXITCODE -eq 0) {
+    Write-Host "  [OK] Connection successful!" -ForegroundColor Green
+    $version = ($testResult | Select-String "PostgreSQL").ToString()
+    if ($version) {
+        Write-Host "  $version" -ForegroundColor Gray
+    }
+} else {
+    Write-Host "  [FAIL] Connection failed!" -ForegroundColor Red
+    Write-Host "  Error: $testResult" -ForegroundColor Red
+    Write-Host "`nPlease verify:" -ForegroundColor Yellow
+    Write-Host "  - Port: $Port (check with: docker ps --filter 'name=postgres')" -ForegroundColor Yellow
+    Write-Host "  - Password is correct" -ForegroundColor Yellow
+    Write-Host "  - PostgreSQL container is running" -ForegroundColor Yellow
+    Remove-Item Env:\PGPASSWORD -ErrorAction SilentlyContinue
+    exit 1
+}
+Write-Host ""
 
 # Create output directory if it doesn't exist
 if (-not (Test-Path $OutputPath)) {
@@ -70,8 +125,7 @@ Write-Host "Output Path: $OutputPath" -ForegroundColor White
 Write-Host "Databases: $($databases.Count)" -ForegroundColor White
 Write-Host "========================================`n" -ForegroundColor Cyan
 
-# Set password as environment variable
-$env:PGPASSWORD = $Password
+# Password already set in environment variable from connection test
 
 $successCount = 0
 $failedCount = 0
@@ -111,7 +165,18 @@ foreach ($db in $databases) {
         $successCount++
     } else {
         Write-Host "  [FAIL] Failed: $db" -ForegroundColor Red
-        Write-Host "  Error: $result" -ForegroundColor Red
+        Write-Host "  Error details:" -ForegroundColor Red
+        $result | ForEach-Object { Write-Host "    $_" -ForegroundColor Red }
+        
+        # Additional debug info for authentication errors
+        if ($result -match "password authentication failed" -or $result -match "FATAL") {
+            Write-Host "  [DEBUG] Connection info:" -ForegroundColor Yellow
+            Write-Host "    Host: localhost" -ForegroundColor Yellow
+            Write-Host "    Port: $Port" -ForegroundColor Yellow
+            Write-Host "    User: postgres" -ForegroundColor Yellow
+            Write-Host "    Database: $db" -ForegroundColor Yellow
+        }
+        
         $failedCount++
         $failedDatabases += $db
     }
