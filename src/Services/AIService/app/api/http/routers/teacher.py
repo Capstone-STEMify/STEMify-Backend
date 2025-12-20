@@ -46,9 +46,6 @@ async def student_analysis(
     teacher_id: str = "teacher_123",
     teacher_service: TeacherService = Depends(get_teacher_service),
 ) -> InterventionResponse:
-    """
-    Run student analysis for a given student in a classroom.
-    """
     try:
         result = await teacher_service.analyze_student(
             teacher_id=teacher_id,

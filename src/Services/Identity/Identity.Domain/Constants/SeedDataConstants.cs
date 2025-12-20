@@ -61,104 +61,12 @@ public static class SeedDataConstants
             IsSystem: true
         );
 
-        public static readonly UserSeedDataV2 DefaultMember2 = new(
-            Id: "0874973b-6fe5-427f-83e1-703780aa0bd5",
-            Email: "member2@stemify.com",
-            Password: "Member123!",
-            Role: "Member",
-            IsSystem: true
-        );
-
-        public static readonly UserSeedDataV2 DefaultMember3 = new(
-            Id: "c8d4e5f6-7a8b-9c0d-1e2f-3a4b5c6d7e8f",
-            Email: "member3@stemify.com",
-            Password: "Member123!",
-            Role: "Member",
-            IsSystem: true
-        );
-
-        public static readonly UserSeedDataV2 DefaultMember4 = new(
-            Id: "d9e5f6a7-8b9c-0d1e-2f3a-4b5c6d7e8f9a",
-            Email: "member4@stemify.com",
-            Password: "Member123!",
-            Role: "Member",
-            IsSystem: true
-        );
-
-        public static readonly UserSeedDataV2 DefaultMember5 = new(
-            Id: "e0f6a7b8-9c0d-1e2f-3a4b-5c6d7e8f9a0b",
-            Email: "member5@stemify.com",
-            Password: "Member123!",
-            Role: "Member",
-            IsSystem: true
-        );
-
-        public static readonly UserSeedDataV2 DefaultMember6 = new(
-            Id: "f1a7b8c9-0d1e-2f3a-4b5c-6d7e8f9a0b1c",
-            Email: "member6@stemify.com",
-            Password: "Member123!",
-            Role: "Member",
-            IsSystem: true
-        );
-
-        public static readonly UserSeedDataV2 DefaultMember7 = new(
-            Id: "a2b8c9d0-1e2f-3a4b-5c6d-7e8f9a0b1c2d",
-            Email: "member7@stemify.com",
-            Password: "Member123!",
-            Role: "Member",
-            IsSystem: true
-        );
-
-        public static readonly UserSeedDataV2 DefaultMember8 = new(
-            Id: "b3c9d0e1-2f3a-4b5c-6d7e-8f9a0b1c2d3e",
-            Email: "member8@stemify.com",
-            Password: "Member123!",
-            Role: "Member",
-            IsSystem: true
-        );
-
-        public static readonly UserSeedDataV2 DefaultMember9 = new(
-            Id: "c4d0e1f2-3a4b-5c6d-7e8f-9a0b1c2d3e4f",
-            Email: "member9@stemify.com",
-            Password: "Member123!",
-            Role: "Member",
-            IsSystem: true
-        );
-
-        public static readonly UserSeedDataV2 DefaultMember10 = new(
-            Id: "d5e1f2a3-4b5c-6d7e-8f9a-0b1c2d3e4f5a",
-            Email: "member10@stemify.com",
-            Password: "Member123!",
-            Role: "Member",
-            IsSystem: true
-        );
-
-        // Additional Members with Vietnamese names and FPT email format
-        public static readonly UserSeedDataV2 Member11 = new(
-            Id: "e6f2a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6b",
-            Email: "lanhn183493@fpt.edu.vn",
-            Password: "Member123!",
-            Role: "Member",
-            IsSystem: true
-        );
-
-      
         public static IEnumerable<UserSeedDataV2> All =>
             new[]
             {
                 Administrator,
                 DefaultStaff,
-                DefaultMember1,
-                DefaultMember2,
-                DefaultMember3,
-                DefaultMember4,
-                DefaultMember5,
-                DefaultMember6,
-                DefaultMember7,
-                DefaultMember8,
-                DefaultMember9,
-                DefaultMember10,
-                Member11
+                DefaultMember1
             };
     }
 
@@ -295,114 +203,7 @@ public static class SeedDataConstants
             TeacherSpecialization: "Toán, Khoa học"
         );
 
-        public static readonly OrganizationUserSeedData Teacher2 = new(
-            OrganizationId: 1,
-            UserId: "0874973b-6fe5-427f-83e1-703780aa0bd5",
-            OrganizationRole: OrganizationRole.Teacher,
-            SubscriptionOrderId: 1,
-            GroupName: null,
-            Bio: "Giáo viên Công nghệ và Lập trình",
-            TeacherSpecialization: "Công nghệ, Lập trình"
-        );
-
         // Students
-        public static readonly OrganizationUserSeedData Student1 = new(
-            OrganizationId: 1,
-            UserId: "c8d4e5f6-7a8b-9c0d-1e2f-3a4b5c6d7e8f",
-            OrganizationRole: OrganizationRole.Student,
-            SubscriptionOrderId: 1,
-            GroupName: "Lớp 5A",
-            Bio: null,
-            StudentDateOfBirth: DateTime.SpecifyKind(new DateTime(2015, 3, 15), DateTimeKind.Utc),
-            StudentMajor: "Khoa học Máy tính"
-        );
-
-        public static readonly OrganizationUserSeedData Student2 = new(
-            OrganizationId: 1,
-            UserId: "d9e5f6a7-8b9c-0d1e-2f3a-4b5c6d7e8f9a",
-            OrganizationRole: OrganizationRole.Student,
-            SubscriptionOrderId: 1,
-            GroupName: "Lớp 5A",
-            Bio: null,
-            StudentDateOfBirth: DateTime.SpecifyKind(new DateTime(2015, 7, 22), DateTimeKind.Utc),
-            StudentMajor: "Kỹ thuật"
-        );
-
-        public static readonly OrganizationUserSeedData Student3 = new(
-            OrganizationId: 1,
-            UserId: "e0f6a7b8-9c0d-1e2f-3a4b-5c6d7e8f9a0b",
-            OrganizationRole: OrganizationRole.Student,
-            SubscriptionOrderId: 1,
-            GroupName: "Lớp 5A",
-            Bio: null,
-            StudentDateOfBirth: DateTime.SpecifyKind(new DateTime(2015, 11, 8), DateTimeKind.Utc),
-            StudentMajor: "Toán học"
-        );
-
-        public static readonly OrganizationUserSeedData Student4 = new(
-            OrganizationId: 1,
-            UserId: "f1a7b8c9-0d1e-2f3a-4b5c-6d7e8f9a0b1c",
-            OrganizationRole: OrganizationRole.Student,
-            SubscriptionOrderId: 1,
-            GroupName: "Lớp 4B",
-            Bio: null,
-            StudentDateOfBirth: DateTime.SpecifyKind(new DateTime(2016, 1, 10), DateTimeKind.Utc),
-            StudentMajor: "Khoa học"
-        );
-
-        public static readonly OrganizationUserSeedData Student5 = new(
-            OrganizationId: 1,
-            UserId: "a2b8c9d0-1e2f-3a4b-5c6d-7e8f9a0b1c2d",
-            OrganizationRole: OrganizationRole.Student,
-            SubscriptionOrderId: 1,
-            GroupName: "Lớp 4B",
-            Bio: null,
-            StudentDateOfBirth: DateTime.SpecifyKind(new DateTime(2016, 5, 18), DateTimeKind.Utc),
-            StudentMajor: "Công nghệ"
-        );
-
-        public static readonly OrganizationUserSeedData Student6 = new(
-            OrganizationId: 1,
-            UserId: "b3c9d0e1-2f3a-4b5c-6d7e-8f9a0b1c2d3e",
-            OrganizationRole: OrganizationRole.Student,
-            SubscriptionOrderId: 1,
-            GroupName: "Lớp 4B",
-            Bio: null,
-            StudentDateOfBirth: DateTime.SpecifyKind(new DateTime(2016, 9, 25), DateTimeKind.Utc),
-            StudentMajor: "Lập trình"
-        );
-
-        public static readonly OrganizationUserSeedData Student7 = new(
-            OrganizationId: 1,
-            UserId: "c4d0e1f2-3a4b-5c6d-7e8f-9a0b1c2d3e4f",
-            OrganizationRole: OrganizationRole.Student,
-            SubscriptionOrderId: 1,
-            GroupName: "Lớp 3C",
-            Bio: null,
-            StudentDateOfBirth: DateTime.SpecifyKind(new DateTime(2017, 2, 14), DateTimeKind.Utc),
-            StudentMajor: "Robot"
-        );
-
-        public static readonly OrganizationUserSeedData Student8 = new(
-            OrganizationId: 1,
-            UserId: "d5e1f2a3-4b5c-6d7e-8f9a-0b1c2d3e4f5a",
-            OrganizationRole: OrganizationRole.Student,
-            SubscriptionOrderId: 1,
-            GroupName: "Lớp 3C",
-            Bio: null,
-            StudentDateOfBirth: DateTime.SpecifyKind(new DateTime(2017, 6, 30), DateTimeKind.Utc),
-            StudentMajor: "AI"
-        );
-
-        public static readonly OrganizationUserSeedData Teacher3 = new(
-            OrganizationId: 1,
-            UserId: "e6f2a3b4-5c6d-7e8f-9a0b-1c2d3e4f5a6b",
-            OrganizationRole: OrganizationRole.Teacher,
-            SubscriptionOrderId: 1,
-            GroupName: null,
-            Bio: "Giáo viên Vật lý và Hóa học",
-            TeacherSpecialization: "Vật lý, Hóa học"
-        );
 
         public static readonly OrganizationUserSeedData Teacher4 = new(
             OrganizationId: 1,
@@ -580,8 +381,8 @@ public static class SeedDataConstants
         );
 
         public static IEnumerable<OrganizationUserSeedData> All =>
-            new[] { Teacher1, Teacher2, Teacher3, Teacher4,
-                    Student1, Student2, Student3, Student4, Student5, Student6, Student7, Student8, Student9, Student10, Student11, Student12, Student13, Student14, Student15,
+            new[] { Teacher1, Teacher4,
+                    Student9, Student10, Student11, Student12, Student13, Student14, Student15,
                     Student16, Student17, Student18, Student19, Student20, Student21, Student22, Student23 };
     }
 
