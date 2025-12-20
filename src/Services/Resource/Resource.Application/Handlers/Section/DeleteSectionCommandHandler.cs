@@ -25,7 +25,15 @@ namespace Resource.Application.Handlers.Section
             if (section == null)
                 throw new KeyNotFoundException($"Section with ID {request.Id} not found.");
 
-            await _unitOfWork.Sections.DeleteAsync(section, cancellationToken);
+            // If the section is in Draft status, delete it permanently.
+            if (section.Status == Domain.Enums.SectionStatus.Draft)
+                await _unitOfWork.Sections.DeleteAsync(section, cancellationToken);
+            else
+            {
+                // For Published sections, mark them as Deleted.
+                section.Status = Domain.Enums.SectionStatus.Deleted;
+            }
+
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             var sections = (await _unitOfWork.Sections.GetAllAsync(
