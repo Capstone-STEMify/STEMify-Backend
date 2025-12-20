@@ -182,19 +182,50 @@ if (-not (Test-Path $OutputPath)) {
     Write-Host "Created output directory: $OutputPath" -ForegroundColor Green
 }
 
-# List of all databases to export
-$databases = @(
-    "stemifyidentity",
-    "stemifyclassroom",
-    "stemifyresource",
-    "stemifynotification",
-    "stemifyproduct",
-    "stemifyorder",
-    "stemifypayment",
-    "stemifycart",
-    "stemifyhangfire",
-    "stemifyaimemory"
-)
+# Auto-detect databases or use predefined list
+Write-Host "Detecting databases..." -ForegroundColor Yellow
+$env:PGPASSWORD = $Password
+$dbListQuery = "SELECT datname FROM pg_database WHERE datname LIKE 'stemify%' AND datname NOT IN ('postgres', 'template0', 'template1') ORDER BY datname;"
+$detectedDbs = psql -h localhost -p $Port -U postgres -d postgres -t -c $dbListQuery 2>&1
+
+$databases = @()
+if ($LASTEXITCODE -eq 0 -and $detectedDbs) {
+    $databases = ($detectedDbs -split "`n" | Where-Object { $_.Trim() -match '^stemify' } | ForEach-Object { $_.Trim() }) | Where-Object { $_ -ne "" }
+    if ($databases.Count -gt 0) {
+        Write-Host "  [OK] Auto-detected $($databases.Count) databases:" -ForegroundColor Green
+        $databases | ForEach-Object { Write-Host "    - $_" -ForegroundColor Gray }
+    } else {
+        Write-Host "  [WARN] No databases detected, using predefined list" -ForegroundColor Yellow
+        $databases = @(
+            "stemify_identity",
+            "stemify_classroom",
+            "stemify_resource",
+            "stemify_notification",
+            "stemify_product",
+            "stemify_order",
+            "stemify_payment",
+            "stemify_cart",
+            "stemify_hangfire",
+            "stemify_aimemory"
+        )
+    }
+} else {
+    Write-Host "  [WARN] Could not auto-detect databases, using predefined list" -ForegroundColor Yellow
+    # Fallback to predefined list if auto-detection fails
+    # Note: Database names use underscores (stemify_identity) not camelCase (stemifyidentity)
+    $databases = @(
+        "stemify_identity",
+        "stemify_classroom",
+        "stemify_resource",
+        "stemify_notification",
+        "stemify_product",
+        "stemify_order",
+        "stemify_payment",
+        "stemify_cart",
+        "stemify_hangfire",
+        "stemify_aimemory"
+    )
+}
 
 Write-Host "`n========================================" -ForegroundColor Cyan
 Write-Host "Exporting Data-Only for All Databases" -ForegroundColor Cyan
