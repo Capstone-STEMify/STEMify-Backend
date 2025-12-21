@@ -4,6 +4,7 @@ import json
 
 from app.core.tools.base import Tool
 from app.core.llm.client import LLMClient
+from app.core.llm.providers.base_provider import LLMMessage
 
 logger = logging.getLogger(__name__)
 
@@ -34,8 +35,13 @@ class FeedbackGeneratorTool(Tool):
 
         if not student_answer:
             return json.dumps({"error": "student_answer is required"})
+        
+        # Model answer is optional - if not provided, generate feedback based on rubric/comparison only
         if not model_answer:
-            return json.dumps({"error": "model_answer is required"})
+            logger.info(
+                "[FeedbackGeneratorTool] No model answer provided, generating feedback based on rubric/comparison only"
+            )
+            model_answer = "Not provided - evaluate based on rubric criteria and student's answer quality"
 
         system_prompt = (
             "You are an educational assistant giving feedback to a student. "
@@ -50,37 +56,53 @@ class FeedbackGeneratorTool(Tool):
         }
 
         user_prompt = (
-            "Based on the following data, write feedback with:\n"
-            "- brief_overview\n"
-            "- strengths\n"
-            "- areas_for_improvement\n"
-            "- next_steps\n\n"
-            f"DATA:\n{json.dumps(user_payload, ensure_ascii=False)}"
+            "Based on the following data, write feedback in JSON format with these fields:\n"
+            "- brief_overview (string): Brief summary of the feedback\n"
+            "- strengths (array of strings): List of strengths in the student's work\n"
+            "- areas_for_improvement (array of strings): List of areas that need improvement\n"
+            "- next_steps (array of strings): Suggested next steps for the student\n\n"
+            f"DATA:\n{json.dumps(user_payload, ensure_ascii=False)}\n\n"
+            "Respond with valid JSON only, no additional text."
         )
 
         try:
-            response = await self.llm_client.complete_json(
-                system_prompt=system_prompt,
-                user_prompt=user_prompt,
-                response_schema={
-                    "type": "object",
-                    "properties": {
-                        "brief_overview": {"type": "string"},
-                        "strengths": {"type": "array", "items": {"type": "string"}},
-                        "areas_for_improvement": {
-                            "type": "array",
-                            "items": {"type": "string"},
-                        },
-                        "next_steps": {"type": "array", "items": {"type": "string"}},
-                    },
-                    "required": ["brief_overview"],
-                },
-            )
+            messages: List[LLMMessage] = [
+                LLMMessage(role="system", content=system_prompt),
+                LLMMessage(role="user", content=user_prompt)
+            ]
+            
+            response = await self.llm_client.generate_remote(messages)
+            
+            # Try to parse JSON from response
+            content = response.content.strip()
+            
+            # Remove markdown code blocks if present
+            if content.startswith("```json"):
+                content = content[7:]  # Remove ```json
+            if content.startswith("```"):
+                content = content[3:]  # Remove ```
+            if content.endswith("```"):
+                content = content[:-3]  # Remove closing ```
+            content = content.strip()
+            
+            try:
+                feedback_data = json.loads(content)
+            except json.JSONDecodeError:
+                # If JSON parsing fails, create a simple feedback structure
+                logger.warning(
+                    "[FeedbackGeneratorTool] Failed to parse JSON from LLM response, creating fallback structure"
+                )
+                feedback_data = {
+                    "brief_overview": content,
+                    "strengths": [],
+                    "areas_for_improvement": [],
+                    "next_steps": []
+                }
+            
+            return json.dumps(feedback_data)
         except Exception as e:
             logger.error("[FeedbackGeneratorTool] LLM error: %s", e, exc_info=True)
             return json.dumps({"error": str(e)})
-
-        return json.dumps(response)
 
     def get_parameters_schema(self) -> Dict[str, Any]:
         return {
@@ -92,7 +114,7 @@ class FeedbackGeneratorTool(Tool):
                 },
                 "model_answer": {
                     "type": "string",
-                    "description": "Reference/standard answer text",
+                    "description": "Reference/standard answer text (optional - if not provided, feedback will be based on rubric criteria only)",
                 },
                 "comparison_result": {
                     "type": "object",
@@ -104,7 +126,7 @@ class FeedbackGeneratorTool(Tool):
                     "default": "supportive",
                 },
             },
-            "required": ["student_answer", "model_answer"],
+            "required": ["student_answer"],
         }
 
 

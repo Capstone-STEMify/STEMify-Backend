@@ -53,6 +53,7 @@ namespace Resource.Application.Handlers.Assignment
                             q.RubricCriterions.Select(r => new RubricCriterionResponse
                             {
                                 Id = r.Id,
+                                AssignmentQuestionId = q.Id,
                                 CriterionName = r.CriterionName,
                                 Description = r.Description,
                                 MaxPoints = (double)r.MaxPoints

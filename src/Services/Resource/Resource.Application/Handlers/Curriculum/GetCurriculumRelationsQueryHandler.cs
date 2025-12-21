@@ -45,7 +45,7 @@ namespace Resource.Application.Handlers.Curriculum
                 .DistinctBy(c => c.CourseId)
                 .Select(c => new CourseSnapshot
                         {
-                            CourseId = c.Id,
+                            CourseId = c.CourseId,
                             Title = c.Course.Title,
                             ImageUrl = c.Course.ImageUrl,
                             Description = c.Course.Description,

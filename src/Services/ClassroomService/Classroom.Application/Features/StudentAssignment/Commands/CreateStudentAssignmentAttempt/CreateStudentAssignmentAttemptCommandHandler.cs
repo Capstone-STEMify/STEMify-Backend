@@ -8,6 +8,7 @@ using Contracts.Abstractions.Services;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Shared.DTOs.Cloudinary;
+using Shared.Helper;
 using Shared.Protos.Classroom;
 using Shared.Protos.Resource;
 
@@ -129,13 +130,45 @@ namespace Classroom.Application.Features.StudentAssignment.Commands.CreateStuden
 
                     if (q.AnswerFile != null && q.AnswerFile.Length > 0)
                     {
-                        var uploadRequest = new UploadDocumentBytesRequest
-                        {
-                            FileBytes = q.AnswerFile,
-                            FileName = $"{request.StudentAssignmentId}-{q.AssignmentQuestionId}-{Guid.NewGuid()}",
-                        };
+                        var fileNameBase = $"{request.StudentAssignmentId}-{q.AssignmentQuestionId}-{Guid.NewGuid()}";
+                        UploadAssetResponse? uploadResult = null;
 
-                        var uploadResult = await _cloudinaryService.UploadDocumentAsync(uploadRequest);
+                        if (FileTypeHelper.IsImage(q.AnswerFile))
+                        {
+                            var uploadRequest = new UploadImageBytesRequest
+                            {
+                                FileBytes = q.AnswerFile,
+                                FileName = $"{fileNameBase}-image",
+                            };
+
+                            uploadResult = await _cloudinaryService.UploadImageAsync(uploadRequest);
+                        }
+                        else if (FileTypeHelper.IsVideo(q.AnswerFile))
+                        {
+                            var uploadRequest = new UploadVideoBytesRequest
+                            {
+                                FileBytes = q.AnswerFile,
+                                FileName = $"{fileNameBase}-video",
+                            };
+
+                            uploadResult = await _cloudinaryService.UploadVideoAsync(uploadRequest);
+                        }
+                        else if (FileTypeHelper.IsDocument(q.AnswerFile))
+                        {
+                            var uploadRequest = new UploadDocumentBytesRequest
+                            {
+                                FileBytes = q.AnswerFile,
+                                FileName = $"{fileNameBase}-doc",
+                            };
+
+                            uploadResult = await _cloudinaryService.UploadDocumentAsync(uploadRequest);
+                        }
+                        else
+                        {
+                            _logger.LogWarning("Unsupported file type for StudentAssignmentId: {StudentAssignmentId}, QuestionId: {QuestionId}",
+                                request.StudentAssignmentId, q.AssignmentQuestionId);
+                        }
+
                         if (uploadResult != null)
                         {
                             answerFileUrl = uploadResult.AssetUrl;

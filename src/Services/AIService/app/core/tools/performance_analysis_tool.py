@@ -95,10 +95,12 @@ class PerformanceAnalysisTool(Tool):
             })
         
         try:
+            # EXCELS_AT relationships have: average_score, high_score_count, total_attempts
             cypher = """
             MATCH (s:Student {id: $student_id})-[r:EXCELS_AT]->(t:Topic)
-            RETURN t.name as topic, t.id as topic_id, r.confidence as confidence
-            ORDER BY r.confidence DESC
+            RETURN t.name as topic, t.id as topic_id, r.average_score as confidence,
+                   r.high_score_count as high_score_count, r.total_attempts as total_attempts
+            ORDER BY r.average_score DESC
             LIMIT 10
             """
             
@@ -111,7 +113,7 @@ class PerformanceAnalysisTool(Tool):
                 {
                     "topic": row.get("topic", ""),
                     "topic_id": row.get("topic_id", ""),
-                    "confidence": row.get("confidence", 0.0)
+                    "confidence": row.get("confidence", 0.0)  # Using average_score as confidence
                 }
                 for row in results
             ]
@@ -133,10 +135,12 @@ class PerformanceAnalysisTool(Tool):
             })
         
         try:
+            # STRUGGLES_WITH relationships have: average_score, low_score_count, total_attempts
             cypher = """
             MATCH (s:Student {id: $student_id})-[r:STRUGGLES_WITH]->(t:Topic)
-            RETURN t.name as topic, t.id as topic_id, r.severity as severity
-            ORDER BY r.severity DESC
+            RETURN t.name as topic, t.id as topic_id, r.average_score as severity,
+                   r.low_score_count as low_score_count, r.total_attempts as total_attempts
+            ORDER BY r.average_score ASC
             LIMIT 10
             """
             
@@ -149,7 +153,7 @@ class PerformanceAnalysisTool(Tool):
                 {
                     "topic": row.get("topic", ""),
                     "topic_id": row.get("topic_id", ""),
-                    "severity": row.get("severity", 0.0)
+                    "severity": row.get("severity", 0.0)  # Using average_score as severity (lower = more severe)
                 }
                 for row in results
             ]

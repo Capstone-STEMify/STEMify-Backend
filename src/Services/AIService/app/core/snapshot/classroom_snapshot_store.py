@@ -47,12 +47,7 @@ class ClassroomSnapshotStore:
         return snapshot
 
     def update_with_delta(self, classroom_id: int, delta: Dict[str, Any]) -> Optional[ClassroomSnapshot]:
-        """
-        Apply a shallow delta update to an existing snapshot.
-
-        This is a placeholder for future, more granular updates driven by events.
-        For now we simply update the top-level keys.
-        """
+      
         snapshot = self._snapshots.get(classroom_id)
         if not snapshot:
             logger.warning(
@@ -70,13 +65,7 @@ class ClassroomSnapshotStore:
         return snapshot
 
     def needs_full_refresh(self, classroom_id: int) -> bool:
-        """
-        Decide whether a classroom requires a new full refresh.
-
-        - If there is no snapshot -> True
-        - If last_full_refresh_at is older than the cooldown -> True
-        - Otherwise -> False
-        """
+        
         snapshot = self._snapshots.get(classroom_id)
         if snapshot is None:
             return True
@@ -103,11 +92,7 @@ class ClassroomSnapshotUpdater:
         analysis_period_days: Optional[int] = None,
         force_full_refresh: bool = False,
     ) -> ClassroomSnapshot:
-        """
-        - If force_full_refresh=True -> always fetch from repository and overwrite.
-        - Else if store.needs_full_refresh=True -> fetch and overwrite.
-        - Else -> return existing snapshot from memory.
-        """
+       
         if classroom_id is None:
             raise ValueError("classroom_id is required for snapshot refresh")
 

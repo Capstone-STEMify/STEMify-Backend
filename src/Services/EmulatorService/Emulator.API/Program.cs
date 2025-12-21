@@ -18,13 +18,11 @@ if (!builder.Environment.IsDevelopment())
         
         var grpcPort = builder.Configuration.GetValue<int?>("GRPC_PORT") ?? 5009;
         
-        // Port for HTTP/1.1 + HTTP/2 (REST API, JSON transcoding from gateway)
         options.ListenAnyIP(httpPort, listenOptions =>
         {
             listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
         });
         
-        // Dedicated port for gRPC (HTTP/2 only) - internal service-to-service calls
         options.ListenAnyIP(grpcPort, listenOptions =>
         {
             listenOptions.Protocols = HttpProtocols.Http2;
@@ -63,10 +61,8 @@ builder.AddMongoDBClient("emulator-mongodb", configureClientSettings: settings =
     }
 });
 
-// Add Service layer services
 builder.Services.AddServiceServices(builder.Configuration);
 
-// Add gRPC services
 builder.Services.AddGrpc(options =>
 {
     options.EnableDetailedErrors = builder.Environment.IsDevelopment();
@@ -76,13 +72,11 @@ builder.Services.AddGrpc(options =>
     //options.ResponseCompressionAlgorithm = "gzip";
 }).AddJsonTranscoding();
 
-// Add gRPC reflection for development
 if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddGrpcReflection();
 }
 
-// Add Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddGrpcSwagger();
 builder.Services.AddSwaggerGen(c =>
@@ -95,7 +89,6 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// Add health checks
 builder.Services.AddHealthChecks();
 
 // Add response compression (Gzip)
@@ -107,7 +100,6 @@ builder.Services.AddHealthChecks();
 //         new[] { "application/json", "application/grpc" });
 // });
 
-// // Configure compression level
 builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProviderOptions>(options =>
 {
     options.Level = System.IO.Compression.CompressionLevel.Optimal;
@@ -115,7 +107,6 @@ builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.GzipCompress
 
 var app = builder.Build();
 
-// Configure middleware
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -127,7 +118,6 @@ if (app.Environment.IsDevelopment())
     app.MapGrpcReflectionService();
 }
 
-// Add middleware to handle missing Content-Type and empty body for gRPC JSON transcoding
 app.Use(async (context, next) =>
 {
     var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
@@ -148,12 +138,10 @@ app.Use(async (context, next) =>
 // Enable response compression
 //app.UseResponseCompression();
 
-// Map gRPC services
 app.MapGrpcService<EmulatorGrpcService>();
 app.MapGrpcService<TemplateGrpcService>();
 app.MapGrpcService<OperationGrpcService>();
 
-// Health check endpoints
 app.MapHealthChecks("/health");
 
 app.MapGet("/metrics/cache", () =>
@@ -182,12 +170,11 @@ app.MapGet("/metrics/cache", () =>
     });
 }).WithTags("Monitoring");
 
-// Admin endpoint: Seed octahedron templates
 var seedHandler = async (Emulator.Service.Interfaces.ITemplateService templateService, ILogger<Program> logger) =>
 {
     try
     {
-        // Read octahedron.json from docs folder
+        
         var octahedronPath = @"D:\8_LASTCHANGE\STEMify-Backend\docs\octahedron.json";
 
         if (!File.Exists(octahedronPath))
@@ -204,7 +191,7 @@ var seedHandler = async (Emulator.Service.Interfaces.ITemplateService templateSe
             return Results.BadRequest(new { Error = "Failed to parse octahedron.json" });
         }
 
-        // Use existing ImportTemplatesFromOctahedronAsync method
+      
         var (componentCount, materialCount) = await templateService
             .ImportTemplatesFromOctahedronAsync(octahedronData, "system");
 
@@ -234,7 +221,6 @@ var seedHandler = async (Emulator.Service.Interfaces.ITemplateService templateSe
     }
 };
 
-// Support both GET (easy to call from browser) and POST (REST convention)
 app.MapGet("/admin/seed-octahedron", seedHandler).WithTags("Admin");
 app.MapPost("/admin/seed-octahedron", seedHandler).WithTags("Admin");
 
@@ -264,7 +250,6 @@ app.MapGet("/", () => new
 var lifetime = app.Services.GetRequiredService<IHostApplicationLifetime>();
 lifetime.ApplicationStarted.Register(() =>
 {
-    // Run warmup in background to not block startup
     Task.Run(async () =>
     {
         using var scope = app.Services.CreateScope();
@@ -273,7 +258,6 @@ lifetime.ApplicationStarted.Register(() =>
 
         try
         {
-            // Wait a bit for services to fully initialize
             await Task.Delay(2000);
 
             await templateService.WarmupHotTemplatesAsync(topCount: 20);

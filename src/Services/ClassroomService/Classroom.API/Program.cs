@@ -60,55 +60,55 @@ builder.WebHost.ConfigureKestrel(options =>
     else
     {
 
-        //var httpPort = builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
-        //   ?? builder.Configuration.GetValue<int?>("PORT")
-        //   ?? 5001;
+        var httpPort = builder.Configuration.GetValue<int?>("ASPNETCORE_HTTP_PORTS")
+          ?? builder.Configuration.GetValue<int?>("PORT")
+          ?? 5001;
 
-        //var grpcPort = builder.Configuration.GetValue<int?>("GRPC_PORT") ?? 5081;
+        var grpcPort = builder.Configuration.GetValue<int?>("GRPC_PORT") ?? 5081;
 
-        //options.ListenAnyIP(
-        //   httpPort,
-        //   listenOptions =>
-        //   {
-        //       listenOptions.Protocols = Microsoft
-        //           .AspNetCore
-        //           .Server
-        //           .Kestrel
-        //           .Core
-        //           .HttpProtocols
-        //           .Http1AndHttp2;
-        //       listenOptions.UseConnectionLogging();
-        //   }
-        //);
+        options.ListenAnyIP(
+          httpPort,
+          listenOptions =>
+          {
+              listenOptions.Protocols = Microsoft
+                  .AspNetCore
+                  .Server
+                  .Kestrel
+                  .Core
+                  .HttpProtocols
+                  .Http1AndHttp2;
+              listenOptions.UseConnectionLogging();
+          }
+        );
 
-        //// Dedicated port for gRPC (HTTP/2 only) - internal service-to-service calls
-        //options.ListenAnyIP(
-        //   grpcPort,
-        //   listenOptions =>
-        //   {
-        //       listenOptions.Protocols = Microsoft
-        //           .AspNetCore
-        //           .Server
-        //           .Kestrel
-        //           .Core
-        //           .HttpProtocols
-        //           .Http2;
-        //       listenOptions.UseConnectionLogging();
-        //   }
-        //);
+        // Dedicated port for gRPC (HTTP/2 only) - internal service-to-service calls
+        options.ListenAnyIP(
+          grpcPort,
+          listenOptions =>
+          {
+              listenOptions.Protocols = Microsoft
+                  .AspNetCore
+                  .Server
+                  .Kestrel
+                  .Core
+                  .HttpProtocols
+                  .Http2;
+              listenOptions.UseConnectionLogging();
+          }
+        );
 
 
-        options.ConfigureEndpointDefaults(endpointOptions =>
-        {
-            endpointOptions.Protocols = Microsoft
-                .AspNetCore
-                .Server
-                .Kestrel
-                .Core
-                .HttpProtocols
-                .Http1AndHttp2;
-        });
-        Console.WriteLine("Classroom API - Development mode: Using default Kestrel configuration");
+        //options.ConfigureEndpointDefaults(endpointOptions =>
+        //{
+        //    endpointOptions.Protocols = Microsoft
+        //        .AspNetCore
+        //        .Server
+        //        .Kestrel
+        //        .Core
+        //        .HttpProtocols
+        //        .Http1AndHttp2;
+        //});
+        //Console.WriteLine("Classroom API - Development mode: Using default Kestrel configuration");
     }
 });
 

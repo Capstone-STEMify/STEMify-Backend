@@ -58,6 +58,32 @@ class LLMClient:
             else:
                 raise ValueError("Local provider not available")
         
+        # Log request data before calling LLM
+        provider_name = provider.__class__.__name__
+        provider_type = "remote" if use_remote else "local"
+        model = getattr(provider, "model", "unknown")
+        
+        # Prepare messages summary for logging (full content, no truncate)
+        messages_summary = []
+        for msg in messages:
+            if isinstance(msg, dict):
+                role = msg.get("role", "unknown")
+                content = msg.get("content", "")
+            else:
+                role = getattr(msg, "role", "unknown")
+                content = getattr(msg, "content", "")
+            
+            # Log full content without truncation
+            messages_summary.append(f"{role}: {content} (length={len(content)})")
+        
+        kwargs_str = ", ".join([f"{k}={v}" for k, v in kwargs.items()]) if kwargs else "none"
+        
+        logger.info(
+            f"[LLMClient] Calling LLM ({provider_type}: {provider_name}) | "
+            f"model={model}, messages_count={len(messages)}, kwargs=[{kwargs_str}] | "
+            f"messages=[{'; '.join(messages_summary)}]"
+        )
+        
         return await provider.generate(messages, **kwargs)
     
     async def generate_local(

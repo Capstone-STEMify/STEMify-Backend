@@ -12,8 +12,7 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class CreateClassroomRequest(_message.Message):
-    __slots__ = ("grade", "description", "startDate", "endDate", "coverImageUrl", "courseId", "organizationSubscriptionOrderId", "studentGroups")
-    GRADE_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("description", "startDate", "endDate", "coverImageUrl", "courseId", "organizationSubscriptionOrderId", "studentGroups")
     DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
     STARTDATE_FIELD_NUMBER: _ClassVar[int]
     ENDDATE_FIELD_NUMBER: _ClassVar[int]
@@ -21,7 +20,6 @@ class CreateClassroomRequest(_message.Message):
     COURSEID_FIELD_NUMBER: _ClassVar[int]
     ORGANIZATIONSUBSCRIPTIONORDERID_FIELD_NUMBER: _ClassVar[int]
     STUDENTGROUPS_FIELD_NUMBER: _ClassVar[int]
-    grade: str
     description: _wrappers_pb2.StringValue
     startDate: _timestamp_pb2.Timestamp
     endDate: _timestamp_pb2.Timestamp
@@ -29,19 +27,21 @@ class CreateClassroomRequest(_message.Message):
     courseId: int
     organizationSubscriptionOrderId: int
     studentGroups: _containers.RepeatedCompositeFieldContainer[StudentGroup]
-    def __init__(self, grade: _Optional[str] = ..., description: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., startDate: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., endDate: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., coverImageUrl: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., courseId: _Optional[int] = ..., organizationSubscriptionOrderId: _Optional[int] = ..., studentGroups: _Optional[_Iterable[_Union[StudentGroup, _Mapping]]] = ...) -> None: ...
+    def __init__(self, description: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., startDate: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., endDate: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., coverImageUrl: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., courseId: _Optional[int] = ..., organizationSubscriptionOrderId: _Optional[int] = ..., studentGroups: _Optional[_Iterable[_Union[StudentGroup, _Mapping]]] = ...) -> None: ...
 
 class StudentGroup(_message.Message):
-    __slots__ = ("groupCode", "studentIds", "teacherId", "groupName")
+    __slots__ = ("groupCode", "studentIds", "teacherId", "groupName", "grade")
     GROUPCODE_FIELD_NUMBER: _ClassVar[int]
     STUDENTIDS_FIELD_NUMBER: _ClassVar[int]
     TEACHERID_FIELD_NUMBER: _ClassVar[int]
     GROUPNAME_FIELD_NUMBER: _ClassVar[int]
+    GRADE_FIELD_NUMBER: _ClassVar[int]
     groupCode: str
     studentIds: _containers.RepeatedScalarFieldContainer[str]
     teacherId: str
     groupName: str
-    def __init__(self, groupCode: _Optional[str] = ..., studentIds: _Optional[_Iterable[str]] = ..., teacherId: _Optional[str] = ..., groupName: _Optional[str] = ...) -> None: ...
+    grade: str
+    def __init__(self, groupCode: _Optional[str] = ..., studentIds: _Optional[_Iterable[str]] = ..., teacherId: _Optional[str] = ..., groupName: _Optional[str] = ..., grade: _Optional[str] = ...) -> None: ...
 
 class GrpcCreateClassroomResponse(_message.Message):
     __slots__ = ("classrooms",)
@@ -212,24 +212,18 @@ class GrpcCourseModel(_message.Message):
     def __init__(self, id: _Optional[int] = ..., title: _Optional[str] = ..., description: _Optional[str] = ..., imageUrl: _Optional[_Union[_wrappers_pb2.StringValue, _Mapping]] = ..., lessonCount: _Optional[int] = ..., totalDuration: _Optional[int] = ..., code: _Optional[str] = ...) -> None: ...
 
 class GrpcClassroomScheduleResponse(_message.Message):
-    __slots__ = ("minutesPerWeek", "totalWeeks", "courseSchedule")
+    __slots__ = ("minutesPerWeek", "totalWeeks", "courseId", "courseTitle", "scheduleItems")
     MINUTESPERWEEK_FIELD_NUMBER: _ClassVar[int]
     TOTALWEEKS_FIELD_NUMBER: _ClassVar[int]
-    COURSESCHEDULE_FIELD_NUMBER: _ClassVar[int]
-    minutesPerWeek: int
-    totalWeeks: int
-    courseSchedule: _containers.RepeatedCompositeFieldContainer[GrpcCourseSchedule]
-    def __init__(self, minutesPerWeek: _Optional[int] = ..., totalWeeks: _Optional[int] = ..., courseSchedule: _Optional[_Iterable[_Union[GrpcCourseSchedule, _Mapping]]] = ...) -> None: ...
-
-class GrpcCourseSchedule(_message.Message):
-    __slots__ = ("courseId", "courseTitle", "scheduleItems")
     COURSEID_FIELD_NUMBER: _ClassVar[int]
     COURSETITLE_FIELD_NUMBER: _ClassVar[int]
     SCHEDULEITEMS_FIELD_NUMBER: _ClassVar[int]
+    minutesPerWeek: int
+    totalWeeks: int
     courseId: int
     courseTitle: str
     scheduleItems: _containers.RepeatedCompositeFieldContainer[GrpcCourseScheduleItem]
-    def __init__(self, courseId: _Optional[int] = ..., courseTitle: _Optional[str] = ..., scheduleItems: _Optional[_Iterable[_Union[GrpcCourseScheduleItem, _Mapping]]] = ...) -> None: ...
+    def __init__(self, minutesPerWeek: _Optional[int] = ..., totalWeeks: _Optional[int] = ..., courseId: _Optional[int] = ..., courseTitle: _Optional[str] = ..., scheduleItems: _Optional[_Iterable[_Union[GrpcCourseScheduleItem, _Mapping]]] = ...) -> None: ...
 
 class GrpcCourseScheduleItem(_message.Message):
     __slots__ = ("weekNumber", "lessonSchedule")
@@ -272,14 +266,16 @@ class GrpcQuizStatistic(_message.Message):
     def __init__(self, averageScore: _Optional[float] = ..., submissions: _Optional[int] = ..., passRate: _Optional[float] = ...) -> None: ...
 
 class GrpcAssignmentStatistic(_message.Message):
-    __slots__ = ("averageScore", "submissions", "passRate")
+    __slots__ = ("averageScore", "submissions", "passRate", "failedRate")
     AVERAGESCORE_FIELD_NUMBER: _ClassVar[int]
     SUBMISSIONS_FIELD_NUMBER: _ClassVar[int]
     PASSRATE_FIELD_NUMBER: _ClassVar[int]
+    FAILEDRATE_FIELD_NUMBER: _ClassVar[int]
     averageScore: float
     submissions: int
     passRate: float
-    def __init__(self, averageScore: _Optional[float] = ..., submissions: _Optional[int] = ..., passRate: _Optional[float] = ...) -> None: ...
+    failedRate: float
+    def __init__(self, averageScore: _Optional[float] = ..., submissions: _Optional[int] = ..., passRate: _Optional[float] = ..., failedRate: _Optional[float] = ...) -> None: ...
 
 class GrpcUngradedAssignment(_message.Message):
     __slots__ = ("studentAssignmentId", "studentName", "assignmentTitle", "assignmentAttemptId")

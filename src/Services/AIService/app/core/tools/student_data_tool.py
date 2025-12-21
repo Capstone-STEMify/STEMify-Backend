@@ -37,6 +37,7 @@ class StudentDataTool(Tool):
         Actions:
         - overview: Overall stats for a student in a classroom.
         - class_overview: Aggregated class stats.
+        - detailed_data: Detailed classroom data including quizAttempts, assignments, sectionProgress, etc.
 
         Required parameters:
         - student_id (for overview)
@@ -48,6 +49,8 @@ class StudentDataTool(Tool):
                 return await self._student_overview(parameters)
             if action == "class_overview":
                 return await self._class_overview(parameters)
+            if action == "detailed_data":
+                return await self._detailed_data(parameters)
             return json.dumps({"error": f"Unknown action: {action}"})
         except Exception as e:
             logger.error(f"[StudentDataTool] Error: {e}", exc_info=True)
@@ -117,6 +120,101 @@ class StudentDataTool(Tool):
         }
         return json.dumps(overview)
 
+    async def _detailed_data(self, parameters: Dict[str, Any]) -> str:
+        classroom_id = parameters.get("classroom_id")
+        force_mock = bool(parameters.get("force_mock", False))
+        analysis_period_days = parameters.get("analysis_period_days")
+        if not classroom_id:
+            return json.dumps({"error": "classroom_id is required"})
+
+        data = await self._get_classroom_data(
+            classroom_id=classroom_id,
+            student_id=None,
+            force_mock=force_mock,
+            analysis_period_days=analysis_period_days,
+        )
+
+        quiz_attempts = []
+        student_assignments = []
+        section_progress = []
+        engagement_metrics = []
+        student_quizzes = []
+        
+        if isinstance(data, dict):
+            # Try nested structure first (from GrpcClassroomRepository)
+            if "quizzes" in data and isinstance(data["quizzes"], dict):
+                quiz_attempts = data["quizzes"].get("quiz_attempts", [])
+                student_quizzes = data["quizzes"].get("student_quizzes", [])
+            if "assignments" in data and isinstance(data["assignments"], dict):
+                student_assignments = data["assignments"].get("student_assignments", [])
+            if "progress" in data and isinstance(data["progress"], dict):
+                section_progress = data["progress"].get("section_progress", [])
+            if "time_metrics" in data and isinstance(data["time_metrics"], dict):
+                engagement_metrics = data["time_metrics"].get("engagement_metrics", [])
+            
+            # Fallback to flat structure (if data is already flattened)
+            if not quiz_attempts:
+                quiz_attempts = data.get("quizAttempts", []) or data.get("quiz_attempts", [])
+            if not student_assignments:
+                student_assignments = data.get("studentAssignments", []) or data.get("student_assignments", [])
+            if not section_progress:
+                section_progress = data.get("sectionProgress", []) or data.get("section_progress", [])
+            if not engagement_metrics:
+                engagement_metrics = data.get("engagementMetrics", []) or data.get("engagement_metrics", [])
+            if not student_quizzes:
+                student_quizzes = data.get("studentQuizzes", []) or data.get("student_quizzes", [])
+
+        detailed = {
+            "classroom_id": classroom_id,
+            "quizAttempts": quiz_attempts,
+            "studentAssignments": student_assignments,
+            "sectionProgress": section_progress,
+            "engagementMetrics": engagement_metrics,
+            "studentQuizzes": student_quizzes,
+        }
+
+        # Calculate summary statistics for AI understanding
+        quiz_attempts = detailed["quizAttempts"]
+        if quiz_attempts:
+            quiz_scores = [q.get("totalScore") or q.get("total_score", 0) for q in quiz_attempts if q.get("totalScore") or q.get("total_score")]
+            detailed["quiz_summary"] = {
+                "total_attempts": len(quiz_attempts),
+                "completed_attempts": len([q for q in quiz_attempts if q.get("status") == "Passed" or q.get("status") == "Completed"]),
+                "average_score": round(sum(quiz_scores) / len(quiz_scores), 2) if quiz_scores else 0,
+                "score_range": {"min": min(quiz_scores), "max": max(quiz_scores)} if quiz_scores else None,
+            }
+
+        assignments = detailed["studentAssignments"]
+        if assignments:
+            assignment_scores = [a.get("finalScore") or a.get("final_score", 0) for a in assignments if a.get("finalScore") or a.get("final_score")]
+            detailed["assignment_summary"] = {
+                "total_assignments": len(assignments),
+                "submitted_count": len([a for a in assignments if a.get("finalScore") or a.get("final_score")]),
+                "average_score": round(sum(assignment_scores) / len(assignment_scores), 2) if assignment_scores else 0,
+                "score_range": {"min": min(assignment_scores), "max": max(assignment_scores)} if assignment_scores else None,
+            }
+
+        section_progress = detailed["sectionProgress"]
+        if section_progress:
+            completed_sections = [s for s in section_progress if s.get("status") == "Completed"]
+            detailed["section_summary"] = {
+                "total_sections": len(section_progress),
+                "completed_count": len(completed_sections),
+                "in_progress_count": len([s for s in section_progress if s.get("status") == "InProgress"]),
+                "locked_count": len([s for s in section_progress if s.get("status") == "Locked"]),
+            }
+
+        engagement = detailed["engagementMetrics"]
+        if engagement:
+            completion_rates = [e.get("completionRate") or e.get("completion_rate", 0) for e in engagement if e.get("completionRate") or e.get("completion_rate")]
+            detailed["engagement_summary"] = {
+                "students_with_data": len(engagement),
+                "average_completion_rate": round(sum(completion_rates) / len(completion_rates), 3) if completion_rates else 0,
+                "active_students": len([e for e in engagement if (e.get("activeDaysLast7Days") or e.get("active_days_last_7_days", 0)) > 0]),
+            }
+
+        return json.dumps(detailed, ensure_ascii=False)
+
     async def _get_classroom_data(
         self,
         *,
@@ -160,7 +258,7 @@ class StudentDataTool(Tool):
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": ["overview", "class_overview"],
+                    "enum": ["overview", "class_overview", "detailed_data"],
                     "description": "Action to perform",
                     "default": "overview",
                 },
