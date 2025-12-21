@@ -511,7 +511,7 @@ public class AuthorizationController : ControllerBase
                 user.Id
             );
 
-            // Add roles
+
             var roles = await _userManager.GetRolesAsync(user);
             foreach (var role in roles)
             {

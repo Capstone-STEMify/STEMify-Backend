@@ -69,11 +69,11 @@ jobs:
           fi
 
           echo "Diff range: $RANGE"
-          if git diff --quiet $RANGE -- "${{ matrix.service.path }}/"; then
-            echo "No changes in ${{ matrix.service.path }}. Skipping build"
+          if git diff --quiet $RANGE -- "${{ matrix.service.check_path }}/"; then
+            echo "No changes in ${{ matrix.service.check_path }}. Skipping build"
             echo "continue=false" >> $GITHUB_ENV
           else
-            echo "Changes detected in ${{ matrix.service.path }}. Proceeding with build"
+            echo "Changes detected in ${{ matrix.service.check_path }}. Proceeding with build"
             echo "continue=true" >> $GITHUB_ENV
           fi
 
