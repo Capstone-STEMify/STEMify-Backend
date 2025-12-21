@@ -363,6 +363,12 @@ def get_teacher_service() -> TeacherService:
                 extra={"error": str(e)}
             )
 
+    from app.features.teacher.direct_grading_pipeline import DirectGradingPipeline
+    direct_grading_pipeline = DirectGradingPipeline(
+        llm=get_llm_client(),
+        memory_manager=get_memory_manager(),
+    )
+
     return TeacherService(
         llm=get_llm_client(),
         context_builder=get_context_builder(),
@@ -376,6 +382,7 @@ def get_teacher_service() -> TeacherService:
         sentiment_tool=get_sentiment_tool(),
         classroom_snapshot_store=get_classroom_snapshot_store(),
         classroom_snapshot_updater=get_classroom_snapshot_updater(),
+        direct_grading_pipeline=direct_grading_pipeline,
     )
 
 

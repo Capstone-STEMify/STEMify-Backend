@@ -75,6 +75,25 @@ class OpenAIProvider(BaseLLMProvider):
                 for msg in messages
             ]
             
+            # Log request data before API call
+            temperature = kwargs.get("temperature", self.temperature)
+            max_tokens = kwargs.get("max_tokens", self.max_tokens)
+            
+            # Prepare messages summary for logging (full content, no truncate)
+            messages_summary = []
+            for msg in openai_messages:
+                role = msg.get("role", "unknown")
+                content = msg.get("content", "")
+                # Log full content without truncation
+                messages_summary.append(f"{role}: {content} (length={len(content)})")
+            
+            logger.info(
+                f"[OpenAIProvider] Sending request to OpenAI API | "
+                f"model={self.model}, base_url={self.base_url}, messages_count={len(openai_messages)}, "
+                f"temperature={temperature}, max_tokens={max_tokens} | "
+                f"messages=[{'; '.join(messages_summary)}]"
+            )
+            
             # Make API call
             response = await self.client.chat.completions.create(
                 model=self.model,
@@ -94,15 +113,29 @@ class OpenAIProvider(BaseLLMProvider):
                 usage.completion_tokens if usage else 0
             )
             
+            response_content = choice.message.content or ""
+            finish_reason = choice.finish_reason
+            
+            # Log response data
+            logger.info(
+                f"[OpenAIProvider] Received response from OpenAI API | "
+                f"model={self.model}, finish_reason={finish_reason}, "
+                f"prompt_tokens={usage.prompt_tokens if usage else 0}, "
+                f"completion_tokens={usage.completion_tokens if usage else 0}, "
+                f"total_tokens={usage.total_tokens if usage else 0}, "
+                f"response_length={len(response_content)}, cost={cost} | "
+                f"full_response={response_content}"
+            )
+            
             return LLMResponse(
-                content=choice.message.content or "",
+                content=response_content,
                 model=self.model,
                 usage={
                     "prompt_tokens": usage.prompt_tokens if usage else 0,
                     "completion_tokens": usage.completion_tokens if usage else 0,
                     "total_tokens": usage.total_tokens if usage else 0
                 },
-                finish_reason=choice.finish_reason,
+                finish_reason=finish_reason,
                 cost=cost
             )
             

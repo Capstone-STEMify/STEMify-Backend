@@ -1,5 +1,6 @@
 from typing import Dict, Any, Optional, List
 import logging
+import re
 
 from app.features.teacher.student_analysis_agent import StudentAnalysisAgent
 from app.features.teacher.lesson_analytics_agent import LessonAnalyticsAgent
@@ -11,6 +12,8 @@ from app.core.llm.client import LLMClient
 from app.core.data.classroom_repository import ClassroomRepository
 from app.core.data.lesson_repository import LessonRepository
 from app.core.graph.client import GraphClient
+from app.core.graph.builder import GraphBuilder
+from app.core.graph.monitor import GraphMonitor
 from app.core.reasoning.orchestrator import GraphReasoningOrchestrator
 from app.core.tools.sentiment_analysis_tool import SentimentAnalysisTool
 from app.core.snapshot.classroom_snapshot_store import (
@@ -23,6 +26,7 @@ from app.features.recommendations.models import (
 )
 from app.infrastructure.config.settings import settings
 from app.infrastructure.data.grpc_assignment_attempt_client import GrpcAssignmentAttemptClient
+from app.features.teacher.direct_grading_pipeline import DirectGradingPipeline
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +58,7 @@ class TeacherService:
         sentiment_tool: Optional[SentimentAnalysisTool] = None,
         classroom_snapshot_store: Optional[ClassroomSnapshotStore] = None,
         classroom_snapshot_updater: Optional[ClassroomSnapshotUpdater] = None,
+        direct_grading_pipeline: Optional[DirectGradingPipeline] = None,
     ):
         self.llm = llm
         self.context_builder = context_builder
@@ -67,8 +72,81 @@ class TeacherService:
         self.sentiment_tool = sentiment_tool
         self.classroom_snapshot_store = classroom_snapshot_store
         self.classroom_snapshot_updater = classroom_snapshot_updater
+        self.direct_grading_pipeline = direct_grading_pipeline
 
         logger.info("TeacherService initialized")
+
+    async def build_classroom_graph(
+        self,
+        classroom_id: int,
+        force_rebuild: bool = False,
+    ) -> Dict[str, Any]:
+        """
+        Build or rebuild the knowledge graph for a classroom.
+        
+        This creates all graph nodes and relationships including:
+        - Level 1-4: Curriculum, Course, Lesson, Section, Content, Quiz, Assignment, Attempts
+        - Level 5: Performance relationships (STRUGGLES_WITH, EXCELS_AT)
+        
+        Args:
+            classroom_id: The classroom ID to build graph for
+            force_rebuild: If True, rebuild even if graph already exists
+            
+        Returns:
+            Summary dict with node counts, relationship counts, and conflicts
+        """
+        try:
+            # Get classroom data
+            logger.info(f"[TeacherService] Building graph for classroom {classroom_id}")
+            classroom_data = await self.classroom_repository.get_classroom_data(
+                classroom_id=classroom_id,
+                student_id=None,
+                analysis_period_days=None,
+            )
+            
+            if not classroom_data:
+                logger.warning(f"[TeacherService] No data found for classroom {classroom_id}")
+                return {
+                    "error": f"No data found for classroom {classroom_id}",
+                    "classroom_id": classroom_id,
+                }
+            
+            # Initialize graph builder
+            monitor = GraphMonitor(
+                log_level=settings.GRAPH_MONITOR_LOG_LEVEL,
+                enable_detection=settings.GRAPH_CONFLICT_DETECTION,
+            )
+            graph_builder = GraphBuilder(self.graph_client, monitor)
+            
+            # Build graph
+            result = await graph_builder.build_graph(classroom_data)
+            
+            logger.info(
+                f"[TeacherService] Graph built for classroom {classroom_id}",
+                extra={
+                    "classroom_id": classroom_id,
+                    "nodes_created": result.get("nodes_created", 0),
+                    "relationships_created": result.get("relationships_created", 0),
+                    "level_5_relationships": result.get("level_5", {}).get("total", 0),
+                }
+            )
+            
+            return {
+                "success": True,
+                "classroom_id": classroom_id,
+                **result,
+            }
+            
+        except Exception as e:
+            logger.error(
+                f"[TeacherService] Error building graph for classroom {classroom_id}: {e}",
+                exc_info=True,
+            )
+            return {
+                "success": False,
+                "error": str(e),
+                "classroom_id": classroom_id,
+            }
 
     async def analyze_student(
         self,
@@ -135,6 +213,9 @@ class TeacherService:
             analysis_period_days=analysis_period_days,
             lang=lang,
         )
+        
+        # Add teacher_id to result for post-processing
+        result["teacher_id"] = teacher_id
 
         if not classroom_data and classroom_id:
             try:
@@ -181,12 +262,13 @@ class TeacherService:
         student_id: Optional[str] = None,
         query: Optional[str] = None,
         session_id: Optional[str] = None,
+        use_agent: bool = False,
     ) -> Dict[str, Any]:
         if not self.assignment_attempt_client:
             raise ValueError("AssignmentAttemptClient is required for auto-grading")
         
-        # Fetch assignment attempt data from Classroom Service
         try:
+            # Fetch assignment attempt data
             assignment_attempt_data = await self.assignment_attempt_client.get_assignment_attempt_by_id(
                 assignment_attempt_id
             )
@@ -211,6 +293,52 @@ class TeacherService:
             )
             raise
         
+        rubric_id = f"assignment_{assignment_attempt_id}_rubric"
+        
+        if not use_agent and self.direct_grading_pipeline:
+            result = await self.direct_grading_pipeline.grade(
+                assignment_attempt_data=assignment_attempt_data,
+                rubric_id=rubric_id,
+                model_answers=None,  
+            )
+            
+            result.setdefault("metadata", {})
+            result["metadata"]["grading_method"] = "direct_pipeline"
+            result["metadata"]["teacher_id"] = teacher_id
+            result["metadata"]["student_id"] = student_id
+            result["metadata"]["assignment_attempt_id"] = assignment_attempt_id
+            
+            if "metrics" in result:
+                metrics = result["metrics"]
+                logger.info(
+                    "[TeacherService] Grading performance metrics",
+                    extra={
+                        "assignment_attempt_id": assignment_attempt_id,
+                        "elapsed_time": metrics.get("elapsedTime"),
+                        "question_count": metrics.get("questionCount"),
+                        "llm_calls": metrics.get("llmCalls"),
+                    }
+                )
+            
+            try:
+                await self.memory_manager.add_memory(
+                    content=f"Auto grading run for assignment attempt {assignment_attempt_id}",
+                    memory_type="episodic",
+                    metadata={
+                        "type": "teacher_auto_grading",
+                        "teacher_id": teacher_id,
+                        "student_id": student_id,
+                        "assignment_attempt_id": assignment_attempt_id,
+                        "session_id": session_id,
+                        "grading_method": "direct_pipeline",
+                    },
+                )
+            except Exception as e:
+                logger.warning("[TeacherService] Failed to store auto grading: %s", e)
+            
+            return result
+        
+        # Fallback to agent-based approach (for complex cases or if pipeline not available)
         question = (
             query
             or f"Automatically grade assignment attempt {assignment_attempt_id}."
@@ -265,6 +393,7 @@ class TeacherService:
                     "assignment_attempt_id": assignment_attempt_id,
                     "session_id": session_id,
                     "context_tokens": context_bundle.total_tokens,
+                    "grading_method": "agent",
                 },
             )
         except Exception as e:
@@ -276,6 +405,7 @@ class TeacherService:
             "token_budget": context_bundle.token_budget,
             "items_count": len(context_bundle.items),
         }
+        result["metadata"]["grading_method"] = "agent"
 
         return result
 
@@ -295,24 +425,126 @@ class TeacherService:
         tool_results: Dict[str, Any] = result.get("tool_results") or {}
         student_id: Optional[str] = result.get("student_id")
         classroom_id: Optional[int] = result.get("classroom_id")
+        teacher_id: Optional[str] = result.get("teacher_id")
+
+        # Build student ID to name mapping for post-processing
+        student_id_to_name: Dict[str, str] = {}
+        if classroom_data:
+            all_students = classroom_data.get("students", [])
+            for student in all_students:
+                sid = str(student.get("student_id", "") or student.get("studentId", ""))
+                sname = student.get("student_name") or student.get("studentName")
+                if sid and sname:
+                    student_id_to_name[sid] = sname
+
+        # Post-process answer to replace IDs with names
+        answer = self._replace_ids_with_names(answer, student_id_to_name, teacher_id)
+
+        # Log answer to debug truncation issues
+        logger.info(
+            f"[TeacherService] Mapping student analysis result | "
+            f"answer_length={len(answer)}, student_id={student_id}, classroom_id={classroom_id} | "
+            f"full_answer={answer}"
+        )
 
         student_overview: Dict[str, Any] = tool_results.get("student_overview") or {}
         class_overview: Dict[str, Any] = tool_results.get("class_overview") or {}
 
-        # Simple sentence split for overview / insights
-        overview_sentence = answer
-        remaining_insights = ""
-        if "." in answer:
-            first, *rest = answer.split(".", 1)
-            overview_sentence = (first or "").strip()
-            remaining_insights = (rest[0] or "").strip() if rest else ""
-
-        if overview_sentence:
-            overview_text = overview_sentence + "." if not overview_sentence.endswith(".") else overview_sentence
+        # Improved split logic: Extract a meaningful overview
+        # Strategy: Find first substantial paragraph (not just title)
+        overview_text = ""
+        ai_insights_text = ""
+        
+        # Remove markdown title formatting if present
+        cleaned_answer = answer.strip()
+        
+        # Try to find first substantial section (after title/header)
+        # Look for section markers like "###", "**1.", "**2.", or first paragraph after title
+        section_markers = ["\n\n###", "\n###", "\n**1.", "\n**2.", "\n**3.", "\n---\n", "\n\n---"]
+        
+        split_pos = -1
+        for marker in section_markers:
+            pos = cleaned_answer.find(marker)
+            if pos > 50:  # Ensure we skip title and get to actual content
+                split_pos = pos
+                break
+        
+        if split_pos > 0:
+            # Split at section marker
+            overview_text = cleaned_answer[:split_pos].strip()
+            ai_insights_text = cleaned_answer[split_pos:].strip()
+        elif "\n\n" in cleaned_answer:
+            # Split at first paragraph break, but ensure overview is substantial
+            parts = cleaned_answer.split("\n\n", 1)
+            if len(parts) == 2:
+                first_part = parts[0].strip()
+                # If first part is too short (likely just title), take more
+                if len(first_part) < 100:
+                    # Take first 2 paragraphs or first 300 chars as overview
+                    overview_text = cleaned_answer[:min(300, len(cleaned_answer))].strip()
+                    ai_insights_text = cleaned_answer[min(300, len(cleaned_answer)):].strip()
+                else:
+                    overview_text = first_part
+                    ai_insights_text = parts[1].strip()
         else:
-            overview_text = "Không có phân tích chi tiết."
-
-        ai_insights_text = remaining_insights or overview_text
+            # No clear split point - use first 200-300 chars as overview
+            if len(cleaned_answer) > 300:
+                overview_text = cleaned_answer[:300].strip()
+                ai_insights_text = cleaned_answer[300:].strip()
+            else:
+                # Short answer - use entire as insights, extract first sentence as overview
+                if "." in cleaned_answer:
+                    first_sentence = cleaned_answer.split(".", 1)[0].strip()
+                    if len(first_sentence) > 20:  # Ensure it's not just title
+                        overview_text = first_sentence + "."
+                        ai_insights_text = cleaned_answer
+                    else:
+                        overview_text = cleaned_answer[:min(150, len(cleaned_answer))].strip()
+                        ai_insights_text = cleaned_answer
+                else:
+                    overview_text = cleaned_answer[:min(150, len(cleaned_answer))].strip()
+                    ai_insights_text = cleaned_answer
+        
+        # Clean up: Remove markdown formatting from overview if it's just a title
+        if overview_text.startswith("**") and overview_text.endswith("**"):
+            # It's just a title, take more content
+            if len(ai_insights_text) > 0:
+                # Combine title with first part of insights
+                overview_text = overview_text + " " + ai_insights_text[:200].strip()
+                if len(ai_insights_text) > 200:
+                    ai_insights_text = ai_insights_text[200:].strip()
+                else:
+                    ai_insights_text = ""
+        
+        # Ensure overview ends properly
+        if overview_text and not overview_text.endswith((".", "!", "?")):
+            overview_text += "."
+        
+        # Fallback if overview is still too short
+        if len(overview_text) < 50:
+            # Use first substantial paragraph from insights
+            if ai_insights_text:
+                # Find first sentence or first 200 chars
+                if "." in ai_insights_text:
+                    first_sent = ai_insights_text.split(".", 1)[0].strip()
+                    if len(first_sent) > 20:
+                        overview_text = first_sent + "."
+                    else:
+                        overview_text = ai_insights_text[:200].strip() + "..."
+                else:
+                    overview_text = ai_insights_text[:200].strip() + "..."
+            else:
+                overview_text = "Không có phân tích chi tiết."
+        
+        # Ensure insights has content
+        if not ai_insights_text:
+            ai_insights_text = overview_text
+        
+        # Log final mapped values
+        logger.info(
+            f"[TeacherService] Mapped analysis result | "
+            f"overview_text_length={len(overview_text)}, ai_insights_text_length={len(ai_insights_text)}"
+        )
 
         # Helper function for safe float conversion
         def _safe_float(val: Any, default: float = 0.0) -> float:
@@ -385,11 +617,11 @@ class TeacherService:
             if classroom_data:
                 all_students = classroom_data.get("students", [])
                 student_info = next(
-                    (s for s in all_students if str(s.get("student_id", "")) == sid),
+                    (s for s in all_students if str(s.get("student_id", "") or s.get("studentId", "")) == sid),
                     None
                 )
                 if student_info:
-                    student_name = student_info.get("student_name")
+                    student_name = student_info.get("student_name") or student_info.get("studentName")
             
             student_data = {
                 "completion_rate": student_overview.get("completion_rate", 0.0),
@@ -419,7 +651,7 @@ class TeacherService:
                 
                 # Create StudentOverview for each student
                 for student in all_students:
-                    sid = str(student.get("student_id", ""))
+                    sid = str(student.get("student_id", "") or student.get("studentId", ""))
                     if not sid:
                         continue
                     
@@ -448,7 +680,7 @@ class TeacherService:
                     
                     student_data = {
                         "student_id": sid,
-                        "student_name": student.get("student_name", sid),
+                        "student_name": student.get("student_name") or student.get("studentName") or sid,
                         "completion_rate": completion_rate,
                         "average_score": average_score,
                         "engagement_score": engagement_score,
@@ -456,10 +688,59 @@ class TeacherService:
                     
                     students.append(_create_student_overview(sid, student_data, use_overview_text=False))
 
+        # Post-process overview and insights to replace IDs with names
+        overview_text = self._replace_ids_with_names(overview_text, student_id_to_name, teacher_id)
+        ai_insights_text = self._replace_ids_with_names(ai_insights_text, student_id_to_name, teacher_id)
+
         return InterventionResponse(
             overviewText=overview_text,
             students=students,
             aiInsightsText=ai_insights_text,
         )
+
+    def _replace_ids_with_names(
+        self, text: str, student_id_to_name: Dict[str, str], teacher_id: Optional[str]
+    ) -> str:
+        """
+        Replace student IDs and teacher IDs with names in response text.
+        
+        Args:
+            text: The text to process
+            student_id_to_name: Mapping of student_id to student_name
+            teacher_id: Teacher ID to replace
+            
+        Returns:
+            Text with IDs replaced by names
+        """
+        if not text:
+            return text
+        
+        result = text
+        
+        # Replace teacher_id patterns (e.g., "teacher_123", "teacher_id: teacher_123")
+        if teacher_id:
+            # Replace specific patterns to avoid false positives
+            result = result.replace(f"teacher {teacher_id}", "giáo viên")
+            result = result.replace(f"teacher_{teacher_id}", "giáo viên")
+            result = result.replace(f"Dành cho giáo viên: {teacher_id}", "Dành cho giáo viên")
+            result = result.replace(f"teacher_id: {teacher_id}", "giáo viên")
+            # Replace standalone teacher_id only if it's a UUID-like pattern (contains underscores or hyphens)
+            # This avoids replacing teacher_id that might appear in other contexts
+            if "_" in teacher_id or "-" in teacher_id:
+                result = re.sub(rf'\b{re.escape(teacher_id)}\b', "giáo viên", result)
+        
+        # Replace student IDs with names
+        for sid, sname in student_id_to_name.items():
+            # Replace full UUID patterns with word boundaries
+            result = re.sub(rf'\b{re.escape(sid)}\b', sname, result)
+            # Replace patterns like "Học sinh A (da398a3c...)" or "học sinh da398a3c..."
+            result = re.sub(rf'học sinh\s+{re.escape(sid)}', f'học sinh {sname}', result, flags=re.IGNORECASE)
+            result = re.sub(rf'Học sinh\s+{re.escape(sid)}', f'Học sinh {sname}', result)
+            # Replace patterns like "(da398a3c...)" with "(Tên học sinh)"
+            result = re.sub(rf'\({re.escape(sid)}\)', f'({sname})', result)
+            # Replace patterns like "da398a3c..." at start of sentences or after punctuation
+            result = re.sub(rf'([\.\s]+){re.escape(sid)}([\.\s,]+)', rf'\1{sname}\2', result)
+        
+        return result
 
 

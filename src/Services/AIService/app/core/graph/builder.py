@@ -1682,41 +1682,94 @@ class GraphBuilder:
         logger.info("[LEVEL 5] Creating performance-based relationships...")
         
         students = data.get("students", [])
-        topics_list = data.get("topics", [])
+        topics_list = (
+            data.get("topics", []) 
+            or data.get("topics_catalog", []) 
+            or data.get("topicsCatalog", [])
+        )
+        
+        logger.info(f"[LEVEL 5] Found {len(topics_list)} topics, {len(students)} students")
+        
+        if not topics_list:
+            logger.warning(
+                "[LEVEL 5] No topics found in data. "
+                "Expected 'topics', 'topics_catalog', or 'topicsCatalog' field with list of topic objects. "
+                "Each topic should have 'topic_id'/'topicId' and 'topic_name'/'topicName' fields."
+            )
         
         # Build mapping: topic_name -> topic_id and topic_id -> topic_name
-        topics_map = {str(t["topic_id"]): t["topic_name"] for t in topics_list}
-        topic_name_to_id = {t["topic_name"]: str(t["topic_id"]) for t in topics_list}
+        # Handle both snake_case and camelCase field names
+        topics_map = {}
+        topic_name_to_id = {}
+        
+        for t in topics_list:
+            if isinstance(t, dict):
+                topic_id = t.get("topic_id") or t.get("topicId")
+                topic_name = t.get("topic_name") or t.get("topicName")
+                if topic_id and topic_name:
+                    topics_map[str(topic_id)] = topic_name
+                    topic_name_to_id[topic_name] = str(topic_id)
+        
+        logger.info(f"[LEVEL 5] Mapped {len(topics_map)} topics (topic_id -> topic_name)")
         
         # Track student-topic performance
         student_topic_scores = {}  # (student_id, topic_id) -> list of scores
         
         # Collect scores from quiz attempts
-        quiz_attempts = data.get("quizzes", {}).get("quiz_attempts", [])
-        student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
+       
+        quizzes_data = data.get("quizzes", {})
+        quiz_attempts = (
+            quizzes_data.get("quiz_attempts", []) 
+            or quizzes_data.get("quizAttempts", [])
+            or data.get("quizAttempts", [])
+        )
+        student_quizzes = (
+            quizzes_data.get("student_quizzes", [])
+            or quizzes_data.get("studentQuizzes", [])
+            or data.get("studentQuizzes", [])
+        )
+        
+        logger.info(f"[LEVEL 5] Processing {len(quiz_attempts)} quiz attempts, {len(student_quizzes)} student quizzes")
+        
+        quiz_attempts_processed = 0
+        quiz_attempts_with_topics = 0
+        quiz_attempts_without_topics = 0
         
         for attempt in quiz_attempts:
+            student_quiz_id = attempt.get("student_quiz_id") or attempt.get("studentQuizId")
             student_quiz = next(
-                (sq for sq in student_quizzes if sq.get("id") == attempt.get("student_quiz_id")),
+                (sq for sq in student_quizzes if sq.get("id") == student_quiz_id),
                 None
             )
             if not student_quiz:
                 continue
             
-            student_id = student_quiz.get("student_id")
+            student_id = student_quiz.get("student_id") or student_quiz.get("studentId")
             if not student_id:
                 continue
             student_id = str(student_id)
-            score = attempt.get("score", 0)
+            
+            score = attempt.get("score") or attempt.get("totalScore", 0)
             if not isinstance(score, (int, float)):
                 try:
                     score = float(score)
                 except (ValueError, TypeError):
                     continue
             
+            quiz_attempts_processed += 1
+            has_topics = False
+            
             # Extract topics from question attempts
-            for qa in attempt.get("question_attempts", []):
-                for topic in qa.get("topics", []):
+            question_attempts = attempt.get("question_attempts", []) or attempt.get("questionAttempts", [])
+            if not question_attempts:
+                continue
+            
+            for qa in question_attempts:
+                topics = qa.get("topics", [])
+                if not topics:
+                    continue
+                    
+                for topic in topics:
                     if isinstance(topic, str):
                         topic_id = topic_name_to_id.get(topic)
                     elif isinstance(topic, dict):
@@ -1725,28 +1778,52 @@ class GraphBuilder:
                         continue
                     
                     if topic_id and topic_id in topics_map:
+                        has_topics = True
                         key = (student_id, topic_id)
                         if key not in student_topic_scores:
                             student_topic_scores[key] = []
                         student_topic_scores[key].append(score)
+            
+            if has_topics:
+                quiz_attempts_with_topics += 1
+            else:
+                quiz_attempts_without_topics += 1
+        
+        logger.info(
+            f"[LEVEL 5] Quiz attempts: {quiz_attempts_processed} processed, "
+            f"{quiz_attempts_with_topics} with topics, {quiz_attempts_without_topics} without topics"
+        )
         
         # Collect scores from assignment attempts
-        assignment_attempts = data.get("assignments", {}).get("assignment_attempts", [])
-        student_assignments = data.get("assignments", {}).get("student_assignments", [])
+        assignments_data = data.get("assignments", {})
+        assignment_attempts = (
+            assignments_data.get("assignment_attempts", [])
+            or assignments_data.get("assignmentAttempts", [])
+            or data.get("assignmentAttempts", [])
+        )
+        student_assignments = (
+            assignments_data.get("student_assignments", [])
+            or assignments_data.get("studentAssignments", [])
+            or data.get("studentAssignments", [])
+        )
+        
+        logger.info(f"[LEVEL 5] Processing {len(assignment_attempts)} assignment attempts, {len(student_assignments)} student assignments")
         
         for attempt in assignment_attempts:
+            student_assignment_id = attempt.get("student_assignment_id") or attempt.get("studentAssignmentId")
             student_assignment = next(
-                (sa for sa in student_assignments if sa.get("id") == attempt.get("student_assignment_id")),
+                (sa for sa in student_assignments if sa.get("id") == student_assignment_id),
                 None
             )
             if not student_assignment:
                 continue
             
-            student_id = student_assignment.get("student_id")
+            student_id = student_assignment.get("student_id") or student_assignment.get("studentId")
             if not student_id:
                 continue
             student_id = str(student_id)
-            score = attempt.get("score", 0)
+            
+            score = attempt.get("score") or attempt.get("finalScore", 0)
             if not isinstance(score, (int, float)):
                 try:
                     score = float(score)
@@ -1754,8 +1831,13 @@ class GraphBuilder:
                     continue
             
             # Extract topics from question attempts
-            for qa in attempt.get("question_attempts", []):
-                for topic in qa.get("topics", []):
+            question_attempts = attempt.get("question_attempts", []) or attempt.get("questionAttempts", [])
+            for qa in question_attempts:
+                topics = qa.get("topics", [])
+                if not topics:
+                    continue
+                    
+                for topic in topics:
                     if isinstance(topic, str):
                         topic_id = topic_name_to_id.get(topic)
                     elif isinstance(topic, dict):
@@ -1770,6 +1852,17 @@ class GraphBuilder:
                         student_topic_scores[key].append(score)
         
         # Create relationships based on average scores
+        logger.info(f"[LEVEL 5] Found {len(student_topic_scores)} student-topic pairs with scores")
+        
+        if len(student_topic_scores) == 0:
+            logger.warning(
+                "[LEVEL 5] No student-topic scores found. "
+                "Possible reasons: "
+                "1) Question attempts don't have topics, "
+                "2) Topics don't match topic list, "
+                "3) No quiz/assignment attempts with scores"
+            )
+        
         struggles_count = 0
         excels_count = 0
         

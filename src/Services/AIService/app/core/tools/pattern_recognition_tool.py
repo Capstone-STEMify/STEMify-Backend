@@ -42,6 +42,31 @@ class PatternRecognitionTool(Tool):
             logger.error(f"[PatternRecognitionTool] Error: {e}", exc_info=True)
             return json.dumps({"error": str(e)})
 
+    async def _check_relationship_exists(self, relationship_type: str) -> bool:
+        """Check if relationship type exists in database to avoid Neo4j warnings."""
+        try:
+            # Use db.relationshipTypes() to check without triggering warnings
+            check_query = """
+            CALL db.relationshipTypes() YIELD relationshipType
+            WHERE relationshipType = $rel_type
+            RETURN count(*) as count
+            """
+            result = await self.graph_client.query_cypher(check_query, {"rel_type": relationship_type})
+            return result and len(result) > 0 and result[0].get("count", 0) > 0
+        except Exception:
+            # If db.relationshipTypes() is not available or fails, fallback to direct check
+            # This may still trigger warnings but is better than nothing
+            try:
+                check_query = f"""
+                MATCH ()-[r:{relationship_type}]-()
+                RETURN count(r) as count
+                LIMIT 1
+                """
+                result = await self.graph_client.query_cypher(check_query, {})
+                return result and len(result) > 0 and result[0].get("count", 0) > 0
+            except Exception:
+                return False
+
     async def _find_struggles(self, parameters: Dict[str, Any]) -> str:
         scope = parameters.get("scope", "student")
         student_id = parameters.get("student_id")
@@ -50,14 +75,20 @@ class PatternRecognitionTool(Tool):
         if scope == "student" and not student_id:
             return json.dumps({"error": "student_id is required for scope=student"})
 
-        # Basic Cypher aligned with STRUGGLES_WITH relationships from docs
+        # Check if STRUGGLES_WITH relationships exist to avoid Neo4j warnings
+        if not await self._check_relationship_exists("STRUGGLES_WITH"):
+            logger.debug("[PatternRecognitionTool] STRUGGLES_WITH relationships not found, returning empty results")
+            return json.dumps({"scope": scope, "items": []})
+
         if scope == "student":
             cypher = """
             MATCH (s:Student {id: $student_id})-[r:STRUGGLES_WITH]->(t:Topic)
             RETURN t.id as topic_id,
                    t.name as topic,
-                   r.severity as severity
-            ORDER BY severity DESC
+                   r.average_score as severity,
+                   r.low_score_count as low_score_count,
+                   r.total_attempts as total_attempts
+            ORDER BY severity ASC
             LIMIT 20
             """
             params = {"student_id": student_id}
@@ -65,12 +96,12 @@ class PatternRecognitionTool(Tool):
             cypher = """
             MATCH (c:Classroom {id: $classroom_id})<-[:ENROLLED_IN]-(s:Student)
                   -[r:STRUGGLES_WITH]->(t:Topic)
-            WITH t, avg(r.severity) as avg_severity, count(s) as student_count
+            WITH t, avg(r.average_score) as avg_severity, count(s) as student_count
             RETURN t.id as topic_id,
                    t.name as topic,
                    avg_severity,
                    student_count
-            ORDER BY avg_severity DESC, student_count DESC
+            ORDER BY avg_severity ASC, student_count DESC
             LIMIT 20
             """
             params = {"classroom_id": classroom_id}
@@ -91,12 +122,19 @@ class PatternRecognitionTool(Tool):
         if scope == "student" and not student_id:
             return json.dumps({"error": "student_id is required for scope=student"})
 
+        # Check if EXCELS_AT relationships exist to avoid Neo4j warnings
+        if not await self._check_relationship_exists("EXCELS_AT"):
+            logger.debug("[PatternRecognitionTool] EXCELS_AT relationships not found, returning empty results")
+            return json.dumps({"scope": scope, "items": []})
+
         if scope == "student":
             cypher = """
             MATCH (s:Student {id: $student_id})-[r:EXCELS_AT]->(t:Topic)
             RETURN t.id as topic_id,
                    t.name as topic,
-                   r.confidence as confidence
+                   r.average_score as confidence,
+                   r.high_score_count as high_score_count,
+                   r.total_attempts as total_attempts
             ORDER BY confidence DESC
             LIMIT 20
             """
@@ -105,7 +143,7 @@ class PatternRecognitionTool(Tool):
             cypher = """
             MATCH (c:Classroom {id: $classroom_id})<-[:ENROLLED_IN]-(s:Student)
                   -[r:EXCELS_AT]->(t:Topic)
-            WITH t, avg(r.confidence) as avg_confidence, count(s) as student_count
+            WITH t, avg(r.average_score) as avg_confidence, count(s) as student_count
             RETURN t.id as topic_id,
                    t.name as topic,
                    avg_confidence,

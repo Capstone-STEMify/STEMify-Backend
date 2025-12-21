@@ -192,28 +192,9 @@ public static class SeedDataConstants
     /// </summary>
     public static class DefaultOrganizationUsers
     {
-        // Teachers
-        public static readonly OrganizationUserSeedData Teacher1 = new(
-            OrganizationId: 1,
-            UserId: "ab6ffd2c-bab9-4f4a-ad46-b34179655b35",
-            OrganizationRole: OrganizationRole.Teacher,
-            SubscriptionOrderId: 1,
-            GroupName: null,
-            Bio: "Giáo viên Toán và Khoa học",
-            TeacherSpecialization: "Toán, Khoa học"
-        );
 
         // Students
 
-        public static readonly OrganizationUserSeedData Teacher4 = new(
-            OrganizationId: 1,
-            UserId: "f7a3b4c5-6d7e-8f9a-0b1c-2d3e4f5a6b7c",
-            OrganizationRole: OrganizationRole.Teacher,
-            SubscriptionOrderId: 1,
-            GroupName: null,
-            Bio: "Giáo viên Sinh học và Môi trường",
-            TeacherSpecialization: "Sinh học, Môi trường"
-        );
 
         public static readonly OrganizationUserSeedData Student9 = new(
             OrganizationId: 1,
@@ -381,8 +362,7 @@ public static class SeedDataConstants
         );
 
         public static IEnumerable<OrganizationUserSeedData> All =>
-            new[] { Teacher1, Teacher4,
-                    Student9, Student10, Student11, Student12, Student13, Student14, Student15,
+            new[] { Student9, Student10, Student11, Student12, Student13, Student14, Student15,
                     Student16, Student17, Student18, Student19, Student20, Student21, Student22, Student23 };
     }
 

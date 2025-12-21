@@ -36,6 +36,12 @@ class AutoGradingRequest(BaseModel):
     student_id: Optional[str] = None
     query: Optional[str] = None
     session_id: Optional[str] = None
+    use_agent: bool = False
+
+
+class BuildGraphRequest(BaseModel):
+    classroom_id: int
+    force_rebuild: bool = False
 
 
 @router.post("/student-analysis", response_model=InterventionResponse)
@@ -82,6 +88,7 @@ async def auto_grading(
             student_id=request.student_id,
             query=request.query,
             session_id=request.session_id,
+            use_agent=request.use_agent,
         )
         return result
     except ValueError as e:
@@ -95,6 +102,33 @@ async def auto_grading(
         raise HTTPException(status_code=400, detail=error_msg)
     except Exception as e:
         logger.error("[TeacherRouter] Error in auto-grading: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/build-graph")
+async def build_graph(
+    request: BuildGraphRequest,
+    teacher_id: str = "teacher_123",
+    teacher_service: TeacherService = Depends(get_teacher_service),
+):
+    """
+    Build or rebuild the knowledge graph for a classroom.
+    
+    This creates all graph nodes and relationships including:
+    - Level 1-4: Curriculum, Course, Lesson, Section, Content, Quiz, Assignment, Attempts
+    - Level 5: Performance relationships (STRUGGLES_WITH, EXCELS_AT)
+    
+    This is required before using pattern recognition features that rely on
+    STRUGGLES_WITH and EXCELS_AT relationships.
+    """
+    try:
+        result = await teacher_service.build_classroom_graph(
+            classroom_id=request.classroom_id,
+            force_rebuild=request.force_rebuild,
+        )
+        return result
+    except Exception as e:
+        logger.error("[TeacherRouter] Error in build-graph: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
 
 

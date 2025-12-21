@@ -1,6 +1,8 @@
 from typing import Dict, Any, Optional
 import logging
 import json
+import asyncio
+import base64
 
 from app.core.tools.base import Tool
 from app.core.tools.file_helper import download_file_bytes, detect_file_type_from_url, is_url
@@ -68,8 +70,9 @@ class SubmissionTool(Tool):
                 "questionAttempts": []
             })
         
-        # Process each question attempt
-        processed_attempts = []
+        question_data_list = []
+        download_tasks = []
+        
         for qa in question_attempts:
             attempt_data = {
                 "id": qa.get("id"),
@@ -81,19 +84,29 @@ class SubmissionTool(Tool):
                 "fileContent": None,
             }
             
-            # Handle file submission
+            # Handle file submission 
             answer_file_url = qa.get("answerFileUrl")
             if answer_file_url and answer_file_url.strip():
                 # Detect file type from URL
                 file_type = detect_file_type_from_url(answer_file_url)
                 attempt_data["fileType"] = file_type
                 
-                # Download file content if it's a URL
                 if is_url(answer_file_url):
-                    file_bytes = await download_file_bytes(answer_file_url)
+                    download_tasks.append((qa.get("assignmentQuestionId"), answer_file_url, file_type, attempt_data))
+                else:
+                    # Local file path (not a URL)
+                    attempt_data["fileContent"] = {
+                        "filePath": answer_file_url,
+                        "fileType": file_type,
+                    }
+            
+            question_data_list.append(attempt_data)
+        
+        if download_tasks:
+            async def download_single_file(question_id: int, url: str, file_type: Optional[str], attempt_data: Dict[str, Any]) -> None:
+                try:
+                    file_bytes = await download_file_bytes(url)
                     if file_bytes:
-                        # Store as base64 for JSON serialization
-                        import base64
                         attempt_data["fileContent"] = {
                             "base64": base64.b64encode(file_bytes).decode("utf-8"),
                             "sizeBytes": len(file_bytes),
@@ -102,19 +115,30 @@ class SubmissionTool(Tool):
                         logger.debug(
                             "Downloaded file for question attempt",
                             extra={
-                                "questionId": qa.get("assignmentQuestionId"),
+                                "questionId": question_id,
                                 "fileType": file_type,
                                 "sizeBytes": len(file_bytes)
                             }
                         )
-                else:
-                    # Local file path (not a URL)
-                    attempt_data["fileContent"] = {
-                        "filePath": answer_file_url,
-                        "fileType": file_type,
-                    }
+                    else:
+                        logger.warning(
+                            "Failed to download file for question attempt",
+                            extra={"questionId": question_id, "url": url}
+                        )
+                except Exception as e:
+                    logger.error(
+                        "Error downloading file for question attempt",
+                        extra={"questionId": question_id, "url": url, "error": str(e)},
+                        exc_info=True
+                    )
             
-            processed_attempts.append(attempt_data)
+            download_coroutines = [
+                download_single_file(qid, url, ftype, adata)
+                for qid, url, ftype, adata in download_tasks
+            ]
+            await asyncio.gather(*download_coroutines, return_exceptions=True)
+        
+        processed_attempts = question_data_list
         
         logger.info(
             "[SubmissionTool] Successfully processed question attempts",
