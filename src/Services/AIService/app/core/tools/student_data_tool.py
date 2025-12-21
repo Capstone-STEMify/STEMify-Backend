@@ -121,10 +121,6 @@ class StudentDataTool(Tool):
         return json.dumps(overview)
 
     async def _detailed_data(self, parameters: Dict[str, Any]) -> str:
-        """
-        Return detailed classroom data including quizAttempts, studentAssignments,
-        sectionProgress, engagementMetrics for accurate AI analysis.
-        """
         classroom_id = parameters.get("classroom_id")
         force_mock = bool(parameters.get("force_mock", False))
         analysis_period_days = parameters.get("analysis_period_days")
@@ -138,8 +134,6 @@ class StudentDataTool(Tool):
             analysis_period_days=analysis_period_days,
         )
 
-        # Extract detailed data fields - handle both nested and flat structures
-        # Check for nested structure first (from repository)
         quiz_attempts = []
         student_assignments = []
         section_progress = []

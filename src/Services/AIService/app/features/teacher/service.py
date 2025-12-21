@@ -701,17 +701,7 @@ class TeacherService:
     def _replace_ids_with_names(
         self, text: str, student_id_to_name: Dict[str, str], teacher_id: Optional[str]
     ) -> str:
-        """
-        Replace student IDs and teacher IDs with names in response text.
-        
-        Args:
-            text: The text to process
-            student_id_to_name: Mapping of student_id to student_name
-            teacher_id: Teacher ID to replace
-            
-        Returns:
-            Text with IDs replaced by names
-        """
+       
         if not text:
             return text
         
