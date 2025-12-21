@@ -154,8 +154,11 @@ namespace Classroom.Application.Features.StudentQuiz.Commands.UpdateStudentQuizA
             quizAttempt.Status = passed ? QuizAttemptStatus.Passed : QuizAttemptStatus.Failed;
             quizAttempt.CompletedAt = DateTime.UtcNow;
 
-            studentQuiz.FinalScore = totalScore;
-            studentQuiz.Status = passed ? StudentQuizStatus.Passed : StudentQuizStatus.Failed;
+            if (studentQuiz.Status != StudentQuizStatus.Passed)
+            {
+                studentQuiz.FinalScore = totalScore;
+                studentQuiz.Status = passed ? StudentQuizStatus.Passed : StudentQuizStatus.Failed;
+            }
         }
     }
 }
