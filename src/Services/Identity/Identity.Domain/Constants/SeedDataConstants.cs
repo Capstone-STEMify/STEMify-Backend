@@ -46,7 +46,7 @@ public static class SeedDataConstants
         );
 
         public static readonly UserSeedDataV2 DefaultStaff = new(
-            Id: "bf2a1b93-5417-4214-8aac-840ac13a64bd",
+            Id: "0874973b-6fe5-427f-83e1-703780aa0bd5",
             Email: "staff@stemify.com",
             Password: "Staff123!",
             Role: "Staff",
