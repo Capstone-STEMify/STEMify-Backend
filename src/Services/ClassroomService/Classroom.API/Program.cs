@@ -98,17 +98,17 @@ builder.WebHost.ConfigureKestrel(options =>
         );
 
 
-        // options.ConfigureEndpointDefaults(endpointOptions =>
-        // {
-        //     endpointOptions.Protocols = Microsoft
-        //         .AspNetCore
-        //         .Server
-        //         .Kestrel
-        //         .Core
-        //         .HttpProtocols
-        //         .Http1AndHttp2;
-        // });
-        // Console.WriteLine("Classroom API - Development mode: Using default Kestrel configuration");
+        //options.ConfigureEndpointDefaults(endpointOptions =>
+        //{
+        //    endpointOptions.Protocols = Microsoft
+        //        .AspNetCore
+        //        .Server
+        //        .Kestrel
+        //        .Core
+        //        .HttpProtocols
+        //        .Http1AndHttp2;
+        //});
+        //Console.WriteLine("Classroom API - Development mode: Using default Kestrel configuration");
     }
 });
 

@@ -218,6 +218,91 @@ Always explain which data and tools you used for your conclusions."""
                 logger.warning(
                     "[StudentAnalysisAgent] class_overview failed: %s", exc
                 )
+            
+            try:
+                detailed_data_raw = await student_data_tool.run(
+                    {
+                        "action": "detailed_data",
+                        "classroom_id": classroom_id,
+                        "force_mock": force_mock,
+                        "analysis_period_days": analysis_period_days,
+                    }
+                )
+                results["detailed_classroom_data"] = json.loads(detailed_data_raw)
+            except Exception as exc:
+                # If detailed_data action doesn't exist, try to get raw snapshot data
+                logger.debug(
+                    "[StudentAnalysisAgent] detailed_data action not available, attempting fallback: %s", exc
+                )
+                # Fallback: Try to get raw data directly
+                try:
+                    if hasattr(student_data_tool, '_get_classroom_data'):
+                        raw_data = await student_data_tool._get_classroom_data(
+                            classroom_id=classroom_id,
+                            student_id=None,
+                            force_mock=force_mock,
+                            analysis_period_days=analysis_period_days,
+                        )
+                        # Extract key detailed fields (handle both camelCase and snake_case)
+                        quiz_attempts = raw_data.get("quizAttempts", []) or raw_data.get("quiz_attempts", [])
+                        assignments = raw_data.get("studentAssignments", []) or raw_data.get("student_assignments", [])
+                        section_progress = raw_data.get("sectionProgress", []) or raw_data.get("section_progress", [])
+                        engagement = raw_data.get("engagementMetrics", []) or raw_data.get("engagement_metrics", [])
+                        student_quizzes = raw_data.get("studentQuizzes", []) or raw_data.get("student_quizzes", [])
+                        
+                        detailed_summary = {
+                            "quizAttempts": quiz_attempts,
+                            "studentAssignments": assignments,
+                            "sectionProgress": section_progress,
+                            "engagementMetrics": engagement,
+                            "studentQuizzes": student_quizzes,
+                        }
+                        # Count and summarize for AI
+                        if quiz_attempts:
+                            quiz_scores = [
+                                q.get("totalScore") or q.get("total_score", 0) 
+                                for q in quiz_attempts 
+                                if q.get("totalScore") or q.get("total_score")
+                            ]
+                            detailed_summary["quiz_summary"] = {
+                                "total_attempts": len(quiz_attempts),
+                                "completed_attempts": len([q for q in quiz_attempts if q.get("status") in ["Passed", "Completed"]]),
+                                "average_score": round(sum(quiz_scores) / len(quiz_scores), 2) if quiz_scores else 0,
+                                "scores": quiz_scores,
+                            }
+                        if assignments:
+                            assignment_scores = [
+                                a.get("finalScore") or a.get("final_score", 0) 
+                                for a in assignments 
+                                if a.get("finalScore") or a.get("final_score")
+                            ]
+                            detailed_summary["assignment_summary"] = {
+                                "total_assignments": len(assignments),
+                                "submitted_count": len([a for a in assignments if a.get("finalScore") or a.get("final_score")]),
+                                "average_score": round(sum(assignment_scores) / len(assignment_scores), 2) if assignment_scores else 0,
+                                "scores": assignment_scores,
+                            }
+                        if section_progress:
+                            detailed_summary["section_summary"] = {
+                                "total_sections": len(section_progress),
+                                "completed_count": len([s for s in section_progress if s.get("status") == "Completed"]),
+                                "in_progress_count": len([s for s in section_progress if s.get("status") == "InProgress"]),
+                            }
+                        if engagement:
+                            completion_rates = [
+                                e.get("completionRate") or e.get("completion_rate", 0) 
+                                for e in engagement 
+                                if e.get("completionRate") or e.get("completion_rate")
+                            ]
+                            detailed_summary["engagement_summary"] = {
+                                "students_with_data": len(engagement),
+                                "average_completion_rate": round(sum(completion_rates) / len(completion_rates), 3) if completion_rates else 0,
+                            }
+                        results["detailed_classroom_data"] = detailed_summary
+                except Exception as fallback_exc:
+                    logger.warning(
+                        "[StudentAnalysisAgent] Failed to get detailed data (fallback): %s", fallback_exc
+                    )
 
         # 2) Performance analysis (Neo4j patterns per student)
         performance_tool = self.tool_registry.get_tool("performance_analysis")
@@ -318,15 +403,72 @@ Always explain which data and tools you used for your conclusions."""
             "You also have structured data from tools (JSON below). "
             "Use it as the primary source of truth for metrics and patterns:\n\n"
             f"{context_json}\n\n"
+            "IMPORTANT: Student names are available in the 'students' array within the classroom data. "
+            "ALWAYS use student names (e.g., 'Nhan Thanh', 'Man Trieu') instead of student IDs (UUIDs) when referring to students in your response.\n\n"
+            "CRITICAL DATA INTERPRETATION RULES:\n"
+            "- If 'class_overview' shows average_completion_rate=0.0 or average_score=0.0, "
+            "ALWAYS check 'detailed_classroom_data' for actual quizAttempts, studentAssignments, "
+            "sectionProgress, and engagementMetrics.\n"
+            "- The aggregated metrics in 'class_overview' may be incomplete or incorrectly calculated. "
+            "The detailed data (quizAttempts, assignments, sectionProgress) is the TRUE source of truth.\n"
+            "- If detailed_classroom_data shows quizAttempts with scores > 0, assignments with finalScore > 0, "
+            "or sectionProgress with Completed status, then students HAVE been learning and submitting work.\n"
+            "- Do NOT conclude 'no data' or 'students haven't submitted' if detailed_classroom_data shows "
+            "actual quiz attempts, assignment submissions, or completed sections.\n"
+            "- When analyzing mistakes or weaknesses, examine ALL quiz attempts for each student across different quizzes. "
+            "If a student answered correctly in one quiz but incorrectly in another, mention this nuance. "
+            "Do NOT say 'all students made the same mistake' if even one student got it right in any quiz.\n"
+            "- When evaluating student status (AtRisk, Good, etc.), consider:\n"
+            "  * Quiz scores and assignment scores (quality of work)\n"
+            "  * Number of completed sections (progress)\n"
+            "  * Engagement metrics (completionRate, activeDays)\n"
+            "  * Do NOT rely solely on aggregated average_completion_rate if it contradicts detailed data.\n\n"
             "TASK:\n"
             f"- Write a concise, well-structured analysis for the teacher in language='{lang_hint}'.\n"
+            "- Use student names (from classroom.students) instead of student IDs when referring to students.\n"
+            "- Do NOT include teacher IDs or technical IDs in the response - use natural language only.\n"
             "- Include: current status, key strengths, key weaknesses, and 1–3 practical interventions.\n"
             "- If a specific student is provided, focus on that student but reference class context when helpful.\n"
+            "- Base your analysis on detailed_classroom_data when available, not just aggregated metrics.\n"
+            "- When identifying patterns, be precise: if a student made a mistake in one quiz but got it right in another, "
+            "mention this as 'inconsistent understanding' rather than saying they always get it wrong.\n"
             "- Do NOT repeat the raw JSON; summarize it into natural language.\n"
         )
 
         messages = [{"role": "user", "content": prompt}]
-        response = await self.llm.generate(messages, use_remote=self.use_remote)
-        return response.content if hasattr(response, "content") else str(response)
+        
+        plan_str = ", ".join(plan) if plan else "none"
+        tool_results_keys = ", ".join(list(tool_results.keys())) if tool_results else "none"
+        tool_results_json = json.dumps(tool_results, ensure_ascii=False) if tool_results else "{}"
+                
+        logger.info(
+            f"[StudentAnalysisAgent] Calling LLM for teacher analysis summary | "
+            f"teacher_id={self.teacher_id}, use_remote={self.use_remote}, "
+            f"prompt_length={len(prompt)}, messages_count={len(messages)}, "
+            f"tool_results_keys=[{tool_results_keys}] | "
+            f"question={question}, plan=[{plan_str}] | "
+            f"full_prompt={prompt} | "
+            f"tool_results={tool_results_json}"
+        )
+        
+        # Use higher max_tokens for summarization to avoid truncation
+        # Prompt is ~3800 chars, need enough tokens for full response
+        response = await self.llm.generate(
+            messages, 
+            use_remote=self.use_remote,
+            max_tokens=4000  # Increased from default 2000 to allow full response
+        )
+        
+        response_content = response.content if hasattr(response, "content") else str(response)
+        finish_reason = getattr(response, "finish_reason", "unknown")
+        
+        # Log response to debug truncation issues
+        logger.info(
+            f"[StudentAnalysisAgent] Received LLM response for teacher analysis summary | "
+            f"response_length={len(response_content)}, finish_reason={finish_reason} | "
+            f"full_response={response_content}"
+        )
+        
+        return response_content
 
 

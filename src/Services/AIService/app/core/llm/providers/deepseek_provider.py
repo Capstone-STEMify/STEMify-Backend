@@ -66,6 +66,28 @@ class DeepSeekProvider(BaseLLMProvider):
                 for msg in messages
             ]
 
+            # Log request data before API call
+            temperature = kwargs.get("temperature", self.temperature)
+            max_tokens = kwargs.get("max_tokens", self.max_tokens)
+            
+            # Prepare messages summary for logging (full content, no truncate)
+            messages_summary = []
+            for msg in deepseek_messages:
+                role = msg.get("role", "unknown")
+                content = msg.get("content", "")
+                # Log full content without truncation
+                messages_summary.append(f"{role}: {content} (length={len(content)})")
+            
+            other_params = {k: v for k, v in kwargs.items() if k not in ["temperature", "max_tokens"]}
+            other_params_str = ", ".join([f"{k}={v}" for k, v in other_params.items()]) if other_params else "none"
+            
+            logger.info(
+                f"[DeepSeekProvider] Sending request to DeepSeek API | "
+                f"model={self.model}, messages_count={len(deepseek_messages)}, "
+                f"temperature={temperature}, max_tokens={max_tokens}, other_params=[{other_params_str}] | "
+                f"messages=[{'; '.join(messages_summary)}]"
+            )
+
             response = await self.client.chat.completions.create(
                 model=self.model,
                 messages=deepseek_messages,
@@ -81,15 +103,29 @@ class DeepSeekProvider(BaseLLMProvider):
                 usage.completion_tokens if usage else 0,
             )
 
+            response_content = choice.message.content or ""
+            finish_reason = choice.finish_reason
+            
+            # Log response data
+            logger.info(
+                f"[DeepSeekProvider] Received response from DeepSeek API | "
+                f"model={self.model}, finish_reason={finish_reason}, "
+                f"prompt_tokens={usage.prompt_tokens if usage else 0}, "
+                f"completion_tokens={usage.completion_tokens if usage else 0}, "
+                f"total_tokens={usage.total_tokens if usage else 0}, "
+                f"response_length={len(response_content)}, cost={cost} | "
+                f"full_response={response_content}"
+            )
+
             return LLMResponse(
-                content=choice.message.content or "",
+                content=response_content,
                 model=self.model,
                 usage={
                     "prompt_tokens": usage.prompt_tokens if usage else 0,
                     "completion_tokens": usage.completion_tokens if usage else 0,
                     "total_tokens": usage.total_tokens if usage else 0,
                 },
-                finish_reason=choice.finish_reason,
+                finish_reason=finish_reason,
                 cost=cost,
             )
         except Exception as exc:

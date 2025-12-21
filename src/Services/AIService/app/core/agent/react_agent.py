@@ -152,9 +152,6 @@ Now begin your reasoning and action:
                     executed_actions.add(action_key)
                     observation = await self._execute_tool(tool_name, tool_input)
                     history.append(f"Action: {action}")
-                    
-                    # For submission tool, don't truncate as it contains important question data
-                    # For other tools, truncate to avoid token overflow
                     if tool_name == "submission":
                         history.append(f"Observation: {observation}")
                         logger.info(f"Action: {action}")

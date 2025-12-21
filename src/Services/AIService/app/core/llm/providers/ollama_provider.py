@@ -70,6 +70,17 @@ class OllamaProvider(BaseLLMProvider):
                 }
             }
             
+            # Log request data before API call (full prompt, no truncate)
+            temperature = request_data["options"]["temperature"]
+            max_tokens = request_data["options"]["num_predict"]
+            
+            logger.info(
+                f"[OllamaProvider] Sending request to Ollama API | "
+                f"model={self.model}, base_url={self.base_url}, "
+                f"prompt_length={len(prompt)}, temperature={temperature}, max_tokens={max_tokens}, "
+                f"messages_count={len(messages)} | full_prompt={prompt}"
+            )
+            
             # Make request
             response = await self.client.post(
                 f"{self.base_url}/api/generate",
@@ -79,15 +90,28 @@ class OllamaProvider(BaseLLMProvider):
             
             result = response.json()
             
+            response_content = result.get("response", "")
+            finish_reason = result.get("done", True) and "stop" or "length"
+            
+            # Log response data
+            logger.info(
+                f"[OllamaProvider] Received response from Ollama API | "
+                f"model={self.model}, finish_reason={finish_reason}, "
+                f"prompt_tokens={result.get('prompt_eval_count', 0)}, "
+                f"completion_tokens={result.get('eval_count', 0)}, "
+                f"response_length={len(response_content)} | "
+                f"full_response={response_content}"
+            )
+            
             return LLMResponse(
-                content=result.get("response", ""),
+                content=response_content,
                 model=self.model,
                 usage={
                     "prompt_tokens": result.get("prompt_eval_count", 0),
                     "completion_tokens": result.get("eval_count", 0),
                     "total_tokens": result.get("prompt_eval_count", 0) + result.get("eval_count", 0)
                 },
-                finish_reason=result.get("done", True) and "stop" or "length",
+                finish_reason=finish_reason,
                 cost=0.0  # Local LLM has no cost
             )
             
