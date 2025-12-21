@@ -4,11 +4,14 @@ using MediatR;
 using Order.Application.Commands.Organizations.CreateOrganization;
 using Order.Application.Commands.Organizations.DeleteOrganization;
 using Order.Application.Commands.Organizations.UpdateOrganization;
+using Order.Application.Queries.OrganizationCurriculums.GetOrganizationCurriculumDetails;
 using Order.Application.Queries.OrganizationCurriculums.GetOrganizationCurriculumList;
 using Order.Application.Queries.Organizations.GetOrganizationById;
 using Order.Application.Queries.Organizations.GetOrganizationDashboard;
 using Order.Application.Queries.Organizations.GetOrganizationForBulkProvisioning;
 using Order.Application.Queries.Organizations.GetOrganizationList;
+using Order.Application.Queries.Organizations.GetOrganizationsWithAccessByUserId;
+using Order.Domain.Enums;
 using ServiceStack;
 using Shared.Enums;
 using Shared.Protos.Order;
@@ -137,9 +140,31 @@ namespace Order.API.Services
         {
             var query = new GetOrganizationCurriculumListQuery
             {
-                OrgId = request.Id
+                OrgId = request.Id,
+                Status = request.Status.ToEnumOrDefault(OrganizationSubscriptionOrderStatus.Active)
             };
             var result = _mediator.Send(query);
+            return result;
+        }
+
+        public override Task<GrpcOrganizationsWithAccessResponse> GetOrganizationsWithAccessByUserId(GetOrganizationsWithAccessByUserIdRequest request, ServerCallContext context)
+        {
+            var query = new GetOrganizationsWithAccessByUserIdQuery
+            {
+                UserId = request.UserId
+            };
+            var result = _mediator.Send(query);
+            return result;
+        }
+
+        public async override Task<OrganizationCurriculumModel> GetOrganizationCurriculumById(GetOrganizationCurriculumByIdRequest request, ServerCallContext context)
+        {
+            var query = new GetOrganizationCurriculumByIdQuery
+            {
+                CurriculumId = request.CurriculumId,
+                OrgId = request.OrganizationId
+            };
+            var result = await _mediator.Send(query);
             return result;
         }
     }

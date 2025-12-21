@@ -64,7 +64,9 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
                         : null,
             };
             grpcOrganizationSubscriptionOrder.LicenseAssignmentUserIds.AddRange(
-                organization.LicenseAssignments?.Select(la => la.OrganizationUserId) ?? Enumerable.Empty<string>());
+                organization.LicenseAssignments?
+                .Where(la => la.Status != Domain.Enums.LicenseAssignmentStatus.Revoked)
+                .Select(la => la.OrganizationUserId) ?? Enumerable.Empty<string>());
 
             int currentStudentSeats = 0;
             int currentTeacherSeats = 0;
@@ -73,12 +75,12 @@ namespace Order.Application.Queries.OrganizationSubscriptionOrders.GetOrganizati
                 currentStudentSeats = organization.LicenseAssignments.Count(la =>
                     la.OrganizationSubscriptionOrderId == organization.Id &&
                     la.LicenseType == Domain.Enums.LicenseType.Student &&
-                    (la.Status == Domain.Enums.LicenseAssignmentStatus.Active || la.Status == Domain.Enums.LicenseAssignmentStatus.Pending));
+                    (la.Status != Domain.Enums.LicenseAssignmentStatus.Revoked));
 
                 currentTeacherSeats = organization.LicenseAssignments.Count(la =>
                     la.OrganizationSubscriptionOrderId == organization.Id &&
                     la.LicenseType == Domain.Enums.LicenseType.Teacher &&
-                    (la.Status == Domain.Enums.LicenseAssignmentStatus.Active || la.Status == Domain.Enums.LicenseAssignmentStatus.Pending));
+                    (la.Status != Domain.Enums.LicenseAssignmentStatus.Revoked));
             }
 
             grpcOrganizationSubscriptionOrder.CurrentStudentSeats = currentStudentSeats;

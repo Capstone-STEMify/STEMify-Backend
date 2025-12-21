@@ -411,7 +411,7 @@ public class EmailTemplateService : IEmailTemplateService
             <p>Nhấn vào nút bên dưới để đặt lại mật khẩu:</p>
             
             <div style='text-align: center;'>
-                <a href='{{ResetUrl}}' class='button'>🔑 Đặt Lại Mật Khẩu</a>
+                <a href='{{ResetUrl}}' class='button'>Đặt Lại Mật Khẩu</a>
             </div>
             
             <div class='warning'>

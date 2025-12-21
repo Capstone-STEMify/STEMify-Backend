@@ -255,7 +255,11 @@ class GraphBuilder:
         seen_assignments = set()
         
         for sa in student_assignments:
-            assignment_id = str(sa["assignment_id"])
+            raw_id = sa.get("assignment_id", sa.get("id"))
+            if raw_id is None:
+                logger.warning("Skipping student_assignment without assignment_id or id: %s", sa)
+                continue
+            assignment_id = str(raw_id)
             if assignment_id in seen_assignments:
                 continue
             seen_assignments.add(assignment_id)
@@ -291,13 +295,39 @@ class GraphBuilder:
         """Create QuizAttempt and AssignmentAttempt nodes"""
         # Quiz attempts
         quiz_attempts = data.get("quizzes", {}).get("quiz_attempts", [])
+        student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
         for attempt in quiz_attempts:
-            node_id = str(attempt["id"])
+            node_id = attempt.get("id")
+            student_quiz_id = attempt.get("student_quiz_id")
+            
+            # Synthesize ID if missing
+            if not node_id:
+                # Try to find student_id from student_quiz
+                student_id = "unknown"
+                if student_quiz_id:
+                    student_quiz = next(
+                        (sq for sq in student_quizzes if sq.get("id") == student_quiz_id),
+                        None
+                    )
+                    if student_quiz:
+                        student_id = student_quiz.get("student_id", "unknown")
+                
+                node_id = f"qa-{student_id}-{student_quiz_id or 'unknown'}-{attempt.get('attempt_number', 1)}"
+                attempt["id"] = node_id  # Persist synthesized id for downstream relationships
+                logger.info("Synthesized quiz_attempt id=%s for student_quiz_id=%s", node_id, student_quiz_id)
+            
+            node_id = str(node_id)
+            
+            # Handle missing required fields gracefully
+            try:
+                score = float(attempt.get("total_score", attempt.get("score", 0)))
+            except (ValueError, TypeError):
+                score = 0.0
             
             properties = {
                 "id": node_id,
-                "score": float(attempt["total_score"]),
-                "status": attempt["status"],
+                "score": score,
+                "status": attempt.get("status", "InProgress"),
                 "attempt_number": attempt.get("attempt_number", 1),
                 "started_at": attempt.get("started_at", ""),
                 "completed_at": attempt.get("completed_at"),
@@ -310,13 +340,39 @@ class GraphBuilder:
         
         # Assignment attempts
         assignment_attempts = data.get("assignments", {}).get("assignment_attempts", [])
+        student_assignments = data.get("assignments", {}).get("student_assignments", [])
         for attempt in assignment_attempts:
-            node_id = str(attempt["id"])
+            node_id = attempt.get("id")
+            student_assignment_id = attempt.get("student_assignment_id")
+            
+            # Synthesize ID if missing
+            if not node_id:
+                # Try to find student_id from student_assignment
+                student_id = "unknown"
+                if student_assignment_id:
+                    student_assignment = next(
+                        (sa for sa in student_assignments if sa.get("id") == student_assignment_id),
+                        None
+                    )
+                    if student_assignment:
+                        student_id = student_assignment.get("student_id", "unknown")
+                
+                node_id = f"aa-{student_id}-{student_assignment_id or 'unknown'}-{attempt.get('attempt_number', 1)}"
+                attempt["id"] = node_id  # Persist synthesized id for downstream relationships
+                logger.info("Synthesized assignment_attempt id=%s for student_assignment_id=%s", node_id, student_assignment_id)
+            
+            node_id = str(node_id)
+            
+            # Handle missing required fields gracefully
+            try:
+                score = float(attempt.get("total_score", attempt.get("score", 0)))
+            except (ValueError, TypeError):
+                score = 0.0
             
             properties = {
                 "id": node_id,
-                "score": float(attempt["total_score"]),
-                "status": attempt["status"],
+                "score": score,
+                "status": attempt.get("status", "Submitted"),
                 "attempt_number": attempt.get("attempt_number", 1),
                 "submitted_at": attempt.get("submitted_at", ""),
             }
@@ -985,7 +1041,11 @@ class GraphBuilder:
         quiz_attempts = data.get("quizzes", {}).get("quiz_attempts", [])
         
         for sq in student_quizzes:
-            node_id = str(sq["id"])
+            node_id = sq.get("id")
+            if not node_id:
+                logger.warning("Skipping student_quiz without id in relationship creation")
+                continue
+            node_id = str(node_id)
             student_id = sq.get("student_id", "")
             quiz_id = str(sq.get("quiz_id", ""))
             section_progress_id = str(sq.get("student_section_progress_id", ""))
@@ -1040,8 +1100,12 @@ class GraphBuilder:
             
             # StudentQuiz -> QuizAttempt
             for attempt in quiz_attempts:
-                if attempt.get("student_quiz_id") == sq["id"]:
-                    attempt_id = str(attempt["id"])
+                if attempt.get("student_quiz_id") == node_id:
+                    attempt_id = attempt.get("id")
+                    if not attempt_id:
+                        logger.warning("Skipping quiz_attempt without id in relationship creation")
+                        continue
+                    attempt_id = str(attempt_id)
                     conflicts = self.monitor.check_relationship(
                         RelationshipType.HAS_ATTEMPT,
                         NodeType.STUDENT_QUIZ,
@@ -1064,7 +1128,11 @@ class GraphBuilder:
         assignment_attempts = data.get("assignments", {}).get("assignment_attempts", [])
         
         for sa in student_assignments:
-            node_id = str(sa["id"])
+            node_id = sa.get("id")
+            if not node_id:
+                logger.warning("Skipping student_assignment without id in relationship creation")
+                continue
+            node_id = str(node_id)
             student_id = sa.get("student_id", "")
             assignment_id = str(sa.get("assignment_id", ""))
             section_progress_id = str(sa.get("student_section_progress_id", ""))
@@ -1119,8 +1187,12 @@ class GraphBuilder:
             
             # StudentAssignment -> AssignmentAttempt
             for attempt in assignment_attempts:
-                if attempt.get("student_assignment_id") == sa["id"]:
-                    attempt_id = str(attempt["id"])
+                if attempt.get("student_assignment_id") == node_id:
+                    attempt_id = attempt.get("id")
+                    if not attempt_id:
+                        logger.warning("Skipping assignment_attempt without id in relationship creation")
+                        continue
+                    attempt_id = str(attempt_id)
                     conflicts = self.monitor.check_relationship(
                         RelationshipType.HAS_ATTEMPT,
                         NodeType.STUDENT_ASSIGNMENT,
@@ -1143,17 +1215,32 @@ class GraphBuilder:
         student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
         
         for attempt in quiz_attempts:
-            attempt_id = str(attempt["id"])
+            attempt_id = attempt.get("id")
+            if not attempt_id:
+                logger.warning("Skipping quiz_attempt without id in quiz relationships")
+                continue
+            attempt_id = str(attempt_id)
             student_quiz = next(
-                (sq for sq in student_quizzes if sq["id"] == attempt["student_quiz_id"]),
+                (sq for sq in student_quizzes if sq.get("id") == attempt.get("student_quiz_id")),
                 None
             )
             if not student_quiz:
                 logger.warning(f"QuizAttempt {attempt_id} has no student_quiz - will be orphaned")
                 continue
             
-            student_id = student_quiz["student_id"]
-            quiz_id = str(student_quiz["quiz_id"])
+            student_id = student_quiz.get("student_id")
+            quiz_id = student_quiz.get("quiz_id")
+            
+            if not student_id:
+                logger.warning(f"StudentQuiz for QuizAttempt {attempt_id} has no student_id - skipping")
+                continue
+            
+            if not quiz_id:
+                logger.warning(f"StudentQuiz for QuizAttempt {attempt_id} has no quiz_id - skipping")
+                continue
+            
+            student_id = str(student_id)
+            quiz_id = str(quiz_id)
             
             # Note: attempt_id == quiz_id is OK (different entity types)
             # Monitor will block only if same node type references itself
@@ -1200,17 +1287,32 @@ class GraphBuilder:
         student_assignments = data.get("assignments", {}).get("student_assignments", [])
         
         for attempt in assignment_attempts:
-            attempt_id = str(attempt["id"])
+            attempt_id = attempt.get("id")
+            if not attempt_id:
+                logger.warning("Skipping assignment_attempt without id in assignment relationships")
+                continue
+            attempt_id = str(attempt_id)
             student_assignment = next(
-                (sa for sa in student_assignments if sa["id"] == attempt["student_assignment_id"]),
+                (sa for sa in student_assignments if sa.get("id") == attempt.get("student_assignment_id")),
                 None
             )
             if not student_assignment:
                 logger.warning(f"AssignmentAttempt {attempt_id} has no student_assignment - will be orphaned")
                 continue
             
-            student_id = student_assignment["student_id"]
-            assignment_id = str(student_assignment["assignment_id"])
+            student_id = student_assignment.get("student_id")
+            assignment_id = student_assignment.get("assignment_id")
+            
+            if not student_id:
+                logger.warning(f"StudentAssignment for AssignmentAttempt {attempt_id} has no student_id - skipping")
+                continue
+            
+            if not assignment_id:
+                logger.warning(f"StudentAssignment for AssignmentAttempt {attempt_id} has no assignment_id - skipping")
+                continue
+            
+            student_id = str(student_id)
+            assignment_id = str(assignment_id)
             
             # Note: attempt_id == assignment_id is OK (different entity types)
             # Monitor will block only if same node type references itself
@@ -1267,13 +1369,16 @@ class GraphBuilder:
         
         for attempt in quiz_attempts:
             student_quiz = next(
-                (sq for sq in student_quizzes if sq["id"] == attempt["student_quiz_id"]),
+                (sq for sq in student_quizzes if sq.get("id") == attempt.get("student_quiz_id")),
                 None
             )
             if not student_quiz:
                 continue
             
-            quiz_id = str(student_quiz["quiz_id"])
+            quiz_id = student_quiz.get("quiz_id")
+            if not quiz_id:
+                continue
+            quiz_id = str(quiz_id)
             if quiz_id not in quiz_topic_map:
                 quiz_topic_map[quiz_id] = set()
             
@@ -1296,13 +1401,16 @@ class GraphBuilder:
         # Source 1: Extract from question attempts
         for attempt in assignment_attempts:
             student_assignment = next(
-                (sa for sa in student_assignments if sa["id"] == attempt["student_assignment_id"]),
+                (sa for sa in student_assignments if sa.get("id") == attempt.get("student_assignment_id")),
                 None
             )
             if not student_assignment:
                 continue
             
-            assignment_id = str(student_assignment["assignment_id"])
+            assignment_id = student_assignment.get("assignment_id")
+            if not assignment_id:
+                continue
+            assignment_id = str(assignment_id)
             if assignment_id not in assignment_topic_map:
                 assignment_topic_map[assignment_id] = set()
             
@@ -1435,15 +1543,26 @@ class GraphBuilder:
         student_quizzes = data.get("quizzes", {}).get("student_quizzes", [])
         
         for attempt in quiz_attempts:
-            attempt_id = str(attempt["id"])
+            attempt_id = attempt.get("id")
+            if not attempt_id:
+                logger.warning("Skipping quiz_attempt without id in orphan connection")
+                continue
+            attempt_id = str(attempt_id)
             if attempt_id in orphan_nodes:
                 student_quiz = next(
-                    (sq for sq in student_quizzes if sq["id"] == attempt["student_quiz_id"]),
+                    (sq for sq in student_quizzes if sq.get("id") == attempt.get("student_quiz_id")),
                     None
                 )
                 if student_quiz:
-                    student_id = student_quiz["student_id"]
-                    quiz_id = str(student_quiz["quiz_id"])
+                    student_id = student_quiz.get("student_id")
+                    quiz_id = student_quiz.get("quiz_id")
+                    
+                    if not student_id or not quiz_id:
+                        logger.warning(f"StudentQuiz for orphan QuizAttempt {attempt_id} missing student_id or quiz_id - skipping")
+                        continue
+                    
+                    student_id = str(student_id)
+                    quiz_id = str(quiz_id)
                     
                     # Try to create relationships (monitor will handle circular reference if needed)
                     # Student -> QuizAttempt
@@ -1485,15 +1604,26 @@ class GraphBuilder:
         student_assignments = data.get("assignments", {}).get("student_assignments", [])
         
         for attempt in assignment_attempts:
-            attempt_id = str(attempt["id"])
+            attempt_id = attempt.get("id")
+            if not attempt_id:
+                logger.warning("Skipping assignment_attempt without id in orphan connection")
+                continue
+            attempt_id = str(attempt_id)
             if attempt_id in orphan_nodes:
                 student_assignment = next(
-                    (sa for sa in student_assignments if sa["id"] == attempt["student_assignment_id"]),
+                    (sa for sa in student_assignments if sa.get("id") == attempt.get("student_assignment_id")),
                     None
                 )
                 if student_assignment:
-                    student_id = student_assignment["student_id"]
-                    assignment_id = str(student_assignment["assignment_id"])
+                    student_id = student_assignment.get("student_id")
+                    assignment_id = student_assignment.get("assignment_id")
+                    
+                    if not student_id or not assignment_id:
+                        logger.warning(f"StudentAssignment for orphan AssignmentAttempt {attempt_id} missing student_id or assignment_id - skipping")
+                        continue
+                    
+                    student_id = str(student_id)
+                    assignment_id = str(assignment_id)
                     
                     # Student -> AssignmentAttempt
                     conflicts = self.monitor.check_relationship(
@@ -1567,13 +1697,16 @@ class GraphBuilder:
         
         for attempt in quiz_attempts:
             student_quiz = next(
-                (sq for sq in student_quizzes if sq["id"] == attempt["student_quiz_id"]),
+                (sq for sq in student_quizzes if sq.get("id") == attempt.get("student_quiz_id")),
                 None
             )
             if not student_quiz:
                 continue
             
-            student_id = student_quiz["student_id"]
+            student_id = student_quiz.get("student_id")
+            if not student_id:
+                continue
+            student_id = str(student_id)
             score = attempt.get("score", 0)
             if not isinstance(score, (int, float)):
                 try:
@@ -1603,13 +1736,16 @@ class GraphBuilder:
         
         for attempt in assignment_attempts:
             student_assignment = next(
-                (sa for sa in student_assignments if sa["id"] == attempt["student_assignment_id"]),
+                (sa for sa in student_assignments if sa.get("id") == attempt.get("student_assignment_id")),
                 None
             )
             if not student_assignment:
                 continue
             
-            student_id = student_assignment["student_id"]
+            student_id = student_assignment.get("student_id")
+            if not student_id:
+                continue
+            student_id = str(student_id)
             score = attempt.get("score", 0)
             if not isinstance(score, (int, float)):
                 try:

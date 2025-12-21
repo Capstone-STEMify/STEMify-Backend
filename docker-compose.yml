@@ -108,6 +108,7 @@ services:
       - RedisConfig__Password=secret
       - RedisConfig__Ssl=false
       - GrpcIdentityUrl=http://identity-api-service:5002
+      - GrpcEmulatorUrl=http://emulator-service:5009
       - ClientApp=https://localhost:3000
       - Gemini__BaseUrl=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
       - Gemini__ApiKey=${GEMINI_API_KEY}
@@ -601,19 +602,20 @@ services:
       context: ./src/Services/AIService
       dockerfile: Dockerfile
     environment:
+      - PORT=80
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.openai.com/v1}
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
       - RESOURCE_GRPC_CERT_PATH=${RESOURCE_GRPC_CERT_PATH}
     ports:
-      - '7010:8080' # HTTP API (FastAPI)
+      - '7010:80' 
       - '5010:5010' # gRPC
     # depends_on:
     #   - qdrant
     #   - neo4j
     restart: unless-stopped
     healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:8080/health']
+      test: ['CMD', 'curl', '-f', 'http://localhost:80/health']
       interval: 30s
       timeout: 10s
       retries: 3

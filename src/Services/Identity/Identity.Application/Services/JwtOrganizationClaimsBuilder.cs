@@ -29,7 +29,6 @@ public class JwtOrganizationClaimsBuilder
         try
         {
 
-            // Fetch all active organization memberships for the user
             var organizationUsers = await _organizationUserRepository.GetByUserIdAsync(
                 userId,
                 activeOnly: true
@@ -43,8 +42,6 @@ public class JwtOrganizationClaimsBuilder
                 );
                 return "[]";
             }
-
-            // Group by organization ID to handle multi-subscription scenario
             var organizationGroups = new List<object>();
 
             foreach (var group in organizationUsers.GroupBy(ou => ou.OrganizationId))
@@ -108,23 +105,53 @@ public class JwtOrganizationClaimsBuilder
         List<OrganizationUser> subscriptions,
         IReadOnlyDictionary<Guid, List<OrganizationUserLicenseReadModel>> licensesByOrgUserId)
     {
+        // Build active roles
+        var activeRoles = subscriptions
+            .Select(ou =>
+            {
+                var matchingLicense = licensesByOrgUserId.TryGetValue(ou.Id, out var licenses)
+                    ? licenses.FirstOrDefault(l =>
+                        l.Status == LicenseAssignmentStatus.Active &&
+                        l.LicenseType.Equals(ou.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase))
+                    : null;
+                return BuildRoleClaim(ou, matchingLicense);
+            })
+            .Where(role => role != null)
+            .ToList();
+
+        var expiredRoles = subscriptions
+            .Select(ou =>
+            {
+                var matchingLicense = licensesByOrgUserId.TryGetValue(ou.Id, out var licenses)
+                    ? licenses.FirstOrDefault(l =>
+                        (l.Status == LicenseAssignmentStatus.Expired || l.Status == LicenseAssignmentStatus.Revoked) &&
+                        l.LicenseType.Equals(ou.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase))
+                    : null;
+                return BuildExpiredRoleClaim(ou, matchingLicense);
+            })
+            .Where(role => role != null)
+            .ToList();
+
+        var expiredOrganizationUserIds = subscriptions
+            .Where(ou =>
+            {
+                if (!licensesByOrgUserId.TryGetValue(ou.Id, out var licenses))
+                    return false;
+                
+                return licenses.Any(l =>
+                    (l.Status == LicenseAssignmentStatus.Expired || l.Status == LicenseAssignmentStatus.Revoked) &&
+                    l.LicenseType.Equals(ou.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase));
+            })
+            .Select(ou => ou.Id)
+            .ToList();
+
         return new
         {
             id = organizationId,
             organizationUserId = subscriptions.Where(ou => ou.OrganizationId == organizationId).Select(ou => ou.Id).ToList(),
-            roles = subscriptions
-                .Select(ou =>
-                {
-                    // Find matching active license for this OrganizationUser and role
-                    var matchingLicense = licensesByOrgUserId.TryGetValue(ou.Id, out var licenses)
-                        ? licenses.FirstOrDefault(l =>
-                            l.Status == LicenseAssignmentStatus.Active &&
-                            l.LicenseType.Equals(ou.OrganizationRole.ToString(), StringComparison.OrdinalIgnoreCase))
-                        : null;
-                    return BuildRoleClaim(ou, matchingLicense);
-                })
-                .Where(role => role != null)
-                .ToList()
+            roles = activeRoles,
+            expiredRoles = expiredRoles,
+            expiredOrganizationUserIds = expiredOrganizationUserIds
         };
     }
 
@@ -143,6 +170,25 @@ public class JwtOrganizationClaimsBuilder
         {
             type = orgUser.OrganizationRole.ToString(),
             subscriptionId = subscriptionId.Value
+        };
+    }
+
+    private static object? BuildExpiredRoleClaim(
+        OrganizationUser orgUser,
+        OrganizationUserLicenseReadModel? projection)
+    {
+        var subscriptionId = projection?.SubscriptionOrderId;
+
+        if (subscriptionId == null)
+        {
+            return null;
+        }
+
+        return new
+        {
+            type = orgUser.OrganizationRole.ToString(),
+            subscriptionId = subscriptionId.Value,
+            status = projection?.Status.ToString() ?? "Unknown"
         };
     }
 

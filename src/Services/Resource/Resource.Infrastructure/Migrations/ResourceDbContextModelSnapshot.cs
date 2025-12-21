@@ -90,6 +90,9 @@ namespace Resource.Infrastructure.Migrations
                     b.Property<int?>("DurationDays")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("MaxAttemptAllowed")
+                        .HasColumnType("integer");
+
                     b.Property<decimal>("PassingScore")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("numeric")
@@ -399,6 +402,31 @@ namespace Resource.Infrastructure.Migrations
                     b.ToTable("CurriculumCourses");
                 });
 
+            modelBuilder.Entity("Resource.Domain.Entities.CurriculumEmulation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CurriculumId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EmulationId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurriculumId");
+
+                    b.HasIndex("EmulationId", "CurriculumId")
+                        .IsUnique();
+
+                    b.ToTable("CurriculumEmulations");
+                });
+
             modelBuilder.Entity("Resource.Domain.Entities.LearningOutcomeMapping", b =>
                 {
                     b.Property<int>("CLOId")
@@ -692,6 +720,9 @@ namespace Resource.Infrastructure.Migrations
                     b.Property<int>("DurationDays")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("MaxAttemptAllowed")
+                        .HasColumnType("integer");
+
                     b.Property<double>("PassingMarks")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("double precision")
@@ -949,6 +980,17 @@ namespace Resource.Infrastructure.Migrations
                     b.Navigation("Curriculum");
                 });
 
+            modelBuilder.Entity("Resource.Domain.Entities.CurriculumEmulation", b =>
+                {
+                    b.HasOne("Resource.Domain.Entities.Curriculum", "Curriculum")
+                        .WithMany("CurriculumEmulations")
+                        .HasForeignKey("CurriculumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Curriculum");
+                });
+
             modelBuilder.Entity("Resource.Domain.Entities.LearningOutcomeMapping", b =>
                 {
                     b.HasOne("Resource.Domain.Entities.CourseLearningOutcome", "CourseLearningOutcome")
@@ -1163,6 +1205,8 @@ namespace Resource.Infrastructure.Migrations
             modelBuilder.Entity("Resource.Domain.Entities.Curriculum", b =>
                 {
                     b.Navigation("CurriculumCourses");
+
+                    b.Navigation("CurriculumEmulations");
 
                     b.Navigation("ProgramLearningOutcomes");
                 });

@@ -17,6 +17,10 @@ properties:
       targetPort: {{ targetPortOrDefault 8089 }}
       transport: auto
       allowInsecure: true
+      additionalPortMappings:
+        - targetPort: 5009
+          exposedPort: 5009
+          external: false
     registries:
       - server: {{ .Env.AZURE_CONTAINER_REGISTRY_ENDPOINT }}
         identity: {{ .Env.AZURE_CONTAINER_REGISTRY_MANAGED_IDENTITY_ID }}
@@ -29,12 +33,8 @@ properties:
             value: Production
           - name: ASPNETCORE_HTTP_PORTS
             value: '{{ targetPortOrDefault 8089 }}'
-          - name: ASPNETCORE_URLS
-            value: http://+:{{ targetPortOrDefault 8089 }}
-          - name: Kestrel__Endpoints__Grpc__Protocols
-            value: Http2
-          - name: Kestrel__Endpoints__Grpc__Url
-            value: http://+:5009
+          - name: GRPC_PORT
+            value: '5009'
           - name: RabbitMq__Url
             value: {{ if .Env.RABBITMQ_URL }}{{ .Env.RABBITMQ_URL }}{{ else }}{{ end }}
           - name: ConnectionStrings__emulator-mongodb

@@ -59,6 +59,20 @@ namespace Classroom.Application.Features.CourseEnrollments.Commands.UpdateCourse
             await _unitOfWork.CourseEnrollments.UpdateAsync(courseEnrollment, cancellationToken);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+           await _publishEndpoint.Publish(
+                new ClassroomStudentProgressUpdatedEvent
+                {
+                    StudentId = courseEnrollment.StudentId.ToString(),
+                    ClassroomId = courseEnrollment.ClassroomId,
+                    CourseEnrollmentId = courseEnrollment.Id,
+                    CourseId = courseEnrollment.CourseId,
+                    ProgressPercentage = courseEnrollment.ProgressPercentage,
+                    Status = courseEnrollment.Status.ToString()
+                },
+                cancellationToken
+            );
+
             // Publish event if enrollment is completed and create course certificate
             if (courseEnrollment.Status == EnrollmentStatus.Completed)
             {

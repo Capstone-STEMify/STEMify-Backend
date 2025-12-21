@@ -1,7 +1,9 @@
 ﻿using Classroom.Application.Common.Interfaces;
 using Classroom.Application.Common.Interfaces.Grpc;
+using DnsClient.Internal;
 using MassTransit;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Shared.Exceptions;
 using Shared.Protos.Classroom;
 
@@ -12,12 +14,15 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
         private readonly IGrpcCourseClient _grpcCourseClient;
+        private readonly ILogger<GetClassroomScheduleQueryHandler> _logger;
         public GetClassroomScheduleQueryHandler(
             IClassroomUnitOfWork unitOfWork,
-            IGrpcCourseClient grpcCourseClient)
+            IGrpcCourseClient grpcCourseClient,
+            ILogger<GetClassroomScheduleQueryHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _grpcCourseClient = grpcCourseClient;
+            _logger = logger;
         }
         public async Task<GrpcClassroomScheduleResponse> Handle(GetClassroomScheduleQuery request, CancellationToken cancellationToken)
         {
@@ -34,15 +39,15 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
 
             // 2. Tổng thời lượng course (gốc, chưa scale)
             var originalTotalMinutes = course.Duration;
+            _logger.LogInformation("Original total minutes for CourseId {CourseId} is {Minutes}", course.Id, originalTotalMinutes);
 
             if (originalTotalMinutes <= 0)
-                throw new InvalidOperationException("Course has no valid duration");
+                _logger.LogWarning("CourseId {CourseId} has non-positive total duration: {Minutes}", course.Id, originalTotalMinutes);
 
             // 3. Tính minutesPerWeek
             var minutesPerWeek = (int)Math.Ceiling((double)originalTotalMinutes / totalWeeks);
 
             // 5. Build courseSchedules
-            var courseSchedules = new List<GrpcCourseSchedule>();
             int currentWeek = 1;
             var lessons = course.Lessons
                 .Select(l => new GrpcLessonSchedule
@@ -56,20 +61,13 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
             var (distributed, lastUsedWeek) = DistributeLessonsByWeek(lessons, minutesPerWeek, currentWeek);
             currentWeek = lastUsedWeek + 1;
 
-            var schedule = new GrpcCourseSchedule
-            {
-                CourseId = course.Id,
-                CourseTitle = course.Title
-            };
-
-            schedule.ScheduleItems.AddRange(distributed);
-            courseSchedules.Add(schedule);
-
             return new GrpcClassroomScheduleResponse
             {
                 MinutesPerWeek = minutesPerWeek,
                 TotalWeeks = totalWeeks,
-                CourseSchedule = { courseSchedules }
+                CourseId = course.Id,
+                CourseTitle = course.Title,
+                ScheduleItems = { distributed }
             };
         }
 
@@ -137,5 +135,4 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomSchedule
         }
 
     }
-
 }

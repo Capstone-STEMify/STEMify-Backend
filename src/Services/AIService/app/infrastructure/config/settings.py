@@ -16,15 +16,30 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "Development"
     LOG_LEVEL: str = "INFO"
     
-    # Vector Store (Qdrant)
+    # Vector Store (Qdrant) - Local
     QDRANT_URL: str = "http://localhost:6333"
     QDRANT_GRPC_URL: str = "http://localhost:6334"
     QDRANT_COLLECTION: str = "classroom_insights"
     
-    # Graph Database (Neo4j)
+    # Vector Store (Qdrant) - Cloud
+    QDRANT_CLOUD_ENDPOINT: Optional[str] = None
+    QDRANT_CLOUD_API_KEY: Optional[str] = None
+    
+    # Graph Database (Neo4j) - Local
     NEO4J_URI: str = "bolt://localhost:7687"
     NEO4J_USER: str = "neo4j"
-    NEO4J_PASSWORD: str = "password"
+    NEO4J_PASSWORD: str = "test12345"
+    
+    # Graph Database (Neo4j) - Cloud (Aura)
+    NEO4J_CLOUD_URI: Optional[str] = None
+    NEO4J_CLOUD_USERNAME: Optional[str] = None
+    NEO4J_CLOUD_PASSWORD: Optional[str] = None
+    NEO4J_CLOUD_DATABASE: str = "neo4j"
+    AURA_INSTANCE_ID: Optional[str] = None
+    AURA_INSTANCE_NAME: Optional[str] = None
+
+    # Memory storage (optional Postgres for episodic/perceptual)
+    AI_MEMORY_DB_CONNECTION: Optional[str] = None
     
     # Service endpoints
     RESOURCE_GRPC_ENDPOINT: str = "localhost:7003"
@@ -32,8 +47,8 @@ class Settings(BaseSettings):
     RESOURCE_GRPC_CERT_PATH: Optional[str] = None
     RESOURCE_GRPC_OVERRIDE_AUTHORITY: Optional[str] = "localhost"
     
-    CLASSROOM_GRPC_ENDPOINT: Optional[str] = "localhost:7001"
-    CLASSROOM_GRPC_USE_TLS: bool = True
+    CLASSROOM_GRPC_ENDPOINT: Optional[str] = "localhost:5081"
+    CLASSROOM_GRPC_USE_TLS: bool = False
     CLASSROOM_GRPC_CERT_PATH: Optional[str] = None
     CLASSROOM_GRPC_OVERRIDE_AUTHORITY: Optional[str] = "localhost"
 
@@ -176,6 +191,35 @@ CONSTRAINTS:
     INTENT_RETRIEVAL_FALLBACK_STRATEGY: str = "all_classrooms"  # "all_classrooms", "first_classroom", "require_classroom"
     INTENT_RETRIEVAL_DEFAULT_CLASSROOM_ID: Optional[str] = None  # Optional default classroom ID
     
+    # Context Engineering
+    CONTEXT_MAX_TOKENS: int = 2000  # Budget for JIT context
+    CONTEXT_MAX_ITEMS: int = 20
+    
+    # Streaming RAG (feature-flagged)
+    ENABLE_STREAMING_RAG: bool = os.getenv("ENABLE_STREAMING_RAG", "false").lower() == "true"
+    STREAMING_RAG_PREFER_FRESH: bool = True
+    
+    # Minions Protocol
+    MINIONS_LOCAL_FIRST: bool = True
+
+    # Agent Pooling & Context Reuse
+    ENABLE_AGENT_POOLING: bool = os.getenv("ENABLE_AGENT_POOLING", "false").lower() == "true"
+    AGENT_POOL_MAX_SIZE_PER_KEY: int = 4
+    AGENT_POOL_MAX_IDLE_SECONDS: int = 300
+    CONTEXT_REUSE_TTL_SECONDS: int = 300
+    
+    # Student Features
+    ENABLE_STUDENT_FEATURES: bool = os.getenv("ENABLE_STUDENT_FEATURES", "true").lower() == "true"
+    ENABLE_SENTIMENT_ANALYSIS: bool = os.getenv("ENABLE_SENTIMENT_ANALYSIS", "true").lower() == "true"
+    STUDENT_AGENTS_USE_REMOTE: bool = os.getenv("STUDENT_AGENTS_USE_REMOTE", "true").lower() == "true"
+    
+    # Teacher Features
+    TEACHER_AGENTS_USE_REMOTE: bool = os.getenv("TEACHER_AGENTS_USE_REMOTE", "true").lower() == "true"
+    
+    # Staff Features
+    ENABLE_STAFF_FEATURES: bool = os.getenv("ENABLE_STAFF_FEATURES", "true").lower() == "true"
+    STAFF_AGENTS_USE_REMOTE: bool = os.getenv("STAFF_AGENTS_USE_REMOTE", "false").lower() == "true"
+    
     # Document Processing
     CHUNK_SIZE: int = 1000
     CHUNK_OVERLAP: int = 200
@@ -190,6 +234,14 @@ CONSTRAINTS:
     ENABLE_GRAPH_MONITOR: bool = True
     GRAPH_MONITOR_LOG_LEVEL: str = "WARNING"  # INFO, WARNING, ERROR
     GRAPH_CONFLICT_DETECTION: bool = True
+
+    # Classroom Snapshots
+    CLASSROOM_SNAPSHOT_REFRESH_COOLDOWN_SECONDS: int = 60
+    
+    # RabbitMQ / Event Bus
+    RABBITMQ_URL: str = os.getenv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
+    RABBITMQ_QUEUE_CLASSROOM_PROGRESS: str = "classroom-student-progress-updated"
+    ENABLE_EVENT_CONSUMER: bool = os.getenv("ENABLE_EVENT_CONSUMER", "true").lower() == "true"
     
     # Reranker 
     RERANKER_PROVIDER: str = "local"  # "none", "cohere", "local", "llm"
@@ -209,6 +261,13 @@ CONSTRAINTS:
     COMPLEXITY_WORD_COUNT_COMPLEX: int = 30  # Queries with more words are more likely complex
     DECISION_DEFAULT_TO_SIMPLE: bool = True  # Default unknown complexity to simple path
     
+    # Migration Feature Flags
+    # These flags control the gradual migration from existing code to new Agent Framework
+    # All flags default to False (use old implementation) for backward compatibility
+    USE_NEW_AGENT_ROUTER: bool = os.getenv("USE_NEW_AGENT_ROUTER", "false").lower() == "true"
+    USE_NEW_GRAPH_TOOL: bool = os.getenv("USE_NEW_GRAPH_TOOL", "false").lower() == "true"
+    USE_MULTI_LEVEL_CACHE: bool = os.getenv("USE_MULTI_LEVEL_CACHE", "false").lower() == "true"
+    ENABLE_MINIONS_PROTOCOL: bool = os.getenv("ENABLE_MINIONS_PROTOCOL", "false").lower() == "true"
 
     # Microbit Explain Error Prompts
     MICROBIT_EXPLAIN_ERROR_SYSTEM_PROMPT: str = """
@@ -217,13 +276,83 @@ CONSTRAINTS:
     The error message is usually a string that contains the error message and the line number of the error.
     """
     MICROBIT_EXPLAIN_ERROR_PROMPT_TEMPLATE: Optional[str] = None
+
+    # Microbit Evaluate Project (Teacher Grading)
+    MICROBIT_EVALUATE_PROJECT_SYSTEM_PROMPT: str = """
+    You are an expert STEM education consultant and micro:bit specialist assisting teachers with student assessment.
+    Your role is to provide objective, comprehensive evaluation of student projects to support fair grading and effective feedback.
     
+    You understand:
+    - Age-appropriate expectations for primary school students (ages 8-12)
+    - Programming concept progression and mastery levels
+    - Common misconceptions in beginner coding
+    - Effective feedback strategies that promote learning
+    - Rubric-based assessment and grading standards
+    
+    Your evaluations are:
+    - Professional and objective
+    - Evidence-based (citing specific code examples)
+    - Balanced (acknowledging strengths and areas for growth)
+    - Actionable (providing clear next steps)
+    - Supportive of both teacher decision-making and student learning
+    """
+    MICROBIT_SPECIFIC_QUESTION_PROMPT_TEMPLATE: Optional[str] = None
+    MICROBIT_COMPREHENSIVE_PROMPT_TEMPLATE: Optional[str] = None
+        
     model_config = SettingsConfigDict(
         env_file=_ENV_FILE_PATH,
         env_file_encoding="utf-8",
         case_sensitive=False,
         env_ignore_empty=True
     )
+    
+    def is_production(self) -> bool:
+        return self.ENVIRONMENT.lower() in ("production", "prod")
+    
+    def get_qdrant_url(self) -> str:
+        if self.is_production() and self.QDRANT_CLOUD_ENDPOINT:
+            return self.QDRANT_CLOUD_ENDPOINT
+        return self.QDRANT_URL
+    
+    def get_qdrant_api_key(self) -> Optional[str]:
+        if self.is_production():
+            return self.QDRANT_CLOUD_API_KEY
+        return None
+    
+    def get_neo4j_uri(self) -> str:
+        if self.is_production():
+            if self.NEO4J_CLOUD_URI:
+                return self.NEO4J_CLOUD_URI
+            if self.NEO4J_URI and ('neo4j+s://' in self.NEO4J_URI or 'neo4j+ssc://' in self.NEO4J_URI):
+                return self.NEO4J_URI
+        return self.NEO4J_URI
+    
+    def get_neo4j_username(self) -> str:
+        if self.is_production():
+            if self.NEO4J_CLOUD_USERNAME:
+                return self.NEO4J_CLOUD_USERNAME
+            env_username = os.getenv("NEO4J_USERNAME")
+            if env_username:
+                return env_username
+        return self.NEO4J_USER
+    
+    def get_neo4j_password(self) -> str:
+        if self.is_production():
+            if self.NEO4J_CLOUD_PASSWORD:
+                return self.NEO4J_CLOUD_PASSWORD
+            env_password = os.getenv("NEO4J_PASSWORD")
+            if env_password:
+                return env_password
+        return self.NEO4J_PASSWORD
+    
+    def get_neo4j_database(self) -> str:
+        if self.is_production():
+            if self.NEO4J_CLOUD_DATABASE:
+                return self.NEO4J_CLOUD_DATABASE
+            env_database = os.getenv("NEO4J_DATABASE")
+            if env_database:
+                return env_database
+        return "neo4j"
 
 
 settings = Settings()

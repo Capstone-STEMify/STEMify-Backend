@@ -1,6 +1,7 @@
 using Identity.Application.Common.Exceptions;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Groups.Dtos;
+using Identity.Application.ReadModels;
 using Identity.Domain.Enums;
 using MediatR;
 using Shared.Enums;
@@ -30,20 +31,46 @@ public class GetGroupByIdQueryHandler : IRequestHandler<GetGroupByIdQuery, Group
         var group = await _groupRepository.FindByIdAsync(request.GroupId, cancellationToken);
         if (group == null)
             throw new NotFoundException($"Group with ID {request.GroupId} not found");
+        
+        
+        var allStudentsInGroup = await _organizationUserRepository.GetStudentsByGroupIdAsync(
+            request.GroupId,
+            activeOnly: false,
+            cancellationToken);
+        
+        var totalStudentCount = allStudentsInGroup
+            .Count(ou => ou.OrganizationRole == OrganizationRole.Student);
+        
         var students = await _organizationUserRepository.GetStudentsByGroupIdAsync(
             request.GroupId,
             activeOnly: request.ActiveOnly,
             cancellationToken);
 
-
         var studentIds = students.Select(s => s.Id).ToList();
 
-        var licenseProjections = await _licenseReadRepository.GetByOrganizationIdAsync(
-            group.OrganizationId,
-            cancellationToken);
+        IReadOnlyList<OrganizationUserLicenseReadModel> licenseProjections;
+        if (request.SubscriptionOrderId.HasValue)
+        {
+            licenseProjections = await _licenseReadRepository.GetBySubscriptionOrderIdAsync(
+                request.SubscriptionOrderId.Value,
+                cancellationToken);
+            
+            licenseProjections = licenseProjections
+                .Where(lp => studentIds.Contains(lp.OrganizationUserId))
+                .ToList();
+        }
+        else
+        {
+            licenseProjections = await _licenseReadRepository.GetByOrganizationIdAsync(
+                group.OrganizationId,
+                cancellationToken);
+            
+            licenseProjections = licenseProjections
+                .Where(lp => studentIds.Contains(lp.OrganizationUserId))
+                .ToList();
+        }
 
         var licensesByOrgUserId = licenseProjections
-            .Where(lp => studentIds.Contains(lp.OrganizationUserId))
             .GroupBy(lp => lp.OrganizationUserId)
             .ToDictionary(
                 g => g.Key,
@@ -55,20 +82,43 @@ public class GetGroupByIdQueryHandler : IRequestHandler<GetGroupByIdQuery, Group
                 if (ou.OrganizationRole != OrganizationRole.Student)
                     return false;
                 
+                if (request.SubscriptionOrderId.HasValue)
+                {
+                    if (!licensesByOrgUserId.TryGetValue(ou.Id, out var licenses) || !licenses.Any())
+                        return false;
+                    
+                   var hasLicenseInSubscription = licenses.Any(lp => 
+                        lp.SubscriptionOrderId == request.SubscriptionOrderId.Value);
+                    
+                    if (!hasLicenseInSubscription)
+                        return false;
+                }
+                
                 if (!request.ActiveOnly)
                     return true;
                 
-                // Check IsActive from license projection
-                var isActive = licensesByOrgUserId.TryGetValue(ou.Id, out var licenses) &&
-                               licenses.Any(lp => lp.Status == LicenseAssignmentStatus.Active);
+                
+                if (!licensesByOrgUserId.TryGetValue(ou.Id, out var licensesForActiveCheck))
+                    return false;
+                
+                var isActive = licensesForActiveCheck.Any(lp => lp.Status == LicenseAssignmentStatus.Active);
                 return isActive == request.ActiveOnly;
             })
             .Select(ou =>
             {
-                // IsActive is determined by license projection
                 var licenses = licensesByOrgUserId.TryGetValue(ou.Id, out var list) ? list : [];
-                var activeLicense = licenses.FirstOrDefault(lp => lp.Status == LicenseAssignmentStatus.Active);
-                var fallbackLicense = licenses.FirstOrDefault();
+                
+                IEnumerable<OrganizationUserLicenseReadModel> relevantLicenses = licenses;
+                if (request.SubscriptionOrderId.HasValue)
+                {
+                    relevantLicenses = licenses
+                        .Where(lp => lp.SubscriptionOrderId == request.SubscriptionOrderId.Value)
+                        .OrderByDescending(lp => lp.Status == LicenseAssignmentStatus.Active)
+                        .ThenByDescending(lp => lp.AssignedAt);
+                }
+                
+                var activeLicense = relevantLicenses.FirstOrDefault(lp => lp.Status == LicenseAssignmentStatus.Active);
+                var fallbackLicense = relevantLicenses.FirstOrDefault() ?? licenses.FirstOrDefault();
                 var isActive = activeLicense != null;
                 
                 return new GroupStudentDto
@@ -98,7 +148,10 @@ public class GetGroupByIdQueryHandler : IRequestHandler<GetGroupByIdQuery, Group
             CreatedByUserId = group.CreatedByUserId,
             CreatedAt = group.CreatedAt,
             UpdatedAt = group.UpdatedAt,
-            Students = studentDtos
+            Students = studentDtos,
+            StudentCount = studentDtos.Count,
+            TotalStudentCount = totalStudentCount,
+            FilteredSubscriptionOrderId = request.SubscriptionOrderId
         };
     }
 }

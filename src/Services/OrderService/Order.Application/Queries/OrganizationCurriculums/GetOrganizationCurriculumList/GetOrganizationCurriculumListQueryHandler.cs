@@ -1,62 +1,122 @@
-﻿using MediatR;
+﻿using DnsClient.Internal;
+using Emulator.API.Protos;
+using MediatR;
+using Microsoft.Extensions.Logging;
 using Order.Application.Common.Interfaces;
-using Order.Application.Common.Interfaces.Grpc;
 using Order.Application.Specifications;
 using Shared.Protos.Order;
 using Shared.Protos.Resource;
+
 
 namespace Order.Application.Queries.OrganizationCurriculums.GetOrganizationCurriculumList
 {
     public class GetOrganizationCurriculumListQueryHandler : IRequestHandler<GetOrganizationCurriculumListQuery, GrpcOrganizationCurriculumList>
     {
         private readonly IOrderUnitOfWork _unitOfWork;
-        private readonly IGrpcCurriculumClient _grpcCurriculumClient;
+        private readonly ILogger<GetOrganizationCurriculumListQueryHandler> _logger;
         public GetOrganizationCurriculumListQueryHandler(
             IOrderUnitOfWork unitOfWork,
-            IGrpcCurriculumClient grpcCurriculumClient)
+            ILogger<GetOrganizationCurriculumListQueryHandler> logger)
         {
             _unitOfWork = unitOfWork;
-            _grpcCurriculumClient = grpcCurriculumClient;
+            _logger = logger;
         }
         public async Task<GrpcOrganizationCurriculumList> Handle(GetOrganizationCurriculumListQuery request, CancellationToken cancellationToken)
         {
-            var spec = new OrganizationCurriculumByOrganizationIdSpecification(request.OrgId);
+            var spec = new OrganizationCurriculumByOrganizationIdSpecification(request.OrgId, request.Status);
             var organizationSubscriptions = await _unitOfWork.OrganizationSubscriptionOrders.GetAllAsync(spec, cancellationToken);
+            if (organizationSubscriptions.Any()) {
+                _logger.LogInformation("Found {Count} organization subscriptions for OrgId {OrgId} with Status {Status}",
+                    organizationSubscriptions.Count(), request.OrgId, request.Status);
+            } else {
+                _logger.LogWarning("No organization subscriptions found for OrgId {OrgId} with Status {Status}",
+                    request.OrgId, request.Status);
+            }
+
+            var flatItems = organizationSubscriptions
+                .SelectMany(orgSub => orgSub.SubscriptionOrderCurriculums.Select(sc => new
+                {
+                    CurriculumId = sc.CurriculumId,
+                    Curriculum = sc,
+                    Subscription = orgSub
+                }));
+            var groupedByCurriculum = flatItems
+                .GroupBy(x => x.CurriculumId);
 
             var response = new GrpcOrganizationCurriculumList();
 
-            foreach (var orgSub in organizationSubscriptions)
+            foreach (var curriculumGroup in groupedByCurriculum)
             {
-                // Ensure SubscriptionOrderCurriculums collection is loaded
-                var curriculumIds = orgSub.SubscriptionOrderCurriculums.Select(sc => sc.CurriculumId);
-                foreach (var curriculumId in curriculumIds)
+                var first = curriculumGroup.First().Curriculum;
+
+                var grpcCurriculum = new OrganizationCurriculumModel
                 {
-                    var curriculum = await _grpcCurriculumClient.GetCurriculumByIdAsync(curriculumId);
-                    var grpcCurriculum = new OrganizationCurriculumModel
-                    {
-                        Id = curriculum.Id,
-                        Title = curriculum.Title,
-                        ImageUrl = curriculum.ImageUrl,
-                        Code = curriculum.Code,
-                        StartDate = orgSub.StartDate.ToString("o"),
-                        EndDate = orgSub.EndDate.ToString("o"),
-                        Status = orgSub.Status.ToString(),
-                        CourseCount = curriculum.Courses.Count,
-                        Description = curriculum.Description
-                    };
-                    var courses = curriculum.Courses.Select(c => new CourseDetails
+                    Id = first.CurriculumId,
+                    Title = first.CurriculumTitle,
+                    Code = first.CurriculumCode,
+                    Description = first.CurriculumDescription,
+                    ImageUrl = first.CurriculumImageUrl,
+                    CourseCount = first.CoursesSnapshot.Count
+                };
+
+                // Courses from Snapshot
+                var courses = first.CoursesSnapshot
+                    .Select(c => new CourseDetails
                     {
                         Id = c.Id,
                         Title = c.Title,
                         ImageUrl = c.ImageUrl,
                         Description = c.Description,
-                        Duration = c.Duration,
-                        AgeRangeLabel = c.AgeRangeLabel,
+                        Level = c.Level,
                         Code = c.Code
-                    });
-                    grpcCurriculum.Courses.AddRange(courses);   
-                    response.Curriculums.Add(grpcCurriculum);
+                    })
+                    .DistinctBy(c => c.Id)
+                    .ToList();
+                grpcCurriculum.Courses.AddRange(courses);
+
+                // Emulators from Snapshot
+                var emulators = first.EmulatorsSnapshot
+                    .Select(e => new EmulationListItem
+                    {
+                        EmulationId = e.EmulationId,
+                        Name = e.Name,
+                        Description = e.Description,
+                        ThumbnailUrl = e.ThumbnailUrl
+                    })
+                    .DistinctBy(e => e.EmulationId)
+                    .ToList();
+                grpcCurriculum.Emulations.AddRange(emulators);
+
+                // KitIds
+                grpcCurriculum.KitIds.AddRange(
+                    first.CoursesSnapshot
+                        .Where(c => c.KitId.HasValue)
+                        .Select(c => c.KitId.Value)
+                        .Distinct()
+                );
+
+                // GROUP SUBSCRIPTIONS BY STATUS
+                var subscriptionGroups = curriculumGroup.GroupBy(x => x.Subscription.Status);
+                foreach (var statusGroup in subscriptionGroups)
+                {
+                    var grpcStatusGroup = new CurriculumSubscriptionGroup
+                    {
+                        Status = statusGroup.Key.ToString()
+                    };
+
+                    grpcStatusGroup.Subscriptions.AddRange(
+                        statusGroup.Select(x => new CurriculumSubscriptionInfo
+                        {
+                            SubscriptionId = x.Subscription.Id,
+                            StartDate = x.Subscription.StartDate.ToString("o"),
+                            EndDate = x.Subscription.EndDate.ToString("o")
+                        })
+                    );
+
+                    grpcCurriculum.SubscriptionGroups.Add(grpcStatusGroup);
                 }
+
+                response.Curriculums.Add(grpcCurriculum);
             }
             return response;
         }

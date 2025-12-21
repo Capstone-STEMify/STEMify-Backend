@@ -144,27 +144,27 @@ class OllamaProvider(BaseLLMProvider):
             raise
     
     def _messages_to_prompt(self, messages: List[LLMMessage]) -> str:
-        """
-        Convert messages to prompt format for Ollama
-        
-        Args:
-            messages: List of LLMMessage objects
-            
-        Returns:
-            Formatted prompt string
-        """
-        prompt_parts = []
-        
+       
+        prompt_parts: list[str] = []
+
         for msg in messages:
-            role = msg.role
-            content = msg.content
-            
+
+            if isinstance(msg, dict):
+                role = msg.get("role", "user")
+                content = msg.get("content", "")
+            else:
+                role = getattr(msg, "role", "user")
+                content = getattr(msg, "content", "")
+
+            if not content:
+                continue
+
             if role == "system":
                 prompt_parts.append(f"System: {content}")
-            elif role == "user":
-                prompt_parts.append(f"User: {content}")
             elif role == "assistant":
                 prompt_parts.append(f"Assistant: {content}")
+            else:
+                prompt_parts.append(f"User: {content}")
         
         # Add final assistant prompt
         prompt_parts.append("Assistant:")

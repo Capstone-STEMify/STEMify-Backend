@@ -55,20 +55,9 @@ namespace Classroom.Application.Features.StudentProgress.Commands.UpdateSectionP
             if (sectionProgress == null)
                 throw new InvalidOperationException("Section progress not found.");
 
-            if (sectionProgress.Status == ProgressStatus.Locked)
-            {
-                throw new InvalidOperationException("Section is locked.");
-            }
-
-            if (sectionProgress.Status == ProgressStatus.Completed)
-            {
-                throw new InvalidOperationException("Section is Completed.");
-            }
-
-            sectionProgress.Status = request.Status;
-            if (request.Status == ProgressStatus.Completed)
+            if (request.Status == ProgressStatus.Completed && sectionProgress.Status != ProgressStatus.Completed)
                 sectionProgress.CompletedAt = DateTime.UtcNow;
-
+            sectionProgress.Status = request.Status;
 
             await _unitOfWork.SectionProgress.UpdateAsync(sectionProgress, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

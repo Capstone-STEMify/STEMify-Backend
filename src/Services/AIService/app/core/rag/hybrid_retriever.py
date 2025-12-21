@@ -10,6 +10,7 @@ from app.core.rag.vector_retriever import VectorRetriever
 from app.core.graph.retriever import GraphRetriever
 from app.core.rag.result_merger import ResultMerger
 from app.core.reranker import BaseReranker, create_reranker, RelevanceFilter
+from app.core.rag.streaming_hooks import StreamingRAGRouter
 from app.infrastructure.config.settings import settings
 
 logger = logging.getLogger(__name__)
@@ -31,13 +32,14 @@ class HybridRetriever:
         graph_retriever: GraphRetriever,
         result_merger: Optional[ResultMerger] = None,
         reranker: Optional[BaseReranker] = None,
-        relevance_filter: Optional[RelevanceFilter] = None
+        relevance_filter: Optional[RelevanceFilter] = None,
+        streaming_router: Optional[StreamingRAGRouter] = None,
     ):
         self.vector_retriever = vector_retriever
         self.graph_retriever = graph_retriever
         self.result_merger = result_merger or ResultMerger(
             vector_weight=0.6,
-            graph_weight=0.4
+            graph_weight=0.4,
         )
         self.reranker = reranker or create_reranker()
         self.relevance_filter = relevance_filter
@@ -45,8 +47,9 @@ class HybridRetriever:
             self.relevance_filter = RelevanceFilter(
                 min_rerank_score=settings.MIN_RERANK_SCORE,
                 min_combined_score=settings.MIN_COMBINED_SCORE,
-                use_adaptive_threshold=settings.USE_ADAPTIVE_THRESHOLD
+                use_adaptive_threshold=settings.USE_ADAPTIVE_THRESHOLD,
             )
+        self.streaming_router = streaming_router
     
     async def retrieve(
         self,
@@ -55,7 +58,8 @@ class HybridRetriever:
         filters: Optional[Dict[str, Any]] = None,
         use_graph: bool = True,
         use_vector: bool = True,
-        max_depth: int = None
+        max_depth: int = None,
+        context_bundle: Optional[Dict[str, Any]] = None,
     ) -> List[Dict[str, Any]]:
         """
         Hybrid retrieval from vector and graph
@@ -74,7 +78,17 @@ class HybridRetriever:
         if top_k is None:
             top_k = settings.VECTOR_SEARCH_TOP_K
         
-        logger.info(f"Hybrid retrieval: query='{query[:50]}...', top_k={top_k}")
+        logger.info("Hybrid retrieval: query='%s...', top_k=%s", query[:50], top_k)
+
+        # Optional: log routing mode for Streaming RAG (no behavior change yet)
+        if self.streaming_router:
+            has_fresh_chunks = settings.STREAMING_RAG_PREFER_FRESH
+            mode = self.streaming_router.route(has_fresh_chunks=has_fresh_chunks)
+            logger.info(
+                "[StreamingRAGRouter] mode=%s, has_fresh_chunks=%s",
+                mode,
+                has_fresh_chunks,
+            )
         
         vector_results = []
         graph_results = []
@@ -115,6 +129,8 @@ class HybridRetriever:
         )
         
         # Step 4: Rerank if reranker is available
+        final_results: List[Dict[str, Any]] = []
+
         if self.reranker and merged_results:
             try:
                 logger.info(f"Reranking {len(merged_results)} documents")
@@ -133,25 +149,27 @@ class HybridRetriever:
                             query=query
                         )
                         logger.info(f"Filtered to {len(filtered_results)} relevant documents")
-                        
-                        # Return top_k after filtering
-                        return filtered_results[:top_k]
+                        final_results = filtered_results[:top_k]
                     except Exception as e:
                         logger.error(f"Error in relevance filtering: {e}", exc_info=True)
                         logger.warning("Returning reranked results without filtering")
-                        return reranked_results[:top_k]
-                
-                # Return top_k if no filter
-                return reranked_results[:top_k]
+                        final_results = reranked_results[:top_k]
+                else:
+                    final_results = reranked_results[:top_k]
             except Exception as e:
                 logger.error(f"Error in reranking: {e}", exc_info=True)
                 logger.warning("Returning merged results without reranking")
-                # Return top_k from merged results
-                return merged_results[:top_k]
-        
-        # Return top_k if no reranker
-        logger.info(f"Hybrid retrieval complete: {len(merged_results)} merged results")
-        return merged_results[:top_k] if len(merged_results) > top_k else merged_results
+                final_results = merged_results[:top_k]
+        else:
+            logger.info(f"Hybrid retrieval complete: {len(merged_results)} merged results")
+            final_results = merged_results[:top_k] if len(merged_results) > top_k else merged_results
+
+        # Attach context bundle reference (optional)
+        if context_bundle is not None:
+            for doc in final_results:
+                doc["context_bundle"] = context_bundle
+
+        return final_results
     
     async def retrieve_vector_only(
         self,

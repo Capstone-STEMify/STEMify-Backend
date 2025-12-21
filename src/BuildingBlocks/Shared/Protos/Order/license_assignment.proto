@@ -82,7 +82,7 @@ service GrpcLicenseAssignmentService {
 
 message CreateLicenseAssignmentRequest {
     int32 organizationSubscriptionOrderId = 1;
-    string userEmail = 2;
+    string userId = 2;
     google.protobuf.StringValue type = 3;
 }
 
@@ -154,21 +154,6 @@ message GrpcLicenseAssignmentDetail {
     string status = 10;
     string type = 11;
     user.GrpcUserResponse user = 12;
-}
-
-enum LicenseAssignmentStatus {
-    LICENSE_STATUS_UNSPECIFIED = 0;
-    PENDING = 1;
-    ACTIVE = 2;
-    REVOKED = 3;
-    EXPIRED = 4;
-}
-
-enum LicenseType {
-    LICENSE_TYPE_UNSPECIFIED = 0;
-    STUDENT = 1;
-    TEACHER = 2;
-    ORGANIZATIONADMIN = 3;
 }
 
 // Bulk provisioning messages

@@ -20,6 +20,7 @@ class LLMResponse(BaseModel):
     model: str
     usage: Optional[Dict[str, int]] = None  # tokens, prompt_tokens, completion_tokens
     finish_reason: Optional[str] = None
+    cost: Optional[float] = None  # Cost in USD (for remote providers)
 
 
 class BaseLLMProvider(ABC):

@@ -40,6 +40,11 @@ service GrpcUser{
             get: "/api/users/exists"
         };
     }
+    rpc CheckUserIdExists (CheckUserIdExistsRequest) returns (CheckUserExistsResponse) {
+        option (google.api.http) = {
+            get: "/api/users/ids/exists"
+        };
+    }
     rpc EnsureUsersExist (EnsureUsersRequest) returns (CheckUserExistsResponse) {
         option (google.api.http) = {
             post: "/api/users/ensure"
@@ -67,6 +72,16 @@ service GrpcUser{
             get: "/api/organization-users/{organization_user_id}"
         };
     }
+    rpc GetOrganizationUser (GetOrganizationUserRequest) returns (OrganizationUserModel) {
+        option (google.api.http) = {
+            get: "/api/organization-users"
+        };
+    }
+    rpc GetUserByOrganizationUserId (GetOrganizationUserByIdRequest) returns (GrpcUserResponse) {
+        option (google.api.http) = {
+            get: "/api/organization-users/{organization_user_id}/user"
+        };
+    }
     rpc GetOrganizationUsersByUserId (GetOrganizationUsersByUserIdRequest) returns (PagedOrganizationUserList) {
         option (google.api.http) = {
             get: "/api/users/{user_id}/organizations"
@@ -89,6 +104,10 @@ message GrpcUserResponse {
 
 message CheckUserExistsRequest {
 	repeated string emails = 1;
+}
+
+message CheckUserIdExistsRequest {
+	repeated string userIds = 1;
 }
 
 message CheckUserExistsResult {
@@ -144,9 +163,9 @@ message CreateUserResponse {
 message QueryUsersRequest {
     int32 pageNumber = 1;
     int32 pageSize = 2;
-    //string search = 3;
-    //string orderBy = 4;
-    //string sortDirection = 5;
+    string search = 3;
+    string role = 4;
+    string status = 5;
 }
 
 message PagedUserList {
@@ -191,6 +210,11 @@ message GetOrganizationAdminsRequest {
     int32 organization_id = 1;
 }
 
+message GetOrganizationUserRequest {
+    int32 organization_id = 1;
+    string user_id = 2;
+}
+
 message OrganizationAdminSummary {
     string user_id = 1;
     string email = 2;
@@ -208,6 +232,9 @@ message GetOrganizationUsersRequest {
     int32 page_size = 4;
     string role = 5;
     string subscription_order_id = 6;
+    string status = 7;
+    string search = 8;
+    google.protobuf.Int32Value group_id = 9;
 }
 
 message GetOrganizationUserByIdRequest {
@@ -244,6 +271,12 @@ message OrganizationUserInfo {
     string teacher_specialization = 20;
 
     repeated SubscriptionInfo subscriptions = 21;
+}
+
+message OrganizationUserModel {
+    string user_id = 1;
+    string organization_user_id = 2;
+    int32 organization_id = 3;
 }
 
 message SingleOrganizationUserInfo {

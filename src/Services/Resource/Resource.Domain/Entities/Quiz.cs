@@ -14,6 +14,7 @@ namespace Resource.Domain.Entities
         public int DurationDays { get; set; }
         public int? TimeLimitInMinutes { get; set; }
         public int? CooldownHours { get; set; }
+        public int? MaxAttemptAllowed { get; set; }
 
         [ForeignKey("Content")]
         public int ContentId { get; set; }

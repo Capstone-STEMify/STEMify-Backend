@@ -45,19 +45,22 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomById
             // get teacher from cache, if not found in cache, it will call gRPC to identity service
             var teacher = await _userClient.GetOrganizationUserByIdAsync(classroom.TeacherId, cancellationToken);
             var course = await _courseCache.GetByIdAsync(classroom.CourseId, cancellationToken);
-            List<UserModel> students = [];
-            var tasks = classroom.ClassroomStudents.Select(async cs =>
-            {
-                var organizationUserInfo = await _userClient.GetOrganizationUserByIdAsync(Guid.Parse(cs.StudentId), cancellationToken);
-                var student = new UserModel
+            var students = await Task.WhenAll(
+                classroom.ClassroomStudents.Select(async cs =>
                 {
-                    UserId = organizationUserInfo.OrganizationUserId,
-                    Email = organizationUserInfo.Email,
-                    Name = organizationUserInfo.FullName
-                };
-                students.Add(student);
-            });
-            await Task.WhenAll(tasks);
+                    var organizationUserInfo =
+                        await _userClient.GetOrganizationUserByIdAsync(
+                            Guid.Parse(cs.StudentId),
+                            cancellationToken);
+
+                    return new UserModel
+                    {
+                        UserId = organizationUserInfo.OrganizationUserId,
+                        Email = organizationUserInfo.Email,
+                        Name = organizationUserInfo.FullName
+                    };
+                })
+            );
 
             var classroomResponseModel = classroom.ToClassroomModel();
             classroomResponseModel.Teacher = new UserModel

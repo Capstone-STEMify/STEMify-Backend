@@ -38,6 +38,7 @@ namespace Resource.Application.Handlers.Quiz
                 Title = quiz.Title,
                 Description = quiz.Description,
                 CooldownHours = quiz.CooldownHours,
+                MaxAttemptAllowed = quiz.MaxAttemptAllowed,
                 ContentId = quiz.ContentId,
                 TotalQuestions = quiz.Questions?.Count ?? 0
             };

@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.Hosting;
+using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
 
 namespace STEMifyBackend.AppHost.Extensions
 {
@@ -29,6 +31,8 @@ namespace STEMifyBackend.AppHost.Extensions
             var cartDb = postgres.AddDatabase("stemifycart");
 
             var hangfireDb = postgres.AddDatabase("stemifyhangfire");
+
+            var aiMemoryDb = postgres.AddDatabase("stemifyaimemory");
 
             // // Add pgAdmin for database administration (Production)
             // var pgAdmin = builder
@@ -64,7 +68,7 @@ namespace STEMifyBackend.AppHost.Extensions
             var externalObservabilityEnabled = builder.Environment.IsDevelopment() ||
                                                string.Equals(manualFlag, "true", StringComparison.OrdinalIgnoreCase);
             EndpointReference? grafanaEndpoint = null;
-
+            externalObservabilityEnabled = false;
             if (externalObservabilityEnabled)
             {
                 var prometheus = builder.AddContainer("prometheus", "prom/prometheus", "v3.5.0")
@@ -82,11 +86,44 @@ namespace STEMifyBackend.AppHost.Extensions
                     .WithArgs("--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager")
                     .WithHttpEndpoint(targetPort: 9093, name: "http");
 
+                // Loki - Log aggregation system
+                var loki = builder.AddContainer("loki", "grafana/loki", "2.9.0")
+                    .WithBindMount("../../../../config/loki", "/etc/loki", isReadOnly: true)
+                    .WithArgs("-config.file=/etc/loki/loki-config.yaml")
+                    .WithHttpEndpoint(targetPort: 3100, name: "http")
+                    .WithEnvironment("LOKI_CONFIG_FILE", "/etc/loki/loki-config.yaml");
+
+                // Promtail - Log shipper for Loki
+                var promtail = builder.AddContainer("promtail", "grafana/promtail", "2.9.0")
+                    .WithBindMount("../../../../config/promtail", "/etc/promtail", isReadOnly: true)
+                    .WithBindMount("/var/run/docker.sock", "/var/run/docker.sock", isReadOnly: true)
+                    .WithArgs("-config.file=/etc/promtail/promtail-config.yaml")
+                    .WithHttpEndpoint(targetPort: 9080, name: "http")
+                    .WithEnvironment("PROMTAIL_CONFIG_FILE", "/etc/promtail/promtail-config.yaml")
+                    .WaitFor(loki);
+
+                // Tempo - Distributed tracing backend
+                var tempo = builder.AddContainer("tempo", "grafana/tempo", "2.3.0")
+                    .WithBindMount("../../../../config/tempo", "/etc/tempo", isReadOnly: true)
+                    .WithArgs("-config.file=/etc/tempo/tempo-config.yaml")
+                    .WithHttpEndpoint(targetPort: 3200, name: "http")
+                    .WithHttpEndpoint(targetPort: 4317, name: "otlp-grpc")
+                    .WithHttpEndpoint(targetPort: 4318, name: "otlp-http")
+                    .WithHttpEndpoint(targetPort: 14268, name: "jaeger-http")
+                    .WithHttpEndpoint(targetPort: 14250, name: "jaeger-grpc")
+                    .WithHttpEndpoint(targetPort: 9411, name: "zipkin")
+                    .WithEnvironment("TEMPO_CONFIG_FILE", "/etc/tempo/tempo-config.yaml");
+
                 var grafana = builder.AddContainer("grafana", "grafana/grafana")
                                      .WithBindMount("../../../../config/grafana/config", "/etc/grafana", isReadOnly: true)
                                      .WithBindMount("../../../../config/grafana/dashboards", "/var/lib/grafana/dashboards", isReadOnly: true)
                                      .WithEnvironment("PROMETHEUS_ENDPOINT", prometheus.GetEndpoint("http"))
-                                     .WithHttpEndpoint(targetPort: 3000, name: "http");
+                                     .WithEnvironment("LOKI_ENDPOINT", loki.GetEndpoint("http"))
+                                     .WithEnvironment("TEMPO_ENDPOINT", tempo.GetEndpoint("http"))
+                                     .WithHttpEndpoint(targetPort: 3000, name: "http")
+                                     .WaitFor(prometheus)
+                                     .WaitFor(loki)
+                                     .WaitFor(tempo);
 
                 grafanaEndpoint = grafana.GetEndpoint("http");
 
@@ -94,7 +131,12 @@ namespace STEMifyBackend.AppHost.Extensions
 
                 builder.AddOpenTelemetryCollector("otelcollector", configFile)
                        .WithEnvironment("PROMETHEUS_ENDPOINT", $"{prometheus.GetEndpoint("http")}/api/v1/otlp")
-                       .WithEnvironment("ALERTMANAGER_ENDPOINT", alertmanager.GetEndpoint("http"));
+                       .WithEnvironment("ALERTMANAGER_ENDPOINT", alertmanager.GetEndpoint("http"))
+                       .WithEnvironment("LOKI_ENDPOINT", loki.GetEndpoint("http"))
+                       .WithEnvironment("TEMPO_ENDPOINT_GRPC", tempo.GetEndpoint("otlp-grpc"))
+                       .WaitFor(loki)
+                       .WaitFor(tempo)
+                       .WaitFor(tempo);
             }
 
             var pgAdmin = builder.Environment.IsProduction()
@@ -276,6 +318,8 @@ namespace STEMifyBackend.AppHost.Extensions
                 .AddUvicornApp("ai-service", "../../AIService", "app.main:app")
                 .WithExternalHttpEndpoints()
                 .WithHttpHealthCheck("/health")
+                .WithReference(aiMemoryDb)
+                .WithEnvironment("AI_MEMORY_DB_CONNECTION", aiMemoryDb.Resource.ConnectionStringExpression)
                 .WithEnvironment("RESOURCE_GRPC_ENDPOINT", resourceGrpcEndpoint)
                 .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
                 .WithEnvironment("PYTHONUNBUFFERED", "1")

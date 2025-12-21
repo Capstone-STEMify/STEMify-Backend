@@ -39,6 +39,7 @@ namespace Resource.Application.Handlers.Assignment
                 PassingScore = (double)assignment.PassingScore,
                 DurationDays = assignment.DurationDays,
                 CooldownHours = assignment.CooldownHours,
+                MaxAttemptAllowed = assignment.MaxAttemptAllowed,
                 Questions = {
                     assignment.AssignmentQuestions.Select(q => new GrpcAssignmentQuestionModel
                     {
@@ -52,6 +53,7 @@ namespace Resource.Application.Handlers.Assignment
                             q.RubricCriterions.Select(r => new RubricCriterionResponse
                             {
                                 Id = r.Id,
+                                AssignmentQuestionId = q.Id,
                                 CriterionName = r.CriterionName,
                                 Description = r.Description,
                                 MaxPoints = (double)r.MaxPoints

@@ -12,6 +12,7 @@ namespace Resource.Application.Specifications.Curriculums
                 .Include(c => c.ProgramLearningOutcomes)
                 .Include(c => c.CurriculumCourses)
                     .ThenInclude(cc => cc.Course)
+                .Include(c => c.CurriculumEmulations)
                 .Include(c => c.CurriculumCourses)
                     .ThenInclude(cc => cc.Course)
                         .ThenInclude(cc => cc.AgeRange)
@@ -37,6 +38,18 @@ namespace Resource.Application.Specifications.Curriculums
                 .Include(c => c.ProgramLearningOutcomes)
                 .Include(c => c.CurriculumCourses)
                     .ThenInclude(cc => cc.Course);
+        }
+    }
+
+    public class CurriculumBasicSnapshotSpecification : Specification<Curriculum>
+    {
+        public CurriculumBasicSnapshotSpecification(int curriculumId)
+        {
+            Query
+                .Where(c => c.Id == curriculumId)
+                .Include(c => c.CurriculumCourses)
+                    .ThenInclude(cc => cc.Course)
+                .Include(c => c.CurriculumEmulations);
         }
     }
 }

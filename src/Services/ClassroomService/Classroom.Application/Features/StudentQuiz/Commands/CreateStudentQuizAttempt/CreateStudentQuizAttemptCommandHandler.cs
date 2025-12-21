@@ -44,18 +44,33 @@ namespace Classroom.Application.Features.StudentQuiz.Commands.CreateStudentQuizA
 
             var now = DateTime.UtcNow;
 
+            // Check if there is an in-progress attempt still valid
+            var ongoingAttempt = await _unitOfWork.QuizAttempts
+                .FindOneAsync(q =>
+                    q.StudentQuizId == studentQuiz.Id &&
+                    q.Status == Domain.Enums.QuizAttemptStatus.InProgress &&
+                    (!quiz.TimeLimitMinutes.HasValue || q.StartedAt.AddMinutes(quiz.TimeLimitMinutes.Value) > now),
+                    cancellationToken);
+
+            if (ongoingAttempt != null)
+            {
+                _logger.LogInformation("Student already has an in-progress attempt with Id: {AttemptId}", ongoingAttempt.Id);
+                return ongoingAttempt.ToGrpcQuizAttemptResponse();
+            }
+
+            var quizAttemptResponse = new GrpcQuizAttemptResponse();
             // Check attempt limitations with cooldown logic
             if (studentQuiz.MaxAttemptAllowed.HasValue)
             {
                 if (studentQuiz.AttemptCount < studentQuiz.MaxAttemptAllowed.Value)
                 {
                     // Still have attempts available
-                    await CreateQuizAttempt(studentQuiz, quiz, cancellationToken);
+                    quizAttemptResponse = await CreateQuizAttempt(studentQuiz, quiz, cancellationToken);
                 }
                 else if (studentQuiz.NextAttemptAvailableAt.HasValue && now >= studentQuiz.NextAttemptAvailableAt.Value)
                 {
                     // Cooldown finished, allow new attempt
-                    await CreateQuizAttempt(studentQuiz, quiz, cancellationToken);
+                    quizAttemptResponse = await CreateQuizAttempt(studentQuiz, quiz, cancellationToken);
                 }
                 else
                 {
@@ -66,48 +81,41 @@ namespace Classroom.Application.Features.StudentQuiz.Commands.CreateStudentQuizA
                         _logger.LogWarning("Cooldown period active for StudentQuizId: {StudentQuizId}. Time remaining: {TimeRemaining}",
                             request.StudentQuizId, timeRemaining);
                         throw new InvalidOperationException(
-                            $"You must wait {timeRemaining.Hours} hours and {timeRemaining.Minutes} minutes before attempting this quiz again.");
+                            $"Bạn phải chờ thêm {timeRemaining.Hours} giờ và {timeRemaining.Minutes} phút nữa trước khi có thể làm lại bài quiz này.");
                     }
                     else
                     {
                         _logger.LogWarning("Maximum attempts reached for StudentQuizId: {StudentQuizId}", request.StudentQuizId);
-                        throw new InvalidOperationException("Maximum attempts reached for this quiz.");
+                        throw new InvalidOperationException("Bạn đã đạt đến số lần làm tối đa cho bài quiz này.");
                     }
                 }
             }
             else
             {
                 // No attempt limit, create attempt
-                await CreateQuizAttempt(studentQuiz, quiz, cancellationToken);
+                quizAttemptResponse = await CreateQuizAttempt(studentQuiz, quiz, cancellationToken);
             }
 
             var quizAttempts = await _unitOfWork.QuizAttempts
                 .FindAsync(q => q.StudentQuizId == request.StudentQuizId, cancellationToken);
 
-            var lastAttempt = quizAttempts.OrderByDescending(q => q.AttemptNumber).FirstOrDefault();
-
-            return lastAttempt?.ToGrpcQuizAttemptResponse()
-                ?? throw new InvalidOperationException("Failed to create quiz attempt.");
+            return quizAttemptResponse;
         }
 
-        private async Task CreateQuizAttempt(Domain.Entities.StudentQuiz studentQuiz, QuizResponse quiz, CancellationToken cancellationToken)
+        private async Task<GrpcQuizAttemptResponse> CreateQuizAttempt(Domain.Entities.StudentQuiz studentQuiz, QuizResponse quiz, CancellationToken cancellationToken)
         {
-            var quizAttempts = await _unitOfWork.QuizAttempts
-                .FindAsync(q => q.StudentQuizId == studentQuiz.Id, cancellationToken);
-
             var quizAttempt = new QuizAttempt
             {
                 StudentQuizId = studentQuiz.Id,
                 StartedAt = DateTime.UtcNow,
                 Status = Domain.Enums.QuizAttemptStatus.InProgress,
-                AttemptNumber = quizAttempts.Count + 1,
+                AttemptNumber = studentQuiz.AttemptCount + 1,
                 TotalScore = 0
             };
             await _unitOfWork.QuizAttempts.AddAsync(quizAttempt, cancellationToken);
 
             // Update StudentQuiz attempt count and status  
             studentQuiz.AttemptCount += 1;
-            studentQuiz.Status = Domain.Enums.StudentQuizStatus.InProgress;
 
             // Set cooldown if reaching max attempts and cooldown is configured
             if (studentQuiz.MaxAttemptAllowed.HasValue &&
@@ -123,6 +131,8 @@ namespace Classroom.Application.Features.StudentQuiz.Commands.CreateStudentQuizA
 
             _logger.LogInformation("Created new quiz attempt for StudentQuizId: {StudentQuizId}, AttemptNumber: {AttemptNumber}",
                 studentQuiz.Id, quizAttempt.AttemptNumber);
+
+            return quizAttempt.ToGrpcQuizAttemptResponse();
         }
     }
 }

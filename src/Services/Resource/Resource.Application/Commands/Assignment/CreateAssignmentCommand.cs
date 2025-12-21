@@ -12,6 +12,7 @@ namespace Resource.Application.Commands.Assignment
         public decimal PassingScore { get; set; } = 80;
         public int? DurationDays { get; set; }
         public int? CooldownHours { get; set; }
+        public int? MaxAttemptAllowed { get; set; }
         public List<CreateAssignmentQuestionModel>? AssignmentQuestions { get; set; }
     }
 
@@ -70,6 +71,14 @@ namespace Resource.Application.Commands.Assignment
             //    .Must(cmd => cmd.AssignmentQuestions != null
             //                 && Math.Abs(cmd.AssignmentQuestions.Sum(q => q.Points) - TotalPoints) <= Epsilon)
             //    .WithMessage($"Sum of all question points must equal {TotalPoints}.");
+
+
+            When(x => x.MaxAttemptAllowed.HasValue, () =>
+            {
+                RuleFor(x => x.MaxAttemptAllowed.Value)
+                    .GreaterThan(0)
+                    .WithMessage("MaxAttemptAllowed must be greater than 0.");
+            });
         }
     }
 

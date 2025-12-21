@@ -91,6 +91,7 @@ namespace Resource.Infrastructure.Data
         public IAssignmentQuestionRepository AssignmentQuestions { get; }
         public IAssignmentRepository Assignments { get; }
         public IRubricCriterionRepository RubricCriterions { get; }
+        public ICurriculumEmulationRepository CurriculumEmulations { get; }
 
         /// <summary>
         /// Constructor with dependency injection for all repositories
@@ -110,8 +111,6 @@ namespace Resource.Infrastructure.Data
         /// <param name="curriculumRepository">Curriculum repository</param>
         /// <param name="programLearningOutcomeRepository">Program Learning Outcome repository</param>
         /// <param name="courseLearningOutcomeRepository">Course Learning Outcome repository</param>
-        /// <param name="kitImageRepository">Kit repository</param>
-        /// <param name="kitRepository">Kit image repository</param>
         /// <param name="curriculumCourseRepository">Curriculum course repository</param>
         public ResourceUnitOfWork(
             ResourceDbContext context,
@@ -135,6 +134,7 @@ namespace Resource.Infrastructure.Data
             IAssignmentRepository assignmentRepository,
             IRubricCriterionRepository rubricCriterionRepository,
             IAssignmentQuestionRepository assignmentQuestionRepository,
+            ICurriculumEmulationRepository curriculumEmulationRepository,
             ITagRepository tagRepository
         )
         {
@@ -160,6 +160,7 @@ namespace Resource.Infrastructure.Data
             Assignments = assignmentRepository;
             AssignmentQuestions = assignmentQuestionRepository;
             RubricCriterions = rubricCriterionRepository;
+            CurriculumEmulations = curriculumEmulationRepository;
         }
 
         public DbSet<TEntity> Set<TEntity>()

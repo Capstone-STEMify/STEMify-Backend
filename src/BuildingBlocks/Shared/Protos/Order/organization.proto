@@ -7,6 +7,7 @@ import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/empty.proto";
 import "Protos/Resource/curriculum.proto";
+import "Protos/Emulator/emulator.proto";
 
 package organization;
 
@@ -61,11 +62,51 @@ service GrpcOrganizationService {
             get: "/api/organizations/{id}/curriculums"
         };
     }
+
+    rpc GetOrganizationsWithAccessByUserId (GetOrganizationsWithAccessByUserIdRequest) returns (GrpcOrganizationsWithAccessResponse) {
+        option (google.api.http) = {
+            get: "/api/users/{userId}/organizations/access"
+        };
+    }
+    rpc GetOrganizationCurriculumById (GetOrganizationCurriculumByIdRequest) returns (OrganizationCurriculumModel) {
+        option (google.api.http) = {
+            get: "/api/organizations/{organizationId}/curriculums/{curriculumId}"
+        };
+    }
+}
+
+message GetOrganizationCurriculumByIdRequest {
+    int32 organizationId = 1;
+    int32 curriculumId = 2;
 }
 
 message GetOrganizationDashboardRequest {
     int32 id = 1;
     google.protobuf.StringValue period = 2;
+}
+
+message GetOrganizationsWithAccessByUserIdRequest {
+    string userId = 1;
+}
+
+message GrpcOrganizationsWithAccessResponse {
+    repeated OrganizationWithAccessModel organizations = 1;
+}
+message OrganizationWithAccessModel {
+    int32 id = 1;
+    string name = 2;
+    google.protobuf.StringValue imageUrl = 3;
+    string code = 4;
+    repeated OrgSubscription subscriptions = 5;
+}
+
+message OrgSubscription {
+    int32 id = 1;
+    string status = 2;
+    string licenseType = 3;
+    repeated int32 curriculumIds = 4;
+    repeated int32 courseIds = 5;
+    repeated string emulatorModelIds = 6;
 }
 
 message GetOrganizationDashboardResponse {
@@ -138,6 +179,7 @@ message DeleteOrganizationRequest {
 
 message GetOrganizationRequest {
     int32 id = 1;
+    google.protobuf.StringValue status = 2;
 }
 
 message GetOrganizationParams {
@@ -241,14 +283,26 @@ message GrpcOrganizationCurriculumList {
 }
 
 message OrganizationCurriculumModel {
-    int32 id = 1;
-    string title = 2;
-    google.protobuf.StringValue imageUrl = 3;
-    int32 courseCount = 4;
-    string startDate = 5;
-    string endDate = 6;
-    string code = 7;
-    string status = 8;
-    repeated resource.CourseDetails courses = 9;
-    google.protobuf.StringValue description = 10;
+  int32 id = 1;
+  string title = 2;
+  google.protobuf.StringValue imageUrl = 3;
+  string code = 4;
+  google.protobuf.StringValue description = 5;
+  int32 courseCount = 6;
+
+  repeated resource.CourseDetails courses = 7;
+  repeated CurriculumSubscriptionGroup subscriptionGroups = 8;
+  repeated emulator.EmulationListItem emulations = 9;
+  repeated int32 kitIds = 10;
+}
+
+message CurriculumSubscriptionGroup {
+  string status = 1; // Active | Upcoming | Expired | Cancelled
+  repeated CurriculumSubscriptionInfo subscriptions = 2;
+}
+
+message CurriculumSubscriptionInfo {
+  int32 subscriptionId = 1;
+  string startDate = 2;
+  string endDate = 3;
 }

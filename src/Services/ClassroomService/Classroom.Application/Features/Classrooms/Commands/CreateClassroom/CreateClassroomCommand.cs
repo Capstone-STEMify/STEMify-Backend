@@ -6,7 +6,6 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
 {
     public class CreateClassroomCommand : IRequest<GrpcCreateClassroomResponse>
     {
-        public string Grade { get; set; } = string.Empty;
         public int CourseId { get; set; }
         public List<StudentGroup> StudentGroups { get; set; } =[];
         public int OrganizationSubscriptionOrderId { get; set; }
@@ -22,5 +21,6 @@ namespace Classroom.Application.Features.Classrooms.Commands.CreateClassroom
         public string GroupName { get; set; } = string.Empty;
         public List<string> StudentIds { get; set; } = [];
         public Guid TeacherId { get; set; }
+        public string Grade { get; set; } = string.Empty;
     }
 }

@@ -7,6 +7,7 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/wrappers.proto";
 import "google/api/annotations.proto";
 import "Protos/Resource/course.proto";
+import "Protos/Emulator/emulator.proto";
 
 package resource;
 
@@ -22,6 +23,13 @@ service CurriculumService {
             get: "/api/curriculums/{id}"
         };
     }
+
+    rpc GetCurriculumRelations (GetCurriculumRelationsRequest) returns (CurriculumRelationsResponse) {
+        option (google.api.http) = {
+            get: "/api/curriculums/{id}/relations"
+        };
+    }
+
     rpc UpdateCurriculum (UpdateCurriculumRequest) returns (CurriculumResponse) {
         option (google.api.http) = {
             patch: "/api/curriculums/{id}"
@@ -39,6 +47,37 @@ service CurriculumService {
             get: "/api/curriculums"
         };
     }
+}
+
+message GetCurriculumRelationsRequest {
+    int32 id = 1;
+}
+
+message CurriculumRelationsResponse {
+  repeated CourseSnapshot courses = 1;
+  repeated EmulatorSnapshot emulators = 2;
+  string title = 3;
+  string code = 4;
+  google.protobuf.StringValue description = 5;
+  google.protobuf.StringValue imageUrl = 6;
+  int32 id = 7;
+}
+
+message CourseSnapshot {
+  int32 courseId = 1;
+  string title = 2;
+  google.protobuf.StringValue description = 3;
+  google.protobuf.StringValue imageUrl = 4;
+  string code = 5;
+  string level = 6;
+  google.protobuf.Int32Value kitId = 7;
+}
+
+message EmulatorSnapshot {
+  string emulationId = 1;
+  string name = 2;
+  google.protobuf.StringValue description = 3;
+  google.protobuf.StringValue thumbnailUrl = 4;
 }
 
 message CreateCurriculumRequest {
@@ -59,6 +98,10 @@ message UpdateCurriculumRequest {
 }
 
 message GetCurriculumRequest {
+    int32 id = 1;
+}
+
+message GetCurriculumIdsRequest {
     int32 id = 1;
 }
 
@@ -99,6 +142,11 @@ message CurriculumResponse {
     int32 duration = 15;
 }
 
+message CurriculumIdsResponse {
+    repeated int32 emulationIds = 1;
+    repeated int32 courseIds = 2;
+}
+
 message PagedCurriculumList {
     repeated CurriculumResponse items = 1;
     int32 totalCount = 2;
@@ -126,6 +174,7 @@ message CurriculumDetails {
     repeated string skills = 16;
     repeated string topics = 17;
     int32 duration = 18;
+    repeated emulator.EmulationListItem emulations = 19;
 }
 
 message CourseDetails {

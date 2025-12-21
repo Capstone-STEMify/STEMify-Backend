@@ -82,6 +82,25 @@ public class OrganizationUserLicenseProjectionService : IOrganizationUserLicense
 
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task HardDeleteLicenseAssignmentAsync(
+        int licenseAssignmentId,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var projection = await _dbContext.OrganizationUserLicenseReadModels
+            .SingleOrDefaultAsync(x => x.LicenseAssignmentId == licenseAssignmentId, cancellationToken);
+
+        if (projection == null)
+        {
+            return;
+        }
+
+        _dbContext.OrganizationUserLicenseReadModels.Remove(projection);
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
 }
 
 

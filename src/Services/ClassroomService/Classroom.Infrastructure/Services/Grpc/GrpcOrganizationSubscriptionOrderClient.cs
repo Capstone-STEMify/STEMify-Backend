@@ -9,14 +9,24 @@ namespace Classroom.Infrastructure.Services.Grpc
     {
         private readonly ILogger<GrpcOrganizationSubscriptionOrderClient> _logger;
         private readonly GrpcOrganizationSubscriptionOrderService.GrpcOrganizationSubscriptionOrderServiceClient _client;
+        private readonly GrpcLicenseAssignmentService.GrpcLicenseAssignmentServiceClient _licenseClient;
 
         public GrpcOrganizationSubscriptionOrderClient(
             ILogger<GrpcOrganizationSubscriptionOrderClient> logger,
-            GrpcOrganizationSubscriptionOrderService.GrpcOrganizationSubscriptionOrderServiceClient client
+            GrpcOrganizationSubscriptionOrderService.GrpcOrganizationSubscriptionOrderServiceClient client,
+            GrpcLicenseAssignmentService.GrpcLicenseAssignmentServiceClient licenseClient
         )
         {
             _logger = logger;
             _client = client;
+            _licenseClient = licenseClient;
+        }
+
+        public async Task<GrpcLicenseAssignmentListModel> CreateLicenseAssignmentAssignmentsAsync(CreateLicenseAssignmentsRequest request)
+        {
+            _logger.LogInformation("Calling GRPC Service to create license assignments");
+            var response = await _licenseClient.CreateLicenseAssignmentAsync(request);
+            return response;
         }
 
         public async Task<GrpcOrganizationSubscriptionOrderDetail> GetOrganizationSubscriptionByIdAsync(int id)

@@ -8,6 +8,8 @@ receivers:
 
 processors:
   batch:
+    timeout: 1s
+    send_batch_size: 1024
 
 exporters:
   debug:
@@ -23,17 +25,33 @@ exporters:
     endpoint: ${env:PROMETHEUS_ENDPOINT}
     tls:
         insecure: true
+  otlp/tempo:
+    endpoint: ${env:TEMPO_ENDPOINT_GRPC}
+    tls:
+      insecure: true
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 30s
+      max_elapsed_time: 300s
+    sending_queue:
+      enabled: true
+      queue_size: 1000
+      num_consumers: 10
   
 service:
   pipelines:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [otlp/aspire]
+      exporters:
+        - otlp/aspire
+        - otlp/tempo
     logs:
       receivers: [otlp]
       processors: [batch]
-      exporters: [otlp/aspire]
+      exporters:
+        - otlp/aspire
     metrics:
       receivers: [otlp]
       processors: [batch]
