@@ -245,14 +245,16 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomStatisti
             // Lấy điểm quiz
             var quizScores = enrollment.LessonProgress
                 .SelectMany(lp => lp.SectionProgress)
-                .Where(sp => sp.StudentQuiz != null && sp.StudentQuiz.Status != StudentQuizStatus.Assigned)
+                .Where(sp => sp.StudentQuiz != null 
+                && sp.StudentQuiz.Status != StudentQuizStatus.Assigned && sp.StudentQuiz.Status != StudentQuizStatus.InProgress)
                 .Select(sp => sp.StudentQuiz?.FinalScore ?? 0)
                 .ToList();
 
             // Lấy điểm assignment
             var assignmentScores = enrollment.LessonProgress
                 .SelectMany(lp => lp.SectionProgress)
-                .Where(sp => sp.StudentAssignment != null && sp.StudentAssignment.Status != StudentAssignmentStatus.Assigned)
+                .Where(sp => sp.StudentAssignment != null 
+                && sp.StudentAssignment.Status != StudentAssignmentStatus.Assigned && sp.StudentAssignment.Status != StudentAssignmentStatus.Submitted)
                 .Select(sp => sp.StudentAssignment?.FinalScore ?? 0)
                 .ToList();
 

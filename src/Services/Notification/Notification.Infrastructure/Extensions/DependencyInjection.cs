@@ -37,7 +37,6 @@ namespace Notification.Infrastructure.Extensions
             services.AddScoped<INotificationUnitOfWork, NotificationUnitOfWork>();
 
             services.AddScoped<IFileReader, FileReader>();
-            services.AddScoped<NotificationDbContextSeed>();
 
             services.AddScoped<INotificationRepository, NotificationRepository>();
             services.AddScoped<IDeviceRepository, DeviceRepository>();
