@@ -39,11 +39,11 @@ namespace Notification.API.Consumers
             var request = context.Message;
             var command = new CreateNotificationCommand
             {
-                Title = "Course Completed!",
+                Title = "Hoàn thành khóa học!",
                 UserId = request.StudentId,
                 Message =
-                    $"Congratulations! You've successfully completed the course **{request.CourseTitle}**. \n"
-                    + $"Take a moment to celebrate your achievement and explore what's next on your learning path.",
+                    $"Chúc mừng bạn! Bạn đã hoàn thành khóa học **{request.CourseTitle}** thành công. \n"
+                    + $"Bạn có thể xem chứng chỉ và khám phá những nội dung tiếp theo trong lộ trình học tập của bạn.",
                 ClickUrl = $"/resource/course/{request.CourseId}",
             };
 

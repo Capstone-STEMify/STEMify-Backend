@@ -109,7 +109,8 @@ namespace Order.Application.Queries.OrganizationCurriculums.GetOrganizationCurri
                         {
                             SubscriptionId = x.Subscription.Id,
                             StartDate = x.Subscription.StartDate.ToString("o"),
-                            EndDate = x.Subscription.EndDate.ToString("o")
+                            EndDate = x.Subscription.EndDate.ToString("o"),
+                            PlanName = x.Subscription.PlanName ?? "Stemify Pro",
                         })
                     );
 
