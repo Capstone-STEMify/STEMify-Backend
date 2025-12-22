@@ -49,20 +49,21 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
 
         try
         {
-            var (userIds, totalUniqueUsers) = await _organizationUserRepository.GetDistinctUserIdsByOrganizationAsync(
+            // Fetch all distinct user ids first so filters can be applied before paging
+            var (allUserIds, totalDistinctUsers) = await _organizationUserRepository.GetDistinctUserIdsByOrganizationAsync(
                 request.OrganizationId,
                 request.ActiveOnly,
-                request.PageNumber,
-                request.PageSize,
+                pageNumber: 1,
+                pageSize: int.MaxValue,
                 cancellationToken);
 
             _logger.LogInformation(
                 "Retrieved {UserCount} distinct user IDs for organization {OrganizationId}. Total unique users: {TotalUniqueUsers}",
-                userIds.Count,
+                allUserIds.Count,
                 request.OrganizationId,
-                totalUniqueUsers);
+                totalDistinctUsers);
 
-            if (userIds.Count == 0)
+            if (allUserIds.Count == 0)
             {
                 _logger.LogInformation(
                     "No users found for organization {OrganizationId} with ActiveOnly={ActiveOnly}. Returning empty result.",
@@ -70,21 +71,21 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                     request.ActiveOnly);
                 return new PagedResult<OrganizationUserGroupedDto>(
                     Enumerable.Empty<OrganizationUserGroupedDto>(),
-                    totalUniqueUsers,
+                    0,
                     request.PageNumber,
                     request.PageSize);
             }
 
             var organizationUsers = await _organizationUserRepository.GetSubscriptionsForUsersAsync(
                 request.OrganizationId,
-                userIds,
+                allUserIds,
                 request.ActiveOnly,
                 cancellationToken);
 
             _logger.LogInformation(
                 "Retrieved {OrgUserCount} organization users for {UserCount} users in organization {OrganizationId}",
                 organizationUsers.Count,
-                userIds.Count,
+                allUserIds.Count,
                 request.OrganizationId);
 
             if (!string.IsNullOrWhiteSpace(request.Role))
@@ -154,7 +155,7 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                 var groupId = request.GroupId.Value;
                 var beforeCount = organizationUsers.Count;
                 organizationUsers = organizationUsers
-                    .Where(ou => ou.GroupId == groupId)
+                    .Where(ou => groupId == 0 ? ou.GroupId == null : ou.GroupId == groupId)
                     .ToList();
 
                 _logger.LogInformation(
@@ -310,17 +311,23 @@ public class GetOrganizationUsersByOrganizationIdQueryHandler
                 .ThenBy(u => u.Email)
                 .ToList();
 
+            var filteredTotalUsers = groupedByUser.Count;
+            var pagedUsers = groupedByUser
+                .Skip((request.PageNumber - 1) * request.PageSize)
+                .Take(request.PageSize)
+                .ToList();
+
             _logger.LogInformation(
-                "Successfully processed query for organization {OrganizationId}. Returning {ResultCount} users (grouped), TotalUniqueUsers: {TotalUniqueUsers}, PageNumber: {PageNumber}, PageSize: {PageSize}",
+                "Successfully processed query for organization {OrganizationId}. Returning {ResultCount} users (grouped) after paging, FilteredTotalUsers: {FilteredTotalUsers}, PageNumber: {PageNumber}, PageSize: {PageSize}",
                 request.OrganizationId,
-                groupedByUser.Count,
-                totalUniqueUsers,
+                pagedUsers.Count,
+                filteredTotalUsers,
                 request.PageNumber,
                 request.PageSize);
 
             return new PagedResult<OrganizationUserGroupedDto>(
-                groupedByUser,
-                totalUniqueUsers,
+                pagedUsers,
+                filteredTotalUsers,
                 request.PageNumber,
                 request.PageSize);
         }
