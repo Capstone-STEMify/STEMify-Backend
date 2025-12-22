@@ -16,7 +16,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
         private readonly IGrpcCurriculumEnrollmentClient _curriculumEnrollmentClient;
         private readonly IGrpcCourseEnrollmentClient _courseEnrollmentClient;
         private readonly IGrpcCertificateClient _certificateClient;
-        private readonly ICurriculumCacheService _curriculumCacheService;
+        private readonly IGrpcCurriculumClient _curriculumClient;
         private readonly IGrpcQuizAttemptClient _grpcQuizAttemptClient;
         private readonly IGrpcAssignmentAttemptClient _assignmentAttemptClient;
 
@@ -24,7 +24,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
             IOrderUnitOfWork unitOfWork,
             IGrpcCurriculumEnrollmentClient curriculumEnrollmentClient,
             IGrpcCertificateClient certificateClient,
-            ICurriculumCacheService curriculumCacheService,
+            IGrpcCurriculumClient curriculumClient,
             IGrpcQuizAttemptClient grpcQuizAttemptClient,
             IGrpcCourseEnrollmentClient courseEnrollmentClient,
             IGrpcAssignmentAttemptClient assignmentAttemptClient,
@@ -34,7 +34,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
             _classroomClient = classroomClient;
             _curriculumEnrollmentClient = curriculumEnrollmentClient;
             _certificateClient = certificateClient;
-            _curriculumCacheService = curriculumCacheService;
+            _curriculumClient = curriculumClient;
             _grpcQuizAttemptClient = grpcQuizAttemptClient;
             _courseEnrollmentClient = courseEnrollmentClient;
             _assignmentAttemptClient = assignmentAttemptClient;
@@ -190,19 +190,19 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
                 );
 
             var totalStudents = licenseAssignments
-                .Where(x => x.LicenseType.ToString() == "Student" && x.Status.ToString() == "Active")
+                .Where(x => x.LicenseType.ToString() == "Student")
                 .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
 
             var totalTeachers = licenseAssignments
-                .Where(x => x.LicenseType.ToString() == "Teacher" && x.Status.ToString() == "Active")
+                .Where(x => x.LicenseType.ToString() == "Teacher")
                 .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
 
             var totalUsers = licenseAssignments
-                .Where(x => x.Status.ToString() == "Active")
+                //.Where(x => x.Status.ToString() == "Active")
                 .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
@@ -247,7 +247,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
                         {
                             PageNumber = 1,
                             PageSize = 1000,
-                            CurriculumEnrollmentId = enrollmentId
+                            CourseEnrollmentId = enrollmentId
                         };
 
                         var certificatesResponse = await _certificateClient.GetPagedCertificates(certificatesRequest);
@@ -311,13 +311,13 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
 
             foreach (var curriculumId in distinctCurriculumIds)
             {
-                var ordersContainingCurriculum = subscriptionOrders
-                    .Where(o => o.SubscriptionOrderCurriculums != null && o.SubscriptionOrderCurriculums.Any(sc => sc.CurriculumId == curriculumId))
-                    .ToList();
+                var curriculum = await _curriculumClient.GetCurriculumByIdAsync(
+                    curriculumId
+                );
 
                 var allEnrollmentsForCurriculum = new List<GrpcCourseEnrollmentModel>();
 
-                foreach (var order in ordersContainingCurriculum)
+                foreach (var course in curriculum.Courses)
                 {
                     var getClassroomsRequest = new GetClassroomsRequest
                     {
@@ -325,7 +325,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
                         PageSize = 1000,
                         FromDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(periodStart.ToUniversalTime()),
                         ToDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(periodEnd.ToUniversalTime()),
-                        OrganizationSubscriptionOrderId = order.Id
+                        CourseId = course.Id
                     };
 
                     var classroomsResponse = await _classroomClient.GetPagedClassrooms(getClassroomsRequest);
@@ -352,17 +352,10 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
                     ? (double)completedCount / allEnrollmentsForCurriculum.Count() * 100
                     : 0;
 
-                var curriculum = await _curriculumCacheService.GetCurriculumByIdAsync(
-                    curriculumId,
-                    cancellationToken
-                );
-
-                var titleFallback = ordersContainingCurriculum.FirstOrDefault()?.PlanName ?? string.Empty;
-
                 stats.Add(new CurriculumStatisticModel
                 {
                     Id = curriculumId,
-                    Title = curriculum?.Title ?? titleFallback,
+                    Title = curriculum?.Title ?? "Unknown",
                     ImageUrl = curriculum?.ImageUrl ?? string.Empty,
                     CourseCount = curriculum?.CourseCount ?? 0,
                     PassRate = passRate,
