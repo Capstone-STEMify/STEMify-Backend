@@ -52,7 +52,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             string code;
             string description;
 
-            var user = await _userClient.GetOrganizationUserByIdAsync(Guid.Parse(request.UserId), cancellationToken);
+            var user = await _userClient.GetUserByIdAsync(Guid.Parse(request.UserId));
             if (user == null)
                 throw new ArgumentException("User not found.");
 
@@ -106,7 +106,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
             var certificate = new Domain.Entities.Certificate
             {
                 UserId = Guid.Parse(request.UserId),
-                UserName = user.FullName,
+                UserName = user.Name,
                 Title = certificateName,
                 VerificationCode = verificationCode,
                 CertificateType = request.CertificateType,
@@ -159,7 +159,7 @@ namespace Classroom.Application.Features.Certificates.Commands.CreateCertificate
                 new CertificateCreatedEvent
                 {
                     StudentId = user.UserId,
-                    Name = user?.FullName ?? "Unknown Student",
+                    Name = user?.Name ?? "Unknown Student",
                     Email = user?.Email ?? string.Empty,
                     CertificateTitile = certificate.Title,
                     CertificateUrl = certificate.CertificateUrl,
