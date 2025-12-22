@@ -180,13 +180,20 @@ public class AccountController : Controller
         await HttpContext.SignOutAsync(IdentityConstants.TwoFactorUserIdScheme);
 
        
+        var isSecureRequest = Request.IsHttps ||
+                              string.Equals(
+                                  Request.Headers["X-Forwarded-Proto"],
+                                  "https",
+                                  StringComparison.OrdinalIgnoreCase);
+
         var cookieOptions = new CookieOptions
         {
             HttpOnly = true,
             SameSite = SameSiteMode.None,
-            Secure = Request.IsHttps,
+            Secure = true,
             Path = "/",
-            Expires = DateTimeOffset.UtcNow.AddYears(-1) 
+            Expires = DateTimeOffset.UtcNow.AddYears(-1),
+            Domain = isSecureRequest ? Request.Host.Host : null
         };
 
         Response.Cookies.Delete(".AspNetCore.Identity.Application", cookieOptions);

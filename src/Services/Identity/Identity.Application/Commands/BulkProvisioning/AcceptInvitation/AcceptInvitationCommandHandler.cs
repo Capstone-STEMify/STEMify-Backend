@@ -216,8 +216,8 @@ public class AcceptInvitationCommandHandler : IRequestHandler<AcceptInvitationCo
                 orgUser.Id, user.Id);
         }
 
-        // 10. Activate user (Pending -> Active) and confirm email
-        if (user.Status == UserStatus.Pending)
+        // 10. Activate user (if not already Active or Deleted)
+        if (user.Status != UserStatus.Active && user.Status != UserStatus.Deleted)
         {
             user.Activate();
         }
