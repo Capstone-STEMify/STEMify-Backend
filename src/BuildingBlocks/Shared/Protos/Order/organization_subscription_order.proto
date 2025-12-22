@@ -33,6 +33,13 @@ service GrpcOrganizationSubscriptionOrderService {
         };
     }
 
+    rpc CancelOrganizationSubscriptionOrder (CancelOrganizationSubscriptionOrderRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/api/organization-subscription-orders/{id}/cancel"
+            body: "*"
+        };
+    }
+
     rpc GetOrganizationSubscriptionOrderById (GetOrganizationSubscriptionOrderRequest) returns (GrpcOrganizationSubscriptionOrderDetail) {
         option (google.api.http) = {
             get: "/api/organization-subscription-orders/{id}"
@@ -77,6 +84,10 @@ message UpdateOrganizationSubscriptionOrderRequest {
 }
 
 message DeleteOrganizationSubscriptionOrderRequest {
+    int32 id = 1;
+}
+
+message CancelOrganizationSubscriptionOrderRequest {
     int32 id = 1;
 }
 

@@ -1,6 +1,7 @@
 ﻿using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using MediatR;
+using Order.Application.Commands.OrganizationSubscriptionOrders.CancelOrganizationSubscriptionOrder;
 using Order.Application.Commands.OrganizationSubscriptionOrders.CreateOrganizationSubscriptionOrder;
 using Order.Application.Commands.OrganizationSubscriptionOrders.DeleteOrganizationSubscriptionOrder;
 using Order.Application.Commands.OrganizationSubscriptionOrders.UpdateOrganizationSubscriptionOrder;
@@ -66,6 +67,20 @@ namespace Order.API.Services
             var result = await _mediator.Send(query);
 
             return result;
+        }
+
+        public override async Task<Empty> CancelOrganizationSubscriptionOrder(
+            CancelOrganizationSubscriptionOrderRequest request,
+            ServerCallContext context
+        )
+        {
+            var command = new CancelOrganizationSubscriptionOrderCommand
+            {
+                Id = request.Id
+            };
+            await _mediator.Send(command);
+
+            return new Empty();
         }
 
         public override async Task<GrpcOrganizationSubscriptionOrderDetail> UpdateOrganizationSubscriptionOrder(
