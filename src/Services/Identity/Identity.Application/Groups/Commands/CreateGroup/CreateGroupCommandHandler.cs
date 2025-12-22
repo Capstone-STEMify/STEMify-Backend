@@ -1,4 +1,4 @@
-using Identity.Application.Common.Interfaces;
+﻿using Identity.Application.Common.Interfaces;
 using Identity.Application.Common.Interfaces.Repositories;
 using Identity.Application.Groups.Dtos;
 using Identity.Domain.Entities;
@@ -41,7 +41,7 @@ public class CreateGroupCommandHandler : IRequestHandler<CreateGroupCommand, Gro
                 cancellationToken: cancellationToken);
 
             if (!isCodeUnique)
-                throw new InvalidOperationException($"Group code '{request.Code}' already exists in this organization");
+                throw new InvalidOperationException($"Mã nhóm '{request.Code}' đã tồn tại trong tổ chức");
         }
 
         var group = Group.CreateWithCode(
