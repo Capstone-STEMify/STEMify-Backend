@@ -523,7 +523,7 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                 EnrollmentGrowth = CalculatePercentageChange(current.TotalEnrollments, previous.TotalEnrollments),
                 StudentGrowth = CalculatePercentageChange(current.TotalStudents, previous.TotalStudents),
                 RevenueGrowth = CalculatePercentageChange((int)current.TotalRevenue, (int)previous.TotalRevenue),
-                OrganizationGrowth = 0 // Organizations don't change per period, need different calculation
+                OrganizationGrowth = CalculatePercentageChange(current.TotalOrganizations, previous.TotalOrganizations)
             };
         }
 
