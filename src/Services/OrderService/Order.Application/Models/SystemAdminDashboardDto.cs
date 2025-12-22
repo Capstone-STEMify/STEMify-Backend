@@ -9,6 +9,7 @@ namespace Order.Application.Models
         public int TotalTeachers { get; set; }
         public int TotalClassrooms { get; set; }
         public int TotalCertificates { get; set; }
+        public int TotalOrganizations { get; set; }
         public double OverallPassRate { get; set; }
         public SystemAdminSubscriptionStats SubscriptionStats { get; set; }
         public SystemAdminEnrollmentStats EnrollmentStats { get; set; }

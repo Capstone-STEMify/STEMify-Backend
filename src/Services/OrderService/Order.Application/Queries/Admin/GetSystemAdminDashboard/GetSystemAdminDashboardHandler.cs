@@ -117,6 +117,11 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                     predicate: x => x.StartDate >= startOffset && x.StartDate < endOffset,
                     cancellationToken: cancellationToken);
 
+            var organizations = await _unitOfWork.Organizations
+                .FindAsync(
+                    predicate: x => x.CreatedDate >= startOffset && x.CreatedDate < endOffset,
+                    cancellationToken: cancellationToken);
+
             var subscriptionOrderIds = subscriptionOrders.Select(x => x.Id).ToList();
 
             // Get license assignments
@@ -210,6 +215,7 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                 TotalTeachers = totalTeachers,
                 TotalClassrooms = allClassrooms.Count,
                 TotalCertificates = allCertificates.Count,
+                TotalOrganizations = organizations.Count,
                 OverallPassRate = passRate,
                 SubscriptionStats = subscriptionStats,
                 EnrollmentStats = enrollmentStats,
