@@ -136,13 +136,13 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                     cancellationToken: cancellationToken);
 
             var totalStudents = licenseAssignments
-                .Where(x => x.LicenseType.ToString() == "Student" && x.Status.ToString() == "Active")
+                .Where(x => x.LicenseType.ToString() == "Student")
                 .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
 
             var totalTeachers = licenseAssignments
-                .Where(x => x.LicenseType.ToString() == "Teacher" && x.Status.ToString() == "Active")
+                .Where(x => x.LicenseType.ToString() == "Teacher")
                 .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
