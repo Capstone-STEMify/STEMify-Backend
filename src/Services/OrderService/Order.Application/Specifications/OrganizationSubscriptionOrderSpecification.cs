@@ -1,5 +1,4 @@
-﻿using System;
-using Ardalis.Specification;
+﻿using Ardalis.Specification;
 using Order.Domain.Entities;
 using Order.Domain.Enums;
 
@@ -73,6 +72,16 @@ namespace Order.Application.Specifications
         {
             Query
                 .Where(o => o.OrganizationId == organizationId && o.Status == status)
+                .Include(o => o.SubscriptionOrderCurriculums);
+        }
+    }
+
+    public class OrganizationSubscriptionOrdersWithCurriculumsSpec : Specification<OrganizationSubscriptionOrder>
+    {
+        public OrganizationSubscriptionOrdersWithCurriculumsSpec(int organizationId, DateTimeOffset start, DateTimeOffset end)
+        {
+            Query
+                .Where(o => o.OrganizationId == organizationId && o.CreatedDate >= start && o.CreatedDate < end)
                 .Include(o => o.SubscriptionOrderCurriculums);
         }
     }
