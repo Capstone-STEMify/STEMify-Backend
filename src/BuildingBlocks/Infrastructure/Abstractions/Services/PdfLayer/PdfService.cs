@@ -1,14 +1,12 @@
 ﻿using Contracts.Abstractions.Services;
 using Microsoft.Extensions.Configuration;
-using System;
-using System.Threading.Tasks;
 
 namespace Infrastructure.Abstractions.Services.PdfLayer
 {
     public class PdfService(HttpClient httpClient, IConfiguration configuration) : IPdfService
     {
         private readonly HttpClient _httpClient = httpClient;
-        private readonly string _apiKey = configuration["Pdflayer:ApiKey"] ?? throw new ArgumentNullException("pdflayer:ApiKey");
+        private readonly string _apiKey = configuration["Pdflayer:ApiKey"] ?? throw new ArgumentNullException("Pdflayer:ApiKey");
 
         public async Task<byte[]> ConvertHtmlToPdfAsync(string htmlContent)
         {
