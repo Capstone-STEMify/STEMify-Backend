@@ -39,7 +39,7 @@ namespace Classroom.Application.Features.Certificates.Queries.GetCertificateById
                 throw new NotFoundException($"Certificate with ID {request.Id} not found.");
             }
 
-            var student = await _userClient.GetOrganizationUserByIdAsync(certificate.UserId, cancellationToken);
+            var student = await _userClient.GetUserByIdAsync(certificate.UserId);
             if (student == null)
                 throw new ArgumentException("Student not found.");
 
