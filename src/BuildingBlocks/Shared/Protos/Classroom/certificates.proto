@@ -22,7 +22,7 @@ service GrpcCertificate {
 //    };
 //  }
 
-  rpc GetCertificateById (GetCertificateRequest) returns (GrpcCertificateResponse) {
+  rpc GetCertificateById (GetCertificateRequest) returns (GrpcCertificateDetail) {
     option (google.api.http) = {
       get: "/api/certificates/{id}"
     };
@@ -89,6 +89,21 @@ message GrpcCertificateModel {
   google.protobuf.StringValue userName = 9;
   google.protobuf.StringValue title = 10;
   google.protobuf.Timestamp completedAt = 11;
+}
+
+message GrpcCertificateDetail {
+  int32 id = 1;
+  string userId = 2;
+  google.protobuf.Int32Value courseEnrollmentId = 3;
+  google.protobuf.Int32Value curriculumEnrollmentId = 4;
+  string certificateType = 5;
+  google.protobuf.Timestamp issueDate = 6;
+  string verificationCode = 7;
+  string certificateUrl = 8;
+  google.protobuf.StringValue userName = 9;
+  google.protobuf.StringValue title = 10;
+  google.protobuf.Timestamp completedAt = 11;
+  repeated string lessons = 12;
 }
 
 enum CertificateType {

@@ -10,21 +10,21 @@ using Shared.Protos.Classroom;
 namespace Classroom.Application.Features.Certificates.Queries.GetCertificateById
 {
     public class GetCertificateByIdQueryHandler
-        : IRequestHandler<GetCertificateByIdQuery, GrpcCertificateResponse>
+        : IRequestHandler<GetCertificateByIdQuery, GrpcCertificateDetail>
     {
         private readonly IClassroomUnitOfWork _unitOfWork;
-        private readonly IGrpcUserClient _userClient;
+        private readonly IGrpcCourseClient _courseClient;
 
         public GetCertificateByIdQueryHandler(
             IClassroomUnitOfWork unitOfWork,
-            IGrpcUserClient userClient
+            IGrpcCourseClient courseClient
         )
         {
-            _userClient = userClient ?? throw new ArgumentNullException(nameof(userClient));
+            _courseClient = courseClient ?? throw new ArgumentNullException(nameof(courseClient));
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         }
 
-        public async Task<GrpcCertificateResponse> Handle(
+        public async Task<GrpcCertificateDetail> Handle(
             GetCertificateByIdQuery request,
             CancellationToken cancellationToken
         )
@@ -39,11 +39,8 @@ namespace Classroom.Application.Features.Certificates.Queries.GetCertificateById
                 throw new NotFoundException($"Certificate with ID {request.Id} not found.");
             }
 
-            var student = await _userClient.GetUserByIdAsync(certificate.UserId);
-            if (student == null)
-                throw new ArgumentException("Student not found.");
-
             DateTimeOffset? completedAt = null;
+            List<string> lessonTitles = new();
             if (certificate.CourseEnrollmentId != null)
             {
                 var courseEnrollmentByIdSpecification = new GetCourseEnrollmentByIdSpecification(certificate.CourseEnrollmentId.Value);
@@ -51,6 +48,12 @@ namespace Classroom.Application.Features.Certificates.Queries.GetCertificateById
                     courseEnrollmentByIdSpecification,
                     cancellationToken
                 );
+                if (courseEnrollment == null)
+                {
+                    throw new NotFoundException($"Course Enrollment with ID {certificate.CourseEnrollmentId.Value} not found.");
+                }
+                var course = await _courseClient.GetCourseByIdAsync(courseEnrollment.CourseId);
+                lessonTitles = course.Lessons.Select(lesson => lesson.Title).ToList();
                 completedAt = courseEnrollment?.CompletedAt;
             }
             else if (certificate.CurriculumEnrollmentId != null)
@@ -63,26 +66,24 @@ namespace Classroom.Application.Features.Certificates.Queries.GetCertificateById
                 completedAt = curriculumEnrollment?.CompletedAt;
             }
 
-            return new GrpcCertificateResponse
+            return new GrpcCertificateDetail()
             {
-                Certificate = new GrpcCertificateModel()
-                {
-                    Id = certificate.Id,
-                    UserId = certificate.UserId.ToString(),
-                    CourseEnrollmentId = certificate.CourseEnrollmentId,
-                    CurriculumEnrollmentId = certificate.CurriculumEnrollmentId,
-                    CertificateType = certificate.CertificateType.ToString(),
-                    IssueDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
+                Id = certificate.Id,
+                UserId = certificate.UserId.ToString(),
+                CourseEnrollmentId = certificate.CourseEnrollmentId,
+                CurriculumEnrollmentId = certificate.CurriculumEnrollmentId,
+                CertificateType = certificate.CertificateType.ToString(),
+                IssueDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(
                         certificate.IssueDate
                     ),
-                    VerificationCode = certificate.VerificationCode,
-                    CertificateUrl = certificate.CertificateUrl,
-                    UserName = certificate.UserName,
-                    Title = certificate.Title,
-                    CompletedAt = completedAt.HasValue
+                VerificationCode = certificate.VerificationCode,
+                CertificateUrl = certificate.CertificateUrl,
+                UserName = certificate.UserName,
+                Title = certificate.Title,
+                Lessons = { lessonTitles },
+                CompletedAt = completedAt.HasValue
                         ? Google.Protobuf.WellKnownTypes.Timestamp.FromDateTimeOffset(completedAt.Value)
                         : null,
-                }
             };
         }
     }
