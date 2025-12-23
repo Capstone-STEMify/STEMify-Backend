@@ -59,11 +59,25 @@ class JITContextBuilder:
                     return bundle
 
         candidates = await self.gatherer.gather(query=query, user_id=user_id, top_k=top_k)
+        logger.info(f"[JITContextBuilder] Gathered {len(candidates)} candidates")
+        
         selected = self.selector.select(candidates)
+        logger.info(f"[JITContextBuilder] Selected {len(selected)} items after selection")
+        
         structured = self.structurer.structure(selected)
+        logger.info(
+            f"[JITContextBuilder] Structured: memory={len(structured.get('memory', []))}, "
+            f"retrieval={len(structured.get('retrieval', []))}, other={len(structured.get('other', []))}"
+        )
+        
         compressed = self.compressor.compress(structured)
+        logger.info(
+            f"[JITContextBuilder] Compressed: memory={len(compressed.get('memory', []))}, "
+            f"retrieval={len(compressed.get('retrieval', []))}, other={len(compressed.get('other', []))}"
+        )
 
         total_tokens = self._estimate_tokens(compressed)
+        logger.info(f"[JITContextBuilder] Estimated {total_tokens} tokens")
 
         notes = None
         if total_tokens > self.token_budget:

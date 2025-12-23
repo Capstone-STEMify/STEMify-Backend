@@ -9,6 +9,7 @@ from app.core.snapshot.classroom_snapshot_store import (
     ClassroomSnapshotStore,
     ClassroomSnapshotUpdater,
 )
+from app.core.rag.ingestion_service import IngestionService
 
 
 logger = logging.getLogger(__name__)
@@ -27,9 +28,11 @@ class ClassroomSnapshotEventHandler:
         self,
         snapshot_store: ClassroomSnapshotStore,
         snapshot_updater: ClassroomSnapshotUpdater,
+        ingestion_service: Optional[IngestionService] = None,
     ) -> None:
         self._snapshot_store = snapshot_store
         self._snapshot_updater = snapshot_updater
+        self._ingestion_service = ingestion_service
 
     async def handle_event(self, event: ClassroomEvent) -> None:
         try:
@@ -76,6 +79,18 @@ class ClassroomSnapshotEventHandler:
                 analysis_period_days=analysis_period_days,
                 force_full_refresh=force_full_refresh,
             )
+            if self._ingestion_service:
+                try:
+                    await self._ingestion_service.schedule_ingestion(
+                        classroom_id=classroom_id,
+                        force=False,
+                    )
+                except Exception as ingestion_error:
+                    logger.warning(
+                        f"[ClassroomSnapshotEventHandler] Failed to schedule ingestion for "
+                        f"classroom {classroom_id}: {ingestion_error}",
+                        exc_info=True
+                    )
         except Exception as exc:
             logger.exception(
                 "[ClassroomSnapshotEventHandler] Failed to handle event",

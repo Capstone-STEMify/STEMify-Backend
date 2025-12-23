@@ -66,16 +66,13 @@ class DeepSeekProvider(BaseLLMProvider):
                 for msg in messages
             ]
 
-            # Log request data before API call
             temperature = kwargs.get("temperature", self.temperature)
             max_tokens = kwargs.get("max_tokens", self.max_tokens)
             
-            # Prepare messages summary for logging (full content, no truncate)
             messages_summary = []
             for msg in deepseek_messages:
                 role = msg.get("role", "unknown")
                 content = msg.get("content", "")
-                # Log full content without truncation
                 messages_summary.append(f"{role}: {content} (length={len(content)})")
             
             other_params = {k: v for k, v in kwargs.items() if k not in ["temperature", "max_tokens"]}

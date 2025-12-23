@@ -234,6 +234,12 @@ class GrpcClassroomRepository(ClassroomRepository):
                 enrollment_type = None
                 if enrollment_proto.HasField("enrollment_type") and enrollment_proto.enrollment_type.value:
                     enrollment_type = enrollment_proto.enrollment_type.value
+                try:
+                    if enrollment_proto.HasField("course_id") and enrollment_proto.course_id.value:
+                        enrollment_data["course_id"] = enrollment_proto.course_id.value
+                except ValueError:
+                    if hasattr(enrollment_proto, "course_id") and enrollment_proto.course_id:
+                        enrollment_data["course_id"] = enrollment_proto.course_id
                 
                 if enrollment_proto.HasField("curriculum_name") and enrollment_proto.curriculum_name.value:
                     enrollment_data["curriculum_name"] = enrollment_proto.curriculum_name.value
@@ -248,6 +254,12 @@ class GrpcClassroomRepository(ClassroomRepository):
                 "student_id": quiz_proto.student_id,
                 "final_score": quiz_proto.final_score,
             }
+            try:
+                if quiz_proto.HasField("quiz_id") and quiz_proto.quiz_id.value:
+                    quiz_data["quiz_id"] = quiz_proto.quiz_id.value
+            except ValueError:
+                if hasattr(quiz_proto, "quiz_id") and quiz_proto.quiz_id:
+                    quiz_data["quiz_id"] = quiz_proto.quiz_id
             if quiz_proto.quiz_title:
                 quiz_data["quiz_title"] = quiz_proto.quiz_title
             if quiz_proto.HasField("quiz_description") and quiz_proto.quiz_description.value:
@@ -394,12 +406,104 @@ class GrpcClassroomRepository(ClassroomRepository):
 
             classroom_data["topics_catalog"].append(topic_data)
 
+        classroom_data["student_progress_summaries"] = []
+        
+        if hasattr(snapshot_proto, "student_progress_summaries") and snapshot_proto.student_progress_summaries:
+            for summary_proto in snapshot_proto.student_progress_summaries:
+                summary_data = {
+                    "student_id": summary_proto.student_id,
+                    "assessment_completion_rate": summary_proto.assessment_completion_rate,
+                    "total_assessments": summary_proto.total_assessments,
+                    "completed_assessments": summary_proto.completed_assessments,
+                    "content_completion_rate": summary_proto.content_completion_rate,
+                    "total_sections": summary_proto.total_sections,
+                    "completed_sections": summary_proto.completed_sections,
+                }
+                classroom_data["student_progress_summaries"].append(summary_data)
+        else:
+            student_ids = set()
+            
+            for student_data in classroom_data["students"]:
+                student_ids.add(student_data["student_id"])
+            
+            for quiz_data in classroom_data["quizzes"]["student_quizzes"]:
+                if quiz_data.get("student_id"):
+                    student_ids.add(quiz_data["student_id"])
+            
+            for assignment_data in classroom_data["assignments"]["student_assignments"]:
+                if assignment_data.get("student_id"):
+                    student_ids.add(assignment_data["student_id"])
+            
+            for progress_data in classroom_data["progress"]["section_progress"]:
+                if progress_data.get("student_id"):
+                    student_ids.add(progress_data["student_id"])
+            
+            for engagement_data in classroom_data["time_metrics"]["engagement_metrics"]:
+                if engagement_data.get("student_id"):
+                    student_ids.add(engagement_data["student_id"])
+            
+            for student_id in student_ids:
+                student_quizzes_map = {
+                    quiz_data["id"]: quiz_data 
+                    for quiz_data in classroom_data["quizzes"]["student_quizzes"]
+                    if quiz_data["student_id"] == student_id
+                }
+                total_quizzes = set(student_quizzes_map.keys())
+                
+                completed_quizzes = set()
+                for attempt in classroom_data["quizzes"]["quiz_attempts"]:
+                    student_quiz_id = attempt.get("student_quiz_id")
+                    if student_quiz_id in student_quizzes_map:
+                        if attempt.get("status") == "Passed" or attempt.get("completed_at"):
+                            completed_quizzes.add(student_quiz_id)
+                
+                completed_assignments = 0
+                total_assignments = 0
+                for assignment_data in classroom_data["assignments"]["student_assignments"]:
+                    if assignment_data["student_id"] == student_id:
+                        total_assignments += 1
+                        if assignment_data.get("submission_count", 0) > 0:
+                            completed_assignments += 1
+                
+                total_assessments = len(total_quizzes) + total_assignments
+                completed_assessments = len(completed_quizzes) + completed_assignments
+                assessment_completion_rate = (
+                    completed_assessments / total_assessments 
+                    if total_assessments > 0 else 0.0
+                )
+                
+                # Count sections progress
+                total_sections = 0
+                completed_sections = 0
+                for progress_data in classroom_data["progress"]["section_progress"]:
+                    if progress_data["student_id"] == student_id:
+                        total_sections += 1
+                        if progress_data.get("status") == "Completed":
+                            completed_sections += 1
+                
+                content_completion_rate = (
+                    completed_sections / total_sections 
+                    if total_sections > 0 else 0.0
+                )
+                
+                summary_data = {
+                    "student_id": student_id,
+                    "assessment_completion_rate": assessment_completion_rate,
+                    "total_assessments": total_assessments,
+                    "completed_assessments": completed_assessments,
+                    "content_completion_rate": content_completion_rate,
+                    "total_sections": total_sections,
+                    "completed_sections": completed_sections,
+                }
+                classroom_data["student_progress_summaries"].append(summary_data)
+
         logger.info(
             "Mapped learning snapshot to classroom data format",
             extra={
                 "students_count": len(classroom_data["students"]),
                 "quizzes_count": len(classroom_data["quizzes"]["student_quizzes"]),
                 "assignments_count": len(classroom_data["assignments"]["student_assignments"]),
+                "progress_summaries_count": len(classroom_data["student_progress_summaries"]),
             }
         )
 

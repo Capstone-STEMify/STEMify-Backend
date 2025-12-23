@@ -59,7 +59,7 @@ OUTPUT FORMAT (valid JSON, no commentary):
 """
 
 
-def build_section_prompt(context_text: str) -> str:
+def build_section_prompt(context_text: str, lang: str = "vi") -> str:
     """
     Return LLM prompt for generating a new lesson section.
     
@@ -74,5 +74,16 @@ def build_section_prompt(context_text: str) -> str:
             template_str = None
     template = template_str or _get_default_section_prompt_template()
     
+    # Add language instruction to the prompt
+    lang_instruction = ""
+    if lang == "vi":
+        lang_instruction = "\n\nLANGUAGE REQUIREMENT:\nYou MUST respond in Vietnamese (Tiếng Việt). All text fields including title, description, and any other content MUST be in Vietnamese."
+    elif lang == "en":
+        lang_instruction = "\n\nLANGUAGE REQUIREMENT:\nYou MUST respond in English. All text fields including title, description, and any other content MUST be in English."
+    else:
+        lang_instruction = f"\n\nLANGUAGE REQUIREMENT:\nYou MUST respond in {lang}. All text fields including title, description, and any other content MUST be in {lang}."
+    
+    template_with_lang = template + lang_instruction
+    
     # Format template with context
-    return template.format(context_text=context_text)
+    return template_with_lang.format(context_text=context_text)

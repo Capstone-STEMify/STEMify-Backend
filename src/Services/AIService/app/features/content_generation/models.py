@@ -15,11 +15,13 @@ class LessonSectionRequest(BaseModel):
 
     lesson_id: Optional[str] = Field(
         default=None,
-        description="Identifier of the lesson to extend. None falls back to mock repository.",
-    )
+         )
     force_mock: bool = Field(
         default=False,
-        description="Force using mock repository regardless of lesson_id (useful for testing).",
+       )
+    lang: Optional[str] = Field(
+        default="vi",
+        description="Language code for the response (e.g., 'vi' for Vietnamese, 'en' for English).",
     )
 
 

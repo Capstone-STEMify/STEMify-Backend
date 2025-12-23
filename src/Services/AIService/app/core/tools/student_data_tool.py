@@ -76,6 +76,19 @@ class StudentDataTool(Tool):
         if not student:
             return json.dumps({"error": "Student not found"})
 
+        progress_summaries = data.get("student_progress_summaries", []) or data.get(
+            "studentProgressSummaries", []
+        )
+        progress_summary = next(
+            (
+                s
+                for s in progress_summaries
+                if s.get("student_id") == student_id
+                or s.get("studentId") == student_id
+            ),
+            None,
+        )
+
         # Normalize key metrics for analysis
         overview = {
             "student_id": student_id,
@@ -87,6 +100,28 @@ class StudentDataTool(Tool):
             "engagement_score": student.get("engagement_score"),
             "last_active_at": student.get("last_active_at"),
         }
+
+        if progress_summary:
+            overview["assessment_completion_rate"] = (
+                progress_summary.get("assessment_completion_rate")
+                or progress_summary.get("assessmentCompletionRate")
+            )
+            overview["content_completion_rate"] = (
+                progress_summary.get("content_completion_rate")
+                or progress_summary.get("contentCompletionRate")
+            )
+            overview["total_assessments"] = progress_summary.get(
+                "total_assessments"
+            ) or progress_summary.get("totalAssessments")
+            overview["completed_assessments"] = progress_summary.get(
+                "completed_assessments"
+            ) or progress_summary.get("completedAssessments")
+            overview["total_sections"] = progress_summary.get("total_sections") or progress_summary.get(
+                "totalSections"
+            )
+            overview["completed_sections"] = progress_summary.get(
+                "completed_sections"
+            ) or progress_summary.get("completedSections")
         return json.dumps(overview)
 
     async def _class_overview(self, parameters: Dict[str, Any]) -> str:
@@ -108,16 +143,52 @@ class StudentDataTool(Tool):
         if count == 0:
             return json.dumps({"classroom_id": classroom_id, "student_count": 0})
 
-        # Aggregate simple stats
-        avg_completion = sum(s.get("completion_rate", 0.0) for s in students) / count
-        avg_score = sum(s.get("average_score", 0.0) for s in students) / count
+        progress_summaries = data.get("student_progress_summaries", []) or data.get(
+            "studentProgressSummaries", []
+        )
 
-        overview = {
-            "classroom_id": classroom_id,
-            "student_count": count,
-            "average_completion_rate": round(avg_completion, 2),
-            "average_score": round(avg_score, 2),
-        }
+        if progress_summaries:
+            assessment_rates = []
+            content_rates = []
+            for s in progress_summaries:
+                ar = s.get("assessment_completion_rate") or s.get(
+                    "assessmentCompletionRate"
+                )
+                cr = s.get("content_completion_rate") or s.get(
+                    "contentCompletionRate"
+                )
+                if ar is not None:
+                    assessment_rates.append(float(ar))
+                if cr is not None:
+                    content_rates.append(float(cr))
+
+            avg_assessment = (
+                sum(assessment_rates) / len(assessment_rates) if assessment_rates else 0.0
+            )
+            avg_content = (
+                sum(content_rates) / len(content_rates) if content_rates else 0.0
+            )
+            avg_score = sum(s.get("average_score", 0.0) for s in students) / count
+
+            overview = {
+                "classroom_id": classroom_id,
+                "student_count": count,
+                "average_assessment_completion_rate": round(avg_assessment, 3),
+                "average_content_completion_rate": round(avg_content, 3),
+                "average_score": round(avg_score, 2),
+            }
+        else:
+            avg_completion = sum(
+                s.get("completion_rate", 0.0) for s in students
+            ) / count
+            avg_score = sum(s.get("average_score", 0.0) for s in students) / count
+
+            overview = {
+                "classroom_id": classroom_id,
+                "student_count": count,
+                "average_completion_rate": round(avg_completion, 2),
+                "average_score": round(avg_score, 2),
+            }
         return json.dumps(overview)
 
     async def _detailed_data(self, parameters: Dict[str, Any]) -> str:
@@ -164,8 +235,15 @@ class StudentDataTool(Tool):
             if not student_quizzes:
                 student_quizzes = data.get("studentQuizzes", []) or data.get("student_quizzes", [])
 
+        progress_summaries = (
+            data.get("student_progress_summaries") 
+            or data.get("studentProgressSummaries")
+            or []
+        )
+
         detailed = {
             "classroom_id": classroom_id,
+            "student_progress_summaries": progress_summaries,
             "quizAttempts": quiz_attempts,
             "studentAssignments": student_assignments,
             "sectionProgress": section_progress,
