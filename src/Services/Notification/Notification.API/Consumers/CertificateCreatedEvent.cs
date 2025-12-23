@@ -38,7 +38,7 @@ namespace Notification.API.Consumers
                 Title = "Chứng chỉ mới đã sẵn sàng",
                 UserId = request.StudentId,
                 Message = $"Chúc mừng {request.Name}! Chứng chỉ '{request.CertificateTitile}' của bạn đã sẵn sàng.",
-                ClickUrl = $"/verify/{request.Code}",
+                ClickUrl = $"vi/certificate",
             };
 
             await _mediator.Send(command);
