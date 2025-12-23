@@ -209,26 +209,6 @@ class TeacherService:
         if classroom_id:
             try:
                 if self.classroom_snapshot_updater and self.classroom_snapshot_store:
-                    # #region agent log
-                    import json
-                    debug_log_path = r"d:\8_LASTCHANGE\STEMify-Backend\.cursor\debug.log"
-                    try:
-                        with open(debug_log_path, "a", encoding="utf-8") as f:
-                            f.write(json.dumps({
-                                "sessionId": "debug-session",
-                                "runId": "run1",
-                                "hypothesisId": "FLOW",
-                                "location": "service.py:analyze_student:GET_SNAPSHOT",
-                                "message": "Getting classroom snapshot",
-                                "data": {
-                                    "classroom_id": classroom_id,
-                                    "analysis_period_days": analysis_period_days
-                                },
-                                "timestamp": int(__import__("time").time() * 1000)
-                            }) + "\n")
-                    except: pass
-                    # #endregion
-                    
                     snapshot = await self.classroom_snapshot_updater.get_or_refresh_snapshot(
                         classroom_id=classroom_id,
                         student_id=None,  
@@ -236,26 +216,6 @@ class TeacherService:
                         force_full_refresh=False,  
                     )
                     classroom_data = snapshot.data if snapshot else None
-                    
-                    # #region agent log
-                    try:
-                        with open(debug_log_path, "a", encoding="utf-8") as f:
-                            f.write(json.dumps({
-                                "sessionId": "debug-session",
-                                "runId": "run1",
-                                "hypothesisId": "FLOW",
-                                "location": "service.py:analyze_student:SNAPSHOT_RECEIVED",
-                                "message": "Classroom snapshot received",
-                                "data": {
-                                    "has_snapshot": snapshot is not None,
-                                    "has_classroom_data": classroom_data is not None,
-                                    "classroom_data_keys": list(classroom_data.keys())[:15] if classroom_data else [],
-                                    "students_count": len(classroom_data.get("students", [])) if classroom_data else 0
-                                },
-                                "timestamp": int(__import__("time").time() * 1000)
-                            }) + "\n")
-                    except: pass
-                    # #endregion
             except Exception as e:
                 logger.warning(
                     "[TeacherService] Failed to pre-load classroom data: %s", e
@@ -613,6 +573,8 @@ class TeacherService:
             student_data: Dict[str, Any],
             use_overview_text: bool = False
         ) -> StudentOverview:
+            from datetime import datetime, timezone
+            
             completion_rate = _safe_float(student_data.get("completion_rate", 0.0))
             average_score = _safe_float(student_data.get("average_score", 0.0))
             engagement_score = _safe_float(
@@ -624,15 +586,44 @@ class TeacherService:
                 completion_rate * 100.0 if completion_rate > 0.0 else average_score
             )
 
-            # Simple status classification aligned with recommendations behavior
-            if progress_percent < 50.0 or engagement_score < 0.3:
-                current_status = "AtRisk"
-            elif progress_percent < 70.0:
-                current_status = "NeedsSupport"
-            elif progress_percent < 90.0:
-                current_status = "Good"
+            # Calculate days enrolled if joined_at is available
+            days_enrolled = None
+            joined_at_str = student_data.get("joined_at")
+            if joined_at_str:
+                try:
+                    if isinstance(joined_at_str, str):
+                        if joined_at_str.endswith("Z"):
+                            joined_at = datetime.fromisoformat(joined_at_str.replace("Z", "+00:00"))
+                        else:
+                            joined_at = datetime.fromisoformat(joined_at_str)
+                        if joined_at.tzinfo is None:
+                            joined_at = joined_at.replace(tzinfo=timezone.utc)
+                        days_enrolled = (datetime.now(timezone.utc) - joined_at).days
+                except Exception:
+                    pass
+            
+            is_new_student = days_enrolled is not None and days_enrolled < 7
+            
+            if is_new_student:
+                if (engagement_score < 0.1 and progress_percent < 5.0) or \
+                   (average_score > 0 and average_score < 30.0 and progress_percent < 10.0):
+                    current_status = "AtRisk"
+                elif progress_percent < 30.0:
+                    current_status = "NeedsSupport"
+                elif progress_percent < 60.0:
+                    current_status = "Good"
+                else:
+                    current_status = "Excellent"
             else:
-                current_status = "Excellent"
+                # For established students, use original thresholds
+                if progress_percent < 50.0 or engagement_score < 0.3:
+                    current_status = "AtRisk"
+                elif progress_percent < 70.0:
+                    current_status = "NeedsSupport"
+                elif progress_percent < 90.0:
+                    current_status = "Good"
+                else:
+                    current_status = "Excellent"
 
             status_text = (
                 f"Học sinh hiện đạt khoảng {progress_percent:.1f}% tiến độ, "
@@ -677,11 +668,22 @@ class TeacherService:
                 if student_info:
                     student_name = student_info.get("student_name") or student_info.get("studentName")
             
+            joined_at = None
+            if classroom_data:
+                all_students = classroom_data.get("students", [])
+                student_info = next(
+                    (s for s in all_students if str(s.get("student_id", "") or s.get("studentId", "")) == sid),
+                    None
+                )
+                if student_info:
+                    joined_at = student_info.get("joined_at") or student_info.get("joinedAt")
+            
             student_data = {
                 "completion_rate": student_overview.get("completion_rate", 0.0),
                 "average_score": student_overview.get("average_score", 0.0),
                 "engagement_score": student_overview.get("engagement_score"),
                 "student_name": student_name,
+                "joined_at": joined_at,  # Include enrollment date
             }
             students.append(_create_student_overview(sid, student_data, use_overview_text=True))
         elif classroom_data:
@@ -738,6 +740,7 @@ class TeacherService:
                         "completion_rate": completion_rate,
                         "average_score": average_score,
                         "engagement_score": engagement_score,
+                        "joined_at": student.get("joined_at") or student.get("joinedAt"),  # Include enrollment date
                     }
                     
                     students.append(_create_student_overview(sid, student_data, use_overview_text=False))
