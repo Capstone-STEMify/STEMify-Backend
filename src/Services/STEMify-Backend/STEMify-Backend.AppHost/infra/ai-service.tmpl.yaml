@@ -71,6 +71,22 @@ properties:
           - name: LLM_MAX_TOKENS
             value: "{{ .Env.LLM_MAX_TOKENS }}"
 {{- end }}
+{{- if .Env.REDIS_HOST }}
+          - name: REDIS_HOST
+            value: "{{ .Env.REDIS_HOST }}"
+{{- end }}
+{{- if .Env.REDIS_PORT }}
+          - name: REDIS_PORT
+            value: "{{ .Env.REDIS_PORT }}"
+{{- end }}
+{{- if .Env.REDIS_PASSWORD }}
+          - name: REDIS_PASSWORD
+            value: "{{ .Env.REDIS_PASSWORD }}"
+{{- end }}
+{{- if .Env.REDIS_SSL }}
+          - name: REDIS_SSL
+            value: "{{ .Env.REDIS_SSL }}"
+{{- end }}
           # DeepSeek Configuration (optional, alternative to OpenAI)
 {{- if .Env.DEEPSEEK_API_KEY }}
           - name: DEEPSEEK_API_KEY

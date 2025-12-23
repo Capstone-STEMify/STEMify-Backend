@@ -1,5 +1,9 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using System;
+using System.Linq;
+using System.Threading;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.IdentityModel.Tokens;
 using Notification.Application.Common.Hubs;
 
 namespace Notification.API.Extensions
@@ -38,9 +42,30 @@ namespace Notification.API.Extensions
                 {
                     options.Authority = config["IdentityServiceUrl"];
                     options.RequireHttpsMetadata = false;
-                    options.TokenValidationParameters.ValidateAudience = false;
-                    options.TokenValidationParameters.NameClaimType = "username";
-                    options.TokenValidationParameters.ValidIssuer = config["Issuer"];
+
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateAudience = false,
+                        NameClaimType = "username",
+                        ValidIssuer = config["Issuer"],
+                        // Fallback: if the token has no kid, try every signing key from the discovery document.
+                        IssuerSigningKeyResolver = (_, _, keyId, validationParameters) =>
+                        {
+                            var configuration = options.ConfigurationManager?
+                                .GetConfigurationAsync(CancellationToken.None)
+                                .GetAwaiter()
+                                .GetResult();
+
+                            if (configuration is null)
+                            {
+                                return Enumerable.Empty<SecurityKey>();
+                            }
+
+                            return string.IsNullOrWhiteSpace(keyId)
+                                ? configuration.SigningKeys
+                                : configuration.SigningKeys.Where(k => string.Equals(k.KeyId, keyId, StringComparison.Ordinal));
+                        }
+                    };
 
                     options.Events = new JwtBearerEvents
                     {

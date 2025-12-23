@@ -5,6 +5,7 @@ from typing import Optional
 import aio_pika
 from aio_pika import Connection, Channel, Queue, IncomingMessage
 from aio_pika.abc import AbstractIncomingMessage
+from aiormq.exceptions import ChannelNotFoundEntity
 
 from app.infrastructure.config.settings import settings
 from app.core.snapshot.events import ClassroomEvent, ClassroomSnapshotEventHandler
@@ -46,23 +47,33 @@ class ClassroomProgressEventConsumer:
         if self._connection is None or self._connection.is_closed:
             await self.connect()
 
+        # Open channel
         self._channel = await self._connection.channel()
-        
+
         exchange_name = "EventBus.Messages:ClassroomStudentProgressUpdatedEvent"
-        routing_key = "EventBus.Messages:ClassroomStudentProgressUpdatedEvent"
-        
-        try:
-            exchange = await self._channel.declare_exchange(
-                exchange_name,
-                aio_pika.ExchangeType.TOPIC,
-                durable=True,
-            )
-        except Exception:
-            exchange = await self._channel.declare_exchange(
+
+        async def _declare_fanout(passive: bool):
+            return await self._channel.declare_exchange(
                 exchange_name,
                 aio_pika.ExchangeType.FANOUT,
                 durable=True,
+                passive=passive,
             )
+
+        try:
+            exchange = await _declare_fanout(passive=True)
+        except ChannelNotFoundEntity:
+            if self._channel and not self._channel.is_closed:
+                await self._channel.close()
+            self._channel = await self._connection.channel()
+            exchange = await _declare_fanout(passive=False)
+        except Exception as e:
+            logger.error(
+                "[ClassroomProgressEventConsumer] Failed to declare exchange",
+                extra={"exchange": exchange_name, "error": str(e)},
+                exc_info=True,
+            )
+            raise
 
         self._queue = await self._channel.declare_queue(
             settings.RABBITMQ_QUEUE_CLASSROOM_PROGRESS,
@@ -71,7 +82,7 @@ class ClassroomProgressEventConsumer:
 
         await self._queue.bind(
             exchange,
-            routing_key=routing_key,
+            routing_key="",  
         )
 
         logger.info(
@@ -79,7 +90,7 @@ class ClassroomProgressEventConsumer:
             extra={
                 "queue": settings.RABBITMQ_QUEUE_CLASSROOM_PROGRESS,
                 "exchange": exchange_name,
-                "routing_key": routing_key,
+                "routing_key": "fanout",
             },
         )
 

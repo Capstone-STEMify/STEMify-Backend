@@ -7,6 +7,8 @@ from functools import lru_cache
 from typing import Optional
 import logging
 
+import redis.asyncio as redis
+
 from app.core.llm.client import LLMClient
 from app.core.rag.ingestion_pipeline import IngestionPipeline
 from app.core.rag.ingestion_service import IngestionService
@@ -252,15 +254,38 @@ def get_agent_cache() -> Optional[AgentResponseCache]:
     """Dependency for agent response cache."""
     from app.infrastructure.cache.cache_manager import CacheManager
     
-    cache_manager = CacheManager()
+    cache_manager = CacheManager(redis_client=get_redis_client())
     if hasattr(cache_manager, 'multi_level_cache') and cache_manager.multi_level_cache:
         return AgentResponseCache(
             multi_cache=cache_manager.multi_level_cache,
-            embedding_service=None,  # Optional, can be added later
+            embedding_service=None,  
             similarity_threshold=0.85,
             default_ttl=3600
         )
     return None
+
+
+@lru_cache(maxsize=1)
+def get_redis_client():
+    if not settings.REDIS_HOST:
+        return None
+    client = redis.Redis(
+        host=settings.REDIS_HOST,
+        port=settings.REDIS_PORT,
+        password=settings.REDIS_PASSWORD,
+        db=settings.REDIS_DB,
+        ssl=settings.REDIS_SSL,
+        decode_responses=False,
+    )
+    logger.info(
+        "[Dependencies] Redis client initialized",
+        extra={
+            "host": settings.REDIS_HOST,
+            "port": settings.REDIS_PORT,
+            "ssl": settings.REDIS_SSL,
+        },
+    )
+    return client
 
 
 @lru_cache(maxsize=1)

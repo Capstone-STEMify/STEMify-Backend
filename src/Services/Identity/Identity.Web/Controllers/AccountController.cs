@@ -193,7 +193,7 @@ public class AccountController : Controller
             Secure = true,
             Path = "/",
             Expires = DateTimeOffset.UtcNow.AddYears(-1),
-            Domain = isSecureRequest ? Request.Host.Host : null
+            Domain = null
         };
 
         Response.Cookies.Delete(".AspNetCore.Identity.Application", cookieOptions);
@@ -213,10 +213,55 @@ public class AccountController : Controller
                        && !key.Equals(".AspNetCore.Identity.Application", StringComparison.OrdinalIgnoreCase))
             .ToList();
 
+        // Aspire Dashboard cookies (need to delete on logout)
+        var aspireCookies = allCookies
+            .Where(key => key.StartsWith(".Aspire.Dashboard.", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
         foreach (var cookieName in aspNetCoreCookies)
         {
             Response.Cookies.Delete(cookieName, cookieOptions);
             _logger.LogDebug("Deleted AspNetCore cookie: {CookieName}", cookieName);
+        }
+
+        foreach (var cookieName in aspireCookies)
+        {
+            Response.Cookies.Delete(cookieName, cookieOptions);
+            _logger.LogDebug("Deleted Aspire cookie: {CookieName}", cookieName);
+        }
+
+
+        if (!string.IsNullOrWhiteSpace(Request.Host.Host))
+        {
+            var fallbackOptions = new CookieOptions
+            {
+                HttpOnly = true,
+                SameSite = SameSiteMode.None,
+                Secure = true,
+                Path = "/",
+                Expires = DateTimeOffset.UtcNow.AddYears(-1),
+                Domain = Request.Host.Host
+            };
+
+            Response.Cookies.Delete(".AspNetCore.Identity.Application", fallbackOptions);
+
+            foreach (var cookieName in antiforgeryCookies)
+            {
+                Response.Cookies.Delete(cookieName, fallbackOptions);
+                _logger.LogDebug("Fallback deleted Antiforgery cookie: {CookieName}", cookieName);
+            }
+
+            foreach (var cookieName in aspNetCoreCookies)
+            {
+                Response.Cookies.Delete(cookieName, fallbackOptions);
+                _logger.LogDebug("Fallback deleted AspNetCore cookie: {CookieName}", cookieName);
+            }
+
+            foreach (var cookieName in aspireCookies)
+            {
+                Response.Cookies.Delete(cookieName, fallbackOptions);
+                _logger.LogDebug("Fallback deleted Aspire cookie: {CookieName}", cookieName);
+            }
         }
 
         if (mode == "redirect")

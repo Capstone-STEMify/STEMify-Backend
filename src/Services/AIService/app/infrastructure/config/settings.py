@@ -238,6 +238,13 @@ CONSTRAINTS:
     # Classroom Snapshots
     CLASSROOM_SNAPSHOT_REFRESH_COOLDOWN_SECONDS: int = 60
     
+    # Redis (optional L2 cache)
+    REDIS_HOST: Optional[str] = None
+    REDIS_PORT: int = 6379
+    REDIS_PASSWORD: Optional[str] = None
+    REDIS_DB: int = 0
+    REDIS_SSL: bool = False
+    
     # RabbitMQ / Event Bus
     # Aspire exposes connection strings via ConnectionStrings__{resource_name}
     # Fallback to RABBITMQ_URL or default localhost

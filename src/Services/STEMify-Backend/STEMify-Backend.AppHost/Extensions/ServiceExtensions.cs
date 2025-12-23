@@ -324,6 +324,15 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithEnvironment("RABBITMQ_URL", rabbitmqReference.Resource.ConnectionStringExpression)
                 .WithEnvironment("RESOURCE_GRPC_ENDPOINT", resourceGrpcEndpoint)
                 .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
+                // Redis (optional) - use configuration or environment variables if provided
+                .WithEnvironment("REDIS_HOST", builder.Configuration["AIService:Redis:Host"]
+                    ?? Environment.GetEnvironmentVariable("REDIS_HOST") ?? string.Empty)
+                .WithEnvironment("REDIS_PORT", builder.Configuration["AIService:Redis:Port"]
+                    ?? Environment.GetEnvironmentVariable("REDIS_PORT") ?? "6379")
+                .WithEnvironment("REDIS_PASSWORD", builder.Configuration["AIService:Redis:Password"]
+                    ?? Environment.GetEnvironmentVariable("REDIS_PASSWORD") ?? string.Empty)
+                .WithEnvironment("REDIS_SSL", builder.Configuration["AIService:Redis:SSL"]
+                    ?? Environment.GetEnvironmentVariable("REDIS_SSL") ?? "false")
                 .WithEnvironment("PYTHONUNBUFFERED", "1")
                 .WithEnvironment("PYTHONDONTWRITEBYTECODE", "1")
                 .WithEnvironment("PORT", "8000")
