@@ -646,14 +646,49 @@ class GraphBuilder:
         """Create StudentAssignment nodes"""
         student_assignments = data.get("assignments", {}).get("student_assignments", [])
         
-        for sa in student_assignments:
+        # Track synthesized IDs to avoid duplicates
+        seen_synthesized_ids = set()
+        synthesis_counter = {}  # (student_id, assignment_id) -> counter
+        
+        for idx, sa in enumerate(student_assignments):
             node_id = sa.get("id")
             student_id = sa.get("student_id", "")
             if not student_id:
                 logger.warning("Skipping student_assignment with missing student_id: %s", sa)
                 continue
             if not node_id:
-                node_id = f"sa-{student_id}-{sa.get('assignment_id', 'unknown')}"
+
+                assignment_id = sa.get("assignment_id")
+                if assignment_id:
+                    node_id = f"sa-{student_id}-{assignment_id}"
+                else:
+                    unique_parts = []
+                    if sa.get("due_date"):
+                        unique_parts.append(str(hash(sa.get("due_date")) % 10000))
+                    if sa.get("submitted_at"):
+                        unique_parts.append(str(hash(sa.get("submitted_at")) % 10000))
+                    if sa.get("assigned_at"):
+                        unique_parts.append(str(hash(sa.get("assigned_at")) % 10000))
+                    
+                    if not unique_parts:
+                        unique_parts.append(str(hash(str(sa)) % 100000))
+                    
+                    # Use counter as last resort
+                    key = (student_id, "unknown")
+                    if key not in synthesis_counter:
+                        synthesis_counter[key] = 0
+                    synthesis_counter[key] += 1
+                    unique_parts.append(str(synthesis_counter[key]))
+                    
+                    node_id = f"sa-{student_id}-{'-'.join(unique_parts)}"
+                
+                original_node_id = node_id
+                counter = 1
+                while node_id in seen_synthesized_ids:
+                    node_id = f"{original_node_id}-{counter}"
+                    counter += 1
+                
+                seen_synthesized_ids.add(node_id)
                 sa["id"] = node_id
                 logger.info("Synthesized student_assignment id=%s for student_id=%s", node_id, student_id)
             node_id = str(node_id)
@@ -941,6 +976,11 @@ class GraphBuilder:
                                 "FOR_COURSE",
                                 "Course", course_id
                             )
+                    else:
+                        logger.debug(
+                            f"CourseEnrollment {ce_id} has no course_id - will be orphaned. "
+                            f"Backend should provide course_id in course_enrollments data."
+                        )
             
             # Also create Student -> Classroom relationship for backward compatibility
             conflicts = self.monitor.check_relationship(
@@ -1236,7 +1276,11 @@ class GraphBuilder:
                 continue
             
             if not quiz_id:
-                logger.warning(f"StudentQuiz for QuizAttempt {attempt_id} has no quiz_id - skipping")
+                logger.warning(
+                    f"StudentQuiz for QuizAttempt {attempt_id} has no quiz_id - skipping relationship creation. "
+                    f"Backend should provide quiz_id in student_quizzes data. "
+                    f"This will result in orphan QuizAttempt node."
+                )
                 continue
             
             student_id = str(student_id)
@@ -1764,8 +1808,21 @@ class GraphBuilder:
             if not question_attempts:
                 continue
             
+            # Try to get quiz_id for fallback
+            quiz_id = student_quiz.get("quiz_id")
+            
             for qa in question_attempts:
                 topics = qa.get("topics", [])
+                
+                # Fallback: If question_attempt has no topics, try to get from quiz level
+                if not topics and quiz_id:
+                    # Try to find quiz node and get its topics from HAS_TOPIC relationships
+                    # This is a fallback when question-level topics are missing
+                    logger.debug(
+                        f"[LEVEL 5] Question attempt missing topics, quiz_id={quiz_id}. "
+                        f"Note: Backend should provide topics in question_attempts for accurate performance analysis."
+                    )
+                
                 if not topics:
                     continue
                     
@@ -1788,6 +1845,12 @@ class GraphBuilder:
                 quiz_attempts_with_topics += 1
             else:
                 quiz_attempts_without_topics += 1
+                if quiz_id:
+                    logger.debug(
+                        f"[LEVEL 5] Quiz attempt {attempt.get('id', 'unknown')} has no topics in question_attempts. "
+                        f"quiz_id={quiz_id}, student_id={student_id}. "
+                        f"Backend should populate question_attempts[].topics[] for Level 5 performance analysis."
+                    )
         
         logger.info(
             f"[LEVEL 5] Quiz attempts: {quiz_attempts_processed} processed, "

@@ -20,6 +20,7 @@ from app.core.snapshot.classroom_snapshot_store import (
     ClassroomSnapshotStore,
     ClassroomSnapshotUpdater,
 )
+from app.core.rag.ingestion_service import IngestionService
 from app.features.recommendations.models import (
     InterventionResponse,
     StudentOverview,
@@ -59,6 +60,7 @@ class TeacherService:
         classroom_snapshot_store: Optional[ClassroomSnapshotStore] = None,
         classroom_snapshot_updater: Optional[ClassroomSnapshotUpdater] = None,
         direct_grading_pipeline: Optional[DirectGradingPipeline] = None,
+        ingestion_service: Optional[IngestionService] = None,
     ):
         self.llm = llm
         self.context_builder = context_builder
@@ -73,6 +75,7 @@ class TeacherService:
         self.classroom_snapshot_store = classroom_snapshot_store
         self.classroom_snapshot_updater = classroom_snapshot_updater
         self.direct_grading_pipeline = direct_grading_pipeline
+        self.ingestion_service = ingestion_service
 
         logger.info("TeacherService initialized")
 
@@ -177,7 +180,7 @@ class TeacherService:
             classroom_snapshot_updater=self.classroom_snapshot_updater,
         )
 
-        # Build context bundle (for budgeting + future reuse)
+        # Build context bundle 
         context_bundle = await self.context_builder.build(
             query=question,
             user_id=teacher_id,
@@ -185,21 +188,74 @@ class TeacherService:
             session_id=session_id,
         )
 
+        logger.info(
+            "[TeacherService] Context bundle for teacher %s: %s",
+            teacher_id,
+            context_bundle,
+        )
+        
+        if classroom_id and self.ingestion_service:
+            try:
+                await self.ingestion_service.ensure_ingested(
+                    classroom_id=classroom_id,
+                    max_wait_seconds=0,  
+                )
+            except Exception as e:
+                logger.warning(
+                    f"[TeacherService] Failed to ensure ingestion for classroom {classroom_id}: {e}"
+                )
+
         classroom_data = None
         if classroom_id:
             try:
                 if self.classroom_snapshot_updater and self.classroom_snapshot_store:
+                    # #region agent log
+                    import json
+                    debug_log_path = r"d:\8_LASTCHANGE\STEMify-Backend\.cursor\debug.log"
+                    try:
+                        with open(debug_log_path, "a", encoding="utf-8") as f:
+                            f.write(json.dumps({
+                                "sessionId": "debug-session",
+                                "runId": "run1",
+                                "hypothesisId": "FLOW",
+                                "location": "service.py:analyze_student:GET_SNAPSHOT",
+                                "message": "Getting classroom snapshot",
+                                "data": {
+                                    "classroom_id": classroom_id,
+                                    "analysis_period_days": analysis_period_days
+                                },
+                                "timestamp": int(__import__("time").time() * 1000)
+                            }) + "\n")
+                    except: pass
+                    # #endregion
+                    
                     snapshot = await self.classroom_snapshot_updater.get_or_refresh_snapshot(
                         classroom_id=classroom_id,
-                        student_id=None,  # Get all students for mapping
+                        student_id=None,  
                         analysis_period_days=analysis_period_days,
-                        force_full_refresh=False,  # Use cache if available
+                        force_full_refresh=False,  
                     )
                     classroom_data = snapshot.data if snapshot else None
-                    logger.debug(
-                        "[TeacherService] Pre-loaded classroom data from snapshot for classroom %s",
-                        classroom_id,
-                    )
+                    
+                    # #region agent log
+                    try:
+                        with open(debug_log_path, "a", encoding="utf-8") as f:
+                            f.write(json.dumps({
+                                "sessionId": "debug-session",
+                                "runId": "run1",
+                                "hypothesisId": "FLOW",
+                                "location": "service.py:analyze_student:SNAPSHOT_RECEIVED",
+                                "message": "Classroom snapshot received",
+                                "data": {
+                                    "has_snapshot": snapshot is not None,
+                                    "has_classroom_data": classroom_data is not None,
+                                    "classroom_data_keys": list(classroom_data.keys())[:15] if classroom_data else [],
+                                    "students_count": len(classroom_data.get("students", [])) if classroom_data else 0
+                                },
+                                "timestamp": int(__import__("time").time() * 1000)
+                            }) + "\n")
+                    except: pass
+                    # #endregion
             except Exception as e:
                 logger.warning(
                     "[TeacherService] Failed to pre-load classroom data: %s", e
@@ -212,9 +268,10 @@ class TeacherService:
             force_mock=force_mock,
             analysis_period_days=analysis_period_days,
             lang=lang,
+            context_bundle=context_bundle,
+            classroom_data=classroom_data,
         )
         
-        # Add teacher_id to result for post-processing
         result["teacher_id"] = teacher_id
 
         if not classroom_data and classroom_id:
@@ -223,10 +280,7 @@ class TeacherService:
                     snapshot = self.classroom_snapshot_store.get_snapshot(classroom_id)
                     if snapshot:
                         classroom_data = snapshot.data
-                        logger.debug(
-                            "[TeacherService] Retrieved classroom data from cache after agent run for classroom %s",
-                            classroom_id,
-                        )
+                       
             except Exception as e:
                 logger.warning(
                     "[TeacherService] Failed to get classroom data from cache: %s", e
