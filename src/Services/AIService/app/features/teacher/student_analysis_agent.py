@@ -19,6 +19,7 @@ from app.core.snapshot.classroom_snapshot_store import (
     ClassroomSnapshotUpdater,
 )
 from app.core.llm.client import LLMClient
+from app.infrastructure.config.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -47,18 +48,11 @@ class StudentAnalysisAgent(PlanAndSolveInsightsAgent):
         classroom_snapshot_store: Optional[ClassroomSnapshotStore] = None,
         classroom_snapshot_updater: Optional[ClassroomSnapshotUpdater] = None,
     ):
-        system_prompt = f"""You are an expert educational analyst assisting teacher {teacher_id}.
-
-Your task is to analyze student performance and provide actionable insights.
-
-Analysis steps:
-1. Gather comprehensive student and classroom data
-2. Analyze performance patterns and trends (graph + metrics)
-3. Identify strengths and weaknesses
-4. Compare with class average and benchmarks
-5. Generate personalized, evidence-based recommendations
-
-Always explain which data and tools you used for your conclusions."""
+        system_prompt_template = (
+            settings.TEACHER_STUDENT_ANALYSIS_SYSTEM_PROMPT
+            or self._default_system_prompt_template()
+        )
+        system_prompt = system_prompt_template.format(teacher_id=teacher_id)
 
         super().__init__(
             name=f"StudentAnalysisAgent_{teacher_id}",
@@ -171,6 +165,20 @@ Always explain which data and tools you used for your conclusions."""
             "classroom_id": classroom_id,
             "student_id": student_id,
         }
+
+    def _default_system_prompt_template(self) -> str:
+        return """You are an expert educational analyst assisting teacher {teacher_id}.
+
+Your task is to analyze student performance and provide actionable insights.
+
+Analysis steps:
+1. Gather comprehensive student and classroom data
+2. Analyze performance patterns and trends (graph + metrics)
+3. Identify strengths and weaknesses
+4. Compare with class average and benchmarks
+5. Generate personalized, evidence-based recommendations
+
+Always explain which data and tools you used for your conclusions."""
 
     async def _execute_analysis_tools(
         self,
@@ -568,6 +576,9 @@ Always explain which data and tools you used for your conclusions."""
             "IMPORTANT: Use 'student_names' mapping (student_id -> student_name) to convert all student IDs to names. "
             "ALWAYS use student names (e.g., 'Nhan Thanh', 'Man Trieu') instead of student IDs (UUIDs) when referring to students.\n"
             "When you see student_id in wrong_answers, quiz_info, in_progress_sections, submitted_assignments, etc., look up the name in 'student_names'.\n\n"
+            "ABSOLUTELY DO NOT expose technical field names or 'Data used' lists. "
+            "Do NOT mention keys like class_overview, detailed_classroom_data, student_names, enrollment_context, wrong_answers, quiz_info, in_progress_sections, submitted_assignments. "
+            "Never write 'cần kiểm tra ID' or similar. Just speak naturally using student names and plain language.\n\n"
             "CRITICAL DATA INTERPRETATION RULES:\n"
             "- Use the summary fields (quiz_summary, assignment_summary, section_summary) for overall statistics.\n"
             "- Use detailed fields (wrong_answers, quiz_info, in_progress_sections) for specific, actionable insights.\n"
@@ -590,7 +601,8 @@ Always explain which data and tools you used for your conclusions."""
             f"{rag_context}\n\n"
             "WRITING STYLE:\n"
             "- Use natural Vietnamese, avoid technical terms. Use 'bài kiểm tra', 'bài tập', 'phần học' instead of 'quiz', 'assignment', 'section'.\n"
-            "- Write as a helpful colleague, not a technical report. Use student names, not IDs.\n\n"
+            "- Write as a helpful colleague, not a technical report. Use student names, not IDs.\n"
+            "- Do NOT show internal data sources; weave insights into narrative sentences.\n\n"
             "TASK:\n"
             f"- Write analysis in {lang_hint}: status, strengths, weaknesses (with specific examples from wrong_answers), and 1-3 interventions.\n"
             "- Use wrong_answers, quiz_info, in_progress_sections for specific insights. Analyze patterns over time using dates.\n"

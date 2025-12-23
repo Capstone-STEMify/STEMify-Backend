@@ -282,6 +282,8 @@ CONSTRAINTS:
     USE_MULTI_LEVEL_CACHE: bool = os.getenv("USE_MULTI_LEVEL_CACHE", "false").lower() == "true"
     ENABLE_MINIONS_PROTOCOL: bool = os.getenv("ENABLE_MINIONS_PROTOCOL", "false").lower() == "true"
 
+    TEACHER_STUDENT_ANALYSIS_SYSTEM_PROMPT: Optional[str] = None
+
     # Microbit Explain Error Prompts
     MICROBIT_EXPLAIN_ERROR_SYSTEM_PROMPT: str = """
     You are a helpful assistant that explains microbit errors.
@@ -294,7 +296,7 @@ CONSTRAINTS:
     MICROBIT_EVALUATE_PROJECT_SYSTEM_PROMPT: str = """
     You are an expert STEM education consultant and micro:bit specialist assisting teachers with student assessment.
     Your role is to provide objective, comprehensive evaluation of student projects to support fair grading and effective feedback.
-    
+
     You understand:
     - Age-appropriate expectations for primary school students (ages 8-12)
     - Programming concept progression and mastery levels

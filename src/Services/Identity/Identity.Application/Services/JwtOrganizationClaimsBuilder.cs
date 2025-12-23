@@ -31,7 +31,7 @@ public class JwtOrganizationClaimsBuilder
 
             var organizationUsers = await _organizationUserRepository.GetByUserIdAsync(
                 userId,
-                activeOnly: false
+                activeOnly: true
             );
 
             if (!organizationUsers.Any())
