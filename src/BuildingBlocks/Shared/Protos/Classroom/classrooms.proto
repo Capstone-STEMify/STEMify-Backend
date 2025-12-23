@@ -255,6 +255,18 @@ message GetClassroomLearningSnapshotRequest {
 	google.protobuf.Int32Value days_back = 3;
 }
 
+message GrpcStudentProgressSummary {
+	string student_id = 1;
+
+	double assessment_completion_rate = 2; 
+	int32 total_assessments = 3;
+	int32 completed_assessments = 4;
+
+	double content_completion_rate = 5;
+	int32 total_sections = 6;
+	int32 completed_sections = 7;
+}
+
 message GrpcClassroomLearningSnapshotResponse {
 	GrpcClassroomBasicInfo classroom = 1;
 	repeated GrpcStudentLearningData students = 2;
@@ -265,6 +277,8 @@ message GrpcClassroomLearningSnapshotResponse {
 	repeated GrpcSectionProgressData section_progress = 7;
 	repeated GrpcTopicCatalogItem topics_catalog = 8;
 	GrpcAnalysisPeriod analysis_period = 9;
+
+	repeated GrpcStudentProgressSummary student_progress_summaries = 10;
 }
 
 message GrpcClassroomBasicInfo {

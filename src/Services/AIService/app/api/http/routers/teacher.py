@@ -44,6 +44,16 @@ class BuildGraphRequest(BaseModel):
     force_rebuild: bool = False
 
 
+class TriggerProgressEventRequest(BaseModel):
+    """Request model for triggering test progress event"""
+    classroom_id: int
+    student_id: str
+    course_enrollment_id: int = 1
+    course_id: int = 1
+    progress_percentage: int = 50
+    status: str = "InProgress"
+
+
 @router.post("/student-analysis", response_model=InterventionResponse)
 async def student_analysis(
     request: StudentAnalysisRequest,
@@ -130,5 +140,138 @@ async def build_graph(
     except Exception as e:
         logger.error("[TeacherRouter] Error in build-graph: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/test/trigger-progress-event")
+async def trigger_progress_event(
+    request: TriggerProgressEventRequest,
+    direct: bool = False,  # Query parameter: ?direct=true
+):
+    """
+    Test endpoint to trigger ClassroomStudentProgressUpdatedEvent.
+    
+    This can work in two modes:
+    1. RabbitMQ mode (default): Publishes event to RabbitMQ
+    2. Direct mode (direct=true): Directly calls event handler (useful when RabbitMQ unavailable)
+    
+    The event will trigger:
+    1. Snapshot refresh
+    2. RAG ingestion (with debouncing - waits 5 minutes before ingesting)
+    
+    Use this to test the event-driven ingestion flow.
+    """
+    from app.core.snapshot.events import ClassroomEvent
+    from app.api.http.dependencies import get_classroom_snapshot_event_handler
+    
+    # Create event payload matching C# event structure
+    event_data = {
+        "StudentId": request.student_id,
+        "ClassroomId": request.classroom_id,
+        "CourseEnrollmentId": request.course_enrollment_id,
+        "CourseId": request.course_id,
+        "ProgressPercentage": request.progress_percentage,
+        "Status": request.status,
+    }
+    
+    if direct:
+        # Direct mode: Call event handler directly (bypass RabbitMQ)
+        try:
+            event_handler = get_classroom_snapshot_event_handler()
+            classroom_event = ClassroomEvent(
+                type="STUDENT_PROGRESS_UPDATED",
+                classroom_id=request.classroom_id,
+                student_id=request.student_id,
+                payload={
+                    "course_enrollment_id": request.course_enrollment_id,
+                    "course_id": request.course_id,
+                    "progress_percentage": request.progress_percentage,
+                    "status": request.status,
+                },
+            )
+            await event_handler.handle_event(classroom_event)
+            
+            logger.info(
+                f"[TeacherRouter] Test progress event handled directly for classroom {request.classroom_id}, "
+                f"student {request.student_id}"
+            )
+            
+            return {
+                "success": True,
+                "message": "Event handled directly (bypassed RabbitMQ)",
+                "event_data": event_data,
+                "note": "Event was processed directly. RAG ingestion will be scheduled with 5-minute debounce.",
+            }
+        except Exception as e:
+            logger.error("[TeacherRouter] Error handling event directly: %s", e, exc_info=True)
+            raise HTTPException(status_code=500, detail=f"Failed to handle event: {str(e)}")
+    else:
+        # RabbitMQ mode: Publish to RabbitMQ
+        try:
+            import aio_pika
+            import json
+            from app.infrastructure.config.settings import settings
+            
+            exchange_name = "EventBus.Messages:ClassroomStudentProgressUpdatedEvent"
+            routing_key = "EventBus.Messages:ClassroomStudentProgressUpdatedEvent"
+            
+            # Connect and publish
+            connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+            
+            try:
+                async with connection:
+                    channel = await connection.channel()
+                    
+                    # Declare exchange
+                    try:
+                        exchange = await channel.declare_exchange(
+                            exchange_name,
+                            aio_pika.ExchangeType.TOPIC,
+                            durable=True,
+                        )
+                    except Exception:
+                        exchange = await channel.declare_exchange(
+                            exchange_name,
+                            aio_pika.ExchangeType.FANOUT,
+                            durable=True,
+                        )
+                    
+                    # Publish message
+                    message_body = json.dumps(event_data).encode("utf-8")
+                    message = aio_pika.Message(
+                        body=message_body,
+                        content_type="application/json",
+                        delivery_mode=aio_pika.DeliveryMode.PERSISTENT,
+                    )
+                    
+                    await exchange.publish(
+                        message,
+                        routing_key=routing_key,
+                    )
+                    
+                    logger.info(
+                        f"[TeacherRouter] Test progress event published to RabbitMQ for classroom {request.classroom_id}, "
+                        f"student {request.student_id}"
+                    )
+                    
+                    return {
+                        "success": True,
+                        "message": "Event published to RabbitMQ successfully",
+                        "event_data": event_data,
+                        "note": "Event will be consumed by ClassroomProgressEventConsumer. "
+                               "RAG ingestion will be scheduled with 5-minute debounce.",
+                    }
+            finally:
+                await connection.close()
+                
+        except Exception as e:
+            logger.warning(
+                f"[TeacherRouter] Failed to publish to RabbitMQ: {e}. "
+                f"Hint: Use ?direct=true to test without RabbitMQ"
+            )
+            raise HTTPException(
+                status_code=503,
+                detail=f"Failed to publish event to RabbitMQ: {str(e)}. "
+                       f"Use ?direct=true query parameter to test without RabbitMQ."
+            )
 
 

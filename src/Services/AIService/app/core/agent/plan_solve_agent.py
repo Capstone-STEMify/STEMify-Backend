@@ -86,17 +86,9 @@ Output only the answer for the current step:
         """Generate action plan"""
         prompt = self.PLANNER_PROMPT.format(question=question)
         messages: List[LLMMessage] = [{"role": "user", "content": prompt}]
-        
-        # Log request data before calling LLM (full prompt, no truncate)
-        logger.info(
-            f"[Plan-Solve] Calling LLM to generate plan | "
-            f"question={question}, prompt_length={len(prompt)}, use_remote={self.use_remote} | "
-            f"full_prompt={prompt}"
-        )
-        
         response = await self.llm.generate(messages, use_remote=self.use_remote)
         response_text = response.content if hasattr(response, 'content') else str(response)
-        
+       
         # Parse Python list
         try:
             if "```python" in response_text:
@@ -107,6 +99,7 @@ Output only the answer for the current step:
                 plan_str = response_text.strip()
             
             plan = ast.literal_eval(plan_str)
+           
             return plan if isinstance(plan, list) else []
         except Exception as e:
             logger.warning(f"[Plan-Solve] Failed to parse plan: {e}")
@@ -128,15 +121,6 @@ Output only the answer for the current step:
             current_step=current_step
         )
         messages: List[LLMMessage] = [{"role": "user", "content": prompt}]
-        
-        # Log request data before calling LLM (full prompt, no truncate)
-        logger.info(
-            f"[Plan-Solve] Calling LLM to execute step | "
-            f"current_step={current_step}, question={question}, "
-            f"prompt_length={len(prompt)}, use_remote={self.use_remote} | "
-            f"full_prompt={prompt}"
-        )
-        
         response = await self.llm.generate(messages, use_remote=self.use_remote)
         return response.content if hasattr(response, 'content') else str(response)
 

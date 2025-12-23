@@ -63,17 +63,7 @@ class MemoryManager:
         memory_type: str,
         metadata: Dict[str, Any]
     ) -> str:
-        """
-        Add memory to appropriate layer
-        
-        Args:
-            content: Memory content
-            memory_type: Type of memory ("working", "episodic", "semantic", "perceptual")
-            metadata: Memory metadata
-        
-        Returns:
-            Memory ID
-        """
+       
         if memory_type == "working":
             return await self.working_memory.add(content, metadata)
         

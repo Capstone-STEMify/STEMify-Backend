@@ -319,7 +319,9 @@ namespace STEMifyBackend.AppHost.Extensions
                 .WithExternalHttpEndpoints()
                 .WithHttpHealthCheck("/health")
                 .WithReference(aiMemoryDb)
+                .WithReference(rabbitmqReference)
                 .WithEnvironment("AI_MEMORY_DB_CONNECTION", aiMemoryDb.Resource.ConnectionStringExpression)
+                .WithEnvironment("RABBITMQ_URL", rabbitmqReference.Resource.ConnectionStringExpression)
                 .WithEnvironment("RESOURCE_GRPC_ENDPOINT", resourceGrpcEndpoint)
                 .WithEnvironment("RESOURCE_GRPC_USE_TLS", "false")
                 .WithEnvironment("PYTHONUNBUFFERED", "1")
@@ -334,7 +336,8 @@ namespace STEMifyBackend.AppHost.Extensions
                     ?? Environment.GetEnvironmentVariable("DEEPSEEK_API_KEY")
                     ?? "")
                 .WithReference(resourceApiService)
-                .WaitFor(resourceApiService);
+                .WaitFor(resourceApiService)
+                .WaitFor(rabbitmqReference);
             ConfigureObservability(aiService);
 
             var apiGateway = builder

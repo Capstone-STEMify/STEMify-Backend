@@ -49,7 +49,8 @@ class ContentGenerationService:
             is_fallback = self.lesson_repository.was_fallback_used()
         
         context_text = build_lesson_context(lesson)
-        prompt = build_section_prompt(context_text)
+        lang = request.lang or "vi"
+        prompt = build_section_prompt(context_text, lang=lang)
 
         logger.info("Generating lesson section via LLM client", extra={"lesson_id": lesson.id})
 

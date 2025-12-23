@@ -33,12 +33,11 @@ class ClassroomProgressEventConsumer:
                     extra={"url": settings.RABBITMQ_URL.split("@")[-1] if "@" in settings.RABBITMQ_URL else "***"},
                 )
             except Exception as e:
-                logger.error(
-                    "[ClassroomProgressEventConsumer] Failed to connect to RabbitMQ: %s. Event consumer will be disabled.",
+                logger.warning(
+                    "[ClassroomProgressEventConsumer] Failed to connect to RabbitMQ: %s. Event consumer will be disabled. "
+                    "This is OK if RabbitMQ is not available - the service will continue without event processing.",
                     e,
-                    exc_info=True,
                 )
-                # Don't raise - let the caller handle gracefully
                 self._connection = None
                 raise
 
