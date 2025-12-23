@@ -147,14 +147,11 @@ public class Program
         {
             var services = scope.ServiceProvider;
             var notificationDbContext = services.GetRequiredService<NotificationDbContext>();
-            var notificationDbSeed =
-                scope.ServiceProvider.GetRequiredService<NotificationDbContextSeed>();
             var logger = services.GetRequiredService<ILogger<Program>>();
 
             try
             {
                 await notificationDbContext.Database.MigrateAsync();
-                await notificationDbSeed.SeedAsync();
             }
             catch (Exception ex)
             {

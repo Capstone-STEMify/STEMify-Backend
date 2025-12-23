@@ -117,6 +117,11 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                     predicate: x => x.StartDate >= startOffset && x.StartDate < endOffset,
                     cancellationToken: cancellationToken);
 
+            var organizations = await _unitOfWork.Organizations
+                .FindAsync(
+                    predicate: x => x.CreatedDate >= startOffset && x.CreatedDate < endOffset,
+                    cancellationToken: cancellationToken);
+
             var subscriptionOrderIds = subscriptionOrders.Select(x => x.Id).ToList();
 
             // Get license assignments
@@ -131,13 +136,13 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                     cancellationToken: cancellationToken);
 
             var totalStudents = licenseAssignments
-                .Where(x => x.LicenseType.ToString() == "Student" && x.Status.ToString() == "Active")
+                .Where(x => x.LicenseType.ToString() == "Student")
                 .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
 
             var totalTeachers = licenseAssignments
-                .Where(x => x.LicenseType.ToString() == "Teacher" && x.Status.ToString() == "Active")
+                .Where(x => x.LicenseType.ToString() == "Teacher")
                 .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
@@ -210,6 +215,7 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                 TotalTeachers = totalTeachers,
                 TotalClassrooms = allClassrooms.Count,
                 TotalCertificates = allCertificates.Count,
+                TotalOrganizations = organizations.Count,
                 OverallPassRate = passRate,
                 SubscriptionStats = subscriptionStats,
                 EnrollmentStats = enrollmentStats,
@@ -517,7 +523,7 @@ namespace Order.Application.Queries.Admin.GetSystemAdminDashboard
                 EnrollmentGrowth = CalculatePercentageChange(current.TotalEnrollments, previous.TotalEnrollments),
                 StudentGrowth = CalculatePercentageChange(current.TotalStudents, previous.TotalStudents),
                 RevenueGrowth = CalculatePercentageChange((int)current.TotalRevenue, (int)previous.TotalRevenue),
-                OrganizationGrowth = 0 // Organizations don't change per period, need different calculation
+                OrganizationGrowth = CalculatePercentageChange(current.TotalOrganizations, previous.TotalOrganizations)
             };
         }
 

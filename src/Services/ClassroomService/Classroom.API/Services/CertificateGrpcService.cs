@@ -41,7 +41,7 @@ namespace Classroom.API.Services
         //    }
         //}
 
-        public override async Task<GrpcCertificateResponse> GetCertificateById(
+        public override async Task<GrpcCertificateDetail> GetCertificateById(
             GetCertificateRequest request,
             ServerCallContext context
         )

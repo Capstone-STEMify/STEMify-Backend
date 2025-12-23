@@ -9,6 +9,7 @@ import logging
 
 from app.core.llm.client import LLMClient
 from app.core.rag.ingestion_pipeline import IngestionPipeline
+from app.core.rag.ingestion_service import IngestionService
 from app.core.rag.document_processor import DocumentProcessor
 from app.core.embedding.pipeline import EmbeddingPipeline, get_embedding_pipeline
 from app.core.graph.builder import GraphBuilder
@@ -286,10 +287,37 @@ def get_classroom_snapshot_updater() -> ClassroomSnapshotUpdater:
 
 
 @lru_cache(maxsize=1)
+def get_ingestion_service() -> Optional[IngestionService]:
+    """
+    Provide ingestion service for RAG indexing with debouncing.
+    Returns None if RAG features are disabled or unavailable.
+    """
+    try:
+        ingestion_pipeline = get_ingestion_pipeline()
+        if not ingestion_pipeline:
+            return None
+        
+        classroom_repository = get_classroom_repository()
+        
+        return IngestionService(
+            ingestion_pipeline=ingestion_pipeline,
+            classroom_repository=classroom_repository,
+            debounce_seconds=getattr(settings, 'RAG_INGESTION_DEBOUNCE_SECONDS', 300),
+            ingestion_ttl_hours=getattr(settings, 'RAG_INGESTION_TTL_HOURS', 24),
+        )
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.warning(f"Failed to initialize ingestion service: {e}. Continuing without RAG ingestion.")
+        return None
+
+
+@lru_cache(maxsize=1)
 def get_classroom_snapshot_event_handler() -> ClassroomSnapshotEventHandler:
+    ingestion_service = get_ingestion_service()
     return ClassroomSnapshotEventHandler(
         snapshot_store=get_classroom_snapshot_store(),
         snapshot_updater=get_classroom_snapshot_updater(),
+        ingestion_service=ingestion_service,
     )
 
 
@@ -383,6 +411,7 @@ def get_teacher_service() -> TeacherService:
         classroom_snapshot_store=get_classroom_snapshot_store(),
         classroom_snapshot_updater=get_classroom_snapshot_updater(),
         direct_grading_pipeline=direct_grading_pipeline,
+        ingestion_service=get_ingestion_service(),
     )
 
 

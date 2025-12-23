@@ -79,6 +79,7 @@ services:
       - Cloudinary__CloudName=${CLOUDINARY_CLOUD_NAME}
       - Cloudinary__ApiKey=${CLOUDINARY_API_KEY}
       - Cloudinary__ApiSecret=${CLOUDINARY_API_SECRET}
+      - Pdflayer__ApiKey=e4a39484d4c94acacd0da61ba5970b09
     ports:
       - 7001:80
       - 5001:5001
@@ -608,7 +609,7 @@ services:
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
       - RESOURCE_GRPC_CERT_PATH=${RESOURCE_GRPC_CERT_PATH}
     ports:
-      - '7010:80' 
+      - '7010:80'
       - '5010:5010' # gRPC
     # depends_on:
     #   - qdrant

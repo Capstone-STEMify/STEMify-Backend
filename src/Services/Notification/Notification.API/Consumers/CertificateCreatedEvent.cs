@@ -35,9 +35,9 @@ namespace Notification.API.Consumers
             var request = context.Message;
             var command = new CreateNotificationCommand
             {
-                Title = "New Certificate Available",
+                Title = "Chứng chỉ mới đã sẵn sàng",
                 UserId = request.StudentId,
-                Message = $"Congratulations {request.Name}! Your certificate '{request.CertificateTitile}' is now available. You can view it here: {request.CertificateUrl}",
+                Message = $"Chúc mừng {request.Name}! Chứng chỉ '{request.CertificateTitile}' của bạn đã sẵn sàng.",
                 ClickUrl = $"/verify/{request.Code}",
             };
 

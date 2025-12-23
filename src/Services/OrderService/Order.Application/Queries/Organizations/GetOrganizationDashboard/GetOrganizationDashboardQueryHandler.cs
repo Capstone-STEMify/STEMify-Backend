@@ -16,7 +16,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
         private readonly IGrpcCurriculumEnrollmentClient _curriculumEnrollmentClient;
         private readonly IGrpcCourseEnrollmentClient _courseEnrollmentClient;
         private readonly IGrpcCertificateClient _certificateClient;
-        private readonly ICurriculumCacheService _curriculumCacheService;
+        private readonly IGrpcCurriculumClient _curriculumClient;
         private readonly IGrpcQuizAttemptClient _grpcQuizAttemptClient;
         private readonly IGrpcAssignmentAttemptClient _assignmentAttemptClient;
 
@@ -24,7 +24,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
             IOrderUnitOfWork unitOfWork,
             IGrpcCurriculumEnrollmentClient curriculumEnrollmentClient,
             IGrpcCertificateClient certificateClient,
-            ICurriculumCacheService curriculumCacheService,
+            IGrpcCurriculumClient curriculumClient,
             IGrpcQuizAttemptClient grpcQuizAttemptClient,
             IGrpcCourseEnrollmentClient courseEnrollmentClient,
             IGrpcAssignmentAttemptClient assignmentAttemptClient,
@@ -34,7 +34,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
             _classroomClient = classroomClient;
             _curriculumEnrollmentClient = curriculumEnrollmentClient;
             _certificateClient = certificateClient;
-            _curriculumCacheService = curriculumCacheService;
+            _curriculumClient = curriculumClient;
             _grpcQuizAttemptClient = grpcQuizAttemptClient;
             _courseEnrollmentClient = courseEnrollmentClient;
             _assignmentAttemptClient = assignmentAttemptClient;
@@ -166,13 +166,14 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
             var startOffset = new DateTimeOffset(periodStart.ToUniversalTime(), TimeSpan.Zero);
             var endOffset = new DateTimeOffset(periodEnd.ToUniversalTime(), TimeSpan.Zero);
 
+            var spec = new OrganizationSubscriptionOrdersWithCurriculumsSpec(
+                organizationId,
+                startOffset,
+                endOffset
+            );
+
             var subscriptionOrders = await _unitOfWork.OrganizationSubscriptionOrders
-                .FindAsync(
-                    predicate: x => x.OrganizationId == organizationId
-                        && x.CreatedDate >= startOffset
-                        && x.CreatedDate < endOffset,
-                    cancellationToken: cancellationToken
-                );
+                .GetAllAsync(spec, cancellationToken);
 
             var subscriptionOrderIds = subscriptionOrders.Select(x => x.Id).ToList();
 
@@ -189,19 +190,19 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
                 );
 
             var totalStudents = licenseAssignments
-                .Where(x => x.LicenseType.ToString() == "Student" && x.Status.ToString() == "Active")
+                .Where(x => x.LicenseType.ToString() == "Student")
                 .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
 
             var totalTeachers = licenseAssignments
-                .Where(x => x.LicenseType.ToString() == "Teacher" && x.Status.ToString() == "Active")
+                .Where(x => x.LicenseType.ToString() == "Teacher")
                 .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
 
             var totalUsers = licenseAssignments
-                .Where(x => x.Status.ToString() == "Active")
+                //.Where(x => x.Status.ToString() == "Active")
                 .Select(x => x.OrganizationUserId)
                 .Distinct()
                 .Count();
@@ -246,7 +247,7 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
                         {
                             PageNumber = 1,
                             PageSize = 1000,
-                            CurriculumEnrollmentId = enrollmentId
+                            CourseEnrollmentId = enrollmentId
                         };
 
                         var certificatesResponse = await _certificateClient.GetPagedCertificates(certificatesRequest);
@@ -256,7 +257,11 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
             }
 
             // Step 6: Calculate statistics
-            var totalCurriculum = subscriptionOrders.Count();
+            var totalCurriculum = subscriptionOrders
+                .SelectMany(o => o.SubscriptionOrderCurriculums?.Select(s => s.CurriculumId) ?? Enumerable.Empty<int>())
+                .Distinct()
+                .Count();
+
             var totalClassrooms = allClassrooms.Count();
             var totalCurriculumEnrollments = allCourseEnrollments.Count();
             var totalCertificates = allCertificates.Count();
@@ -299,76 +304,74 @@ namespace Order.Application.Queries.Organizations.GetOrganizationDashboard
 
             var stats = new List<CurriculumStatisticModel>();
 
-            foreach (var order in subscriptionOrders)
+            var distinctCurriculumIds = subscriptionOrders
+                .SelectMany(o => o.SubscriptionOrderCurriculums?.Select(sc => sc.CurriculumId) ?? Enumerable.Empty<int>())
+                .Distinct()
+                .ToList();
+
+            foreach (var curriculumId in distinctCurriculumIds)
             {
-                // Get all classrooms for this subscription order
-                var getClassroomsRequest = new GetClassroomsRequest
-                {
-                    PageNumber = 1,
-                    PageSize = 1000,
-                    FromDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(periodStart.ToUniversalTime()),
-                    ToDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(periodEnd.ToUniversalTime()),
-                    OrganizationSubscriptionOrderId = order.Id
-                };
+                var curriculum = await _curriculumClient.GetCurriculumByIdAsync(
+                    curriculumId
+                );
 
-                var classroomsResponse = await _classroomClient.GetPagedClassrooms(getClassroomsRequest);
-                var allEnrollmentsForOrder = new List<GrpcCourseEnrollmentModel>();
+                var allEnrollmentsForCurriculum = new List<GrpcCourseEnrollmentModel>();
 
-                // Get all enrollments for all classrooms in this order
-                foreach (var classroom in classroomsResponse.Items)
+                foreach (var course in curriculum.Courses)
                 {
-                    var enrollmentsRequest = new GetCourseEnrollmentsRequest
+                    var getClassroomsRequest = new GetClassroomsRequest
                     {
                         PageNumber = 1,
                         PageSize = 1000,
-                        ClassroomId = classroom.Id,
+                        FromDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(periodStart.ToUniversalTime()),
+                        ToDate = Google.Protobuf.WellKnownTypes.Timestamp.FromDateTime(periodEnd.ToUniversalTime()),
+                        CourseId = course.Id
                     };
 
-                    var enrollmentsResponse = await _courseEnrollmentClient.GetPagedCourseEnrollments(enrollmentsRequest);
-                    allEnrollmentsForOrder.AddRange(enrollmentsResponse.Items);
+                    var classroomsResponse = await _classroomClient.GetPagedClassrooms(getClassroomsRequest);
+
+                    foreach (var classroom in classroomsResponse.Items)
+                    {
+                        var enrollmentsRequest = new GetCourseEnrollmentsRequest
+                        {
+                            PageNumber = 1,
+                            PageSize = 1000,
+                            ClassroomId = classroom.Id,
+                        };
+
+                        var enrollmentsResponse = await _courseEnrollmentClient.GetPagedCourseEnrollments(enrollmentsRequest);
+                        allEnrollmentsForCurriculum.AddRange(enrollmentsResponse.Items);
+                    }
                 }
 
-                // Calculate pass rate for this order
-                var completedCount = allEnrollmentsForOrder
+                var completedCount = allEnrollmentsForCurriculum
                     .Where(x => x.Status == "Completed")
                     .Count();
 
-                var passRate = allEnrollmentsForOrder.Count() > 0
-                    ? (double)completedCount / allEnrollmentsForOrder.Count() * 100
+                var passRate = allEnrollmentsForCurriculum.Count() > 0
+                    ? (double)completedCount / allEnrollmentsForCurriculum.Count() * 100
                     : 0;
 
-                // Get curriculum info from cache
-                if (order.SubscriptionOrderCurriculums != null && order.SubscriptionOrderCurriculums.Any())
+                stats.Add(new CurriculumStatisticModel
                 {
-                    foreach (var curriculumMapping in order.SubscriptionOrderCurriculums)
-                    {
-                        var curriculum = await _curriculumCacheService.GetCurriculumByIdAsync(
-                            curriculumMapping.CurriculumId,
-                            cancellationToken
-                        );
-
-                        stats.Add(new CurriculumStatisticModel
-                        {
-                            Id = curriculumMapping.CurriculumId,
-                            Title = curriculum?.Title ?? order.PlanName,
-                            ImageUrl = curriculum?.ImageUrl ?? string.Empty,
-                            CourseCount = curriculum?.CourseCount ?? 0,
-                            PassRate = passRate,
-                            TotalEnrollment = allEnrollmentsForOrder.Count()
-                        });
-                    }
-                }
+                    Id = curriculumId,
+                    Title = curriculum?.Title ?? "Unknown",
+                    ImageUrl = curriculum?.ImageUrl ?? string.Empty,
+                    CourseCount = curriculum?.CourseCount ?? 0,
+                    PassRate = passRate,
+                    TotalEnrollment = allEnrollmentsForCurriculum.Count()
+                });
             }
 
             return stats;
         }
 
         private async Task<List<ClassroomStatisticModel>> GetClassroomStatistics(
-    int organizationId,
-    DateTime periodStart,
-    DateTime periodEnd,
-    CancellationToken cancellationToken
-)
+            int organizationId,
+            DateTime periodStart,
+            DateTime periodEnd,
+            CancellationToken cancellationToken
+        )
         {
             var startOffset = new DateTimeOffset(periodStart.ToUniversalTime(), TimeSpan.Zero);
             var endOffset = new DateTimeOffset(periodEnd.ToUniversalTime(), TimeSpan.Zero);

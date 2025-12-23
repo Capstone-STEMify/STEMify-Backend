@@ -99,7 +99,7 @@ class ClassroomSnapshotUpdater:
         snapshot = self._snapshot_store.get_snapshot(classroom_id)
 
         if not force_full_refresh and snapshot and not self._snapshot_store.needs_full_refresh(classroom_id):
-            logger.debug(
+            logger.info(
                 "[ClassroomSnapshotUpdater] Using cached snapshot within cooldown window",
                 extra={"classroom_id": classroom_id},
             )

@@ -1,4 +1,5 @@
 from typing import Dict, Any, Optional, List
+from collections import defaultdict
 import logging
 import json
 
@@ -117,6 +118,8 @@ Always explain which data and tools you used for your conclusions."""
         force_mock: bool = False,
         analysis_period_days: Optional[int] = 7,
         lang: Optional[str] = "vi",
+        context_bundle: Optional[Any] = None,
+        classroom_data: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """
         High-level entrypoint for teacher to analyze a student or a classroom.
@@ -137,10 +140,10 @@ Always explain which data and tools you used for your conclusions."""
         if focus:
             question += f" Focus on: {focus}."
 
-        # Phase 1 – Planning (single LLM call)
+        # Phase 1 – Planning (LLM)
         plan: List[str] = await self._generate_plan(question)
 
-        # Phase 2 – Execute concrete tool pipeline (no extra LLM calls)
+        # Phase 2 – Execute concrete tool pipeline 
         tool_results = await self._execute_analysis_tools(
             classroom_id=classroom_id,
             student_id=student_id,
@@ -148,12 +151,14 @@ Always explain which data and tools you used for your conclusions."""
             analysis_period_days=analysis_period_days,
         )
 
-        # Phase 3 – Summarize for teacher (single LLM call)
+        # Phase 3 – Summarize for teacher (LLM)
         summary = await self._summarize_for_teacher(
             question=question,
             plan=plan,
             tool_results=tool_results,
             lang=lang,
+            context_bundle=context_bundle,
+            classroom_data=classroom_data,
         )
 
         return {
@@ -184,8 +189,17 @@ Always explain which data and tools you used for your conclusions."""
 
         # 1) Student & class snapshot-backed data
         student_data_tool = self.tool_registry.get_tool("student_data")
+
+        logger.info(
+            "[StudentAnalysisAgent] Executing analysis tools | "
+            "classroom_id=%s, student_id=%s, force_mock=%s, analysis_period_days=%s",
+            classroom_id,
+            student_id,
+            force_mock,
+            analysis_period_days,
+        )
+        
         if student_data_tool and classroom_id is not None:
-            # Student-level overview (if student_id is provided)
             if student_id:
                 try:
                     student_overview_raw = await student_data_tool.run(
@@ -214,6 +228,10 @@ Always explain which data and tools you used for your conclusions."""
                     }
                 )
                 results["class_overview"] = json.loads(class_overview_raw)
+                logger.info(
+                    "[StudentAnalysisAgent] Class overview: %s",
+                    results["class_overview"],
+                )
             except Exception as exc:
                 logger.warning(
                     "[StudentAnalysisAgent] class_overview failed: %s", exc
@@ -229,83 +247,22 @@ Always explain which data and tools you used for your conclusions."""
                     }
                 )
                 results["detailed_classroom_data"] = json.loads(detailed_data_raw)
-            except Exception as exc:
-                # If detailed_data action doesn't exist, try to get raw snapshot data
-                logger.debug(
-                    "[StudentAnalysisAgent] detailed_data action not available, attempting fallback: %s", exc
+                logger.info(
+                    "[StudentAnalysisAgent] Detailed classroom data (summarized): %s",
+                    results["detailed_classroom_data"],
                 )
-                # Fallback: Try to get raw data directly
-                try:
-                    if hasattr(student_data_tool, '_get_classroom_data'):
-                        raw_data = await student_data_tool._get_classroom_data(
-                            classroom_id=classroom_id,
-                            student_id=None,
-                            force_mock=force_mock,
-                            analysis_period_days=analysis_period_days,
-                        )
-                        # Extract key detailed fields (handle both camelCase and snake_case)
-                        quiz_attempts = raw_data.get("quizAttempts", []) or raw_data.get("quiz_attempts", [])
-                        assignments = raw_data.get("studentAssignments", []) or raw_data.get("student_assignments", [])
-                        section_progress = raw_data.get("sectionProgress", []) or raw_data.get("section_progress", [])
-                        engagement = raw_data.get("engagementMetrics", []) or raw_data.get("engagement_metrics", [])
-                        student_quizzes = raw_data.get("studentQuizzes", []) or raw_data.get("student_quizzes", [])
-                        
-                        detailed_summary = {
-                            "quizAttempts": quiz_attempts,
-                            "studentAssignments": assignments,
-                            "sectionProgress": section_progress,
-                            "engagementMetrics": engagement,
-                            "studentQuizzes": student_quizzes,
-                        }
-                        # Count and summarize for AI
-                        if quiz_attempts:
-                            quiz_scores = [
-                                q.get("totalScore") or q.get("total_score", 0) 
-                                for q in quiz_attempts 
-                                if q.get("totalScore") or q.get("total_score")
-                            ]
-                            detailed_summary["quiz_summary"] = {
-                                "total_attempts": len(quiz_attempts),
-                                "completed_attempts": len([q for q in quiz_attempts if q.get("status") in ["Passed", "Completed"]]),
-                                "average_score": round(sum(quiz_scores) / len(quiz_scores), 2) if quiz_scores else 0,
-                                "scores": quiz_scores,
-                            }
-                        if assignments:
-                            assignment_scores = [
-                                a.get("finalScore") or a.get("final_score", 0) 
-                                for a in assignments 
-                                if a.get("finalScore") or a.get("final_score")
-                            ]
-                            detailed_summary["assignment_summary"] = {
-                                "total_assignments": len(assignments),
-                                "submitted_count": len([a for a in assignments if a.get("finalScore") or a.get("final_score")]),
-                                "average_score": round(sum(assignment_scores) / len(assignment_scores), 2) if assignment_scores else 0,
-                                "scores": assignment_scores,
-                            }
-                        if section_progress:
-                            detailed_summary["section_summary"] = {
-                                "total_sections": len(section_progress),
-                                "completed_count": len([s for s in section_progress if s.get("status") == "Completed"]),
-                                "in_progress_count": len([s for s in section_progress if s.get("status") == "InProgress"]),
-                            }
-                        if engagement:
-                            completion_rates = [
-                                e.get("completionRate") or e.get("completion_rate", 0) 
-                                for e in engagement 
-                                if e.get("completionRate") or e.get("completion_rate")
-                            ]
-                            detailed_summary["engagement_summary"] = {
-                                "students_with_data": len(engagement),
-                                "average_completion_rate": round(sum(completion_rates) / len(completion_rates), 3) if completion_rates else 0,
-                            }
-                        results["detailed_classroom_data"] = detailed_summary
-                except Exception as fallback_exc:
-                    logger.warning(
-                        "[StudentAnalysisAgent] Failed to get detailed data (fallback): %s", fallback_exc
-                    )
+            except Exception as exc:
+                logger.warning(
+                    "[StudentAnalysisAgent] detailed_data failed: %s", exc
+                )
 
         # 2) Performance analysis (Neo4j patterns per student)
         performance_tool = self.tool_registry.get_tool("performance_analysis")
+        logger.info(
+            "[StudentAnalysisAgent] Executing performance analysis tools | "
+            "student_id=%s",
+            student_id,
+        )
         if performance_tool and student_id:
             try:
                 performance_raw = await performance_tool.run(
@@ -322,6 +279,11 @@ Always explain which data and tools you used for your conclusions."""
 
         # 3) Pattern recognition (class-level and/or student-level)
         pattern_tool = self.tool_registry.get_tool("pattern_recognition")
+        logger.info(
+            "[StudentAnalysisAgent] Executing pattern recognition tools | "
+            "student_id=%s",
+            student_id,
+        )
         if pattern_tool:
             # Student struggles/excels
             if student_id:
@@ -365,6 +327,14 @@ Always explain which data and tools you used for your conclusions."""
                             "classroom_id": classroom_id,
                         }
                     )
+                    logger.info(
+                        "[StudentAnalysisAgent] Pattern recognition (class) struggles: %s",
+                        class_struggles_raw,
+                    )
+                    logger.info(
+                        "[StudentAnalysisAgent] Pattern recognition (class) excels: %s",
+                        class_excels_raw,
+                    )
                     results["pattern_class_struggles"] = json.loads(
                         class_struggles_raw
                     )
@@ -383,14 +353,205 @@ Always explain which data and tools you used for your conclusions."""
         plan: List[str],
         tool_results: Dict[str, Any],
         lang: Optional[str],
+        context_bundle: Optional[Any] = None,
+        classroom_data: Optional[Dict[str, Any]] = None,
     ) -> str:
         """
         Final LLM summarization step that turns structured data into a
         teacher-friendly narrative.
         """
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc)
+        current_date_str = now.strftime("%Y-%m-%d")
+        current_datetime_str = now.strftime("%Y-%m-%d %H:%M:%S UTC")
+        
+        from datetime import datetime, timezone
+        # Get current date/time for AI to understand timeline context
+        now = datetime.now(timezone.utc)
+        current_date_str = now.strftime("%Y-%m-%d")
+        current_datetime_str = now.strftime("%Y-%m-%d %H:%M:%S UTC")
+        
+        enrollment_context = {}
+        if classroom_data:
+            
+            students = classroom_data.get("students", [])
+            for student in students:
+                student_id = student.get("student_id")
+                joined_at_str = student.get("joined_at")
+                if student_id and joined_at_str:
+                    try:
+                        if isinstance(joined_at_str, str):
+                            if joined_at_str.endswith("Z"):
+                                joined_at = datetime.fromisoformat(joined_at_str.replace("Z", "+00:00"))
+                            else:
+                                joined_at = datetime.fromisoformat(joined_at_str)
+                            if joined_at.tzinfo is None:
+                                joined_at = joined_at.replace(tzinfo=timezone.utc)
+                            
+                            days_enrolled = (now - joined_at).days
+                            enrollment_context[student_id] = {
+                                "days_enrolled": days_enrolled,
+                                "joined_at": joined_at_str,
+                            }
+                    except Exception as e:
+                        logger.warning(
+                            f"[StudentAnalysisAgent] Failed to parse joined_at for student {student_id}: {e}"
+                        )
+        
+        # Extract RAG context from context_bundle
+        rag_context = ""
+        if context_bundle and hasattr(context_bundle, "items"):
+            rag_items = []
+            for item in context_bundle.items[:5]: 
+                rag_items.append(f"- {item.content[:200]}...")  # Truncate long content
+            if rag_items:
+                rag_context = "\n\nRELEVANT CONTEXT FROM KNOWLEDGE BASE:\n" + "\n".join(rag_items)
+        
+        slimmed_results: Dict[str, Any] = {}
+
+        student_id_to_name: Dict[str, str] = {}
+        if classroom_data:
+            students = classroom_data.get("students", [])
+            for student in students:
+                student_id = str(student.get("student_id", "") or student.get("studentId", ""))
+                student_name = student.get("student_name") or student.get("studentName")
+                if student_id and student_name:
+                    student_id_to_name[student_id] = student_name
+        
+        if student_id_to_name:
+            slimmed_results["student_names"] = student_id_to_name
+
         try:
-            # Build a compact JSON context for the LLM
-            context_json = json.dumps(tool_results, ensure_ascii=False)
+            # Keep student_overview and class_overview as-is (already compact)
+            if tool_results.get("student_overview"):
+                slimmed_results["student_overview"] = tool_results["student_overview"]
+            if tool_results.get("class_overview"):
+                slimmed_results["class_overview"] = tool_results["class_overview"]
+
+            detailed = tool_results.get("detailed_classroom_data") or {}
+            if detailed:
+                progress_summaries = None
+                if "student_progress_summaries" in detailed:
+                    progress_summaries = detailed["student_progress_summaries"]
+                elif "studentProgressSummaries" in detailed:
+                    progress_summaries = detailed["studentProgressSummaries"]
+                
+                quiz_attempts = detailed.get("quizAttempts", []) or detailed.get("quiz_attempts", [])
+                wrong_answers = []
+                for attempt in quiz_attempts[:10]:  # Limit to recent 10 attempts
+                    student_quiz_id = attempt.get("student_quiz_id")
+                    total_score = attempt.get("total_score", 0)
+                    status = attempt.get("status")
+                    started_at = attempt.get("started_at")
+                    question_attempts = attempt.get("question_attempts", [])
+                    
+                    # Collect wrong answers with question details
+                    for qa in question_attempts:
+                        if not qa.get("is_correct", True):
+                            wrong_answers.append({
+                                "student_quiz_id": student_quiz_id,
+                                "question_content": qa.get("question_content", ""),
+                                "answer_content": qa.get("answer_content", ""),
+                                "question_type": qa.get("question_type", ""),
+                                "topics": qa.get("topics", []),
+                                "quiz_score": total_score,
+                                "quiz_status": status,
+                                "started_at": started_at,
+                            })
+                
+                # Extract quiz titles from studentQuizzes
+                student_quizzes = detailed.get("studentQuizzes", []) or detailed.get("student_quizzes", [])
+                quiz_info = []
+                for sq in student_quizzes[:20]:  # Limit to 20 quizzes
+                    if sq.get("final_score", 0) > 0 or sq.get("attempt_count", 0) > 0:
+                        quiz_info.append({
+                            "quiz_id": sq.get("id"),
+                            "quiz_title": sq.get("quiz_title", ""),
+                            "final_score": sq.get("final_score", 0),
+                            "attempt_count": sq.get("attempt_count", 0),
+                            "student_id": sq.get("student_id"),
+                        })
+                
+                # Extract in-progress sections with names
+                section_progress = detailed.get("sectionProgress", []) or detailed.get("section_progress", [])
+                in_progress_sections = []
+                completed_sections_recent = []
+                for sp in section_progress:
+                    status_val = sp.get("status", "")
+                    if status_val == "InProgress":
+                        in_progress_sections.append({
+                            "student_id": sp.get("student_id"),
+                            "section_id": sp.get("section_id"),
+                            "section_name": sp.get("section_name", ""),
+                            "last_activity_at": sp.get("last_activity_at"),
+                        })
+                    elif status_val == "Completed":
+                        # Keep recent completed sections (last 10 per student)
+                        completed_sections_recent.append({
+                            "student_id": sp.get("student_id"),
+                            "section_id": sp.get("section_id"),
+                            "section_name": sp.get("section_name", ""),
+                            "last_activity_at": sp.get("last_activity_at"),
+                        })
+                
+                # Group completed sections by student and keep only recent ones
+                student_completed = defaultdict(list)
+                for cs in completed_sections_recent:
+                    student_completed[cs["student_id"]].append(cs)
+                
+                recent_completed = []
+                for student_id, sections in student_completed.items():
+                    # Sort by last_activity_at descending and take top 5
+                    sorted_sections = sorted(
+                        sections,
+                        key=lambda x: x.get("last_activity_at", ""),
+                        reverse=True
+                    )[:5]
+                    recent_completed.extend(sorted_sections)
+                
+                student_assignments = detailed.get("studentAssignments", []) or detailed.get("student_assignments", [])
+                submitted_assignments = []
+                for sa in student_assignments:
+                    if sa.get("submission_count", 0) > 0:
+                        submitted_assignments.append({
+                            "student_id": sa.get("student_id"),
+                            "final_score": sa.get("final_score", 0),
+                            "submitted_at": sa.get("submitted_at"),
+                            "due_date": sa.get("due_date"),
+                            "submission_count": sa.get("submission_count", 0),
+                        })
+                
+                slimmed_detailed: Dict[str, Any] = {
+                    "classroom_id": detailed.get("classroom_id"),
+                    "student_progress_summaries": progress_summaries,
+                    "quiz_summary": detailed.get("quiz_summary"),
+                    "assignment_summary": detailed.get("assignment_summary"),
+                    "section_summary": detailed.get("section_summary"),
+                    "engagement_summary": detailed.get("engagement_summary"),
+                    "wrong_answers": wrong_answers[:20],  
+                    "quiz_info": quiz_info,  
+                    "in_progress_sections": in_progress_sections,  
+                    "recent_completed_sections": recent_completed[:30],  
+                    "submitted_assignments": submitted_assignments,  
+                }
+                slimmed_results["detailed_classroom_data"] = slimmed_detailed
+
+            # Performance and pattern tools usually return already-aggregated JSON.
+            for key in [
+                "performance_patterns",
+                "pattern_student_struggles",
+                "pattern_student_excels",
+                "pattern_class_struggles",
+                "pattern_class_excels",
+            ]:
+                if key in tool_results:
+                    slimmed_results[key] = tool_results[key]
+
+            # Add enrollment context to slimmed_results
+            if enrollment_context:
+                slimmed_results["enrollment_context"] = enrollment_context
+            
+            context_json = json.dumps(slimmed_results, ensure_ascii=False)
         except Exception:
             context_json = "{}"
 
@@ -400,39 +561,41 @@ Always explain which data and tools you used for your conclusions."""
             f"{self.get_system_prompt()}\n\n"
             f"Teacher question/context:\n{question}\n\n"
             f"Planned steps:\n- " + "\n- ".join(plan or []) + "\n\n"
+            f"CURRENT DATE: {current_date_str} ({current_datetime_str}). Use to calculate days since events and identify overdue assignments.\n\n"
             "You also have structured data from tools (JSON below). "
             "Use it as the primary source of truth for metrics and patterns:\n\n"
             f"{context_json}\n\n"
-            "IMPORTANT: Student names are available in the 'students' array within the classroom data. "
-            "ALWAYS use student names (e.g., 'Nhan Thanh', 'Man Trieu') instead of student IDs (UUIDs) when referring to students in your response.\n\n"
+            "IMPORTANT: Use 'student_names' mapping (student_id -> student_name) to convert all student IDs to names. "
+            "ALWAYS use student names (e.g., 'Nhan Thanh', 'Man Trieu') instead of student IDs (UUIDs) when referring to students.\n"
+            "When you see student_id in wrong_answers, quiz_info, in_progress_sections, submitted_assignments, etc., look up the name in 'student_names'.\n\n"
             "CRITICAL DATA INTERPRETATION RULES:\n"
-            "- If 'class_overview' shows average_completion_rate=0.0 or average_score=0.0, "
-            "ALWAYS check 'detailed_classroom_data' for actual quizAttempts, studentAssignments, "
-            "sectionProgress, and engagementMetrics.\n"
-            "- The aggregated metrics in 'class_overview' may be incomplete or incorrectly calculated. "
-            "The detailed data (quizAttempts, assignments, sectionProgress) is the TRUE source of truth.\n"
-            "- If detailed_classroom_data shows quizAttempts with scores > 0, assignments with finalScore > 0, "
-            "or sectionProgress with Completed status, then students HAVE been learning and submitting work.\n"
-            "- Do NOT conclude 'no data' or 'students haven't submitted' if detailed_classroom_data shows "
-            "actual quiz attempts, assignment submissions, or completed sections.\n"
-            "- When analyzing mistakes or weaknesses, examine ALL quiz attempts for each student across different quizzes. "
-            "If a student answered correctly in one quiz but incorrectly in another, mention this nuance. "
-            "Do NOT say 'all students made the same mistake' if even one student got it right in any quiz.\n"
-            "- When evaluating student status (AtRisk, Good, etc.), consider:\n"
-            "  * Quiz scores and assignment scores (quality of work)\n"
-            "  * Number of completed sections (progress)\n"
-            "  * Engagement metrics (completionRate, activeDays)\n"
-            "  * Do NOT rely solely on aggregated average_completion_rate if it contradicts detailed data.\n\n"
+            "- Use the summary fields (quiz_summary, assignment_summary, section_summary) for overall statistics.\n"
+            "- Use detailed fields (wrong_answers, quiz_info, in_progress_sections) for specific, actionable insights.\n"
+            "- assessment_completion_rate = quizzes/assignments; content_completion_rate = reading/sections.\n"
+            "- If content_completion_rate is high but assessment_completion_rate is low, describe as 'engaged with content but needing more assessments', not 'AtRisk'.\n"
+            "- Only consider a student truly 'AtRisk' when there is evidence such as:\n"
+            "  * consistently low quiz/assignment scores despite sufficient assessment attempts, and/or\n"
+            "  * long inactivity (high days_since_last_activity) combined with low content and assessment progress.\n"
+            "- If summaries show activity (scores > 0, completed sections), do NOT say 'no data' or 'students haven't submitted'.\n"
+            "- When analyzing mistakes or weaknesses, use 'wrong_answers' array to identify SPECIFIC questions students got wrong:\n"
+            "  * Mention the actual question content and the wrong answer they selected.\n"
+            "  * Group similar mistakes to identify learning gaps (e.g., 'students struggle with questions about servo motor').\n"
+            "  * Use 'quiz_info' to identify which quizzes students have attempted and their scores.\n"
+            "- When analyzing progress over time:\n"
+            "  * Use 'in_progress_sections', 'recent_completed_sections', 'submitted_assignments' with dates.\n"
+            "  * Compare dates with today ({current_date_str}) to calculate days since events and identify overdue assignments.\n"
+            "  * Use relative terms like '2 ngày trước' when mentioning dates.\n"
+            "- When evaluating student status, consider all metrics together, not just one percentage.\n"
+            "- For new students (<7 days enrolled), lower completion rates are normal - focus on engagement quality, not quantity.\n"
+            f"{rag_context}\n\n"
+            "WRITING STYLE:\n"
+            "- Use natural Vietnamese, avoid technical terms. Use 'bài kiểm tra', 'bài tập', 'phần học' instead of 'quiz', 'assignment', 'section'.\n"
+            "- Write as a helpful colleague, not a technical report. Use student names, not IDs.\n\n"
             "TASK:\n"
-            f"- Write a concise, well-structured analysis for the teacher in language='{lang_hint}'.\n"
-            "- Use student names (from classroom.students) instead of student IDs when referring to students.\n"
-            "- Do NOT include teacher IDs or technical IDs in the response - use natural language only.\n"
-            "- Include: current status, key strengths, key weaknesses, and 1–3 practical interventions.\n"
-            "- If a specific student is provided, focus on that student but reference class context when helpful.\n"
-            "- Base your analysis on detailed_classroom_data when available, not just aggregated metrics.\n"
-            "- When identifying patterns, be precise: if a student made a mistake in one quiz but got it right in another, "
-            "mention this as 'inconsistent understanding' rather than saying they always get it wrong.\n"
-            "- Do NOT repeat the raw JSON; summarize it into natural language.\n"
+            f"- Write analysis in {lang_hint}: status, strengths, weaknesses (with specific examples from wrong_answers), and 1-3 interventions.\n"
+            "- Use wrong_answers, quiz_info, in_progress_sections for specific insights. Analyze patterns over time using dates.\n"
+            "- Be precise: if a student got it wrong in one quiz but right in another, say 'hiểu chưa vững' not 'always wrong'.\n"
+            "- Do NOT repeat JSON; summarize naturally.\n"
         )
 
         messages = [{"role": "user", "content": prompt}]
@@ -451,8 +614,6 @@ Always explain which data and tools you used for your conclusions."""
             f"tool_results={tool_results_json}"
         )
         
-        # Use higher max_tokens for summarization to avoid truncation
-        # Prompt is ~3800 chars, need enough tokens for full response
         response = await self.llm.generate(
             messages, 
             use_remote=self.use_remote,

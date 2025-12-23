@@ -305,4 +305,5 @@ message CurriculumSubscriptionInfo {
   int32 subscriptionId = 1;
   string startDate = 2;
   string endDate = 3;
+  string planName = 4;
 }

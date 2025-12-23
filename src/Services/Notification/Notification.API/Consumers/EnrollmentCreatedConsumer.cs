@@ -44,11 +44,11 @@ namespace Notification.API.Consumers
             var request = context.Message;
             var command = new CreateNotificationCommand
             {
-                Title = "You’ve Enrolled in a New Course",
+                Title = "Bạn đã đăng ký khóa học mới",
                 UserId = request.StudentId,
                 Message =
-                    $"Welcome to **{request.CourseTitle}**. \n"
-                    + $"Start your learning journey now!",
+                    $"Chào mừng bạn đến với khóa học **{request.CourseTitle}**. \n"
+                    + $"Hãy bắt đầu hành trình học tập của bạn ngay bây giờ!",
                 ClickUrl = $"/resource/course/{request.CourseId}",
             };
             await _mediator.Send(command);

@@ -401,19 +401,27 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
                 response.StudentAssignments.Add(assignmentData);
             }
 
-            // Map engagement metrics (simplified - calculate from activity)
+            // Map engagement metrics & per-student progress summaries
             foreach (var student in students)
             {
                 var studentGuid = Guid.Parse(student.StudentId);
-                var studentQuizCount = filteredStudentQuizzes.Count(sq => sq.StudentId == studentGuid.ToString());
-                var studentAssignmentCount = filteredStudentAssignments.Count(sa => sa.StudentId == studentGuid.ToString());
 
-                // Calculate completion rate (simplified)
-                var totalActivities = studentQuizCount + studentAssignmentCount;
-                var completedActivities = filteredStudentQuizzes.Count(sq => sq.StudentId == studentGuid.ToString() && sq.Status.ToString() == "Passed")
-                    + filteredStudentAssignments.Count(sa => sa.StudentId == studentGuid.ToString() && sa.Status.ToString() == "Passed");
+                // --- Assessment-based metrics (quizzes + assignments) ---
+                var studentQuizCount = filteredStudentQuizzes
+                    .Count(sq => sq.StudentId == studentGuid.ToString());
+                var completedStudentQuizzes = filteredStudentQuizzes
+                    .Count(sq => sq.StudentId == studentGuid.ToString() && sq.Status.ToString() == "Passed");
 
-                var completionRate = totalActivities > 0 ? (double)completedActivities / totalActivities : 0;
+                var studentAssignmentCount = filteredStudentAssignments
+                    .Count(sa => sa.StudentId == studentGuid.ToString());
+                var completedStudentAssignments = filteredStudentAssignments
+                    .Count(sa => sa.StudentId == studentGuid.ToString() && sa.Status.ToString() == "Passed");
+
+                var totalAssessments = studentQuizCount + studentAssignmentCount;
+                var completedAssessments = completedStudentQuizzes + completedStudentAssignments;
+                var assessmentCompletionRate = totalAssessments > 0
+                    ? (double)completedAssessments / totalAssessments
+                    : 0d;
 
                 // Calculate days since last activity
                 var lastQuizActivity = filteredStudentQuizzes
@@ -467,16 +475,48 @@ namespace Classroom.Application.Features.Classrooms.Queries.GetClassroomLearning
                     ? attemptDurations.Average()
                     : 0d;
 
+                // Content / section progress (reading + activities)
+                var studentSectionProgress = courseEnrollments
+                    .Where(ce => ce.StudentId == studentGuid)
+                    .SelectMany(ce => ce.LessonProgress)
+                    .SelectMany(lp => lp.SectionProgress)
+                    .ToList();
+
+                var totalSections = studentSectionProgress.Count;
+                var completedSections = studentSectionProgress
+                    .Count(sp => sp.Status.ToString() == "Completed");
+
+                var contentCompletionRate = totalSections > 0
+                    ? (double)completedSections / totalSections
+                    : 0d;
+
                 var engagementMetric = new GrpcEngagementMetricData
                 {
                     StudentId = student.StudentId,
-                    CompletionRate = completionRate,
+                    // Keep engagement completion_rate aligned with assessment-based view,
+                    // as UI and downstream consumers already rely on this meaning.
+                    CompletionRate = assessmentCompletionRate,
                     DaysSinceLastActivity = daysSinceLastActivity,
                     ActiveDaysLast7Days = activeDays,
                     AvgSessionDurationMinutes = avgSessionDuration
                 };
 
                 response.EngagementMetrics.Add(engagementMetric);
+
+                // Compact per-student progress summary to avoid scanning
+                // deeply nested event-level records on the AI side.
+                var progressSummary = new GrpcStudentProgressSummary
+                {
+                    StudentId = student.StudentId,
+                    AssessmentCompletionRate = assessmentCompletionRate,
+                    TotalAssessments = totalAssessments,
+                    CompletedAssessments = completedAssessments,
+                    ContentCompletionRate = contentCompletionRate,
+                    TotalSections = totalSections,
+                    CompletedSections = completedSections
+                };
+
+                response.StudentProgressSummaries.Add(progressSummary);
             }
 
             // Map section progress

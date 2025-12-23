@@ -5,13 +5,13 @@
     "MaxAge": 7
   },
   {
-    "AgeRangeLabel": "8-10",
+    "AgeRangeLabel": "8-11",
     "MinAge": 8,
-    "MaxAge": 10
+    "MaxAge": 11
   },
   {
-    "AgeRangeLabel": "11-14",
-    "MinAge": 11,
-    "MaxAge": 14
+    "AgeRangeLabel": "11-15",
+    "MinAge": 12,
+    "MaxAge": 15
   }
 ]
